@@ -104,11 +104,16 @@ object Feeds {
         p.setInput(StringReader(xml.trimStart()))
         val out = mutableListOf<Article>()
         var inItem = false
-        var title = ""; var link = ""; var source = ""; var date = ""; var desc = ""; var body = ""
+        var title = ""; var link = ""; var source = ""; var date = ""; var desc = ""; var body = ""; var image = ""
         var ev = p.eventType
         while (ev != XmlPullParser.END_DOCUMENT) {
             if (ev == XmlPullParser.START_TAG && p.name == "item") {
-                inItem = true; title = ""; link = ""; source = ""; date = ""; desc = ""; body = ""
+                inItem = true; title = ""; link = ""; source = ""; date = ""; desc = ""; body = ""; image = ""
+            } else if (ev == XmlPullParser.START_TAG && inItem && p.name in IMAGE_TAGS) {
+                val url = p.getAttributeValue(null, "url").orEmpty()
+                val type = p.getAttributeValue(null, "type").orEmpty() + p.getAttributeValue(null, "medium").orEmpty()
+                val isImage = type.isEmpty() || type.contains("image") || url.contains(Regex("\\.(jpe?g|png|webp)", RegexOption.IGNORE_CASE))
+                if (image.isEmpty() && url.startsWith("https://") && isImage) image = url
             } else if (ev == XmlPullParser.START_TAG && inItem) {
                 when (p.name) {
                     "title" -> title = p.nextText()
@@ -124,13 +129,17 @@ object Feeds {
                     val src = flat(source)
                     val t = flat(title)
                     val summary = if (google) "" else plain(desc).take(1200)
-                    out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date), summary, body)
+                    if (image.isEmpty() && !google) image = IMG.find(desc + body)?.groupValues?.get(1).orEmpty()
+                    out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date), summary, body, image)
                 }
             }
             ev = p.next()
         }
         return out
     }
+
+    private val IMAGE_TAGS = setOf("media:content", "media:thumbnail", "enclosure")
+    private val IMG = Regex("<img[^>]+src=[\"'](https://[^\"']+)[\"']", RegexOption.IGNORE_CASE)
 
     private fun flat(s: String) = s.replace(Regex("\\s+"), " ").trim()
 

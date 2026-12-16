@@ -87,7 +87,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -371,11 +380,14 @@ private fun ArticleList(list: List<Article>, s: AppSettings, actions: ArticleAct
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
     // One card per story: the same story from several outlets is folded under the first.
-    val stories = remember(list) { Breaking.cluster(list, keepAll = true) }
+    // Grouping runs off the main thread so long lists scroll smoothly.
+    val stories by produceState(initialValue = list.map { listOf(it) }, list) {
+        value = withContext(Dispatchers.Default) { Breaking.cluster(list, keepAll = true) }
+    }
     LazyColumn(Modifier.fillMaxSize()) {
         itemsIndexed(stories) { i, story ->
             val a = story.first()
-            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, actions, story.drop(1))
+            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, actions, story.drop(1), s.showImages)
         }
     }
 }
@@ -384,8 +396,18 @@ private fun ArticleList(list: List<Article>, s: AppSettings, actions: ArticleAct
 private fun ArticleRow(
     a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions,
     others: List<Article> = emptyList(),
+    showImages: Boolean = true,
 ) {
     var expanded by remember(a.link) { mutableStateOf(false) }
+    // A story's picture can come from any outlet that covered it.
+    val image = if (showImages) (listOf(a) + others).firstOrNull { it.image.isNotBlank() }?.image else null
+    if (featured && image != null) {
+        AsyncImage(
+            model = image, contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
+                .aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)).clickable { actions.open(a, others) },
+        )
+    }
     Row(
         Modifier.fillMaxWidth().clickable { actions.open(a, others) }.padding(start = 16.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.Top,
@@ -423,6 +445,13 @@ private fun ArticleRow(
                     }
                 }
             }
+        }
+        if (!featured && image != null) {
+            AsyncImage(
+                model = image, contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.padding(start = 12.dp, top = 4.dp).size(width = 92.dp, height = 70.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+            )
         }
         Box {
             var menu by remember { mutableStateOf(false) }
@@ -686,6 +715,8 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
 
             SectionTitle(stringResource(R.string.open_with))
             ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
+
+            SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
 
             SectionTitle(stringResource(R.string.muted_words))
             Hint(stringResource(R.string.muted_words_hint))

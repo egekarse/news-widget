@@ -78,16 +78,18 @@ data class Article(
     val summary: String = "",
     /** Full article HTML, when the feed carries it. Not stored. */
     val content: String = "",
+    /** Picture for lists, from the feed. */
+    val image: String = "",
 )
 
 fun encode(list: List<Article>) = list.joinToString("\n") {
-    "${it.title}\t${it.link}\t${it.source}\t${it.time}\t" + it.summary.replace(Regex("\\s+"), " ").take(600)
+    "${it.title}\t${it.link}\t${it.source}\t${it.time}\t" + it.summary.replace(Regex("\\s+"), " ").take(600) + "\t" + it.image
 }
 
 fun decode(s: String?): List<Article> = s.orEmpty().lines().mapNotNull { l ->
     val f = l.split('\t')
     if (f.size < 2 || f[0].isBlank()) null
-    else Article(f[0], f[1], f.getOrElse(2) { "" }, f.getOrNull(3)?.toLongOrNull() ?: 0L, f.getOrElse(4) { "" })
+    else Article(f[0], f[1], f.getOrElse(2) { "" }, f.getOrNull(3)?.toLongOrNull() ?: 0L, f.getOrElse(4) { "" }, image = f.getOrElse(5) { "" })
 }
 
 fun timeAgo(t: Long): String =
