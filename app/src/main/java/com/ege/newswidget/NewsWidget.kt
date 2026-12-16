@@ -29,6 +29,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.action.actionStartService
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
@@ -158,6 +159,14 @@ private fun WidgetContent(appWidgetId: Int) {
                     }
                     Text(status, style = TextStyle(color = p.sub, fontSize = sz(11f)))
                 }
+                IconButton(
+                    R.drawable.ic_listen, context.getString(R.string.listen_briefing), p.sub,
+                    actionStartService(
+                        Intent(context, BriefingService::class.java).setAction(BriefingService.PLAY_WIDGET)
+                            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
+                        isForegroundService = true,
+                    ),
+                )
                 IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>())
                 IconButton(R.drawable.ic_settings, context.getString(R.string.settings), p.sub, actionStartActivity(settingsIntent))
             }
@@ -276,7 +285,7 @@ private fun IconButton(res: Int, label: String, tint: ColorProvider, action: Act
         provider = ImageProvider(res),
         contentDescription = label,
         colorFilter = ColorFilter.tint(tint),
-        modifier = GlanceModifier.size(40.dp).padding(10.dp).cornerRadius(20.dp).clickable(action),
+        modifier = GlanceModifier.size(36.dp).padding(8.dp).cornerRadius(20.dp).clickable(action),
     )
 }
 

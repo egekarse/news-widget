@@ -12,7 +12,15 @@ import android.os.Build
 import android.os.IBinder
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.getAppWidgetState
+import androidx.glance.state.PreferencesGlanceStateDefinition
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 /** An audio briefing: reads stories aloud one after another, also with the screen off. */
@@ -40,6 +48,8 @@ class BriefingService : Service() {
         const val NEXT = "next"
         const val PREV = "prev"
         const val STOP = "stop"
+        /** Plays the stories a widget shows; the widget's id comes as an extra. */
+        const val PLAY_WIDGET = "play_widget"
         private const val CHANNEL = "briefing"
         private const val ID = 3001
     }
@@ -47,12 +57,29 @@ class BriefingService : Service() {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var index = 0
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             PLAY -> { index = 0; foreground(); if (ready) speakCurrent() else init() }
+            PLAY_WIDGET -> {
+                index = 0
+                foreground()
+                val id = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
+                scope.launch {
+                    val prefs = runCatching {
+                        getAppWidgetState(
+                            this@BriefingService, PreferencesGlanceStateDefinition,
+                            GlanceAppWidgetManager(this@BriefingService).getGlanceIdBy(id),
+                        )
+                    }.getOrNull()
+                    val s = prefs?.widgetSettings()
+                    Briefing.queue = s?.regions.orEmpty().flatMap { decode(prefs?.get(Keys.items(it))) }
+                    if (Briefing.queue.isEmpty()) finish() else if (ready) speakCurrent() else init()
+                }
+            }
             NEXT -> { index++; speakCurrent() }
             PREV -> { index = (index - 1).coerceAtLeast(0); speakCurrent() }
             STOP -> finish()
@@ -82,7 +109,11 @@ class BriefingService : Service() {
         val q = Briefing.queue
         val a = q.getOrNull(index) ?: return finish()
         val engine = tts ?: return
-        val text = listOf(a.source, a.title, a.summary.take(600)).filter { it.isNotBlank() }.joinToString(". ")
+        // The feed's summary, or the start of the article if it was downloaded for offline reading.
+        val more = a.summary.ifBlank {
+            TextCache.get(this, a)?.second?.paragraphs?.take(2)?.joinToString(" ").orEmpty()
+        }.take(700)
+        val text = listOf(a.source, a.title, more).filter { it.isNotBlank() }.joinToString(". ")
         engine.language = if (text.any { it in "ğışĞİŞ" }) Locale.forLanguageTag("tr") else Locale.getDefault()
         engine.stop()
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "story$index")
@@ -119,6 +150,7 @@ class BriefingService : Service() {
     }
 
     override fun onDestroy() {
+        scope.cancel()
         tts?.shutdown()
         Briefing.state.value = null
         super.onDestroy()
