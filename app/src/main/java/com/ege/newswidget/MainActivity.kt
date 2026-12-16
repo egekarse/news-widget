@@ -115,7 +115,8 @@ class MainActivity : ComponentActivity() {
             settings?.let { s ->
                 AppTheme(s.theme) {
                     Background(s)
-                    App(s, opened.value) { opened.value = null }
+                    if (!s.onboarded && opened.value == null) WelcomeScreen(s)
+                    else App(s, opened.value) { opened.value = null }
                 }
             }
         }
@@ -363,7 +364,18 @@ private fun NewsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(topicName(topic), Modifier.clickable(onClick = onMenu)) },
+                title = {
+                    Column(Modifier.clickable(onClick = onMenu)) {
+                        Text(topicName(topic))
+                        val today = remember {
+                            java.time.LocalDate.now().format(
+                                java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL)
+                                    .withLocale(java.util.Locale.getDefault()),
+                            )
+                        }
+                        Text(today, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },

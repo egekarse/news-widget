@@ -192,4 +192,8 @@
     <string name="downloading">Öne çıkan haberler çevrimdışı okuma için indiriliyor…</string>
     <string name="offline_auto">Wi-Fi\'da öne çıkan haberleri indir</string>
     <string name="offline_hint">Böylece sinyal yokken, örneğin metroda da okuyabilirsin.</string>
+    <string name="welcome_title">Haber, tam anında.</string>
+    <string name="welcome_text">Güvendiğin kaynaklardan haberler, her habere tek kart, kalabalık yok. Başlamak için birkaç şey seç. Hepsini sonra Ayarlar\'dan değiştirebilirsin.</string>
+    <string name="notifications">Bildirimler</string>
+    <string name="start_reading">Okumaya başla</string>
 </resources>
