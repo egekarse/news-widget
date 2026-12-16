@@ -50,6 +50,8 @@ data class AppSettings(
     val mutedWords: List<String> = emptyList(),
     val readerScale: Int = 100,
     val showImages: Boolean = true,
+    /** Open stories as text only, instead of with their pictures. */
+    val readingDefault: Boolean = false,
     val readerFont: ReaderFont = ReaderFont.SERIF,
     val readerSpacing: ReaderSpacing = ReaderSpacing.NORMAL,
     val readerTheme: ReaderTheme = ReaderTheme.APP,
@@ -86,6 +88,7 @@ private object AK {
     val mutedWords = stringPreferencesKey("muted_words")
     val readerScale = intPreferencesKey("reader_scale")
     val showImages = booleanPreferencesKey("show_images")
+    val readingDefault = booleanPreferencesKey("reading_default")
     val readerFont = stringPreferencesKey("reader_font")
     val readerSpacing = stringPreferencesKey("reader_spacing")
     val readerTheme = stringPreferencesKey("reader_theme")
@@ -118,6 +121,7 @@ fun Preferences.appSettings(): AppSettings {
         mutedWords = lines(this[AK.mutedWords]),
         readerScale = this[AK.readerScale] ?: d.readerScale,
         showImages = this[AK.showImages] ?: d.showImages,
+        readingDefault = this[AK.readingDefault] ?: d.readingDefault,
         readerFont = enumOr(this[AK.readerFont], d.readerFont),
         readerSpacing = enumOr(this[AK.readerSpacing], d.readerSpacing),
         readerTheme = enumOr(this[AK.readerTheme], d.readerTheme),
@@ -147,6 +151,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.mutedWords] = s.mutedWords.joinToString("\n")
     this[AK.readerScale] = s.readerScale
     this[AK.showImages] = s.showImages
+    this[AK.readingDefault] = s.readingDefault
     this[AK.readerFont] = s.readerFont.name
     this[AK.readerSpacing] = s.readerSpacing.name
     this[AK.readerTheme] = s.readerTheme.name

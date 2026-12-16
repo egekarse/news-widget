@@ -2,6 +2,11 @@ package com.ege.newswidget
 
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,8 +59,17 @@ import org.jsoup.nodes.Document
 import java.util.Locale
 
 /** What the reader can show for an article. */
+sealed interface Block {
+    data class Para(val text: String) : Block
+    data class Img(val url: String) : Block
+}
+
 sealed interface ReadResult {
-    data class Text(val paragraphs: List<String>) : ReadResult
+    /** The article in order: paragraphs and pictures. Reading mode shows only the paragraphs. */
+    data class Text(val blocks: List<Block>) : ReadResult {
+        val paragraphs get() = blocks.filterIsInstance<Block.Para>().map { it.text }
+        val length get() = paragraphs.sumOf { it.length }
+    }
     /** The outlet marks the article as for subscribers: only the feed summary is shown. */
     data object Paywalled : ReadResult
     data object Unavailable : ReadResult
@@ -85,16 +99,21 @@ object ArticleText {
 
     private fun loadOne(a: Article): ReadResult {
         if (a.content.isNotBlank()) {
-            val paras = paragraphs(Jsoup.parse(a.content))
-            if (paras.joinToString("").length > 300) return ReadResult.Text(paras)
+            val r = ReadResult.Text(withLead(blocks(Jsoup.parse(a.content)), a.image))
+            if (r.length > 300) return r
         }
         val doc = runCatching {
             Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Headlines").timeout(15_000).get()
         }.getOrNull() ?: return ReadResult.Unavailable
         if (isPaywalled(doc)) return ReadResult.Paywalled
-        val paras = paragraphs(doc)
-        return if (paras.joinToString("").length > 400) ReadResult.Text(paras) else ReadResult.Unavailable
+        val lead = doc.selectFirst("meta[property=og:image]")?.absUrl("content").orEmpty().ifBlank { a.image }
+        val r = ReadResult.Text(withLead(blocks(doc), lead))
+        return if (r.length > 400) r else ReadResult.Unavailable
     }
+
+    private fun withLead(blocks: List<Block>, lead: String): List<Block> =
+        if (lead.startsWith("https://") && blocks.none { it is Block.Img && it.url == lead }) listOf(Block.Img(lead)) + blocks
+        else blocks
 
     /** The same story in the home country's outlets. */
     private suspend fun sameStory(a: Article, home: Region): List<Article> {
@@ -109,15 +128,33 @@ object ArticleText {
         return tier.equals("locked", ignoreCase = true)
     }
 
-    private fun paragraphs(doc: Document): List<String> {
-        doc.select("script, style, noscript, nav, header, footer, aside, figure, figcaption, form, iframe, button").remove()
+    private fun imageUrl(e: org.jsoup.nodes.Element): String? {
+        val url = listOf("src", "data-src", "data-lazy-src", "data-original")
+            .map { e.absUrl(it).ifBlank { e.attr(it) } }
+            .firstOrNull { it.startsWith("https://") } ?: return null
+        if (url.contains(Regex("\\.(svg|gif)(\\?|$)", RegexOption.IGNORE_CASE))) return null
+        val w = e.attr("width").toIntOrNull()
+        if (w != null && w < 160) return null
+        return url
+    }
+
+    private fun blocks(doc: Document): List<Block> {
+        doc.select("script, style, noscript, nav, header, footer, aside, figcaption, form, iframe, button").remove()
         val root = doc.selectFirst("article") ?: doc.selectFirst("[itemprop=articleBody]") ?: doc.body() ?: return emptyList()
-        val out = root.select("p, h2, h3, li").map { it.text().trim() }
-            .filter { it.length >= 40 || (it.length in 3..120 && it.split(' ').size <= 14 && !it.endsWith(":")) }
-            .filter { it.length >= 25 }
-            .distinct()
-        return if (out.joinToString("").length < 400 && root !== doc.body()) {
-            doc.body()?.select("p")?.map { it.text().trim() }?.filter { it.length >= 40 }?.distinct().orEmpty()
+        fun collect(r: org.jsoup.nodes.Element): List<Block> {
+            val seen = HashSet<String>()
+            var pictures = 0
+            return r.select("p, h2, h3, li, img").mapNotNull { e ->
+                if (e.tagName() == "img") {
+                    imageUrl(e)?.takeIf { pictures < 8 && seen.add(it) }?.let { pictures++; Block.Img(it) }
+                } else {
+                    e.text().trim().takeIf { it.length >= 25 && seen.add(it) }?.let { Block.Para(it) }
+                }
+            }
+        }
+        val out = collect(root)
+        return if (out.filterIsInstance<Block.Para>().sumOf { it.text.length } < 400 && root !== doc.body()) {
+            doc.body()?.let { collect(it) }.orEmpty()
         } else out
     }
 }
@@ -142,6 +179,7 @@ fun ReaderScreen(
     var result by remember(article.link) { mutableStateOf<ReadResult?>(null) }
     var speaking by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf(false) }
+    var readingMode by remember(article.link) { mutableStateOf(s.readingDefault) }
     LaunchedEffect(article.link) {
         val (a, r) = ArticleText.loadBest(article, alternatives, s.home)
         shown = a; result = r
@@ -167,11 +205,13 @@ fun ReaderScreen(
         }
     }
 
-    val bg = s.readerTheme.bg?.let { Color(it) } ?: MaterialTheme.colorScheme.background
-    val fg = s.readerTheme.fg?.let { Color(it) } ?: MaterialTheme.colorScheme.onBackground
-    val family = if (s.readerFont == ReaderFont.SERIF) FontFamily.Serif else FontFamily.SansSerif
+    // Article view: app colors with pictures. Reading mode: the reader settings, text only.
+    val bg = (if (readingMode) s.readerTheme.bg?.let { Color(it) } else null) ?: MaterialTheme.colorScheme.background
+    val fg = (if (readingMode) s.readerTheme.fg?.let { Color(it) } else null) ?: MaterialTheme.colorScheme.onBackground
+    val family = if (readingMode && s.readerFont == ReaderFont.SERIF) FontFamily.Serif else FontFamily.SansSerif
     val size = 17f * s.readerScale / 100f
-    val body = TextStyle(fontSize = size.sp, lineHeight = (size * s.readerSpacing.factor).sp, fontFamily = family, color = fg)
+    val spacing = if (readingMode) s.readerSpacing.factor else ReaderSpacing.NORMAL.factor
+    val body = TextStyle(fontSize = size.sp, lineHeight = (size * spacing).sp, fontFamily = family, color = fg)
     val siteName = shown.source.ifBlank { stringResource(R.string.reader_site) }
 
     Scaffold(
@@ -187,8 +227,14 @@ fun ReaderScreen(
                 },
                 actions = {
                     val paras = (result as? ReadResult.Text)?.paragraphs ?: listOfNotNull(shown.summary.ifBlank { null })
-                    TextButton(onClick = { speak(paras) }) {
-                        Text(stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen), color = fg)
+                    TextButton(onClick = { readingMode = !readingMode }) {
+                        Text(stringResource(if (readingMode) R.string.article_view else R.string.reading_mode), color = fg)
+                    }
+                    IconButton(onClick = { speak(paras) }) {
+                        Icon(
+                            painterResource(if (speaking) R.drawable.ic_stop else R.drawable.ic_listen),
+                            stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
+                        )
                     }
                     IconButton(onClick = { onSave(shown) }) {
                         Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), stringResource(R.string.save_article))
@@ -223,7 +269,15 @@ fun ReaderScreen(
             }
             when (val r = result) {
                 null -> item { Box(Modifier.fillMaxSize().padding(48.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is ReadResult.Text -> items(r.paragraphs) { Text(it, style = body) }
+                is ReadResult.Text -> items(if (readingMode) r.blocks.filterIsInstance<Block.Para>() else r.blocks) { b ->
+                    when (b) {
+                        is Block.Para -> Text(b.text, style = body)
+                        is Block.Img -> AsyncImage(
+                            model = b.url, contentDescription = null, contentScale = ContentScale.FillWidth,
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
+                        )
+                    }
+                }
                 else -> {
                     if (shown.summary.isNotBlank()) item { Text(shown.summary, style = body) }
                     item {
@@ -267,6 +321,7 @@ fun ReaderScreen(
                     ReaderTheme.entries, s.readerTheme, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerTheme = v) } },
                     swatch = { t -> t.bg?.let { Color(it) } },
                 )
+                SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
                 SectionTitle(stringResource(R.string.open_with))
                 ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
             }

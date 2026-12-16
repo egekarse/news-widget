@@ -172,4 +172,9 @@
     <string name="reader_free_version">%1$s kaynağından ücretsiz sürüm gösteriliyor.</string>
     <string name="open_pressreader">PressReader\'ı aç</string>
     <string name="show_images">Listelerde görseller</string>
+    <string name="show_thumbs">Görseller (yoksa kaynağın simgesi)</string>
+    <string name="reading_mode">Okuma modu</string>
+    <string name="article_view">Haber</string>
+    <string name="reading_default">Haberleri okuma modunda aç</string>
+    <string name="reading_default_hint">Okuma modu sadece metni, okuma ayarlarınla gösterir. Kapalıyken haberler görselleriyle açılır.</string>
 </resources>

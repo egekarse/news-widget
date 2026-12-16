@@ -16,6 +16,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
 private const val KEY_ID = "id"
@@ -63,6 +65,10 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
                 } else {
                     p[Keys.error] = "offline"
                 }
+            }
+            if (s.showThumbs) {
+                val all = results.values.mapNotNull { it.getOrNull() }.flatten()
+                withContext(Dispatchers.IO) { Thumbs.fetch(ctx, all, all.map { Thumbs.urlFor(it) }.toSet()) }
             }
             NewsWidget().update(ctx, id)
         }

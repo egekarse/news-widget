@@ -80,16 +80,26 @@ data class Article(
     val content: String = "",
     /** Picture for lists, from the feed. */
     val image: String = "",
-)
+    /** The outlet's web address, for its icon. */
+    val site: String = "",
+) {
+    /** The outlet's own icon, used where a story has no picture. */
+    val icon: String
+        get() {
+            val host = runCatching { java.net.URI(site.ifBlank { link }).host }.getOrNull()
+            return if (host.isNullOrBlank() || host.contains("news.google.com")) ""
+            else "https://www.google.com/s2/favicons?domain=$host&sz=128"
+        }
+}
 
 fun encode(list: List<Article>) = list.joinToString("\n") {
-    "${it.title}\t${it.link}\t${it.source}\t${it.time}\t" + it.summary.replace(Regex("\\s+"), " ").take(600) + "\t" + it.image
+    "${it.title}\t${it.link}\t${it.source}\t${it.time}\t" + it.summary.replace(Regex("\\s+"), " ").take(600) + "\t" + it.image + "\t" + it.site
 }
 
 fun decode(s: String?): List<Article> = s.orEmpty().lines().mapNotNull { l ->
     val f = l.split('\t')
     if (f.size < 2 || f[0].isBlank()) null
-    else Article(f[0], f[1], f.getOrElse(2) { "" }, f.getOrNull(3)?.toLongOrNull() ?: 0L, f.getOrElse(4) { "" }, image = f.getOrElse(5) { "" })
+    else Article(f[0], f[1], f.getOrElse(2) { "" }, f.getOrNull(3)?.toLongOrNull() ?: 0L, f.getOrElse(4) { "" }, image = f.getOrElse(5) { "" }, site = f.getOrElse(6) { "" })
 }
 
 fun timeAgo(t: Long): String =
@@ -144,6 +154,7 @@ data class WidgetSettings(
     val showSource: Boolean = true,
     val showTime: Boolean = false,
     val showSectionNames: Boolean = true,
+    val showThumbs: Boolean = true,
     val title: String = "",
 )
 
@@ -159,6 +170,7 @@ object Keys {
     val showSource = booleanPreferencesKey("show_source")
     val showTime = booleanPreferencesKey("show_time")
     val showSectionNames = booleanPreferencesKey("show_section_names")
+    val showThumbs = booleanPreferencesKey("show_thumbs")
     val title = stringPreferencesKey("title")
     val updatedAt = longPreferencesKey("updated_at")
     val error = stringPreferencesKey("error")
@@ -179,6 +191,7 @@ fun Preferences.widgetSettings(): WidgetSettings {
         showSource = this[Keys.showSource] ?: d.showSource,
         showTime = this[Keys.showTime] ?: d.showTime,
         showSectionNames = this[Keys.showSectionNames] ?: d.showSectionNames,
+        showThumbs = this[Keys.showThumbs] ?: d.showThumbs,
         title = this[Keys.title] ?: d.title,
     )
 }
@@ -195,5 +208,6 @@ fun MutablePreferences.put(s: WidgetSettings) {
     this[Keys.showSource] = s.showSource
     this[Keys.showTime] = s.showTime
     this[Keys.showSectionNames] = s.showSectionNames
+    this[Keys.showThumbs] = s.showThumbs
     this[Keys.title] = s.title
 }

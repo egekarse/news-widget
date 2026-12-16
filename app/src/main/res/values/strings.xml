@@ -172,4 +172,9 @@
     <string name="reader_free_version">Showing the free version from %1$s.</string>
     <string name="open_pressreader">Open PressReader</string>
     <string name="show_images">Pictures in lists</string>
+    <string name="show_thumbs">Pictures (or the outlet's icon)</string>
+    <string name="reading_mode">Reading mode</string>
+    <string name="article_view">Article</string>
+    <string name="reading_default">Open stories in reading mode</string>
+    <string name="reading_default_hint">Reading mode shows only the text, in your reading settings. Otherwise stories open with their pictures.</string>
 </resources>

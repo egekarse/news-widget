@@ -138,6 +138,7 @@ private fun WidgetSettingsScreen(appWidgetId: Int, onSaved: () -> Unit) {
             SwitchRow(stringResource(R.string.show_header), s.showHeader) { s = s.copy(showHeader = it) }
             if (!s.showHeader) Hint(stringResource(R.string.header_hint))
             SwitchRow(stringResource(R.string.show_country_names), s.showSectionNames) { s = s.copy(showSectionNames = it) }
+            SwitchRow(stringResource(R.string.show_thumbs), s.showThumbs) { s = s.copy(showThumbs = it) }
             SwitchRow(stringResource(R.string.show_source), s.showSource) { s = s.copy(showSource = it) }
             SwitchRow(stringResource(R.string.show_time), s.showTime) { s = s.copy(showTime = it) }
 

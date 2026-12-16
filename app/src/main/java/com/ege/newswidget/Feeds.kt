@@ -104,11 +104,11 @@ object Feeds {
         p.setInput(StringReader(xml.trimStart()))
         val out = mutableListOf<Article>()
         var inItem = false
-        var title = ""; var link = ""; var source = ""; var date = ""; var desc = ""; var body = ""; var image = ""
+        var title = ""; var link = ""; var source = ""; var date = ""; var desc = ""; var body = ""; var image = ""; var site = ""
         var ev = p.eventType
         while (ev != XmlPullParser.END_DOCUMENT) {
             if (ev == XmlPullParser.START_TAG && p.name == "item") {
-                inItem = true; title = ""; link = ""; source = ""; date = ""; desc = ""; body = ""; image = ""
+                inItem = true; title = ""; link = ""; source = ""; date = ""; desc = ""; body = ""; image = ""; site = ""
             } else if (ev == XmlPullParser.START_TAG && inItem && p.name in IMAGE_TAGS) {
                 val url = p.getAttributeValue(null, "url").orEmpty()
                 val type = p.getAttributeValue(null, "type").orEmpty() + p.getAttributeValue(null, "medium").orEmpty()
@@ -118,7 +118,7 @@ object Feeds {
                 when (p.name) {
                     "title" -> title = p.nextText()
                     "link" -> link = p.nextText()
-                    "source" -> source = p.nextText()
+                    "source" -> { site = p.getAttributeValue(null, "url").orEmpty(); source = p.nextText() }
                     "pubDate", "dc:date" -> if (date.isEmpty()) date = p.nextText()
                     "description" -> desc = runCatching { p.nextText() }.getOrDefault("")
                     "content:encoded" -> body = runCatching { p.nextText() }.getOrDefault("")
@@ -130,7 +130,7 @@ object Feeds {
                     val t = flat(title)
                     val summary = if (google) "" else plain(desc).take(1200)
                     if (image.isEmpty() && !google) image = IMG.find(desc + body)?.groupValues?.get(1).orEmpty()
-                    out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date), summary, body, image)
+                    out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date), summary, body, image, site)
                 }
             }
             ev = p.next()

@@ -8,6 +8,7 @@ import android.os.Build
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +38,8 @@ import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
+import androidx.glance.layout.ContentScale
+import androidx.glance.layout.Spacer
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxSize
@@ -180,6 +183,25 @@ private fun WidgetContent(appWidgetId: Int) {
 }
 
 @Composable
+private fun Thumb(a: Article, p: Palette, size: Dp) {
+    val context = LocalContext.current
+    val bmp = Thumbs.load(context, a)
+    if (bmp != null) {
+        Image(
+            provider = ImageProvider(bmp), contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = GlanceModifier.size(size).cornerRadius(10.dp),
+        )
+    } else {
+        Box(GlanceModifier.size(size).background(p.card).cornerRadius(10.dp), contentAlignment = Alignment.Center) {
+            Text(
+                a.source.take(1).uppercase().ifBlank { "•" },
+                style = TextStyle(color = p.accent, fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold),
+            )
+        }
+    }
+}
+
+@Composable
 private fun ArticleItem(line: Item, s: WidgetSettings, p: Palette, sz: (Float) -> TextUnit) {
     val a = line.a
     val open = actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.link)))
@@ -187,6 +209,7 @@ private fun ArticleItem(line: Item, s: WidgetSettings, p: Palette, sz: (Float) -
         a.source.takeIf { s.showSource && it.isNotBlank() },
         timeAgo(a.time).takeIf { s.showTime && it.isNotBlank() },
     ).joinToString(" · ")
+    val thumbs = s.showThumbs
 
     @Composable
     fun Title(size: Float, lines: Int, weight: FontWeight = FontWeight.Normal) =
@@ -197,35 +220,52 @@ private fun ArticleItem(line: Item, s: WidgetSettings, p: Palette, sz: (Float) -
         if (meta.isNotEmpty()) Text(meta, maxLines = 1, style = TextStyle(color = p.sub, fontSize = sz(11f)))
     }
 
+    @Composable
+    fun WithThumb(size: Dp, content: @Composable () -> Unit) {
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (thumbs) {
+                Thumb(a, p, size)
+                Spacer(GlanceModifier.width(10.dp))
+            }
+            Column(GlanceModifier.defaultWeight()) { content() }
+        }
+    }
+
     when (s.layout) {
         WidgetLayout.COMPACT -> Box(GlanceModifier.fillMaxWidth().padding(vertical = 3.dp).clickable(open)) {
-            Title(12.5f, 1)
+            WithThumb(22.dp) { Title(12.5f, 1) }
         }
         WidgetLayout.CARDS -> Box(GlanceModifier.fillMaxWidth().padding(vertical = 3.dp)) {
-            Column(GlanceModifier.fillMaxWidth().background(p.card).cornerRadius(14.dp).padding(10.dp).clickable(open)) {
-                Title(13.5f, 3, FontWeight.Medium)
-                Meta()
+            Box(GlanceModifier.fillMaxWidth().background(p.card).cornerRadius(16.dp).padding(10.dp).clickable(open)) {
+                WithThumb(52.dp) { Title(13.5f, 3, FontWeight.Medium); Meta() }
             }
         }
-        WidgetLayout.NUMBERED -> Row(GlanceModifier.fillMaxWidth().padding(vertical = 5.dp).clickable(open)) {
+        WidgetLayout.NUMBERED -> Row(
+            GlanceModifier.fillMaxWidth().padding(vertical = 5.dp).clickable(open),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 "${line.index + 1}",
                 modifier = GlanceModifier.width(26.dp),
-                style = TextStyle(color = p.accent, fontSize = sz(17f), fontWeight = FontWeight.Bold),
+                style = TextStyle(color = p.accent, fontSize = sz(18f), fontWeight = FontWeight.Bold),
             )
             Column(GlanceModifier.defaultWeight()) { Title(13f, 2); Meta() }
+            if (thumbs) {
+                Spacer(GlanceModifier.width(8.dp))
+                Thumb(a, p, 40.dp)
+            }
         }
         WidgetLayout.FEATURED -> if (line.index == 0) {
-            Column(GlanceModifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp).clickable(open)) {
-                Title(17f, 3, FontWeight.Bold)
-                Meta()
+            Box(GlanceModifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp).clickable(open)) {
+                WithThumb(68.dp) { Title(16f, 3, FontWeight.Bold); Meta() }
             }
         } else {
-            Column(GlanceModifier.fillMaxWidth().padding(vertical = 4.dp).clickable(open)) { Title(13f, 2); Meta() }
+            Box(GlanceModifier.fillMaxWidth().padding(vertical = 4.dp).clickable(open)) {
+                WithThumb(36.dp) { Title(13f, 2); Meta() }
+            }
         }
-        WidgetLayout.LIST -> Column(GlanceModifier.fillMaxWidth().padding(vertical = 5.dp).clickable(open)) {
-            Title(13f, 2)
-            Meta()
+        WidgetLayout.LIST -> Box(GlanceModifier.fillMaxWidth().padding(vertical = 5.dp).clickable(open)) {
+            WithThumb(42.dp) { Title(13f, 2); Meta() }
         }
     }
 }
