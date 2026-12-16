@@ -29,8 +29,11 @@ sleep 2; shot 07-settings-more
 adb shell am start -W -n $PKG/.SettingsActivity --ei appWidgetId 7
 sleep 6; shot 08-widget-settings
 adb logcat -d > shots/logcat.txt
+STATUS=0
 if grep -q "FATAL EXCEPTION" shots/logcat.txt; then
   grep -A 30 "FATAL EXCEPTION" shots/logcat.txt
-  exit 1
+  STATUS=1
 fi
-exit 0
+# Shut the emulator down here: the runner's own shutdown sometimes hangs.
+adb emu kill || true
+exit $STATUS
