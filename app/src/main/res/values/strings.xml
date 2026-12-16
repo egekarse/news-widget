@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Headlines</string>
+    <string name="widget_description">Headlines from the countries and topics you pick</string>
+</resources>

@@ -1,0 +1,73 @@
+package com.ege.newswidget
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.getAppWidgetState
+import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.state.PreferencesGlanceStateDefinition
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.concurrent.TimeUnit
+
+private const val KEY_ID = "id"
+private const val INVALID = AppWidgetManager.INVALID_APPWIDGET_ID
+
+object Refresh {
+    private val net = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+    fun now(context: Context, appWidgetId: Int = INVALID) {
+        val req = OneTimeWorkRequestBuilder<RefreshWorker>()
+            .setInputData(workDataOf(KEY_ID to appWidgetId))
+            .setConstraints(net)
+            .build()
+        WorkManager.getInstance(context)
+            .enqueueUniqueWork("refresh_$appWidgetId", ExistingWorkPolicy.REPLACE, req)
+    }
+
+    fun schedule(context: Context) {
+        val req = PeriodicWorkRequestBuilder<RefreshWorker>(1, TimeUnit.HOURS).setConstraints(net).build()
+        WorkManager.getInstance(context)
+            .enqueueUniquePeriodicWork("refresh_hourly", ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    fun cancel(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork("refresh_hourly")
+    }
+}
+
+class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val ctx = applicationContext
+        val mgr = GlanceAppWidgetManager(ctx)
+        val only = inputData.getInt(KEY_ID, INVALID)
+        val ids = if (only != INVALID) listOf(mgr.getGlanceIdBy(only)) else mgr.getGlanceIds(NewsWidget::class.java)
+        for (id in ids) {
+            val s = getAppWidgetState(ctx, PreferencesGlanceStateDefinition, id).widgetSettings()
+            val results = s.regions.associateWith { r ->
+                withContext(Dispatchers.IO) { runCatching { Feeds.fetchMix(r, s.topics, s.count) } }
+            }
+            updateAppWidgetState(ctx, id) { p ->
+                results.forEach { (r, res) -> res.getOrNull()?.let { p[Keys.items(r)] = encode(it) } }
+                if (results.values.all { it.isSuccess }) {
+                    p[Keys.updatedAt] = System.currentTimeMillis()
+                    p.remove(Keys.error)
+                } else {
+                    p[Keys.error] = "offline"
+                }
+            }
+            NewsWidget().update(ctx, id)
+        }
+        return Result.success()
+    }
+}
