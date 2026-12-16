@@ -109,17 +109,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) opened.value = OpenArticle.read(intent)
-        // Lets automated tests go straight to the news.
-        if (intent?.getBooleanExtra("skip_welcome", false) == true) {
-            lifecycleScope.launch { editApp { it.copy(onboarded = true) } }
-        }
-        // Asks the home screen to add the widget (also used by tests).
-        if (intent?.getBooleanExtra("pin_widget", false) == true) {
-            runCatching {
-                android.appwidget.AppWidgetManager.getInstance(this)
-                    .requestPinAppWidget(android.content.ComponentName(this, NewsWidgetReceiver::class.java), null, null)
-            }
+        if (savedInstanceState == null) {
+            opened.value = OpenArticle.read(intent)
+            handleExtras(intent)
         }
         val flow = applicationContext.appStore.data.map { it.appSettings() }
         setContent {
@@ -137,6 +129,21 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         OpenArticle.read(intent)?.let { opened.value = it }
+        handleExtras(intent)
+    }
+
+    private fun handleExtras(intent: Intent?) {
+        // Lets automated tests go straight to the news.
+        if (intent?.getBooleanExtra("skip_welcome", false) == true) {
+            lifecycleScope.launch { editApp { it.copy(onboarded = true) } }
+        }
+        // Asks the home screen to add the widget (also used by tests).
+        if (intent?.getBooleanExtra("pin_widget", false) == true) {
+            runCatching {
+                android.appwidget.AppWidgetManager.getInstance(this)
+                    .requestPinAppWidget(android.content.ComponentName(this, NewsWidgetReceiver::class.java), null, null)
+            }
+        }
     }
 }
 

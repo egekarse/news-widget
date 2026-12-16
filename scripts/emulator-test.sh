@@ -51,7 +51,7 @@ adb shell input keyevent 3
 sleep 2
 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true
 sleep 4; shot 09-pin-dialog
-tap_text "add.*|add automatically"
+tap_text "add|add automatically|add to home screen"
 sleep 4
 adb shell input keyevent 3
 sleep 45; shot 10-widget-home
