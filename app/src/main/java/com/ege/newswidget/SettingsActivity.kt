@@ -52,7 +52,7 @@ class SettingsActivity : ComponentActivity() {
         setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
         setContent {
             AppTheme {
-                WidgetSettingsScreen(id) {
+                WidgetSettingsScreen(id, onGone = { finish() }) {
                     setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
                     finish()
                 }
@@ -63,20 +63,24 @@ class SettingsActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WidgetSettingsScreen(appWidgetId: Int, onSaved: () -> Unit) {
+private fun WidgetSettingsScreen(appWidgetId: Int, onGone: () -> Unit, onSaved: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var initial by remember { mutableStateOf<WidgetSettings?>(null) }
     var s by remember { mutableStateOf(WidgetSettings()) }
 
     LaunchedEffect(appWidgetId) {
-        val gid = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
-        val loaded = getAppWidgetState(context, PreferencesGlanceStateDefinition, gid).widgetSettings()
-        s = loaded; initial = loaded
+        // The widget may have been removed while its settings were open.
+        val loaded = runCatching {
+            val gid = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
+            getAppWidgetState(context, PreferencesGlanceStateDefinition, gid).widgetSettings()
+        }.getOrNull()
+        if (loaded == null) onGone() else { s = loaded; initial = loaded }
     }
 
     fun save() = scope.launch {
-        val gid = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
+        val gid = runCatching { GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId) }.getOrNull()
+            ?: return@launch onGone()
         val old = initial
         val changed = old == null || old.topics != s.topics || old.count != s.count
         updateAppWidgetState(context, gid) { p ->

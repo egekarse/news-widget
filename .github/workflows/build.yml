@@ -62,11 +62,18 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash scripts/emulator-test.sh
-      - uses: actions/upload-artifact@v4
+      - name: Share screenshots on the screenshots branch
         if: always()
-        with:
-          name: screenshots
-          path: shots
+        run: |
+          cp -r shots /tmp/shots
+          git config user.name "Lahza CI"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan screenshots
+          git rm -rfq .
+          cp /tmp/shots/* .
+          git add -A
+          git commit -qm "Screenshots of build ${{ github.run_number }}"
+          git push -qf origin screenshots
 
   release:
     needs: [build, test]
