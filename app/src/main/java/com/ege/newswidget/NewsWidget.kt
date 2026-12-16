@@ -204,7 +204,7 @@ private fun Thumb(a: Article, p: Palette, size: Dp) {
 @Composable
 private fun ArticleItem(line: Item, s: WidgetSettings, p: Palette, sz: (Float) -> TextUnit) {
     val a = line.a
-    val open = actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.link)))
+    val open = actionStartActivity(OpenArticle.intent(LocalContext.current, a))
     val meta = listOfNotNull(
         a.source.takeIf { s.showSource && it.isNotBlank() },
         timeAgo(a.time).takeIf { s.showTime && it.isNotBlank() },

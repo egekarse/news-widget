@@ -104,6 +104,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        OpenArticle.read(intent)
         val flow = applicationContext.appStore.data.map { it.appSettings() }
         setContent {
             val settings by flow.collectAsState(initial = null)
@@ -114,6 +115,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        OpenArticle.read(intent)
     }
 }
 
@@ -171,7 +177,11 @@ private class ArticleActions(
 private fun App(s: AppSettings) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var screen by rememberSaveable { mutableStateOf(Screen.NEWS) }
+    val activity = LocalContext.current as? ComponentActivity
+    // "screen" lets a link or a test open a page directly, e.g. settings.
+    var screen by rememberSaveable {
+        mutableStateOf(Screen.entries.find { it.name.equals(activity?.intent?.getStringExtra("screen"), true) } ?: Screen.NEWS)
+    }
     var topicId by rememberSaveable { mutableStateOf(s.topics.first()) }
     val topics = s.topics.mapNotNull { topicOf(it) }
     val topic = topics.find { it.id == topicId } ?: topics.first()
@@ -184,6 +194,17 @@ private fun App(s: AppSettings) {
             reading = a; readingOthers = others; backTo = screen; screen = Screen.READER
         }
     }
+
+    val pending by OpenArticle.pending.collectAsState()
+    LaunchedEffect(pending) {
+        pending?.let { a ->
+            OpenArticle.pending.value = null
+            context.editApp { it.copy(read = it.read - a.link + a.link) }
+            reading = a; readingOthers = emptyList(); backTo = Screen.NEWS; screen = Screen.READER
+        }
+    }
+    var update by remember { mutableStateOf<Updates.Release?>(null) }
+    LaunchedEffect(Unit) { update = Updates.newer(context) }
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
@@ -247,7 +268,9 @@ private fun App(s: AppSettings) {
     ) {
         val openMenu = { scope.launch { drawer.open() }; Unit }
         when (screen) {
-            Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
+            Screen.NEWS -> NewsScreen(s, topic, actions, openMenu, banner = {
+                update?.let { u -> UpdateBanner(u) { update = null } }
+            }) { screen = Screen.SEARCH }
             Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
             Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
             Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
@@ -266,13 +289,33 @@ private fun App(s: AppSettings) {
 }
 
 @Composable
+private fun UpdateBanner(u: Updates.Release, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.primaryContainer) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.update_ready, u.number), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.later)) }
+            Button(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.apkUrl))) } }) {
+                Text(stringResource(R.string.update))
+            }
+        }
+    }
+}
+
+@Composable
 private fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NewsScreen(s: AppSettings, topic: Topic, actions: ArticleActions, onMenu: () -> Unit, onSearch: () -> Unit) {
+private fun NewsScreen(
+    s: AppSettings, topic: Topic, actions: ArticleActions, onMenu: () -> Unit,
+    banner: @Composable () -> Unit = {}, onSearch: () -> Unit,
+) {
     val tabs = s.tabs()
     val pager = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
@@ -290,6 +333,7 @@ private fun NewsScreen(s: AppSettings, topic: Topic, actions: ArticleActions, on
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
+            banner()
             if (tabs.size > 1) {
                 val current = pager.currentPage.coerceIn(0, tabs.lastIndex)
                 ScrollableTabRow(selectedTabIndex = current, edgePadding = 8.dp) {
@@ -747,6 +791,24 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
 
             SectionTitle(stringResource(R.string.widget))
             Hint(stringResource(R.string.widget_hint))
+
+            SectionTitle(stringResource(R.string.about))
+            var checking by remember { mutableStateOf(false) }
+            var found by remember { mutableStateOf<Updates.Release?>(null) }
+            var upToDate by remember { mutableStateOf(false) }
+            Hint(stringResource(R.string.version, Updates.current(context).toInt()))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(enabled = !checking, onClick = {
+                    checking = true
+                    scope.launch { found = Updates.newer(context); upToDate = found == null; checking = false }
+                }) { Text(stringResource(R.string.check_updates)) }
+                found?.let { u ->
+                    Button(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.apkUrl))) } }) {
+                        Text(stringResource(R.string.update))
+                    }
+                }
+            }
+            if (upToDate) Hint(stringResource(R.string.up_to_date))
             Spacer(Modifier.height(32.dp))
         }
     }

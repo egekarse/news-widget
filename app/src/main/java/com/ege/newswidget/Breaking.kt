@@ -104,7 +104,7 @@ object Breaking {
             NotificationChannel(CHANNEL, context.getString(R.string.breaking_news), NotificationManager.IMPORTANCE_HIGH)
         )
         val open = PendingIntent.getActivity(
-            context, a.link.hashCode(), Intent(Intent.ACTION_VIEW, Uri.parse(a.link)),
+            context, a.link.hashCode(), OpenArticle.intent(context, a),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val outlets = story.map { it.source }.filter { it.isNotBlank() }.distinct().size

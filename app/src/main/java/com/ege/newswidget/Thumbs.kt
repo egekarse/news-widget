@@ -26,7 +26,8 @@ object Thumbs {
     /** Downloads what's missing and clears pictures no story uses any more. Runs off the main thread. */
     fun fetch(context: Context, articles: List<Article>, keep: Set<String>) {
         for (a in articles) {
-            val url = urlFor(a).ifBlank { continue }
+            val url = urlFor(a)
+            if (url.isBlank()) continue
             val f = file(context, url)
             if (f.exists()) continue
             runCatching { save(download(url), f) }
@@ -40,7 +41,7 @@ object Thumbs {
     private fun download(url: String): ByteArray {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000; c.readTimeout = 15_000
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Headlines")
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Lahza")
         try {
             check(c.responseCode == 200)
             return c.inputStream.use { it.readBytes() }

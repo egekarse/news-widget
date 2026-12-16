@@ -103,7 +103,7 @@ object ArticleText {
             if (r.length > 300) return r
         }
         val doc = runCatching {
-            Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Headlines").timeout(15_000).get()
+            Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Lahza").timeout(15_000).get()
         }.getOrNull() ?: return ReadResult.Unavailable
         if (isPaywalled(doc)) return ReadResult.Paywalled
         val lead = doc.selectFirst("meta[property=og:image]")?.absUrl("content").orEmpty().ifBlank { a.image }

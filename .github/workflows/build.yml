@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Lahza
 
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
         continue-on-error: true
         run: |
           grep -o 'https://[^"]*' app/src/main/java/com/ege/newswidget/Publishers.kt | while read -r u; do
-            n=$(curl -sL -m 20 -A "Mozilla/5.0 (Linux; Android) Headlines" "$u" | grep -o '<item' | wc -l)
+            n=$(curl -sL -m 20 -A "Mozilla/5.0 (Linux; Android) Lahza" "$u" | grep -o '<item' | wc -l)
             if [ "$n" -gt 0 ]; then echo "FEED OK $n $u"; else echo "FEED FAIL $u"; fi
           done
       - uses: actions/setup-java@v4
@@ -34,12 +34,53 @@ jobs:
             echo "$SIGNING_KEYSTORE_B64" | base64 -d > app/signing.keystore
           fi
       - run: ./gradlew --no-daemon assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk Lahza.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: Lahza.apk
+
+  # Opens the app on an Android emulator and saves screenshots. A crash stops the release.
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash scripts/emulator-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
+
+  release:
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Headlines.apk
-          gh release create "build-${{ github.run_number }}" Headlines.apk \
-            --title "Headlines build ${{ github.run_number }}" \
-            --notes "Download Headlines.apk on your phone and open it to install." \
+          gh release create "build-${{ github.run_number }}" Lahza.apk \
+            --title "Lahza build ${{ github.run_number }}" \
+            --notes "Download Lahza.apk on your phone and open it to install. It installs over the earlier version." \
             --latest

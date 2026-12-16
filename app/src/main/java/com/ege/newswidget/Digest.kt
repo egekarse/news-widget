@@ -70,7 +70,7 @@ object Digest {
                     .setContentText(a.title)
                     .setStyle(Notification.BigTextStyle().bigText(a.title))
                     .setGroup(GROUP)
-                    .setContentIntent(open(Intent(Intent.ACTION_VIEW, Uri.parse(a.link)), 2001 + i))
+                    .setContentIntent(open(OpenArticle.intent(context, a), 2001 + i))
                     .setAutoCancel(true)
                     .build(),
             )

@@ -75,7 +75,7 @@ object Feeds {
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
         c.instanceFollowRedirects = true
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Headlines")
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Lahza")
         try {
             check(c.responseCode == 200) { "HTTP ${c.responseCode}" }
             return c.inputStream.bufferedReader().use { it.readText() }

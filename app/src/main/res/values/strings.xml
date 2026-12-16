@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Headlines</string>
-    <string name="widget_description">Headlines from the countries and topics you pick</string>
+    <string name="app_name">Lahza</string>
+    <string name="widget_description">Lahza from the countries and topics you pick</string>
 
     <string name="region_world">World</string>
     <string name="region_turkiye">Türkiye</string>
@@ -67,7 +67,7 @@
     <string name="widget_countries_hint">Each country gets its own section in the widget.</string>
     <string name="topics">Topics</string>
     <string name="widget_topics_hint">With several topics, they take turns filling each section.</string>
-    <string name="headlines_per_country">Headlines per country</string>
+    <string name="headlines_per_country">Lahza per country</string>
     <string name="layout">Layout</string>
     <string name="theme">Theme</string>
     <string name="opacity">Background opacity: %1$d%%</string>
@@ -110,15 +110,15 @@
     <string name="lang_phone">Phone language</string>
     <string name="breaking_news">Breaking news</string>
     <string name="breaking_alerts">Breaking news alerts</string>
-    <string name="breaking_hint">Every 15 minutes, Headlines checks the outlets of the countries you watch. When several of them run the same story within the hour, or a headline is marked breaking (son dakika, última hora…), you get a notification.</string>
+    <string name="breaking_hint">Every 15 minutes, Lahza checks the outlets of the countries you watch. When several of them run the same story within the hour, or a headline is marked breaking (son dakika, última hora…), you get a notification.</string>
     <string name="breaking_countries">Countries to watch</string>
     <string name="alert_words">Alert words</string>
     <string name="alert_words_hint">You get a notification when a new story mentions one of these.</string>
-    <string name="notifications_off">Notifications are off for Headlines. Turn them on in your phone\'s settings to get alerts.</string>
+    <string name="notifications_off">Notifications are off for Lahza. Turn them on in your phone\'s settings to get alerts.</string>
     <string name="hidden_sources">Hidden sources</string>
     <string name="hidden_sources_hint">Tap a source to show it again.</string>
     <string name="widget">Widget</string>
-    <string name="widget_hint">Long-press an empty spot on your home screen, open Widgets and add Headlines. Each widget has its own settings: countries, topics, layout, theme and more. Open them from the sliders icon on the widget.</string>
+    <string name="widget_hint">Long-press an empty spot on your home screen, open Widgets and add Lahza. Each widget has its own settings: countries, topics, layout, theme and more. Open them from the sliders icon on the widget.</string>
     <string name="topic_latest">Latest</string>
     <string name="alert_sensitivity">When to alert</string>
     <string name="sens_low">Only the biggest stories</string>
@@ -146,9 +146,9 @@
     <string name="past_day">Past 24 hours</string>
     <string name="past_week">Past week</string>
     <string name="background">Background</string>
-    <string name="battery_ok">Headlines can run in the background without limits.</string>
+    <string name="battery_ok">Lahza can run in the background without limits.</string>
     <string name="battery_limited">Battery saving can delay alerts and digests.</string>
-    <string name="battery_button">Turn off battery saving for Headlines</string>
+    <string name="battery_button">Turn off battery saving for Lahza</string>
     <string name="open_with">Open articles in</string>
     <string name="open_reader">Reader</string>
     <string name="open_in_app_browser">In-app browser</string>
@@ -177,4 +177,11 @@
     <string name="article_view">Article</string>
     <string name="reading_default">Open stories in reading mode</string>
     <string name="reading_default_hint">Reading mode shows only the text, in your reading settings. Otherwise stories open with their pictures.</string>
+    <string name="update_ready">Build %1$d is ready to install.</string>
+    <string name="later">Later</string>
+    <string name="update">Update</string>
+    <string name="about">About</string>
+    <string name="version">Version: build %1$d</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="up_to_date">You have the latest version.</string>
 </resources>

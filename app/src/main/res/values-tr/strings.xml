@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Manşetler</string>
+    <string name="app_name">Lahza</string>
     <string name="widget_description">Seçtiğin ülke ve konulardan manşetler</string>
 
     <string name="region_world">Dünya</string>
@@ -110,15 +110,15 @@
     <string name="lang_phone">Telefonun dili</string>
     <string name="breaking_news">Son dakika</string>
     <string name="breaking_alerts">Son dakika bildirimleri</string>
-    <string name="breaking_hint">Manşetler her 15 dakikada bir takip ettiğin ülkelerin kaynaklarına bakar. Birkaç kaynak bir saat içinde aynı haberi verirse ya da bir manşet son dakika olarak işaretlenirse bildirim alırsın.</string>
+    <string name="breaking_hint">Lahza her 15 dakikada bir takip ettiğin ülkelerin kaynaklarına bakar. Birkaç kaynak bir saat içinde aynı haberi verirse ya da bir manşet son dakika olarak işaretlenirse bildirim alırsın.</string>
     <string name="breaking_countries">Takip edilen ülkeler</string>
     <string name="alert_words">Uyarı kelimeleri</string>
     <string name="alert_words_hint">Bunlardan birini içeren yeni bir haber çıkınca bildirim alırsın.</string>
-    <string name="notifications_off">Manşetler için bildirimler kapalı. Uyarı almak için telefon ayarlarından aç.</string>
+    <string name="notifications_off">Lahza için bildirimler kapalı. Uyarı almak için telefon ayarlarından aç.</string>
     <string name="hidden_sources">Gizlenen kaynaklar</string>
     <string name="hidden_sources_hint">Tekrar göstermek için kaynağa dokun.</string>
     <string name="widget">Widget</string>
-    <string name="widget_hint">Ana ekranında boş bir yere uzun bas, Widget\'lar\'ı aç ve Manşetler\'i ekle. Her widget\'ın kendi ayarları var: ülkeler, konular, düzen, tema ve daha fazlası. Bunları widget\'taki kaydırıcı simgesinden açabilirsin.</string>
+    <string name="widget_hint">Ana ekranında boş bir yere uzun bas, Widget\'lar\'ı aç ve Lahza\'i ekle. Her widget\'ın kendi ayarları var: ülkeler, konular, düzen, tema ve daha fazlası. Bunları widget\'taki kaydırıcı simgesinden açabilirsin.</string>
     <string name="topic_latest">Son haberler</string>
     <string name="alert_sensitivity">Ne zaman uyarılsın</string>
     <string name="sens_low">Sadece en büyük haberler</string>
@@ -146,9 +146,9 @@
     <string name="past_day">Son 24 saat</string>
     <string name="past_week">Son 1 hafta</string>
     <string name="background">Arka plan</string>
-    <string name="battery_ok">Manşetler arka planda sınırsız çalışabiliyor.</string>
+    <string name="battery_ok">Lahza arka planda sınırsız çalışabiliyor.</string>
     <string name="battery_limited">Pil tasarrufu uyarıları ve özetleri geciktirebilir.</string>
-    <string name="battery_button">Manşetler için pil tasarrufunu kapat</string>
+    <string name="battery_button">Lahza için pil tasarrufunu kapat</string>
     <string name="open_with">Haberleri şurada aç</string>
     <string name="open_reader">Okuyucu</string>
     <string name="open_in_app_browser">Uygulama içi tarayıcı</string>
@@ -177,4 +177,11 @@
     <string name="article_view">Haber</string>
     <string name="reading_default">Haberleri okuma modunda aç</string>
     <string name="reading_default_hint">Okuma modu sadece metni, okuma ayarlarınla gösterir. Kapalıyken haberler görselleriyle açılır.</string>
+    <string name="update_ready">Sürüm %1$d yüklenmeye hazır.</string>
+    <string name="later">Sonra</string>
+    <string name="update">Güncelle</string>
+    <string name="about">Hakkında</string>
+    <string name="version">Sürüm: %1$d</string>
+    <string name="check_updates">Güncellemeleri denetle</string>
+    <string name="up_to_date">En son sürümü kullanıyorsun.</string>
 </resources>
