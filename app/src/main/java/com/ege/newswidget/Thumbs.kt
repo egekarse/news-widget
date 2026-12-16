@@ -9,7 +9,7 @@ import java.net.URL
 
 /** Small square pictures for the widget, saved as files because widgets can't load from the web. */
 object Thumbs {
-    private const val SIZE = 144
+    private const val SIZE = 120
 
     fun file(context: Context, url: String) =
         File(context.filesDir, "thumbs").apply { mkdirs() }.resolve(url.hashCode().toUInt().toString() + ".jpg")
@@ -20,7 +20,10 @@ object Thumbs {
     fun load(context: Context, a: Article): Bitmap? {
         val url = urlFor(a).ifBlank { return null }
         val f = file(context, url)
-        return if (f.exists()) BitmapFactory.decodeFile(f.path) else null
+        // A smaller pixel format keeps big widgets under Android's memory limit for widgets.
+        return if (f.exists()) BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply {
+            inPreferredConfig = Bitmap.Config.RGB_565
+        }) else null
     }
 
     /** Downloads what's missing and clears pictures no story uses any more. Runs off the main thread. */

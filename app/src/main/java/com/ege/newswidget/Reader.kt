@@ -267,7 +267,10 @@ fun ReaderScreen(
                 }
             }
             item {
-                val meta = listOf(shown.source, timeAgo(shown.time)).filter { it.isNotBlank() }.joinToString(" · ")
+                val minutes = (result as? ReadResult.Text)?.let { r -> (r.length / 1100).coerceAtLeast(1) }
+                val meta = listOfNotNull(
+                    shown.source, timeAgo(shown.time), minutes?.let { stringResource(R.string.minutes_read, it) },
+                ).filter { it.isNotBlank() }.joinToString(" · ")
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(8.dp))
                 Text(

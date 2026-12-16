@@ -378,7 +378,9 @@ private fun NewsScreen(
 ) {
     val context = LocalContext.current
     val tabs = s.tabs()
-    val pager = rememberPagerState(pageCount = { tabs.size })
+    // The page count follows the settings when countries are added or removed.
+    val tabCount = androidx.compose.runtime.rememberUpdatedState(tabs.size)
+    val pager = rememberPagerState(pageCount = { tabCount.value })
     val scope = rememberCoroutineScope()
     Scaffold(
         topBar = {

@@ -197,4 +197,5 @@
     <string name="notifications">Bildirimler</string>
     <string name="start_reading">Okumaya başla</string>
     <string name="quiet_nights">Gece sessiz (23:00 ile 07:00 arası)</string>
+    <string name="minutes_read">%1$d dk okuma</string>
 </resources>
