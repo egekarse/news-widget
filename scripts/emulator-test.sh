@@ -10,11 +10,9 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity
 sleep 8; shot 00-welcome
-# Tap "Start reading" (the welcome's last button) by scrolling down and tapping near the bottom.
-adb shell input swipe 500 1800 500 200 200
-sleep 2
-adb shell input tap 540 2150
-sleep 20; shot 01-news
+adb shell am force-stop $PKG
+adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
+sleep 25; shot 01-news
 adb shell input swipe 900 1300 150 1300 250
 sleep 12; shot 02-next-tab
 adb shell cmd statusbar collapse; sleep 6; adb shell input tap 80 180

@@ -95,6 +95,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -109,6 +110,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) opened.value = OpenArticle.read(intent)
+        // Lets automated tests go straight to the news.
+        if (intent?.getBooleanExtra("skip_welcome", false) == true) {
+            lifecycleScope.launch { editApp { it.copy(onboarded = true) } }
+        }
         val flow = applicationContext.appStore.data.map { it.appSettings() }
         setContent {
             val settings by flow.collectAsState(initial = null)
