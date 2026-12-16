@@ -200,9 +200,10 @@ private fun App(s: AppSettings) {
     val pending by OpenArticle.pending.collectAsState()
     LaunchedEffect(pending) {
         pending?.let { a ->
-            OpenArticle.pending.value = null
-            context.editApp { it.copy(read = it.read - a.link + a.link) }
+            // Show the story first: clearing the flag restarts this effect.
             reading = a; readingOthers = emptyList(); backTo = Screen.NEWS; screen = Screen.READER
+            scope.launch { context.editApp { it.copy(read = it.read - a.link + a.link) } }
+            OpenArticle.pending.value = null
         }
     }
     var update by remember { mutableStateOf<Updates.Release?>(null) }
@@ -392,7 +393,9 @@ private fun NewsScreen(
             }
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
-                FeedView("${r.name}|${topic.id}", s, actions) { Feeds.fetchTopic(r, topic) }
+                FeedView("${r.name}|${topic.id}", s, actions) {
+                    if (topic.id == "TOP") Feeds.topWithOutlets(r) else Feeds.fetchTopic(r, topic)
+                }
             }
         }
     }
@@ -503,13 +506,22 @@ private fun ArticleRow(
         Column(Modifier.weight(1f).alpha(if (read) 0.55f else 1f)) {
             val meta = listOf(a.source, timeAgo(a.time)).filter { it.isNotBlank() }.joinToString(" · ")
             if (meta.isNotEmpty()) {
-                Text(
-                    meta,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val icon = (listOf(a) + others).firstOrNull { it.icon.isNotBlank() }?.icon
+                    if (icon != null) {
+                        AsyncImage(
+                            model = icon, contentDescription = null,
+                            modifier = Modifier.padding(end = 6.dp).size(16.dp).clip(RoundedCornerShape(4.dp)),
+                        )
+                    }
+                    Text(
+                        meta,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             Text(
                 a.title,

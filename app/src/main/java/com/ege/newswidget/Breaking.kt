@@ -50,6 +50,12 @@ object Breaking {
     private fun words(title: String) = norm(title).split(Regex("[^\\p{L}\\p{N}]+"))
         .filter { it.length >= 4 && it !in STOP }.map { it.take(6) }.toSet()
 
+    /** Whether two headlines look like the same story. */
+    fun sameStory(a: Article, b: Article): Boolean {
+        val wa = words(a.title); val wb = words(b.title)
+        return wa.size >= 2 && wb.size >= 2 && similar(wa, wb)
+    }
+
     private fun similar(a: Set<String>, b: Set<String>): Boolean {
         val shared = a.intersect(b).size
         return shared >= 3 || (shared >= 2 && shared.toDouble() / (a + b).size >= 0.25)

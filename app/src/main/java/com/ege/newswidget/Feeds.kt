@@ -52,6 +52,25 @@ object Feeds {
         lists.flatten().distinctBy { it.title.lowercase() }.sortedByDescending { it.time }
     }
 
+    /**
+     * The country's top stories, each followed by the same story from the country's own outlets.
+     * That gives the stories pictures, a free version to read, and "more outlets" on their cards.
+     */
+    suspend fun topWithOutlets(r: Region): List<Article> = coroutineScope {
+        val top = async { fetchTopic(r, topicOf("TOP")!!) }
+        val outlets = async { runCatching { fetchLatest(r) }.getOrDefault(emptyList()) }
+        val t = top.await()
+        val o = outlets.await()
+        withContext(Dispatchers.Default) {
+            val used = HashSet<String>()
+            t.flatMap { a ->
+                val same = o.filter { it.link !in used && Breaking.sameStory(a, it) }.take(4)
+                used += same.map { it.link }
+                listOf(a) + same
+            }
+        }
+    }
+
     /** Takes articles from each topic in turn, skipping repeats. */
     suspend fun fetchMix(r: Region, topicIds: List<String>, count: Int): List<Article> {
         val lists = topicIds.mapNotNull { topicOf(it) }.map { t ->
