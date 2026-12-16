@@ -118,7 +118,7 @@
     <string name="hidden_sources">Gizlenen kaynaklar</string>
     <string name="hidden_sources_hint">Tekrar göstermek için kaynağa dokun.</string>
     <string name="widget">Widget</string>
-    <string name="widget_hint">Ana ekranında boş bir yere uzun bas, Widget\'lar\'ı aç ve Lahza\'i ekle. Her widget\'ın kendi ayarları var: ülkeler, konular, düzen, tema ve daha fazlası. Bunları widget\'taki kaydırıcı simgesinden açabilirsin.</string>
+    <string name="widget_hint">Ana ekranında boş bir yere uzun bas, Widget\'lar\'ı aç ve Lahza\'yı ekle. Her widget\'ın kendi ayarları var: ülkeler, konular, düzen, tema ve daha fazlası. Bunları widget\'taki kaydırıcı simgesinden açabilirsin.</string>
     <string name="topic_latest">Son haberler</string>
     <string name="alert_sensitivity">Ne zaman uyarılsın</string>
     <string name="sens_low">Sadece en büyük haberler</string>
