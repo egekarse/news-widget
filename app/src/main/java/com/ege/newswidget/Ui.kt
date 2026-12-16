@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -36,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -54,6 +54,12 @@ fun AppTheme(mode: AppThemeMode = AppThemeMode.WALLPAPER, content: @Composable (
     if (mode == AppThemeMode.BLACK) scheme = scheme.copy(background = Color.Black, surface = Color.Black)
     MaterialTheme(colorScheme = scheme, content = content)
 }
+
+@Composable
+fun regionName(r: Region) = stringResource(r.labelRes)
+
+@Composable
+fun topicName(t: Topic) = t.labelRes?.let { stringResource(it) } ?: t.keyword.orEmpty()
 
 @Composable
 fun SectionTitle(text: String) {
@@ -84,7 +90,7 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> ChoiceChips(
-    options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit,
+    options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit,
     swatch: ((T) -> Color?)? = null,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -121,12 +127,38 @@ fun RegionPicker(selected: List<Region>, onChange: (List<Region>) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
-            Text("${r.flag}  ${r.label}", style = MaterialTheme.typography.bodyLarge)
+            Text("${r.flag}  ${regionName(r)}", style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
 
-/** Preset sections plus the user's own keywords. Never lets the list go empty. */
+/** Removable word chips plus a field to add one. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun WordEditor(words: List<String>, onRemove: (String) -> Unit, onAdd: (String) -> Unit) {
+    if (words.isNotEmpty()) {
+        Hint(stringResource(R.string.your_keywords))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            words.forEach { w -> FilterChip(selected = true, onClick = { onRemove(w) }, label = { Text("$w  ✕") }) }
+        }
+    }
+    var word by remember { mutableStateOf("") }
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = word,
+            onValueChange = { word = it.take(60) },
+            label = { Text(stringResource(R.string.add_keyword)) },
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(
+            enabled = word.isNotBlank(),
+            onClick = { onAdd(word.trim().replace(Regex("\\s+"), " ")); word = "" },
+        ) { Text(stringResource(R.string.add)) }
+    }
+}
+
+/** Preset topics plus the user's own keywords. Never lets the list go empty. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TopicPicker(selected: List<String>, onChange: (List<String>) -> Unit) {
@@ -136,36 +168,13 @@ fun TopicPicker(selected: List<String>, onChange: (List<String>) -> Unit) {
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PRESET_TOPICS.forEach { t ->
-            FilterChip(selected = t.id in selected, onClick = { toggle(t.id) }, label = { Text(t.label) })
+            FilterChip(selected = t.id in selected, onClick = { toggle(t.id) }, label = { Text(topicName(t)) })
         }
     }
     val custom = selected.mapNotNull { topicOf(it) }.filter { it.isCustom }
-    if (custom.isNotEmpty()) {
-        Hint("Your keywords (tap to remove)")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            custom.forEach { t ->
-                FilterChip(selected = true, onClick = { toggle(t.id) }, label = { Text("${t.label}  ✕") })
-            }
-        }
-    }
-    var word by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = word,
-                onValueChange = { word = it.take(60) },
-                label = { Text("Add a keyword, e.g. Barcelona") },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(
-                enabled = word.isNotBlank(),
-                onClick = {
-                    val id = keywordTopicId(word)
-                    if (id !in selected) onChange(selected + id)
-                    word = ""
-                },
-            ) { Text("Add") }
-        }
-    }
+    WordEditor(
+        custom.map { it.keyword.orEmpty() },
+        onRemove = { toggle(keywordTopicId(it)) },
+        onAdd = { val id = keywordTopicId(it); if (id !in selected) onChange(selected + id) },
+    )
 }

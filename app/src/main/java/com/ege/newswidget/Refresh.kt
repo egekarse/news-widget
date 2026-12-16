@@ -16,8 +16,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
 private const val KEY_ID = "id"
@@ -55,7 +53,7 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         for (id in ids) {
             val s = getAppWidgetState(ctx, PreferencesGlanceStateDefinition, id).widgetSettings()
             val results = s.regions.associateWith { r ->
-                withContext(Dispatchers.IO) { runCatching { Feeds.fetchMix(r, s.topics, s.count) } }
+                runCatching { Feeds.fetchMix(r, s.topics, s.count) }
             }
             updateAppWidgetState(ctx, id) { p ->
                 results.forEach { (r, res) -> res.getOrNull()?.let { p[Keys.items(r)] = encode(it) } }

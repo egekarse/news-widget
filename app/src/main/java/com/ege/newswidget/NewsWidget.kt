@@ -122,9 +122,9 @@ private fun WidgetContent(appWidgetId: Int) {
     val lines = buildList {
         val showNames = s.showSectionNames && s.regions.size > 1
         for (r in s.regions) {
-            if (showNames) add(Header(r.label.uppercase()))
+            if (showNames) add(Header(context.getString(r.labelRes).uppercase()))
             val list = decode(prefs[Keys.items(r)])
-            if (list.isEmpty()) add(Note(if (error != null) "Couldn't load ${r.label}. Tap refresh to retry." else "Loading…"))
+            if (list.isEmpty()) add(Note(if (error != null) context.getString(R.string.couldnt_load_region, context.getString(r.labelRes)) else context.getString(R.string.loading)))
             else list.forEachIndexed { i, a -> add(Item(a, i)) }
         }
     }
@@ -144,19 +144,19 @@ private fun WidgetContent(appWidgetId: Int) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(GlanceModifier.defaultWeight().clickable(actionStartActivity(Intent(context, MainActivity::class.java)))) {
                     Text(
-                        s.title.ifBlank { "Headlines" },
+                        s.title.ifBlank { context.getString(R.string.app_name) },
                         maxLines = 1,
                         style = TextStyle(color = p.text, fontSize = sz(16f), fontWeight = FontWeight.Bold),
                     )
                     val status = when {
-                        updated == null -> "Loading…"
-                        else -> "Updated " + DateFormat.getTimeFormat(context).format(Date(updated)) +
-                            if (error != null) " · offline" else ""
+                        updated == null -> context.getString(R.string.loading)
+                        else -> context.getString(R.string.updated_at, DateFormat.getTimeFormat(context).format(Date(updated))) +
+                            if (error != null) " · " + context.getString(R.string.offline) else ""
                     }
                     Text(status, style = TextStyle(color = p.sub, fontSize = sz(11f)))
                 }
-                IconButton(R.drawable.ic_refresh, "Refresh", p.sub, actionRunCallback<RefreshAction>())
-                IconButton(R.drawable.ic_settings, "Settings", p.sub, actionStartActivity(settingsIntent))
+                IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>())
+                IconButton(R.drawable.ic_settings, context.getString(R.string.settings), p.sub, actionStartActivity(settingsIntent))
             }
         }
         LazyColumn(GlanceModifier.fillMaxSize().padding(end = 10.dp)) {

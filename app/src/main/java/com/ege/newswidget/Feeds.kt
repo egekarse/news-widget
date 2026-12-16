@@ -1,6 +1,11 @@
 package com.ege.newswidget
 
 import android.util.Xml
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
 import java.io.StringReader
 import java.net.HttpURLConnection
@@ -10,28 +15,48 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 object Feeds {
-    private fun url(r: Region, t: Topic): String {
-        val loc = "hl=${r.hl}&gl=${r.gl}&ceid=${r.ceid}"
+    private fun loc(r: Region) = "hl=${r.hl}&gl=${r.gl}&ceid=${r.ceid}"
+
+    private fun googleUrl(r: Region, t: Topic): String {
         val search = t.keyword ?: t.queries?.let { it[r.lang] ?: it["en"] }
         return when {
             search != null ->
-                "https://news.google.com/rss/search?q=" + URLEncoder.encode("$search when:2d", "UTF-8") + "&$loc"
-            t.section != null -> "https://news.google.com/rss/headlines/section/topic/${t.section}?$loc"
+                "https://news.google.com/rss/search?q=" + URLEncoder.encode("$search when:2d", "UTF-8") + "&${loc(r)}"
+            t.section != null -> "https://news.google.com/rss/headlines/section/topic/${t.section}?${loc(r)}"
             // "Top stories" for World means world news, not US news.
-            r == Region.WORLD -> "https://news.google.com/rss/headlines/section/topic/WORLD?$loc"
-            else -> "https://news.google.com/rss?$loc"
+            r == Region.WORLD -> "https://news.google.com/rss/headlines/section/topic/WORLD?${loc(r)}"
+            // Google's top stories for the country: the most popular news there.
+            else -> "https://news.google.com/rss?${loc(r)}"
         }
     }
 
-    /** All articles of one topic, newest feed order. */
-    fun fetchTopic(r: Region, t: Topic): List<Article> = parse(get(url(r, t)))
+    /** All articles of one topic. "Latest" merges the country's own outlets, newest first. */
+    suspend fun fetchTopic(r: Region, t: Topic): List<Article> =
+        if (t.id == LATEST) fetchLatest(r) else withContext(Dispatchers.IO) { parse(get(googleUrl(r, t)), google = true) }
+
+    /** Google News search, optionally limited to a time window like "1h". */
+    suspend fun search(r: Region, q: String, window: String? = null): List<Article> = withContext(Dispatchers.IO) {
+        val term = if (window != null) "$q when:$window" else q
+        parse(get("https://news.google.com/rss/search?q=" + URLEncoder.encode(term, "UTF-8") + "&" + loc(r)), google = true)
+    }
+
+    /** Every outlet of the country at once; one that fails is skipped. */
+    suspend fun fetchLatest(r: Region): List<Article> = coroutineScope {
+        val lists = PUBLISHERS[r].orEmpty().map { p ->
+            async(Dispatchers.IO) {
+                runCatching { parse(get(p.url), google = false).map { it.copy(source = p.name) } }.getOrDefault(emptyList())
+            }
+        }.awaitAll()
+        check(lists.any { it.isNotEmpty() }) { "No outlets answered for ${r.name}" }
+        lists.flatten().distinctBy { it.title.lowercase() }.sortedByDescending { it.time }
+    }
 
     /** Takes articles from each topic in turn, skipping repeats. */
-    fun fetchMix(r: Region, topicIds: List<String>, count: Int): List<Article> {
+    suspend fun fetchMix(r: Region, topicIds: List<String>, count: Int): List<Article> {
         val lists = topicIds.mapNotNull { topicOf(it) }.map { t ->
             runCatching { fetchTopic(r, t) }.getOrDefault(emptyList())
         }
-        check(lists.any { it.isNotEmpty() }) { "No news for ${r.label}" }
+        check(lists.any { it.isNotEmpty() }) { "No news for ${r.name}" }
         val out = LinkedHashMap<String, Article>()
         var i = 0
         while (out.size < count && lists.any { i < it.size }) {
@@ -48,6 +73,7 @@ object Feeds {
         val c = URL(u).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
+        c.instanceFollowRedirects = true
         c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Headlines")
         try {
             check(c.responseCode == 200) { "HTTP ${c.responseCode}" }
@@ -57,13 +83,24 @@ object Feeds {
         }
     }
 
-    private val dateFormat = ThreadLocal.withInitial {
-        SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", Locale.US)
+    private val dateFormats = listOf(
+        "EEE, dd MMM yyyy HH:mm:ss zzz", "EEE, dd MMM yyyy HH:mm:ss Z", "EEE, d MMM yyyy HH:mm:ss Z",
+        "EEE, d MMM yyyy HH:mm:ss zzz", "dd MMM yyyy HH:mm:ss Z", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+    )
+
+    private fun parseDate(s: String): Long {
+        val t = s.trim()
+        if (t.isEmpty()) return 0L
+        for (f in dateFormats) {
+            runCatching { SimpleDateFormat(f, Locale.US).apply { isLenient = false }.parse(t)?.time }
+                .getOrNull()?.let { return it }
+        }
+        return 0L
     }
 
-    private fun parse(xml: String): List<Article> {
+    private fun parse(xml: String, google: Boolean): List<Article> {
         val p = Xml.newPullParser()
-        p.setInput(StringReader(xml))
+        p.setInput(StringReader(xml.trimStart()))
         val out = mutableListOf<Article>()
         var inItem = false
         var title = ""; var link = ""; var source = ""; var date = ""
@@ -76,14 +113,14 @@ object Feeds {
                     "title" -> title = p.nextText()
                     "link" -> link = p.nextText()
                     "source" -> source = p.nextText()
-                    "pubDate" -> date = p.nextText()
+                    "pubDate", "dc:date" -> if (date.isEmpty()) date = p.nextText()
                 }
             } else if (ev == XmlPullParser.END_TAG && p.name == "item") {
                 inItem = false
                 if (title.isNotBlank() && link.isNotBlank()) {
                     val src = flat(source)
-                    val time = runCatching { dateFormat.get()!!.parse(date.trim())?.time }.getOrNull() ?: 0L
-                    out += Article(cleanTitle(flat(title), src), link.trim(), src, time)
+                    val t = flat(title)
+                    out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date))
                 }
             }
             ev = p.next()
@@ -93,7 +130,7 @@ object Feeds {
 
     private fun flat(s: String) = s.replace(Regex("\\s+"), " ").trim()
 
-    /** "Title - Source" -> "Title" */
+    /** Google adds " - Source" to every title. */
     private fun cleanTitle(t: String, source: String): String {
         if (source.isNotEmpty() && t.endsWith(" - $source")) return t.dropLast(source.length + 3)
         val i = t.lastIndexOf(" - ")

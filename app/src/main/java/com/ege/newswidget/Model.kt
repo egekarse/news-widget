@@ -1,5 +1,6 @@
 package com.ege.newswidget
 
+import android.content.Context
 import android.text.format.DateUtils
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -9,61 +10,65 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
 enum class Region(
-    val label: String, val flag: String,
+    val labelRes: Int, val flag: String,
     val hl: String, val gl: String, val ceid: String, val lang: String,
 ) {
-    WORLD("World", "🌍", "en-US", "US", "US:en", "en"),
-    TURKIYE("Türkiye", "🇹🇷", "tr", "TR", "TR:tr", "tr"),
-    SPAIN("Spain", "🇪🇸", "es", "ES", "ES:es", "es"),
-    UK("United Kingdom", "🇬🇧", "en-GB", "GB", "GB:en", "en"),
-    USA("United States", "🇺🇸", "en-US", "US", "US:en", "en"),
-    GERMANY("Germany", "🇩🇪", "de", "DE", "DE:de", "de"),
-    FRANCE("France", "🇫🇷", "fr", "FR", "FR:fr", "fr"),
-    ITALY("Italy", "🇮🇹", "it", "IT", "IT:it", "it"),
+    WORLD(R.string.region_world, "🌍", "en-US", "US", "US:en", "en"),
+    TURKIYE(R.string.region_turkiye, "🇹🇷", "tr", "TR", "TR:tr", "tr"),
+    SPAIN(R.string.region_spain, "🇪🇸", "es", "ES", "ES:es", "es"),
+    UK(R.string.region_uk, "🇬🇧", "en-GB", "GB", "GB:en", "en"),
+    USA(R.string.region_usa, "🇺🇸", "en-US", "US", "US:en", "en"),
+    GERMANY(R.string.region_germany, "🇩🇪", "de", "DE", "DE:de", "de"),
+    FRANCE(R.string.region_france, "🇫🇷", "fr", "FR", "FR:fr", "fr"),
+    ITALY(R.string.region_italy, "🇮🇹", "it", "IT", "IT:it", "it"),
 }
 
 /** A news section: a Google News topic, a search preset, or the user's own keyword. */
 data class Topic(
     val id: String,
-    val label: String,
+    val labelRes: Int? = null,
     val section: String? = null,
     val queries: Map<String, String>? = null,
     val keyword: String? = null,
 ) {
     val isCustom get() = keyword != null
+    fun label(ctx: Context) = labelRes?.let { ctx.getString(it) } ?: keyword.orEmpty()
 }
 
 private fun q(en: String, tr: String, es: String, de: String, fr: String, it: String) =
     mapOf("en" to en, "tr" to tr, "es" to es, "de" to de, "fr" to fr, "it" to it)
 
+const val LATEST = "LATEST"
+
 val PRESET_TOPICS = listOf(
-    Topic("TOP", "Top stories"),
-    Topic("WORLD", "World", section = "WORLD"),
-    Topic("NATION", "National", section = "NATION"),
-    Topic("BUSINESS", "Business", section = "BUSINESS"),
-    Topic("TECHNOLOGY", "Technology", section = "TECHNOLOGY"),
-    Topic("SCIENCE", "Science", section = "SCIENCE"),
-    Topic("HEALTH", "Health", section = "HEALTH"),
-    Topic("SPORTS", "Sports", section = "SPORTS"),
-    Topic("ENTERTAINMENT", "Entertainment", section = "ENTERTAINMENT"),
-    Topic("s:politics", "Politics", queries = q("politics", "siyaset", "política", "Politik", "politique", "politica")),
-    Topic("s:economy", "Economy", queries = q("economy", "ekonomi", "economía", "Wirtschaft", "économie", "economia")),
-    Topic("s:football", "Football", queries = q("football", "futbol", "fútbol", "Fußball", "football", "calcio")),
-    Topic("s:aviation", "Aviation", queries = q("aviation", "havacılık", "aviación", "Luftfahrt", "aviation", "aviazione")),
-    Topic("s:ai", "AI", queries = q("artificial intelligence", "yapay zeka", "inteligencia artificial", "künstliche Intelligenz", "intelligence artificielle", "intelligenza artificiale")),
-    Topic("s:crypto", "Crypto", queries = q("cryptocurrency", "kripto para", "criptomonedas", "Kryptowährung", "cryptomonnaie", "criptovalute")),
-    Topic("s:climate", "Climate", queries = q("climate", "iklim", "clima", "Klima", "climat", "clima")),
-    Topic("s:travel", "Travel", queries = q("travel", "seyahat", "viajes", "Reisen", "voyage", "viaggi")),
-    Topic("s:gaming", "Gaming", queries = q("video games", "video oyunları", "videojuegos", "Videospiele", "jeux vidéo", "videogiochi")),
-    Topic("s:cars", "Cars", queries = q("cars", "otomobil", "coches", "Autos", "automobile", "auto")),
-    Topic("s:space", "Space", queries = q("space exploration", "uzay", "espacio", "Raumfahrt", "espace", "spazio")),
-    Topic("s:culture", "Culture", queries = q("culture", "kültür sanat", "cultura", "Kultur", "culture", "cultura")),
+    Topic("TOP", R.string.topic_top),
+    Topic(LATEST, R.string.topic_latest),
+    Topic("WORLD", R.string.topic_world, section = "WORLD"),
+    Topic("NATION", R.string.topic_nation, section = "NATION"),
+    Topic("BUSINESS", R.string.topic_business, section = "BUSINESS"),
+    Topic("TECHNOLOGY", R.string.topic_technology, section = "TECHNOLOGY"),
+    Topic("SCIENCE", R.string.topic_science, section = "SCIENCE"),
+    Topic("HEALTH", R.string.topic_health, section = "HEALTH"),
+    Topic("SPORTS", R.string.topic_sports, section = "SPORTS"),
+    Topic("ENTERTAINMENT", R.string.topic_entertainment, section = "ENTERTAINMENT"),
+    Topic("s:politics", R.string.topic_politics, queries = q("politics", "siyaset", "política", "Politik", "politique", "politica")),
+    Topic("s:economy", R.string.topic_economy, queries = q("economy", "ekonomi", "economía", "Wirtschaft", "économie", "economia")),
+    Topic("s:football", R.string.topic_football, queries = q("football", "futbol", "fútbol", "Fußball", "football", "calcio")),
+    Topic("s:aviation", R.string.topic_aviation, queries = q("aviation", "havacılık", "aviación", "Luftfahrt", "aviation", "aviazione")),
+    Topic("s:ai", R.string.topic_ai, queries = q("artificial intelligence", "yapay zeka", "inteligencia artificial", "künstliche Intelligenz", "intelligence artificielle", "intelligenza artificiale")),
+    Topic("s:crypto", R.string.topic_crypto, queries = q("cryptocurrency", "kripto para", "criptomonedas", "Kryptowährung", "cryptomonnaie", "criptovalute")),
+    Topic("s:climate", R.string.topic_climate, queries = q("climate", "iklim", "clima", "Klima", "climat", "clima")),
+    Topic("s:travel", R.string.topic_travel, queries = q("travel", "seyahat", "viajes", "Reisen", "voyage", "viaggi")),
+    Topic("s:gaming", R.string.topic_gaming, queries = q("video games", "video oyunları", "videojuegos", "Videospiele", "jeux vidéo", "videogiochi")),
+    Topic("s:cars", R.string.topic_cars, queries = q("cars", "otomobil", "coches", "Autos", "automobile", "auto")),
+    Topic("s:space", R.string.topic_space, queries = q("space exploration", "uzay", "espacio", "Raumfahrt", "espace", "spazio")),
+    Topic("s:culture", R.string.topic_culture, queries = q("culture", "kültür sanat", "cultura", "Kultur", "culture", "cultura")),
 )
 
 fun topicOf(id: String): Topic? =
     PRESET_TOPICS.find { it.id == id }
         ?: id.removePrefix("k:").takeIf { id.startsWith("k:") && it.isNotBlank() }
-            ?.let { Topic(id, it, keyword = it) }
+            ?.let { Topic(id, keyword = it) }
 
 fun keywordTopicId(word: String) = "k:" + word.trim().replace(Regex("\\s+"), " ")
 
@@ -93,24 +98,26 @@ fun topicsOf(s: String?): List<String>? =
 
 // ---------- Widget settings ----------
 
-enum class WidgetLayout(val label: String) {
-    LIST("List"), COMPACT("Compact"), CARDS("Cards"), FEATURED("Featured"), NUMBERED("Numbered"),
+enum class WidgetLayout(val labelRes: Int) {
+    LIST(R.string.layout_list), COMPACT(R.string.layout_compact), CARDS(R.string.layout_cards),
+    FEATURED(R.string.layout_featured), NUMBERED(R.string.layout_numbered),
 }
 
-enum class WidgetTheme(val label: String, val swatch: Long?) {
-    WALLPAPER("Wallpaper colors", null),
-    SYSTEM("Light / dark auto", 0xFF9AA0A6),
-    LIGHT("Light", 0xFFFFFFFF),
-    DARK("Dark", 0xFF202124),
-    BLACK("Black", 0xFF000000),
-    PAPER("Paper", 0xFFF6EEDC),
-    MIDNIGHT("Midnight", 0xFF0E1A2B),
-    FOREST("Forest", 0xFF14241C),
-    ROSE("Rose", 0xFFFFE0E7),
+enum class WidgetTheme(val labelRes: Int, val swatch: Long?) {
+    WALLPAPER(R.string.theme_wallpaper, null),
+    SYSTEM(R.string.theme_system, 0xFF9AA0A6),
+    LIGHT(R.string.theme_light, 0xFFFFFFFF),
+    DARK(R.string.theme_dark, 0xFF202124),
+    BLACK(R.string.theme_black, 0xFF000000),
+    PAPER(R.string.theme_paper, 0xFFF6EEDC),
+    MIDNIGHT(R.string.theme_midnight, 0xFF0E1A2B),
+    FOREST(R.string.theme_forest, 0xFF14241C),
+    ROSE(R.string.theme_rose, 0xFFFFE0E7),
 }
 
-enum class TextSize(val label: String, val scale: Float) {
-    SMALL("Small", 0.88f), NORMAL("Normal", 1f), LARGE("Large", 1.15f), HUGE("Huge", 1.3f),
+enum class TextSize(val labelRes: Int, val scale: Float) {
+    SMALL(R.string.size_small, 0.88f), NORMAL(R.string.size_normal, 1f),
+    LARGE(R.string.size_large, 1.15f), HUGE(R.string.size_huge, 1.3f),
 }
 
 val COUNT_OPTIONS = listOf(1, 2, 3, 5, 7, 10, 15, 20)
@@ -127,7 +134,7 @@ data class WidgetSettings(
     val showSource: Boolean = true,
     val showTime: Boolean = false,
     val showSectionNames: Boolean = true,
-    val title: String = "Headlines",
+    val title: String = "",
 )
 
 object Keys {
