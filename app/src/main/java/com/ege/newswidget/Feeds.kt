@@ -58,9 +58,11 @@ object Feeds {
      */
     suspend fun topWithOutlets(r: Region, showEarly: (List<Article>) -> Unit = {}): List<Article> = coroutineScope {
         // Google's list first, on its own so it isn't slowed by the outlets, then the outlets.
-        val t = fetchTopic(r, topicOf("TOP")!!)
-        withContext(Dispatchers.Main) { showEarly(t) }
+        // If Google doesn't answer, the outlets' own latest news stands in.
+        val t = runCatching { fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())
+        if (t.isNotEmpty()) withContext(Dispatchers.Main) { showEarly(t) }
         val o = runCatching { fetchLatest(r) }.getOrDefault(emptyList())
+        if (t.isEmpty()) return@coroutineScope o.ifEmpty { error("No news for ${r.name}") }
         withContext(Dispatchers.Default) {
             val used = HashSet<String>()
             t.flatMap { a ->

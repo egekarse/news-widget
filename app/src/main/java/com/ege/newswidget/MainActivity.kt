@@ -446,9 +446,9 @@ private object NewsCache {
         if (!f.exists()) null else (f.lastModified() to decode(f.readText())).also { map[key] = it }
     }.getOrNull()
 
-    fun save(context: Context, key: String, list: List<Article>) {
-        map[key] = System.currentTimeMillis() to list
-        runCatching { file(context, key).writeText(encode(list)) }
+    fun save(context: Context, key: String, list: List<Article>, fresh: Boolean = true) {
+        map[key] = (if (fresh) System.currentTimeMillis() else 0L) to list
+        runCatching { file(context, key).apply { writeText(encode(list)); if (!fresh) setLastModified(0L) } }
     }
 }
 
@@ -473,9 +473,17 @@ private fun FeedView(
         if (!force && cached != null && System.currentTimeMillis() - cached.first < 10 * 60_000) return@LaunchedEffect
         force = false
         loading = true; failed = false
-        runCatching { fetch { early -> if (articles == null) articles = early } }
+        runCatching {
+            fetch { early ->
+                if (articles == null) {
+                    articles = early
+                    // Kept for offline use too, marked old so it's refreshed next time.
+                    NewsCache.save(context, key, early, fresh = false)
+                }
+            }
+        }
             .onSuccess { NewsCache.save(context, key, it); articles = it }
-            .onFailure { failed = true }
+            .onFailure { failed = articles.isNullOrEmpty() }
         loading = false
     }
 
