@@ -114,6 +114,13 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
             lifecycleScope.launch { editApp { it.copy(onboarded = true) } }
         }
+        // Asks the home screen to add the widget (also used by tests).
+        if (intent?.getBooleanExtra("pin_widget", false) == true) {
+            runCatching {
+                android.appwidget.AppWidgetManager.getInstance(this)
+                    .requestPinAppWidget(android.content.ComponentName(this, NewsWidgetReceiver::class.java), null, null)
+            }
+        }
         val flow = applicationContext.appStore.data.map { it.appSettings() }
         setContent {
             val settings by flow.collectAsState(initial = null)

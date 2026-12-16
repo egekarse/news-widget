@@ -111,9 +111,11 @@ object ArticleText {
         return if (r.length > 400) r else ReadResult.Unavailable
     }
 
+    /** Adds the article's main picture on top, unless the text already starts with one. */
     private fun withLead(blocks: List<Block>, lead: String): List<Block> =
-        if (lead.startsWith("https://") && blocks.none { it is Block.Img && it.url == lead }) listOf(Block.Img(lead)) + blocks
-        else blocks
+        if (lead.startsWith("https://") && blocks.take(2).none { it is Block.Img } && blocks.none { it is Block.Img && it.url == lead }) {
+            listOf(Block.Img(lead)) + blocks
+        } else blocks
 
     /** The same story in the home country's outlets. */
     private suspend fun sameStory(a: Article, home: Region): List<Article> {

@@ -57,12 +57,10 @@ object Feeds {
      * That gives the stories pictures, a free version to read, and "more outlets" on their cards.
      */
     suspend fun topWithOutlets(r: Region, showEarly: (List<Article>) -> Unit = {}): List<Article> = coroutineScope {
-        val top = async { fetchTopic(r, topicOf("TOP")!!) }
-        val outlets = async { runCatching { fetchLatest(r) }.getOrDefault(emptyList()) }
-        val t = top.await()
-        // Google answers first: show its list while the outlets load.
+        // Google's list first, on its own so it isn't slowed by the outlets, then the outlets.
+        val t = fetchTopic(r, topicOf("TOP")!!)
         withContext(Dispatchers.Main) { showEarly(t) }
-        val o = outlets.await()
+        val o = runCatching { fetchLatest(r) }.getOrDefault(emptyList())
         withContext(Dispatchers.Default) {
             val used = HashSet<String>()
             t.flatMap { a ->

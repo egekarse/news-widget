@@ -31,6 +31,30 @@ adb shell input swipe 500 1600 500 300 300
 sleep 2; shot 07-settings-more
 adb shell am start -W -n $PKG/.SettingsActivity --ei appWidgetId 7
 sleep 6; shot 08-widget-settings
+# Add the widget to the home screen through the launcher's own dialog, then look at it.
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  python3 - "$1" <<'PY'
+import re, sys, subprocess
+xml = open('/tmp/ui.xml', encoding='utf-8').read()
+for m in re.finditer(r'<node [^>]*>', xml):
+    n = m.group(0)
+    t = re.search(r' text="([^"]*)"', n).group(1)
+    if re.fullmatch(sys.argv[1], t, re.I):
+        x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
+        subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)])
+        print('tapped', t); break
+PY
+}
+adb shell input keyevent 3
+sleep 2
+adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true
+sleep 4; shot 09-pin-dialog
+tap_text "add.*|add automatically"
+sleep 4
+adb shell input keyevent 3
+sleep 45; shot 10-widget-home
 adb logcat -d > shots/logcat.txt
 STATUS=0
 if grep -q "FATAL EXCEPTION" shots/logcat.txt; then
