@@ -102,17 +102,20 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    /** A story from the widget or a notification, waiting to be shown. */
+    private val opened = mutableStateOf<Article?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        OpenArticle.read(intent)
+        if (savedInstanceState == null) opened.value = OpenArticle.read(intent)
         val flow = applicationContext.appStore.data.map { it.appSettings() }
         setContent {
             val settings by flow.collectAsState(initial = null)
             settings?.let { s ->
                 AppTheme(s.theme) {
                     Background(s)
-                    App(s)
+                    App(s, opened.value) { opened.value = null }
                 }
             }
         }
@@ -120,7 +123,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        OpenArticle.read(intent)
+        OpenArticle.read(intent)?.let { opened.value = it }
     }
 }
 
@@ -176,7 +179,7 @@ private class ArticleActions(
 }
 
 @Composable
-private fun App(s: AppSettings) {
+private fun App(s: AppSettings, opened: Article?, onOpened: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val activity = LocalContext.current as? ComponentActivity
@@ -197,13 +200,12 @@ private fun App(s: AppSettings) {
         }
     }
 
-    val pending by OpenArticle.pending.collectAsState()
-    LaunchedEffect(pending) {
-        pending?.let { a ->
-            // Show the story first: clearing the flag restarts this effect.
+    LaunchedEffect(opened) {
+        opened?.let { a ->
+            // Show the story first: clearing it restarts this effect.
             reading = a; readingOthers = emptyList(); backTo = Screen.NEWS; screen = Screen.READER
             scope.launch { context.editApp { it.copy(read = it.read - a.link + a.link) } }
-            OpenArticle.pending.value = null
+            onOpened()
         }
     }
     var update by remember { mutableStateOf<Updates.Release?>(null) }
@@ -394,7 +396,7 @@ private fun NewsScreen(
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
                 FeedView("${r.name}|${topic.id}", s, actions) {
-                    if (topic.id == "TOP") Feeds.topWithOutlets(r) else Feeds.fetchTopic(r, topic)
+                    if (topic.id == "TOP") Feeds.topWithOutlets(r, it) else Feeds.fetchTopic(r, topic)
                 }
             }
         }
@@ -422,7 +424,11 @@ private object NewsCache {
 /** Loads a list once, keeps it for 10 minutes, and refreshes on pull. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FeedView(key: String, s: AppSettings, actions: ArticleActions, fetch: suspend () -> List<Article>) {
+private fun FeedView(
+    key: String, s: AppSettings, actions: ArticleActions,
+    /** Loads the list; may show a first part early through its argument. */
+    fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
+) {
     val context = LocalContext.current
     var articles by remember(key) { mutableStateOf(NewsCache.map[key]?.second) }
     var loading by remember(key) { mutableStateOf(false) }
@@ -436,7 +442,7 @@ private fun FeedView(key: String, s: AppSettings, actions: ArticleActions, fetch
         if (!force && cached != null && System.currentTimeMillis() - cached.first < 10 * 60_000) return@LaunchedEffect
         force = false
         loading = true; failed = false
-        runCatching { fetch() }
+        runCatching { fetch { early -> if (articles == null) articles = early } }
             .onSuccess { NewsCache.save(context, key, it); articles = it }
             .onFailure { failed = true }
         loading = false

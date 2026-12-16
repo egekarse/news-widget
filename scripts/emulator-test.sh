@@ -4,7 +4,7 @@
 set -x
 PKG=com.ege.newswidget
 mkdir -p shots
-shot() { adb exec-out screencap -p > "shots/$1.png"; }
+shot() { adb shell cmd statusbar collapse; sleep 1; adb exec-out screencap -p > "shots/$1.png"; }
 adb install -r Lahza.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
@@ -12,7 +12,7 @@ adb shell am start -W -n $PKG/.MainActivity
 sleep 25; shot 01-news
 adb shell input swipe 900 1300 150 1300 250
 sleep 12; shot 02-next-tab
-adb shell input tap 80 180
+adb shell cmd statusbar collapse; sleep 6; adb shell input tap 80 180
 sleep 3; shot 03-menu
 adb shell input keyevent 4
 LINK=$(curl -sL -A "Mozilla/5.0" https://feeds.bbci.co.uk/news/world/rss.xml | grep -o '<link><!\[CDATA\[[^]]*\|<link>[^<]*' | sed -n 3p | sed 's/<link>//; s/<!\[CDATA\[//; s/&amp;/\&/g')

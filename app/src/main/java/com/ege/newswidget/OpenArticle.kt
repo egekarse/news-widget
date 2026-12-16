@@ -3,14 +3,11 @@ package com.ege.newswidget
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Opens a story in the app's own viewer, from the widget or a notification. */
 object OpenArticle {
     private const val ACTION = "com.ege.newswidget.OPEN_ARTICLE"
 
-    /** A story waiting to be shown when the app comes up. */
-    val pending = MutableStateFlow<Article?>(null)
 
     fun intent(context: Context, a: Article): Intent = Intent(context, MainActivity::class.java)
         .setAction(ACTION)
@@ -23,10 +20,11 @@ object OpenArticle {
         .putExtra("image", a.image)
         .putExtra("site", a.site)
 
-    fun read(intent: Intent?) {
-        if (intent?.action != ACTION) return
-        val link = intent.dataString ?: return
-        pending.value = Article(
+    /** The story an intent asks to open, if any. */
+    fun read(intent: Intent?): Article? {
+        if (intent?.action != ACTION) return null
+        val link = intent.dataString ?: return null
+        return Article(
             title = intent.getStringExtra("title").orEmpty(), link = link,
             source = intent.getStringExtra("source").orEmpty(), time = intent.getLongExtra("time", 0L),
             summary = intent.getStringExtra("summary").orEmpty(), image = intent.getStringExtra("image").orEmpty(),
