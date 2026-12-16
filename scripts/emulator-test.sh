@@ -15,7 +15,7 @@ sleep 12; shot 02-next-tab
 adb shell input tap 80 180
 sleep 3; shot 03-menu
 adb shell input keyevent 4
-LINK=$(curl -sL -A "Mozilla/5.0" https://feeds.bbci.co.uk/news/world/rss.xml | grep -o '<link><!\[CDATA\[[^]]*\|<link>[^<]*' | sed -n 3p | sed 's/<link>//; s/<!\[CDATA\[//')
+LINK=$(curl -sL -A "Mozilla/5.0" https://feeds.bbci.co.uk/news/world/rss.xml | grep -o '<link><!\[CDATA\[[^]]*\|<link>[^<]*' | sed -n 3p | sed 's/<link>//; s/<!\[CDATA\[//; s/&amp;/\&/g')
 echo "Reader test link: $LINK"
 adb shell am start -W -n $PKG/.MainActivity -a com.ege.newswidget.OPEN_ARTICLE -d "'$LINK'" --es title "'Reader test'" --es source "'BBC News'"
 sleep 15; shot 04-reader
