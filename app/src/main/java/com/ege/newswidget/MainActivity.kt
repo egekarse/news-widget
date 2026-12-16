@@ -397,7 +397,7 @@ private fun ArticleRow(
     a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions,
     others: List<Article> = emptyList(),
     showImages: Boolean = true,
-) {
+) = Column(Modifier.fillMaxWidth()) {
     var expanded by remember(a.link) { mutableStateOf(false) }
     // A story's picture can come from any outlet that covered it.
     val image = if (showImages) (listOf(a) + others).firstOrNull { it.image.isNotBlank() }?.image else null
