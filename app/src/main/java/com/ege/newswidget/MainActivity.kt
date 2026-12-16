@@ -9,6 +9,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -106,7 +108,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS }
+private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING }
 
 /** Keeps the alert and digest schedules in step with the settings, and asks once for notifications. */
 @Composable
@@ -124,13 +126,19 @@ private fun Background(s: AppSettings) {
 }
 
 /** What a tap on a story, or its ⋮ menu, does. */
-private class ArticleActions(val context: Context, val scope: CoroutineScope, val openInApp: Boolean) {
+private class ArticleActions(
+    val context: Context, val scope: CoroutineScope, val mode: OpenMode, val onRead: (Article) -> Unit,
+) {
     fun open(a: Article) {
         scope.launch { context.editApp { it.copy(read = it.read - a.link + a.link) } }
+        if (mode == OpenMode.READER) onRead(a) else openSite(a)
+    }
+
+    fun openSite(a: Article) {
         val uri = Uri.parse(a.link)
         runCatching {
-            if (openInApp) CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, uri)
-            else context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+            if (mode == OpenMode.BROWSER) context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+            else CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, uri)
         }
     }
 
@@ -158,10 +166,16 @@ private fun App(s: AppSettings) {
     val topics = s.topics.mapNotNull { topicOf(it) }
     val topic = topics.find { it.id == topicId } ?: topics.first()
     val drawer = rememberDrawerState(DrawerValue.Closed)
-    val actions = remember(s.openInApp) { ArticleActions(context, scope, s.openInApp) }
+    var reading by remember { mutableStateOf<Article?>(null) }
+    var backTo by rememberSaveable { mutableStateOf(Screen.NEWS) }
+    val actions = remember(s.openMode) {
+        ArticleActions(context, scope, s.openMode) { a -> reading = a; backTo = screen; screen = Screen.READER }
+    }
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
-    BackHandler(screen != Screen.NEWS && !drawer.isOpen) { screen = Screen.NEWS }
+    BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
+        screen = if (screen == Screen.READER) backTo else Screen.NEWS
+    }
 
     fun go(to: Screen) { screen = to; scope.launch { drawer.close() } }
 
@@ -194,8 +208,15 @@ private fun App(s: AppSettings) {
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                     NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.saved) + if (s.saved.isNotEmpty()) "  ${s.saved.size}" else "") },
+                        label = { Text(stringResource(R.string.tracking)) },
                         icon = { Icon(painterResource(R.drawable.ic_notification), null) },
+                        selected = screen == Screen.TRACKING,
+                        onClick = { go(Screen.TRACKING) },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    NavigationDrawerItem(
+                        label = { Text(stringResource(R.string.saved) + if (s.saved.isNotEmpty()) "  ${s.saved.size}" else "") },
+                        icon = { Icon(painterResource(R.drawable.ic_saved), null) },
                         selected = screen == Screen.SAVED,
                         onClick = { go(Screen.SAVED) },
                         modifier = Modifier.padding(horizontal = 12.dp),
@@ -217,6 +238,16 @@ private fun App(s: AppSettings) {
             Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
             Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
             Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
+            Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
+            Screen.READER -> {
+                val a = reading
+                if (a == null) screen = Screen.NEWS
+                else ReaderScreen(
+                    a, s, saved = s.saved.any { it.link == a.link },
+                    onBack = { screen = backTo }, onOpenSite = actions::openSite,
+                    onShare = actions::share, onSave = { actions.toggleSave(it) },
+                )
+            }
         }
     }
 }
@@ -266,14 +297,29 @@ private fun NewsScreen(s: AppSettings, topic: Topic, actions: ArticleActions, on
     }
 }
 
+/** Last loaded lists, in memory and on disk so the app opens with news even offline. */
 private object NewsCache {
     val map = mutableMapOf<String, Pair<Long, List<Article>>>()
+
+    private fun file(context: Context, key: String) =
+        java.io.File(context.cacheDir, "feeds").apply { mkdirs() }.resolve(key.hashCode().toString() + ".txt")
+
+    fun load(context: Context, key: String): Pair<Long, List<Article>>? = map[key] ?: runCatching {
+        val f = file(context, key)
+        if (!f.exists()) null else (f.lastModified() to decode(f.readText())).also { map[key] = it }
+    }.getOrNull()
+
+    fun save(context: Context, key: String, list: List<Article>) {
+        map[key] = System.currentTimeMillis() to list
+        runCatching { file(context, key).writeText(encode(list)) }
+    }
 }
 
 /** Loads a list once, keeps it for 10 minutes, and refreshes on pull. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FeedView(key: String, s: AppSettings, actions: ArticleActions, fetch: suspend () -> List<Article>) {
+    val context = LocalContext.current
     var articles by remember(key) { mutableStateOf(NewsCache.map[key]?.second) }
     var loading by remember(key) { mutableStateOf(false) }
     var failed by remember(key) { mutableStateOf(false) }
@@ -281,15 +327,13 @@ private fun FeedView(key: String, s: AppSettings, actions: ArticleActions, fetch
     var reload by remember(key) { mutableIntStateOf(0) }
 
     LaunchedEffect(key, reload) {
-        val cached = NewsCache.map[key]
-        if (!force && cached != null && System.currentTimeMillis() - cached.first < 10 * 60_000) {
-            articles = cached.second
-            return@LaunchedEffect
-        }
+        val cached = NewsCache.load(context, key)
+        if (articles == null && cached != null) articles = cached.second
+        if (!force && cached != null && System.currentTimeMillis() - cached.first < 10 * 60_000) return@LaunchedEffect
         force = false
         loading = true; failed = false
         runCatching { fetch() }
-            .onSuccess { NewsCache.map[key] = System.currentTimeMillis() to it; articles = it }
+            .onSuccess { NewsCache.save(context, key, it); articles = it }
             .onFailure { failed = true }
         loading = false
     }
@@ -299,7 +343,7 @@ private fun FeedView(key: String, s: AppSettings, actions: ArticleActions, fetch
         onRefresh = { force = true; reload++ },
         modifier = Modifier.fillMaxSize(),
     ) {
-        val list = articles?.filter { it.source !in s.muted }
+        val list = articles?.filter { s.shows(it) }
         when {
             list.isNullOrEmpty() && !failed -> Box(Modifier.fillMaxSize(), Alignment.Center) {
                 if (loading || list == null) CircularProgressIndicator() else Text(stringResource(R.string.no_news))
@@ -322,15 +366,22 @@ private fun FeedView(key: String, s: AppSettings, actions: ArticleActions, fetch
 private fun ArticleList(list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true) {
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
+    // One card per story: the same story from several outlets is folded under the first.
+    val stories = remember(list) { Breaking.cluster(list, keepAll = true) }
     LazyColumn(Modifier.fillMaxSize()) {
-        itemsIndexed(list) { i, a ->
-            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, actions)
+        itemsIndexed(stories) { i, story ->
+            val a = story.first()
+            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, actions, story.drop(1))
         }
     }
 }
 
 @Composable
-private fun ArticleRow(a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions) {
+private fun ArticleRow(
+    a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions,
+    others: List<Article> = emptyList(),
+) {
+    var expanded by remember(a.link) { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().clickable { actions.open(a) }.padding(start = 16.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.Top,
@@ -351,6 +402,23 @@ private fun ArticleRow(a: Article, featured: Boolean, read: Boolean, saved: Bool
                 style = if (featured) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            val sources = others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
+            if (sources.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.more_outlets, sources.size) + "  " + if (expanded) "▲" else "▼",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.padding(top = 6.dp).clickable { expanded = !expanded },
+                )
+            }
+            if (expanded) {
+                others.forEach { o ->
+                    Column(Modifier.fillMaxWidth().clickable { actions.open(o) }.padding(top = 8.dp)) {
+                        Text(o.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(o.title, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
         }
         Box {
             var menu by remember { mutableStateOf(false) }
@@ -379,6 +447,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
     var query by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf("") }
     var region by rememberSaveable { mutableStateOf(s.home) }
+    var window by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Scaffold(
@@ -412,12 +481,43 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                     FilterChip(selected = r == region, onClick = { region = r }, label = { Text("${r.flag} ${regionName(r)}") })
                 }
             }
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(listOf("" to R.string.any_time, "1d" to R.string.past_day, "7d" to R.string.past_week)) { (w, label) ->
+                    FilterChip(selected = w == window, onClick = { window = w }, label = { Text(stringResource(label)) })
+                }
+            }
             if (submitted.isBlank()) {
                 Box(Modifier.fillMaxSize().padding(32.dp), Alignment.Center) { Hint(stringResource(R.string.search_prompt)) }
             } else {
                 val q = submitted
                 val r = region
-                FeedView("search|${r.name}|$q", s, actions) { Feeds.search(r, q) }
+                val w = window
+                FeedView("search|${r.name}|$w|$q", s, actions) { Feeds.search(r, q, w.ifEmpty { null }) }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TrackingScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.tracking)) }, navigationIcon = { BackButton(onBack) }) },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            if (s.alertWords.isEmpty()) {
+                Box(Modifier.fillMaxSize().padding(32.dp), Alignment.Center) { Hint(stringResource(R.string.tracking_empty)) }
+            } else {
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { Hint(s.alertWords.joinToString(" · ")) }
+                val words = s.alertWords
+                val r = s.home
+                FeedView("track|${r.name}|${words.joinToString(",")}", s, actions) {
+                    words.flatMap { w -> runCatching { Feeds.search(r, "\"$w\"", "7d") }.getOrDefault(emptyList()) }
+                        .distinctBy { it.link }.sortedByDescending { it.time }
+                }
             }
         }
     }
@@ -580,8 +680,33 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
             SectionTitle(stringResource(R.string.theme))
             ChoiceChips(AppThemeMode.entries, s.theme, { stringResource(it.labelRes) }, { v -> edit { it.copy(theme = v) } })
 
-            SectionTitle(stringResource(R.string.reading))
-            SwitchRow(stringResource(R.string.open_in_app), s.openInApp) { v -> edit { it.copy(openInApp = v) } }
+            SectionTitle(stringResource(R.string.open_with))
+            ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
+
+            SectionTitle(stringResource(R.string.muted_words))
+            Hint(stringResource(R.string.muted_words_hint))
+            WordEditor(
+                s.mutedWords,
+                onRemove = { w -> edit { it.copy(mutedWords = it.mutedWords - w) } },
+                onAdd = { w -> edit { if (w in it.mutedWords) it else it.copy(mutedWords = it.mutedWords + w) } },
+            )
+
+            SectionTitle(stringResource(R.string.background))
+            val power = remember { context.getSystemService(PowerManager::class.java) }
+            var unlimited by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
+            val battery = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+                unlimited = power.isIgnoringBatteryOptimizations(context.packageName)
+            }
+            Hint(stringResource(if (unlimited) R.string.battery_ok else R.string.battery_limited))
+            if (!unlimited) {
+                OutlinedButton(onClick = {
+                    runCatching {
+                        battery.launch(
+                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName))
+                        )
+                    }
+                }) { Text(stringResource(R.string.battery_button)) }
+            }
 
             SectionTitle(stringResource(R.string.widget))
             Hint(stringResource(R.string.widget_hint))

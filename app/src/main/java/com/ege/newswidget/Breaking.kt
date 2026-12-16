@@ -55,13 +55,13 @@ object Breaking {
         return shared >= 3 || (shared >= 2 && shared.toDouble() / (a + b).size >= 0.25)
     }
 
-    /** Groups headlines that look like the same story. */
-    fun cluster(items: List<Article>): List<List<Article>> {
+    /** Groups headlines that look like the same story, in order. With keepAll, odd ones stand alone. */
+    fun cluster(items: List<Article>, keepAll: Boolean = false): List<List<Article>> {
         val groups = mutableListOf<MutableList<Pair<Article, Set<String>>>>()
         for (a in items) {
             val w = words(a.title)
-            if (w.size < 2) continue
-            val g = groups.firstOrNull { grp -> grp.any { similar(w, it.second) } }
+            if (w.size < 2) { if (keepAll) groups += mutableListOf(a to w); continue }
+            val g = groups.firstOrNull { grp -> grp.any { it.second.size >= 2 && similar(w, it.second) } }
             if (g != null) g += a to w else groups += mutableListOf(a to w)
         }
         return groups.map { g -> g.map { it.first } }
@@ -70,7 +70,7 @@ object Breaking {
     /** Breaking stories in one country: marked as breaking, or run by many outlets within the hour. */
     suspend fun find(r: Region, s: AppSettings, now: Long): List<List<Article>> {
         val top = runCatching { Feeds.fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())
-        val outlets = runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()).filter { it.source !in s.muted }
+        val outlets = runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()).filter { s.shows(it) }
         val marked = (top + outlets)
             .filter { (it.time == 0L || now - it.time < 2 * HOUR) && isMarked(it.title) }
             .map { listOf(it) }

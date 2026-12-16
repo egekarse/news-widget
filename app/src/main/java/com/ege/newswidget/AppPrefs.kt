@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -20,6 +21,24 @@ enum class Sensitivity(val labelRes: Int, val outlets: Int) {
     LOW(R.string.sens_low, 5), NORMAL(R.string.sens_normal, 4), HIGH(R.string.sens_high, 3),
 }
 
+enum class OpenMode(val labelRes: Int) {
+    READER(R.string.open_reader), IN_APP(R.string.open_in_app_browser), BROWSER(R.string.open_browser),
+}
+
+enum class ReaderFont(val labelRes: Int) { SANS(R.string.font_sans), SERIF(R.string.font_serif) }
+
+enum class ReaderSpacing(val labelRes: Int, val factor: Float) {
+    TIGHT(R.string.spacing_tight, 1.3f), NORMAL(R.string.spacing_normal, 1.55f), WIDE(R.string.spacing_wide, 1.8f),
+}
+
+/** Reader colors: the app's own, or fixed background and text. */
+enum class ReaderTheme(val labelRes: Int, val bg: Long?, val fg: Long?) {
+    APP(R.string.rtheme_app, null, null),
+    PAPER(R.string.theme_paper, 0xFFF4ECD8, 0xFF3B2F2F),
+    DARK(R.string.theme_dark, 0xFF1E1E1E, 0xFFE3E3E3),
+    BLACK(R.string.theme_black, 0xFF000000, 0xFFDADADA),
+}
+
 data class AppSettings(
     val home: Region = Region.TURKIYE,
     val regions: List<Region> = listOf(Region.TURKIYE, Region.WORLD, Region.SPAIN),
@@ -27,7 +46,12 @@ data class AppSettings(
         "TOP", LATEST, "WORLD", "s:economy", "BUSINESS", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS", "ENTERTAINMENT",
     ),
     val theme: AppThemeMode = AppThemeMode.WALLPAPER,
-    val openInApp: Boolean = true,
+    val openMode: OpenMode = OpenMode.READER,
+    val mutedWords: List<String> = emptyList(),
+    val readerScale: Int = 100,
+    val readerFont: ReaderFont = ReaderFont.SERIF,
+    val readerSpacing: ReaderSpacing = ReaderSpacing.NORMAL,
+    val readerTheme: ReaderTheme = ReaderTheme.APP,
     val breaking: Boolean = true,
     val breakingRegions: List<Region> = listOf(Region.TURKIYE),
     val alertWords: List<String> = emptyList(),
@@ -46,6 +70,10 @@ data class AppSettings(
 ) {
     /** Home country first, then the others in list order. */
     fun tabs(): List<Region> = listOf(home) + regions.filter { it != home }
+
+    /** Hides stories from muted sources or with muted words. */
+    fun shows(a: Article) = a.source !in muted &&
+        mutedWords.none { w -> Breaking.norm(a.title).contains(Breaking.norm(w)) }
 }
 
 private object AK {
@@ -53,7 +81,12 @@ private object AK {
     val regions = stringPreferencesKey("regions")
     val topics = stringPreferencesKey("topics")
     val theme = stringPreferencesKey("theme")
-    val openInApp = booleanPreferencesKey("open_in_app")
+    val openMode = stringPreferencesKey("open_mode")
+    val mutedWords = stringPreferencesKey("muted_words")
+    val readerScale = intPreferencesKey("reader_scale")
+    val readerFont = stringPreferencesKey("reader_font")
+    val readerSpacing = stringPreferencesKey("reader_spacing")
+    val readerTheme = stringPreferencesKey("reader_theme")
     val breaking = booleanPreferencesKey("breaking")
     val breakingRegions = stringPreferencesKey("breaking_regions")
     val alertWords = stringPreferencesKey("alert_words")
@@ -79,7 +112,12 @@ fun Preferences.appSettings(): AppSettings {
         regions = regionsOf(this[AK.regions]) ?: d.regions,
         topics = topicsOf(this[AK.topics]) ?: d.topics,
         theme = enumOr(this[AK.theme], d.theme),
-        openInApp = this[AK.openInApp] ?: d.openInApp,
+        openMode = enumOr(this[AK.openMode], d.openMode),
+        mutedWords = lines(this[AK.mutedWords]),
+        readerScale = this[AK.readerScale] ?: d.readerScale,
+        readerFont = enumOr(this[AK.readerFont], d.readerFont),
+        readerSpacing = enumOr(this[AK.readerSpacing], d.readerSpacing),
+        readerTheme = enumOr(this[AK.readerTheme], d.readerTheme),
         breaking = this[AK.breaking] ?: d.breaking,
         breakingRegions = regionsOf(this[AK.breakingRegions]) ?: d.breakingRegions,
         alertWords = lines(this[AK.alertWords]),
@@ -102,7 +140,12 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.regions] = s.regions.joinToString(",") { it.name }
     this[AK.topics] = s.topics.joinToString("\n")
     this[AK.theme] = s.theme.name
-    this[AK.openInApp] = s.openInApp
+    this[AK.openMode] = s.openMode.name
+    this[AK.mutedWords] = s.mutedWords.joinToString("\n")
+    this[AK.readerScale] = s.readerScale
+    this[AK.readerFont] = s.readerFont.name
+    this[AK.readerSpacing] = s.readerSpacing.name
+    this[AK.readerTheme] = s.readerTheme.name
     this[AK.breaking] = s.breaking
     this[AK.breakingRegions] = s.breakingRegions.joinToString(",") { it.name }
     this[AK.alertWords] = s.alertWords.joinToString("\n")

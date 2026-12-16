@@ -72,14 +72,22 @@ fun topicOf(id: String): Topic? =
 
 fun keywordTopicId(word: String) = "k:" + word.trim().replace(Regex("\\s+"), " ")
 
-data class Article(val title: String, val link: String, val source: String, val time: Long)
+data class Article(
+    val title: String, val link: String, val source: String, val time: Long,
+    /** Plain-text summary from the feed. */
+    val summary: String = "",
+    /** Full article HTML, when the feed carries it. Not stored. */
+    val content: String = "",
+)
 
-fun encode(list: List<Article>) = list.joinToString("\n") { "${it.title}\t${it.link}\t${it.source}\t${it.time}" }
+fun encode(list: List<Article>) = list.joinToString("\n") {
+    "${it.title}\t${it.link}\t${it.source}\t${it.time}\t" + it.summary.replace(Regex("\\s+"), " ").take(600)
+}
 
 fun decode(s: String?): List<Article> = s.orEmpty().lines().mapNotNull { l ->
     val f = l.split('\t')
     if (f.size < 2 || f[0].isBlank()) null
-    else Article(f[0], f[1], f.getOrElse(2) { "" }, f.getOrNull(3)?.toLongOrNull() ?: 0L)
+    else Article(f[0], f[1], f.getOrElse(2) { "" }, f.getOrNull(3)?.toLongOrNull() ?: 0L, f.getOrElse(4) { "" })
 }
 
 fun timeAgo(t: Long): String =

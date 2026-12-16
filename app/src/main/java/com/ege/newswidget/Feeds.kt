@@ -1,5 +1,6 @@
 package com.ege.newswidget
 
+import android.text.Html
 import android.util.Xml
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -103,24 +104,27 @@ object Feeds {
         p.setInput(StringReader(xml.trimStart()))
         val out = mutableListOf<Article>()
         var inItem = false
-        var title = ""; var link = ""; var source = ""; var date = ""
+        var title = ""; var link = ""; var source = ""; var date = ""; var desc = ""; var body = ""
         var ev = p.eventType
         while (ev != XmlPullParser.END_DOCUMENT) {
             if (ev == XmlPullParser.START_TAG && p.name == "item") {
-                inItem = true; title = ""; link = ""; source = ""; date = ""
+                inItem = true; title = ""; link = ""; source = ""; date = ""; desc = ""; body = ""
             } else if (ev == XmlPullParser.START_TAG && inItem) {
                 when (p.name) {
                     "title" -> title = p.nextText()
                     "link" -> link = p.nextText()
                     "source" -> source = p.nextText()
                     "pubDate", "dc:date" -> if (date.isEmpty()) date = p.nextText()
+                    "description" -> desc = runCatching { p.nextText() }.getOrDefault("")
+                    "content:encoded" -> body = runCatching { p.nextText() }.getOrDefault("")
                 }
             } else if (ev == XmlPullParser.END_TAG && p.name == "item") {
                 inItem = false
                 if (title.isNotBlank() && link.isNotBlank()) {
                     val src = flat(source)
                     val t = flat(title)
-                    out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date))
+                    val summary = if (google) "" else plain(desc).take(1200)
+                    out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date), summary, body)
                 }
             }
             ev = p.next()
@@ -129,6 +133,9 @@ object Feeds {
     }
 
     private fun flat(s: String) = s.replace(Regex("\\s+"), " ").trim()
+
+    fun plain(html: String): String =
+        if (html.isBlank()) "" else flat(Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString().replace('\uFFFC', ' '))
 
     /** Google adds " - Source" to every title. */
     private fun cleanTitle(t: String, source: String): String {
