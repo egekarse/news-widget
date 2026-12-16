@@ -3,6 +3,8 @@
     android:configure="com.ege.newswidget.SettingsActivity"
     android:description="@string/widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
+    android:previewLayout="@layout/widget_preview"
+    android:previewImage="@mipmap/ic_launcher"
     android:minWidth="250dp"
     android:minHeight="180dp"
     android:minResizeWidth="180dp"

@@ -144,7 +144,7 @@ val COUNT_OPTIONS = listOf(1, 2, 3, 5, 7, 10, 15, 20)
 
 data class WidgetSettings(
     val topics: List<String> = listOf("TOP"),
-    val regions: List<Region> = listOf(Region.WORLD, Region.TURKIYE),
+    val regions: List<Region> = listOf(Region.TURKIYE, Region.WORLD),
     val count: Int = 5,
     val layout: WidgetLayout = WidgetLayout.LIST,
     val theme: WidgetTheme = WidgetTheme.WALLPAPER,

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Lahza</string>
-    <string name="widget_description">Seçtiğin ülke ve konulardan manşetler</string>
+    <string name="widget_description">Seçtiğin ülke ve konulardan öne çıkan haberler</string>
 
     <string name="region_world">Dünya</string>
     <string name="region_turkiye">Türkiye</string>

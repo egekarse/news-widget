@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Lahza</string>
-    <string name="widget_description">Lahza from the countries and topics you pick</string>
+    <string name="widget_description">Top news from the countries and topics you pick</string>
 
     <string name="region_world">World</string>
     <string name="region_turkiye">Türkiye</string>
