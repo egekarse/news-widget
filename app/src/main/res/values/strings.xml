@@ -196,4 +196,5 @@
     <string name="welcome_text">Stories from the outlets you trust, one card per story, with no clutter. Pick a few things to start. You can change everything later in Settings.</string>
     <string name="notifications">Notifications</string>
     <string name="start_reading">Start reading</string>
+    <string name="quiet_nights">Quiet at night (23:00 to 07:00)</string>
 </resources>

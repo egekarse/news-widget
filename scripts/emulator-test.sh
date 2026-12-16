@@ -29,6 +29,12 @@ adb shell am start -W -n $PKG/.MainActivity --es screen settings
 sleep 6; shot 06-settings
 adb shell input swipe 500 1600 500 300 300
 sleep 2; shot 07-settings-more
+adb shell cmd uimode night yes
+sleep 3
+adb shell am force-stop $PKG
+adb shell am start -W -n $PKG/.MainActivity
+sleep 15; shot 07b-news-dark
+adb shell cmd uimode night no
 adb shell am start -W -n $PKG/.SettingsActivity --ei appWidgetId 7
 sleep 6; shot 08-widget-settings
 # Add the widget to the home screen through the launcher's own dialog, then look at it.

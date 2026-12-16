@@ -77,9 +77,14 @@ object Breaking {
     suspend fun find(r: Region, s: AppSettings, now: Long): List<List<Article>> {
         val top = runCatching { Feeds.fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())
         val outlets = runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()).filter { s.shows(it) }
-        val marked = (top + outlets)
-            .filter { (it.time == 0L || now - it.time < 2 * HOUR) && isMarked(it.title) }
-            .map { listOf(it) }
+        // Many outlets label everyday stories "son dakika", so a label alone isn't enough:
+        // the story must also be new and run by at least two outlets.
+        val marked = cluster((top + outlets).filter { it.time == 0L || now - it.time < 2 * HOUR })
+            .filter { c ->
+                c.any { isMarked(it.title) && (it.time == 0L || now - it.time < HOUR) } &&
+                    c.map { it.source }.filter { it.isNotBlank() }.distinct().size >= 2
+            }
+            .map { c -> c.sortedBy { it.time } }
         val widely = cluster(outlets.filter { it.time > 0 && now - it.time < HOUR })
             .filter { c -> c.map { it.source }.distinct().size >= s.sensitivity.outlets }
             .map { c -> c.sortedBy { it.time } }
@@ -136,6 +141,8 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         if (!s.breaking || !Breaking.canNotify(ctx)) return Result.success()
         val now = System.currentTimeMillis()
         val seen = s.notified.toHashSet()
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val quiet = s.quietNights && (hour >= 23 || hour < 7)
         val fresh = mutableListOf<List<Article>>()
         for (r in s.breakingRegions) {
             for (story in Breaking.find(r, s, now)) {
@@ -147,7 +154,11 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             }
         }
         // A burst of stories at once is rarely all breaking: send the three newest.
-        fresh.sortedByDescending { it.maxOf { a -> a.time } }.take(3).forEach { Breaking.notify(ctx, it) }
+        // At night stories are only marked as seen, so the morning doesn't start with old alerts.
+        if (!quiet) {
+            val most = if (s.sensitivity == Sensitivity.HIGH) 3 else 2
+            fresh.sortedByDescending { it.maxOf { a -> a.time } }.take(most).forEach { Breaking.notify(ctx, it) }
+        }
         if (fresh.isNotEmpty()) {
             ctx.editApp { it.copy(notified = it.notified + fresh.flatten().map { a -> Breaking.norm(a.title) }) }
         }

@@ -806,6 +806,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
             SwitchRow(stringResource(R.string.breaking_alerts), s.breaking) { v -> edit { it.copy(breaking = v) } }
             Hint(stringResource(R.string.breaking_hint))
             if (s.breaking) {
+                SwitchRow(stringResource(R.string.quiet_nights), s.quietNights) { v -> edit { it.copy(quietNights = v) } }
                 Text(stringResource(R.string.breaking_countries), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
                 RegionPicker(s.breakingRegions) { l -> edit { it.copy(breakingRegions = l) } }
                 Text(stringResource(R.string.alert_sensitivity), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))

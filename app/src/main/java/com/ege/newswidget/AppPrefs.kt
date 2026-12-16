@@ -51,6 +51,8 @@ data class AppSettings(
     val readerScale: Int = 100,
     val showImages: Boolean = true,
     val offlineAuto: Boolean = true,
+    /** No breaking alerts from 23:00 to 07:00. */
+    val quietNights: Boolean = true,
     val onboarded: Boolean = false,
     /** Open stories as text only, instead of with their pictures. */
     val readingDefault: Boolean = false,
@@ -91,6 +93,7 @@ private object AK {
     val readerScale = intPreferencesKey("reader_scale")
     val showImages = booleanPreferencesKey("show_images")
     val offlineAuto = booleanPreferencesKey("offline_auto")
+    val quietNights = booleanPreferencesKey("quiet_nights")
     val onboarded = booleanPreferencesKey("onboarded")
     val readingDefault = booleanPreferencesKey("reading_default")
     val readerFont = stringPreferencesKey("reader_font")
@@ -126,6 +129,7 @@ fun Preferences.appSettings(): AppSettings {
         readerScale = this[AK.readerScale] ?: d.readerScale,
         showImages = this[AK.showImages] ?: d.showImages,
         offlineAuto = this[AK.offlineAuto] ?: d.offlineAuto,
+        quietNights = this[AK.quietNights] ?: d.quietNights,
         onboarded = this[AK.onboarded] ?: d.onboarded,
         readingDefault = this[AK.readingDefault] ?: d.readingDefault,
         readerFont = enumOr(this[AK.readerFont], d.readerFont),
@@ -158,6 +162,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.readerScale] = s.readerScale
     this[AK.showImages] = s.showImages
     this[AK.offlineAuto] = s.offlineAuto
+    this[AK.quietNights] = s.quietNights
     this[AK.onboarded] = s.onboarded
     this[AK.readingDefault] = s.readingDefault
     this[AK.readerFont] = s.readerFont.name
