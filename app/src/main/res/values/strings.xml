@@ -169,4 +169,6 @@
     <string name="spacing_wide">Wide</string>
     <string name="reader_theme">Reader colors</string>
     <string name="rtheme_app">App</string>
+    <string name="reader_free_version">Showing the free version from %1$s.</string>
+    <string name="open_pressreader">Open PressReader</string>
 </resources>

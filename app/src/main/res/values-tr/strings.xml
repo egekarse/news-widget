@@ -169,4 +169,6 @@
     <string name="spacing_wide">Geniş</string>
     <string name="reader_theme">Okuyucu renkleri</string>
     <string name="rtheme_app">Uygulama</string>
+    <string name="reader_free_version">%1$s kaynağından ücretsiz sürüm gösteriliyor.</string>
+    <string name="open_pressreader">PressReader\'ı aç</string>
 </resources>

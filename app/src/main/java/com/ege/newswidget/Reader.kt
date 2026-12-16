@@ -64,29 +64,42 @@ sealed interface ReadResult {
 object ArticleText {
     private val PAYWALL = Regex("\"isAccessibleForFree\"\\s*:\\s*\"?(false|False|FALSE)\"?")
 
-    suspend fun load(a: Article, home: Region): Pair<Article, ReadResult> = withContext(Dispatchers.IO) {
+    private fun isGoogle(a: Article) = a.link.contains("news.google.com")
+
+    /**
+     * The article's own text when the outlet gives it freely. If it's for subscribers or unavailable,
+     * the same story from another outlet that's free to read.
+     */
+    suspend fun loadBest(a: Article, alternatives: List<Article>, home: Region): Pair<Article, ReadResult> =
+        withContext(Dispatchers.IO) {
+            val first = if (isGoogle(a)) null else loadOne(a)
+            if (first is ReadResult.Text) return@withContext a to first
+            val others = alternatives.filter { !isGoogle(it) && it.link != a.link } +
+                (if (isGoogle(a) || alternatives.isEmpty()) sameStory(a, home) else emptyList())
+            for (o in others.distinctBy { it.link }.take(6)) {
+                val r = loadOne(o)
+                if (r is ReadResult.Text) return@withContext o to r
+            }
+            a to (first ?: ReadResult.Unavailable)
+        }
+
+    private fun loadOne(a: Article): ReadResult {
         if (a.content.isNotBlank()) {
             val paras = paragraphs(Jsoup.parse(a.content))
-            if (paras.joinToString("").length > 300) return@withContext a to ReadResult.Text(paras)
-        }
-        // Google News links don't lead to the text: use the same story from an outlet's own feed.
-        val target = if (a.link.contains("news.google.com")) match(a, home) else a
-        if (target == null) return@withContext a to ReadResult.Unavailable
-        if (target !== a && target.content.isNotBlank()) {
-            val paras = paragraphs(Jsoup.parse(target.content))
-            if (paras.joinToString("").length > 300) return@withContext target to ReadResult.Text(paras)
+            if (paras.joinToString("").length > 300) return ReadResult.Text(paras)
         }
         val doc = runCatching {
-            Jsoup.connect(target.link).userAgent("Mozilla/5.0 (Linux; Android 14) Headlines").timeout(15_000).get()
-        }.getOrNull() ?: return@withContext target to ReadResult.Unavailable
-        if (isPaywalled(doc)) return@withContext target to ReadResult.Paywalled
+            Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Headlines").timeout(15_000).get()
+        }.getOrNull() ?: return ReadResult.Unavailable
+        if (isPaywalled(doc)) return ReadResult.Paywalled
         val paras = paragraphs(doc)
-        target to if (paras.joinToString("").length > 400) ReadResult.Text(paras) else ReadResult.Unavailable
+        return if (paras.joinToString("").length > 400) ReadResult.Text(paras) else ReadResult.Unavailable
     }
 
-    private suspend fun match(a: Article, home: Region): Article? {
+    /** The same story in the home country's outlets. */
+    private suspend fun sameStory(a: Article, home: Region): List<Article> {
         val pool = runCatching { Feeds.fetchLatest(home) }.getOrDefault(emptyList())
-        return Breaking.cluster(listOf(a) + pool).firstOrNull { it.first() === a }?.getOrNull(1)
+        return Breaking.cluster(listOf(a) + pool).firstOrNull { it.first() === a }?.drop(1).orEmpty()
     }
 
     /** Respects the outlet's own subscriber marking, even when the text is in the page. */
@@ -109,10 +122,18 @@ object ArticleText {
     }
 }
 
+/** PressReader has no public API, so this just opens its app, or its store page. */
+private fun openPressReader(context: android.content.Context) {
+    val pkg = "com.newspaperdirect.pressreader.android"
+    val launch = context.packageManager.getLaunchIntentForPackage(pkg)
+        ?: android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$pkg"))
+    runCatching { context.startActivity(launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderScreen(
-    article: Article, s: AppSettings, saved: Boolean,
+    article: Article, alternatives: List<Article>, s: AppSettings, saved: Boolean,
     onBack: () -> Unit, onOpenSite: (Article) -> Unit, onShare: (Article) -> Unit, onSave: (Article) -> Unit,
 ) {
     val context = LocalContext.current
@@ -122,7 +143,7 @@ fun ReaderScreen(
     var speaking by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf(false) }
     LaunchedEffect(article.link) {
-        val (a, r) = ArticleText.load(article, s.home)
+        val (a, r) = ArticleText.loadBest(article, alternatives, s.home)
         shown = a; result = r
     }
 
@@ -183,6 +204,14 @@ fun ReaderScreen(
             contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (result is ReadResult.Text && shown.link != article.link) {
+                item {
+                    Text(
+                        stringResource(R.string.reader_free_version, shown.source),
+                        style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.7f),
+                    )
+                }
+            }
             item {
                 val meta = listOf(shown.source, timeAgo(shown.time)).filter { it.isNotBlank() }.joinToString(" · ")
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -206,8 +235,13 @@ fun ReaderScreen(
                 }
             }
             item {
-                OutlinedButton(onClick = { onOpenSite(shown) }, modifier = Modifier.padding(vertical = 16.dp)) {
+                OutlinedButton(onClick = { onOpenSite(shown) }, modifier = Modifier.padding(top = 16.dp)) {
                     Text(stringResource(R.string.reader_open_site, siteName))
+                }
+                if (result != null && result !is ReadResult.Text) {
+                    OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {
+                        Text(stringResource(R.string.open_pressreader))
+                    }
                 }
             }
         }

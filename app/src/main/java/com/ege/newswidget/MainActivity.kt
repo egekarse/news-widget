@@ -127,11 +127,12 @@ private fun Background(s: AppSettings) {
 
 /** What a tap on a story, or its ⋮ menu, does. */
 private class ArticleActions(
-    val context: Context, val scope: CoroutineScope, val mode: OpenMode, val onRead: (Article) -> Unit,
+    val context: Context, val scope: CoroutineScope, val mode: OpenMode, val onRead: (Article, List<Article>) -> Unit,
 ) {
-    fun open(a: Article) {
+    /** [others] are the same story from other outlets, for the reader's free version. */
+    fun open(a: Article, others: List<Article> = emptyList()) {
         scope.launch { context.editApp { it.copy(read = it.read - a.link + a.link) } }
-        if (mode == OpenMode.READER) onRead(a) else openSite(a)
+        if (mode == OpenMode.READER) onRead(a, others) else openSite(a)
     }
 
     fun openSite(a: Article) {
@@ -167,9 +168,12 @@ private fun App(s: AppSettings) {
     val topic = topics.find { it.id == topicId } ?: topics.first()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     var reading by remember { mutableStateOf<Article?>(null) }
+    var readingOthers by remember { mutableStateOf(emptyList<Article>()) }
     var backTo by rememberSaveable { mutableStateOf(Screen.NEWS) }
     val actions = remember(s.openMode) {
-        ArticleActions(context, scope, s.openMode) { a -> reading = a; backTo = screen; screen = Screen.READER }
+        ArticleActions(context, scope, s.openMode) { a, others ->
+            reading = a; readingOthers = others; backTo = screen; screen = Screen.READER
+        }
     }
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
@@ -243,7 +247,7 @@ private fun App(s: AppSettings) {
                 val a = reading
                 if (a == null) screen = Screen.NEWS
                 else ReaderScreen(
-                    a, s, saved = s.saved.any { it.link == a.link },
+                    a, readingOthers, s, saved = s.saved.any { it.link == a.link },
                     onBack = { screen = backTo }, onOpenSite = actions::openSite,
                     onShare = actions::share, onSave = { actions.toggleSave(it) },
                 )
@@ -383,7 +387,7 @@ private fun ArticleRow(
 ) {
     var expanded by remember(a.link) { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().clickable { actions.open(a) }.padding(start = 16.dp, top = 10.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().clickable { actions.open(a, others) }.padding(start = 16.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f).alpha(if (read) 0.55f else 1f)) {
@@ -413,7 +417,7 @@ private fun ArticleRow(
             }
             if (expanded) {
                 others.forEach { o ->
-                    Column(Modifier.fillMaxWidth().clickable { actions.open(o) }.padding(top = 8.dp)) {
+                    Column(Modifier.fillMaxWidth().clickable { actions.open(o, listOf(a) + others - o) }.padding(top = 8.dp)) {
                         Text(o.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         Text(o.title, style = MaterialTheme.typography.bodyMedium)
                     }
