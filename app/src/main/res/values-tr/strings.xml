@@ -184,4 +184,12 @@
     <string name="version">Sürüm: %1$d</string>
     <string name="check_updates">Güncellemeleri denetle</string>
     <string name="up_to_date">En son sürümü kullanıyorsun.</string>
+    <string name="briefing">Sesli bülten</string>
+    <string name="previous">Önceki</string>
+    <string name="next">Sonraki</string>
+    <string name="listen_briefing">Bu haberleri dinle</string>
+    <string name="download_offline">Çevrimdışı için indir</string>
+    <string name="downloading">Öne çıkan haberler çevrimdışı okuma için indiriliyor…</string>
+    <string name="offline_auto">Wi-Fi\'da öne çıkan haberleri indir</string>
+    <string name="offline_hint">Böylece sinyal yokken, örneğin metroda da okuyabilirsin.</string>
 </resources>

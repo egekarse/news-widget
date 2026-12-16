@@ -184,4 +184,12 @@
     <string name="version">Version: build %1$d</string>
     <string name="check_updates">Check for updates</string>
     <string name="up_to_date">You have the latest version.</string>
+    <string name="briefing">Audio briefing</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="listen_briefing">Listen to these stories</string>
+    <string name="download_offline">Download for offline</string>
+    <string name="downloading">Downloading the top stories for offline reading…</string>
+    <string name="offline_auto">Download top stories on Wi-Fi</string>
+    <string name="offline_hint">So you can read them with no signal, like on the metro.</string>
 </resources>

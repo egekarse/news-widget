@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# A newer push replaces an older run, so the newest build is always the latest release.
+concurrency:
+  group: build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest

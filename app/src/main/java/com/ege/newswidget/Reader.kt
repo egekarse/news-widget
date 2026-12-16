@@ -181,8 +181,14 @@ fun ReaderScreen(
     var sheet by remember { mutableStateOf(false) }
     var readingMode by remember(article.link) { mutableStateOf(s.readingDefault) }
     LaunchedEffect(article.link) {
-        val (a, r) = ArticleText.loadBest(article, alternatives, s.home)
-        shown = a; result = r
+        val cached = withContext(Dispatchers.IO) { TextCache.get(context, article) }
+        if (cached != null) {
+            shown = cached.first; result = cached.second
+        } else {
+            val (a, r) = ArticleText.loadBest(article, alternatives, s.home)
+            shown = a; result = r
+            if (r is ReadResult.Text) withContext(Dispatchers.IO) { TextCache.put(context, article, a, r) }
+        }
     }
 
     val tts = remember { mutableStateOf<TextToSpeech?>(null) }

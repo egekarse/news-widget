@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -132,6 +133,7 @@ private fun Background(s: AppSettings) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LaunchedEffect(s.breaking) { if (s.breaking) Breaking.schedule(context) else Breaking.cancel(context) }
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
+    LaunchedEffect(s.offlineAuto) { Offline.schedule(context, s.offlineAuto) }
     LaunchedEffect(Unit) {
         if (!s.askedNotif && (s.breaking || s.digest)) {
             context.editApp { it.copy(askedNotif = true) }
@@ -256,6 +258,17 @@ private fun App(s: AppSettings) {
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                     NavigationDrawerItem(
+                        label = { Text(stringResource(R.string.download_offline)) },
+                        icon = { Icon(painterResource(R.drawable.ic_download), null) },
+                        selected = false,
+                        onClick = {
+                            Offline.now(context)
+                            android.widget.Toast.makeText(context, R.string.downloading, android.widget.Toast.LENGTH_LONG).show()
+                            scope.launch { drawer.close() }
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    NavigationDrawerItem(
                         label = { Text(stringResource(R.string.settings)) },
                         icon = { Icon(painterResource(R.drawable.ic_settings), null) },
                         selected = screen == Screen.SETTINGS,
@@ -283,6 +296,30 @@ private fun App(s: AppSettings) {
                     onBack = { screen = backTo }, onOpenSite = actions::openSite,
                     onShare = actions::share, onSave = { actions.toggleSave(it) },
                 )
+            }
+        }
+    }
+}
+
+/** Shows what the audio briefing is reading, with its controls. */
+@Composable
+private fun BriefingBar() {
+    val context = LocalContext.current
+    val st by Briefing.state.collectAsState()
+    val b = st ?: return
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.secondaryContainer, tonalElevation = 3.dp) {
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.briefing) + " · ${b.index + 1}/${b.total}", style = MaterialTheme.typography.labelMedium)
+                Text(b.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+            }
+            androidx.compose.material3.TextButton(onClick = { Briefing.command(context, BriefingService.PREV) }) { Text("⏮") }
+            androidx.compose.material3.TextButton(onClick = { Briefing.command(context, BriefingService.NEXT) }) { Text("⏭") }
+            IconButton(onClick = { Briefing.command(context, BriefingService.STOP) }) {
+                Icon(painterResource(R.drawable.ic_stop), stringResource(R.string.reader_stop))
             }
         }
     }
@@ -316,6 +353,7 @@ private fun NewsScreen(
     s: AppSettings, topic: Topic, actions: ArticleActions, onMenu: () -> Unit,
     banner: @Composable () -> Unit = {}, onSearch: () -> Unit,
 ) {
+    val context = LocalContext.current
     val tabs = s.tabs()
     val pager = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
@@ -327,10 +365,16 @@ private fun NewsScreen(
                     IconButton(onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },
                 actions = {
+                    IconButton(onClick = {
+                        val r = tabs[pager.currentPage.coerceIn(0, tabs.lastIndex)]
+                        val list = NewsCache.map["${r.name}|${topic.id}"]?.second.orEmpty().filter { s.shows(it) }
+                        Briefing.start(context, Breaking.cluster(list, keepAll = true).map { it.first() }.take(15))
+                    }) { Icon(painterResource(R.drawable.ic_listen), stringResource(R.string.listen_briefing)) }
                     IconButton(onClick = onSearch) { Icon(painterResource(R.drawable.ic_search), stringResource(R.string.search)) }
                 },
             )
         },
+        bottomBar = { BriefingBar() },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             banner()
@@ -763,6 +807,8 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
             SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
             Hint(stringResource(R.string.reading_default_hint))
             SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
+            SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v -> edit { it.copy(offlineAuto = v) } }
+            Hint(stringResource(R.string.offline_hint))
 
             SectionTitle(stringResource(R.string.muted_words))
             Hint(stringResource(R.string.muted_words_hint))
