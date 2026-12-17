@@ -1,0 +1,71 @@
+name: TTS variant
+# Looks at another EMA Lightning checkpoint on Hugging Face: its model card, files and licence,
+# and, if it loads with the ema-lightning package, a Turkish sample of the same passage.
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: Hugging Face model id
+        required: true
+permissions:
+  contents: write
+jobs:
+  variant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Model card
+        env:
+          REPO: ${{ inputs.repo }}
+        run: |
+          curl -s "https://huggingface.co/api/models/$REPO" | python3 -c "import json,sys; d=json.load(sys.stdin); print('license:', (d.get('cardData') or {}).get('license'), '| base:', (d.get('cardData') or {}).get('base_model')); print([s['rfilename'] for s in d.get('siblings',[])])"
+          curl -sL "https://huggingface.co/$REPO/raw/main/README.md" | head -c 7000
+      - name: Sample
+        env:
+          REPO: ${{ inputs.repo }}
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet ema-lightning soundfile
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          cat > gen.py <<'PY'
+          import os, time, numpy as np, soundfile as sf, torch
+          from huggingface_hub import hf_hub_download, list_repo_files
+          from ema_lightning import EMA
+          from ema_lightning.model import load_acoustic
+          from ema_lightning.decoder import load_decoder
+          from ema_lightning.frontend import Frontend
+          repo = os.environ["REPO"]
+          files = list_repo_files(repo)
+          print("files:", files)
+          ac = next((f for f in files if f.endswith(".pt") and "dec" not in f.lower()), None)
+          de = next((f for f in files if f.endswith(".pt") and "dec" in f.lower()), None)
+          model = load_acoustic(hf_hub_download(repo, ac), "cpu")
+          decoder = load_decoder(hf_hub_download(repo, de) if de else hf_hub_download("canberkkkkkk/ema-lightning", "decoder.pt"), "cpu")
+          tts = EMA._from_parts(model, decoder, Frontend(model.vocab), "cpu")
+          lines = ["Günaydın! Bugün on yedi Aralık Perşembe. Son yirmi dört saatten senin için on dört haber var, yaklaşık on dakika.",
+                   "Ekonomi haberleri. Habere göre asgari ücret için üçüncü toplantının tarihi belli oldu. Komisyonun yeni rakamı ay sonundan önce açıklaması bekleniyor.",
+                   "Sabah gündemi bu kadar. İyi yolculuklar, güzel bir gün geçir."]
+          tts.say("Isınma.", seed=0)
+          parts, audio, t0 = [], 0.0, time.time()
+          for l in lines:
+              s = tts.say(l, seed=0); audio += s.duration
+              parts += [s.audio, np.zeros(int(s.sample_rate * 0.6), np.float32)]
+          took = time.time() - t0
+          sf.write("variant.wav", np.concatenate(parts), 48000)
+          open("variant.txt", "w").write(f"{repo}: acoustic {ac}, decoder {de or 'base EMA decoder'}; {audio:.1f}s of audio in {took:.1f}s on a free runner CPU\n")
+          print(open("variant.txt").read())
+          PY
+          python gen.py
+          ffmpeg -loglevel error -y -i variant.wav -b:a 96k variant.mp3
+      - name: Put the sample on the voice-samples branch
+        env:
+          REPO: ${{ inputs.repo }}
+        run: |
+          name=$(echo "$REPO" | tr '/' '_')
+          git clone -q --depth 1 -b voice-samples "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" vs
+          cp variant.mp3 "vs/$name.mp3" && cp variant.txt "vs/$name.txt"
+          cd vs && git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "Sample: $REPO" && git push -q
