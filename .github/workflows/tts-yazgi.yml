@@ -1,0 +1,39 @@
+name: TTS yazgi export
+# yazgı-tts-1 to ONNX for the phone, checked and timed; files to the models branch (yazgi/).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install --quiet torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "yazgi-tts[hub] @ https://huggingface.co/erkamk/yazgi-tts-1/resolve/main/dist/yazgi_tts-0.1.0-py3-none-any.whl" onnx onnxruntime soundfile
+      - name: Export, check and time
+        run: |
+          printf '%s' "Günaydın! Bugün 17 Aralık Perşembe. Son 24 saatten senin için 14 haber var, yaklaşık 10 dakika. Ekonomi haberleri. Habere göre asgari ücret için üçüncü toplantının tarihi belli oldu. THY'nin yolcu sayısı yüzde 12 arttı. Sabah gündemi bu kadar." > passage.txt
+          python tools/yazgi_export.py passage.txt
+          cd out && for f in sample-*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 96k "${f%.wav}.mp3"; done
+      - name: Put the files on the models branch
+        run: |
+          git clone -q --depth 1 -b models "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" mb
+          mkdir -p mb/yazgi/voices
+          cp out/*-int8.onnx out/decoder.onnx out/yazgi.json out/sample-*.mp3 mb/yazgi/ && cp out/voices/*.bin mb/yazgi/voices/
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          import shutil
+          for f in ("LICENSE", "NOTICE", "ATTRIBUTION.md"):
+              shutil.copy(hf_hub_download("erkamk/yazgi-tts-1", f), f"mb/yazgi/{f}")
+          PY
+          printf 'Converted to ONNX for Pulse (split into prefill/step/head/decoder graphs, int8 weight quantisation, sampling and overlap-add moved to the app). Modified from yazgı-tts-1 by Erkam Kavak, Apache-2.0.\n' > mb/yazgi/MODIFIED
+          cd mb/yazgi && sha256sum *.onnx yazgi.json voices/*.bin > SHA256SUMS && cd ../..
+          cd mb && git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "yazgı-tts-1 ONNX for Pulse" && git push -q
