@@ -56,7 +56,7 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         for (id in ids) {
             val s = getAppWidgetState(ctx, PreferencesGlanceStateDefinition, id).widgetSettings()
             val results = s.regions.associateWith { r ->
-                runCatching { Feeds.fetchMix(r, s.topics, s.count) }
+                runCatching { Feeds.fetchMix(r, s.topics, s.count) { !Classify.hidden(it, s.topics) } }
             }
             updateAppWidgetState(ctx, id) { p ->
                 results.forEach { (r, res) -> res.getOrNull()?.let { p[Keys.items(r)] = encode(it) } }

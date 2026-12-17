@@ -102,7 +102,7 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             val region = Digest.regionNow(ctx, s)
             val top = Feeds.fetchTopic(region, topicOf("TOP")!!)
             val seen = s.digestSeen.toHashSet()
-            val unseen = top.filter { Breaking.norm(it.title) !in seen }
+            val unseen = top.filter { s.shows(it) && Breaking.norm(it.title) !in seen }
             // Prefer stories that broke since the last digest, then fill from the rest of the top list.
             val since = s.lastDigestAt - 30 * 60_000L
             val pick = (unseen.filter { s.lastDigestAt == 0L || it.time == 0L || it.time > since } + unseen)

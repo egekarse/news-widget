@@ -102,7 +102,8 @@ data class AppSettings(
 
     /** Hides stories from muted sources or with muted words. */
     fun shows(a: Article) = a.source !in muted &&
-        mutedWords.none { w -> Breaking.norm(a.title).contains(Breaking.norm(w)) }
+        mutedWords.none { w -> Breaking.norm(a.title).contains(Breaking.norm(w)) } &&
+        !Classify.hidden(a, topics)
 }
 
 private object AK {

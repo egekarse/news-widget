@@ -164,6 +164,22 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra("test_update", false) == true) {
             lifecycleScope.launch { Updates.latest()?.let { Installer.start(this@MainActivity, lifecycleScope, it) } }
         }
+        // Tests check that Google News stories open with their text, and which stories count as sports.
+        intent?.getStringExtra("test_read")?.let { sites ->
+            lifecycleScope.launch {
+                for (site in sites.split(',')) {
+                    val a = runCatching { Feeds.search(Region.TURKIYE, "site:$site", "2d").firstOrNull() }.getOrNull()
+                    if (a == null) { android.util.Log.i("LahzaTest", "read $site -> no story"); continue }
+                    val (shown, r) = ArticleText.loadBest(a, emptyList(), Region.TURKIYE)
+                    val n = (r as? ReadResult.Text)?.length ?: 0
+                    android.util.Log.i("LahzaTest", "read $site -> ${r::class.simpleName} $n chars from ${shown.link.take(90)}")
+                }
+                val top = runCatching { Feeds.topWithOutlets(Region.TURKIYE) }.getOrDefault(emptyList())
+                top.filter { Classify.of(it) != null }.take(12).forEach {
+                    android.util.Log.i("LahzaTest", "kind ${Classify.of(it)}: ${it.source} | ${it.title.take(70)}")
+                }
+            }
+        }
         // Tests show the battery prompt again.
         if (intent?.getBooleanExtra("test_battery_prompt", false) == true) {
             lifecycleScope.launch { editApp { it.copy(batteryAskedAt = 0L) } }
@@ -416,8 +432,11 @@ private fun App(s: AppSettings, opened: Article?, onOpened: () -> Unit) {
                     val at = readingQueue.indexOfFirst { st -> st.any { it.link == a.link } }
                     val read = s.read.toHashSet()
                     // Next story in the same list, skipping ones already read.
-                    val next = if (at < 0) null else readingQueue.drop(at + 1).firstOrNull { it.first().link !in read }
-                        ?: readingQueue.getOrNull(at + 1)
+                    // Next unread story of the same kind (no showbiz after a tech story), else the next unread one.
+                    val kind = Classify.of(a)
+                    val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
+                    val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
+                        ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
                     ReaderScreen(
                         a, readingOthers, s, saved = s.saved.any { it.link == a.link },
                         onBack = { screen = backTo }, onOpenSite = actions::openSite,
@@ -1138,19 +1157,38 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                 "ABOUT" -> {
                     SectionTitle(stringResource(R.string.about))
                     var checking by remember { mutableStateOf(false) }
-                    var found by remember { mutableStateOf<Updates.Release?>(null) }
-                    var upToDate by remember { mutableStateOf(false) }
-                    Hint(stringResource(R.string.version, Updates.current(context).toInt()))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(enabled = !checking, onClick = {
-                            checking = true
-                            scope.launch { found = Updates.newer(context); upToDate = found == null; checking = false }
-                        }) { Text(stringResource(R.string.check_updates)) }
-                        found?.let { u ->
-                            Button(onClick = { Installer.start(context, scope, u) }) { Text(stringResource(R.string.update)) }
+                    // null: not checked yet; else the newest release, or a failed check.
+                    var latest by remember { mutableStateOf<Result<Updates.Release>?>(null) }
+                    val mine = Updates.current(context).toInt()
+                    Hint(stringResource(R.string.version, mine))
+                    OutlinedButton(enabled = !checking, onClick = {
+                        checking = true
+                        scope.launch {
+                            latest = Updates.latest()?.let { Result.success(it) } ?: Result.failure(IllegalStateException())
+                            checking = false
+                        }
+                    }) { Text(stringResource(if (checking) R.string.checking else R.string.check_updates)) }
+                    latest?.let { res ->
+                        val u = res.getOrNull()
+                        val (text, tone) = when {
+                            u == null -> stringResource(R.string.update_check_failed) to MaterialTheme.colorScheme.error
+                            u.number > mine -> stringResource(R.string.update_available, mine, u.number) to MaterialTheme.colorScheme.primary
+                            else -> stringResource(R.string.update_latest, mine) to MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        androidx.compose.material3.Surface(
+                            shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        ) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(text, color = tone, style = MaterialTheme.typography.bodyMedium)
+                                if (u != null && u.number > mine) {
+                                    Button(onClick = { Installer.start(context, scope, u) }, modifier = Modifier.padding(top = 8.dp)) {
+                                        Text(stringResource(R.string.update_now))
+                                    }
+                                }
+                            }
                         }
                     }
-                    if (upToDate) Hint(stringResource(R.string.up_to_date))
                 }
             }
             Spacer(Modifier.height(32.dp))

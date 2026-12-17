@@ -87,10 +87,12 @@ object ArticleText {
      */
     suspend fun loadBest(a: Article, alternatives: List<Article>, home: Region): Pair<Article, ReadResult> =
         withContext(Dispatchers.IO) {
-            val first = if (isGoogle(a)) null else loadOne(a)
-            if (first is ReadResult.Text) return@withContext a to first
+            // A Google News story is read from the outlet's own page, once its address is found.
+            val direct = if (isGoogle(a)) GoogleLinks.decode(a.link)?.let { a.copy(link = it) } else a
+            val first = direct?.let { loadOne(it) }
+            if (first is ReadResult.Text) return@withContext direct to first
             val others = alternatives.filter { !isGoogle(it) && it.link != a.link } +
-                (if (isGoogle(a) || alternatives.isEmpty()) sameStory(a, home) else emptyList())
+                (if (first !is ReadResult.Paywalled || alternatives.isEmpty()) sameStory(a, home) else emptyList())
             for (o in others.distinctBy { it.link }.take(6)) {
                 val r = loadOne(o)
                 if (r is ReadResult.Text) return@withContext o to r
@@ -109,7 +111,7 @@ object ArticleText {
         if (isPaywalled(doc)) return ReadResult.Paywalled
         val lead = doc.selectFirst("meta[property=og:image]")?.absUrl("content").orEmpty().ifBlank { a.image }
         val r = ReadResult.Text(withLead(blocks(doc), lead))
-        return if (r.length > 400) r else ReadResult.Unavailable
+        return if (r.length > 200) r else ReadResult.Unavailable
     }
 
     /** Adds the article's main picture on top, unless the text already starts with one. */

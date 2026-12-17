@@ -243,4 +243,8 @@
     <string name="set_widget_sub">Ana ekran widget\'ı</string>
     <string name="set_about">Hakkında</string>
     <string name="set_about_sub">Sürüm, güncellemeler</string>
+    <string name="checking">Kontrol ediliyor…</string>
+    <string name="update_check_failed">Güncelleme kontrol edilemedi. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="update_available">Güncelleme var: sende %1$d sürümü var, en yenisi %2$d.</string>
+    <string name="update_latest">En son sürümdesin (%1$d).</string>
 </resources>

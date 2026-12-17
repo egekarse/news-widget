@@ -243,4 +243,8 @@
     <string name="set_widget_sub">Home screen widget</string>
     <string name="set_about">About</string>
     <string name="set_about_sub">Version, updates</string>
+    <string name="checking">Checking…</string>
+    <string name="update_check_failed">Couldn\'t check for updates. Check your connection and try again.</string>
+    <string name="update_available">Update available: you have build %1$d, the latest is build %2$d.</string>
+    <string name="update_latest">You\'re on the latest version (build %1$d).</string>
 </resources>

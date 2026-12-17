@@ -1,0 +1,55 @@
+package com.ege.newswidget
+
+/**
+ * Guesses a story's category from its outlet, its address and its headline, so categories that
+ * are turned off also stay out of Top stories, Latest, the widget, alerts and the briefing.
+ */
+object Classify {
+    private val SPORTS_SITES = listOf(
+        "fanatik", "fotomac", "ntvspor", "sporx", "ajansspor", "aspor", "beinsports", "trtspor", "fenerbahce.org",
+        "galatasaray.org", "bjk.com", "trabzonspor", "goal.com", "espn", "skysports", "marca", "as.com", "mundodeportivo",
+        "sport.es", "gazzetta", "corrieredellosport", "tuttosport", "kicker", "sport1", "lequipe", "rmcsport", "eurosport",
+        "transfermarkt", "fotospor", "sabahspor", "haberturk.com/spor", "hurriyet.com.tr/sporarena", "milliyet.com.tr/skorer",
+        "sozcu.com.tr/spor", "ntv.com.tr/spor", "bbc.com/sport", "bbc.co.uk/sport", "theathletic", "uefa.com", "fifa.com",
+    )
+    private val SPORTS_PATH = Regex("/(spor|sport|sports|futbol|football|deportes|calcio|fussball|basketbol|basketball|skorer|sporarena)(/|-|$)", RegexOption.IGNORE_CASE)
+    private val SPORTS_WORDS = listOf(
+        "süper lig", "superlig", "maçı", "maçta", "maçın", "golü", "gol attı", "teknik direktör", "transfer", "derbi",
+        "fenerbahçe", "galatasaray", "beşiktaş", "trabzonspor", "başakşehir", "milli takım", "şampiyonlar ligi",
+        "avrupa ligi", "konferans ligi", "uefa", "fifa", "tff", "basketbol", "euroleague", "voleybol", "formula 1", "nba",
+        "premier league", "la liga", "laliga", "serie a", "bundesliga", "champions league", "europa league", "world cup",
+        "real madrid", "barcelona fc", "fc barcelona", "atlético", "manchester united", "manchester city",
+        "chelsea", "juventus", "inter milan", "bayern", "psg", "tennis", "grand slam", "wimbledon",
+        "fichaje", "entrenador", "golazo", "mundial de clubes",
+    )
+    private val SHOWBIZ_SITES = listOf("magazin", "medyafaresi", "showtv", "starbilgi", "ntvmsnbc.com/magazin")
+    private val SHOWBIZ_PATH = Regex("/(magazin|kelebek|televizyon|dizi|showbiz|entertainment|celebrity|gente|famosos)(/|-|$)", RegexOption.IGNORE_CASE)
+    private val SHOWBIZ_WORDS = listOf("dizisi", "yeni bölüm", "fragman", "reyting", "ünlü oyuncu", "magazin", "netflix dizi", "sevdan bir ateş")
+
+    /** "SPORTS", "ENTERTAINMENT", or null when it can't tell. */
+    fun of(a: Article): String? {
+        val where = (a.site + " " + a.link + " " + a.source).lowercase()
+        val title = " " + a.title.lowercase() + " "
+        return when {
+            SPORTS_SITES.any { it in where } || SPORTS_PATH.containsMatchIn(a.link) -> "SPORTS"
+            SHOWBIZ_SITES.any { it in where } || SHOWBIZ_PATH.containsMatchIn(a.link) -> "ENTERTAINMENT"
+            hits(title, SPORTS_WORDS) >= 1 && !title.contains("ekonomi") -> "SPORTS"
+            hits(title, SHOWBIZ_WORDS) >= 1 -> "ENTERTAINMENT"
+            else -> null
+        }
+    }
+
+    private fun hits(text: String, words: List<String>) = words.count { w -> Regex("(^|\\W)" + Regex.escape(w) + "(\\W|$)").containsMatchIn(text) }
+
+    /** Whether a story's category is one the user turned off. Only the two that are easy to tell apart count. */
+    fun hidden(a: Article, topics: List<String>): Boolean {
+        val c = of(a) ?: return false
+        if (c in topics) return false
+        // A story about one of the user's own keywords stays.
+        val t = Breaking.norm(a.title)
+        if (topics.any { it.startsWith("k:") && t.contains(Breaking.norm(it.removePrefix("k:"))) }) return false
+        // Football or a keyword that is the story's own subject keeps it.
+        if (c == "SPORTS" && "s:football" in topics) return false
+        return true
+    }
+}

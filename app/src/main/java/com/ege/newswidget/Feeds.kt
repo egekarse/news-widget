@@ -121,7 +121,7 @@ object Feeds {
     }
 
     /** Takes articles from each topic in turn, skipping repeats. */
-    suspend fun fetchMix(r: Region, topicIds: List<String>, count: Int): List<Article> {
+    suspend fun fetchMix(r: Region, topicIds: List<String>, count: Int, keep: (Article) -> Boolean = { true }): List<Article> {
         val lists = topicIds.mapNotNull { topicOf(it) }.map { t ->
             fresh(runCatching { fetchTopic(r, t) }.getOrDefault(emptyList()), keep = count)
         }
@@ -130,7 +130,7 @@ object Feeds {
         var i = 0
         while (out.size < count && lists.any { i < it.size }) {
             for (l in lists) {
-                if (i < l.size) out.putIfAbsent(l[i].title.lowercase(), l[i])
+                if (i < l.size && keep(l[i])) out.putIfAbsent(l[i].title.lowercase(), l[i])
                 if (out.size >= count) break
             }
             i++
