@@ -436,6 +436,21 @@ private fun NewsScreen(
                         val list = NewsCache.map["${r.name}|${topic.id}"]?.second.orEmpty().filter { s.shows(it) }
                         Briefing.start(context, Breaking.cluster(list, keepAll = true).map { it.first() }.take(15))
                     }) { Icon(painterResource(R.drawable.ic_listen), stringResource(R.string.listen_briefing)) }
+                    Box {
+                        var sortMenu by remember { mutableStateOf(false) }
+                        IconButton(onClick = { sortMenu = true }) { Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort)) }
+                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                            SortMode.entries.forEach { m ->
+                                DropdownMenuItem(
+                                    text = { Text((if (m == s.sort) "✓  " else "     ") + stringResource(m.labelRes)) },
+                                    onClick = {
+                                        sortMenu = false
+                                        scope.launch { context.editApp { it.copy(sort = m) } }
+                                    },
+                                )
+                            }
+                        }
+                    }
                     IconButton(onClick = onSearch) { Icon(painterResource(R.drawable.ic_search), stringResource(R.string.search)) }
                 },
             )
@@ -554,13 +569,27 @@ private fun FeedView(
 }
 
 @Composable
-private fun ArticleList(list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true) {
+private fun ArticleList(
+    list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true,
+    sort: SortMode = s.sort,
+) {
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
     // One card per story: the same story from several outlets is folded under the first.
     // Grouping runs off the main thread so long lists scroll smoothly.
-    val stories by produceState(initialValue = list.map { listOf(it) }, list) {
-        value = withContext(Dispatchers.Default) { Breaking.cluster(list, keepAll = true) }
+    val stories by produceState(initialValue = list.map { listOf(it) }, list, sort) {
+        value = withContext(Dispatchers.Default) {
+            val c = Breaking.cluster(list, keepAll = true)
+            when (sort) {
+                SortMode.TOP -> c
+                // Most covered first: the more outlets run a story, the bigger it is.
+                SortMode.POPULAR -> c.sortedWith(
+                    compareByDescending<List<Article>> { st -> st.map { it.source }.distinct().size }
+                        .thenByDescending { st -> st.maxOf { it.time } },
+                )
+                SortMode.RECENT -> c.sortedByDescending { st -> st.maxOf { it.time } }
+            }
+        }
     }
     val listActions = remember(actions, stories) { actions.withQueue(stories) }
     LazyColumn(Modifier.fillMaxSize()) {
@@ -763,7 +792,7 @@ private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> U
             if (s.saved.isEmpty()) {
                 Box(Modifier.fillMaxSize().padding(32.dp), Alignment.Center) { Hint(stringResource(R.string.saved_empty)) }
             } else {
-                ArticleList(s.saved, s, actions, featureFirst = false)
+                ArticleList(s.saved, s, actions, featureFirst = false, sort = SortMode.TOP)
             }
         }
     }

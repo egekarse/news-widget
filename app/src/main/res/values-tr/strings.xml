@@ -206,4 +206,8 @@
     <string name="length_headlines">Başlıklar</string>
     <string name="length_short">Kısa özet</string>
     <string name="length_full">Haberin tamamı</string>
+    <string name="sort">Sırala</string>
+    <string name="sort_top">Öne çıkanlar</string>
+    <string name="sort_popular">En popüler</string>
+    <string name="sort_recent">En yeni</string>
 </resources>

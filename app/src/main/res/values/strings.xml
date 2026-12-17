@@ -206,4 +206,8 @@
     <string name="length_headlines">Headlines</string>
     <string name="length_short">Short summary</string>
     <string name="length_full">Whole articles</string>
+    <string name="sort">Sort</string>
+    <string name="sort_top">Top picks</string>
+    <string name="sort_popular">Most popular</string>
+    <string name="sort_recent">Newest first</string>
 </resources>

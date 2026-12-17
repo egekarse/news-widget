@@ -25,6 +25,11 @@ enum class OpenMode(val labelRes: Int) {
     READER(R.string.open_reader), IN_APP(R.string.open_in_app_browser), BROWSER(R.string.open_browser),
 }
 
+/** How the news lists are ordered. */
+enum class SortMode(val labelRes: Int) {
+    TOP(R.string.sort_top), POPULAR(R.string.sort_popular), RECENT(R.string.sort_recent),
+}
+
 /** How much of each story the audio briefing reads. */
 enum class BriefingLength(val labelRes: Int) {
     HEADLINES(R.string.length_headlines), SHORT(R.string.length_short), FULL(R.string.length_full),
@@ -57,6 +62,7 @@ data class AppSettings(
     /** Listening speed in percent, for the reader and the audio briefing. */
     val speechRate: Int = 100,
     val briefingLength: BriefingLength = BriefingLength.SHORT,
+    val sort: SortMode = SortMode.TOP,
     val showImages: Boolean = true,
     val offlineAuto: Boolean = true,
     /** No breaking alerts from 23:00 to 07:00. */
@@ -103,6 +109,7 @@ private object AK {
     val readerScale = intPreferencesKey("reader_scale")
     val speechRate = intPreferencesKey("speech_rate")
     val briefingLength = stringPreferencesKey("briefing_length")
+    val sort = stringPreferencesKey("sort")
     val showImages = booleanPreferencesKey("show_images")
     val offlineAuto = booleanPreferencesKey("offline_auto")
     val quietNights = booleanPreferencesKey("quiet_nights")
@@ -142,6 +149,7 @@ fun Preferences.appSettings(): AppSettings {
         readerScale = this[AK.readerScale] ?: d.readerScale,
         speechRate = this[AK.speechRate] ?: d.speechRate,
         briefingLength = enumOr(this[AK.briefingLength], d.briefingLength),
+        sort = enumOr(this[AK.sort], d.sort),
         showImages = this[AK.showImages] ?: d.showImages,
         offlineAuto = this[AK.offlineAuto] ?: d.offlineAuto,
         quietNights = this[AK.quietNights] ?: d.quietNights,
@@ -178,6 +186,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.readerScale] = s.readerScale
     this[AK.speechRate] = s.speechRate
     this[AK.briefingLength] = s.briefingLength.name
+    this[AK.sort] = s.sort.name
     this[AK.showImages] = s.showImages
     this[AK.offlineAuto] = s.offlineAuto
     this[AK.quietNights] = s.quietNights
