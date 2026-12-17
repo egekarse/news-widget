@@ -28,7 +28,8 @@ jobs:
           REPO: ${{ inputs.repo }}
         run: |
           pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet ema-lightning soundfile
+          pip install --quiet ema-lightning soundfile safetensors
+          curl -sL "https://huggingface.co/$REPO/raw/main/requirements.txt" -o req.txt && grep -v -i "^torch" req.txt > req2.txt && pip install --quiet -r req2.txt || true
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
           cat > gen.py <<'PY'
           import os, time, numpy as np, soundfile as sf, torch
@@ -40,19 +41,31 @@ jobs:
           repo = os.environ["REPO"]
           files = list_repo_files(repo)
           print("files:", files)
+          if "inference.py" in files:
+              # A repository with its own inference code (e.g. the older EMA-TTS line): use that.
+              import sys
+              from huggingface_hub import snapshot_download
+              d = snapshot_download(repo); sys.path.insert(0, d)
+              from inference import EmaTTS
+              m = EmaTTS.from_pretrained(repo, device="cpu")
+              say1 = lambda t: np.asarray(m.say(t, seed=0), dtype=np.float32).reshape(-1)
+          else:
+              say1 = None
           ac = next((f for f in files if f.endswith(".pt") and "dec" not in f.lower()), None)
           de = next((f for f in files if f.endswith(".pt") and "dec" in f.lower()), None)
-          model = load_acoustic(hf_hub_download(repo, ac), "cpu")
-          decoder = load_decoder(hf_hub_download(repo, de) if de else hf_hub_download("canberkkkkkk/ema-lightning", "decoder.pt"), "cpu")
-          tts = EMA._from_parts(model, decoder, Frontend(model.vocab), "cpu")
+          if say1 is None:
+            model = load_acoustic(hf_hub_download(repo, ac), "cpu")
+            decoder = load_decoder(hf_hub_download(repo, de) if de else hf_hub_download("canberkkkkkk/ema-lightning", "decoder.pt"), "cpu")
+            tts = EMA._from_parts(model, decoder, Frontend(model.vocab), "cpu")
+            say1 = lambda t: tts.say(t, seed=0).audio
           lines = ["Günaydın! Bugün on yedi Aralık Perşembe. Son yirmi dört saatten senin için on dört haber var, yaklaşık on dakika.",
                    "Ekonomi haberleri. Habere göre asgari ücret için üçüncü toplantının tarihi belli oldu. Komisyonun yeni rakamı ay sonundan önce açıklaması bekleniyor.",
                    "Sabah gündemi bu kadar. İyi yolculuklar, güzel bir gün geçir."]
-          tts.say("Isınma.", seed=0)
+          say1("Isınma.")
           parts, audio, t0 = [], 0.0, time.time()
           for l in lines:
-              s = tts.say(l, seed=0); audio += s.duration
-              parts += [s.audio, np.zeros(int(s.sample_rate * 0.6), np.float32)]
+              a = say1(l); audio += len(a) / 48000
+              parts += [a, np.zeros(int(48000 * 0.6), np.float32)]
           took = time.time() - t0
           sf.write("variant.wav", np.concatenate(parts), 48000)
           open("variant.txt", "w").write(f"{repo}: acoustic {ac}, decoder {de or 'base EMA decoder'}; {audio:.1f}s of audio in {took:.1f}s on a free runner CPU\n")
