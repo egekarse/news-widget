@@ -1,0 +1,16 @@
+name: TTS yazgı fine-tune smoke test (CPU)
+# Checks that tools/yazgi_finetune_smoke.py runs end to end, on CPU with a few steps.
+on: workflow_dispatch
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "yazgi-tts[hub,clone] @ https://huggingface.co/erkamk/yazgi-tts-1/resolve/main/dist/yazgi_tts-0.1.0-py3-none-any.whl"
+          mkdir run && cd run && python ../tools/yazgi_finetune_smoke.py --cpu-test
