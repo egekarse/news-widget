@@ -105,6 +105,8 @@ data class AppSettings(
     val personalize: Boolean = true,
     /** Block ads and trackers in Pulse's own browser. */
     val adBlock: Boolean = true,
+    /** A short summary by Gemini at the top of articles. */
+    val aiSummary: Boolean = true,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
@@ -157,6 +159,7 @@ private object AK {
     val updateAskedFor = intPreferencesKey("update_asked_for")
     val personalize = booleanPreferencesKey("personalize")
     val adBlock = booleanPreferencesKey("ad_block")
+    val aiSummary = booleanPreferencesKey("ai_summary")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
 
@@ -205,6 +208,7 @@ fun Preferences.appSettings(): AppSettings {
         updateAskedFor = this[AK.updateAskedFor] ?: 0,
         personalize = this[AK.personalize] ?: d.personalize,
         adBlock = this[AK.adBlock] ?: d.adBlock,
+        aiSummary = this[AK.aiSummary] ?: d.aiSummary,
         digestSeen = lines(this[AK.digestSeen]),
     )
 }
@@ -250,6 +254,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.updateAskedFor] = s.updateAskedFor
     this[AK.personalize] = s.personalize
     this[AK.adBlock] = s.adBlock
+    this[AK.aiSummary] = s.aiSummary
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }
 

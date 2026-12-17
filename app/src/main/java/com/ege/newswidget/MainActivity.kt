@@ -142,6 +142,7 @@ class MainActivity : ComponentActivity() {
             settings?.let { s ->
                 Feeds.custom = s.customMap()
                 AdBlock.enabled = s.adBlock
+                AiSummary.enabled = s.aiSummary
                 AppTheme(s.theme) {
                     Background(s)
                     if (!s.onboarded && opened.value == null) WelcomeScreen(s)
@@ -201,6 +202,15 @@ class MainActivity : ComponentActivity() {
                 val g = Breaking.gist(a, Region.TURKIYE)
                 android.util.Log.i("PulseTest", "breaking found ${found.size}; title: ${Breaking.cleanTitle(a.title)} | gist: $g")
                 Breaking.notify(this@MainActivity, story, g)
+            }
+        }
+        // Tests post the 12:00 summary: one notification, one line of news per story.
+        if (intent?.getBooleanExtra("test_digest", false) == true) {
+            lifecycleScope.launch {
+                val top = runCatching { Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!) }.getOrDefault(emptyList()).take(3)
+                if (top.isNotEmpty()) Digest.post(this@MainActivity, Region.TURKIYE, top, Region.TURKIYE)
+                val ai = top.firstOrNull()?.let { AiSummary.oneLine(it.link + "#t", it.title, it.title) }
+                android.util.Log.i("LahzaTest".replace("Lahza", "Pulse"), "digest posted ${top.size}; ai ${if (ai == null) "unavailable" else "ok: $ai"}")
             }
         }
         // Tests show the battery prompt again.
@@ -1192,6 +1202,8 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
                     Hint(stringResource(R.string.reading_default_hint))
                     SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
+                    SwitchRow(stringResource(R.string.ai_summary_switch), s.aiSummary) { v -> edit { it.copy(aiSummary = v) } }
+                    Hint(stringResource(R.string.ai_summary_hint))
                     SwitchRow(stringResource(R.string.ad_block), s.adBlock) { v -> edit { it.copy(adBlock = v) } }
                     Hint(stringResource(R.string.ad_block_hint))
                 }

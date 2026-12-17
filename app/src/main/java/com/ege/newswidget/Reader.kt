@@ -364,6 +364,29 @@ fun ReaderScreen(
                     style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * 1.85f).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),
                 )
             }
+            if (s.aiSummary) (result as? ReadResult.Text)?.let { r ->
+                item(key = "ai") {
+                    var summary by remember(article.link) { mutableStateOf<String?>(null) }
+                    LaunchedEffect(article.link, r) {
+                        summary = AiSummary.article(article.link, shown.title, r.paragraphs.joinToString("\n"))
+                    }
+                    summary?.let { sum ->
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(14.dp)) {
+                                Text(
+                                    stringResource(R.string.ai_summary), style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                                )
+                                Text(sum, style = body.copy(color = MaterialTheme.colorScheme.onSecondaryContainer), modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
+                    }
+                }
+            }
             when (val r = result) {
                 null -> item { Box(Modifier.fillMaxSize().padding(48.dp), Alignment.Center) { CircularProgressIndicator() } }
                 is ReadResult.Text -> items(if (readingMode) r.blocks.filterIsInstance<Block.Para>() else r.blocks) { b ->

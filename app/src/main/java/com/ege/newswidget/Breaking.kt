@@ -124,18 +124,35 @@ object Breaking {
 
     /** One sentence with the gist: from the feed's summary, else from the start of the article. */
     suspend fun gist(a: Article, home: Region): String {
-        fun pick(text: String): String? {
-            val title = norm(cleanTitle(a.title))
-            val clean = text.replace(PREFIX, "").replace(Regex("\\s+"), " ").trim()
-            return Regex("(?<=[.!?])\\s+").split(clean).map { it.trim() }
-                .firstOrNull { it.length >= 40 && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
-                ?.let { if (it.length > 200) it.take(197).substringBeforeLast(' ') + "…" else it }
-        }
-        pick(a.summary)?.let { return it }
         val r = kotlinx.coroutines.withTimeoutOrNull(10_000) {
             runCatching { ArticleText.loadBest(a, emptyList(), home).second }.getOrNull()
         }
-        return (r as? ReadResult.Text)?.paragraphs?.take(3)?.firstNotNullOfOrNull { pick(it) }.orEmpty()
+        val paras = (r as? ReadResult.Text)?.paragraphs?.take(5).orEmpty()
+        val text = (listOf(a.summary) + paras).filter { it.isNotBlank() }.joinToString("\n")
+        // The news itself with its key detail, written by Gemini; else the most telling sentence.
+        AiSummary.oneLine(a.link, cleanTitle(a.title), text)?.let { return it }
+        return bestSentence(a, text)
+    }
+
+    private val BAIT = Regex("işte|merak edil|detaylar|haberimizde|şok|bakın|herkes|kimse|you won't|here's|this is why", RegexOption.IGNORE_CASE)
+
+    /**
+     * The sentence that says the most: numbers, names and amounts count for it; questions and
+     * teaser phrases count against it.
+     */
+    fun bestSentence(a: Article, text: String): String {
+        val title = norm(cleanTitle(a.title))
+        val clean = text.replace(PREFIX, "").replace(Regex("\\s+"), " ").trim()
+        return Regex("(?<=[.!?])\\s+").split(clean).map { it.trim() }
+            .filter { it.length in 40..240 && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
+            .maxByOrNull { s ->
+                val digits = Regex("\\d+").findAll(s).count()
+                val names = s.split(' ').drop(1).count { w -> w.firstOrNull()?.isUpperCase() == true }
+                val money = Regex("lira|tl|dolar|euro|avro|%|yüzde|milyon|milyar", RegexOption.IGNORE_CASE).containsMatchIn(s)
+                digits * 2 + names + (if (money) 2 else 0) - (if ('?' in s) 4 else 0) - (if (BAIT.containsMatchIn(s)) 4 else 0)
+            }
+            ?.let { if (it.length > 200) it.take(197).substringBeforeLast(' ') + "…" else it }
+            .orEmpty()
     }
 
     fun schedule(context: Context) {
@@ -186,6 +203,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
         Feeds.custom = s.customMap()
+        AiSummary.enabled = s.aiSummary
         if (!s.breaking || !Breaking.canNotify(ctx)) return Result.success()
         val now = System.currentTimeMillis()
         val seen = s.notified.toHashSet()

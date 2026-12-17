@@ -53,7 +53,8 @@ object Digest {
         wm.enqueueUniqueWork(WORK, if (afterCurrent) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE, req)
     }
 
-    fun post(context: Context, region: Region, stories: List<Article>) {
+    /** One notification: a line for each story that says the news itself, without headlines. */
+    suspend fun post(context: Context, region: Region, stories: List<Article>, home: Region = region) {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.digest), NotificationManager.IMPORTANCE_DEFAULT)
@@ -61,31 +62,17 @@ object Digest {
         fun open(i: Intent, code: Int) = PendingIntent.getActivity(
             context, code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        stories.forEachIndexed { i, a ->
-            nm.notify(
-                2001 + i,
-                Notification.Builder(context, CHANNEL)
-                    .setSmallIcon(R.drawable.ic_notification)
-                    .setContentTitle("${i + 1}. " + a.source.ifBlank { context.getString(region.labelRes) })
-                    .setContentText(a.title)
-                    .setStyle(Notification.BigTextStyle().bigText(a.title))
-                    .setGroup(GROUP)
-                    .setContentIntent(open(OpenArticle.intent(context, a), 2001 + i))
-                    .setAutoCancel(true)
-                    .build(),
-            )
-        }
-        val inbox = Notification.InboxStyle()
-        stories.forEach { inbox.addLine(it.title) }
+        // Older versions posted each story on its own; clear those.
+        (2001..2003).forEach { nm.cancel(it) }
+        val lines = stories.map { a -> Breaking.gist(a, home).ifBlank { Breaking.cleanTitle(a.title) } }
+        val body = lines.joinToString("\n") { "• $it" }
         nm.notify(
             2000,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.digest_title, context.getString(region.labelRes)))
-                .setContentText(stories.first().title)
-                .setStyle(inbox)
-                .setGroup(GROUP)
-                .setGroupSummary(true)
+                .setContentText(lines.first())
+                .setStyle(Notification.BigTextStyle().bigText(body))
                 .setContentIntent(open(Intent(context, MainActivity::class.java), 2000))
                 .setAutoCancel(true)
                 .build(),
@@ -97,6 +84,7 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
+        AiSummary.enabled = s.aiSummary
         if (!s.digest) return Result.success()
         try {
             val region = Digest.regionNow(ctx, s)
@@ -107,7 +95,7 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             val since = s.lastDigestAt - 30 * 60_000L
             val pick = (unseen.filter { s.lastDigestAt == 0L || it.time == 0L || it.time > since } + unseen)
                 .distinctBy { it.link }.take(3)
-            if (pick.isNotEmpty() && Breaking.canNotify(ctx)) Digest.post(ctx, region, pick)
+            if (pick.isNotEmpty() && Breaking.canNotify(ctx)) Digest.post(ctx, region, pick, s.home)
             ctx.editApp {
                 it.copy(lastDigestAt = System.currentTimeMillis(), digestSeen = it.digestSeen + pick.map { a -> Breaking.norm(a.title) })
             }
