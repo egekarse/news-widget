@@ -27,9 +27,10 @@ jobs:
         env:
           REPO: ${{ inputs.repo }}
         run: |
-          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install --quiet ema-lightning soundfile safetensors
           curl -sL "https://huggingface.co/$REPO/raw/main/requirements.txt" -o req.txt && grep -v -i "^torch" req.txt > req2.txt && pip install --quiet -r req2.txt || true
+          pip install --quiet --force-reinstall --no-deps torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
           cat > gen.py <<'PY'
           import os, time, numpy as np, soundfile as sf, torch
