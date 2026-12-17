@@ -378,4 +378,13 @@
     <string name="add_country_none">Sunulan tüm ülkeler zaten ekli.</string>
     <string name="topic_foryou">Bana özel</string>
     <string name="foryou_hint">Bana özel buradaki seçimlerinle başlar, okuduklarından öğrenir.</string>
+    <string name="translating">Türkçeye çevriliyor…</string>
+    <string name="translated">Telefonunda Türkçeye çevrildi</string>
+    <string name="original_language">Orijinal dilinde</string>
+    <string name="show_original">Orijinali göster</string>
+    <string name="translate_to_turkish">Türkçeye çevir</string>
+    <string name="translate_title">Yabancı haberleri çevir</string>
+    <string name="translate_tr">Türkçe</string>
+    <string name="translate_off">Çevirme, orijinal dilde göster</string>
+    <string name="translate_hint">Diğer ülkelerin başlıkları ve haberleri telefonunda Google ML Kit ile çevrilir. Her dil bir kez Wi-Fi\'de iner (yaklaşık 30 MB); o zamana kadar orijinal dilde görünür.</string>
 </resources>

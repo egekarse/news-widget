@@ -378,4 +378,13 @@
     <string name="add_country_none">All offered countries are already added.</string>
     <string name="topic_foryou">For you</string>
     <string name="foryou_hint">For you starts from what you pick here and learns from what you read.</string>
+    <string name="translating">Translating into Turkish…</string>
+    <string name="translated">Translated into Turkish on your phone</string>
+    <string name="original_language">In its original language</string>
+    <string name="show_original">Show original</string>
+    <string name="translate_to_turkish">Translate into Turkish</string>
+    <string name="translate_title">Translate foreign news</string>
+    <string name="translate_tr">Turkish</string>
+    <string name="translate_off">Don\'t translate, show original</string>
+    <string name="translate_hint">Headlines and articles from other countries are translated on your phone by Google ML Kit. Each language downloads once on Wi-Fi (about 30 MB); until then they show in the original.</string>
 </resources>

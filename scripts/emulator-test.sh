@@ -151,16 +151,6 @@ adb shell cmd statusbar expand-notifications
 sleep 3; adb exec-out screencap -p > shots/22-player-notification.png
 adb shell cmd statusbar collapse
 sleep 20
-# The morning briefing: made from what's followed, its notification, then the whole thing in the natural voice.
-adb shell am start -n $PKG/.MainActivity --ez test_morning true >/dev/null
-wait_log "morning [0-9]* stories" 180 || true
-sleep 3
-adb shell cmd statusbar expand-notifications
-sleep 3; adb exec-out screencap -p > shots/20-morning.png
-adb shell cmd statusbar collapse
-wait_log "morning audio saved" 1500 || echo "morning audio timed out"
-adb pull /sdcard/Android/data/$PKG/files/morning-sample.wav shots/morning-sample.wav >/dev/null 2>&1 || true
-sleep 1
 # Adding outlets by their website: one with its own feed link, one bare domain.
 for site in reuters.com bbc.com sozcu.com.tr; do
   adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null

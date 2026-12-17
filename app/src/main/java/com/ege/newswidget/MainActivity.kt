@@ -716,7 +716,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         },
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
-                    NavigationDrawerItem(
+                    if (Morning.SHOWN) NavigationDrawerItem(
                         label = { Text(stringResource(R.string.morning)) },
                         icon = { Icon(painterResource(R.drawable.ic_listen), null) },
                         selected = false,
@@ -936,13 +936,18 @@ private fun NewsScreen(
                 }
             }
             if (topic.id == ForYou.ID) {
-                FeedView("${ForYou.ID}|${s.tabs().joinToString { it.name }}", s, actions) { ForYou.build(context, s) }
+                FeedView("${ForYou.ID}|${s.tabs().joinToString { it.name }}" + if (s.translate) "|tr" else "", s, actions) {
+                    ForYou.build(context, s).let { l -> if (s.translate) Translate.list(context, l) else l }
+                }
                 return@Column
             }
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
-                FeedView("${r.name}|${topic.id}", s, actions) {
-                    if (topic.id == "TOP") Feeds.topWithOutlets(r, it) else Feeds.fetchTopic(r, topic)
+                // Other countries' news in Turkish, unless the user chose the original languages.
+                val translate = s.translate && r.lang != "tr"
+                FeedView("${r.name}|${topic.id}" + if (translate) "|tr" else "", s, actions) { show ->
+                    val list = if (topic.id == "TOP") Feeds.topWithOutlets(r, if (translate) { _ -> } else show) else Feeds.fetchTopic(r, topic)
+                    if (translate) Translate.list(context, list) else list
                 }
             }
         }
@@ -1356,6 +1361,10 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     Hint(stringResource(R.string.app_countries_hint))
                     RegionPicker(s.regions) { l -> edit { it.copy(regions = l) } }
 
+                    SectionTitle(stringResource(R.string.translate_title))
+                    ChoiceChips(listOf(true, false), s.translate, { stringResource(if (it) R.string.translate_tr else R.string.translate_off) }, { v -> edit { it.copy(translate = v) } })
+                    Hint(stringResource(R.string.translate_hint))
+
                     SectionTitle(stringResource(R.string.sources))
                     Hint(stringResource(R.string.sources_hint))
                     s.tabs().forEach { r ->
@@ -1431,10 +1440,12 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     Hint(stringResource(R.string.ad_block_hint))
                 }
                 if (showsPage(page, "AUDIO")) {
+                    if (Morning.SHOWN) {
                     SectionTitle(stringResource(R.string.morning))
                     SwitchRow(stringResource(R.string.morning_switch), s.morning) { v -> edit { it.copy(morning = v) } }
                     Hint(stringResource(R.string.morning_hint))
-                    if (s.morning) {
+                    }
+                    if (Morning.SHOWN && s.morning) {
                         Text(stringResource(R.string.morning_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         OutlinedButton(onClick = {
                             TimePickerDialog(context, { _, h, m -> edit { it.copy(morningTime = h * 60 + m) } }, s.morningTime / 60, s.morningTime % 60, true).show()

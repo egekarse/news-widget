@@ -204,7 +204,7 @@ class BriefingService : MediaBrowserService() {
 
     override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaBrowser.MediaItem>>) {
         val items = mutableListOf<MediaBrowser.MediaItem>()
-        Morning.todays(this)?.let { sc ->
+        Morning.todays(this)?.takeIf { Morning.SHOWN }?.let { sc ->
             items += MediaBrowser.MediaItem(
                 MediaDescription.Builder().setMediaId("morning").setTitle(getString(R.string.morning))
                     .setSubtitle(getString(R.string.morning_ready_text, sc.stories, sc.minutes)).build(),
@@ -333,6 +333,12 @@ class BriefingService : MediaBrowserService() {
 
     /** What story [i] says; for news lists, by the briefing-length setting. */
     private suspend fun textOf(i: Int): String? {
+        val raw = rawTextOf(i) ?: return null
+        // A foreign story is read in Turkish when translation is on.
+        return if (settings.translate && !Speech.turkish(raw)) Translate.toTurkish(raw) else raw
+    }
+
+    private suspend fun rawTextOf(i: Int): String? {
         Briefing.script?.let { return it.getOrNull(i)?.text }
         val a = Briefing.queue.getOrNull(i) ?: return null
         val head = listOf(a.source, Breaking.cleanTitle(a.title)).filter { it.isNotBlank() }.joinToString(". ")

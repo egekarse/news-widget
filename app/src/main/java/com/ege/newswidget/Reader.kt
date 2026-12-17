@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -310,6 +311,28 @@ fun ReaderScreen(
         Briefing.readArticle(context, shown.copy(link = article.link), paras)
     }
 
+    // Foreign articles in Turkish (ML Kit, on the phone), with a switch back to the original.
+    var lang by remember(article.link) { mutableStateOf<String?>(null) }
+    var turkish by remember(article.link) { mutableStateOf(s.translate) }
+    var tr by remember(article.link) { mutableStateOf<Pair<String, ReadResult.Text>?>(null) }
+    var translating by remember(article.link) { mutableStateOf(false) }
+    LaunchedEffect(result) {
+        val r = result as? ReadResult.Text ?: return@LaunchedEffect
+        lang = Translate.language(r.paragraphs.take(3).joinToString(" ").take(600))
+    }
+    LaunchedEffect(result, turkish, lang) {
+        val r = result as? ReadResult.Text ?: return@LaunchedEffect
+        val l = lang ?: return@LaunchedEffect
+        if (!turkish || l == "tr" || tr != null) return@LaunchedEffect
+        translating = true
+        val blocks = r.blocks.map { b -> if (b is Block.Para) Block.Para(Translate.toTurkish(b.text, l)) else b }
+        tr = Translate.toTurkish(shown.title, l) to ReadResult.Text(blocks)
+        translating = false
+    }
+    val foreign = lang != null && lang != "tr"
+    val showResult = if (foreign && turkish) tr?.second ?: result else result
+    val showTitle = if (foreign && turkish) tr?.first ?: shown.title else shown.title
+
     // Article view: app colors with pictures. Reading mode: the reader settings, text only.
     val bg = (if (readingMode) s.readerTheme.bg?.let { Color(it) } else null) ?: MaterialTheme.colorScheme.background
     val fg = (if (readingMode) s.readerTheme.fg?.let { Color(it) } else null) ?: MaterialTheme.colorScheme.onBackground
@@ -331,7 +354,7 @@ fun ReaderScreen(
                     IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
                 },
                 actions = {
-                    val paras = (result as? ReadResult.Text)?.paragraphs ?: listOfNotNull(shown.summary.ifBlank { null })
+                    val paras = (showResult as? ReadResult.Text)?.paragraphs ?: listOfNotNull(shown.summary.ifBlank { null })
                     TextButton(onClick = { readingMode = !readingMode }) {
                         Text(stringResource(if (readingMode) R.string.article_view else R.string.reading_mode), color = fg)
                     }
@@ -371,9 +394,20 @@ fun ReaderScreen(
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    shown.title,
+                    showTitle,
                     style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * 1.85f).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),
                 )
+            }
+            if (foreign) item(key = "translate") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(if (translating) R.string.translating else if (turkish) R.string.translated else R.string.original_language),
+                        style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = 0.7f), modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = { turkish = !turkish }) {
+                        Text(stringResource(if (turkish) R.string.show_original else R.string.translate_to_turkish))
+                    }
+                }
             }
             if (s.aiSummary) (result as? ReadResult.Text)?.let { r ->
                 item(key = "ai") {
@@ -409,7 +443,7 @@ fun ReaderScreen(
                     }
                 }
             }
-            when (val r = result) {
+            when (val r = showResult) {
                 null -> item { Box(Modifier.fillMaxSize().padding(48.dp), Alignment.Center) { CircularProgressIndicator() } }
                 is ReadResult.Text -> items(if (readingMode) r.blocks.filterIsInstance<Block.Para>() else r.blocks) { b ->
                     when (b) {

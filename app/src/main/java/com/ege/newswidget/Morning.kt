@@ -39,6 +39,12 @@ import java.util.concurrent.TimeUnit
  * has made yet are asked from Gemini in a single request, the rest use the article's own start.
  */
 object Morning {
+    /**
+     * Shelved on Dec 17, 2026 until Pulse has a user base (the voice isn't natural enough yet for a whole briefing):
+     * hidden from the menu and settings, and not made. The code stays for when it comes back.
+     */
+    const val SHOWN = false
+
     private const val WORK = "morning"
     private const val NOTIFY = "morning-notify"
     private const val RENDER = "morning-render"
@@ -219,7 +225,7 @@ object Morning {
 
     fun schedule(context: Context, s: AppSettings, afterCurrent: Boolean = false) {
         val wm = WorkManager.getInstance(context)
-        if (!s.morning) { wm.cancelUniqueWork(WORK); wm.cancelUniqueWork(NOTIFY); return }
+        if (!s.morning || !SHOWN) { wm.cancelUniqueWork(WORK); wm.cancelUniqueWork(NOTIFY); wm.cancelUniqueWork(RENDER); return }
         val req = OneTimeWorkRequestBuilder<MorningWorker>()
             .setInitialDelay(Digest.delayToNext(listOf(Math.floorMod(s.morningTime - LEAD_MINUTES, 24 * 60))), TimeUnit.MILLISECONDS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
