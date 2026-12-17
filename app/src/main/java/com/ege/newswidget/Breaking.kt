@@ -122,14 +122,18 @@ object Breaking {
     /** The headline without its "SON DAKİKA |" label. */
     fun cleanTitle(t: String): String = t.replace(PREFIX, "").trim().ifBlank { t }
 
-    /** One sentence with the gist: from the feed's summary, else from the start of the article. */
-    suspend fun gist(a: Article, home: Region): String {
+    /** The feed's summary and the start of the article, for writing a gist. */
+    suspend fun gistText(a: Article, home: Region): String {
         val r = kotlinx.coroutines.withTimeoutOrNull(10_000) {
             runCatching { ArticleText.loadBest(a, emptyList(), home).second }.getOrNull()
         }
         val paras = (r as? ReadResult.Text)?.paragraphs?.take(5).orEmpty()
-        val text = (listOf(a.summary) + paras).filter { it.isNotBlank() }.joinToString("\n")
-        // The news itself with its key detail, written by Gemini; else the most telling sentence.
+        return (listOf(a.summary) + paras).filter { it.isNotBlank() }.joinToString("\n")
+    }
+
+    /** One sentence with the gist: written by Gemini (shared with everyone), else the most telling sentence. */
+    suspend fun gist(a: Article, home: Region): String {
+        val text = gistText(a, home)
         AiSummary.oneLine(a.link, cleanTitle(a.title), text)?.let { return it }
         return bestSentence(a, text)
     }

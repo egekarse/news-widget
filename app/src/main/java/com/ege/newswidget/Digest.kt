@@ -64,7 +64,12 @@ object Digest {
         )
         // Older versions posted each story on its own; clear those.
         (2001..2003).forEach { nm.cancel(it) }
-        val lines = stories.map { a -> Breaking.gist(a, home).ifBlank { Breaking.cleanTitle(a.title) } }
+        // All the digest's gists in one request to Gemini; stories already summarised come from the shared store.
+        val texts = stories.map { Breaking.gistText(it, home) }
+        val ai = AiSummary.oneLines(stories.mapIndexed { i, a -> AiSummary.Item(a.link, Breaking.cleanTitle(a.title), texts[i]) })
+        val lines = stories.mapIndexed { i, a ->
+            (ai[i] ?: Breaking.bestSentence(a, texts[i])).ifBlank { Breaking.cleanTitle(a.title) }
+        }
         val body = lines.joinToString("\n") { "• $it" }
         nm.notify(
             2000,

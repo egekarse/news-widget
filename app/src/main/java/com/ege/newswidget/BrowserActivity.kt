@@ -88,6 +88,7 @@ class BrowserActivity : ComponentActivity() {
                 var aiText by remember { mutableStateOf<String?>(null) }
                 var aiSrc by remember { mutableStateOf<String?>(null) }
                 var aiBusy by remember { mutableStateOf(false) }
+                var aiFailed by remember { mutableStateOf(false) }
                 var aiOpen by remember { mutableStateOf(false) }
                 var aiFor by remember { mutableStateOf("") }
                 BackHandler(canBack) { web?.goBack() }
@@ -138,11 +139,12 @@ class BrowserActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth().clickable {
                                     aiOpen = !aiOpen
                                     if (aiOpen && aiText == null && !aiBusy) {
+                                        aiFailed = false
                                         val u = aiFor
                                         aiBusy = true
                                         lifecycleScope.launch {
                                             val r = AiSummary.article(u, title, src)
-                                            if (aiFor == u) { aiBusy = false; if (r == null) { aiSrc = null; aiOpen = false } else aiText = r }
+                                            if (aiFor == u) { aiBusy = false; if (r == null) aiFailed = true else aiText = r }
                                         }
                                     }
                                 },
@@ -153,7 +155,11 @@ class BrowserActivity : ComponentActivity() {
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
                                     )
-                                    if (aiOpen && aiText == null) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                                    if (aiOpen && aiText == null && aiFailed) Text(
+                                        stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp),
+                                    )
+                                    if (aiOpen && aiText == null && !aiFailed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                                     val t = aiText
                                     if (aiOpen && t != null) Text(t, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(top = 4.dp))
                                 }
@@ -200,7 +206,7 @@ class BrowserActivity : ComponentActivity() {
                                         override fun onPageFinished(view: WebView, u: String) {
                                             hide(view); canBack = view.canGoBack(); url = u
                                             if (AiSummary.enabled && aiFor != u) {
-                                                aiFor = u; aiText = null; aiSrc = null; aiBusy = false; aiOpen = false
+                                                aiFor = u; aiText = null; aiSrc = null; aiBusy = false; aiOpen = false; aiFailed = false
                                                 view.evaluateJavascript(
                                                     "(function(){var a=document.querySelector('article')||document.querySelector('[itemprop=articleBody]')||document.body;return a?a.innerText.substring(0,8000):'';})()",
                                                 ) { raw ->

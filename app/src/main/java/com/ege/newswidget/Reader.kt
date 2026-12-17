@@ -374,11 +374,12 @@ fun ReaderScreen(
                     var failed by remember(article.link) { mutableStateOf(false) }
                     LaunchedEffect(article.link, r, open) {
                         if (open && summary == null) {
+                            failed = false
                             val got = AiSummary.article(article.link, shown.title, r.paragraphs.joinToString("\n"))
-                            if (got == null) { failed = true; open = false } else summary = got
+                            if (got == null) failed = true else summary = got
                         }
                     }
-                    if (!failed) Surface(
+                    Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { open = !open },
@@ -389,7 +390,11 @@ fun ReaderScreen(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
                             )
                             val sum = summary
-                            if (open && sum == null) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                            if (open && sum == null && failed) Text(
+                                stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp),
+                            )
+                            if (open && sum == null && !failed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                             if (open && sum != null) Text(sum, style = body.copy(color = MaterialTheme.colorScheme.onSecondaryContainer), modifier = Modifier.padding(top = 4.dp))
                         }
                     }

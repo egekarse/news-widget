@@ -40,7 +40,8 @@ object Account {
     private fun doc(uid: String) = FirebaseFirestore.getInstance().collection("users").document(uid)
 
     fun refresh() {
-        user.value = auth().currentUser?.let { u ->
+        // A silent anonymous sign-in (used only to share AI summaries) isn't an account.
+        user.value = auth().currentUser?.takeUnless { it.isAnonymous }?.let { u ->
             User(u.email.orEmpty(), u.displayName.orEmpty(), u.isEmailVerified || u.providerData.any { it.providerId == "google.com" })
         }
     }
