@@ -84,8 +84,11 @@ class BrowserActivity : ComponentActivity() {
                 var web by remember { mutableStateOf<WebView?>(null) }
                 var canBack by remember { mutableStateOf(false) }
                 // AI summary of the page that's open, from the text already on screen (no second download).
+                // Collapsed at first; Gemini is only asked when the user opens it.
                 var aiText by remember { mutableStateOf<String?>(null) }
-                var aiOpen by remember { mutableStateOf(true) }
+                var aiSrc by remember { mutableStateOf<String?>(null) }
+                var aiBusy by remember { mutableStateOf(false) }
+                var aiOpen by remember { mutableStateOf(false) }
                 var aiFor by remember { mutableStateOf("") }
                 BackHandler(canBack) { web?.goBack() }
                 Scaffold(
@@ -129,10 +132,20 @@ class BrowserActivity : ComponentActivity() {
                 ) { padding ->
                     Column(Modifier.padding(padding).fillMaxSize()) {
                         if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
-                        aiText?.let { t ->
+                        aiSrc?.let { src ->
                             androidx.compose.material3.Surface(
                                 color = MaterialTheme.colorScheme.secondaryContainer,
-                                modifier = Modifier.fillMaxWidth().clickable { aiOpen = !aiOpen },
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    aiOpen = !aiOpen
+                                    if (aiOpen && aiText == null && !aiBusy) {
+                                        val u = aiFor
+                                        aiBusy = true
+                                        lifecycleScope.launch {
+                                            val r = AiSummary.article(u, title, src)
+                                            if (aiFor == u) { aiBusy = false; if (r == null) { aiSrc = null; aiOpen = false } else aiText = r }
+                                        }
+                                    }
+                                },
                             ) {
                                 Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                                     Text(
@@ -140,7 +153,9 @@ class BrowserActivity : ComponentActivity() {
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
                                     )
-                                    if (aiOpen) Text(t, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(top = 4.dp))
+                                    if (aiOpen && aiText == null) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                                    val t = aiText
+                                    if (aiOpen && t != null) Text(t, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(top = 4.dp))
                                 }
                             }
                         }
@@ -185,15 +200,12 @@ class BrowserActivity : ComponentActivity() {
                                         override fun onPageFinished(view: WebView, u: String) {
                                             hide(view); canBack = view.canGoBack(); url = u
                                             if (AiSummary.enabled && aiFor != u) {
-                                                aiFor = u; aiText = null
+                                                aiFor = u; aiText = null; aiSrc = null; aiBusy = false; aiOpen = false
                                                 view.evaluateJavascript(
                                                     "(function(){var a=document.querySelector('article')||document.querySelector('[itemprop=articleBody]')||document.body;return a?a.innerText.substring(0,8000):'';})()",
                                                 ) { raw ->
                                                     val text = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull().orEmpty()
-                                                    lifecycleScope.launch {
-                                                        val s = AiSummary.article(u, title, text)
-                                                        if (aiFor == u) aiText = s
-                                                    }
+                                                    if (aiFor == u && text.length > 400) aiSrc = text
                                                 }
                                             }
                                         }

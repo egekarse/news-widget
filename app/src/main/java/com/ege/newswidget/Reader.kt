@@ -2,6 +2,8 @@ package com.ege.newswidget
 
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -366,23 +368,29 @@ fun ReaderScreen(
             }
             if (s.aiSummary) (result as? ReadResult.Text)?.let { r ->
                 item(key = "ai") {
+                    // Collapsed at first; Gemini is only asked when the user opens it.
                     var summary by remember(article.link) { mutableStateOf<String?>(null) }
-                    LaunchedEffect(article.link, r) {
-                        summary = AiSummary.article(article.link, shown.title, r.paragraphs.joinToString("\n"))
+                    var open by remember(article.link) { mutableStateOf(false) }
+                    var failed by remember(article.link) { mutableStateOf(false) }
+                    LaunchedEffect(article.link, r, open) {
+                        if (open && summary == null) {
+                            val got = AiSummary.article(article.link, shown.title, r.paragraphs.joinToString("\n"))
+                            if (got == null) { failed = true; open = false } else summary = got
+                        }
                     }
-                    summary?.let { sum ->
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(Modifier.padding(14.dp)) {
-                                Text(
-                                    stringResource(R.string.ai_summary), style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
-                                )
-                                Text(sum, style = body.copy(color = MaterialTheme.colorScheme.onSecondaryContainer), modifier = Modifier.padding(top = 4.dp))
-                            }
+                    if (!failed) Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { open = !open },
+                    ) {
+                        Column(Modifier.padding(14.dp)) {
+                            Text(
+                                stringResource(R.string.ai_summary) + if (open) "  ▲" else "  ▼", style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                            )
+                            val sum = summary
+                            if (open && sum == null) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                            if (open && sum != null) Text(sum, style = body.copy(color = MaterialTheme.colorScheme.onSecondaryContainer), modifier = Modifier.padding(top = 4.dp))
                         }
                     }
                 }
