@@ -36,9 +36,10 @@ object Refresh {
     }
 
     fun schedule(context: Context) {
-        val req = PeriodicWorkRequestBuilder<RefreshWorker>(1, TimeUnit.HOURS).setConstraints(net).build()
+        // Every 30 minutes; UPDATE moves phones that had the hourly schedule onto this one.
+        val req = PeriodicWorkRequestBuilder<RefreshWorker>(30, TimeUnit.MINUTES).setConstraints(net).build()
         WorkManager.getInstance(context)
-            .enqueueUniquePeriodicWork("refresh_hourly", ExistingPeriodicWorkPolicy.KEEP, req)
+            .enqueueUniquePeriodicWork("refresh_hourly", ExistingPeriodicWorkPolicy.UPDATE, req)
     }
 
     fun cancel(context: Context) {

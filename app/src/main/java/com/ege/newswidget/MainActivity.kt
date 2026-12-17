@@ -115,6 +115,12 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         val now = System.currentTimeMillis()
         lifecycleScope.launch { applicationContext.editApp { it.copy(lastSeen = now) } }
+        // Leaving the app brings the home screen widget up to date too.
+        runCatching {
+            val ids = android.appwidget.AppWidgetManager.getInstance(this)
+                .getAppWidgetIds(android.content.ComponentName(this, NewsWidgetReceiver::class.java))
+            if (ids.isNotEmpty()) { Refresh.schedule(applicationContext); Refresh.now(applicationContext) }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
