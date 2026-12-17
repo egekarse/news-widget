@@ -93,6 +93,8 @@ data class AppSettings(
     val lastSeen: Long = 0L,
     /** When the app last asked to turn off battery saving for it; asks again after 3 days. */
     val batteryAskedAt: Long = 0L,
+    /** The release the update prompt was last shown for, so it asks once per release. */
+    val updateAskedFor: Int = 0,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
@@ -138,6 +140,7 @@ private object AK {
     val lastDigestAt = longPreferencesKey("last_digest_at")
     val lastSeen = longPreferencesKey("last_seen")
     val batteryAskedAt = longPreferencesKey("battery_asked_at")
+    val updateAskedFor = intPreferencesKey("update_asked_for")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
 
@@ -180,6 +183,7 @@ fun Preferences.appSettings(): AppSettings {
         lastDigestAt = this[AK.lastDigestAt] ?: 0L,
         lastSeen = this[AK.lastSeen] ?: 0L,
         batteryAskedAt = this[AK.batteryAskedAt] ?: 0L,
+        updateAskedFor = this[AK.updateAskedFor] ?: 0,
         digestSeen = lines(this[AK.digestSeen]),
     )
 }
@@ -219,6 +223,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.lastDigestAt] = s.lastDigestAt
     this[AK.lastSeen] = s.lastSeen
     this[AK.batteryAskedAt] = s.batteryAskedAt
+    this[AK.updateAskedFor] = s.updateAskedFor
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }
 

@@ -111,6 +111,11 @@ class MainActivity : ComponentActivity() {
     /** A story from the widget or a notification, waiting to be shown. */
     private val opened = mutableStateOf<Article?>(null)
 
+    override fun onResume() {
+        super.onResume()
+        Installer.resume(this)
+    }
+
     override fun onStop() {
         super.onStop()
         val now = System.currentTimeMillis()
@@ -154,6 +159,10 @@ class MainActivity : ComponentActivity() {
         // Lets automated tests go straight to the news.
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
             lifecycleScope.launch { editApp { it.copy(onboarded = true, batteryAskedAt = System.currentTimeMillis()) } }
+        }
+        // Tests download the newest release and hand it to the installer.
+        if (intent?.getBooleanExtra("test_update", false) == true) {
+            lifecycleScope.launch { Updates.latest()?.let { Installer.start(this@MainActivity, lifecycleScope, it) } }
         }
         // Tests show the battery prompt again.
         if (intent?.getBooleanExtra("test_battery_prompt", false) == true) {
@@ -318,6 +327,7 @@ private fun App(s: AppSettings, opened: Article?, onOpened: () -> Unit) {
     }
     var update by remember { mutableStateOf<Updates.Release?>(null) }
     LaunchedEffect(Unit) { update = Updates.newer(context) }
+    UpdatePrompt(s, update)
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
@@ -456,11 +466,52 @@ private fun UpdateBanner(u: Updates.Release, onDismiss: () -> Unit) {
         ) {
             Text(stringResource(R.string.update_ready, u.number), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.later)) }
-            Button(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.apkUrl))) } }) {
-                Text(stringResource(R.string.update))
+            val scope = rememberCoroutineScope()
+            val p by Installer.progress.collectAsState()
+            Button(enabled = p == null, onClick = { Installer.start(context, scope, u) }) {
+                Text(p?.let { "$it%" } ?: stringResource(R.string.update))
             }
         }
     }
+}
+
+/** Asks once per release, on opening, whether to update now; downloads and installs inside the app. */
+@Composable
+private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val p by Installer.progress.collectAsState()
+    val failed by Installer.failed.collectAsState()
+    var dismissed by remember { mutableStateOf(false) }
+    if (p != null) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.update_downloading)) },
+            text = { androidx.compose.material3.LinearProgressIndicator(progress = { (p ?: 0) / 100f }, modifier = Modifier.fillMaxWidth()) },
+            confirmButton = {},
+        )
+        return
+    }
+    if (failed) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { Installer.failed.value = false },
+            title = { Text(stringResource(R.string.update_failed)) },
+            confirmButton = { TextButton(onClick = { Installer.failed.value = false }) { Text(stringResource(R.string.ok)) } },
+        )
+        return
+    }
+    if (u == null || dismissed || s.updateAskedFor >= u.number || !s.onboarded) return
+    fun asked() {
+        dismissed = true
+        scope.launch { context.editApp { it.copy(updateAskedFor = u.number) } }
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { asked() },
+        title = { Text(stringResource(R.string.update_prompt_title)) },
+        text = { Text(stringResource(R.string.update_prompt_text, u.number)) },
+        confirmButton = { TextButton(onClick = { asked(); Installer.start(context, scope, u) }) { Text(stringResource(R.string.update_now)) } },
+        dismissButton = { TextButton(onClick = { asked() }) { Text(stringResource(R.string.later)) } },
+    )
 }
 
 @Composable
@@ -1075,9 +1126,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     scope.launch { found = Updates.newer(context); upToDate = found == null; checking = false }
                 }) { Text(stringResource(R.string.check_updates)) }
                 found?.let { u ->
-                    Button(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.apkUrl))) } }) {
-                        Text(stringResource(R.string.update))
-                    }
+                    Button(onClick = { Installer.start(context, scope, u) }) { Text(stringResource(R.string.update)) }
                 }
             }
             if (upToDate) Hint(stringResource(R.string.up_to_date))

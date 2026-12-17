@@ -90,6 +90,11 @@ tap_text "allow"
 sleep 4; shot 15-battery-system
 adb shell input keyevent 4
 sleep 2
+# Update inside the app: download the newest release, then Android asks to allow installs from Lahza.
+adb shell am start -n $PKG/.MainActivity --ez test_update true >/dev/null
+sleep 30; shot 16-update-install
+adb shell input keyevent 4
+sleep 2
 # Adding outlets by their website: one with its own feed link, one bare domain.
 for site in reuters.com bbc.com sozcu.com.tr; do
   adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null
