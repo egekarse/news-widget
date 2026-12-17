@@ -229,10 +229,18 @@ fun ReaderScreen(
 
     val tts = remember { mutableStateOf<TextToSpeech?>(null) }
     DisposableEffect(Unit) {
-        onDispose { tts.value?.stop(); tts.value?.shutdown() }
+        val opened = System.currentTimeMillis()
+        onDispose {
+            tts.value?.stop(); tts.value?.shutdown()
+            // Time spent tells what the user cares about: a long read counts, a quick return a little against.
+            val secs = (System.currentTimeMillis() - opened) / 1000
+            if (secs >= 40) Interests.record(context, article, Interests.Signal.READ)
+            else if (secs < 5) Interests.record(context, article, Interests.Signal.BACK_OUT)
+        }
     }
     fun speak(paras: List<String>) {
         if (speaking) { tts.value?.stop(); speaking = false; return }
+        Interests.record(context, article, Interests.Signal.LISTEN)
         val text = listOf(shown.title) + paras
         val start = { engine: TextToSpeech ->
             Voice.prepare(engine, text.joinToString(" "), s.speechRate)
@@ -339,6 +347,20 @@ fun ReaderScreen(
                 if (result != null && result !is ReadResult.Text) {
                     OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {
                         Text(stringResource(R.string.open_pressreader))
+                    }
+                }
+            }
+            item {
+                // Teach Lahza what to show more or less of.
+                androidx.compose.foundation.layout.Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp),
+                ) {
+                    var said by remember(article.link) { mutableStateOf(0) }
+                    OutlinedButton(enabled = said == 0, onClick = { said = 1; Interests.record(context, article, Interests.Signal.LIKE) }) {
+                        Text(if (said == 1) "👍 " + stringResource(R.string.thanks) else "👍 " + stringResource(R.string.more_like_this))
+                    }
+                    OutlinedButton(enabled = said == 0, onClick = { said = -1; Interests.record(context, article, Interests.Signal.DISLIKE) }) {
+                        Text(if (said == -1) "👎 " + stringResource(R.string.thanks) else "👎 " + stringResource(R.string.less_like_this))
                     }
                 }
             }

@@ -278,6 +278,7 @@ private class ArticleActions(
 
     /** [others] are the same story from other outlets, for the reader's free version. */
     fun open(a: Article, others: List<Article> = emptyList()) {
+        Interests.record(context, a, Interests.Signal.OPEN)
         scope.launch { context.editApp { it.copy(read = it.read - a.link + a.link) } }
         if (mode == OpenMode.READER) onRead(a, others, queue) else openSite(a)
     }
@@ -291,6 +292,7 @@ private class ArticleActions(
     }
 
     fun share(a: Article) {
+        Interests.record(context, a, Interests.Signal.SHARE)
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${a.title}\n${a.link}")
         context.startActivity(Intent.createChooser(send, null))
     }
@@ -298,11 +300,14 @@ private class ArticleActions(
     fun toggleSave(a: Article) = scope.launch {
         context.editApp { s ->
             if (s.saved.any { it.link == a.link }) s.copy(saved = s.saved.filter { it.link != a.link })
-            else s.copy(saved = listOf(a) + s.saved)
+            else { Interests.record(context, a, Interests.Signal.SAVE); s.copy(saved = listOf(a) + s.saved) }
         }
     }
 
     fun mute(source: String) = scope.launch { context.editApp { it.copy(muted = (it.muted - source) + source) } }
+
+    fun like(a: Article) = Interests.record(context, a, Interests.Signal.LIKE)
+    fun dislike(a: Article) = Interests.record(context, a, Interests.Signal.DISLIKE)
 }
 
 @Composable
@@ -715,10 +720,15 @@ private fun ArticleList(
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
     // One card per story: the same story from several outlets is folded under the first.
     // Grouping runs off the main thread so long lists scroll smoothly.
-    val stories by produceState(initialValue = list.map { listOf(it) }, list, sort) {
+    val context = LocalContext.current
+    val learned by Interests.version.collectAsState()
+    val learn = s.personalize && featureFirst
+    // Main list in the chosen order, and the stories the user tends to skip, kept in the background.
+    val split by produceState(initialValue = list.map { listOf(it) } to emptyList<List<Article>>(), list, sort, learned, learn) {
         value = withContext(Dispatchers.Default) {
+            Interests.load(context)
             val c = Breaking.cluster(list, keepAll = true)
-            when (sort) {
+            val sorted = when (sort) {
                 SortMode.TOP -> c
                 // Most covered first: the more outlets run a story, the bigger it is.
                 SortMode.POPULAR -> c.sortedWith(
@@ -727,13 +737,34 @@ private fun ArticleList(
                 )
                 SortMode.RECENT -> c.sortedByDescending { st -> st.maxOf { it.time } }
             }
+            if (!learn) sorted to emptyList()
+            // Widely covered stories (4+ outlets) never go to the background.
+            else sorted.partition { st -> Interests.score(st.first()) > -2.5f || st.map { it.source }.distinct().size >= 4 }
         }
     }
-    val listActions = remember(actions, stories) { actions.withQueue(stories) }
+    val (stories, quiet) = split
+    var showQuiet by remember(list) { mutableStateOf(false) }
+    val listActions = remember(actions, stories, quiet) { actions.withQueue(stories + quiet) }
     LazyColumn(Modifier.fillMaxSize()) {
         itemsIndexed(stories) { i, story ->
             val a = story.first()
-            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages)
+            val forYou = learn && Interests.score(a) >= 2.5f
+            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, forYou)
+        }
+        if (quiet.isNotEmpty()) {
+            item {
+                Text(
+                    stringResource(if (showQuiet) R.string.less_relevant_hide else R.string.less_relevant_show, quiet.size),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.fillMaxWidth().clickable { showQuiet = !showQuiet }.padding(16.dp),
+                )
+            }
+            if (showQuiet) itemsIndexed(quiet) { _, story ->
+                val a = story.first()
+                Box(Modifier.alpha(0.7f)) {
+                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages)
+                }
+            }
         }
     }
 }
@@ -746,6 +777,8 @@ private fun ArticleRow(
     a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions,
     others: List<Article> = emptyList(),
     showImages: Boolean = true,
+    /** Matches what the user likes; gets a small mark. */
+    forYou: Boolean = false,
 ) = Column(Modifier.fillMaxWidth()) {
     var expanded by remember(a.link) { mutableStateOf(false) }
     // A story's picture can come from any outlet that covered it.
@@ -762,7 +795,7 @@ private fun ArticleRow(
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f).alpha(if (read) 0.55f else 1f)) {
-            val meta = listOf(a.source, timeAgo(a.time)).filter { it.isNotBlank() }.joinToString(" · ")
+            val meta = listOf(if (forYou) "★ " + a.source else a.source, timeAgo(a.time)).filter { it.isNotBlank() }.joinToString(" · ")
             if (meta.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val icon = (listOf(a) + others).firstOrNull { it.icon.isNotBlank() }?.icon
@@ -826,6 +859,8 @@ private fun ArticleRow(
                     onClick = { menu = false; actions.toggleSave(a) },
                 )
                 DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
+                DropdownMenuItem(text = { Text(stringResource(R.string.more_like_this)) }, onClick = { menu = false; actions.like(a) })
+                DropdownMenuItem(text = { Text(stringResource(R.string.less_like_this)) }, onClick = { menu = false; actions.dislike(a) })
                 if (a.source.isNotBlank()) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.hide_source, a.source)) },
@@ -1154,6 +1189,21 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     SectionTitle(stringResource(R.string.widget))
                     Hint(stringResource(R.string.widget_hint))
                 }
+                "PERSONAL" -> {
+                    SectionTitle(stringResource(R.string.set_personal))
+                    SwitchRow(stringResource(R.string.personalize_switch), s.personalize) { v -> edit { it.copy(personalize = v) } }
+                    Hint(stringResource(R.string.personalize_hint))
+                    val v by Interests.version.collectAsState()
+                    val (liked, disliked) = remember(v) { Interests.load(context); Interests.summary() }
+                    fun label(k: String) = PRESET_TOPICS.find { it.id == k }?.labelRes?.let { context.getString(it) } ?: k
+                    SectionTitle(stringResource(R.string.you_like))
+                    Hint(if (liked.isEmpty()) stringResource(R.string.nothing_yet) else liked.joinToString(", ") { label(it) })
+                    SectionTitle(stringResource(R.string.you_skip))
+                    Hint(if (disliked.isEmpty()) stringResource(R.string.nothing_yet) else disliked.joinToString(", ") { label(it) })
+                    OutlinedButton(onClick = { Interests.reset(context) }, modifier = Modifier.padding(top = 12.dp)) {
+                        Text(stringResource(R.string.reset_learning))
+                    }
+                }
                 "ABOUT" -> {
                     SectionTitle(stringResource(R.string.about))
                     var checking by remember { mutableStateOf(false) }
@@ -1240,6 +1290,7 @@ private val SETTINGS_PAGES = listOf(
     Triple("LOOK", R.string.set_look, R.string.set_look_sub),
     Triple("OFFLINE", R.string.set_offline, R.string.set_offline_sub),
     Triple("WIDGET", R.string.set_widget, R.string.set_widget_sub),
+    Triple("PERSONAL", R.string.set_personal, R.string.set_personal_sub),
     Triple("ABOUT", R.string.set_about, R.string.set_about_sub),
 )
 

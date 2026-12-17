@@ -95,6 +95,8 @@ data class AppSettings(
     val batteryAskedAt: Long = 0L,
     /** The release the update prompt was last shown for, so it asks once per release. */
     val updateAskedFor: Int = 0,
+    /** Learn what the user likes and put the rest in the background. */
+    val personalize: Boolean = true,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
@@ -142,6 +144,7 @@ private object AK {
     val lastSeen = longPreferencesKey("last_seen")
     val batteryAskedAt = longPreferencesKey("battery_asked_at")
     val updateAskedFor = intPreferencesKey("update_asked_for")
+    val personalize = booleanPreferencesKey("personalize")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
 
@@ -185,6 +188,7 @@ fun Preferences.appSettings(): AppSettings {
         lastSeen = this[AK.lastSeen] ?: 0L,
         batteryAskedAt = this[AK.batteryAskedAt] ?: 0L,
         updateAskedFor = this[AK.updateAskedFor] ?: 0,
+        personalize = this[AK.personalize] ?: d.personalize,
         digestSeen = lines(this[AK.digestSeen]),
     )
 }
@@ -225,6 +229,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.lastSeen] = s.lastSeen
     this[AK.batteryAskedAt] = s.batteryAskedAt
     this[AK.updateAskedFor] = s.updateAskedFor
+    this[AK.personalize] = s.personalize
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }
 

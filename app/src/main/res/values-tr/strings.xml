@@ -247,4 +247,17 @@
     <string name="update_check_failed">Güncelleme kontrol edilemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="update_available">Güncelleme var: sende %1$d sürümü var, en yenisi %2$d.</string>
     <string name="update_latest">En son sürümdesin (%1$d).</string>
+    <string name="less_relevant_show">Genelde geçtiğin %1$d haberi göster</string>
+    <string name="less_relevant_hide">Genelde geçtiğin %1$d haberi gizle</string>
+    <string name="more_like_this">Bunun gibi daha çok</string>
+    <string name="less_like_this">Bunun gibi daha az</string>
+    <string name="thanks">Anlaşıldı</string>
+    <string name="set_personal">Neyi sevdiğini öğrenme</string>
+    <string name="set_personal_sub">Lahza\'nın öğrendikleri, sıfırlama</string>
+    <string name="personalize_switch">Okuduklarımdan öğren</string>
+    <string name="personalize_hint">Lahza açtığın, sonuna kadar okuduğun, dinlediğin, kaydettiğin ve paylaştığın haberleri, bir de Bunun gibi daha çok/az seçimlerini dikkate alır. Sevdiklerinde ★ olur; genelde geçtiklerin listenin sonunda katlanır. Seçtiğin sıralama değişmez. Bunlar telefonunda kalır.</string>
+    <string name="you_like">Daha çok okudukların</string>
+    <string name="you_skip">Genelde geçtiklerin</string>
+    <string name="nothing_yet">Henüz bir şey yok. Okudukça öğrenir.</string>
+    <string name="reset_learning">Öğrendiklerini unut</string>
 </resources>

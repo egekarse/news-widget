@@ -247,4 +247,17 @@
     <string name="update_check_failed">Couldn\'t check for updates. Check your connection and try again.</string>
     <string name="update_available">Update available: you have build %1$d, the latest is build %2$d.</string>
     <string name="update_latest">You\'re on the latest version (build %1$d).</string>
+    <string name="less_relevant_show">Show %1$d stories you usually skip</string>
+    <string name="less_relevant_hide">Hide the %1$d stories you usually skip</string>
+    <string name="more_like_this">More like this</string>
+    <string name="less_like_this">Less like this</string>
+    <string name="thanks">Got it</string>
+    <string name="set_personal">Learning what you like</string>
+    <string name="set_personal_sub">What Lahza has learned, reset</string>
+    <string name="personalize_switch">Learn from what I read</string>
+    <string name="personalize_hint">Lahza notices what you open, read to the end, listen to, save and share, plus More like this and Less like this. Stories you like get a ★; ones you usually skip go to the bottom of the list, folded away. The order you chose stays. This stays on your phone.</string>
+    <string name="you_like">You read more of</string>
+    <string name="you_skip">You usually skip</string>
+    <string name="nothing_yet">Nothing yet. It learns as you read.</string>
+    <string name="reset_learning">Forget what it learned</string>
 </resources>

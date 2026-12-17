@@ -47,7 +47,7 @@ object Breaking {
     fun isMarked(title: String) = norm(title).let { t -> MARKERS.any { t.contains(it) } }
 
     /** Main words of a headline, cut to 6 letters so "Erdoğan'ın" and "Erdoğan" match. */
-    private fun words(title: String) = norm(title).split(Regex("[^\\p{L}\\p{N}]+"))
+    fun words(title: String) = norm(title).split(Regex("[^\\p{L}\\p{N}]+"))
         .filter { it.length >= 4 && it !in STOP }.map { it.take(6) }.toSet()
 
     /** Whether two headlines look like the same story. */
