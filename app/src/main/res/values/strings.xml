@@ -312,5 +312,5 @@
     <string name="verify_done">I confirmed it</string>
     <string name="verify_not_yet">Not confirmed yet. Open the link in the email first.</string>
     <string name="verify_resend">Send the link again</string>
-    <string name="ai_unavailable">Summary isn't available right now. Try again later.</string>
+    <string name="ai_unavailable">Summary isn\'t available right now. Try again later.</string>
 </resources>
