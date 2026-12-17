@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Lahza</string>
+    <string name="app_name">Pulse</string>
     <string name="widget_description">Seçtiğin ülke ve konulardan öne çıkan haberler</string>
 
     <string name="region_world">Dünya</string>
@@ -110,15 +110,15 @@
     <string name="lang_phone">Telefonun dili</string>
     <string name="breaking_news">Son dakika</string>
     <string name="breaking_alerts">Son dakika bildirimleri</string>
-    <string name="breaking_hint">Lahza her 15 dakikada bir takip ettiğin ülkelerin kaynaklarına bakar. Birkaç kaynak bir saat içinde aynı haberi verirse ya da bir manşet son dakika olarak işaretlenirse bildirim alırsın.</string>
+    <string name="breaking_hint">Pulse her 15 dakikada bir takip ettiğin ülkelerin kaynaklarına bakar. Birkaç kaynak bir saat içinde aynı haberi verirse ya da bir manşet son dakika olarak işaretlenirse bildirim alırsın.</string>
     <string name="breaking_countries">Takip edilen ülkeler</string>
     <string name="alert_words">Uyarı kelimeleri</string>
     <string name="alert_words_hint">Bunlardan birini içeren yeni bir haber çıkınca bildirim alırsın.</string>
-    <string name="notifications_off">Lahza için bildirimler kapalı. Uyarı almak için telefon ayarlarından aç.</string>
+    <string name="notifications_off">Pulse için bildirimler kapalı. Uyarı almak için telefon ayarlarından aç.</string>
     <string name="hidden_sources">Gizlenen kaynaklar</string>
     <string name="hidden_sources_hint">Tekrar göstermek için kaynağa dokun.</string>
     <string name="widget">Widget</string>
-    <string name="widget_hint">Ana ekranında boş bir yere uzun bas, Widget\'lar\'ı aç ve Lahza\'yı ekle. Her widget\'ın kendi ayarları var: ülkeler, konular, düzen, tema ve daha fazlası. Bunları widget\'taki kaydırıcı simgesinden açabilirsin.</string>
+    <string name="widget_hint">Ana ekranında boş bir yere uzun bas, Widget\'lar\'ı aç ve Pulse\'ı ekle. Her widget\'ın kendi ayarları var: ülkeler, konular, düzen, tema ve daha fazlası. Bunları widget\'taki kaydırıcı simgesinden açabilirsin.</string>
     <string name="topic_latest">Son haberler</string>
     <string name="alert_sensitivity">Ne zaman uyarılsın</string>
     <string name="sens_low">Sadece en büyük haberler</string>
@@ -146,9 +146,9 @@
     <string name="past_day">Son 24 saat</string>
     <string name="past_week">Son 1 hafta</string>
     <string name="background">Arka plan</string>
-    <string name="battery_ok">Lahza arka planda sınırsız çalışabiliyor.</string>
+    <string name="battery_ok">Pulse arka planda sınırsız çalışabiliyor.</string>
     <string name="battery_limited">Pil tasarrufu uyarıları ve özetleri geciktirebilir.</string>
-    <string name="battery_button">Lahza için pil tasarrufunu kapat</string>
+    <string name="battery_button">Pulse için pil tasarrufunu kapat</string>
     <string name="open_with">Haberleri şurada aç</string>
     <string name="open_reader">Okuyucu</string>
     <string name="open_in_app_browser">Uygulama içi tarayıcı</string>
@@ -215,11 +215,11 @@
     <string name="outlet_added">%1$s eklendi. Haberleri En son ve öne çıkanlarda görünür.</string>
     <string name="outlet_not_found">Bu sitede haber akışı bulunamadı. Adresi kontrol edip tekrar deneyin.</string>
     <string name="your_outlets">Eklediğin kaynaklar. Kaldırmak için dokun.</string>
-    <string name="battery_prompt_title">Lahza güncel kalsın mı?</string>
-    <string name="battery_prompt_text">Pil tasarrufu widget\'ı, son dakika haberlerini ve 12:00 ile 21:00 özetlerini geciktirebilir. Zamanında gelmeleri için Lahza\'nın arka planda çalışmasına izin ver.</string>
+    <string name="battery_prompt_title">Pulse güncel kalsın mı?</string>
+    <string name="battery_prompt_text">Pil tasarrufu widget\'ı, son dakika haberlerini ve 12:00 ile 21:00 özetlerini geciktirebilir. Zamanında gelmeleri için Pulse\'ın arka planda çalışmasına izin ver.</string>
     <string name="battery_prompt_yes">İzin ver</string>
     <string name="battery_prompt_no">Şimdi değil</string>
-    <string name="update_prompt_title">Lahza\'nın yenisi hazır</string>
+    <string name="update_prompt_title">Pulse\'ın yenisi hazır</string>
     <string name="update_prompt_text">%1$d sürümü çıktı. Şimdi güncellensin mi? Bunun üzerine kurulur, ayarların korunur.</string>
     <string name="update_now">Şimdi güncelle</string>
     <string name="update_downloading">Güncelleme indiriliyor…</string>
@@ -253,9 +253,9 @@
     <string name="less_like_this">Bunun gibi daha az</string>
     <string name="thanks">Anlaşıldı</string>
     <string name="set_personal">Neyi sevdiğini öğrenme</string>
-    <string name="set_personal_sub">Lahza\'nın öğrendikleri, sıfırlama</string>
+    <string name="set_personal_sub">Pulse\'ın öğrendikleri, sıfırlama</string>
     <string name="personalize_switch">Okuduklarımdan öğren</string>
-    <string name="personalize_hint">Lahza açtığın, sonuna kadar okuduğun, dinlediğin, kaydettiğin ve paylaştığın haberleri, bir de Bunun gibi daha çok/az seçimlerini dikkate alır. Sevdiklerinde ★ olur; genelde geçtiklerin listenin sonunda katlanır. Seçtiğin sıralama değişmez. Bunlar telefonunda kalır.</string>
+    <string name="personalize_hint">Pulse açtığın, sonuna kadar okuduğun, dinlediğin, kaydettiğin ve paylaştığın haberleri, bir de Bunun gibi daha çok/az seçimlerini dikkate alır. Sevdiklerinde ★ olur; genelde geçtiklerin listenin sonunda katlanır. Seçtiğin sıralama değişmez. Bunlar telefonunda kalır.</string>
     <string name="you_like">Daha çok okudukların</string>
     <string name="you_skip">Genelde geçtiklerin</string>
     <string name="nothing_yet">Henüz bir şey yok. Okudukça öğrenir.</string>

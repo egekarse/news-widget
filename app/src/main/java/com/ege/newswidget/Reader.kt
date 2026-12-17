@@ -130,7 +130,7 @@ object ArticleText {
             if (r.length > 300) return r
         }
         val doc = runCatching {
-            Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Lahza").timeout(15_000).get()
+            Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Pulse").timeout(15_000).get()
         }.getOrNull() ?: return ReadResult.Unavailable
         if (isPaywalled(doc)) return ReadResult.Paywalled
         doc.selectFirst("meta[property=og:description], meta[name=description]")?.attr("content")?.trim()
@@ -396,7 +396,7 @@ fun ReaderScreen(
                 }
             }
             item {
-                // Teach Lahza what to show more or less of.
+                // Teach Pulse what to show more or less of.
                 androidx.compose.foundation.layout.Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp),
                 ) {

@@ -22,7 +22,7 @@ for m in re.finditer(r'<node [^>]*>', xml):
         print('tapped', t); break
 PY
 }
-adb install -r Lahza.apk
+adb install -r Pulse.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity
@@ -96,7 +96,7 @@ tap_text "allow"
 sleep 4; shot 15-battery-system
 adb shell input keyevent 4
 sleep 2
-# Update inside the app: download the newest release, then Android asks to allow installs from Lahza.
+# Update inside the app: download the newest release, then Android asks to allow installs from Pulse.
 adb shell am start -n $PKG/.MainActivity --ez test_update true >/dev/null
 sleep 30; shot 16-update-install
 adb shell input keyevent 4
@@ -104,7 +104,7 @@ sleep 2
 # Google News stories open with their outlet's text.
 adb shell am start -n $PKG/.MainActivity --es test_read "log.com.tr,haberturk.com,milliyet.com.tr,cnnturk.com,ntv.com.tr,tr.euronews.com,indyturk.com,dw.com/tr,bbc.com/turkce" >/dev/null
 sleep 110
-# Lahza's own browser with ads blocked.
+# Pulse's own browser with ads blocked.
 adb shell am start -n $PKG/.MainActivity --es test_browser "https://www.haberturk.com/" >/dev/null
 sleep 40; shot 17-browser-adblock
 adb shell input keyevent 4
@@ -122,7 +122,7 @@ for site in reuters.com bbc.com sozcu.com.tr; do
   sleep 15
 done
 adb logcat -d > shots/logcat.txt
-grep "LahzaTest" shots/logcat.txt || true
+grep "PulseTest" shots/logcat.txt || true
 STATUS=0
 if grep -q "FATAL EXCEPTION" shots/logcat.txt; then
   grep -A 30 "FATAL EXCEPTION" shots/logcat.txt

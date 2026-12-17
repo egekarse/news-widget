@@ -1,4 +1,4 @@
-name: Build Lahza
+name: Build Pulse
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
         continue-on-error: true
         run: |
           grep -o 'https://[^"]*' app/src/main/java/com/ege/newswidget/Publishers.kt | while read -r u; do
-            n=$(curl -sL -m 20 -A "Mozilla/5.0 (Linux; Android) Lahza" "$u" | grep -o '<item' | wc -l)
+            n=$(curl -sL -m 20 -A "Mozilla/5.0 (Linux; Android) Pulse" "$u" | grep -o '<item' | wc -l)
             if [ "$n" -gt 0 ]; then echo "FEED OK $n $u"; else echo "FEED FAIL $u"; fi
           done
       - uses: actions/setup-java@v4
@@ -39,11 +39,11 @@ jobs:
             echo "$SIGNING_KEYSTORE_B64" | base64 -d > app/signing.keystore
           fi
       - run: ./gradlew --no-daemon assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk Lahza.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk Pulse.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: Lahza.apk
+          path: Pulse.apk
 
   # Opens the app on an Android emulator and saves screenshots. A crash stops the release.
   test:
@@ -72,7 +72,7 @@ jobs:
         if: always()
         run: |
           cp -r shots /tmp/shots
-          git config user.name "Lahza CI"
+          git config user.name "Pulse CI"
           git config user.email "ci@users.noreply.github.com"
           git checkout --orphan screenshots
           git rm -rfq .
@@ -93,7 +93,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-${{ github.run_number }}" Lahza.apk \
-            --title "Lahza build ${{ github.run_number }}" \
-            --notes "Download Lahza.apk on your phone and open it to install. It installs over the earlier version." \
+          gh release create "build-${{ github.run_number }}" Pulse.apk \
+            --title "Pulse build ${{ github.run_number }}" \
+            --notes "Download Pulse.apk on your phone and open it to install. It installs over the earlier version." \
             --latest

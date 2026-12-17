@@ -64,7 +64,7 @@ object Installer {
 
     private fun download(context: Context, u: Updates.Release): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-        val out = File(dir, "Lahza-${u.number}.apk")
+        val out = File(dir, "Pulse-${u.number}.apk")
         val c = URL(u.apkUrl).openConnection() as HttpURLConnection
         c.connectTimeout = 15_000; c.readTimeout = 30_000; c.instanceFollowRedirects = true
         try {
@@ -89,7 +89,7 @@ object Installer {
         return out
     }
 
-    /** Opens the installer, or first Android's "install unknown apps" switch for Lahza. */
+    /** Opens the installer, or first Android's "install unknown apps" switch for Pulse. */
     fun install(context: Context, file: File) {
         if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
             pending = file

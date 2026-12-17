@@ -44,7 +44,7 @@ object Thumbs {
     private fun download(url: String): ByteArray {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000; c.readTimeout = 15_000
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Lahza")
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pulse")
         try {
             check(c.responseCode == 200)
             return c.inputStream.use { it.readBytes() }

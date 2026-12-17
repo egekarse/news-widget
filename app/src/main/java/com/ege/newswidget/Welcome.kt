@@ -36,7 +36,7 @@ fun WelcomeScreen(s: AppSettings) {
                 .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
             Spacer(Modifier.height(24.dp))
-            Text("Lahza", fontSize = 44.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+            Text("Pulse", fontSize = 44.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
             Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.welcome_text), style = MaterialTheme.typography.bodyLarge)

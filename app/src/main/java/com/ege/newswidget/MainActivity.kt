@@ -171,23 +171,23 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 for (site in sites.split(',')) {
                     val a = runCatching { Feeds.search(Region.TURKIYE, "site:$site", "7d").firstOrNull() }.getOrNull()
-                    if (a == null) { android.util.Log.i("LahzaTest", "read $site -> no story"); continue }
+                    if (a == null) { android.util.Log.i("PulseTest", "read $site -> no story"); continue }
                     val (shown, r) = ArticleText.loadBest(a, emptyList(), Region.TURKIYE)
                     val n = (r as? ReadResult.Text)?.length ?: 0
                     val last = (r as? ReadResult.Text)?.paragraphs?.lastOrNull()?.take(90)
-                    android.util.Log.i("LahzaTest", "read $site -> ${r::class.simpleName} $n chars from ${shown.link.take(90)} | ends: $last")
+                    android.util.Log.i("PulseTest", "read $site -> ${r::class.simpleName} $n chars from ${shown.link.take(90)} | ends: $last")
                 }
                 val top = runCatching { Feeds.topWithOutlets(Region.TURKIYE) }.getOrDefault(emptyList())
                 top.filter { Classify.of(it) != null }.take(12).forEach {
-                    android.util.Log.i("LahzaTest", "kind ${Classify.of(it)}: ${it.source} | ${it.title.take(70)}")
+                    android.util.Log.i("PulseTest", "kind ${Classify.of(it)}: ${it.source} | ${it.title.take(70)}")
                 }
             }
         }
-        // Tests open a news site in Lahza's own browser.
+        // Tests open a news site in Pulse's own browser.
         intent?.getStringExtra("test_browser")?.let { u ->
             lifecycleScope.launch {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AdBlock.load(applicationContext); if (AdBlock.ruleCount == 0) AdBlock.update(applicationContext) }
-                android.util.Log.i("LahzaTest", "adblock rules ${AdBlock.ruleCount}")
+                android.util.Log.i("PulseTest", "adblock rules ${AdBlock.ruleCount}")
                 BrowserActivity.open(this@MainActivity, u)
             }
         }
@@ -199,7 +199,7 @@ class MainActivity : ComponentActivity() {
                 val story = found.firstOrNull() ?: Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!).take(1)
                 val a = story.firstOrNull() ?: return@launch
                 val g = Breaking.gist(a, Region.TURKIYE)
-                android.util.Log.i("LahzaTest", "breaking found ${found.size}; title: ${Breaking.cleanTitle(a.title)} | gist: $g")
+                android.util.Log.i("PulseTest", "breaking found ${found.size}; title: ${Breaking.cleanTitle(a.title)} | gist: $g")
                 Breaking.notify(this@MainActivity, story, g)
             }
         }
@@ -211,7 +211,7 @@ class MainActivity : ComponentActivity() {
         intent?.getStringExtra("test_outlet")?.let { site ->
             lifecycleScope.launch {
                 val p = Feeds.discover(site, Region.WORLD)
-                android.util.Log.i("LahzaTest", "outlet $site -> ${p?.name} ${p?.url}")
+                android.util.Log.i("PulseTest", "outlet $site -> ${p?.name} ${p?.url}")
             }
         }
         // Asks the home screen to add the widget (also used by tests).
@@ -244,7 +244,7 @@ private fun Background(s: AppSettings) {
 }
 
 /**
- * Asks on opening to let Lahza run in the background without battery limits, so the widget,
+ * Asks on opening to let Pulse run in the background without battery limits, so the widget,
  * alerts and digests come on time. "Allow" opens Android's own dialog for exactly that.
  * Never shows once allowed; after "Not now" it waits 3 days.
  */
@@ -310,7 +310,7 @@ private class ArticleActions(
         val uri = Uri.parse(a.link)
         runCatching {
             if (mode == OpenMode.BROWSER) context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-            // Lahza's own browser blocks ads; with blocking off, Chrome's in-app tab is used.
+            // Pulse's own browser blocks ads; with blocking off, Chrome's in-app tab is used.
             else if (AdBlock.enabled) BrowserActivity.open(context, a.link)
             else CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, uri)
         }
@@ -1291,7 +1291,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
     }
 }
 
-/** Type a news site's address; Lahza finds its feed and adds it to a country's outlets. */
+/** Type a news site's address; Pulse finds its feed and adds it to a country's outlets. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {

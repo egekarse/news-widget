@@ -103,7 +103,7 @@ data class AppSettings(
     val updateAskedFor: Int = 0,
     /** Learn what the user likes and put the rest in the background. */
     val personalize: Boolean = true,
-    /** Block ads and trackers in Lahza's own browser. */
+    /** Block ads and trackers in Pulse's own browser. */
     val adBlock: Boolean = true,
     val digestSeen: List<String> = emptyList(),
 ) {

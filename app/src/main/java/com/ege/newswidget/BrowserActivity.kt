@@ -42,7 +42,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Lahza's own browser, with ads and trackers blocked. */
+/** Pulse's own browser, with ads and trackers blocked. */
 class BrowserActivity : ComponentActivity() {
     companion object {
         fun open(context: Context, url: String) {

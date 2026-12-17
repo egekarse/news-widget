@@ -18,7 +18,7 @@ import java.net.URL
 import java.util.concurrent.TimeUnit
 
 /**
- * Blocks ads and trackers in Lahza's own browser, using the same public lists as the well-known
+ * Blocks ads and trackers in Pulse's own browser, using the same public lists as the well-known
  * blockers: EasyList, EasyPrivacy and AdGuard's Turkish list. Lists refresh once a week.
  */
 object AdBlock {
@@ -124,7 +124,7 @@ object AdBlock {
     private fun get(u: String): String {
         val c = URL(u).openConnection() as HttpURLConnection
         c.connectTimeout = 15_000; c.readTimeout = 30_000
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Lahza")
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pulse")
         try {
             check(c.responseCode == 200) { "HTTP ${c.responseCode}" }
             return c.inputStream.bufferedReader().use { it.readText() }
