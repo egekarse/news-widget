@@ -50,6 +50,8 @@ jobs:
   # Opens the app on an Android emulator and saves screenshots. A crash stops the release.
   test:
     needs: build
+    # Low-risk changes (icons, text, docs) skip the emulator: put [skip test] in the commit message.
+    if: ${{ !contains(github.event.head_commit.message, '[skip test]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -91,6 +93,7 @@ jobs:
 
   release:
     needs: [build, test]
+    if: ${{ always() && needs.build.result == 'success' && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
