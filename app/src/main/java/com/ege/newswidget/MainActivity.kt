@@ -358,6 +358,7 @@ private fun BriefingBar() {
                 Text(b.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
             }
             androidx.compose.material3.TextButton(onClick = { Briefing.command(context, BriefingService.PREV) }) { Text("⏮") }
+            androidx.compose.material3.TextButton(onClick = { Briefing.command(context, BriefingService.TOGGLE) }) { Text(if (b.playing) "⏸" else "▶") }
             androidx.compose.material3.TextButton(onClick = { Briefing.command(context, BriefingService.NEXT) }) { Text("⏭") }
             IconButton(onClick = { Briefing.command(context, BriefingService.STOP) }) {
                 Icon(painterResource(R.drawable.ic_stop), stringResource(R.string.reader_stop))

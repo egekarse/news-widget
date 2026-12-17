@@ -200,4 +200,6 @@
     <string name="minutes_read">%1$d min read</string>
     <string name="listen_speed">Listening speed</string>
     <string name="up_next">Up next</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
 </resources>

@@ -200,4 +200,6 @@
     <string name="minutes_read">%1$d dk okuma</string>
     <string name="listen_speed">Dinleme hızı</string>
     <string name="up_next">Sıradaki</string>
+    <string name="pause">Duraklat</string>
+    <string name="resume">Devam</string>
 </resources>

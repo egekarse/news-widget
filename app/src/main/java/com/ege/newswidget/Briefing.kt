@@ -6,6 +6,14 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaMetadata
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
@@ -46,6 +54,7 @@ object Briefing {
 class BriefingService : Service() {
     companion object {
         const val PLAY = "play"
+        const val TOGGLE = "toggle"
         const val NEXT = "next"
         const val PREV = "prev"
         const val STOP = "stop"
@@ -59,15 +68,24 @@ class BriefingService : Service() {
     private var ready = false
     private var index = 0
     private var speed = 100
+    private var paused = false
+    private var session: MediaSession? = null
+    private var focus: AudioFocusRequest? = null
+    private var noisyRegistered = false
+    /** Headphones unplugged or Bluetooth dropped: pause instead of reading out loud. */
+    private val noisy = object : BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: Intent?) { pause() }
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            PLAY -> { index = 0; foreground(); if (ready) speakCurrent() else init() }
+            PLAY -> { index = 0; paused = false; foreground(); if (ready) speakCurrent() else init() }
             PLAY_WIDGET -> {
                 index = 0
+                paused = false
                 foreground()
                 val id = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
                 scope.launch {
@@ -82,11 +100,73 @@ class BriefingService : Service() {
                     if (Briefing.queue.isEmpty()) finish() else if (ready) speakCurrent() else init()
                 }
             }
-            NEXT -> { index++; speakCurrent() }
-            PREV -> { index = (index - 1).coerceAtLeast(0); speakCurrent() }
+            NEXT -> { index++; paused = false; speakCurrent() }
+            PREV -> { index = (index - 1).coerceAtLeast(0); paused = false; speakCurrent() }
+            TOGGLE -> if (paused) { paused = false; speakCurrent() } else pause()
             STOP -> finish()
         }
         return START_NOT_STICKY
+    }
+
+    private fun pause() {
+        if (paused || Briefing.state.value == null) return
+        paused = true
+        tts?.stop()
+        Briefing.state.value = Briefing.state.value?.copy(playing = false)
+        foreground()
+    }
+
+    /** Headphone buttons, the lock screen and car controls work through the media session. */
+    private fun setupMedia() {
+        if (session != null) return
+        session = MediaSession(this, "lahza-briefing").apply {
+            setCallback(object : MediaSession.Callback() {
+                override fun onPlay() { paused = false; speakCurrent() }
+                override fun onPause() { pause() }
+                override fun onSkipToNext() { index++; paused = false; speakCurrent() }
+                override fun onSkipToPrevious() { index = (index - 1).coerceAtLeast(0); paused = false; speakCurrent() }
+                override fun onStop() { finish() }
+            })
+            isActive = true
+        }
+        val am = getSystemService(AudioManager::class.java)
+        if (Build.VERSION.SDK_INT >= 26) {
+            focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
+                )
+                .setOnAudioFocusChangeListener { change ->
+                    // A call or another app took the sound: pause, and let the user carry on.
+                    if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) pause()
+                }
+                .build()
+            focus?.let { am.requestAudioFocus(it) }
+        }
+        runCatching {
+            val f = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(noisy, f, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(noisy, f)
+            noisyRegistered = true
+        }
+    }
+
+    private fun updateSession(playing: Boolean, title: String) {
+        val ms = session ?: return
+        ms.setPlaybackState(
+            PlaybackState.Builder()
+                .setActions(
+                    PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+                        PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP,
+                )
+                .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build(),
+        )
+        ms.setMetadata(
+            MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, getString(R.string.briefing))
+                .build(),
+        )
     }
 
     private fun init() {
@@ -105,7 +185,7 @@ class BriefingService : Service() {
     }
 
     private fun next(id: String?) {
-        if (id == "story$index") { index++; speakCurrent() }
+        if (id == "story$index" && !paused) { index++; speakCurrent() }
     }
 
     private fun speakCurrent() {
@@ -118,9 +198,11 @@ class BriefingService : Service() {
         }.take(700)
         val text = listOf(a.source, a.title, more).filter { it.isNotBlank() }.joinToString(". ")
         Voice.prepare(engine, text, speed)
+        setupMedia()
         engine.stop()
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "story$index")
         Briefing.state.value = Briefing.State(index, q.size, a.title, true)
+        updateSession(true, a.title)
         foreground()
     }
 
@@ -131,6 +213,8 @@ class BriefingService : Service() {
             this, code, Intent(this, BriefingService::class.java).setAction(a), PendingIntent.FLAG_IMMUTABLE,
         )
         val st = Briefing.state.value
+        st?.let { updateSession(it.playing, it.title) }
+        val playing = st?.playing != false
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.briefing) + (st?.let { " · ${it.index + 1}/${it.total}" } ?: ""))
@@ -138,8 +222,12 @@ class BriefingService : Service() {
             .setOngoing(true)
             .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
             .addAction(Notification.Action.Builder(null, getString(R.string.previous), action(PREV, 1)).build())
+            .addAction(Notification.Action.Builder(null, getString(if (playing) R.string.pause else R.string.resume), action(TOGGLE, 4)).build())
             .addAction(Notification.Action.Builder(null, getString(R.string.next), action(NEXT, 2)).build())
             .addAction(Notification.Action.Builder(null, getString(R.string.reader_stop), action(STOP, 3)).build())
+            .apply {
+                session?.let { setStyle(Notification.MediaStyle().setMediaSession(it.sessionToken).setShowActionsInCompactView(0, 1, 2)) }
+            }
             .build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         else startForeground(ID, n)
@@ -154,6 +242,9 @@ class BriefingService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        if (noisyRegistered) runCatching { unregisterReceiver(noisy) }
+        if (Build.VERSION.SDK_INT >= 26) focus?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
+        session?.release()
         tts?.shutdown()
         Briefing.state.value = null
         super.onDestroy()

@@ -47,7 +47,9 @@ xml = open('/tmp/ui.xml', encoding='utf-8').read()
 for m in re.finditer(r'<node [^>]*>', xml):
     n = m.group(0)
     t = re.search(r' text="([^"]*)"', n).group(1)
-    if re.fullmatch(sys.argv[1], t, re.I):
+    d = (re.search(r' content-desc="([^"]*)"', n) or re.search(r'()', '')).group(1)
+    if re.fullmatch(sys.argv[1], t, re.I) or (d and re.fullmatch(sys.argv[1], d, re.I)):
+        t = t or d
         x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
         subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)])
         print('tapped', t); break
@@ -61,6 +63,17 @@ tap_text "add|add automatically|add to home screen"
 sleep 4
 adb shell input keyevent 3
 sleep 45; shot 10-widget-home
+# Audio briefing: start it from the app, pause it from the bar, then stop it.
+adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
+sleep 12
+tap_text "listen to these stories"
+sleep 8; shot 11-briefing
+tap_text "⏸"
+sleep 3; shot 12-briefing-paused
+adb shell cmd media_session dispatch play || true
+sleep 3
+tap_text "stop"
+sleep 2
 adb logcat -d > shots/logcat.txt
 STATUS=0
 if grep -q "FATAL EXCEPTION" shots/logcat.txt; then
