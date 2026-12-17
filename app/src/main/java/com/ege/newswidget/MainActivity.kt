@@ -333,6 +333,8 @@ class MainActivity : ComponentActivity() {
                 if (top.isNotEmpty()) Digest.post(this@MainActivity, Region.TURKIYE, top, Region.TURKIYE)
                 // The lines from Ege's phone on Dec 17, where a long name used to leave a gap.
                 delay(5_000)
+                // Alone in the shade, so it shows expanded for the screenshot.
+                getSystemService(android.app.NotificationManager::class.java).cancelAll()
                 Digest.postLines(
                     this@MainActivity, Region.TURKIYE,
                     listOf(
