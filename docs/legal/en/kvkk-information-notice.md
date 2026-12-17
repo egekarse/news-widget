@@ -32,7 +32,7 @@ Your personal data is collected in electronic form, by fully or partly automated
 
 Your personal data may be transferred, limited to the purposes and legal grounds above, to Google LLC (Firebase), which provides hosting, authentication, data storage, security and AI Summary generation services, as data processor; to Google LLC (Google AdMob) for the display of Ads and to Google Play for the management of the subscription, as independent data controllers; to the email service provider for support correspondence; to competent public authorities and institutions and judicial bodies for the fulfilment of legal obligations; and to legal and financial advisers for obtaining legal and financial advice.
 
-Since Google's servers and headquarters are located abroad (the USA and the European Union), this transfer constitutes a transfer abroad and takes place pursuant to KVKK Art. 9(4)(c) by signing with Google the standard contract announced by the Personal Data Protection Board (Kişisel Verileri Koruma Kurulu) and notifying the Personal Data Protection Authority (the "Kurum").
+Transfers to Google abroad require a separate legal basis under Article 9 of the KVKK. [BEFORE PUBLICATION: For each service specify the actual recipient, destination, verified transfer mechanism and available safeguards. Confirm execution and notification before relying on a standard contract.]
 
 ## 5. Your rights
 

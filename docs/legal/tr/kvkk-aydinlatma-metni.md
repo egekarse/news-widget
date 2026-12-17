@@ -30,7 +30,7 @@ Kişisel verileriniz; Kesit'e girdiğiniz bilgilerden, Kesit'i kullanırken ciha
 
 Kişisel verileriniz; barındırma, kimlik doğrulama, veri saklama, güvenlik ve Yapay Zekâ Özetlerinin oluşturulması hizmetlerini veren Google LLC'ye (Firebase) veri işleyen sıfatıyla; Reklam gösterimi için Google LLC'ye (Google AdMob) ve aboneliğin yönetimi için Google Play'e bağımsız veri sorumlusu sıfatıyla; destek yazışmaları için e-posta hizmet sağlayıcısına; kanuni yükümlülüklerin yerine getirilmesi için yetkili kamu kurum ve kuruluşları ile yargı mercilerine; hukuki ve mali danışmanlık alınması için hukuk ve mali müşavirlere, yukarıdaki amaç ve hukuki sebeplerle sınırlı olarak aktarılabilir.
 
-Google'ın sunucuları ve merkezi yurt dışında (ABD ve Avrupa Birliği) bulunduğundan bu aktarım yurt dışına aktarım niteliğindedir ve KVKK md. 9/4-(c) uyarınca Kişisel Verileri Koruma Kurulunun ilan ettiği standart sözleşmenin Google ile imzalanması ve Kişisel Verileri Koruma Kurumuna bildirilmesi yoluyla yapılır.
+Google’a yurt dışına veri aktarımı için KVKK’nın 9. maddesi kapsamında ayrı bir hukuki dayanak gerekir. [YAYINDAN ÖNCE: Her hizmet için gerçek alıcıyı, ülkeyi, doğrulanmış aktarım mekanizmasını ve güvenceleri belirtin. Standart sözleşmeye dayanılacaksa imzayı ve Kuruma bildirimi teyit edin.]
 
 ## 5. Haklarınız
 

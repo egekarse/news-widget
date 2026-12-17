@@ -100,7 +100,7 @@ For AI Summaries, only the publicly available text of the news item is sent to G
 
 ### 8.2. Transfer abroad
 
-Google's servers and headquarters are located abroad. The Personal Data Protection Board (Kişisel Verileri Koruma Kurulu) has not issued an adequacy decision for these countries. Therefore, transfer abroad takes place pursuant to KVKK Art. 9(4)(c) by signing with Google the standard contract announced by the Board and notifying the Personal Data Protection Authority (the "Kurum") within five business days of the date of signature.
+Transfers to Google abroad require a separate legal basis under Article 9 of the KVKK. [BEFORE PUBLICATION: For each service specify the actual recipient, destination, verified transfer mechanism and available safeguards. Confirm execution and notification before relying on a standard contract.]
 
 ### 8.3. Services to which your device connects directly
 

@@ -98,7 +98,7 @@ Yapay Zekâ Özetleri için Google'a yalnızca haberin herkese açık metni gön
 
 ### 8.2. Yurt dışına aktarım
 
-Google'ın sunucuları ve merkezi yurt dışındadır. Kişisel Verileri Koruma Kurulu, bu ülkeler için yeterlilik kararı vermemiştir. Bu nedenle yurt dışına aktarım, KVKK md. 9/4-(c) uyarınca Kurul'un ilan ettiği standart sözleşmenin Google ile imzalanması ve imza tarihinden itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirilmesi yoluyla yapılır.
+Google’a yurt dışına veri aktarımı için KVKK’nın 9. maddesi kapsamında ayrı bir hukuki dayanak gerekir. [YAYINDAN ÖNCE: Her hizmet için gerçek alıcıyı, ülkeyi, doğrulanmış aktarım mekanizmasını ve güvenceleri belirtin. Standart sözleşmeye dayanılacaksa imzayı ve Kuruma bildirimi teyit edin.]
 
 ### 8.3. Cihazınızın doğrudan bağlandığı hizmetler
 

@@ -51,7 +51,7 @@ Payment is collected through Google Play's in-app payment system. Google Play ac
 
 ## 5. Right of withdrawal
 
-5.1. Kesit Ad-Free is a service performed instantly in electronic form. Pursuant to Art. 15(1)(ğ) of the Regulation on Distance Contracts, the User cannot exercise the right of withdrawal after the subscription has been activated.
+5.1. Cancelling renewal and exercising the statutory right of withdrawal are different. Where a right of withdrawal applies, the User may send an unequivocal withdrawal notice to [EMAIL ADDRESS] within 14 days of concluding the contract. An exception under Article 15 of the Regulation on Distance Contracts applies only where all its legal conditions are met. Activation alone does not constitute a waiver. Mandatory consumer rights remain unaffected.
 
 5.2. This does not affect the following rights of the User:
 
@@ -64,7 +64,7 @@ Payment is collected through Google Play's in-app payment system. Google Play ac
 
 6.1. The User may cancel their subscription at any time, without giving any reason and free of charge, in the Google Play app under Payments & subscriptions > Subscriptions, or in Kesit via Settings > Kesit Ad-Free > Manage subscription.
 
-6.2. A cancelled subscription remains valid until the end of the period for which the fee has been paid and is not renewed for the following period. No partial refund is made for the remaining part of the paid period; the rights listed in Article 5.2 are reserved.
+6.2. A cancelled subscription remains valid until the end of the period for which the fee has been paid and is not renewed for the following period. Cancellation alone does not trigger a partial refund. Article 5 and mandatory refund rights remain applicable.
 
 6.3. If the renewal fee cannot be collected because of the payment method, the subscription continues for the grace period provided by Google Play. If payment cannot be collected by the end of this period, the subscription ends and Ads are displayed again in Kesit.
 

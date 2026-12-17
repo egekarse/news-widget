@@ -14,7 +14,7 @@ Pursuant to Art. 5(1) of Law No. 6698 on the Protection of Personal Data ("KVKK"
 
 - Giving consent is optional and is not a condition for using Kesit or for subscribing to Kesit Ad-Free.
 - If I do not give consent or if I withdraw my consent, only non-personalised Ads are displayed in Kesit. Non-personalised Ads also use my advertising ID and IP address for displaying and measuring Ads, limiting how often they are shown and preventing fraud.
-- Google processes data for personalised Ads as an independent data controller in accordance with its own privacy policy (policies.google.com/privacy). The transfer of data to Google takes place by standard contract pursuant to KVKK Art. 9(4)(c).
+- Google processes data for personalised Ads as an independent data controller in accordance with its own privacy policy (policies.google.com/privacy). Consent to personalised Ads does not itself authorise an international transfer. See section 8.2 of the Privacy Policy for the separate transfer mechanism.
 - I can withdraw my consent at any time, without giving any reason and free of charge, in Kesit under Settings > Privacy > Ad preferences. Withdrawal applies immediately to Ad requests made after the moment of withdrawal and does not affect the lawfulness of earlier processing.
 - I can also reset or delete my device's advertising ID separately in the Android settings.
 - My consent preference is recorded, together with a randomly generated consent ID, my preference, the version of this text and the date, for the purpose of proving consent, and is retained for 10 years from the date on which I last changed my preference.

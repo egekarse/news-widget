@@ -10,7 +10,7 @@ Bu sayfa, Kesit Hesabınızı ve Hesabınıza bağlı verileri nasıl silebilece
 2. Ayarlar > Hesap bölümüne gidin.
 3. **Hesabımı sil**'e dokunun ve onaylayın.
 
-Güvenlik nedeniyle Google sizden yeniden giriş yapmanızı isteyebilir. Silme işlemi onayınızla hemen gerçekleşir.
+Gösterilen e-posta adresini kontrol edin. Google ile giriş yaptıysanız aynı hesabı yeniden seçin. E-posta ile giriş yaptıysanız mevcut şifrenizi girin. Doğrulama başarısız olursa silme işlemi başlamaz. Bağlantı kesilirse sonucu öğrenmek için [E-POSTA ADRESİ] üzerinden bize ulaşın. Şifrenizi veya doğrulama kodunuzu bize göndermeyin.
 
 ## Kesit yüklü değilse silme talebi
 

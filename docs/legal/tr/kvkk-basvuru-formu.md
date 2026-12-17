@@ -10,6 +10,8 @@ Bu form, 6698 sayılı Kişisel Verilerin Korunması Kanunu md. 11 kapsamındaki
 - Formu güvenli elektronik imza veya mobil imza ile imzalayarak [KEP ADRESİ] adresine kayıtlı elektronik posta yoluyla gönderebilirsiniz.
 - Formu, Kesit Hesabınıza kayıtlı veya daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden [E-POSTA ADRESİ] adresine gönderebilirsiniz.
 
+Yalnızca başvurunuz için gerekli bilgileri paylaşın. Şifre, doğrulama kodu, tam kart bilgisi veya taleple ilgisiz kimlik belgesi göndermeyin. Ek doğrulama gerekirse hangi bilginin hangi amaçla istendiğini açıklayacağız.
+
 ## 1. Başvuru sahibinin bilgileri
 
 | Bilgi | |

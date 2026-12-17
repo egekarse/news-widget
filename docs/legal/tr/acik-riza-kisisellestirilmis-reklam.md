@@ -12,7 +12,7 @@ Kesit'i geliştiren ve işleten [AD SOYAD] ("Geliştirici") tarafından Kesit'te
 
 - Rıza vermek isteğe bağlıdır ve Kesit'i kullanmanın veya Reklamsız Kesit'e abone olmanın şartı değildir.
 - Rıza vermezsem veya rızamı geri alırsam, Kesit'te yalnızca kişiselleştirilmemiş Reklamlar gösterilir. Kişiselleştirilmemiş Reklamlar da reklam kimliğimi ve IP adresimi; Reklamların gösterilmesi, ölçülmesi, gösterim sıklığının sınırlanması ve sahteciliğin önlenmesi için kullanır.
-- Google, kişiselleştirilmiş Reklam için verileri kendi gizlilik politikası (policies.google.com/privacy) uyarınca bağımsız veri sorumlusu olarak işler. Verilerin Google'a aktarılması, KVKK md. 9/4-(c) uyarınca standart sözleşmeyle yapılır.
+- Google, kişiselleştirilmiş Reklam için verileri kendi gizlilik politikası (policies.google.com/privacy) uyarınca bağımsız veri sorumlusu olarak işler. Kişiselleştirilmiş reklama rıza, tek başına yurt dışına aktarım izni vermez. Aktarımın ayrı hukuki dayanağı için Gizlilik Politikasının 8.2. maddesine bakın.
 - Rızamı dilediğim zaman, hiçbir gerekçe göstermeden ve ücretsiz olarak Kesit'te Ayarlar > Gizlilik > Reklam tercihleri bölümünden geri alabilirim. Geri alma, geri alma anından sonraki Reklam istekleri için hemen uygulanır ve önceki işlemelerin hukuka uygunluğunu etkilemez.
 - Cihazımın reklam kimliğini Android ayarlarından ayrıca sıfırlayabilir veya silebilirim.
 - Rıza tercihim; rastgele oluşturulan bir rıza kimliği, tercihim, bu metnin sürümü ve tarihiyle birlikte, rızanın ispatı amacıyla kaydedilir ve tercihimi en son değiştirdiğim tarihten itibaren 10 yıl saklanır.

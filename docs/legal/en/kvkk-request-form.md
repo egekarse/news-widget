@@ -12,6 +12,8 @@ This form has been prepared pursuant to the Communiqué on the Procedures and Pr
 - You can sign the form with a secure electronic signature or mobile signature and send it by registered electronic mail to [KEP (REGISTERED EMAIL) ADDRESS].
 - You can send the form to [EMAIL ADDRESS] from the email address registered to your Kesit Account or previously notified to the Developer.
 
+Provide only information necessary for your request. Do not include passwords, verification codes, full payment card details or unrelated identity documents. If additional verification is needed, we will explain what is required and why.
+
 ## 1. Applicant's details
 
 | Information | |

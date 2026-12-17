@@ -49,7 +49,7 @@ Bu metin, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Söz
 
 ## 5. Cayma hakkı
 
-5.1. Reklamsız Kesit, elektronik ortamda anında ifa edilen bir hizmettir. Mesafeli Sözleşmeler Yönetmeliğinin 15. maddesinin birinci fıkrasının (ğ) bendi uyarınca Kullanıcı, aboneliğin etkinleşmesinden sonra cayma hakkını kullanamaz.
+5.1. Aboneliğin yenilenmesini iptal etmek ile sözleşmeden caymak farklı işlemlerdir. Cayma hakkının bulunduğu hâllerde Kullanıcı, sözleşmenin kurulduğu tarihten itibaren 14 gün içinde açık bir cayma bildirimini [E-POSTA ADRESİ] adresine gönderebilir. Mesafeli Sözleşmeler Yönetmeliğinin 15. maddesindeki istisnalar ancak ilgili yasal koşulların tamamı sağlandığında uygulanır. Aboneliğin etkinleşmesi tek başına cayma hakkından feragat anlamına gelmez. Tüketicinin emredici mevzuattan doğan hakları saklıdır.
 
 5.2. Bu durum, Kullanıcının aşağıdaki haklarını etkilemez:
 
@@ -62,7 +62,7 @@ Bu metin, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Söz
 
 6.1. Kullanıcı aboneliğini dilediği zaman, hiçbir gerekçe göstermeden ve ücretsiz olarak Google Play uygulamasında Ödemeler ve abonelikler > Abonelikler bölümünden veya Kesit'te Ayarlar > Reklamsız Kesit > Aboneliği yönet yoluyla iptal edebilir.
 
-6.2. İptal edilen abonelik, ücreti ödenmiş dönemin sonuna kadar geçerli kalır ve sonraki dönem için yenilenmez. Ücreti ödenmiş dönemin kalan kısmı için kısmi iade yapılmaz; 5.2. maddesinde sayılan haklar saklıdır.
+6.2. İptal edilen abonelik, ücreti ödenmiş dönemin sonuna kadar geçerli kalır ve sonraki dönem için yenilenmez. Yalnızca yenilemenin iptal edilmesi kısmi iade doğurmaz. 5. madde ve mevzuattan doğan zorunlu iade hakları saklıdır.
 
 6.3. Yenileme ücreti ödeme yöntemi nedeniyle tahsil edilemezse abonelik, Google Play'in öngördüğü ek süre boyunca devam eder. Bu süre sonunda ödeme alınamazsa abonelik sona erer ve Kesit'te Reklamlar yeniden gösterilir.
 
