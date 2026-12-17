@@ -36,6 +36,9 @@ if dev == "cuda":
 
 # Windows'ta SpeechBrain modeli kısayol (symlink) yerine kopya olarak insin: yönetici izni gerekmesin.
 try:
+    import torchaudio
+    if not hasattr(torchaudio, "list_audio_backends"):          # newer torchaudio; SpeechBrain 1.0.3 still asks
+        torchaudio.list_audio_backends = lambda: ["soundfile"]
     from speechbrain.inference.speaker import EncoderClassifier
     from speechbrain.utils.fetching import LocalStrategy
     _orig = EncoderClassifier.from_hparams.__func__
