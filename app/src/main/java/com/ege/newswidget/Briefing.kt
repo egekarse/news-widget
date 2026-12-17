@@ -372,7 +372,10 @@ class BriefingService : MediaBrowserService() {
             try {
                 for (p in pieces) {
                     ensureActive()
-                    pcm.add(engine.synth(p))
+                    val t0 = SystemClock.elapsedRealtime()
+                    val a = engine.synth(p)
+                    Speech.learnPace(this@BriefingService, engine.id, (SystemClock.elapsedRealtime() - t0) / 1000f, a.size.toFloat() / engine.rate)
+                    pcm.add(a)
                     pcm.add(FloatArray((engine.rate * Speech.pauseAfter(p)).toInt()))
                     pcm.charsDone += p.length
                 }
@@ -430,6 +433,12 @@ class BriefingService : MediaBrowserService() {
         var lastHead = -1L
         var still = SystemClock.uptimeMillis()
         var lastPublish = 0L
+        // A voice slower than speech on this phone gets a head start, so the story plays without stops.
+        val pace = Speech.pace(this, pcm.engine)
+        if (!pcm.done && pace > 0.95f) {
+            val needSec = (Speech.pieces(textOf(i).orEmpty()).sumOf { it.length } / 14f * (1f - 1f / pace) + 1f).coerceIn(0f, 25f)
+            while (scope.isActive && index == i && !pcm.done && pcm.size < needSec * pcm.rate) { publish(loading = true); delay(250) }
+        }
         if (!paused) t.play()
         while (scope.isActive && index == i) {
             val jump = seekBy

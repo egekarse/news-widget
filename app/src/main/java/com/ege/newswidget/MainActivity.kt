@@ -263,6 +263,15 @@ class MainActivity : ComponentActivity() {
                 android.util.Log.i("PulseTest", "yazgi done")
             }
         }
+        if (intent?.getBooleanExtra("test_gundem", false) == true) {
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { Feeds.topWithOutlets(Region.TURKIYE) }.getOrDefault(emptyList()).let { list ->
+                    Breaking.cluster(list, keepAll = true).take(25).forEachIndexed { i, g ->
+                        android.util.Log.i("PulseTest", "gundem ${i + 1}. [${g.map { it.source }.distinct().size}] ${g.first().title.take(110)}")
+                    }
+                }
+            }
+        }
         // The player: an article read aloud in the background, with the bar at the bottom.
         if (intent?.getBooleanExtra("test_player", false) == true) {
             val a = Article("Merkez Bankası faiz kararını açıkladı", "https://example.com/test", "Test Haber", System.currentTimeMillis())
@@ -609,7 +618,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         mutableStateOf(Screen.entries.find { it.name.equals(activity?.intent?.getStringExtra("screen"), true) } ?: Screen.NEWS)
     }
     var topicId by rememberSaveable { mutableStateOf(s.topics.first()) }
-    val topics = s.topics.mapNotNull { topicOf(it) }
+    // Bana özel always heads the menu.
+    val topics = (listOf(ForYou.ID) + s.topics.filter { it != ForYou.ID }).mapNotNull { topicOf(it) }
     val topic = topics.find { it.id == topicId } ?: topics.first()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     var reading by remember { mutableStateOf<Article?>(null) }
@@ -907,7 +917,7 @@ private fun NewsScreen(
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             banner()
-            if (tabs.size > 1) {
+            if (topic.id != ForYou.ID) {
                 val current = pager.currentPage.coerceIn(0, tabs.lastIndex)
                 ScrollableTabRow(selectedTabIndex = current, edgePadding = 8.dp) {
                     tabs.forEachIndexed { i, r ->
@@ -917,7 +927,17 @@ private fun NewsScreen(
                             text = { Text("${r.flag} ${regionName(r)}") },
                         )
                     }
+                    var adding by remember { mutableStateOf(false) }
+                    Tab(selected = false, onClick = { adding = true }, icon = { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country)) })
+                    if (adding) AddCountryDialog(s.regions, onDismiss = { adding = false }) { r ->
+                        adding = false
+                        scope.launch { context.editApp { it.copy(regions = it.regions + r) } }
+                    }
                 }
+            }
+            if (topic.id == ForYou.ID) {
+                FeedView("${ForYou.ID}|${s.tabs().joinToString { it.name }}", s, actions) { ForYou.build(context, s) }
+                return@Column
             }
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
@@ -1595,6 +1615,9 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                             }
                         }
                     }
+                    var licenses by remember { mutableStateOf(false) }
+                    TextButton(onClick = { licenses = true }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.licenses)) }
+                    if (licenses) LicensesDialog { licenses = false }
                 }
             }
             Spacer(Modifier.height(32.dp))

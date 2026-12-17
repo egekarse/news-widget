@@ -81,7 +81,9 @@ object Morning {
     private class Pick(val a: Article, var weight: Float, val why: String, val label: String)
 
     /** Seconds the phone's voice takes for a text at the user's speed. */
-    private fun seconds(text: String, speed: Int) = text.split(Regex("\\s+")).size / 2.4f * 100f / speed.coerceAtLeast(50)
+    /** The natural voices read about 1.75 words a second, the phone's voice about 2.4. */
+    private var wordsPerSecond = 2.4f
+    private fun seconds(text: String, speed: Int) = text.split(Regex("\\s+")).size / wordsPerSecond * 100f / speed.coerceAtLeast(50)
 
     private fun spoken(bullets: String) = bullets.lines().map { it.trim().removePrefix("•").trim() }
         .filter { it.isNotBlank() }.joinToString(" ") { if (it.last() in ".!?") it else "$it." }
@@ -93,6 +95,7 @@ object Morning {
     suspend fun prepare(ctx: Context, s: AppSettings): Script? = withContext(Dispatchers.IO) {
         AiSummary.enabled = s.aiSummary
         Interests.load(ctx)
+        wordsPerSecond = if (s.voice != VoiceEngine.PHONE) 1.75f else 2.4f
         val r = s.home
         val now = System.currentTimeMillis()
         val since = now - 24 * 3_600_000L

@@ -369,4 +369,12 @@
     <string name="morning_followed">Let\'s start with what you follow.</string>
     <string name="morning_top_only">First, the day\'s top stories.</string>
     <string name="licenses">Open-source licences</string>
+    <string name="region_netherlands">Netherlands</string>
+    <string name="region_austria">Austria</string>
+    <string name="region_belgium">Belgium</string>
+    <string name="region_sweden">Sweden</string>
+    <string name="region_kktc">Northern Cyprus</string>
+    <string name="add_country">Add a country</string>
+    <string name="add_country_none">All offered countries are already added.</string>
+    <string name="topic_foryou">For you</string>
 </resources>

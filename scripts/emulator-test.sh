@@ -138,6 +138,8 @@ sleep 150
 adb pull /sdcard/Android/data/$PKG/files/ema-test.wav shots/ema-test.wav >/dev/null 2>&1 || true
 # Waits up to $2 seconds for a PulseTest log line.
 wait_log() { for _ in $(seq 1 $(( $2 / 5 ))); do adb logcat -d | grep -q "PulseTest.*$1" && return 0; sleep 5; done; return 1; }
+adb shell am start -n $PKG/.MainActivity --ez test_gundem true >/dev/null
+sleep 30
 # The yazgı voice on the device: download, timing, and a sample.
 adb shell am start -n $PKG/.MainActivity --ez test_yazgi true >/dev/null
 wait_log "yazgi done" 600 || echo "yazgi test timed out"

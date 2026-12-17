@@ -369,4 +369,12 @@
     <string name="morning_followed">Önce takip ettiklerinle başlayalım.</string>
     <string name="morning_top_only">Önce günün öne çıkan haberleri.</string>
     <string name="licenses">Açık kaynak lisansları</string>
+    <string name="region_netherlands">Hollanda</string>
+    <string name="region_austria">Avusturya</string>
+    <string name="region_belgium">Belçika</string>
+    <string name="region_sweden">İsveç</string>
+    <string name="region_kktc">KKTC</string>
+    <string name="add_country">Ülke ekle</string>
+    <string name="add_country_none">Sunulan tüm ülkeler zaten ekli.</string>
+    <string name="topic_foryou">Bana özel</string>
 </resources>

@@ -59,6 +59,9 @@ object Feeds {
             search != null ->
                 "https://news.google.com/rss/search?q=" + URLEncoder.encode("$search when:2d", "UTF-8") + "&${loc(r)}"
             t.section != null -> "https://news.google.com/rss/headlines/section/topic/${t.section}?${loc(r)}"
+            // No Google edition for Northern Cyprus: Turkish-language news about it.
+            r == Region.KKTC && t.id == "TOP" ->
+                "https://news.google.com/rss/search?q=" + URLEncoder.encode("(KKTC OR Lefkoşa OR \"Kıbrıs Türk\") when:1d", "UTF-8") + "&${loc(r)}"
             // "Top stories" for World means world news, not US news.
             r == Region.WORLD -> "https://news.google.com/rss/headlines/section/topic/WORLD?${loc(r)}"
             // Google's top stories for the country: the most popular news there.
@@ -93,21 +96,17 @@ object Feeds {
      * The country's top stories, each followed by the same story from the country's own outlets.
      * That gives the stories pictures, a free version to read, and "more outlets" on their cards.
      */
+    /**
+     * Gündem: only the day's important stories. Google's top list gives the order; how many of the country's own
+     * outlets carry a story says how big it is. Service and search-bait headlines (exam guides, horoscopes, "is it a
+     * holiday?") are left out, and so are showbiz and sports unless nearly everyone covers them. Without Google, the
+     * stories several outlets carry stand in; never the outlets' raw latest list.
+     */
     suspend fun topWithOutlets(r: Region, showEarly: (List<Article>) -> Unit = {}): List<Article> = coroutineScope {
-        // Google's list first, on its own so it isn't slowed by the outlets, then the outlets.
-        // If Google doesn't answer, the outlets' own latest news stands in.
-        val t = fresh(runCatching { fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList()))
-        if (t.isNotEmpty()) withContext(Dispatchers.Main) { showEarly(t) }
-        val o = runCatching { fetchLatest(r) }.getOrDefault(emptyList())
-        if (t.isEmpty()) return@coroutineScope o.ifEmpty { error("No news for ${r.name}") }
-        withContext(Dispatchers.Default) {
-            val used = HashSet<String>()
-            t.flatMap { a ->
-                val same = o.filter { it.link !in used && Breaking.sameStory(a, it) }.take(4)
-                used += same.map { it.link }
-                listOf(a) + same
-            }
-        }
+        val t = fresh(runCatching { fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())).filterNot { Gundem.filler(it.title) }
+        if (t.isNotEmpty()) withContext(Dispatchers.Main) { showEarly(Gundem.light(t)) }
+        val o = runCatching { fetchLatest(r) }.getOrDefault(emptyList()).filterNot { Gundem.filler(it.title) }
+        withContext(Dispatchers.Default) { Gundem.rank(t, o) }.ifEmpty { error("No news for ${r.name}") }
     }
 
     /**

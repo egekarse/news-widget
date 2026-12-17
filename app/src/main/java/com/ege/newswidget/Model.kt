@@ -21,6 +21,12 @@ enum class Region(
     GERMANY(R.string.region_germany, "🇩🇪", "de", "DE", "DE:de", "de"),
     FRANCE(R.string.region_france, "🇫🇷", "fr", "FR", "FR:fr", "fr"),
     ITALY(R.string.region_italy, "🇮🇹", "it", "IT", "IT:it", "it"),
+    NETHERLANDS(R.string.region_netherlands, "🇳🇱", "nl", "NL", "NL:nl", "nl"),
+    AUSTRIA(R.string.region_austria, "🇦🇹", "de", "AT", "AT:de", "de"),
+    BELGIUM(R.string.region_belgium, "🇧🇪", "nl", "BE", "BE:nl", "nl"),
+    SWEDEN(R.string.region_sweden, "🇸🇪", "sv", "SE", "SE:sv", "sv"),
+    /** Google News has no edition for Northern Cyprus: Turkish-language news about it, and its own papers. */
+    KKTC(R.string.region_kktc, "🇨🇾", "tr", "TR", "TR:tr", "tr"),
 }
 
 /** A news section: a Google News topic, a search preset, or the user's own keyword. */
@@ -41,6 +47,7 @@ private fun q(en: String, tr: String, es: String, de: String, fr: String, it: St
 const val LATEST = "LATEST"
 
 val PRESET_TOPICS = listOf(
+    Topic(ForYou.ID, R.string.topic_foryou),
     Topic("TOP", R.string.topic_top),
     Topic(LATEST, R.string.topic_latest),
     Topic("WORLD", R.string.topic_world, section = "WORLD"),

@@ -56,7 +56,7 @@ enum class ReaderTheme(val labelRes: Int, val bg: Long?, val fg: Long?) {
 
 data class AppSettings(
     val home: Region = Region.TURKIYE,
-    val regions: List<Region> = listOf(Region.TURKIYE, Region.WORLD, Region.SPAIN),
+    val regions: List<Region> = listOf(Region.TURKIYE, Region.WORLD),
     val topics: List<String> = listOf(
         "TOP", LATEST, "WORLD", "s:economy", "BUSINESS", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS", "ENTERTAINMENT",
     ),
@@ -195,7 +195,8 @@ fun Preferences.appSettings(): AppSettings {
     val d = AppSettings()
     return AppSettings(
         home = enumOr(this[AK.home], d.home),
-        regions = regionsOf(this[AK.regions]) ?: d.regions,
+        // People from before the country list was trimmed keep the Spain tab they had.
+        regions = regionsOf(this[AK.regions]) ?: if (this[AK.onboarded] == true) listOf(Region.TURKIYE, Region.WORLD, Region.SPAIN) else d.regions,
         topics = topicsOf(this[AK.topics]) ?: d.topics,
         theme = enumOr(this[AK.theme], d.theme),
         // Stories now open on the outlet's site by default; earlier installs move over once.

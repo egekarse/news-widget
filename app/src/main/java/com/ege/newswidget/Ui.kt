@@ -4,6 +4,9 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -115,21 +118,48 @@ fun <T> ChoiceChips(
 }
 
 /** Countries, kept in the order they're listed. Never lets the list go empty. */
+/** The country tabs in order: move up or down, remove, or add one of the offered countries. */
 @Composable
 fun RegionPicker(selected: List<Region>, onChange: (List<Region>) -> Unit) {
-    Region.entries.forEach { r ->
-        val on = r in selected
-        Row(
-            Modifier.fillMaxWidth().clickable {
-                val n = if (on) selected - r else (selected + r).sortedBy { it.ordinal }
-                if (n.isNotEmpty()) onChange(n)
-            },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
-            Text("${r.flag}  ${regionName(r)}", style = MaterialTheme.typography.bodyLarge)
+    selected.forEachIndexed { i, r ->
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("${r.flag}  ${regionName(r)}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 12.dp))
+            TextButton(enabled = i > 0, onClick = { onChange(selected.toMutableList().apply { add(i - 1, removeAt(i)) }) }) { Text("↑") }
+            TextButton(enabled = i < selected.lastIndex, onClick = { onChange(selected.toMutableList().apply { add(i + 1, removeAt(i)) }) }) { Text("↓") }
+            TextButton(enabled = selected.size > 1, onClick = { onChange(selected - r) }) { Text("✕") }
         }
     }
+    var adding by remember { mutableStateOf(false) }
+    TextButton(onClick = { adding = true }) { Text("+  " + stringResource(R.string.add_country)) }
+    if (adding) AddCountryDialog(selected, onDismiss = { adding = false }) { r -> adding = false; onChange(selected + r) }
+}
+
+/** Countries Pulse has good free sources for, offered as extra tabs. */
+val OFFERED_REGIONS = listOf(
+    Region.GERMANY, Region.NETHERLANDS, Region.FRANCE, Region.AUSTRIA, Region.BELGIUM, Region.UK, Region.SWEDEN,
+    Region.KKTC, Region.USA, Region.SPAIN,
+)
+
+@Composable
+fun AddCountryDialog(selected: List<Region>, onDismiss: () -> Unit, onAdd: (Region) -> Unit) {
+    val left = (listOf(Region.TURKIYE, Region.WORLD) + OFFERED_REGIONS).filter { it !in selected }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.add_country)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (left.isEmpty()) Text(stringResource(R.string.add_country_none))
+                left.forEach { r ->
+                    Text(
+                        "${r.flag}  ${regionName(r)}",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.fillMaxWidth().clickable { onAdd(r) }.padding(vertical = 12.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /** Removable word chips plus a field to add one. */
@@ -167,7 +197,7 @@ fun TopicPicker(selected: List<String>, onChange: (List<String>) -> Unit) {
         if (n.isNotEmpty()) onChange(n)
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PRESET_TOPICS.forEach { t ->
+        PRESET_TOPICS.filter { it.id != ForYou.ID }.forEach { t ->
             FilterChip(selected = t.id in selected, onClick = { toggle(t.id) }, label = { Text(topicName(t)) })
         }
     }

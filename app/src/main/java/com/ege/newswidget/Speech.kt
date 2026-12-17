@@ -18,6 +18,16 @@ import kotlinx.coroutines.flow.first
 object Speech {
     class Engine(val id: String, val rate: Int, val synth: (String) -> FloatArray)
 
+    /** How long a voice takes per second of audio on this phone (above 1: slower than it speaks), learned as it runs. */
+    fun pace(ctx: Context, engine: String): Float = ctx.getSharedPreferences("voice", Context.MODE_PRIVATE).getFloat("pace:$engine", 0.8f)
+
+    fun learnPace(ctx: Context, engine: String, seconds: Float, audio: Float) {
+        if (audio < 1f) return
+        val p = ctx.getSharedPreferences("voice", Context.MODE_PRIVATE)
+        val now = seconds / audio
+        p.edit().putFloat("pace:$engine", p.getFloat("pace:$engine", now) * 0.7f + now * 0.3f).apply()
+    }
+
     fun turkish(text: String) = Voice.localeOf(text).language == "tr"
 
     /** The natural voice for this text, or null for the phone's voice. */
