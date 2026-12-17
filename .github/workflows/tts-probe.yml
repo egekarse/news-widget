@@ -1,8 +1,12 @@
 name: Probe (news ranking)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        default: gundem_probe.py
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/gundem_probe.py | tee probe.txt
+      - run: python3 tools/${{ inputs.script }} | tee probe.txt
