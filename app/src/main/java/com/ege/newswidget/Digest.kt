@@ -59,9 +59,6 @@ object Digest {
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.digest), NotificationManager.IMPORTANCE_DEFAULT)
         )
-        fun open(i: Intent, code: Int) = PendingIntent.getActivity(
-            context, code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
         // Older versions posted each story on its own; clear those.
         (2001..2003).forEach { nm.cancel(it) }
         // All the digest's gists in one request to Gemini; stories already summarised come from the shared store.
@@ -78,20 +75,55 @@ object Digest {
         val lines = order.map { i ->
             short[i].ifBlank { Breaking.cleanTitle(stories[i].title) }
         }
-        val body = bulleted(lines)
-        nm.notify(
-            2000,
-            Notification.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_notification)
-                .setSubText(context.getString(R.string.digest_title, context.getString(region.labelRes)))
-                .setContentText(lines.first())
-                .setStyle(Notification.BigTextStyle().bigText(body))
-                .setContentIntent(open(Intent(context, MainActivity::class.java), 2000))
-                .setAutoCancel(true)
-                .build(),
-        )
+        postLines(context, region, lines)
         return order.map { stories[it] }
     }
+}
+
+/** Posts the digest's [lines] as one notification. */
+fun Digest.postLines(context: Context, region: Region, lines: List<String>) {
+    val nm = context.getSystemService(NotificationManager::class.java)
+    val turkish = region == Region.TURKIYE || region == Region.KKTC
+    val body = bulleted(if (turkish) lines.map(::hyphenate) else lines)
+    val big = android.widget.RemoteViews(context.packageName, R.layout.digest_big).apply {
+        setTextViewText(R.id.digest_text, body)
+    }
+    nm.notify(
+        2000,
+        Notification.Builder(context, "digest")
+            .setSmallIcon(R.drawable.ic_notification)
+            .setSubText(context.getString(R.string.digest_title, context.getString(region.labelRes)))
+            .setContentText(lines.first())
+            .setStyle(Notification.DecoratedCustomViewStyle())
+            .setCustomBigContentView(big)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context, 2000, Intent(context, MainActivity::class.java),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
+            .setAutoCancel(true)
+            .build(),
+    )
+}
+
+/**
+ * Marks where a long Turkish word may be split, between syllables (a soft hyphen before a consonant that
+ * starts the next syllable), so a long name wraps as "Oosterwol-de'nin" instead of leaving a gap.
+ */
+fun hyphenate(text: String): String = text.split(' ').joinToString(" ") { w ->
+    if (w.length < 9) return@joinToString w
+    val vowels = "aeıioöuüâîûAEIİOÖUÜ"
+    val b = StringBuilder()
+    for (i in w.indices) {
+        val next = w.getOrNull(i + 1)
+        // A break before w[i] when w[i] is a consonant followed by a vowel, at least 2 letters in and 3 from the end.
+        if (i >= 2 && i <= w.length - 3 && w[i].isLetter() && w[i] !in vowels && next != null && next in vowels &&
+            w.substring(0, i).any { it in vowels } && w[i - 1].isLetter()
+        ) b.append('\u00AD')
+        b.append(w[i])
+    }
+    b.toString()
 }
 
 /**

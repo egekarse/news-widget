@@ -105,6 +105,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -330,6 +331,16 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 val top = runCatching { Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!) }.getOrDefault(emptyList()).take(3)
                 if (top.isNotEmpty()) Digest.post(this@MainActivity, Region.TURKIYE, top, Region.TURKIYE)
+                // The lines from Ege's phone on Dec 17, where a long name used to leave a gap.
+                delay(5_000)
+                Digest.postLines(
+                    this@MainActivity, Region.TURKIYE,
+                    listOf(
+                        "AP, Made in Europe kuralları için üye devletlerle müzakere yetkisini onayladı.",
+                        "Fenerbahçeli futbolcu Oosterwolde'nin vergi borcu 18,4 milyon lira oldu.",
+                        "MSB, F-35 tedariki ve CAATSA yaptırımları için ABD ile temasların sürdüğünü açıkladı.",
+                    ),
+                )
                 val ai = top.firstOrNull()?.let { AiSummary.oneLine(it.link + "#t", it.title, it.title) }
                 android.util.Log.i("LahzaTest".replace("Lahza", "Pulse"), "digest posted ${top.size}; ai ${if (ai == null) "unavailable" else "ok: $ai"}")
             }
