@@ -70,6 +70,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -167,12 +168,17 @@ private fun Background(s: AppSettings) {
 
 /** What a tap on a story, or its ⋮ menu, does. */
 private class ArticleActions(
-    val context: Context, val scope: CoroutineScope, val mode: OpenMode, val onRead: (Article, List<Article>) -> Unit,
+    val context: Context, val scope: CoroutineScope, val mode: OpenMode,
+    val onRead: (Article, List<Article>, List<List<Article>>) -> Unit,
+    /** The stories of the list this was opened from, so the reader can offer the next one. */
+    val queue: List<List<Article>> = emptyList(),
 ) {
+    fun withQueue(q: List<List<Article>>) = ArticleActions(context, scope, mode, onRead, q)
+
     /** [others] are the same story from other outlets, for the reader's free version. */
     fun open(a: Article, others: List<Article> = emptyList()) {
         scope.launch { context.editApp { it.copy(read = it.read - a.link + a.link) } }
-        if (mode == OpenMode.READER) onRead(a, others) else openSite(a)
+        if (mode == OpenMode.READER) onRead(a, others, queue) else openSite(a)
     }
 
     fun openSite(a: Article) {
@@ -213,17 +219,20 @@ private fun App(s: AppSettings, opened: Article?, onOpened: () -> Unit) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
     var reading by remember { mutableStateOf<Article?>(null) }
     var readingOthers by remember { mutableStateOf(emptyList<Article>()) }
+    var readingQueue by remember { mutableStateOf(emptyList<List<Article>>()) }
     var backTo by rememberSaveable { mutableStateOf(Screen.NEWS) }
     val actions = remember(s.openMode) {
-        ArticleActions(context, scope, s.openMode) { a, others ->
-            reading = a; readingOthers = others; backTo = screen; screen = Screen.READER
+        ArticleActions(context, scope, s.openMode) { a, others, queue ->
+            reading = a; readingOthers = others; readingQueue = queue
+            if (screen != Screen.READER) backTo = screen
+            screen = Screen.READER
         }
     }
 
     LaunchedEffect(opened) {
         opened?.let { a ->
             // Show the story first: clearing it restarts this effect.
-            reading = a; readingOthers = emptyList(); backTo = Screen.NEWS; screen = Screen.READER
+            reading = a; readingOthers = emptyList(); readingQueue = emptyList(); backTo = Screen.NEWS; screen = Screen.READER
             scope.launch { context.editApp { it.copy(read = it.read - a.link + a.link) } }
             onOpened()
         }
@@ -314,11 +323,20 @@ private fun App(s: AppSettings, opened: Article?, onOpened: () -> Unit) {
             Screen.READER -> {
                 val a = reading
                 if (a == null) screen = Screen.NEWS
-                else ReaderScreen(
-                    a, readingOthers, s, saved = s.saved.any { it.link == a.link },
-                    onBack = { screen = backTo }, onOpenSite = actions::openSite,
-                    onShare = actions::share, onSave = { actions.toggleSave(it) },
-                )
+                else key(a.link) {
+                    val at = readingQueue.indexOfFirst { st -> st.any { it.link == a.link } }
+                    val read = s.read.toHashSet()
+                    // Next story in the same list, skipping ones already read.
+                    val next = if (at < 0) null else readingQueue.drop(at + 1).firstOrNull { it.first().link !in read }
+                        ?: readingQueue.getOrNull(at + 1)
+                    ReaderScreen(
+                        a, readingOthers, s, saved = s.saved.any { it.link == a.link },
+                        onBack = { screen = backTo }, onOpenSite = actions::openSite,
+                        onShare = actions::share, onSave = { actions.toggleSave(it) },
+                        next = next?.first(),
+                        onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
+                    )
+                }
             }
         }
     }
@@ -522,10 +540,11 @@ private fun ArticleList(list: List<Article>, s: AppSettings, actions: ArticleAct
     val stories by produceState(initialValue = list.map { listOf(it) }, list) {
         value = withContext(Dispatchers.Default) { Breaking.cluster(list, keepAll = true) }
     }
+    val listActions = remember(actions, stories) { actions.withQueue(stories) }
     LazyColumn(Modifier.fillMaxSize()) {
         itemsIndexed(stories) { i, story ->
             val a = story.first()
-            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, actions, story.drop(1), s.showImages)
+            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages)
         }
     }
 }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -174,6 +175,7 @@ private fun openPressReader(context: android.content.Context) {
 fun ReaderScreen(
     article: Article, alternatives: List<Article>, s: AppSettings, saved: Boolean,
     onBack: () -> Unit, onOpenSite: (Article) -> Unit, onShare: (Article) -> Unit, onSave: (Article) -> Unit,
+    next: Article? = null, onNext: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -305,6 +307,26 @@ fun ReaderScreen(
                 if (result != null && result !is ReadResult.Text) {
                     OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {
                         Text(stringResource(R.string.open_pressreader))
+                    }
+                }
+            }
+            if (next != null) item {
+                Surface(
+                    onClick = onNext, shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 32.dp),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            stringResource(R.string.up_next) + " · " + next.source,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                        )
+                        Text(
+                            next.title, style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 3, modifier = Modifier.padding(top = 4.dp),
+                        )
                     }
                 }
             }
