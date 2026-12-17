@@ -1,0 +1,1 @@
+ema: 18.4s of audio in 21.5s on a free 4-core runner (CPU); 1.17x real time

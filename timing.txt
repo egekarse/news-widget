@@ -1,0 +1,3 @@
+chatterbox: 18.0s of audio in 187.3s on a free 4-core runner (CPU); 10.38x real time
+ema: 18.4s of audio in 21.5s on a free 4-core runner (CPU); 1.17x real time
+freya: 23.5s of audio in 138.0s on a free 4-core runner (CPU); 5.88x real time
