@@ -1,0 +1,19 @@
+Metadata-Version: 2.4
+Name: yazgi-tts
+Version: 0.1.0
+Summary: yazgı-tts-1: a small, fast Turkish text-to-speech model with 8 built-in voices
+License: Apache-2.0
+Requires-Python: >=3.10
+License-File: LICENSE
+License-File: NOTICE
+Requires-Dist: torch>=2.2
+Requires-Dist: numpy
+Requires-Dist: soundfile
+Requires-Dist: normalizer-tr==0.7.0
+Provides-Extra: clone
+Requires-Dist: speechbrain==1.0.3; extra == "clone"
+Requires-Dist: soxr; extra == "clone"
+Requires-Dist: requests; extra == "clone"
+Provides-Extra: hub
+Requires-Dist: huggingface_hub; extra == "hub"
+Dynamic: license-file

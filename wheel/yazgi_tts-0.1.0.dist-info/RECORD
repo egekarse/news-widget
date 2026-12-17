@@ -1,0 +1,17 @@
+yazgi_tts/__init__.py,sha256=_dsHAoU1F90jBTlQoapZf7rNJTrr13CnWU4p6U7l4Kc,96
+yazgi_tts/__main__.py,sha256=2eVhACgzQf3YLayQCrpudYsU5Bj95cniQ5vbUfBCLbk,1055
+yazgi_tts/api.py,sha256=16SXHVlN99eAW6hbkkMdamYREVA5uLpSBehm98U5n5A,5786
+yazgi_tts/codec.py,sha256=RSt1CCZXz0AcYVpwldl7t_bBF7WvTZQlx32lCcOXE_U,11467
+yazgi_tts/fast.py,sha256=Ao2uJGw1ndUDz8GqKCF9pPWh-1-VKgS3vJAIBUfEhZM,8630
+yazgi_tts/frontend.py,sha256=WEJyX_3Zpu1Qwc2RMEl69MMQnBDflC9WYzHw4IL_SSM,7731
+yazgi_tts/model.py,sha256=EJqlidVHO9Ke-3-W0F1p2ySCOg7JJ6orSD0sNDnyJbM,16709
+yazgi_tts/serve.py,sha256=1bu9oac-DCTQuCksW_Um9UssEiR2nbrgLVxVwawK27M,4861
+yazgi_tts/synth.py,sha256=d1gNkk4MP43veBFdyPTuCWr-4cFEPhtejvFg2r2d_n8,5289
+yazgi_tts/text.py,sha256=Prl9C9_K837k5PY7JBl7C5Beb38Vgx_wgQiPG02-7z4,679
+yazgi_tts/turkish_text.py,sha256=A9C0Y-aaIs7lMzEqznf-2PVFQkiE6ntWhnPQVf6cK6k,6409
+yazgi_tts-0.1.0.dist-info/licenses/LICENSE,sha256=z8d0m5b2O9McPEK1xHG_dWgUBT6EfBDz6wA0F7xSPTA,11358
+yazgi_tts-0.1.0.dist-info/licenses/NOTICE,sha256=sB0QWYMUC9ZpejgE9iLY8x6eXXH5Es-qgfy4rvJFDMc,654
+yazgi_tts-0.1.0.dist-info/METADATA,sha256=5WXBVS8DGl-d-_ggs8tE9I-pQdlVQYNzRlGs0KD5Hq8,580
+yazgi_tts-0.1.0.dist-info/WHEEL,sha256=mOdXR9C3wMVov7cSY8PY-XCzo3SmmWCHvGQr5csJoao,91
+yazgi_tts-0.1.0.dist-info/top_level.txt,sha256=SY1RcGrPJfpLNrC4eMbdCiOCROp6grTDjnJQ0G8BAq0,10
+yazgi_tts-0.1.0.dist-info/RECORD,,

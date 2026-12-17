@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yazgi-tts"
+version = "0.1.0"
+description = "yazgı-tts-1: a small, fast Turkish text-to-speech model with 8 built-in voices"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = ["torch>=2.2", "numpy", "soundfile", "normalizer-tr==0.7.0"]
+
+[project.optional-dependencies]
+clone = ["speechbrain==1.0.3", "soxr", "requests"]
+hub = ["huggingface_hub"]
+
+[tool.setuptools]
+packages = ["yazgi_tts"]
+
+[tool.setuptools.package-data]
+yazgi_tts = ["*.pt", "voices/*.npz"]

@@ -1,0 +1,59 @@
+{
+  "model_type": "yazgi-tts",
+  "sample_rate": 24000,
+  "frame_rate": 12.5,
+  "voices": [
+    "male-01",
+    "male-02",
+    "male-03",
+    "male-04",
+    "female-01",
+    "female-02",
+    "female-03",
+    "female-04"
+  ],
+  "tts": {
+    "dim": 512,
+    "layers": 12,
+    "heads": 8,
+    "pred_dim": 256,
+    "pred_layers": 4,
+    "pred_heads": 4,
+    "voice_dim": 256,
+    "voice_layers": 2,
+    "voice_tokens": 4,
+    "levels": 16,
+    "codebook": 2048,
+    "fsq": [
+      8,
+      8,
+      8,
+      4
+    ],
+    "vocab": 49,
+    "spk_dim": 256
+  },
+  "codec": {
+    "latent": 512,
+    "codebooks": 16,
+    "codebook_size": 2048,
+    "fsq_levels": [
+      8,
+      8,
+      8,
+      4
+    ],
+    "enc_dim": 512,
+    "enc_convnext": 8,
+    "enc_tf_dim": 768,
+    "enc_tf_layers": 6,
+    "dec_tf_dim": 512,
+    "dec_tf_layers": 4,
+    "dec_dim": 384,
+    "dec_convnext": 8,
+    "heads": 8,
+    "window": 64,
+    "quantizer_dropout": 0.0,
+    "extra": {}
+  }
+}
