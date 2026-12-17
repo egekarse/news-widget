@@ -214,7 +214,9 @@ object ArticleText {
     private fun blocks(doc: Document): List<Block> {
         doc.select("script, style, noscript, nav, header, footer, aside, figcaption, form, iframe, button").remove()
         doc.select("[class], [id]").filter { e ->
-            JUNK.containsMatchIn(e.className() + " " + e.id()) && e.select("p").size < 8 && e.tagName() != "body" && e.tagName() != "article"
+            // Only link-heavy ones, so a story wrapper that happens to have such a name stays.
+            JUNK.containsMatchIn(e.className() + " " + e.id()) && e.tagName() != "body" && e.tagName() != "article" &&
+                linkShare(e) >= 0.35
         }.forEach { runCatching { it.remove() } }
         val root = doc.selectFirst("article") ?: doc.selectFirst("[itemprop=articleBody]") ?: doc.body() ?: return emptyList()
         fun collect(r: org.jsoup.nodes.Element): List<Block> {
