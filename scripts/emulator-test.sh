@@ -166,9 +166,11 @@ for site in reuters.com bbc.com sozcu.com.tr; do
   adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null
   sleep 15
 done
+STATUS=0
+# An emulator that dropped out tested nothing: no release.
+adb get-state >/dev/null 2>&1 || { echo "Emulator dropped out"; STATUS=1; }
 adb logcat -d > shots/logcat.txt
 grep "PulseTest" shots/logcat.txt || true
-STATUS=0
 if grep -q "FATAL EXCEPTION" shots/logcat.txt; then
   grep -A 30 "FATAL EXCEPTION" shots/logcat.txt
   STATUS=1
