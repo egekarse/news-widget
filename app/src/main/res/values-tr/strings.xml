@@ -313,4 +313,25 @@
     <string name="verify_not_yet">Henüz onaylanmamış. Önce e-postadaki bağlantıyı aç.</string>
     <string name="verify_resend">Bağlantıyı tekrar gönder</string>
     <string name="ai_unavailable">Yapay zeka özetleri şu anda kullanılamıyor.</string>
+    <string name="morning">Sabah gündemi</string>
+    <string name="morning_switch">Her sabah sesli gündem özeti</string>
+    <string name="morning_hint">Son 24 saat, takip ettiğin anahtar kelimeler, konular ve kaynaklarla kaydettiğin haberlerdeki gelişmelerden derlenir; en çok okuduklarına göre sıralanır, yer kalırsa günün öne çıkan haberleri eklenir. Aşağıdaki saatte hazırlanır ve internetsiz de çalar. Dinlemek için menüden aç.</string>
+    <string name="morning_time">Hazır olma saati</string>
+    <string name="morning_length">Süre</string>
+    <string name="minutes_n">%d dk</string>
+    <string name="morning_ready">Sabah gündemin hazır</string>
+    <string name="morning_ready_text">%1$d haber, yaklaşık %2$d dakika</string>
+    <string name="morning_listen">Dinle</string>
+    <string name="morning_preparing">Sabah gündemin hazırlanıyor…</string>
+    <string name="morning_none">Şu an gündeme alınacak haber bulunamadı.</string>
+    <string name="morning_intro">Günaydın! Bugün %1$s. Son 24 saatten senin için %2$d haber var, yaklaşık %3$d dakika.</string>
+    <string name="morning_outro">Sabah gündemi bu kadar. İyi yolculuklar, güzel bir gün geçir.</string>
+    <string name="morning_keyword">Takip ettiğin %s ile ilgili.</string>
+    <string name="morning_saved">Kaydettiğin bir haberde yeni gelişme var.</string>
+    <string name="morning_topic">Şimdi %s haberleri.</string>
+    <string name="morning_top">Ve günün öne çıkanları.</string>
+    <string name="morning_next1">Sıradaki haber.</string>
+    <string name="morning_next2">Devam edelim.</string>
+    <string name="morning_next3">Bir diğer gelişme.</string>
+    <string name="morning_source">%1$s bildiriyor: %2$s.</string>
 </resources>

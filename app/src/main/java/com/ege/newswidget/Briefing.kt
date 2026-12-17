@@ -41,11 +41,23 @@ object Briefing {
 
     val state = MutableStateFlow<State?>(null)
     internal var queue: List<Article> = emptyList()
+    /** The morning briefing's prepared parts; when set, these are read instead of [queue]. */
+    internal var script: List<Morning.Part>? = null
+    internal var startAt = 0
 
     fun start(context: Context, stories: List<Article>) {
         if (stories.isEmpty()) return
         queue = stories
+        script = null
         val i = Intent(context, BriefingService::class.java).setAction(BriefingService.PLAY)
+        if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(i) else context.startService(i)
+    }
+
+    fun startScript(context: Context, parts: List<Morning.Part>, from: Int = 0) {
+        if (parts.isEmpty()) return
+        script = parts
+        startAt = from
+        val i = Intent(context, BriefingService::class.java).setAction(BriefingService.PLAY_SCRIPT)
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(i) else context.startService(i)
     }
 
@@ -63,6 +75,10 @@ class BriefingService : Service() {
         const val STOP = "stop"
         /** Plays the stories a widget shows; the widget's id comes as an extra. */
         const val PLAY_WIDGET = "play_widget"
+        /** The prepared parts set with [Briefing.startScript]. */
+        const val PLAY_SCRIPT = "play_script"
+        /** Today's morning briefing, from where the user left off (the "Listen" button on its notification). */
+        const val PLAY_MORNING = "play_morning"
         private const val CHANNEL = "briefing"
         private const val ID = 3001
     }
@@ -87,8 +103,21 @@ class BriefingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            PLAY -> { index = 0; paused = false; foreground(); if (ready) speakCurrent() else init() }
+            PLAY -> { Briefing.script = null; index = 0; paused = false; foreground(); if (ready) speakCurrent() else init() }
+            PLAY_SCRIPT -> { index = Briefing.startAt; paused = false; foreground(); if (ready) speakCurrent() else init() }
+            PLAY_MORNING -> {
+                paused = false
+                foreground()
+                Morning.clearNote(this)
+                val sc = Morning.todays(this)
+                if (sc == null) finish() else {
+                    Briefing.script = sc.parts
+                    index = if (sc.pos in 1 until sc.parts.size - 1) sc.pos else 0
+                    if (ready) speakCurrent() else init()
+                }
+            }
             PLAY_WIDGET -> {
+                Briefing.script = null
                 index = 0
                 paused = false
                 foreground()
@@ -219,6 +248,18 @@ class BriefingService : Service() {
     }
 
     private fun speakCurrent() {
+        Briefing.script?.let { parts ->
+            Morning.savePos(this, index)
+            val p = parts.getOrNull(index) ?: return finish()
+            val engine = tts ?: return
+            setupMedia()
+            engine.stop()
+            Briefing.state.value = Briefing.State(index, parts.size, p.title, true)
+            updateSession(true, p.title)
+            foreground()
+            say(engine, listOf(p.text))
+            return
+        }
         val q = Briefing.queue
         val a = q.getOrNull(index) ?: return finish()
         val engine = tts ?: return

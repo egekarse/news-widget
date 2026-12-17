@@ -132,6 +132,13 @@ adb shell cmd statusbar expand-notifications
 sleep 3; adb exec-out screencap -p > shots/19-digest.png
 adb shell cmd statusbar collapse
 sleep 1
+# The morning briefing: made from what's followed, then its notification.
+adb shell am start -n $PKG/.MainActivity --ez test_morning true >/dev/null
+sleep 90
+adb shell cmd statusbar expand-notifications
+sleep 3; adb exec-out screencap -p > shots/20-morning.png
+adb shell cmd statusbar collapse
+sleep 1
 # Adding outlets by their website: one with its own feed link, one bare domain.
 for site in reuters.com bbc.com sozcu.com.tr; do
   adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null

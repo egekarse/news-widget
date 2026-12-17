@@ -313,4 +313,25 @@
     <string name="verify_not_yet">Not confirmed yet. Open the link in the email first.</string>
     <string name="verify_resend">Send the link again</string>
     <string name="ai_unavailable">AI summaries are unavailable right now.</string>
+    <string name="morning">Morning briefing</string>
+    <string name="morning_switch">Spoken briefing every morning</string>
+    <string name="morning_hint">About the last 24 hours, made from the keywords, topics and outlets you follow and news on stories you saved, ordered by what you read most; top stories fill any room left. It\'s made at the time below and plays without a connection. Tap it in the menu to listen.</string>
+    <string name="morning_time">Ready at</string>
+    <string name="morning_length">Length</string>
+    <string name="minutes_n">%d min</string>
+    <string name="morning_ready">Your morning briefing is ready</string>
+    <string name="morning_ready_text">%1$d stories, about %2$d minutes</string>
+    <string name="morning_listen">Listen</string>
+    <string name="morning_preparing">Making your morning briefing…</string>
+    <string name="morning_none">There\'s nothing to put in a briefing right now.</string>
+    <string name="morning_intro">Good morning! It\'s %1$s. Here are %2$d stories from the last 24 hours, about %3$d minutes.</string>
+    <string name="morning_outro">That\'s your morning briefing. Have a good trip and a good day.</string>
+    <string name="morning_keyword">About %s, which you follow.</string>
+    <string name="morning_saved">There\'s news on a story you saved.</string>
+    <string name="morning_topic">Now, %s.</string>
+    <string name="morning_top">And the day\'s top stories.</string>
+    <string name="morning_next1">Next.</string>
+    <string name="morning_next2">Moving on.</string>
+    <string name="morning_next3">Another story.</string>
+    <string name="morning_source">%1$s reports: %2$s.</string>
 </resources>

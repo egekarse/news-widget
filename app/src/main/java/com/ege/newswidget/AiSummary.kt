@@ -109,18 +109,45 @@ object AiSummary {
         else -> "Make it clear the facts come from the article, with wording like \"According to the report\" or \"the article says\"."
     }
 
+    private fun bullets(raw: String?) = raw?.lines()?.map { it.trim() }?.filter { it.isNotBlank() }
+        ?.joinToString("\n") { if (it.startsWith("•")) it else "• " + it.removePrefix("-").removePrefix("*").trim() }
+
+    private fun bulletPrompt(l: String) = "3 to 5 short bullet points in $l, each on its own line starting with \"• \" " +
+        "and at most 120 characters. State the key facts: who, what, the numbers, dates and decisions. " +
+        attribution(l) + " No introduction, no heading, no opinion, nothing that isn't in the article."
+
     /** Three to five short bullet points with the story's key facts, credited to the article. */
     suspend fun article(link: String, title: String, text: String): String? {
         if (text.length < 400) return null
         val l = lang(text)
-        return ask(
-            key("a", link),
-            "Summarize this news article in $l as 3 to 5 short bullet points, each on its own line starting with \"• \" " +
-                "and at most 120 characters. State the key facts: who, what, the numbers, dates and decisions. " +
-                attribution(l) + " No introduction, no heading, no opinion, nothing that isn't in the article.\n\n" +
-                "Headline: $title\n\nArticle:\n${text.take(6000)}",
-        )?.lines()?.map { it.trim() }?.filter { it.isNotBlank() }
-            ?.joinToString("\n") { if (it.startsWith("•")) it else "• " + it.removePrefix("-").removePrefix("*").trim() }
+        return bullets(ask(key("a", link), "Summarize this news article as " + bulletPrompt(l) + "\n\nHeadline: $title\n\nArticle:\n${text.take(6000)}"))
+    }
+
+    /** A summary someone already made for this story, without asking Gemini. */
+    suspend fun existing(link: String): String? {
+        if (!enabled) return null
+        val id = key("a", link)
+        return bullets(cache[id] ?: shared(id)?.also { cache[id] = it })
+    }
+
+    /** Summaries for several stories with one request (the morning briefing); null where it couldn't. */
+    suspend fun articles(items: List<Item>): List<String?> {
+        if (!enabled || items.isEmpty()) return items.map { null }
+        val prompt = buildString {
+            append("For each numbered news story below, write " + bulletPrompt("the story's own language") + "\n")
+            append("Make it clear the facts come from the article (in Turkish e.g. \"Habere göre\").\n")
+            append("Answer with only a JSON array of ${items.size} strings, one per story in the same order, with the bullet lines of a story separated by \\n.\n")
+            items.forEachIndexed { n, it -> append("\n${n + 1}. Headline: ${it.title}\nText:\n${it.text.take(2500)}\n") }
+        }
+        val raw = generate(prompt) ?: return items.map { null }
+        val arr = runCatching { JSONArray(raw.substring(raw.indexOf('['), raw.lastIndexOf(']') + 1)) }.getOrNull() ?: return items.map { null }
+        return items.mapIndexed { n, it ->
+            val b = clean(arr.optString(n, ""))?.takeIf { s -> s.length <= 700 } ?: return@mapIndexed null
+            val id = key("a", it.link)
+            cache[id] = b
+            share(id, b)
+            bullets(b)
+        }
     }
 
     private fun oneLinePrompt(lang: String) =

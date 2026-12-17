@@ -160,7 +160,33 @@ class MainActivity : ComponentActivity() {
         handleExtras(intent)
     }
 
+    fun playMorningPublic() = playMorning()
+
+    /** Plays today's morning briefing; makes it first if there isn't one yet. */
+    private fun playMorning() {
+        if (Morning.play(this)) return
+        android.widget.Toast.makeText(this, R.string.morning_preparing, android.widget.Toast.LENGTH_LONG).show()
+        lifecycleScope.launch {
+            val s = applicationContext.appStore.data.first().appSettings()
+            val sc = runCatching { Morning.prepare(applicationContext, s) }.getOrNull()
+            if (sc == null) android.widget.Toast.makeText(this@MainActivity, R.string.morning_none, android.widget.Toast.LENGTH_LONG).show()
+            else Morning.play(this@MainActivity)
+        }
+    }
+
     private fun handleExtras(intent: Intent?) {
+        if (intent?.getBooleanExtra("morning", false) == true) { Morning.clearNote(this); playMorning() }
+        // Tests make the morning briefing and log what it would say.
+        if (intent?.getBooleanExtra("test_morning", false) == true) {
+            lifecycleScope.launch {
+                val s = applicationContext.appStore.data.first().appSettings()
+                val t0 = System.currentTimeMillis()
+                val sc = runCatching { Morning.prepare(applicationContext, s) }.onFailure { android.util.Log.w("PulseTest", "morning failed", it) }.getOrNull()
+                android.util.Log.i("PulseTest", "morning ${sc?.stories} stories, ~${sc?.minutes} min, made in ${(System.currentTimeMillis() - t0) / 1000}s")
+                sc?.parts?.take(4)?.forEach { android.util.Log.i("PulseTest", "morning part: " + it.text.take(300)) }
+                sc?.let { Morning.notifyReady(this@MainActivity, it) }
+            }
+        }
         // Lets automated tests go straight to the news.
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
             lifecycleScope.launch { editApp { it.copy(onboarded = true, batteryAskedAt = System.currentTimeMillis()) } }
@@ -245,6 +271,7 @@ private fun Background(s: AppSettings) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LaunchedEffect(s.breaking) { if (s.breaking) Breaking.schedule(context) else Breaking.cancel(context) }
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
+    LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
     LaunchedEffect(s.offlineAuto) { Offline.schedule(context, s.offlineAuto) }
     LaunchedEffect(Unit) {
         if (!s.askedNotif && (s.breaking || s.digest)) {
@@ -593,6 +620,16 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         onClick = {
                             Offline.now(context)
                             android.widget.Toast.makeText(context, R.string.downloading, android.widget.Toast.LENGTH_LONG).show()
+                            scope.launch { drawer.close() }
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    NavigationDrawerItem(
+                        label = { Text(stringResource(R.string.morning)) },
+                        icon = { Icon(painterResource(R.drawable.ic_listen), null) },
+                        selected = false,
+                        onClick = {
+                            (context as? MainActivity)?.playMorningPublic()
                             scope.launch { drawer.close() }
                         },
                         modifier = Modifier.padding(horizontal = 12.dp),
@@ -1302,6 +1339,17 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     Hint(stringResource(R.string.ad_block_hint))
                 }
                 if (showsPage(page, "AUDIO")) {
+                    SectionTitle(stringResource(R.string.morning))
+                    SwitchRow(stringResource(R.string.morning_switch), s.morning) { v -> edit { it.copy(morning = v) } }
+                    Hint(stringResource(R.string.morning_hint))
+                    if (s.morning) {
+                        Text(stringResource(R.string.morning_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
+                        OutlinedButton(onClick = {
+                            TimePickerDialog(context, { _, h, m -> edit { it.copy(morningTime = h * 60 + m) } }, s.morningTime / 60, s.morningTime % 60, true).show()
+                        }) { Text(timeLabel(s.morningTime)) }
+                        Text(stringResource(R.string.morning_length), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
+                        ChoiceChips(listOf(5, 10, 15), s.morningMinutes, { stringResource(R.string.minutes_n, it) }, { v -> edit { it.copy(morningMinutes = v) } })
+                    }
                     SectionTitle(stringResource(R.string.listen_speed))
                     ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
                     SectionTitle(stringResource(R.string.briefing_length))

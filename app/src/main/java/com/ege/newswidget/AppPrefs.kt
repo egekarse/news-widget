@@ -107,6 +107,12 @@ data class AppSettings(
     val adBlock: Boolean = true,
     /** A short summary by Gemini at the top of articles. */
     val aiSummary: Boolean = true,
+    /** A spoken briefing of the last 24 hours, made from what the user follows, ready each morning. */
+    val morning: Boolean = true,
+    /** When it's made, in minutes after midnight. */
+    val morningTime: Int = 6 * 60 + 30,
+    /** About how long it runs. */
+    val morningMinutes: Int = 10,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
@@ -161,6 +167,9 @@ private object AK {
     val personalize = booleanPreferencesKey("personalize")
     val adBlock = booleanPreferencesKey("ad_block")
     val aiSummary = booleanPreferencesKey("ai_summary")
+    val morning = booleanPreferencesKey("morning")
+    val morningTime = intPreferencesKey("morning_time")
+    val morningMinutes = intPreferencesKey("morning_minutes")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
 
@@ -211,6 +220,9 @@ fun Preferences.appSettings(): AppSettings {
         personalize = this[AK.personalize] ?: d.personalize,
         adBlock = this[AK.adBlock] ?: d.adBlock,
         aiSummary = this[AK.aiSummary] ?: d.aiSummary,
+        morning = this[AK.morning] ?: d.morning,
+        morningTime = this[AK.morningTime] ?: d.morningTime,
+        morningMinutes = this[AK.morningMinutes] ?: d.morningMinutes,
         digestSeen = lines(this[AK.digestSeen]),
     )
 }
@@ -258,6 +270,9 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.personalize] = s.personalize
     this[AK.adBlock] = s.adBlock
     this[AK.aiSummary] = s.aiSummary
+    this[AK.morning] = s.morning
+    this[AK.morningTime] = s.morningTime
+    this[AK.morningMinutes] = s.morningMinutes
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }
 
