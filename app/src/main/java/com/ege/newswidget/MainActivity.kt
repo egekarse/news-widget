@@ -222,11 +222,11 @@ private fun App(s: AppSettings, opened: Article?, onOpened: () -> Unit) {
     var readingQueue by remember { mutableStateOf(emptyList<List<Article>>()) }
     var backTo by rememberSaveable { mutableStateOf(Screen.NEWS) }
     val actions = remember(s.openMode) {
-        ArticleActions(context, scope, s.openMode) { a, others, queue ->
+        ArticleActions(context, scope, s.openMode, onRead = { a, others, queue ->
             reading = a; readingOthers = others; readingQueue = queue
             if (screen != Screen.READER) backTo = screen
             screen = Screen.READER
-        }
+        })
     }
 
     LaunchedEffect(opened) {
