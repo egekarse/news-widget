@@ -30,7 +30,7 @@ jobs:
           from TTS.api import TTS
           lines = [l.strip() for l in os.environ["LINES"].splitlines() if l.strip()]
           tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2").to("cpu")
-          sp = "Ana Florence" if "Ana Florence" in (tts.speakers or []) else (tts.speakers or [None])[0]
+          sp = "Ana Florence"
           sr = 24000
           parts, audio, t0 = [], 0.0, time.time()
           for l in lines:
