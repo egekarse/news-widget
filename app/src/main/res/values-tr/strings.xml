@@ -377,4 +377,5 @@
     <string name="add_country">Ülke ekle</string>
     <string name="add_country_none">Sunulan tüm ülkeler zaten ekli.</string>
     <string name="topic_foryou">Bana özel</string>
+    <string name="foryou_hint">Bana özel buradaki seçimlerinle başlar, okuduklarından öğrenir.</string>
 </resources>

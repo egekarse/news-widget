@@ -377,4 +377,5 @@
     <string name="add_country">Add a country</string>
     <string name="add_country_none">All offered countries are already added.</string>
     <string name="topic_foryou">For you</string>
+    <string name="foryou_hint">For you starts from what you pick here and learns from what you read.</string>
 </resources>

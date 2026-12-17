@@ -45,6 +45,7 @@ fun WelcomeScreen(s: AppSettings) {
             ChoiceChips(Region.entries, s.home, { "${it.flag} ${regionName(it)}" }, { r -> edit { it.copy(home = r) } })
 
             SectionTitle(stringResource(R.string.topics))
+            Hint(stringResource(R.string.foryou_hint))
             TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
 
             SectionTitle(stringResource(R.string.notifications))
