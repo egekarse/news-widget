@@ -132,6 +132,10 @@ adb shell cmd statusbar expand-notifications
 sleep 3; adb exec-out screencap -p > shots/19-digest.png
 adb shell cmd statusbar collapse
 sleep 1
+# The EMA voice on the device: download, timing, and a sample.
+adb shell am start -n $PKG/.MainActivity --ez test_ema true >/dev/null
+sleep 150
+adb pull /sdcard/Android/data/$PKG/files/ema-test.wav shots/ema-test.wav >/dev/null 2>&1 || true
 # The morning briefing: made from what's followed, then its notification.
 adb shell am start -n $PKG/.MainActivity --ez test_morning true >/dev/null
 sleep 90

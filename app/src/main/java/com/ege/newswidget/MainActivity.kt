@@ -176,6 +176,32 @@ class MainActivity : ComponentActivity() {
 
     private fun handleExtras(intent: Intent?) {
         if (intent?.getBooleanExtra("morning", false) == true) { Morning.clearNote(this); playMorning() }
+        // Tests download the EMA voice, time it on this device and save a sample.
+        if (intent?.getBooleanExtra("test_ema", false) == true) {
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                val t0 = System.currentTimeMillis()
+                val ok = EmaVoice.ensure(applicationContext)
+                android.util.Log.i("PulseTest", "ema ready $ok after ${(System.currentTimeMillis() - t0) / 1000}s")
+                if (!ok) return@launch
+                val text = "Günaydın! Bugün 17 Aralık Perşembe. THY'nin yolcu sayısı %12 arttı ve 3. çeyrekte 1.250.000 kişiye ulaştı. Dolar 34,5 lira oldu."
+                android.util.Log.i("PulseTest", "ema text: " + EmaVoice.prepare(applicationContext, text))
+                runCatching {
+                    val t1 = System.currentTimeMillis()
+                    val a = EmaVoice.speak(applicationContext, text, 1f, 0L)
+                    val took = (System.currentTimeMillis() - t1) / 1000f
+                    val rms = kotlin.math.sqrt(a.fold(0.0) { acc, x -> acc + x * x } / a.size.coerceAtLeast(1))
+                    android.util.Log.i("PulseTest", "ema ${a.size / 48000f}s of audio in ${took}s, rms $rms")
+                    val f = java.io.File(getExternalFilesDir(null), "ema-test.wav")
+                    java.io.DataOutputStream(f.outputStream().buffered()).use { o ->
+                        fun le32(v: Int) = o.write(byteArrayOf(v.toByte(), (v shr 8).toByte(), (v shr 16).toByte(), (v shr 24).toByte()))
+                        fun le16(v: Int) = o.write(byteArrayOf(v.toByte(), (v shr 8).toByte()))
+                        o.writeBytes("RIFF"); le32(36 + a.size * 2); o.writeBytes("WAVEfmt "); le32(16); le16(1); le16(1)
+                        le32(48000); le32(96000); le16(2); le16(16); o.writeBytes("data"); le32(a.size * 2)
+                        for (x in a) le16((x.coerceIn(-1f, 1f) * 32767).toInt())
+                    }
+                }.onFailure { android.util.Log.w("PulseTest", "ema failed", it) }
+            }
+        }
         // Tests make the morning briefing and log what it would say.
         if (intent?.getBooleanExtra("test_morning", false) == true) {
             lifecycleScope.launch {
@@ -1350,6 +1376,8 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         Text(stringResource(R.string.morning_length), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         ChoiceChips(listOf(5, 10, 15), s.morningMinutes, { stringResource(R.string.minutes_n, it) }, { v -> edit { it.copy(morningMinutes = v) } })
                     }
+                    SwitchRow(stringResource(R.string.ema_voice), s.emaVoice) { v -> edit { it.copy(emaVoice = v) } }
+                    Hint(stringResource(R.string.ema_voice_hint))
                     SectionTitle(stringResource(R.string.listen_speed))
                     ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
                     SectionTitle(stringResource(R.string.briefing_length))

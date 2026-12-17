@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # Voice experiments don't change the app.
-    paths-ignore: [".github/workflows/tts-*.yml"]
+    paths-ignore: [".github/workflows/tts-*.yml", "tools/**"]
   workflow_dispatch:
 
 permissions:

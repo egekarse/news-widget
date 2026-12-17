@@ -84,6 +84,16 @@ class BriefingService : Service() {
     }
 
     private var tts: TextToSpeech? = null
+    /** The EMA Lightning voice: the part being played, its audio output, and parts already made. */
+    private var emaJob: kotlinx.coroutines.Job? = null
+    private var track: AudioTrack? = null
+    private var useEmaVoice = true
+    private val emaAudio = java.util.concurrent.ConcurrentHashMap<Int, FloatArray>()
+    private val emaThread = java.util.concurrent.Executors.newSingleThreadExecutor().let { ex ->
+        object : kotlinx.coroutines.CoroutineDispatcher() {
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) = ex.execute(block)
+        }
+    }
     private var ready = false
     private var index = 0
     private var speed = 100
@@ -146,6 +156,7 @@ class BriefingService : Service() {
         if (paused || Briefing.state.value == null) return
         paused = true
         tts?.stop()
+        stopEma()
         Briefing.state.value = Briefing.state.value?.copy(playing = false)
         foreground()
     }
@@ -227,7 +238,7 @@ class BriefingService : Service() {
     private fun init() {
         scope.launch {
             runCatching { appStore.data.first().appSettings() }.getOrNull()?.let {
-                speed = it.speechRate; length = it.briefingLength; home = it.home
+                speed = it.speechRate; length = it.briefingLength; home = it.home; useEmaVoice = it.emaVoice
             }
         }
         tts = TextToSpeech(this) { status ->
@@ -257,7 +268,7 @@ class BriefingService : Service() {
             Briefing.state.value = Briefing.State(index, parts.size, p.title, true)
             updateSession(true, p.title)
             foreground()
-            say(engine, listOf(p.text))
+            if (ema(p.text)) playEma(parts) else { stopEma(); say(engine, listOf(p.text)) }
             return
         }
         val q = Briefing.queue
@@ -293,6 +304,64 @@ class BriefingService : Service() {
                 }
             }
         }
+    }
+
+    private fun ema(text: String) = useEmaVoice && EmaVoice.ready(this) && Voice.localeOf(text).language == "tr"
+
+    private fun makeEma(i: Int, parts: List<Morning.Part>): FloatArray? = emaAudio[i] ?: runCatching {
+        EmaVoice.speak(this, parts[i].text, speed / 100f)
+    }.onFailure { android.util.Log.w("PulseVoice", "EMA failed", it) }.getOrNull()?.also { emaAudio[i] = it }
+
+    /** Plays the current part in the EMA voice; the next one is made while this one plays. */
+    private fun playEma(parts: List<Morning.Part>) {
+        stopEma()
+        val at = index
+        emaJob = scope.launch {
+            val pcm = withContext(emaThread) { makeEma(at, parts) }
+            if (index != at || paused) return@launch
+            if (pcm == null) { tts?.let { say(it, listOf(parts[at].text)) }; return@launch }
+            if (at + 1 < parts.size && ema(parts[at + 1].text)) scope.launch(emaThread) { makeEma(at + 1, parts) }
+            emaAudio.keys.filter { it < at - 1 }.forEach { emaAudio.remove(it) }
+            val done = withContext(Dispatchers.IO) { writeOut(pcm) }
+            if (done && index == at && !paused) { index++; speakCurrent() }
+        }
+    }
+
+    /** Plays 48 kHz audio to the end; false if it was stopped. */
+    private suspend fun writeOut(pcm: FloatArray): Boolean {
+        val min = AudioTrack.getMinBufferSize(EmaVoice.RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
+        val t = AudioTrack.Builder()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(EmaVoice.RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .setBufferSizeInBytes(maxOf(min, EmaVoice.RATE * 4 / 2))
+            .build()
+        track = t
+        return try {
+            t.play()
+            var at = 0
+            while (at < pcm.size) {
+                if (track !== t) return false
+                val n = t.write(pcm, at, minOf(4800, pcm.size - at), AudioTrack.WRITE_BLOCKING)
+                if (n <= 0) return false
+                at += n
+            }
+            while (track === t && t.playbackHeadPosition < pcm.size) kotlinx.coroutines.delay(50)
+            track === t
+        } catch (e: Exception) {
+            false
+        } finally {
+            runCatching { t.release() }
+            if (track === t) track = null
+        }
+    }
+
+    private fun stopEma() {
+        emaJob?.cancel()
+        emaJob = null
+        val t = track
+        track = null
+        runCatching { t?.pause(); t?.flush(); t?.release() }
     }
 
     /** Speaks the parts in order; only the last one moves the briefing on when it ends. */
@@ -335,6 +404,8 @@ class BriefingService : Service() {
     private fun finish() {
         Briefing.state.value = null
         tts?.stop()
+        stopEma()
+        emaAudio.clear()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

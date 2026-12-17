@@ -334,4 +334,6 @@
     <string name="morning_next2">Moving on.</string>
     <string name="morning_next3">Another story.</string>
     <string name="morning_source">%1$s reports: %2$s.</string>
+    <string name="ema_voice">Natural Turkish voice (EMA Lightning)</string>
+    <string name="ema_voice_hint">Turkish is read by a 35 MB voice model on your phone, offline. It downloads once over Wi-Fi; until then, or for other languages, the phone\'s own voice reads. EMA Lightning by Canberk Aslan, Apache 2.0 licence.</string>
 </resources>

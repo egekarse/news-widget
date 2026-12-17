@@ -113,6 +113,8 @@ data class AppSettings(
     val morningTime: Int = 6 * 60 + 30,
     /** About how long it runs. */
     val morningMinutes: Int = 10,
+    /** Read Turkish in the EMA Lightning voice, on the phone, instead of the phone's own voice. */
+    val emaVoice: Boolean = true,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
@@ -170,6 +172,7 @@ private object AK {
     val morning = booleanPreferencesKey("morning")
     val morningTime = intPreferencesKey("morning_time")
     val morningMinutes = intPreferencesKey("morning_minutes")
+    val emaVoice = booleanPreferencesKey("ema_voice")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
 
@@ -223,6 +226,7 @@ fun Preferences.appSettings(): AppSettings {
         morning = this[AK.morning] ?: d.morning,
         morningTime = this[AK.morningTime] ?: d.morningTime,
         morningMinutes = this[AK.morningMinutes] ?: d.morningMinutes,
+        emaVoice = this[AK.emaVoice] ?: d.emaVoice,
         digestSeen = lines(this[AK.digestSeen]),
     )
 }
@@ -273,6 +277,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.morning] = s.morning
     this[AK.morningTime] = s.morningTime
     this[AK.morningMinutes] = s.morningMinutes
+    this[AK.emaVoice] = s.emaVoice
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }
 

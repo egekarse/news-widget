@@ -334,4 +334,6 @@
     <string name="morning_next2">Devam edelim.</string>
     <string name="morning_next3">Bir diğer gelişme.</string>
     <string name="morning_source">%1$s bildiriyor: %2$s.</string>
+    <string name="ema_voice">Doğal Türkçe ses (EMA Lightning)</string>
+    <string name="ema_voice_hint">Türkçe metinler telefonundaki 35 MB\'lık bir ses modeliyle, internetsiz okunur. Model bir kez Wi-Fi\'de iner; o zamana kadar ya da başka dillerde telefonun kendi sesi okur. EMA Lightning, Canberk Aslan, Apache 2.0 lisansı.</string>
 </resources>

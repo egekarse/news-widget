@@ -200,6 +200,8 @@ object Morning {
             parts += Part(title, listOf(lead, head, body).filter { it.isNotBlank() }.joinToString(" "), p.a.link, p.a.source)
         }
         parts += Part(ctx.getString(R.string.morning), ctx.getString(R.string.morning_outro))
+        // The natural Turkish voice: downloaded once, on Wi-Fi, so the briefing can use it.
+        if (s.emaVoice && EmaVoice.unmetered(ctx)) runCatching { EmaVoice.ensure(ctx) }
         Script(today(), parts, minutes, chosen.size, 0).also { save(ctx, it) }
     }
 
