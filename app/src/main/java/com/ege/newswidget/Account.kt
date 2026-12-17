@@ -27,7 +27,8 @@ import java.io.File
  * saved stories and what Pulse learned are kept in their own record, so a new phone gets them back.
  */
 object Account {
-    data class User(val email: String, val name: String)
+    /** [verified]: Google accounts always; email accounts once the link in the email was opened. */
+    data class User(val email: String, val name: String, val verified: Boolean)
 
     val user = MutableStateFlow<User?>(null)
     val lastSync = MutableStateFlow(0L)
@@ -39,7 +40,9 @@ object Account {
     private fun doc(uid: String) = FirebaseFirestore.getInstance().collection("users").document(uid)
 
     fun refresh() {
-        user.value = auth().currentUser?.let { User(it.email.orEmpty(), it.displayName.orEmpty()) }
+        user.value = auth().currentUser?.let { u ->
+            User(u.email.orEmpty(), u.displayName.orEmpty(), u.isEmailVerified || u.providerData.any { it.providerId == "google.com" })
+        }
     }
 
     /** Google's own account picker, then Firebase. Needs the activity's context. */
@@ -57,6 +60,49 @@ object Account {
         refresh()
         // A new phone gets its settings back; a first sign-in saves this phone's.
         if (!restore(activity)) upload(activity)
+    }
+
+    /** A password must be 8+ characters with both letters and numbers. */
+    fun strong(p: String) = p.length >= 8 && p.any { it.isLetter() } && p.any { it.isDigit() }
+
+    /** Email and password sign-in. Nothing syncs until the address is confirmed. */
+    suspend fun signInEmail(ctx: Context, email: String, password: String) {
+        auth().signInWithEmailAndPassword(email.trim(), password).await()
+        refresh()
+        if (user.value?.verified == true && !restore(ctx)) upload(ctx)
+    }
+
+    /** A new email account: sets the name and sends the confirmation link. */
+    suspend fun createEmail(name: String, email: String, password: String) {
+        val r = auth().createUserWithEmailAndPassword(email.trim(), password).await()
+        r.user?.updateProfile(com.google.firebase.auth.UserProfileChangeRequest.Builder().setDisplayName(name.trim()).build())?.await()
+        r.user?.sendEmailVerification()?.await()
+        refresh()
+    }
+
+    /** After the user opened the link: checks again and starts syncing. */
+    suspend fun checkVerified(ctx: Context): Boolean {
+        auth().currentUser?.reload()?.await()
+        refresh()
+        if (user.value?.verified == true) { if (!restore(ctx)) upload(ctx); return true }
+        return false
+    }
+
+    suspend fun resendVerification() { auth().currentUser?.sendEmailVerification()?.await() }
+
+    /** Firebase emails a link to set a new password. */
+    suspend fun resetPassword(email: String) {
+        auth().sendPasswordResetEmail(email.trim()).await()
+    }
+
+    /** A plain reason for a failed sign-in, as a string resource. */
+    fun reason(e: Throwable): Int = when (e) {
+        is com.google.firebase.auth.FirebaseAuthWeakPasswordException -> R.string.err_weak_password
+        is com.google.firebase.auth.FirebaseAuthUserCollisionException -> R.string.err_email_used
+        is com.google.firebase.auth.FirebaseAuthInvalidCredentialsException -> R.string.err_wrong_login
+        is com.google.firebase.auth.FirebaseAuthInvalidUserException -> R.string.err_wrong_login
+        is com.google.firebase.FirebaseTooManyRequestsException -> R.string.err_too_many
+        else -> R.string.account_failed
     }
 
     fun signOut() {
@@ -81,6 +127,7 @@ object Account {
     /** Saves this phone's settings to the user's record. */
     suspend fun upload(ctx: Context) {
         val u = auth().currentUser ?: return
+        if (user.value?.verified != true) return
         val prefs = ctx.appStore.data.first().asMap()
         val settings = JSONObject()
         prefs.forEach { (k, v) ->

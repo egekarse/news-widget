@@ -181,16 +181,15 @@ object Breaking {
         val outlets = story.map { it.source }.filter { it.isNotBlank() }.distinct().size
         val n = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            // Like Bundle: the headline on top, one sentence with the gist under it.
-            .setContentTitle(cleanTitle(a.title))
-            .setContentText(gist.ifBlank { a.source })
-            .setStyle(Notification.BigTextStyle().bigText(gist.ifBlank { a.title }).setBigContentTitle(cleanTitle(a.title)))
+            // Like Bundle: one line that is the news itself; the outlet is the small label on top.
+            .setContentText(gist.ifBlank { cleanTitle(a.title) })
+            .setStyle(Notification.BigTextStyle().bigText(gist.ifBlank { cleanTitle(a.title) }))
             .setContentIntent(open)
             .setAutoCancel(true)
             .setWhen(if (a.time > 0) a.time else System.currentTimeMillis())
             .setShowWhen(true)
             .setSubText(
-                listOf(context.getString(R.string.breaking_news), a.source.takeIf { it.isNotBlank() },
+                listOf(a.source.takeIf { it.isNotBlank() } ?: context.getString(R.string.breaking_news),
                     if (outlets > 1) context.getString(R.string.outlets_count, outlets) else null).filterNotNull().joinToString(" · "),
             )
             .build()

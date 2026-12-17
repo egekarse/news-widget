@@ -236,7 +236,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING }
+private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING, ACCOUNT }
 
 /** Keeps the alert and digest schedules in step with the settings, and asks once for notifications. */
 @Composable
@@ -275,6 +275,14 @@ private fun AccountPage() {
     var note by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     val failed = stringResource(R.string.account_failed)
+    // Email sign-in shows the reason it failed, in plain words.
+    fun runEmail(@Suppress("UNUSED_PARAMETER") creating: Boolean, block: suspend () -> Unit) {
+        busy = true; note = null
+        scope.launch {
+            runCatching { block() }.onFailure { e -> note = context.getString(Account.reason(e)) }
+            busy = false
+        }
+    }
     fun run(block: suspend () -> Unit) {
         busy = true; note = null
         scope.launch {
@@ -287,13 +295,77 @@ private fun AccountPage() {
     }
     val u = user
     if (u == null) {
-        SectionTitle(stringResource(R.string.set_account))
         Hint(stringResource(R.string.account_why))
-        Button(enabled = !busy, onClick = { run { Account.signIn(context) } }, modifier = Modifier.padding(top = 8.dp)) {
+        Button(enabled = !busy, onClick = { run { Account.signIn(context) } }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) {
             Text(stringResource(R.string.sign_in_google))
         }
+        SectionTitle(stringResource(R.string.or_email))
+        var creating by remember { mutableStateOf(false) }
+        var name by remember { mutableStateOf("") }
+        var email by remember { mutableStateOf("") }
+        var password by remember { mutableStateOf("") }
+        var again by remember { mutableStateOf("") }
+        // A short wait between attempts, so a button can't be used to flood sign-ups or reset emails.
+        var waitUntil by remember { mutableStateOf(0L) }
+        var now by remember { mutableStateOf(System.currentTimeMillis()) }
+        LaunchedEffect(waitUntil) { while (System.currentTimeMillis() < waitUntil) { kotlinx.coroutines.delay(1000); now = System.currentTimeMillis() } }
+        val waiting = now < waitUntil
+        fun cooled(block: suspend () -> Unit) { waitUntil = System.currentTimeMillis() + 30_000; now = System.currentTimeMillis(); runEmail(creating, block) }
+        val emailKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email)
+        val pwKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password)
+        val hidden = androidx.compose.ui.text.input.PasswordVisualTransformation()
+        if (creating) {
+            OutlinedTextField(value = name, onValueChange = { name = it.take(60) }, singleLine = true,
+                label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth())
+        }
+        OutlinedTextField(value = email, onValueChange = { email = it.take(120) }, singleLine = true,
+            label = { Text(stringResource(R.string.email)) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), keyboardOptions = emailKb)
+        OutlinedTextField(value = password, onValueChange = { password = it.take(128) }, singleLine = true,
+            label = { Text(stringResource(if (creating) R.string.password_new else R.string.password)) },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb)
+        if (creating) {
+            OutlinedTextField(value = again, onValueChange = { again = it.take(128) }, singleLine = true,
+                label = { Text(stringResource(R.string.password_again)) },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb,
+                isError = again.isNotEmpty() && again != password)
+            val problem = when {
+                password.isNotEmpty() && !Account.strong(password) -> stringResource(R.string.err_weak_password)
+                again.isNotEmpty() && again != password -> stringResource(R.string.err_mismatch)
+                else -> null
+            }
+            problem?.let { Hint(it) }
+        }
+        val validEmail = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$").matches(email.trim())
+        val ready = !busy && !waiting && validEmail && if (creating) {
+            name.isNotBlank() && Account.strong(password) && again == password
+        } else password.isNotEmpty()
+        Button(enabled = ready, modifier = Modifier.padding(top = 8.dp).fillMaxWidth(), onClick = {
+            if (creating) cooled { Account.createEmail(name, email, password); note = context.getString(R.string.verify_sent, email.trim()) }
+            else cooled { Account.signInEmail(context, email, password) }
+        }) { Text(stringResource(if (creating) R.string.create_account else R.string.sign_in)) }
+        if (waiting) Hint(stringResource(R.string.wait_seconds, ((waitUntil - now) / 1000).toInt() + 1))
+        Row {
+            TextButton(onClick = { creating = !creating; note = null }) {
+                Text(stringResource(if (creating) R.string.have_account else R.string.no_account))
+            }
+            if (!creating) TextButton(enabled = validEmail && !busy && !waiting, onClick = {
+                cooled { Account.resetPassword(email); note = context.getString(R.string.reset_sent, email.trim()) }
+            }) { Text(stringResource(R.string.forgot_password)) }
+        }
     } else {
-        SectionTitle(stringResource(R.string.signed_in_as, u.email))
+        SectionTitle(stringResource(R.string.signed_in_as, u.name.ifBlank { u.email }))
+        if (!u.verified) {
+            // Nothing is saved to the account until the email address is confirmed.
+            Hint(stringResource(R.string.verify_needed, u.email))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = !busy, onClick = {
+                    run { if (!Account.checkVerified(context)) note = context.getString(R.string.verify_not_yet) }
+                }) { Text(stringResource(R.string.verify_done)) }
+                OutlinedButton(enabled = !busy, onClick = { run { Account.resendVerification(); note = context.getString(R.string.verify_sent, u.email) } }) {
+                    Text(stringResource(R.string.verify_resend))
+                }
+            }
+        }
         if (synced > 0) Hint(stringResource(R.string.last_synced, java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(synced))))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             OutlinedButton(enabled = !busy, onClick = { run { Account.upload(context) } }) { Text(stringResource(R.string.sync_now)) }
@@ -525,6 +597,14 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         },
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
+                    val who by Account.user.collectAsState()
+                    NavigationDrawerItem(
+                        label = { Text(who?.email?.ifBlank { null } ?: stringResource(R.string.sign_in_menu)) },
+                        icon = { Text("👤") },
+                        selected = screen == Screen.ACCOUNT,
+                        onClick = { go(Screen.ACCOUNT) },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
                     NavigationDrawerItem(
                         label = { Text(stringResource(R.string.settings)) },
                         icon = { Icon(painterResource(R.drawable.ic_settings), null) },
@@ -545,6 +625,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
             Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
             Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
+            Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
             Screen.READER -> {
                 val a = reading
                 if (a == null) screen = Screen.NEWS
@@ -1135,9 +1216,9 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
         ) {
-            when (page) {
-                null -> SettingsMenu { page = it }
-                "OUTLETS" -> {
+            run {
+                if (page == null) SettingsMenu { page = it }
+                if (showsPage(page, "OUTLETS")) {
                     SectionTitle(stringResource(R.string.home_country))
                     Hint(stringResource(R.string.home_country_hint))
                     ChoiceChips(Region.entries, s.home, { "${it.flag} ${regionName(it)}" }, { r -> edit { it.copy(home = r) } })
@@ -1195,7 +1276,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         }
                     }
                 }
-                "TOPICS" -> {
+                if (showsPage(page, "TOPICS")) {
                     SectionTitle(stringResource(R.string.topics))
                     Hint(stringResource(R.string.app_topics_hint))
                     TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
@@ -1208,7 +1289,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         onAdd = { w -> edit { if (w in it.mutedWords) it else it.copy(mutedWords = it.mutedWords + w) } },
                     )
                 }
-                "READING" -> {
+                if (showsPage(page, "READING")) {
                     SectionTitle(stringResource(R.string.open_with))
                     ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
 
@@ -1220,13 +1301,13 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     SwitchRow(stringResource(R.string.ad_block), s.adBlock) { v -> edit { it.copy(adBlock = v) } }
                     Hint(stringResource(R.string.ad_block_hint))
                 }
-                "AUDIO" -> {
+                if (showsPage(page, "AUDIO")) {
                     SectionTitle(stringResource(R.string.listen_speed))
                     ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
                     SectionTitle(stringResource(R.string.briefing_length))
                     ChoiceChips(BriefingLength.entries, s.briefingLength, { stringResource(it.labelRes) }, { v -> edit { it.copy(briefingLength = v) } })
                 }
-                "NOTIFICATIONS" -> {
+                if (showsPage(page, "NOTIFICATIONS")) {
                     if ((s.breaking || s.digest) && !canNotify) {
                         Spacer(Modifier.height(16.dp))
                         Hint(stringResource(R.string.notifications_off))
@@ -1287,7 +1368,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         }
                     }
                 }
-                "LOOK" -> {
+                if (showsPage(page, "LOOK")) {
                     if (Build.VERSION.SDK_INT >= 33) {
                         SectionTitle(stringResource(R.string.language))
                         var lang by remember { mutableStateOf(appLanguage(context).take(2)) }
@@ -1301,7 +1382,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     SectionTitle(stringResource(R.string.theme))
                     ChoiceChips(AppThemeMode.entries, s.theme, { stringResource(it.labelRes) }, { v -> edit { it.copy(theme = v) } })
                 }
-                "OFFLINE" -> {
+                if (showsPage(page, "OFFLINE")) {
                     SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v -> edit { it.copy(offlineAuto = v) } }
                     Hint(stringResource(R.string.offline_hint))
 
@@ -1322,12 +1403,11 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         }) { Text(stringResource(R.string.battery_button)) }
                     }
                 }
-                "WIDGET" -> {
+                if (showsPage(page, "WIDGET")) {
                     SectionTitle(stringResource(R.string.widget))
                     Hint(stringResource(R.string.widget_hint))
                 }
-                "ACCOUNT" -> AccountPage()
-                "PERSONAL" -> {
+                if (showsPage(page, "PERSONAL")) {
                     SectionTitle(stringResource(R.string.set_personal))
                     SwitchRow(stringResource(R.string.personalize_switch), s.personalize) { v -> edit { it.copy(personalize = v) } }
                     Hint(stringResource(R.string.personalize_hint))
@@ -1342,7 +1422,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         Text(stringResource(R.string.reset_learning))
                     }
                 }
-                "ABOUT" -> {
+                if (showsPage(page, "ABOUT")) {
                     SectionTitle(stringResource(R.string.about))
                     var checking by remember { mutableStateOf(false) }
                     // null: not checked yet; else the newest release, or a failed check.
@@ -1420,18 +1500,21 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
 
 /** Settings groups: id, title, what's inside. */
 private val SETTINGS_PAGES = listOf(
-    Triple("ACCOUNT", R.string.set_account, R.string.set_account_sub),
     Triple("OUTLETS", R.string.set_outlets, R.string.set_outlets_sub),
     Triple("TOPICS", R.string.set_topics, R.string.set_topics_sub),
-    Triple("READING", R.string.set_reading, R.string.set_reading_sub),
-    Triple("AUDIO", R.string.set_audio, R.string.set_audio_sub),
+    Triple("READING", R.string.set_reading, R.string.set_reading_sub2),
     Triple("NOTIFICATIONS", R.string.set_notifications, R.string.set_notifications_sub),
-    Triple("LOOK", R.string.set_look, R.string.set_look_sub),
-    Triple("OFFLINE", R.string.set_offline, R.string.set_offline_sub),
-    Triple("WIDGET", R.string.set_widget, R.string.set_widget_sub),
     Triple("PERSONAL", R.string.set_personal, R.string.set_personal_sub),
-    Triple("ABOUT", R.string.set_about, R.string.set_about_sub),
+    Triple("GENERAL", R.string.set_general, R.string.set_general_sub),
 )
+
+/** Which parts each settings page holds; the update check sits under the list itself. */
+private fun showsPage(page: String?, part: String) = when (part) {
+    "AUDIO" -> page == "READING"
+    "LOOK", "OFFLINE", "WIDGET" -> page == "GENERAL"
+    "ABOUT" -> page == null
+    else -> page == part
+}
 
 @Composable
 private fun SettingsMenu(onOpen: (String) -> Unit) {
@@ -1451,6 +1534,20 @@ private fun SettingsMenu(onOpen: (String) -> Unit) {
                 }
                 Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+/** The account page, opened from the side menu. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AccountScreen(onBack: () -> Unit) {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.set_account)) }, navigationIcon = { BackButton(onBack) }) },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            AccountPage()
+            Spacer(Modifier.height(32.dp))
         }
     }
 }

@@ -70,7 +70,7 @@ object Digest {
             2000,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(context.getString(R.string.digest_title, context.getString(region.labelRes)))
+                .setSubText(context.getString(R.string.digest_title, context.getString(region.labelRes)))
                 .setContentText(lines.first())
                 .setStyle(Notification.BigTextStyle().bigText(body))
                 .setContentIntent(open(Intent(context, MainActivity::class.java), 2000))
