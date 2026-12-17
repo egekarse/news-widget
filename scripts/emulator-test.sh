@@ -1,10 +1,26 @@
 #!/bin/bash
 # Installs the app on the emulator, opens its main screens and saves screenshots.
-# Fails only if the app crashes.
+# Fail on app crashes, a lost emulator or missing captures.
 set -x
 PKG=com.ege.newswidget
 mkdir -p shots
-shot() { adb shell cmd statusbar collapse; sleep 1; adb exec-out screencap -p > "shots/$1.png"; }
+require_device() {
+  timeout 10 adb get-state 2>/dev/null | grep -qx device || {
+    echo "Emulator connection lost" >&2
+    exit 1
+  }
+}
+capture_screen() {
+  require_device
+  timeout 40 adb exec-out screencap -p > "shots/$1.png" || exit 1
+  test -s "shots/$1.png" || exit 1
+}
+shot() {
+  require_device
+  timeout 10 adb shell cmd statusbar collapse
+  sleep 1
+  capture_screen "$1"
+}
 tap_text() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
@@ -22,10 +38,10 @@ for m in re.finditer(r'<node [^>]*>', xml):
         print('tapped', t); break
 PY
 }
-adb install -r Kesit.apk || exit 1
+timeout 120 adb install -r Kesit.apk || exit 1
 adb shell run-as "$PKG" mkdir -p no_backup || exit 1
 adb shell run-as "$PKG" touch no_backup/emulator-tests || exit 1
-trap 'adb shell run-as "$PKG" rm -f no_backup/emulator-tests' EXIT
+trap 'timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests' EXIT
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
@@ -38,7 +54,7 @@ sleep 12; shot 02-next-tab
 adb shell cmd statusbar collapse; sleep 6; adb shell input tap 80 180
 sleep 3; shot 03-menu
 adb shell input keyevent 4
-LINK=$(curl -sL -A "Mozilla/5.0" https://feeds.bbci.co.uk/news/world/rss.xml | grep -o '<link><!\[CDATA\[[^]]*\|<link>[^<]*' | sed -n 3p | sed 's/<link>//; s/<!\[CDATA\[//; s/&amp;/\&/g')
+LINK=$(curl -sL --max-time 20 -A "Mozilla/5.0" https://feeds.bbci.co.uk/news/world/rss.xml | grep -o '<link><!\[CDATA\[[^]]*\|<link>[^<]*' | sed -n 3p | sed 's/<link>//; s/<!\[CDATA\[//; s/&amp;/\&/g')
 echo "Reader test link: $LINK"
 # By default a story opens on the outlet's site in Pulse's browser, with a reading mode button.
 timeout 90 adb shell am start -W -n $PKG/.MainActivity -a com.ege.newswidget.OPEN_ARTICLE -d "'$LINK'" --es title "'Reader test'" --es source "'BBC News'"
@@ -104,74 +120,75 @@ sleep 3; shot 13-briefing-next
 adb shell input keyevent KEYCODE_MEDIA_STOP
 sleep 2
 # The battery prompt on opening, and where "Allow" leads.
-adb shell am start -n $PKG/.MainActivity --ez test_battery_prompt true >/dev/null
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_battery_prompt true >/dev/null
 sleep 6; shot 14-battery-prompt
 tap_text "allow"
 sleep 4; shot 15-battery-system
 adb shell input keyevent 4
 sleep 2
 # Update inside the app: download the newest release, then Android asks to allow installs from Pulse.
-adb shell am start -n $PKG/.MainActivity --ez test_update true >/dev/null
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_update true >/dev/null
 sleep 30; shot 16-update-install
 adb shell input keyevent 4
 sleep 2
 # Google News stories open with their outlet's text.
-adb shell am start -n $PKG/.MainActivity --es test_read "log.com.tr,haberturk.com,milliyet.com.tr,cnnturk.com,ntv.com.tr,tr.euronews.com,indyturk.com,dw.com/tr,bbc.com/turkce" >/dev/null
+timeout 45 adb shell am start -n $PKG/.MainActivity --es test_read "log.com.tr,haberturk.com,milliyet.com.tr,cnnturk.com,ntv.com.tr,tr.euronews.com,indyturk.com,dw.com/tr,bbc.com/turkce" >/dev/null
 sleep 110
 # Pulse's own browser with ads blocked.
-adb shell am start -n $PKG/.MainActivity --es test_browser "https://www.haberturk.com/" >/dev/null
+timeout 45 adb shell am start -n $PKG/.MainActivity --es test_browser "https://www.haberturk.com/" >/dev/null
 sleep 40; shot 17-browser-adblock
 adb shell input keyevent 4
 sleep 2
 # A breaking alert with its one-line gist, seen in the notification shade.
-adb shell am start -n $PKG/.MainActivity --ez test_breaking true >/dev/null
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_breaking true >/dev/null
 sleep 35
 adb shell cmd statusbar expand-notifications
-sleep 3; adb exec-out screencap -p > shots/18-breaking-alert.png
+sleep 3; capture_screen 18-breaking-alert
 adb shell cmd statusbar collapse
 sleep 1
 # The 12:00 summary as one notification.
-adb shell am start -n $PKG/.MainActivity --ez test_digest true >/dev/null
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_digest true >/dev/null
 sleep 50
 adb shell cmd statusbar expand-notifications
-sleep 3; adb exec-out screencap -p > shots/19-digest.png
+sleep 3; capture_screen 19-digest
 adb shell cmd statusbar collapse
 sleep 1
 # The EMA voice on the device: download, timing, and a sample.
-adb shell am start -n $PKG/.MainActivity --ez test_ema true >/dev/null
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_ema true >/dev/null
 sleep 150
 adb pull /sdcard/Android/data/$PKG/files/ema-test.wav shots/ema-test.wav >/dev/null 2>&1 || true
 # Waits up to $2 seconds for a PulseTest log line.
-wait_log() { for _ in $(seq 1 $(( $2 / 5 ))); do adb get-state >/dev/null 2>&1 || return 1; adb logcat -d | grep -q "PulseTest.*$1" && return 0; sleep 5; done; return 1; }
-adb shell am start -n $PKG/.MainActivity --ez test_gundem true >/dev/null
+wait_log() { for _ in $(seq 1 $(( $2 / 5 ))); do require_device; timeout 15 adb logcat -d | grep -q "PulseTest.*$1" && return 0; sleep 5; done; return 1; }
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_gundem true >/dev/null
 sleep 30
 # The yazgı voice on the device: download, timing, and a sample.
-adb shell am start -n $PKG/.MainActivity --ez test_yazgi true >/dev/null
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_yazgi true >/dev/null
 wait_log "yazgi done" 600 || echo "yazgi test timed out"
 adb pull /sdcard/Android/data/$PKG/files/yazgi-test.wav shots/yazgi-test.wav >/dev/null 2>&1 || true
 # The player: an article read aloud, the bar staying at the bottom.
-adb shell am start -n $PKG/.MainActivity --ez test_player true >/dev/null
-sleep 25; adb exec-out screencap -p > shots/21-player.png
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_player true >/dev/null
+sleep 25; capture_screen 21-player
 adb shell cmd statusbar expand-notifications
-sleep 3; adb exec-out screencap -p > shots/22-player-notification.png
+sleep 3; capture_screen 22-player-notification
 adb shell cmd statusbar collapse
 sleep 20
 # Adding outlets by their website: one with its own feed link, one bare domain.
 for site in reuters.com bbc.com sozcu.com.tr; do
-  adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null
+  timeout 45 adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null
   sleep 15
 done
 STATUS=0
 # An emulator that dropped out tested nothing: no release.
-adb get-state >/dev/null 2>&1 || { echo "Emulator dropped out"; STATUS=1; }
-adb logcat -d > shots/logcat.txt
+require_device
+timeout 30 adb logcat -d > shots/logcat.txt || exit 1
+test -s shots/logcat.txt || exit 1
 grep "PulseTest" shots/logcat.txt || true
 if grep -q "FATAL EXCEPTION" shots/logcat.txt; then
   grep -A 30 "FATAL EXCEPTION" shots/logcat.txt
   STATUS=1
 fi
 # Shut the emulator down here: the runner's own shutdown sometimes hangs.
-adb shell run-as "$PKG" rm -f no_backup/emulator-tests || true
+timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests || true
 trap - EXIT
 adb emu kill || true
 exit $STATUS
