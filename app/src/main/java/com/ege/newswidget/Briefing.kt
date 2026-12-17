@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.BroadcastReceiver
 import android.content.IntentFilter
 import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaMetadata
@@ -102,7 +104,7 @@ class BriefingService : Service() {
             }
             NEXT -> { index++; paused = false; speakCurrent() }
             PREV -> { index = (index - 1).coerceAtLeast(0); paused = false; speakCurrent() }
-            TOGGLE -> if (paused) { paused = false; speakCurrent() } else pause()
+            TOGGLE -> if (paused) { paused = false; claimMediaButtons(); speakCurrent() } else pause()
             STOP -> finish()
         }
         return START_NOT_STICKY
@@ -129,6 +131,7 @@ class BriefingService : Service() {
             })
             isActive = true
         }
+        claimMediaButtons()
         val am = getSystemService(AudioManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) {
             focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -147,6 +150,26 @@ class BriefingService : Service() {
             val f = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(noisy, f, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(noisy, f)
             noisyRegistered = true
+        }
+    }
+
+    /**
+     * Speech is played by the phone's speech engine, not by this app, so Android would send headphone
+     * buttons elsewhere. A moment of silence played here makes this the app that gets them.
+     */
+    private fun claimMediaButtons() {
+        runCatching {
+            val rate = 22050
+            val samples = rate / 4
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .setBufferSizeInBytes(samples * 2)
+                .build()
+            track.write(ShortArray(samples), 0, samples)
+            track.play()
+            scope.launch { kotlinx.coroutines.delay(400); runCatching { track.stop() }; track.release() }
         }
     }
 

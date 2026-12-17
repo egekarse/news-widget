@@ -72,7 +72,7 @@ sleep 8; shot 11-briefing
 # Media keys go through the media session, like headphone buttons do.
 adb shell input keyevent KEYCODE_MEDIA_PAUSE
 sleep 3; shot 12-briefing-paused
-adb shell dumpsys media_session | grep -iE "lahza|state=PlaybackState" | head -5 || true
+adb shell dumpsys media_session | grep -iE "lahza|state=PlaybackState|Media button session" | head -6 || true
 adb shell input keyevent KEYCODE_MEDIA_PLAY
 sleep 3
 adb shell input keyevent KEYCODE_MEDIA_NEXT
