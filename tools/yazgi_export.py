@@ -17,23 +17,35 @@ cfg = m.cfg
 L_ = len(m.talker.blocks); H = cfg.heads; D = cfg.dim // cfg.heads
 os.makedirs("out/voices", exist_ok=True)
 
+def qkv_of(block, x, positions):
+    b, t, c = x.shape
+    q, k, v = block.qkv(block.n1(x)).view(b, t, 3, block.heads, c // block.heads).permute(2, 0, 3, 1, 4)
+    return rope(q, positions[:, None]), rope(k, positions[:, None]), v
+
+def finish(block, x, y):
+    b, h, t, d = y.shape
+    x = x + block.out(y.transpose(1, 2).reshape(b, t, h * d))
+    gate, value = block.up(block.n2(x)).chunk(2, dim=-1)
+    return x + block.down(F.silu(gate) * value)
+
 class Prefill(torch.nn.Module):
     def forward(self, tokens, voice):
         x = torch.cat([voice, m.text(torch.cat([tokens, torch.full((1, 1), SEP, dtype=torch.long)], 1)), m.bos[None, None]], 1)
-        caches = [{} for _ in m.talker.blocks]
-        h = m.talker(x, torch.arange(x.shape[1])[None], caches=caches)[:, -1]
-        return h, torch.stack([c["k"] for c in caches]), torch.stack([c["v"] for c in caches])
+        t = x.shape[1]
+        positions = torch.arange(t)[None]
+        mask = torch.ones(t, t, dtype=torch.bool).tril()
+        ks, vs = [], []
+        for block in m.talker.blocks:
+            q, k, v = qkv_of(block, x, positions)
+            x = finish(block, x, F.scaled_dot_product_attention(q, k, v, attn_mask=mask))
+            ks.append(k); vs.append(v)
+        return m.talker.norm(x)[:, -1], torch.stack(ks), torch.stack(vs)
 
 def step_block(block, x, pos, kc, vc, keys):
-    b, t, c = x.shape
-    q, k, v = block.qkv(block.n1(x)).view(b, t, 3, block.heads, c // block.heads).permute(2, 0, 3, 1, 4)
-    q, k = rope(q, pos[:, None]), rope(k, pos[:, None])
+    q, k, v = qkv_of(block, x, pos)
     K, V = torch.cat([kc, k], 2), torch.cat([vc, v], 2)
     mask = torch.cat([keys, torch.ones(1, 1, 1, 1, dtype=torch.bool)], -1)
-    y = F.scaled_dot_product_attention(q, K, V, attn_mask=mask)
-    x = x + block.out(y.transpose(1, 2).reshape(b, t, c))
-    gate, value = block.up(block.n2(x)).chunk(2, dim=-1)
-    return x + block.down(F.silu(gate) * value), k, v
+    return finish(block, x, F.scaled_dot_product_attention(q, K, V, attn_mask=mask)), k, v
 
 class Step(torch.nn.Module):
     def forward(self, prev, pos, kc, vc, keys):
@@ -52,12 +64,21 @@ class Head(torch.nn.Module):
         first = (logits + g1).argmax(-1)
         stop = first == m.eos
         f = first.clamp(max=cfg.codebook - 1)
-        caches = [{} for _ in m.predictor.blocks]
-        m.predictor(m.handoff(h)[:, None], torch.zeros(1, 1, dtype=torch.long), caches=caches)
+        pk = [None] * len(m.predictor.blocks); pv = [None] * len(m.predictor.blocks)
+
+        def pstep(x, j):
+            pos = torch.full((1, 1), j, dtype=torch.long)
+            for i, block in enumerate(m.predictor.blocks):
+                q, k, v = qkv_of(block, x, pos)
+                pk[i] = k if pk[i] is None else torch.cat([pk[i], k], 2)
+                pv[i] = v if pv[i] is None else torch.cat([pv[i], v], 2)
+                x = finish(block, x, F.scaled_dot_product_attention(q, pk[i], pv[i]))
+            return m.predictor.norm(x)[:, -1]
+
+        pstep(m.handoff(h)[:, None], 0)
         codes = [f]
         for j, head in enumerate(m.heads):
-            emb = m.pred_embed(codes[-1][:, None], level0=j)
-            out = m.predictor(emb[:, None], torch.full((1, 1), j + 1, dtype=torch.long), caches=caches)[:, -1]
+            out = pstep(m.pred_embed(codes[-1][:, None], level0=j)[:, None], j + 1)
             codes.append((head(out) / 0.3 + g2[j]).argmax(-1))
         return torch.stack(codes, -1), stop
 
