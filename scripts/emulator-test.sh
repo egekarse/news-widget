@@ -66,13 +66,18 @@ sleep 45; shot 10-widget-home
 # Audio briefing: start it from the app, pause it from the bar, then stop it.
 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 12
-tap_text "listen to these stories"
+# The headphone icon in the top bar (Pixel 6 screen, 1080 wide).
+adb shell input tap 879 210
 sleep 8; shot 11-briefing
-tap_text "⏸"
+# Media keys go through the media session, like headphone buttons do.
+adb shell input keyevent KEYCODE_MEDIA_PAUSE
 sleep 3; shot 12-briefing-paused
-adb shell cmd media_session dispatch play || true
+adb shell dumpsys media_session | grep -iE "lahza|state=PlaybackState" | head -5 || true
+adb shell input keyevent KEYCODE_MEDIA_PLAY
 sleep 3
-tap_text "stop"
+adb shell input keyevent KEYCODE_MEDIA_NEXT
+sleep 3; shot 13-briefing-next
+adb shell input keyevent KEYCODE_MEDIA_STOP
 sleep 2
 adb logcat -d > shots/logcat.txt
 STATUS=0
