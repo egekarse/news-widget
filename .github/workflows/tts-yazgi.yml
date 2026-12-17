@@ -26,7 +26,7 @@ jobs:
         run: |
           git clone -q --depth 1 -b models "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" mb
           mkdir -p mb/yazgi/voices
-          cp out/*-int8.onnx out/decoder.onnx out/yazgi.json out/sample-*.mp3 mb/yazgi/ && cp out/voices/*.bin mb/yazgi/voices/
+          cp out/*-int8.onnx out/yazgi.json out/sample-*.mp3 mb/yazgi/ && cp out/voices/*.bin mb/yazgi/voices/ && if [ $(stat -c%s out/decoder.onnx) -lt 95000000 ]; then cp out/decoder.onnx mb/yazgi/; fi
           python - <<'PY'
           from huggingface_hub import hf_hub_download
           import shutil

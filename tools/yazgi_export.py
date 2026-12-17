@@ -28,7 +28,13 @@ def finish(block, x, y):
     gate, value = block.up(block.n2(x)).chunk(2, dim=-1)
     return x + block.down(F.silu(gate) * value)
 
-class Prefill(torch.nn.Module):
+class W(torch.nn.Module):
+    # Holding the models as submodules makes their weights ONNX initializers (shared, quantisable), not constants.
+    def __init__(self):
+        super().__init__()
+        self.m, self.codec = m, codec
+
+class Prefill(W):
     def forward(self, tokens, voice):
         x = torch.cat([voice, m.text(torch.cat([tokens, torch.full((1, 1), SEP, dtype=torch.long)], 1)), m.bos[None, None]], 1)
         t = x.shape[1]
@@ -47,7 +53,7 @@ def step_block(block, x, pos, kc, vc, keys):
     mask = torch.cat([keys, torch.ones(1, 1, 1, 1, dtype=torch.bool)], -1)
     return finish(block, x, F.scaled_dot_product_attention(q, K, V, attn_mask=mask)), k, v
 
-class Step(torch.nn.Module):
+class Step(W):
     def forward(self, prev, pos, kc, vc, keys):
         x = m.frame(prev)[:, None]
         ks, vs = [], []
@@ -56,7 +62,7 @@ class Step(torch.nn.Module):
             ks.append(k); vs.append(v)
         return m.talker.norm(x)[:, -1], torch.stack(ks), torch.stack(vs)
 
-class Head(torch.nn.Module):
+class Head(W):
     def forward(self, h, g1, g2):
         logits = m.first(h) / 0.8
         cutoff = logits.topk(50, -1).values[..., -1:]
@@ -89,7 +95,7 @@ w = torch.full((N_FFT // 2 + 1, 1), 2.0); w[0] = 1; w[-1] = 1
 COS, SIN = (w * torch.cos(ang) / N_FFT), (w * torch.sin(ang) / N_FFT)       # [bins, N]
 WIN = torch.hann_window(N_FFT)
 
-class Dec(torch.nn.Module):
+class Dec(W):
     def forward(self, codes):
         d = codec.decoder
         x = d.convnext(d.up(d.transformer(d.inp(codec.quantizer.decode(codes)))))
@@ -183,7 +189,7 @@ sf.write("out/sample-fp32.wav", a, 24000); print(f"ONNX fp32: {len(a)/24000:.1f}
 
 from onnxruntime.quantization import quantize_dynamic, QuantType
 for nm in ("prefill", "step", "head", "decoder"):
-    quantize_dynamic(f"out/{nm}.onnx", f"out/{nm}-int8.onnx", weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul", "Gemm"])
+    quantize_dynamic(f"out/{nm}.onnx", f"out/{nm}-int8.onnx", weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul", "Gemm"] + (["Conv"] if nm == "decoder" else []))
 Q = {nm: ort.InferenceSession(f"out/{nm}-int8.onnx", so, providers=["CPUExecutionProvider"]) for nm in ("prefill", "step", "head", "decoder")}
 t0 = time.time(); a = speak(passage, "female-04", Q); took = time.time() - t0
 sf.write("out/sample-int8.wav", a, 24000); print(f"ONNX int8: {len(a)/24000:.1f}s of audio in {took:.1f}s")
