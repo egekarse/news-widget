@@ -59,7 +59,7 @@ object Feeds {
     suspend fun topWithOutlets(r: Region, showEarly: (List<Article>) -> Unit = {}): List<Article> = coroutineScope {
         // Google's list first, on its own so it isn't slowed by the outlets, then the outlets.
         // If Google doesn't answer, the outlets' own latest news stands in.
-        val t = runCatching { fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())
+        val t = fresh(runCatching { fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList()))
         if (t.isNotEmpty()) withContext(Dispatchers.Main) { showEarly(t) }
         val o = runCatching { fetchLatest(r) }.getOrDefault(emptyList())
         if (t.isEmpty()) return@coroutineScope o.ifEmpty { error("No news for ${r.name}") }
@@ -73,10 +73,20 @@ object Feeds {
         }
     }
 
+    /**
+     * Drops stories older than a day and a half, so a top list doesn't show yesterday's news,
+     * unless that would leave fewer than [keep] stories (a quiet day or a slow outlet).
+     */
+    fun fresh(list: List<Article>, keep: Int = 12, hours: Int = 36): List<Article> {
+        val cutoff = System.currentTimeMillis() - hours * 3_600_000L
+        val f = list.filter { it.time == 0L || it.time >= cutoff }
+        return if (f.size >= minOf(keep, list.size)) f else list
+    }
+
     /** Takes articles from each topic in turn, skipping repeats. */
     suspend fun fetchMix(r: Region, topicIds: List<String>, count: Int): List<Article> {
         val lists = topicIds.mapNotNull { topicOf(it) }.map { t ->
-            runCatching { fetchTopic(r, t) }.getOrDefault(emptyList())
+            fresh(runCatching { fetchTopic(r, t) }.getOrDefault(emptyList()), keep = count)
         }
         check(lists.any { it.isNotEmpty() }) { "No news for ${r.name}" }
         val out = LinkedHashMap<String, Article>()
