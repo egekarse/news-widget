@@ -45,8 +45,15 @@ import kotlinx.coroutines.withContext
 /** Pulse's own browser, with ads and trackers blocked. */
 class BrowserActivity : ComponentActivity() {
     companion object {
-        fun open(context: Context, url: String) {
-            context.startActivity(Intent(context, BrowserActivity::class.java).setData(Uri.parse(url)))
+        fun open(context: Context, url: String, article: Article? = null) {
+            val i = Intent(context, BrowserActivity::class.java).setData(Uri.parse(url))
+            article?.let {
+                i.putExtra("title", it.title).putExtra("source", it.source).putExtra("time", it.time)
+                    .putExtra("summary", it.summary.take(1200)).putExtra("image", it.image).putExtra("site", it.site)
+                    .putExtra("link", it.link)
+            }
+            if (context !is android.app.Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(i)
         }
     }
 
@@ -90,6 +97,18 @@ class BrowserActivity : ComponentActivity() {
                                 }
                             },
                             actions = {
+                                // Reading mode: the same story in Pulse's clean reader.
+                                IconButton(onClick = {
+                                    val ex = intent
+                                    val a = Article(
+                                        title = ex.getStringExtra("title") ?: title, link = ex.getStringExtra("link") ?: url,
+                                        source = ex.getStringExtra("source") ?: Uri.parse(url).host.orEmpty().removePrefix("www."),
+                                        time = ex.getLongExtra("time", 0L), summary = ex.getStringExtra("summary").orEmpty(),
+                                        image = ex.getStringExtra("image").orEmpty(), site = ex.getStringExtra("site").orEmpty(),
+                                    )
+                                    startActivity(OpenArticle.intent(this@BrowserActivity, a, reader = true))
+                                    finish()
+                                }) { Text("Aa", style = MaterialTheme.typography.titleMedium) }
                                 IconButton(onClick = { web?.reload() }) { Icon(painterResource(R.drawable.ic_refresh), stringResource(R.string.refresh)) }
                                 IconButton(onClick = {
                                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)

@@ -9,7 +9,8 @@ object OpenArticle {
     private const val ACTION = "com.ege.newswidget.OPEN_ARTICLE"
 
 
-    fun intent(context: Context, a: Article): Intent = Intent(context, MainActivity::class.java)
+    /** [reader]: open in Pulse's reader even when stories normally open on the outlet's site. */
+    fun intent(context: Context, a: Article, reader: Boolean = false): Intent = Intent(context, MainActivity::class.java)
         .setAction(ACTION)
         .setData(Uri.parse(a.link))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -19,6 +20,9 @@ object OpenArticle {
         .putExtra("summary", a.summary.take(1200))
         .putExtra("image", a.image)
         .putExtra("site", a.site)
+        .putExtra("reader", reader)
+
+    fun wantsReader(intent: Intent?) = intent?.getBooleanExtra("reader", false) == true
 
     /** The story an intent asks to open, if any. */
     fun read(intent: Intent?): Article? {

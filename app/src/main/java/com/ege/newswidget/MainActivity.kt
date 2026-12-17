@@ -111,6 +111,7 @@ import kotlinx.coroutines.flow.first
 class MainActivity : ComponentActivity() {
     /** A story from the widget or a notification, waiting to be shown. */
     private val opened = mutableStateOf<Article?>(null)
+    private val openedReader = mutableStateOf(false)
 
     override fun onResume() {
         super.onResume()
@@ -134,6 +135,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) {
             opened.value = OpenArticle.read(intent)
+            openedReader.value = OpenArticle.wantsReader(intent)
             handleExtras(intent)
         }
         val flow = applicationContext.appStore.data.map { it.appSettings() }
@@ -146,7 +148,7 @@ class MainActivity : ComponentActivity() {
                 AppTheme(s.theme) {
                     Background(s)
                     if (!s.onboarded && opened.value == null) WelcomeScreen(s)
-                    else App(s, opened.value) { opened.value = null }
+                    else App(s, opened.value, openedReader.value) { opened.value = null; openedReader.value = false }
                 }
             }
         }
@@ -154,7 +156,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        OpenArticle.read(intent)?.let { opened.value = it }
+        OpenArticle.read(intent)?.let { openedReader.value = OpenArticle.wantsReader(intent); opened.value = it }
         handleExtras(intent)
     }
 
@@ -383,13 +385,17 @@ private class ArticleActions(
         if (mode == OpenMode.READER) onRead(a, others, queue) else openSite(a)
     }
 
+    /** Always Pulse's reader, whatever the setting, e.g. from the browser's reading-mode button. */
+    fun read(a: Article, others: List<Article> = emptyList()) {
+        onRead(a, others, queue)
+    }
+
     fun openSite(a: Article) {
         val uri = Uri.parse(a.link)
         runCatching {
             if (mode == OpenMode.BROWSER) context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-            // Pulse's own browser blocks ads; with blocking off, Chrome's in-app tab is used.
-            else if (AdBlock.enabled) BrowserActivity.open(context, a.link)
-            else CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, uri)
+            // Pulse's own browser (blocking ads when that's on), with a button for reading mode.
+            else BrowserActivity.open(context, a.link, a)
         }
     }
 
@@ -413,7 +419,7 @@ private class ArticleActions(
 }
 
 @Composable
-private fun App(s: AppSettings, opened: Article?, onOpened: () -> Unit) {
+private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, onOpened: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val activity = LocalContext.current as? ComponentActivity
@@ -441,6 +447,13 @@ private fun App(s: AppSettings, opened: Article?, onOpened: () -> Unit) {
     }
 
     LaunchedEffect(opened) {
+        val first = opened
+        if (first != null && !forceReader && s.openMode != OpenMode.READER) {
+            // From the widget or an alert, the story opens the way the user chose.
+            actions.openSite(first)
+            onOpened()
+            return@LaunchedEffect
+        }
         opened?.let { a ->
             // Show the story first: clearing it restarts this effect.
             reading = a; readingOthers = emptyList(); readingQueue = emptyList(); backTo = Screen.NEWS; screen = Screen.READER

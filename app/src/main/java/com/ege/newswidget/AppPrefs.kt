@@ -56,7 +56,7 @@ data class AppSettings(
         "TOP", LATEST, "WORLD", "s:economy", "BUSINESS", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS", "ENTERTAINMENT",
     ),
     val theme: AppThemeMode = AppThemeMode.WALLPAPER,
-    val openMode: OpenMode = OpenMode.READER,
+    val openMode: OpenMode = OpenMode.IN_APP,
     val mutedWords: List<String> = emptyList(),
     val readerScale: Int = 100,
     /** Listening speed in percent, for the reader and the audio briefing. */
@@ -124,6 +124,7 @@ private object AK {
     val topics = stringPreferencesKey("topics")
     val theme = stringPreferencesKey("theme")
     val openMode = stringPreferencesKey("open_mode")
+    val openModeV2 = booleanPreferencesKey("open_mode_v2")
     val mutedWords = stringPreferencesKey("muted_words")
     val readerScale = intPreferencesKey("reader_scale")
     val speechRate = intPreferencesKey("speech_rate")
@@ -172,7 +173,8 @@ fun Preferences.appSettings(): AppSettings {
         regions = regionsOf(this[AK.regions]) ?: d.regions,
         topics = topicsOf(this[AK.topics]) ?: d.topics,
         theme = enumOr(this[AK.theme], d.theme),
-        openMode = enumOr(this[AK.openMode], d.openMode),
+        // Stories now open on the outlet's site by default; earlier installs move over once.
+        openMode = if (this[AK.openModeV2] == true) enumOr(this[AK.openMode], d.openMode) else d.openMode,
         mutedWords = lines(this[AK.mutedWords]),
         readerScale = this[AK.readerScale] ?: d.readerScale,
         speechRate = this[AK.speechRate] ?: d.speechRate,
@@ -219,6 +221,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.topics] = s.topics.joinToString("\n")
     this[AK.theme] = s.theme.name
     this[AK.openMode] = s.openMode.name
+    this[AK.openModeV2] = true
     this[AK.mutedWords] = s.mutedWords.joinToString("\n")
     this[AK.readerScale] = s.readerScale
     this[AK.speechRate] = s.speechRate
