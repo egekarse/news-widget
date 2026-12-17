@@ -146,7 +146,11 @@ private fun WidgetContent(appWidgetId: Int) {
     ) {
         if (s.showHeader) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(GlanceModifier.defaultWeight().clickable(actionStartActivity(Intent(context, MainActivity::class.java)))) {
+                // Title and the update time on one line, so the list gets the room.
+                Row(
+                    GlanceModifier.defaultWeight().clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         s.title.ifBlank { context.getString(R.string.app_name) },
                         maxLines = 1,
@@ -157,16 +161,12 @@ private fun WidgetContent(appWidgetId: Int) {
                         else -> context.getString(R.string.updated_at, DateFormat.getTimeFormat(context).format(Date(updated))) +
                             if (error != null) " · " + context.getString(R.string.offline) else ""
                     }
-                    Text(status, style = TextStyle(color = p.sub, fontSize = sz(11f)))
+                    Text(
+                        status, maxLines = 1,
+                        style = TextStyle(color = p.sub, fontSize = sz(11f)),
+                        modifier = GlanceModifier.padding(start = 8.dp),
+                    )
                 }
-                IconButton(
-                    R.drawable.ic_listen, context.getString(R.string.listen_briefing), p.sub,
-                    actionStartService(
-                        Intent(context, BriefingService::class.java).setAction(BriefingService.PLAY_WIDGET)
-                            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
-                        isForegroundService = true,
-                    ),
-                )
                 IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>())
                 IconButton(R.drawable.ic_settings, context.getString(R.string.settings), p.sub, actionStartActivity(settingsIntent))
             }
