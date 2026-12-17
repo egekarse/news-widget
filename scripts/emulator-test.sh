@@ -22,7 +22,7 @@ for m in re.finditer(r'<node [^>]*>', xml):
         print('tapped', t); break
 PY
 }
-adb install -r Pulse.apk
+adb install -r Kesit.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
@@ -66,6 +66,8 @@ sleep 3
 adb shell am force-stop $PKG
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 15; shot 07b-news-dark
+# Further down the feed: the test ad card after the 7th story.
+adb shell input swipe 540 1900 540 500 400; sleep 2; adb shell input swipe 540 1900 540 500 400; sleep 4; shot 07e-feed-ad
 adb shell cmd uimode night no
 timeout 90 adb shell am start -W -n $PKG/.SettingsActivity --ei appWidgetId 7
 sleep 6; shot 08-widget-settings

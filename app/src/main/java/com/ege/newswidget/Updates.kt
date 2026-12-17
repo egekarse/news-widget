@@ -74,7 +74,7 @@ object Installer {
 
     private fun download(context: Context, u: Updates.Release): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-        val out = File(dir, "Pulse-${u.number}.apk")
+        val out = File(dir, "Kesit-${u.number}.apk")
         val c = URL(u.apkUrl).openConnection() as HttpURLConnection
         c.connectTimeout = 15_000; c.readTimeout = 30_000; c.instanceFollowRedirects = true
         try {

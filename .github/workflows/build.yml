@@ -1,4 +1,4 @@
-name: Build Pulse
+name: Build Kesit
 
 on:
   push:
@@ -41,11 +41,11 @@ jobs:
             echo "$SIGNING_KEYSTORE_B64" | base64 -d > app/signing.keystore
           fi
       - run: ./gradlew --no-daemon assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk Pulse.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk Kesit.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: Pulse.apk
+          path: Kesit.apk
 
   # Opens the app on an Android emulator and saves screenshots. A crash stops the release.
   test:
@@ -77,10 +77,11 @@ jobs:
         if: always()
         run: |
           cp -r shots /tmp/shots
-          git config user.name "Pulse CI"
+          git config user.name "Kesit CI"
           git config user.email "ci@users.noreply.github.com"
           git checkout --orphan screenshots
           git rm -rfq .
+          rm -f *.apk
           cp /tmp/shots/* .
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
           for f in *.wav; do [ -f "$f" ] && ffmpeg -loglevel error -y -i "$f" -b:a 64k "${f%.wav}.mp3" && rm "$f" || true; done
@@ -100,7 +101,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-${{ github.run_number }}" Pulse.apk \
-            --title "Pulse build ${{ github.run_number }}" \
-            --notes "Download Pulse.apk on your phone and open it to install. It installs over the earlier version." \
+          gh release create "build-${{ github.run_number }}" Kesit.apk \
+            --title "Kesit build ${{ github.run_number }}" \
+            --notes "Download Kesit.apk on your phone and open it to install. It installs over the earlier version." \
             --latest
