@@ -1,0 +1,36 @@
+name: TTS export
+# EMA Lightning to ONNX for the phone, checked against the original, put on the models branch.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet ema-lightning onnx onnxruntime soundfile
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: Export and check
+        run: |
+          printf '%s' "Günaydın! Bugün 17 Aralık Perşembe. Son 24 saatten senin için 14 haber var, yaklaşık 10 dakika. Ekonomi haberleri. Habere göre asgari ücret için üçüncü toplantının tarihi belli oldu. Sabah gündemi bu kadar." > passage.txt
+          mkdir -p work && cd work && python ../tools/ema_export.py ../passage.txt
+          ffmpeg -loglevel error -y -i onnx-sample.wav -b:a 96k onnx-sample.mp3
+          ls -la
+          sha256sum *.onnx ema.json | tee SHA256SUMS
+      - name: Put the files on the models branch
+        run: |
+          mkdir out && cp work/*.onnx work/ema.json work/SHA256SUMS work/onnx-sample.mp3 out/
+          pip download --quiet --no-deps ema-lightning -d pkg && cd pkg && unzip -q -o *.whl -d whl || true; cd ..
+          find pkg -iname 'LICENSE*' -exec cp {} out/LICENSE-ema-lightning \; || true
+          printf 'EMA Lightning by Canberk Aslan, Apache License 2.0.\nhttps://huggingface.co/canberkkkkkk/ema-lightning\nConverted to ONNX for Pulse; weights unchanged.\n' > out/NOTICE
+          cd out && git init -q && git checkout -q -b models
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "EMA Lightning ONNX for Pulse"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" models
