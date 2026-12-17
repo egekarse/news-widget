@@ -294,7 +294,7 @@
     <string name="forgot_password">Şifremi unuttum</string>
     <string name="reset_sent">Yeni şifre belirlemen için %1$s adresine bir bağlantı gönderdik.</string>
     <string name="err_weak_password">En az 8 karakter, harf ve rakam kullan.</string>
-    <string name="err_email_used">Bu e-postayla bir hesap zaten var. Giriş yapmayı dene.</string>
+    <string name="err_email_used">Bu e-postayla zaten bir Pulse hesabı var. Giriş yap ya da Şifremi unuttum\'a dokun. Bu adresle Google ile girdiysen Google ile giriş yap\'ı kullan.</string>
     <string name="err_wrong_login">E-posta ya da şifre yanlış.</string>
     <string name="set_reading_sub2">Haberler nasıl açılır, yapay zeka özeti, reklam engelleme, dinleme</string>
     <string name="set_general">Genel</string>
