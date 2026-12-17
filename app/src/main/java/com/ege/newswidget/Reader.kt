@@ -176,13 +176,32 @@ object ArticleText {
         val url = listOf("src", "data-src", "data-lazy-src", "data-original")
             .map { e.absUrl(it).ifBlank { e.attr(it) } }
             .firstOrNull { it.startsWith("https://") } ?: return null
-        if (url.contains(Regex("\\.(svg|gif)(\\?|$)", RegexOption.IGNORE_CASE))) return null
+        if (url.contains(Regex("\\.(svg|gif|ico)(\\?|$)", RegexOption.IGNORE_CASE))) return null
+        if (JUNK_IMG.containsMatchIn(url.substringAfter("://").substringAfter('/'))) return null
+        // Logos, icons, author photos and share or follow buttons, by their own or their wrappers' names.
+        var p: org.jsoup.nodes.Element? = e
+        repeat(4) {
+            val el = p ?: return@repeat
+            if (JUNK_IMG.containsMatchIn(el.className() + " " + el.id() + " " + el.attr("alt") + " " + el.attr("title"))) return null
+            if (el.tagName() == "a" && el.absUrl("href").let { h -> h.isNotBlank() && Regex("google\\.com|news\\.google|twitter|x\\.com|facebook|instagram|whatsapp|t\\.me|linkedin|/yazar|/author", RegexOption.IGNORE_CASE).containsMatchIn(h) }) return null
+            p = el.parent()
+        }
         val w = e.attr("width").toIntOrNull()
-        if (w != null && w < 160) return null
+        val h = e.attr("height").toIntOrNull()
+        if (w != null && w < 200) return null
+        if (h != null && h < 150) return null
+        if (w != null && h != null && w < 500 && kotlin.math.abs(w - h) < w / 8) return null
         return url
     }
 
     private fun norm(t: String) = t.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+
+    /** Pictures that aren't part of the story. */
+    private val JUNK_IMG = Regex(
+        "logo|icon|ikon|avatar|author|yazar|profil|badge|rozet|sprite|emoji|button|btn|follow|takip|share|paylas|social|" +
+            "google|gnews|placeholder|pixel|1x1|spacer|loading|banner|reklam|\\bads?\\b|app-?store|play-?store",
+        RegexOption.IGNORE_CASE,
+    )
 
     /** Lists of other stories, share bars, tags and the like, by their usual names (also Turkish ones). */
     private val JUNK = Regex(
@@ -405,10 +424,19 @@ fun ReaderScreen(
                 is ReadResult.Text -> items(if (readingMode) r.blocks.filterIsInstance<Block.Para>() else r.blocks) { b ->
                     when (b) {
                         is Block.Para -> Text(b.text, style = body)
-                        is Block.Img -> AsyncImage(
-                            model = b.url, contentDescription = null, contentScale = ContentScale.FillWidth,
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
-                        )
+                        is Block.Img -> {
+                            // Small or square pictures are logos, icons or head shots, not the story's photos.
+                            var keep by remember(b.url) { mutableStateOf(true) }
+                            if (keep) AsyncImage(
+                                model = b.url, contentDescription = null, contentScale = ContentScale.FillWidth,
+                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
+                                onSuccess = { st ->
+                                    val w = st.result.drawable.intrinsicWidth
+                                    val h = st.result.drawable.intrinsicHeight
+                                    if (w in 1 until 300 || h in 1 until 150 || (w in 1 until 600 && kotlin.math.abs(w - h) < w / 8)) keep = false
+                                },
+                            )
+                        }
                     }
                 }
                 else -> {

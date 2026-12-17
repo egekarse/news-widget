@@ -43,7 +43,8 @@ object AiSummary {
             val keep = u.substringAfter('?').split('&').filterNot { it.startsWith("utm_") || it.startsWith("oc=") || it.isBlank() }
             u = u.substringBefore('?') + if (keep.isEmpty()) "" else "?" + keep.joinToString("&")
         }
-        val hex = MessageDigest.getInstance("SHA-256").digest(u.trimEnd('/').toByteArray()).joinToString("") { "%02x".format(it) }
+        // "v2": bullet summaries and shorter one-liners; older ones aren't reused.
+        val hex = MessageDigest.getInstance("SHA-256").digest(("v2|" + u.trimEnd('/')).toByteArray()).joinToString("") { "%02x".format(it) }
         return hex.take(32) + "_" + kind
     }
 
@@ -88,30 +89,42 @@ object AiSummary {
     }
 
     private fun clean(s: String?) = s?.trim()?.removeSurrounding("\"")?.trim()?.takeIf { it.length >= 20 }
+    /** A notification line has to fit, so a longer answer is not used. */
+    private fun fits(s: String?) = s?.takeIf { it.length <= 95 }
 
-    private suspend fun ask(id: String, prompt: String): String? {
+    private suspend fun askLine(id: String, prompt: String): String? = fits(ask(id, prompt, ::fits))
+
+    private suspend fun ask(id: String, prompt: String, ok: (String?) -> String? = { it }): String? {
         if (!enabled) return null
         cache[id]?.let { return it }
         shared(id)?.let { cache[id] = it; return it }
-        val out = clean(generate(prompt)) ?: return null
+        val out = ok(clean(generate(prompt))) ?: return null
         cache[id] = out
         share(id, out)
         return out
     }
 
-    /** Two or three sentences with the story's key facts, for the top of an article. */
+    private fun attribution(lang: String) = when (lang) {
+        "Turkish" -> "Make it clear the facts come from the article, with wording like \"Habere göre\", \"Haberde ... belirtildi\" or \"... aktarıldı\"."
+        else -> "Make it clear the facts come from the article, with wording like \"According to the report\" or \"the article says\"."
+    }
+
+    /** Three to five short bullet points with the story's key facts, credited to the article. */
     suspend fun article(link: String, title: String, text: String): String? {
         if (text.length < 400) return null
+        val l = lang(text)
         return ask(
             key("a", link),
-            "Summarize this news article in ${lang(text)} in 2 or 3 short sentences. State the key facts: who, what, " +
-                "the numbers, dates and decisions. No introduction, no opinion, nothing that isn't in the article.\n\n" +
+            "Summarize this news article in $l as 3 to 5 short bullet points, each on its own line starting with \"• \" " +
+                "and at most 120 characters. State the key facts: who, what, the numbers, dates and decisions. " +
+                attribution(l) + " No introduction, no heading, no opinion, nothing that isn't in the article.\n\n" +
                 "Headline: $title\n\nArticle:\n${text.take(6000)}",
-        )
+        )?.lines()?.map { it.trim() }?.filter { it.isNotBlank() }
+            ?.joinToString("\n") { if (it.startsWith("•")) it else "• " + it.removePrefix("-").removePrefix("*").trim() }
     }
 
     private fun oneLinePrompt(lang: String) =
-        "one sentence in $lang, at most 110 characters, that tells the news with its key detail (the number, name, " +
+        "one sentence in $lang, at most 75 characters, that tells the news with its key detail (the number, name, " +
             "place or decision), so a reader learns the news without opening it. No clickbait, no question, no " +
             "quotation marks, no source name. Only facts from the text."
 
@@ -119,7 +132,7 @@ object AiSummary {
      * One sentence that is the news itself with its key detail, for a notification: "2027 için asgari
      * ücret 38.000 lira oldu", not "Asgari ücret açıklandı".
      */
-    suspend fun oneLine(link: String, title: String, text: String): String? = ask(
+    suspend fun oneLine(link: String, title: String, text: String): String? = askLine(
         key("o", link),
         "Write " + oneLinePrompt(lang(title + " " + text)) + "\n\nHeadline: $title\n\nText:\n${text.take(3000)}",
     )
@@ -148,7 +161,7 @@ object AiSummary {
         val raw = generate(prompt) ?: return out
         val arr = runCatching { JSONArray(raw.substring(raw.indexOf('['), raw.lastIndexOf(']') + 1)) }.getOrNull() ?: return out
         missing.forEachIndexed { n, i ->
-            val s = clean(arr.optString(n, ""))?.takeIf { it.length <= 160 } ?: return@forEachIndexed
+            val s = fits(clean(arr.optString(n, ""))) ?: return@forEachIndexed
             out[i] = s; cache[ids[i]] = s; share(ids[i], s)
         }
         return out

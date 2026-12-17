@@ -281,10 +281,10 @@
     <string name="cancel">Cancel</string>
     <string name="account_failed">That didn\'t work. Check your connection and try again.</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_note">Pulse stores nothing about you unless you sign in. If you do, it keeps your Google account\'s email and name, your Pulse settings, saved stories and reading preferences in Google Firebase, only to back them up and bring them back on another phone. Data may be stored outside Türkiye. Nothing is sold or shared. You can delete your account and this data here at any time.</string>
-    <string name="ai_summary">AI summary · may contain mistakes</string>
+    <string name="privacy_note">Pulse stores nothing about you unless you sign in. If you do, it keeps your Google account\'s email and name, your Pulse settings, saved stories and reading preferences in Google Firebase, only to back them up and bring them back on another phone. Data may be stored outside Türkiye. Nothing is sold or shared. You can delete your account and this data here at any time. AI summaries are written automatically and may contain mistakes; the original article is what counts.</string>
+    <string name="ai_summary">AI summary</string>
     <string name="ai_summary_switch">AI summary at the top of articles</string>
-    <string name="ai_summary_hint">Gemini writes 2 or 3 sentences with the key facts. Alerts and the 12:00 and 21:00 summaries also use it to say the news in one line. The article text is sent to Google for this.</string>
+    <string name="ai_summary_hint">Gemini writes 3 to 5 bullet points with the key facts, credited to the article. Alerts and the 12:00 and 21:00 summaries also use it to say the news in one short line. The article text is sent to Google for this.</string>
     <string name="sign_in_menu">Sign in</string>
     <string name="or_email">Or with email</string>
     <string name="email">Email</string>

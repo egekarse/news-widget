@@ -281,10 +281,10 @@
     <string name="cancel">Vazgeç</string>
     <string name="account_failed">Olmadı. Bağlantını kontrol edip tekrar dene.</string>
     <string name="privacy">Gizlilik</string>
-    <string name="privacy_note">Giriş yapmadıkça Pulse senin hakkında hiçbir şey saklamaz. Giriş yaparsan Google hesabının e-postası ve adı, Pulse ayarların, kaydettiğin haberler ve okuma tercihlerin yalnızca yedeklemek ve başka telefonda geri getirmek için Google Firebase\'te saklanır. Veriler Türkiye dışında tutulabilir. Hiçbir şey satılmaz veya paylaşılmaz. Hesabını ve bu verileri istediğin zaman buradan silebilirsin.</string>
-    <string name="ai_summary">Yapay zeka özeti · hata içerebilir</string>
+    <string name="privacy_note">Giriş yapmadıkça Pulse senin hakkında hiçbir şey saklamaz. Giriş yaparsan Google hesabının e-postası ve adı, Pulse ayarların, kaydettiğin haberler ve okuma tercihlerin yalnızca yedeklemek ve başka telefonda geri getirmek için Google Firebase\'te saklanır. Veriler Türkiye dışında tutulabilir. Hiçbir şey satılmaz veya paylaşılmaz. Hesabını ve bu verileri istediğin zaman buradan silebilirsin. Yapay zeka özetleri otomatik olarak üretilir ve hata içerebilir; esas olan haberin kendisidir.</string>
+    <string name="ai_summary">Yapay zeka özeti</string>
     <string name="ai_summary_switch">Haberlerin başında yapay zeka özeti</string>
-    <string name="ai_summary_hint">Gemini kilit bilgileri 2-3 cümlede yazar. Uyarılar ve 12:00 ile 21:00 özetleri de haberi tek satırda anlatmak için bunu kullanır. Bunun için haber metni Google\'a gönderilir.</string>
+    <string name="ai_summary_hint">Gemini haberin kilit bilgilerini, habere dayandırarak 3-5 maddede yazar. Uyarılar ve 12:00 ile 21:00 özetleri de haberi kısa bir satırda anlatmak için bunu kullanır. Bunun için haber metni Google\'a gönderilir.</string>
     <string name="sign_in_menu">Giriş yap</string>
     <string name="or_email">Ya da e-postayla</string>
     <string name="email">E-posta</string>

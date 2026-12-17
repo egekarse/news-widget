@@ -148,15 +148,24 @@ object Breaking {
         val title = norm(cleanTitle(a.title))
         val clean = text.replace(PREFIX, "").replace(Regex("\\s+"), " ").trim()
         return Regex("(?<=[.!?])\\s+").split(clean).map { it.trim() }
-            .filter { it.length in 40..240 && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
+            .filter { it.length in 30..240 && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
+            .map { fitLine(it) }
             .maxByOrNull { s ->
                 val digits = Regex("\\d+").findAll(s).count()
                 val names = s.split(' ').drop(1).count { w -> w.firstOrNull()?.isUpperCase() == true }
                 val money = Regex("lira|tl|dolar|euro|avro|%|yüzde|milyon|milyar", RegexOption.IGNORE_CASE).containsMatchIn(s)
                 digits * 2 + names + (if (money) 2 else 0) - (if ('?' in s) 4 else 0) - (if (BAIT.containsMatchIn(s)) 4 else 0)
             }
-            ?.let { if (it.length > 200) it.take(197).substringBeforeLast(' ') + "…" else it }
             .orEmpty()
+    }
+
+    /** Short enough for a notification line: cut at a clause, never mid-way with "…". */
+    private fun fitLine(s: String, max: Int = 95): String {
+        if (s.length <= max) return s
+        val cut = s.take(max)
+        val at = listOf(cut.lastIndexOf(", "), cut.lastIndexOf("; "), cut.lastIndexOf(" ve "), cut.lastIndexOf(" and "))
+            .filter { it >= 35 }.maxOrNull() ?: cut.lastIndexOf(' ').coerceAtLeast(35)
+        return s.take(at).trimEnd(',', ';', ' ') + "."
     }
 
     fun schedule(context: Context) {
