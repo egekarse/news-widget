@@ -266,4 +266,5 @@
     <string name="single_breaking">Alerts for single breaking stories</string>
     <string name="single_breaking_hint">Also alerts when one outlet runs a story as breaking news, not only when several outlets carry it. Each alert shows the headline and one sentence with the gist.</string>
     <string name="alerts_per_hour">Most breaking alerts in an hour</string>
+    <string name="trending">MUCH TALKED ABOUT</string>
 </resources>

@@ -768,13 +768,17 @@ private fun ArticleList(
         }
     }
     val (stories, quiet) = split
+    // "Much talked about": run by 4+ outlets at once, or among the first 5 of Google's top stories.
+    val googleTop = remember(list) { list.filter { GoogleLinks.isGoogle(it.link) }.take(5).map { it.link }.toSet() }
+    fun hot(st: List<Article>) = featureFirst &&
+        (st.map { it.source }.filter { it.isNotBlank() }.distinct().size >= 4 || st.any { it.link in googleTop })
     var showQuiet by remember(list) { mutableStateOf(false) }
     val listActions = remember(actions, stories, quiet) { actions.withQueue(stories + quiet) }
     LazyColumn(Modifier.fillMaxSize()) {
         itemsIndexed(stories) { i, story ->
             val a = story.first()
             val forYou = learn && Interests.score(a) >= 2.5f
-            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, forYou)
+            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, forYou, hot(story))
         }
         if (quiet.isNotEmpty()) {
             item {
@@ -804,6 +808,8 @@ private fun ArticleRow(
     showImages: Boolean = true,
     /** Matches what the user likes; gets a small mark. */
     forYou: Boolean = false,
+    /** Much talked about right now. */
+    hot: Boolean = false,
 ) = Column(Modifier.fillMaxWidth()) {
     var expanded by remember(a.link) { mutableStateOf(false) }
     // A story's picture can come from any outlet that covered it.
@@ -844,6 +850,14 @@ private fun ArticleRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+            if (hot) {
+                Text(
+                    stringResource(R.string.trending),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFFF5A4E),
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
             Text(
                 a.title,
