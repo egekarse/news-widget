@@ -16,6 +16,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -81,6 +83,10 @@ class BrowserActivity : ComponentActivity() {
                 var blocked by remember { mutableIntStateOf(0) }
                 var web by remember { mutableStateOf<WebView?>(null) }
                 var canBack by remember { mutableStateOf(false) }
+                // AI summary of the page that's open, from the text already on screen (no second download).
+                var aiText by remember { mutableStateOf<String?>(null) }
+                var aiOpen by remember { mutableStateOf(true) }
+                var aiFor by remember { mutableStateOf("") }
                 BackHandler(canBack) { web?.goBack() }
                 Scaffold(
                     topBar = {
@@ -123,6 +129,21 @@ class BrowserActivity : ComponentActivity() {
                 ) { padding ->
                     Column(Modifier.padding(padding).fillMaxSize()) {
                         if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
+                        aiText?.let { t ->
+                            androidx.compose.material3.Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                modifier = Modifier.fillMaxWidth().clickable { aiOpen = !aiOpen },
+                            ) {
+                                Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                                    Text(
+                                        stringResource(R.string.ai_summary) + if (aiOpen) "  ▲" else "  ▼",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                                    )
+                                    if (aiOpen) Text(t, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(top = 4.dp))
+                                }
+                            }
+                        }
                         if (ready.value) AndroidView(
                             modifier = Modifier.fillMaxSize(),
                             factory = { c ->
@@ -163,6 +184,18 @@ class BrowserActivity : ComponentActivity() {
 
                                         override fun onPageFinished(view: WebView, u: String) {
                                             hide(view); canBack = view.canGoBack(); url = u
+                                            if (AiSummary.enabled && aiFor != u) {
+                                                aiFor = u; aiText = null
+                                                view.evaluateJavascript(
+                                                    "(function(){var a=document.querySelector('article')||document.querySelector('[itemprop=articleBody]')||document.body;return a?a.innerText.substring(0,8000):'';})()",
+                                                ) { raw ->
+                                                    val text = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull().orEmpty()
+                                                    lifecycleScope.launch {
+                                                        val s = AiSummary.article(u, title, text)
+                                                        if (aiFor == u) aiText = s
+                                                    }
+                                                }
+                                            }
                                         }
 
                                         private fun hide(view: WebView) {
