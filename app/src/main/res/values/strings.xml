@@ -193,7 +193,7 @@
     <string name="offline_auto">Download top stories on Wi-Fi</string>
     <string name="offline_hint">So you can read them with no signal, like on the metro.</string>
     <string name="welcome_title">News, in the moment.</string>
-    <string name="welcome_text">Stories from the outlets you trust, one card per story, with no clutter. Pick a few things to start. You can change everything later in Settings.</string>
+    <string name="welcome_text">Choose what you want to follow. You can change these choices in Settings.</string>
     <string name="notifications">Notifications</string>
     <string name="start_reading">Start reading</string>
     <string name="quiet_nights">Quiet at night (23:00 to 07:00)</string>
@@ -397,4 +397,7 @@
     <string name="ad_privacy">Ad privacy choices</string>
     <string name="current_password">Current password</string>
     <string name="clear_search">Clear search</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="edit_choice">Change</string>
+    <string name="collapse_choice">Done</string>
 </resources>

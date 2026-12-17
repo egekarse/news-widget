@@ -1,0 +1,90 @@
+"""Smoke test on the clean English API 34 emulator used by the preview job."""
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+PACKAGE = "com.ege.newswidget"
+SHOTS = Path("shots")
+
+
+def adb(*args):
+    return subprocess.check_output(["adb", *args], timeout=40)
+
+
+def screenshot(name):
+    png = adb("exec-out", "screencap", "-p")
+    if not png.startswith(b"\x89PNG"):
+        raise RuntimeError("Screenshot failed")
+    (SHOTS / f"{name}.png").write_bytes(png)
+
+
+def find(label, tap=False):
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        time.sleep(1)
+        try:
+            adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
+            root = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
+        except (ET.ParseError, subprocess.CalledProcessError):
+            continue
+        for node in root.iter("node"):
+            if node.get("package") != PACKAGE:
+                continue
+            if label not in (node.get("text"), node.get("content-desc")):
+                continue
+            print("Found", label, flush=True)
+            if tap:
+                x, y, r, b = map(int, re.findall(r"\d+", node.get("bounds")))
+                adb("shell", "input", "tap", str((x+r)//2), str((y+b)//2))
+            return
+    raise RuntimeError(f"Missing UI element: {label}")
+
+
+def launch(*extras):
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity", *extras)
+
+
+def main():
+    SHOTS.mkdir(exist_ok=True)
+    adb("install", "-r", "Kesit.apk")
+    adb("shell", "dumpsys", "deviceidle", "whitelist", "+" + PACKAGE)
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    adb("shell", "run-as", PACKAGE, "mkdir", "-p", "no_backup")
+    adb("shell", "run-as", PACKAGE, "touch", "no_backup/emulator-tests")
+    try:
+        launch()
+        find("Kesit")
+        find("Start reading")
+        screenshot("welcome")
+        find("Topics", tap=True)
+        find("Done")
+        screenshot("topics")
+        find("Done", tap=True)
+        find("Start reading", tap=True)
+        find("Search")
+        screenshot("feed")
+        launch("--ez", "skip_welcome", "true", "--es", "screen", "search")
+        find("Search news", tap=True)
+        adb("shell", "input", "text", "test")
+        find("Clear search", tap=True)
+        find("Search news")
+        screenshot("search")
+        launch("--es", "screen", "settings")
+        find("Account")
+        screenshot("settings")
+        find("Account", tap=True)
+        find("Sign in with Google")
+        adb("shell", "input", "keyevent", "BACK")
+        find("Countries and outlets")
+    except Exception:
+        screenshot("failure")
+        raise
+    finally:
+        adb("shell", "run-as", PACKAGE, "rm", "-f", "no_backup/emulator-tests")
+
+
+if __name__ == "__main__":
+    main()

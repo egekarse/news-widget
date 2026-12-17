@@ -515,7 +515,10 @@ private fun AccountPage() {
                 }
             }
         }
-        if (synced > 0) Hint(stringResource(R.string.last_synced, java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(synced))))
+        if (synced > 0) {
+            val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(synced))
+            Hint(stringResource(R.string.last_synced, time))
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             OutlinedButton(enabled = !busy, onClick = { run { Account.upload(context) } }) { Text(stringResource(R.string.sync_now)) }
             OutlinedButton(enabled = !busy, onClick = { Account.signOut() }) { Text(stringResource(R.string.sign_out)) }
@@ -567,7 +570,7 @@ private fun BatteryPrompt(s: AppSettings) {
     val scope = rememberCoroutineScope()
     val power = remember { context.getSystemService(android.os.PowerManager::class.java) }
     var exempt by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
-    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) exempt = power.isIgnoringBatteryOptimizations(context.packageName)
@@ -792,41 +795,41 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         val openMenu = { scope.launch { drawer.open() }; Unit }
         val playing by Briefing.state.collectAsState()
         Column(Modifier.fillMaxSize()) {
-        val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-        Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
-        destinations.SaveableStateProvider(screen.name) {
-            when (screen) {
-                Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
-                Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
-                Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
-                Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
-                Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
-                Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
-                Screen.READER -> {
-                    val a = reading
-                    if (a == null) screen = Screen.NEWS
-                    else key(a.link) {
-                        val at = readingQueue.indexOfFirst { st -> st.any { it.link == a.link } }
-                        val read = s.read.toHashSet()
-                        // Next story in the same list, skipping ones already read.
-                        // Next unread story of the same kind (no showbiz after a tech story), else the next unread one.
-                        val kind = Classify.of(a)
-                        val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
-                        val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
-                            ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
-                        ReaderScreen(
-                            a, readingOthers, s, saved = s.saved.any { it.link == a.link },
-                            onBack = { screen = backTo }, onOpenSite = actions::openSite,
-                            onShare = actions::share, onSave = { actions.toggleSave(it) },
-                            next = next?.first(),
-                            onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
-                        )
+            val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+                destinations.SaveableStateProvider(screen.name) {
+                        when (screen) {
+                            Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
+                            Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
+                            Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
+                            Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
+                            Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
+                            Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
+                            Screen.READER -> {
+                                val a = reading
+                                if (a == null) screen = Screen.NEWS
+                                else key(a.link) {
+                                    val at = readingQueue.indexOfFirst { st -> st.any { it.link == a.link } }
+                                    val read = s.read.toHashSet()
+                                    // Next story in the same list, skipping ones already read.
+                                    // Next unread story of the same kind (no showbiz after a tech story), else the next unread one.
+                                    val kind = Classify.of(a)
+                                    val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
+                                    val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
+                                        ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
+                                    ReaderScreen(
+                                        a, readingOthers, s, saved = s.saved.any { it.link == a.link },
+                                        onBack = { screen = backTo }, onOpenSite = actions::openSite,
+                                        onShare = actions::share, onSave = { actions.toggleSave(it) },
+                                        next = next?.first(),
+                                        onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
+                                    )
+                                }
+                            }
+                        }
                     }
-                }
             }
-            }
-        }
-        NowPlayingBar()
+            NowPlayingBar()
         }
     }
 }
@@ -1035,7 +1038,7 @@ private fun FeedView(
     var reload by remember(key) { mutableIntStateOf(0) }
 
     // Coming back to the app checks again, so the list is never older than a few minutes.
-    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(owner, key) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) reload++

@@ -193,7 +193,7 @@
     <string name="offline_auto">Wi-Fi\'da öne çıkan haberleri indir</string>
     <string name="offline_hint">Böylece sinyal yokken, örneğin metroda da okuyabilirsin.</string>
     <string name="welcome_title">Haber, tam anında.</string>
-    <string name="welcome_text">Güvendiğin kaynaklardan haberler, her habere tek kart, kalabalık yok. Başlamak için birkaç şey seç. Hepsini sonra Ayarlar\'dan değiştirebilirsin.</string>
+    <string name="welcome_text">Takip etmek istediklerini seç. Tercihlerini daha sonra ayarlardan değiştirebilirsin.</string>
     <string name="notifications">Bildirimler</string>
     <string name="start_reading">Okumaya başla</string>
     <string name="quiet_nights">Gece sessiz (23:00 ile 07:00 arası)</string>
@@ -397,4 +397,7 @@
     <string name="ad_privacy">Reklam gizlilik seçenekleri</string>
     <string name="current_password">Mevcut şifre</string>
     <string name="clear_search">Aramayı temizle</string>
+    <string name="selected_count">%1$d seçili</string>
+    <string name="edit_choice">Değiştir</string>
+    <string name="collapse_choice">Tamam</string>
 </resources>

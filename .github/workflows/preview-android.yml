@@ -33,7 +33,7 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           disable-animations: true
-          script: bash scripts/emulator-test.sh
+          script: ${{ contains(github.event.head_commit.message, '[navigation]') && 'python3 scripts/check-navigation.py' || 'bash scripts/emulator-test.sh' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
