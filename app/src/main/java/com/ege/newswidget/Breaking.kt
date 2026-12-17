@@ -44,7 +44,19 @@ object Breaking {
 
     fun norm(s: String) = s.replace('İ', 'i').lowercase(Locale.ROOT)
 
-    fun isMarked(title: String) = norm(title).let { t -> MARKERS.any { t.contains(it) } }
+    /**
+     * Whether a headline carries a breaking label, like "SON DAKİKA | ..." or "... - Son dakika",
+     * and not words like "son dakikada" (at the last minute) inside the sentence.
+     */
+    fun isMarked(title: String): Boolean {
+        val t = norm(title).trim()
+        return MARKERS.any { m ->
+            val q = Regex.escape(m)
+            Regex("^(\\W*)$q(\\s*(haber(i|leri)?))?(\\s*[:|!\\-–—.]|\\s*$)").containsMatchIn(t) ||
+                Regex("[:|\\-–—]\\s*$q\\s*$").containsMatchIn(t) ||
+                Regex("[\\[(]$q[\\])]").containsMatchIn(t)
+        }
+    }
 
     /** Main words of a headline, cut to 6 letters so "Erdoğan'ın" and "Erdoğan" match. */
     fun words(title: String) = norm(title).split(Regex("[^\\p{L}\\p{N}]+"))
