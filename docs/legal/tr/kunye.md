@@ -23,3 +23,5 @@ Bu sayfa, 5651 sayılı İnternet Ortamında Yapılan Yayınların Düzenlenmesi
 ## İçerik ve hak ihlali bildirimleri
 
 Kesit'te gösterilen bir içeriğin hukuka aykırı olduğunu veya haklarınızı ihlal ettiğini düşünüyorsanız; içeriğin Kesit'teki yerini, gerekçenizi ve iletişim bilgilerinizi [E-POSTA ADRESİ] adresine bildirebilirsiniz. Kişilik haklarının ihlaline ilişkin bildirimler en geç 24 saat içinde, diğer bildirimler en geç 3 gün içinde yanıtlanır.
+
+Varsa haberin bağlantısını, kaynağını, tarihini ve itiraz ettiğiniz bölümü belirtin. Eklerde talebinizle ilgisi olmayan kişisel bilgileri kapatın. Bir haberin Kesit’ten kaldırılması, Kaynağın kendi sitesindeki yayını kaldırmaz. Doğrudan yayıncıya da başvurabilirsiniz. Bu bildirim yolu yasal başvuru haklarınızı sınırlamaz.

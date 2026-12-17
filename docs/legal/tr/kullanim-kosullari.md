@@ -51,7 +51,7 @@ Bu Sözleşmede ve Kesit'e ilişkin diğer metinlerde aşağıdaki terimler şu 
 
 6.3. Kullanıcı, Hesabına giriş bilgilerini gizli tutmakla ve Hesabında kendisinin bilgisi dışında bir işlem yapıldığını fark ettiğinde bunu Geliştiriciye bildirmekle yükümlüdür. Her Hesap yalnızca bir kişi tarafından kullanılabilir.
 
-6.4. Kullanıcı, Hesabını dilediği zaman Kesit'te Ayarlar > Hesap > Hesabımı sil yoluyla veya [WEB ADRESİ]/hesap-silme sayfasında açıklanan yolla silebilir. Hesabın silinmesiyle Senkronize Veriler kalıcı olarak silinir. Cihazdaki ayarlar ve kaydedilen haberler, Kesit cihazdan kaldırılana kadar cihazda kalır.
+6.4. Kullanıcı, Hesabını dilediği zaman Kesit'te Ayarlar > Hesap > Hesabımı sil yoluyla veya [WEB ADRESİ]/hesap-silme sayfasında açıklanan yolla silebilir. Kimlik doğrulaması ve silme işlemi başarıyla tamamlandığında Senkronize Veriler aktif sistemlerden kaldırılır. Yedekler ile yasal yükümlülükler nedeniyle tutulan kayıtların saklama süreleri Gizlilik Politikasında ve hesap silme bilgilendirmesinde açıklanır. Yerel kopyaları kaldırmak için cihaz ayarlarından uygulama verilerini temizleyin veya Kesit’i kaldırın. Hesap silme işlemi Google Play aboneliğini iptal etmez.
 
 6.5. 24 ay boyunca hiç giriş yapılmayan Hesaplar ile açıldıktan sonra 30 gün içinde doğrulanmayan e-posta Hesapları, Gizlilik Politikasında belirtilen periyodik silme işlemiyle silinir.
 

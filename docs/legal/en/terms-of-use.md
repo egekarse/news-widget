@@ -53,7 +53,7 @@ In this Agreement and in the other texts relating to Kesit, the following terms 
 
 6.3. The User is obliged to keep their Account login details confidential and to notify the Developer upon becoming aware that an action has been taken in their Account without their knowledge. Each Account may be used by one person only.
 
-6.4. The User may delete their Account at any time in Kesit via Settings > Account > Delete my account, or by the method described on the page at [WEBSITE]/en/hesap-silme. Upon deletion of the Account, the Synced Data is permanently deleted. The settings and saved news items on the device remain on the device until Kesit is uninstalled from the device.
+6.4. The User may delete their Account at any time in Kesit via Settings > Account > Delete my account, or by the method described on the page at [WEBSITE]/en/hesap-silme. After identity verification and successful deletion, Synced Data is removed from active systems. Backup retention and records kept for legal obligations are described in the Privacy Policy and the account deletion notice. Clear app data or uninstall Kesit to remove local copies. Deleting an Account does not cancel a Google Play subscription.
 
 6.5. Accounts that have not been logged into at all for 24 months, and email Accounts that have not been verified within 30 days of being opened, are deleted in the periodic deletion process set out in the Privacy Policy.
 

@@ -25,3 +25,5 @@ This page contains the identifying information on Kesit's service provider pursu
 ## Notifications of unlawful content and infringements
 
 If you believe that content displayed in Kesit is unlawful or infringes your rights, you can notify [EMAIL ADDRESS] of the location of the content in Kesit, your reasons and your contact details. Notifications concerning infringement of personality rights are answered within 24 hours at the latest, and other notifications within 3 days at the latest.
+
+Please include the article link, source, date and the specific passage at issue, where available. Redact unrelated personal details in attachments. Removal from Kesit does not remove the original publication from the source website. You can also contact the publisher directly. This procedure does not limit your right to seek legal remedies.
