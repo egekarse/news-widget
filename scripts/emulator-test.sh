@@ -171,5 +171,7 @@ if grep -q "FATAL EXCEPTION" shots/logcat.txt; then
   STATUS=1
 fi
 # Shut the emulator down here: the runner's own shutdown sometimes hangs.
+adb shell run-as "$PKG" rm -f no_backup/emulator-tests || true
+trap - EXIT
 adb emu kill || true
 exit $STATUS

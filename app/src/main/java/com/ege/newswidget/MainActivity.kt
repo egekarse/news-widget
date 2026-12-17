@@ -302,7 +302,7 @@ class MainActivity : ComponentActivity() {
         }
         // Tests download the newest release and hand it to the installer.
         if (intent?.getBooleanExtra("test_update", false) == true) {
-            lifecycleScope.launch { Updates.latest()?.let { Installer.start(this@MainActivity, lifecycleScope, it) } }
+            lifecycleScope.launch { Updates.latest()?.let { Installer.start(this@MainActivity, it) } }
         }
         // Tests check that Google News stories open with their text, and which stories count as sports.
         intent?.getStringExtra("test_read")?.let { sites ->
@@ -798,36 +798,36 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 destinations.SaveableStateProvider(screen.name) {
-                        when (screen) {
-                            Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
-                            Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
-                            Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
-                            Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
-                            Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
-                            Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
-                            Screen.READER -> {
-                                val a = reading
-                                if (a == null) screen = Screen.NEWS
-                                else key(a.link) {
-                                    val at = readingQueue.indexOfFirst { st -> st.any { it.link == a.link } }
-                                    val read = s.read.toHashSet()
-                                    // Next story in the same list, skipping ones already read.
-                                    // Next unread story of the same kind (no showbiz after a tech story), else the next unread one.
-                                    val kind = Classify.of(a)
-                                    val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
-                                    val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
-                                        ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
-                                    ReaderScreen(
-                                        a, readingOthers, s, saved = s.saved.any { it.link == a.link },
-                                        onBack = { screen = backTo }, onOpenSite = actions::openSite,
-                                        onShare = actions::share, onSave = { actions.toggleSave(it) },
-                                        next = next?.first(),
-                                        onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
-                                    )
-                                }
+                    when (screen) {
+                        Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
+                        Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
+                        Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
+                        Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
+                        Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
+                        Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
+                        Screen.READER -> {
+                            val a = reading
+                            if (a == null) screen = Screen.NEWS
+                            else key(a.link) {
+                                val at = readingQueue.indexOfFirst { st -> st.any { it.link == a.link } }
+                                val read = s.read.toHashSet()
+                                // Next story in the same list, skipping ones already read.
+                                // Next unread story of the same kind (no showbiz after a tech story), else the next unread one.
+                                val kind = Classify.of(a)
+                                val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
+                                val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
+                                    ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
+                                ReaderScreen(
+                                    a, readingOthers, s, saved = s.saved.any { it.link == a.link },
+                                    onBack = { screen = backTo }, onOpenSite = actions::openSite,
+                                    onShare = actions::share, onSave = { actions.toggleSave(it) },
+                                    next = next?.first(),
+                                    onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
+                                )
                             }
                         }
                     }
+                }
             }
             NowPlayingBar()
         }
@@ -847,7 +847,9 @@ private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
             onDismissRequest = {},
             title = { Text(stringResource(R.string.update_downloading)) },
             text = { androidx.compose.material3.LinearProgressIndicator(progress = { (p ?: 0) / 100f }, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = {},
+            confirmButton = {
+                TextButton(onClick = { Installer.cancel() }) { Text(stringResource(R.string.cancel)) }
+            },
         )
         return
     }
@@ -878,7 +880,7 @@ private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
     UpdateDialog(
         stringResource(R.string.update_prompt_title),
         stringResource(R.string.update_prompt_text, u.number) + if (u.bytes > 0) "\n" + stringResource(R.string.update_size, u.size()) else "",
-        onInstall = { asked(); Installer.start(context, scope, u) }, onLater = { asked() },
+        onInstall = { asked(); Installer.start(context, u) }, onLater = { asked() },
     )
 }
 
@@ -1701,7 +1703,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                             Column(Modifier.padding(12.dp)) {
                                 Text(text, color = tone, style = MaterialTheme.typography.bodyMedium)
                                 if (u != null && u.number > mine) {
-                                    Button(onClick = { Installer.start(context, scope, u) }, modifier = Modifier.padding(top = 8.dp)) {
+                                    Button(onClick = { Installer.start(context, u) }, modifier = Modifier.padding(top = 8.dp)) {
                                         Text(stringResource(R.string.update_now))
                                     }
                                 }

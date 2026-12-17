@@ -7,6 +7,12 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
+import java.io.InputStream
+import java.io.OutputStream
+import java.security.MessageDigest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
@@ -20,7 +26,7 @@ import java.net.URL
 object Updates {
     private const val LATEST = "https://api.github.com/repos/egekarse/news-widget/releases/latest"
 
-    data class Release(val number: Int, val apkUrl: String, val bytes: Long = 0L) {
+    data class Release(val number: Int, val apkUrl: String, val bytes: Long, val digest: String) {
         /** "12,4 MB" in the phone's own number style. */
         fun size(): String = if (bytes <= 0) "" else String.format(java.util.Locale.getDefault(), "%.1f MB", bytes / 1_000_000.0)
     }
@@ -37,7 +43,7 @@ object Updates {
             val number = json.getString("tag_name").removePrefix("build-").toInt()
             val assets = json.getJSONArray("assets")
             val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.first { it.getString("name").endsWith(".apk") }
-            Release(number, apk.getString("browser_download_url"), apk.optLong("size"))
+            Release(number, apk.getString("browser_download_url"), apk.getLong("size"), apk.getString("digest"))
         }.getOrNull()
     }
 
@@ -56,47 +62,59 @@ object Installer {
     @Volatile var foreground = false
     private var pending: File? = null
 
-    fun start(context: Context, scope: CoroutineScope, u: Updates.Release) {
-        if (progress.value != null) return
+    // The settings screen may disappear during a download. Never retain its Activity.
+    private val downloads = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var active: Job? = null
+
+    fun cancel() {
+        active?.cancel()
+    }
+
+    fun start(context: Context, u: Updates.Release) {
+        if (!progress.compareAndSet(null, 0)) return
         val app = context.applicationContext
-        scope.launch {
-            failed.value = false
-            progress.value = 0
-            val file = withContext(Dispatchers.IO) { runCatching { download(app, u) }.getOrNull() }
-            progress.value = null
-            when {
-                file == null -> failed.value = true
-                foreground -> install(app, file)
-                else -> { ready.value = file; notifyReady(app, file) }
+        pending = null
+        ready.value = null
+        failed.value = false
+        active = downloads.launch {
+            try {
+                val file = withContext(Dispatchers.IO) { download(app, u) }
+                if (foreground) install(app, file)
+                else { ready.value = file; notifyReady(app, file) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                failed.value = true
+            } finally {
+                progress.value = null
             }
         }
     }
 
-    private fun download(context: Context, u: Updates.Release): File {
+    private suspend fun download(context: Context, u: Updates.Release): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
         val out = File(dir, "Kesit-${u.number}.apk")
-        val c = URL(u.apkUrl).openConnection() as HttpURLConnection
-        c.connectTimeout = 15_000; c.readTimeout = 30_000; c.instanceFollowRedirects = true
+        val temp = File(dir, "Kesit-${u.number}.part")
+        val c = URL(u.apkUrl).openConnection() as javax.net.ssl.HttpsURLConnection
+        c.connectTimeout = 15_000; c.readTimeout = 30_000
         try {
             check(c.responseCode == 200) { "HTTP ${c.responseCode}" }
-            val total = c.contentLengthLong
+            val job = kotlin.coroutines.coroutineContext
             c.inputStream.use { input ->
-                out.outputStream().use { o ->
-                    val buf = ByteArray(64 * 1024)
-                    var done = 0L
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        o.write(buf, 0, n)
-                        done += n
-                        if (total > 0) progress.value = (done * 100 / total).toInt()
+                temp.outputStream().use { output ->
+                    copyRelease(input, output, u) { percent ->
+                        job.ensureActive()
+                        progress.value = percent
                     }
                 }
             }
+            job.ensureActive()
+            check(temp.renameTo(out))
+            return out
         } finally {
             c.disconnect()
+            temp.delete()
         }
-        return out
     }
 
     /** The download finished while Pulse was in the background: a notification that opens the installer. */
@@ -120,6 +138,7 @@ object Installer {
     /** Opens the installer, or first Android's "install unknown apps" switch for Pulse. */
     fun install(context: Context, file: File) {
         ready.value = null
+        if (!file.isFile) { failed.value = true; return }
         runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(7700) }
         if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
             pending = file
@@ -128,7 +147,7 @@ object Installer {
                     Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
-            }
+            }.onFailure { pending = null; failed.value = true }
             return
         }
         pending = null
@@ -146,4 +165,24 @@ object Installer {
         val f = pending ?: return
         if (Build.VERSION.SDK_INT < 26 || context.packageManager.canRequestPackageInstalls()) install(context, f)
     }
+}
+
+/** Validate GitHub release metadata before exposing the APK to Android's installer. */
+internal fun copyRelease(input: InputStream, output: OutputStream, release: Updates.Release, progress: (Int) -> Unit) {
+    require(release.bytes > 0)
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    var size = 0L
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        size += count
+        check(size <= release.bytes)
+        digest.update(buffer, 0, count)
+        output.write(buffer, 0, count)
+        progress((size * 100 / release.bytes).toInt())
+    }
+    check(size == release.bytes)
+    val hex = digest.digest().joinToString("") { "%02x".format(it) }
+    check(release.digest.equals("sha256:$hex", ignoreCase = true))
 }
