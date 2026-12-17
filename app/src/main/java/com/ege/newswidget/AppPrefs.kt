@@ -97,6 +97,8 @@ data class AppSettings(
     val updateAskedFor: Int = 0,
     /** Learn what the user likes and put the rest in the background. */
     val personalize: Boolean = true,
+    /** Block ads and trackers in Lahza's own browser. */
+    val adBlock: Boolean = true,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
@@ -145,6 +147,7 @@ private object AK {
     val batteryAskedAt = longPreferencesKey("battery_asked_at")
     val updateAskedFor = intPreferencesKey("update_asked_for")
     val personalize = booleanPreferencesKey("personalize")
+    val adBlock = booleanPreferencesKey("ad_block")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
 
@@ -189,6 +192,7 @@ fun Preferences.appSettings(): AppSettings {
         batteryAskedAt = this[AK.batteryAskedAt] ?: 0L,
         updateAskedFor = this[AK.updateAskedFor] ?: 0,
         personalize = this[AK.personalize] ?: d.personalize,
+        adBlock = this[AK.adBlock] ?: d.adBlock,
         digestSeen = lines(this[AK.digestSeen]),
     )
 }
@@ -230,6 +234,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.batteryAskedAt] = s.batteryAskedAt
     this[AK.updateAskedFor] = s.updateAskedFor
     this[AK.personalize] = s.personalize
+    this[AK.adBlock] = s.adBlock
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }
 

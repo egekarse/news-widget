@@ -260,4 +260,7 @@
     <string name="you_skip">Genelde geçtiklerin</string>
     <string name="nothing_yet">Henüz bir şey yok. Okudukça öğrenir.</string>
     <string name="reset_learning">Öğrendiklerini unut</string>
+    <string name="ads_blocked">%1$d engellendi</string>
+    <string name="ad_block">Uygulama içi tarayıcıda reklamları engelle</string>
+    <string name="ad_block_hint">EasyList, EasyPrivacy ve Türkçe reklam listelerini kullanır, haftada bir güncellenir. Kapatırsan Chrome\'un uygulama içi sekmesi kullanılır.</string>
 </resources>

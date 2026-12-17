@@ -140,6 +140,7 @@ class MainActivity : ComponentActivity() {
             val settings by flow.collectAsState(initial = null)
             settings?.let { s ->
                 Feeds.custom = s.customMap()
+                AdBlock.enabled = s.adBlock
                 AppTheme(s.theme) {
                     Background(s)
                     if (!s.onboarded && opened.value == null) WelcomeScreen(s)
@@ -178,6 +179,14 @@ class MainActivity : ComponentActivity() {
                 top.filter { Classify.of(it) != null }.take(12).forEach {
                     android.util.Log.i("LahzaTest", "kind ${Classify.of(it)}: ${it.source} | ${it.title.take(70)}")
                 }
+            }
+        }
+        // Tests open a news site in Lahza's own browser.
+        intent?.getStringExtra("test_browser")?.let { u ->
+            lifecycleScope.launch {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AdBlock.load(applicationContext); if (AdBlock.ruleCount == 0) AdBlock.update(applicationContext) }
+                android.util.Log.i("LahzaTest", "adblock rules ${AdBlock.ruleCount}")
+                BrowserActivity.open(this@MainActivity, u)
             }
         }
         // Tests show the battery prompt again.
@@ -287,6 +296,8 @@ private class ArticleActions(
         val uri = Uri.parse(a.link)
         runCatching {
             if (mode == OpenMode.BROWSER) context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+            // Lahza's own browser blocks ads; with blocking off, Chrome's in-app tab is used.
+            else if (AdBlock.enabled) BrowserActivity.open(context, a.link)
             else CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, uri)
         }
     }
@@ -1086,6 +1097,8 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
                     Hint(stringResource(R.string.reading_default_hint))
                     SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
+                    SwitchRow(stringResource(R.string.ad_block), s.adBlock) { v -> edit { it.copy(adBlock = v) } }
+                    Hint(stringResource(R.string.ad_block_hint))
                 }
                 "AUDIO" -> {
                     SectionTitle(stringResource(R.string.listen_speed))

@@ -1,0 +1,163 @@
+package com.ege.newswidget
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Lahza's own browser, with ads and trackers blocked. */
+class BrowserActivity : ComponentActivity() {
+    companion object {
+        fun open(context: Context, url: String) {
+            context.startActivity(Intent(context, BrowserActivity::class.java).setData(Uri.parse(url)))
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val start = intent?.dataString ?: return finish()
+        val ctx = applicationContext
+        val ready = mutableStateOf(false)
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                AdBlock.load(ctx)
+                if (AdBlock.ruleCount == 0) AdBlock.update(ctx)
+            }
+            AdBlock.schedule(ctx)
+            ready.value = true
+        }
+        setContent {
+            AppTheme(AppThemeMode.WALLPAPER) {
+                var title by remember { mutableStateOf("") }
+                var url by remember { mutableStateOf(start) }
+                var progress by remember { mutableIntStateOf(0) }
+                var blocked by remember { mutableIntStateOf(0) }
+                var web by remember { mutableStateOf<WebView?>(null) }
+                var canBack by remember { mutableStateOf(false) }
+                BackHandler(canBack) { web?.goBack() }
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            navigationIcon = {
+                                IconButton(onClick = { finish() }) { Text("✕", style = MaterialTheme.typography.titleLarge) }
+                            },
+                            title = {
+                                Column {
+                                    Text(title.ifBlank { Uri.parse(url).host.orEmpty() }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+                                    val host = Uri.parse(url).host.orEmpty().removePrefix("www.")
+                                    val note = if (AdBlock.enabled && blocked > 0) "  ·  " + stringResource(R.string.ads_blocked, blocked) else ""
+                                    Text(host + note, maxLines = 1, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            },
+                            actions = {
+                                IconButton(onClick = { web?.reload() }) { Icon(painterResource(R.drawable.ic_refresh), stringResource(R.string.refresh)) }
+                                IconButton(onClick = {
+                                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+                                    startActivity(Intent.createChooser(send, null))
+                                }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
+                                IconButton(onClick = {
+                                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.open_browser)) }
+                            },
+                        )
+                    },
+                ) { padding ->
+                    Column(Modifier.padding(padding).fillMaxSize()) {
+                        if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
+                        if (ready.value) AndroidView(
+                            modifier = Modifier.fillMaxSize(),
+                            factory = { c ->
+                                WebView(c).apply {
+                                    settings.javaScriptEnabled = true
+                                    settings.domStorageEnabled = true
+                                    settings.loadWithOverviewMode = true
+                                    settings.useWideViewPort = true
+                                    webChromeClient = object : WebChromeClient() {
+                                        override fun onProgressChanged(view: WebView, p: Int) { progress = p }
+                                        override fun onReceivedTitle(view: WebView, t: String?) { title = t.orEmpty() }
+                                    }
+                                    webViewClient = object : WebViewClient() {
+                                        @Volatile var pageHost: String? = Uri.parse(start).host
+
+                                        override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? {
+                                            if (req.isForMainFrame) return null
+                                            if (AdBlock.blocks(req.url.host, pageHost)) {
+                                                view.post { blocked++ }
+                                                return AdBlock.EMPTY
+                                            }
+                                            return null
+                                        }
+
+                                        override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
+                                            val s = req.url.scheme
+                                            if (s == "http" || s == "https") return false
+                                            // Links to apps (mail, phone, store) open outside.
+                                            runCatching { startActivity(Intent(Intent.ACTION_VIEW, req.url)) }
+                                            return true
+                                        }
+
+                                        override fun onPageStarted(view: WebView, u: String, favicon: Bitmap?) {
+                                            pageHost = Uri.parse(u).host; url = u; blocked = 0
+                                        }
+
+                                        override fun onPageCommitVisible(view: WebView, u: String) { hide(view) }
+
+                                        override fun onPageFinished(view: WebView, u: String) {
+                                            hide(view); canBack = view.canGoBack(); url = u
+                                        }
+
+                                        private fun hide(view: WebView) {
+                                            AdBlock.hidingScript(pageHost)?.let { view.evaluateJavascript(it, null) }
+                                        }
+                                    }
+                                    loadUrl(start)
+                                    web = this
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

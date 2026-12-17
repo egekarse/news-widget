@@ -260,4 +260,7 @@
     <string name="you_skip">You usually skip</string>
     <string name="nothing_yet">Nothing yet. It learns as you read.</string>
     <string name="reset_learning">Forget what it learned</string>
+    <string name="ads_blocked">%1$d blocked</string>
+    <string name="ad_block">Block ads in the in-app browser</string>
+    <string name="ad_block_hint">Uses the EasyList, EasyPrivacy and Turkish ad lists, updated weekly. Turn off to use Chrome\'s in-app tab instead.</string>
 </resources>

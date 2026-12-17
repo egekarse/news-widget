@@ -104,6 +104,11 @@ sleep 2
 # Google News stories open with their outlet's text.
 adb shell am start -n $PKG/.MainActivity --es test_read "log.com.tr,haberturk.com,milliyet.com.tr,cnnturk.com,webtekno.com,ntv.com.tr" >/dev/null
 sleep 75
+# Lahza's own browser with ads blocked.
+adb shell am start -n $PKG/.MainActivity --es test_browser "https://www.haberturk.com/" >/dev/null
+sleep 40; shot 17-browser-adblock
+adb shell input keyevent 4
+sleep 2
 # Adding outlets by their website: one with its own feed link, one bare domain.
 for site in reuters.com bbc.com sozcu.com.tr; do
   adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null

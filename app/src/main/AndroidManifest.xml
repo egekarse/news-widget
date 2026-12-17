@@ -26,6 +26,10 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".BrowserActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+        <activity
             android:name=".SettingsActivity"
             android:excludeFromRecents="true"
             android:exported="true"
