@@ -1,0 +1,2 @@
+zerre SES-A: 28.8s of audio in 5.1s on a free runner CPU
+zerre SES-B: 25.7s of audio in 5.2s on a free runner CPU

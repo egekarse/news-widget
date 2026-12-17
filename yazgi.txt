@@ -1,0 +1,6 @@
+yazgi male-01: 21.4s of audio in 15.2s on a free runner CPU
+yazgi female-01: 27.5s of audio in 19.2s on a free runner CPU
+yazgi male-02: 22.4s of audio in 16.1s on a free runner CPU
+yazgi female-02: 21.8s of audio in 13.4s on a free runner CPU
+yazgi male-03: 20.7s of audio in 13.4s on a free runner CPU
+yazgi female-04: 21.6s of audio in 13.3s on a free runner CPU
