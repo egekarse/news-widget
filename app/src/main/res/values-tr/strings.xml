@@ -266,7 +266,7 @@
     <string name="single_breaking">Tek kaynaktan son dakika uyarıları</string>
     <string name="single_breaking_hint">Yalnızca birçok kaynak verdiğinde değil, bir kaynak bir haberi son dakika olarak verdiğinde de uyarır. Her uyarıda başlık ve özü anlatan bir cümle olur.</string>
     <string name="alerts_per_hour">Bir saatte en fazla son dakika uyarısı</string>
-    <string name="trending">ÇOK KONUŞULUYOR</string>
+    <string name="trending">Çok konuşulan</string>
     <string name="set_account">Hesap</string>
     <string name="set_account_sub">Giriş, eşitleme ve hesap silme</string>
     <string name="account_why">Giriş yapmak isteğe bağlı. Giriş yaparsan ayarların, kaydettiğin haberler ve Kesit\'in öğrendikleri yedeklenir, telefon değiştirirsen geri gelir.</string>

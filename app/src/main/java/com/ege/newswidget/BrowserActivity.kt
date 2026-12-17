@@ -68,11 +68,8 @@ class BrowserActivity : ComponentActivity() {
         val ctx = applicationContext
         val ready = mutableStateOf(false)
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                AdBlock.load(ctx)
-                if (AdBlock.ruleCount == 0) AdBlock.update(ctx)
-            }
-            AdBlock.schedule(ctx)
+            // Never block first paint on downloading three filter lists.
+            withContext(Dispatchers.IO) { AdBlock.load(ctx) }
             ready.value = true
         }
         setContent {
@@ -168,6 +165,14 @@ class BrowserActivity : ComponentActivity() {
                         }
                         if (ready.value) AndroidView(
                             modifier = Modifier.fillMaxSize(),
+                            onReset = null,
+                            onRelease = { view ->
+                                web = null
+                                view.stopLoading()
+                                view.webChromeClient = null
+                                view.webViewClient = WebViewClient()
+                                view.destroy()
+                            },
                             factory = { c ->
                                 WebView(c).apply {
                                     settings.allowFileAccess = false
@@ -203,16 +208,19 @@ class BrowserActivity : ComponentActivity() {
 
                                         override fun onPageStarted(view: WebView, u: String, favicon: Bitmap?) {
                                             pageHost = Uri.parse(u).host; url = u; blocked = 0
+                                            aiFor = ""; aiSrc = null; aiText = null
+                                            aiOpen = false; aiBusy = false; aiFailed = false
                                         }
 
                                         override fun onPageCommitVisible(view: WebView, u: String) { hide(view) }
 
                                         override fun onPageFinished(view: WebView, u: String) {
+                                            if (view.url != u) return
                                             hide(view); canBack = view.canGoBack(); url = u
-                                            if (AiSummary.enabled && aiFor != u) {
+                                            if (AiSummary.enabled && aiFor != u && intent.hasExtra("link")) {
                                                 aiFor = u; aiText = null; aiSrc = null; aiBusy = false; aiOpen = false; aiFailed = false
                                                 view.evaluateJavascript(
-                                                    "(function(){var a=document.querySelector('article')||document.querySelector('[itemprop=articleBody]')||document.body;return a?a.innerText.substring(0,8000):'';})()",
+                                                    "(function(){var a=document.querySelector('article')||document.querySelector('[itemprop=articleBody]');return a?a.innerText.substring(0,8000):'';})()",
                                                 ) { raw ->
                                                     val text = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull().orEmpty()
                                                     if (aiFor == u && text.length > 400) aiSrc = text

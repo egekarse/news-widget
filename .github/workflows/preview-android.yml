@@ -33,10 +33,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           cores: 4
-          ram-size: 4096M
+          ram-size: 3072M
           disk-size: 6000M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -feature -Vulkan
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none -feature -Vulkan
           script: ${{ contains(github.event.head_commit.message, '[navigation]') && 'python3 scripts/check-navigation.py' || 'bash scripts/emulator-test.sh' }}
       - uses: actions/upload-artifact@v4
         if: always()

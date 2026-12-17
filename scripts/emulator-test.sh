@@ -12,7 +12,11 @@ require_device() {
 }
 capture_screen() {
   require_device
-  timeout 40 adb exec-out screencap -p > "shots/$1.png" || exit 1
+  timeout 40 adb exec-out screencap -p > "shots/$1.png" || {
+    timeout 5 adb get-state || true
+    tail -50 /tmp/kesit-emulator-crashes.txt
+    exit 1
+  }
   test -s "shots/$1.png" || exit 1
 }
 shot() {
@@ -44,6 +48,9 @@ adb shell run-as "$PKG" touch no_backup/emulator-tests || exit 1
 trap 'timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests' EXIT
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
+# Preserve crash diagnostics even if the emulator itself disappears.
+adb logcat -b crash -v brief > /tmp/kesit-emulator-crashes.txt &
+crash_log_pid=$!
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 8; shot 00-welcome
 adb shell am force-stop $PKG
@@ -183,8 +190,9 @@ require_device
 timeout 30 adb logcat -d > shots/logcat.txt || exit 1
 test -s shots/logcat.txt || exit 1
 grep "PulseTest" shots/logcat.txt || true
-if grep -q "FATAL EXCEPTION" shots/logcat.txt; then
-  grep -A 30 "FATAL EXCEPTION" shots/logcat.txt
+kill "$crash_log_pid" 2>/dev/null || true
+if grep -q "FATAL EXCEPTION" shots/logcat.txt /tmp/kesit-emulator-crashes.txt; then
+  grep -A 30 "FATAL EXCEPTION" shots/logcat.txt /tmp/kesit-emulator-crashes.txt
   STATUS=1
 fi
 # Shut the emulator down here: the runner's own shutdown sometimes hangs.

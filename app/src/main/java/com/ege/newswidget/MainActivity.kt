@@ -298,7 +298,12 @@ class MainActivity : ComponentActivity() {
         }
         // Lets automated tests go straight to the news.
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
-            lifecycleScope.launch { editApp { it.copy(onboarded = true, batteryAskedAt = System.currentTimeMillis()) } }
+            lifecycleScope.launch {
+                val now = System.currentTimeMillis()
+                editApp {
+                    it.copy(onboarded = true, batteryAskedAt = now, updateAskedFor = Int.MAX_VALUE, updateAskedAt = now)
+                }
+            }
         }
         // Tests download the newest release and hand it to the installer.
         if (intent?.getBooleanExtra("test_update", false) == true) {
@@ -402,6 +407,9 @@ private fun Background(s: AppSettings) {
         }
     }
     BatteryPrompt(s)
+    LaunchedEffect(s.adBlock) {
+        if (s.adBlock) AdBlock.schedule(context.applicationContext)
+    }
     // Signed in: changes are saved to the account a few seconds after they're made.
     val user by Account.user.collectAsState()
     val learned by Interests.version.collectAsState()
@@ -1142,7 +1150,7 @@ private fun ArticleList(
         itemsIndexed(stories) { i, story ->
             val a = story.first()
             val forYou = learn && Interests.score(a) >= 2.5f
-            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, forYou, hot(story))
+            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, forYou, i == 0 && hot(story))
             if ((i + 1) % Ads.EVERY == 0) NativeAdSlot()
         }
         if (quiet.isNotEmpty()) {
@@ -1220,8 +1228,10 @@ private fun ArticleRow(
                 Text(
                     stringResource(R.string.trending),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFFF5A4E),
-                    modifier = Modifier.padding(top = 4.dp),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(top = 6.dp)
+                        .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }
             Text(
