@@ -31,6 +31,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlinx.coroutines.flow.first
 
@@ -70,6 +71,8 @@ class BriefingService : Service() {
     private var ready = false
     private var index = 0
     private var speed = 100
+    private var length = BriefingLength.SHORT
+    private var home = Region.TURKIYE
     private var paused = false
     private var session: MediaSession? = null
     private var focus: AudioFocusRequest? = null
@@ -193,7 +196,11 @@ class BriefingService : Service() {
     }
 
     private fun init() {
-        scope.launch { speed = runCatching { appStore.data.first().appSettings().speechRate }.getOrDefault(100) }
+        scope.launch {
+            runCatching { appStore.data.first().appSettings() }.getOrNull()?.let {
+                speed = it.speechRate; length = it.briefingLength; home = it.home
+            }
+        }
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 ready = true
@@ -215,18 +222,46 @@ class BriefingService : Service() {
         val q = Briefing.queue
         val a = q.getOrNull(index) ?: return finish()
         val engine = tts ?: return
-        // The feed's summary, or the start of the article if it was downloaded for offline reading.
-        val more = a.summary.ifBlank {
-            TextCache.get(this, a)?.second?.paragraphs?.take(2)?.joinToString(" ").orEmpty()
-        }.take(700)
-        val text = listOf(a.source, a.title, more).filter { it.isNotBlank() }.joinToString(". ")
-        Voice.prepare(engine, text, speed)
         setupMedia()
         engine.stop()
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "story$index")
         Briefing.state.value = Briefing.State(index, q.size, a.title, true)
         updateSession(true, a.title)
         foreground()
+        val head = listOf(a.source, a.title).filter { it.isNotBlank() }.joinToString(". ")
+        when (length) {
+            BriefingLength.HEADLINES -> say(engine, listOf(head))
+            BriefingLength.SHORT -> {
+                // The feed's summary, or the start of the article if it was downloaded for offline reading.
+                val more = a.summary.ifBlank {
+                    TextCache.get(this, a)?.second?.paragraphs?.take(2)?.joinToString(" ").orEmpty()
+                }.take(700)
+                say(engine, listOf(listOf(head, more).filter { it.isNotBlank() }.joinToString(". ")))
+            }
+            BriefingLength.FULL -> {
+                val at = index
+                scope.launch {
+                    // The whole article where the outlet gives it freely; else its summary.
+                    val paras = TextCache.get(this@BriefingService, a)?.second?.paragraphs ?: withContext(Dispatchers.IO) {
+                        runCatching {
+                            val (shown, r) = ArticleText.loadBest(a, emptyList(), home)
+                            if (r is ReadResult.Text) { TextCache.put(this@BriefingService, a, shown, r); r.paragraphs } else null
+                        }.getOrNull()
+                    }
+                    if (index != at || paused) return@launch
+                    say(engine, listOf(head) + (paras?.takeIf { it.isNotEmpty() } ?: listOf(a.summary)).filter { it.isNotBlank() })
+                }
+            }
+        }
+    }
+
+    /** Speaks the parts in order; only the last one moves the briefing on when it ends. */
+    private fun say(engine: TextToSpeech, parts: List<String>) {
+        val chunks = parts.flatMap { p -> p.chunked(3500) }.ifEmpty { listOf(" ") }
+        Voice.prepare(engine, chunks.joinToString(" ").take(2000), speed)
+        chunks.forEachIndexed { i, c ->
+            val id = if (i == chunks.lastIndex) "story$index" else "part$index-$i"
+            engine.speak(c, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, id)
+        }
     }
 
     private fun foreground() {

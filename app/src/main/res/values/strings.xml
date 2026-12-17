@@ -202,4 +202,8 @@
     <string name="up_next">Up next</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
+    <string name="briefing_length">Audio briefing reads</string>
+    <string name="length_headlines">Headlines</string>
+    <string name="length_short">Short summary</string>
+    <string name="length_full">Whole articles</string>
 </resources>

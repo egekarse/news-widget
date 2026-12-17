@@ -202,4 +202,8 @@
     <string name="up_next">Sıradaki</string>
     <string name="pause">Duraklat</string>
     <string name="resume">Devam</string>
+    <string name="briefing_length">Sesli bülten okusun</string>
+    <string name="length_headlines">Başlıklar</string>
+    <string name="length_short">Kısa özet</string>
+    <string name="length_full">Haberin tamamı</string>
 </resources>

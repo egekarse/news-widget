@@ -25,6 +25,11 @@ enum class OpenMode(val labelRes: Int) {
     READER(R.string.open_reader), IN_APP(R.string.open_in_app_browser), BROWSER(R.string.open_browser),
 }
 
+/** How much of each story the audio briefing reads. */
+enum class BriefingLength(val labelRes: Int) {
+    HEADLINES(R.string.length_headlines), SHORT(R.string.length_short), FULL(R.string.length_full),
+}
+
 enum class ReaderFont(val labelRes: Int) { SANS(R.string.font_sans), SERIF(R.string.font_serif) }
 
 enum class ReaderSpacing(val labelRes: Int, val factor: Float) {
@@ -51,6 +56,7 @@ data class AppSettings(
     val readerScale: Int = 100,
     /** Listening speed in percent, for the reader and the audio briefing. */
     val speechRate: Int = 100,
+    val briefingLength: BriefingLength = BriefingLength.SHORT,
     val showImages: Boolean = true,
     val offlineAuto: Boolean = true,
     /** No breaking alerts from 23:00 to 07:00. */
@@ -96,6 +102,7 @@ private object AK {
     val mutedWords = stringPreferencesKey("muted_words")
     val readerScale = intPreferencesKey("reader_scale")
     val speechRate = intPreferencesKey("speech_rate")
+    val briefingLength = stringPreferencesKey("briefing_length")
     val showImages = booleanPreferencesKey("show_images")
     val offlineAuto = booleanPreferencesKey("offline_auto")
     val quietNights = booleanPreferencesKey("quiet_nights")
@@ -134,6 +141,7 @@ fun Preferences.appSettings(): AppSettings {
         mutedWords = lines(this[AK.mutedWords]),
         readerScale = this[AK.readerScale] ?: d.readerScale,
         speechRate = this[AK.speechRate] ?: d.speechRate,
+        briefingLength = enumOr(this[AK.briefingLength], d.briefingLength),
         showImages = this[AK.showImages] ?: d.showImages,
         offlineAuto = this[AK.offlineAuto] ?: d.offlineAuto,
         quietNights = this[AK.quietNights] ?: d.quietNights,
@@ -169,6 +177,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.mutedWords] = s.mutedWords.joinToString("\n")
     this[AK.readerScale] = s.readerScale
     this[AK.speechRate] = s.speechRate
+    this[AK.briefingLength] = s.briefingLength.name
     this[AK.showImages] = s.showImages
     this[AK.offlineAuto] = s.offlineAuto
     this[AK.quietNights] = s.quietNights
