@@ -210,4 +210,9 @@
     <string name="sort_top">Öne çıkanlar</string>
     <string name="sort_popular">En popüler</string>
     <string name="sort_recent">En yeni</string>
+    <string name="add_outlet">Kaynak ekle</string>
+    <string name="outlet_site">Web sitesi, ör. reuters.com</string>
+    <string name="outlet_added">%1$s eklendi. Haberleri En son ve öne çıkanlarda görünür.</string>
+    <string name="outlet_not_found">Bu sitede haber akışı bulunamadı. Adresi kontrol edip tekrar deneyin.</string>
+    <string name="your_outlets">Eklediğin kaynaklar. Kaldırmak için dokun.</string>
 </resources>

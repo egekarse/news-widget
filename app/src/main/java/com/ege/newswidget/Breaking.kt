@@ -138,6 +138,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
+        Feeds.custom = s.customMap()
         if (!s.breaking || !Breaking.canNotify(ctx)) return Result.success()
         val now = System.currentTimeMillis()
         val seen = s.notified.toHashSet()

@@ -210,4 +210,9 @@
     <string name="sort_top">Top picks</string>
     <string name="sort_popular">Most popular</string>
     <string name="sort_recent">Newest first</string>
+    <string name="add_outlet">Add an outlet</string>
+    <string name="outlet_site">Website, e.g. reuters.com</string>
+    <string name="outlet_added">Added %1$s. Its stories show in Latest and in top stories.</string>
+    <string name="outlet_not_found">No news feed found on that site. Check the address and try again.</string>
+    <string name="your_outlets">Your outlets. Tap one to remove it.</string>
 </resources>

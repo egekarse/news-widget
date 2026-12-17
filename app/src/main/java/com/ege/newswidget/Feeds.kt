@@ -16,6 +16,41 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 object Feeds {
+    /** The user's own outlets, set from the settings by the app and the background jobs. */
+    @Volatile var custom: Map<Region, List<Publisher>> = emptyMap()
+
+    fun outlets(r: Region) = PUBLISHERS[r].orEmpty() + custom[r].orEmpty()
+
+    /**
+     * Finds a news feed for a website the user typed: the feed the site itself points to, a usual
+     * feed address, or else Google News for that site. Returns null if nothing has stories.
+     */
+    suspend fun discover(input: String, r: Region): Publisher? = withContext(Dispatchers.IO) {
+        val host = input.trim().lowercase()
+            .removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore('?')
+            .removePrefix("www.")
+        if (!host.contains('.') || host.any { it.isWhitespace() || it == '@' }) return@withContext null
+        var name = host
+        val found = mutableListOf<String>()
+        for (base in listOf("https://$host", "https://www.$host")) {
+            val ok = runCatching {
+                val doc = org.jsoup.Jsoup.parse(get(base), "$base/")
+                found += doc.select("link[rel=alternate][type*=rss], link[rel=alternate][type*=atom]")
+                    .map { it.absUrl("href") }.filter { it.startsWith("http") }
+                val site = doc.selectFirst("meta[property=og:site_name]")?.attr("content")?.trim()
+                    ?: doc.title().split(" | ", " - ", " – ", " — ").firstOrNull()?.trim()
+                if (!site.isNullOrBlank() && site.length <= 40) name = site
+            }.isSuccess
+            if (ok) break
+        }
+        if (found.isEmpty()) found += listOf("/feed", "/rss", "/rss.xml", "/feed.xml", "/index.xml").map { "https://$host$it" }
+        for (u in found.distinct().take(6)) {
+            if (runCatching { parse(get(u), google = false).isNotEmpty() }.getOrDefault(false)) return@withContext Publisher(name, u)
+        }
+        val g = "https://news.google.com/rss/search?q=" + URLEncoder.encode("site:$host when:2d", "UTF-8") + "&" + loc(r)
+        if (runCatching { parse(get(g), google = true).isNotEmpty() }.getOrDefault(false)) Publisher(name, g) else null
+    }
+
     private fun loc(r: Region) = "hl=${r.hl}&gl=${r.gl}&ceid=${r.ceid}"
 
     private fun googleUrl(r: Region, t: Topic): String {
@@ -43,9 +78,11 @@ object Feeds {
 
     /** Every outlet of the country at once; one that fails is skipped. */
     suspend fun fetchLatest(r: Region): List<Article> = coroutineScope {
-        val lists = PUBLISHERS[r].orEmpty().map { p ->
+        val lists = outlets(r).map { p ->
             async(Dispatchers.IO) {
-                runCatching { parse(get(p.url), google = false).map { it.copy(source = p.name) } }.getOrDefault(emptyList())
+                runCatching {
+                    parse(get(p.url), google = p.url.contains("news.google.com")).map { it.copy(source = p.name) }
+                }.getOrDefault(emptyList())
             }
         }.awaitAll()
         check(lists.any { it.isNotEmpty() }) { "No outlets answered for ${r.name}" }

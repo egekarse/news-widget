@@ -63,6 +63,8 @@ data class AppSettings(
     val speechRate: Int = 100,
     val briefingLength: BriefingLength = BriefingLength.SHORT,
     val sort: SortMode = SortMode.TOP,
+    /** Outlets the user added by their website: "REGION<tab>name<tab>feed address" per line. */
+    val customOutlets: List<String> = emptyList(),
     val showImages: Boolean = true,
     val offlineAuto: Boolean = true,
     /** No breaking alerts from 23:00 to 07:00. */
@@ -110,6 +112,7 @@ private object AK {
     val speechRate = intPreferencesKey("speech_rate")
     val briefingLength = stringPreferencesKey("briefing_length")
     val sort = stringPreferencesKey("sort")
+    val customOutlets = stringPreferencesKey("custom_outlets")
     val showImages = booleanPreferencesKey("show_images")
     val offlineAuto = booleanPreferencesKey("offline_auto")
     val quietNights = booleanPreferencesKey("quiet_nights")
@@ -150,6 +153,7 @@ fun Preferences.appSettings(): AppSettings {
         speechRate = this[AK.speechRate] ?: d.speechRate,
         briefingLength = enumOr(this[AK.briefingLength], d.briefingLength),
         sort = enumOr(this[AK.sort], d.sort),
+        customOutlets = lines(this[AK.customOutlets]),
         showImages = this[AK.showImages] ?: d.showImages,
         offlineAuto = this[AK.offlineAuto] ?: d.offlineAuto,
         quietNights = this[AK.quietNights] ?: d.quietNights,
@@ -187,6 +191,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.speechRate] = s.speechRate
     this[AK.briefingLength] = s.briefingLength.name
     this[AK.sort] = s.sort.name
+    this[AK.customOutlets] = s.customOutlets.joinToString("\n")
     this[AK.showImages] = s.showImages
     this[AK.offlineAuto] = s.offlineAuto
     this[AK.quietNights] = s.quietNights
@@ -216,3 +221,11 @@ private fun MutablePreferences.putApp(s: AppSettings) {
 suspend fun Context.editApp(change: (AppSettings) -> AppSettings) {
     appStore.edit { p -> p.putApp(change(p.appSettings())) }
 }
+
+/** The user's own outlets, by country. */
+fun AppSettings.customMap(): Map<Region, List<Publisher>> = customOutlets.mapNotNull { line ->
+    val p = line.split('\t')
+    if (p.size < 3) null else runCatching { Region.valueOf(p[0]) to Publisher(p[1], p[2]) }.getOrNull()
+}.groupBy({ it.first }, { it.second })
+
+fun customLine(r: Region, p: Publisher) = "${r.name}\t${p.name.replace(Regex("\\s+"), " ").trim()}\t${p.url}"

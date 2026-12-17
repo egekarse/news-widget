@@ -44,6 +44,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -126,6 +128,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by flow.collectAsState(initial = null)
             settings?.let { s ->
+                Feeds.custom = s.customMap()
                 AppTheme(s.theme) {
                     Background(s)
                     if (!s.onboarded && opened.value == null) WelcomeScreen(s)
@@ -145,6 +148,13 @@ class MainActivity : ComponentActivity() {
         // Lets automated tests go straight to the news.
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
             lifecycleScope.launch { editApp { it.copy(onboarded = true) } }
+        }
+        // Tests check that finding a site's feed works: logs what was found.
+        intent?.getStringExtra("test_outlet")?.let { site ->
+            lifecycleScope.launch {
+                val p = Feeds.discover(site, Region.WORLD)
+                android.util.Log.i("LahzaTest", "outlet $site -> ${p?.name} ${p?.url}")
+            }
         }
         // Asks the home screen to add the widget (also used by tests).
         if (intent?.getBooleanExtra("pin_widget", false) == true) {
@@ -850,7 +860,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
             SectionTitle(stringResource(R.string.sources))
             Hint(stringResource(R.string.sources_hint))
             s.tabs().forEach { r ->
-                val outlets = PUBLISHERS[r].orEmpty()
+                val outlets = Feeds.outlets(r)
                 if (outlets.isNotEmpty()) {
                     Text(
                         "${r.flag} ${regionName(r)}",
@@ -869,7 +879,22 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     }
                 }
             }
-            val outletNames = remember { PUBLISHERS.values.flatten().map { it.name }.toSet() }
+            AddOutlet(s) { line -> edit { it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line) } }
+            if (s.customOutlets.isNotEmpty()) {
+                Hint(stringResource(R.string.your_outlets))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    s.customMap().forEach { (r, list) ->
+                        list.forEach { p ->
+                            FilterChip(
+                                selected = true,
+                                onClick = { edit { it.copy(customOutlets = it.customOutlets - customLine(r, p)) } },
+                                label = { Text("${r.flag} ${p.name}  ✕") },
+                            )
+                        }
+                    }
+                }
+            }
+            val outletNames = remember(s.customOutlets) { (PUBLISHERS.values.flatten() + s.customMap().values.flatten()).map { it.name }.toSet() }
             val hidden = s.muted.filter { it !in outletNames }
             if (hidden.isNotEmpty()) {
                 SectionTitle(stringResource(R.string.hidden_sources))
@@ -1001,4 +1026,38 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
             Spacer(Modifier.height(32.dp))
         }
     }
+}
+
+/** Type a news site's address; Lahza finds its feed and adds it to a country's outlets. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var site by remember { mutableStateOf("") }
+    var region by remember { mutableStateOf(s.tabs().firstOrNull { it != Region.WORLD } ?: s.home) }
+    var busy by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    val added = stringResource(R.string.outlet_added)
+    val none = stringResource(R.string.outlet_not_found)
+    SectionTitle(stringResource(R.string.add_outlet))
+    ChoiceChips(s.tabs(), region, { "${it.flag} ${regionName(it)}" }, { region = it })
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = site, onValueChange = { site = it.take(80); note = null },
+            label = { Text(stringResource(R.string.outlet_site)) }, singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(enabled = site.isNotBlank() && !busy, onClick = {
+            busy = true; note = null
+            scope.launch {
+                val p = Feeds.discover(site, region)
+                busy = false
+                if (p == null) note = none else {
+                    onAdd(customLine(region, p)); site = ""
+                    note = added.format(p.name)
+                }
+            }
+        }) { if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.add)) }
+    }
+    note?.let { Hint(it) }
 }

@@ -79,6 +79,7 @@ class OfflineWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
+        Feeds.custom = s.customMap()
         TextCache.cleanup(ctx)
         for (r in s.tabs().take(3)) {
             for (id in listOf("TOP", LATEST)) {
