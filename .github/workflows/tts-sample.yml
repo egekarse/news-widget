@@ -24,7 +24,12 @@ jobs:
           python-version: "3.11"
       - name: Install
         run: |
-          pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          if [ "${{ matrix.model }}" = freya ]; then
+            pip install --quiet "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+          else
+            pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          fi
           case "${{ matrix.model }}" in
             chatterbox) pip install --quiet chatterbox-tts ;;
             freya) git clone --depth 1 https://github.com/freyavoiceai/FreyaTTS freya && pip install --quiet -r freya/requirements.txt soundfile ;;
