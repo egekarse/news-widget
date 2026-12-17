@@ -1,0 +1,93 @@
+name: TTS more voices
+# Turkish models with several voices (yazgı-tts-1, zerre-tts), same passage, each voice separately.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  LINES: |
+    Günaydın! Bugün on yedi Aralık Perşembe. Son yirmi dört saatten senin için on dört haber var, yaklaşık on dakika.
+    Ekonomi haberleri. Habere göre asgari ücret için üçüncü toplantının tarihi belli oldu. Komisyonun yeni rakamı ay sonundan önce açıklaması bekleniyor.
+    Sabah gündemi bu kadar. İyi yolculuklar, güzel bir gün geçir.
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [yazgi, zerre]
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg espeak-ng >/dev/null
+          pip install --quiet torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet soundfile huggingface_hub
+          if [ "${{ matrix.model }}" = yazgi ]; then
+            pip install --quiet "yazgi-tts[hub] @ https://huggingface.co/erkamk/yazgi-tts-1/resolve/main/dist/yazgi_tts-0.1.0-py3-none-any.whl"
+          else
+            git clone -q --depth 1 https://github.com/erkinemreta1/zerre-tts zerre-src
+            pip install --quiet -e zerre-src || pip install --quiet -r zerre-src/requirements.txt
+            ls zerre-src
+          fi
+      - name: Generate
+        env:
+          MODEL: ${{ matrix.model }}
+        run: |
+          cat > gen.py <<'PY'
+          import os, sys, time, subprocess, numpy as np, soundfile as sf
+          model = os.environ["MODEL"]
+          lines = [l.strip() for l in os.environ["LINES"].splitlines() if l.strip()]
+          log = open(f"{model}.txt", "w")
+          if model == "yazgi":
+              from yazgi_tts import YazgiTTS, RATE
+              tts = YazgiTTS(); sr = RATE
+              voices = ["male-01", "female-01", "male-02", "female-02", "male-03", "female-04"]
+              say = lambda t, v: np.asarray(tts.say(t, voice=v), dtype=np.float32).reshape(-1)
+          else:
+              from huggingface_hub import hf_hub_download
+              ck = hf_hub_download("erkint/zerre-tts", "inference.pt")
+              voices = ["SES-A", "SES-B"]; sr = 24000
+              def say(t, v):
+                  subprocess.run([sys.executable, "-m", "zerre.infer", "--checkpoint", ck, "--lang", "tr", "--text", t,
+                                  "--voice", v, "--output", "tmp.wav"], check=True, cwd="zerre-src")
+                  a, _ = sf.read("zerre-src/tmp.wav", dtype="float32"); return a.reshape(-1)
+          say("Isınma.", voices[0])
+          for v in voices:
+              parts, audio, t0 = [], 0.0, time.time()
+              for l in lines:
+                  a = say(l, v); audio += len(a) / sr
+                  parts += [a, np.zeros(int(sr * 0.6), np.float32)]
+              took = time.time() - t0
+              sf.write(f"{model}-{v}.wav", np.concatenate(parts), sr)
+              line = f"{model} {v}: {audio:.1f}s of audio in {took:.1f}s on a free runner CPU\n"
+              log.write(line); print(line, flush=True)
+          PY
+          python gen.py
+          for f in ${{ matrix.model }}-*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 96k "${f%.wav}.mp3"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.model }}
+          path: |
+            ${{ matrix.model }}-*.mp3
+            ${{ matrix.model }}.txt
+  collect:
+    needs: voice
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: |
+          for i in 1 2 3; do
+            rm -rf vs && git clone -q --depth 1 -b voice-samples "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" vs
+            cp out/* vs/ 2>/dev/null || true
+            cd vs && git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+            git add . && git commit -qm "More voices" && git push -q && break
+            cd ..; sleep 10
+          done
