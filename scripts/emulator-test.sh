@@ -22,7 +22,10 @@ for m in re.finditer(r'<node [^>]*>', xml):
         print('tapped', t); break
 PY
 }
-adb install -r Kesit.apk
+adb install -r Kesit.apk || exit 1
+adb shell run-as "$PKG" mkdir -p no_backup || exit 1
+adb shell run-as "$PKG" touch no_backup/emulator-tests || exit 1
+trap 'adb shell run-as "$PKG" rm -f no_backup/emulator-tests' EXIT
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 timeout 90 adb shell am start -W -n $PKG/.MainActivity

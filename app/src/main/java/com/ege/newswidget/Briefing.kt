@@ -222,6 +222,8 @@ class BriefingService : MediaBrowserService() {
     private fun handle(action: String?, intent: Intent? = null) {
         val v = intent?.getIntExtra("v", 0) ?: 0
         when (action) {
+            android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH ->
+                searchQueue(intent?.getStringExtra(android.app.SearchManager.QUERY))
             PLAY -> begin(0)
             PLAY_SCRIPT -> begin(Briefing.startAt)
             PLAY_MORNING -> {
@@ -521,6 +523,14 @@ class BriefingService : MediaBrowserService() {
         foreground()
     }
 
+    /** Only search the current queue. Never send a voice query to a feed provider. */
+    private fun searchQueue(query: String?) {
+        if (Briefing.state.value == null) return
+        val term = Breaking.norm(query.orEmpty().trim())
+        if (term.isEmpty()) return resume()
+        (0 until total()).firstOrNull { term in Breaking.norm(titleOf(it)) }?.let { go(it) }
+    }
+
     private fun resume() {
         if (!paused) return
         paused = false
@@ -536,6 +546,7 @@ class BriefingService : MediaBrowserService() {
                 override fun onPlay() {
                     if (Briefing.state.value == null) { startSelfService(); handle(PLAY_MORNING) } else resume()
                 }
+                override fun onPlayFromSearch(query: String?, extras: Bundle?) = searchQueue(query)
                 override fun onPause() { pause() }
                 override fun onSkipToNext() { go(index + 1) }
                 override fun onSkipToPrevious() { handle(PREV) }
@@ -595,7 +606,7 @@ class BriefingService : MediaBrowserService() {
         session?.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(
-                    PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+                    PlaybackState.ACTION_PLAY_FROM_SEARCH or PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
                         PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP or
                         PlaybackState.ACTION_FAST_FORWARD or PlaybackState.ACTION_REWIND or PlaybackState.ACTION_PLAY_FROM_MEDIA_ID or
                         (if (pcm != null) PlaybackState.ACTION_SEEK_TO else 0L),

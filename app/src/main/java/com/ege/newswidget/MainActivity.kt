@@ -1,5 +1,10 @@
 package com.ege.newswidget
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import android.Manifest
 import android.app.Activity
 import android.app.LocaleManager
@@ -200,8 +205,18 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleExtras(intent: Intent?) {
+        if (intent?.action == android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+            if (Briefing.state.value != null) {
+                startService(Intent(this, BriefingService::class.java).setAction(intent.action)
+                    .putExtra(android.app.SearchManager.QUERY, intent.getStringExtra(android.app.SearchManager.QUERY)))
+            }
+            return
+        }
         if (intent?.getBooleanExtra("install_update", false) == true) Installer.ready.value?.let { Installer.install(this, it) }
         if (intent?.getBooleanExtra("morning", false) == true) { Morning.clearNote(this); playMorning() }
+        // Test extras require a private marker placed by the emulator runner on a debug build.
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 ||
+            !java.io.File(noBackupFilesDir, "emulator-tests").isFile) return
         // Tests download the EMA voice, time it on this device and save a sample.
         if (intent?.getBooleanExtra("test_ema", false) == true) {
             lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -513,13 +528,26 @@ private fun AccountPage() {
     note?.let { Hint(it) }
     SectionTitle(stringResource(R.string.privacy))
     Hint(stringResource(R.string.privacy_note))
-    if (confirmDelete) {
+    if (confirmDelete && u != null) {
+        val needsPassword = remember(u) { Account.needsPassword() }
+        var password by remember(u) { mutableStateOf("") }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.delete_account)) },
-            text = { Text(stringResource(R.string.delete_account_text)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.delete_account_text))
+                    Text(u.email, style = MaterialTheme.typography.titleSmall)
+                    if (needsPassword) androidx.compose.material3.OutlinedTextField(
+                        value = password, onValueChange = { password = it }, singleLine = true,
+                        label = { Text(stringResource(R.string.current_password)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password),
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    )
+                }
+            },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; run { Account.delete(context) } }) {
+                TextButton(enabled = !needsPassword || password.isNotEmpty(), onClick = { confirmDelete = false; run { Account.delete(context, password) } }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
@@ -628,7 +656,7 @@ private class ArticleActions(
 private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, onOpened: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val activity = LocalContext.current as? ComponentActivity
+    val activity = androidx.activity.compose.LocalActivity.current
     // "screen" lets a link or a test open a page directly, e.g. settings.
     var screen by rememberSaveable {
         mutableStateOf(Screen.entries.find { it.name.equals(activity?.intent?.getStringExtra("screen"), true) } ?: Screen.NEWS)
@@ -764,36 +792,39 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         val openMenu = { scope.launch { drawer.open() }; Unit }
         val playing by Briefing.state.collectAsState()
         Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).then(if (playing != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
-        when (screen) {
-            Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
-            Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
-            Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
-            Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
-            Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
-            Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
-            Screen.READER -> {
-                val a = reading
-                if (a == null) screen = Screen.NEWS
-                else key(a.link) {
-                    val at = readingQueue.indexOfFirst { st -> st.any { it.link == a.link } }
-                    val read = s.read.toHashSet()
-                    // Next story in the same list, skipping ones already read.
-                    // Next unread story of the same kind (no showbiz after a tech story), else the next unread one.
-                    val kind = Classify.of(a)
-                    val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
-                    val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
-                        ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
-                    ReaderScreen(
-                        a, readingOthers, s, saved = s.saved.any { it.link == a.link },
-                        onBack = { screen = backTo }, onOpenSite = actions::openSite,
-                        onShare = actions::share, onSave = { actions.toggleSave(it) },
-                        next = next?.first(),
-                        onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
-                    )
+        val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+        Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+        destinations.SaveableStateProvider(screen.name) {
+            when (screen) {
+                Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
+                Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
+                Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
+                Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
+                Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
+                Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
+                Screen.READER -> {
+                    val a = reading
+                    if (a == null) screen = Screen.NEWS
+                    else key(a.link) {
+                        val at = readingQueue.indexOfFirst { st -> st.any { it.link == a.link } }
+                        val read = s.read.toHashSet()
+                        // Next story in the same list, skipping ones already read.
+                        // Next unread story of the same kind (no showbiz after a tech story), else the next unread one.
+                        val kind = Classify.of(a)
+                        val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
+                        val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
+                            ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
+                        ReaderScreen(
+                            a, readingOthers, s, saved = s.saved.any { it.link == a.link },
+                            onBack = { screen = backTo }, onOpenSite = actions::openSite,
+                            onShare = actions::share, onSave = { actions.toggleSave(it) },
+                            next = next?.first(),
+                            onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
+                        )
+                    }
                 }
             }
-        }
+            }
         }
         NowPlayingBar()
         }
@@ -908,7 +939,7 @@ private fun NewsScreen(
                 actions = {
                     IconButton(onClick = {
                         val r = tabs[pager.currentPage.coerceIn(0, tabs.lastIndex)]
-                        val list = NewsCache.map["${r.name}|${topic.id}"]?.second.orEmpty().filter { s.shows(it) }
+                        val list = NewsCache.map[feedKey(topic.id, r, tabs, s.translate)]?.second.orEmpty().filter { s.shows(it) }
                         Briefing.start(context, Breaking.cluster(list, keepAll = true).map { it.first() }.take(15))
                     }) { Icon(painterResource(R.drawable.ic_listen), stringResource(R.string.listen_briefing)) }
                     Box {
@@ -952,7 +983,7 @@ private fun NewsScreen(
                 }
             }
             if (topic.id == ForYou.ID) {
-                FeedView("${ForYou.ID}|${s.tabs().joinToString { it.name }}" + if (s.translate) "|tr" else "", s, actions) {
+                FeedView(feedKey(topic.id, s.home, tabs, s.translate), s, actions) {
                     ForYou.build(context, s).let { l -> if (s.translate) Translate.list(context, l) else l }
                 }
                 return@Column
@@ -961,7 +992,7 @@ private fun NewsScreen(
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
                 // Other countries' news in Turkish, unless the user chose the original languages.
                 val translate = s.translate && r.lang != "tr"
-                FeedView("${r.name}|${topic.id}" + if (translate) "|tr" else "", s, actions) { show ->
+                FeedView(feedKey(topic.id, r, tabs, s.translate), s, actions) { show ->
                     val list = if (topic.id == "TOP") Feeds.topWithOutlets(r, if (translate) { _ -> } else show) else Feeds.fetchTopic(r, topic)
                     if (translate) Translate.list(context, list) else list
                 }
@@ -1016,7 +1047,11 @@ private fun FeedView(
     LaunchedEffect(key, reload) {
         val cached = NewsCache.load(context, key)
         if (articles == null && cached != null) articles = cached.second
-        if (!force && cached != null && System.currentTimeMillis() - cached.first < 3 * 60_000) return@LaunchedEffect
+        if (!force && cached != null && System.currentTimeMillis() - cached.first < 3 * 60_000) {
+            loading = false
+            failed = false
+            return@LaunchedEffect
+        }
         force = false
         loading = true; failed = false
         runCatching {
@@ -1029,7 +1064,10 @@ private fun FeedView(
             }
         }
             .onSuccess { NewsCache.save(context, key, it); articles = it }
-            .onFailure { failed = articles.isNullOrEmpty() }
+            .onFailure {
+                if (it is kotlinx.coroutines.CancellationException) throw it
+                failed = articles.isNullOrEmpty()
+            }
         loading = false
     }
 
@@ -1144,10 +1182,10 @@ private fun ArticleRow(
         )
     }
     Row(
-        Modifier.fillMaxWidth().clickable { actions.open(a, others) }.padding(start = 16.dp, top = 10.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().clickable { actions.open(a, others) }.padding(start = 16.dp, top = 15.dp, bottom = 15.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Column(Modifier.weight(1f).alpha(if (read) 0.55f else 1f)) {
+        Column(Modifier.weight(1f).alpha(if (read) 0.72f else 1f)) {
             val meta = listOf(if (forYou) "★ " + a.source else a.source, timeAgo(a.time)).filter { it.isNotBlank() }.joinToString(" · ")
             if (meta.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1195,11 +1233,16 @@ private fun ArticleRow(
                     modifier = Modifier.padding(top = 6.dp).clickable { expanded = !expanded },
                 )
             }
-            if (expanded) {
-                others.forEach { o ->
-                    Column(Modifier.fillMaxWidth().clickable { actions.open(o, listOf(a) + others - o) }.padding(top = 8.dp)) {
-                        Text(o.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                        Text(o.title, style = MaterialTheme.typography.bodyMedium)
+            AnimatedVisibility(visible = expanded) {
+                Column {
+                    others.forEach { o ->
+                        Column(
+                            Modifier.fillMaxWidth().clickable { actions.open(o, listOf(a) + others - o) }
+                                .padding(top = 8.dp),
+                        ) {
+                            Text(o.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Text(o.title, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
             }
@@ -1231,7 +1274,7 @@ private fun ArticleRow(
             }
         }
     }
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1242,7 +1285,8 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
     var region by rememberSaveable { mutableStateOf(s.home) }
     var window by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) { if (submitted.isBlank()) focus.requestFocus() }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -1250,11 +1294,27 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                 title = {
                     TextField(
                         value = query,
-                        onValueChange = { query = it },
+                        onValueChange = {
+                            query = it
+                            if (it.isBlank()) submitted = ""
+                        },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) IconButton(onClick = {
+                                query = ""
+                                submitted = ""
+                                focus.requestFocus()
+                                keyboard?.show()
+                            }) {
+                                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search))
+                            }
+                        },
                         placeholder = { Text(stringResource(R.string.search_news)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { submitted = query.trim() }),
+                        keyboardActions = KeyboardActions(onSearch = {
+                            submitted = query.trim()
+                            if (submitted.isNotEmpty()) keyboard?.hide()
+                        }),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
@@ -1365,10 +1425,12 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
         },
     ) { padding ->
         Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
+            Modifier.padding(padding).fillMaxSize().pageEntrance(page)
+                .verticalScroll(key(page) { rememberScrollState() }).padding(horizontal = 16.dp)
         ) {
             run {
                 if (page == null) SettingsMenu { page = it }
+                if (page == "ACCOUNT") AccountPage()
                 if (showsPage(page, "OUTLETS")) {
                     SectionTitle(stringResource(R.string.home_country))
                     Hint(stringResource(R.string.home_country_hint))
@@ -1719,6 +1781,7 @@ private val SETTINGS_PAGES = listOf(
     Triple("READING", R.string.set_reading, R.string.set_reading_sub2),
     Triple("NOTIFICATIONS", R.string.set_notifications, R.string.set_notifications_sub),
     Triple("PERSONAL", R.string.set_personal, R.string.set_personal_sub),
+    Triple("ACCOUNT", R.string.set_account, R.string.set_account_sub),
     Triple("GENERAL", R.string.set_general, R.string.set_general_sub),
 )
 
@@ -1730,13 +1793,27 @@ private fun showsPage(page: String?, part: String) = when (part) {
     else -> page == part
 }
 
+/** Animate only the incoming surface so outgoing screens cannot keep collecting or handling back. */
+@Composable
+private fun Modifier.pageEntrance(route: Any?): Modifier {
+    val progress = remember(route) { Animatable(0f) }
+    LaunchedEffect(progress) { progress.animateTo(1f, tween(190)) }
+    return graphicsLayer {
+        alpha = progress.value
+        translationY = 10.dp.toPx() * (1f - progress.value)
+    }
+}
+
 @Composable
 private fun SettingsMenu(onOpen: (String) -> Unit) {
-    Column(Modifier.padding(top = 8.dp)) {
+    Column(
+        Modifier.padding(vertical = 8.dp).clip(RoundedCornerShape(20.dp)),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         SETTINGS_PAGES.forEach { (id, title, sub) ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpen(id) }
-                    .padding(horizontal = 8.dp, vertical = 14.dp),
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow).clickable { onOpen(id) }
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {

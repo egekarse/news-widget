@@ -15,7 +15,7 @@ object Classify {
     private val SPORTS_PATH = Regex("/(spor|sport|sports|futbol|football|deportes|calcio|fussball|basketbol|basketball|skorer|sporarena)(/|-|$)", RegexOption.IGNORE_CASE)
     private val SPORTS_WORDS = listOf(
         "süper lig", "superlig", "maçı", "maçta", "maçın", "golü", "gol attı", "teknik direktör", "transfer", "derbi",
-        "beşiktaş", "milli takım", "şampiyonlar ligi",
+        "milli takım", "şampiyonlar ligi",
         "avrupa ligi", "konferans ligi", "uefa", "fifa", "tff", "basketbol", "euroleague", "voleybol", "formula 1", "nba",
         "premier league", "la liga", "laliga", "serie a", "bundesliga", "champions league", "europa league", "world cup",
         "real madrid", "barcelona fc", "fc barcelona", "atlético", "manchester united", "manchester city",
@@ -27,7 +27,7 @@ object Classify {
      * so a story about a player's tax debt or a club's finances counts as sports too.
      */
     private val SPORTS_STEMS = Regex(
-        "(^|\\W)(fenerbahçe|galatasaray|beşiktaşlı|beşiktaş'|trabzonspor|başakşehir|samsunspor|" +
+        "(^|\\W)(fenerbahçe|galatasaray|beşiktaşlı|beşiktaş(?![\\p{L}])|trabzonspor|başakşehir|samsunspor|" +
             "futbolcu|basketbolcu|voleybolcu|kaleci|antrenör)",
     )
     // Not the club: the district, the school, the university.
@@ -40,7 +40,7 @@ object Classify {
     /** "SPORTS", "ENTERTAINMENT", or null when it can't tell. */
     fun of(a: Article): String? {
         val where = (a.site + " " + a.link + " " + a.source).lowercase()
-        val title = " " + a.title.lowercase() + " "
+        val title = " " + Breaking.norm(a.title) + " "
         return when {
             SPORTS_SITES.any { it in where } || SPORTS_PATH.containsMatchIn(a.link) -> "SPORTS"
             SHOWBIZ_SITES.any { it in where } || SHOWBIZ_PATH.containsMatchIn(a.link) -> "ENTERTAINMENT"

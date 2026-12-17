@@ -8,7 +8,7 @@ import java.io.File
 /**
  * Learns what the user likes, only on this phone: outlets, kinds of story and headline words get a
  * score from what they open, read to the end, listen to, save, share, like and dislike.
- * Old habits fade a little every day. Nothing leaves the phone.
+ * Old habits fade a little every day. Scores sync for signed-in users. Reading history stays local.
  */
 object Interests {
     /** Changes whenever the scores change, so lists can update. */

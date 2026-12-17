@@ -268,7 +268,7 @@
     <string name="alerts_per_hour">Most breaking alerts in an hour</string>
     <string name="trending">MUCH TALKED ABOUT</string>
     <string name="set_account">Account</string>
-    <string name="set_account_sub">Sign in to keep your settings on a new phone</string>
+    <string name="set_account_sub">Sign-in, sync and account deletion</string>
     <string name="account_why">Signing in is optional. With it, your settings, saved stories and what Kesit learned about you are backed up, and come back if you change phones.</string>
     <string name="sign_in_google">Sign in with Google</string>
     <string name="signed_in_as">Signed in as %1$s</string>
@@ -276,12 +276,12 @@
     <string name="sync_now">Save now</string>
     <string name="sign_out">Sign out</string>
     <string name="delete_account">Delete my account</string>
-    <string name="delete_account_text">This deletes your Kesit account and everything saved in it. The settings on this phone stay.</string>
+    <string name="delete_account_text">This deletes your Kesit account and everything saved in it. Local settings stay. Cancel any subscription separately in Google Play.</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
     <string name="account_failed">That didn\'t work. Check your connection and try again.</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_note">Kesit stores nothing about you unless you sign in. If you do, it keeps your Google account\'s email and name, your Kesit settings, saved stories and reading preferences in Google Firebase, only to back them up and bring them back on another phone. Data may be stored outside Türkiye. Nothing is sold or shared. You can delete your account and this data here at any time. AI summaries are written automatically and may contain mistakes; the original article is what counts.</string>
+    <string name="privacy_note">Reading history stays on this device. When you sign in, your profile, settings, saved stories and interest scores may sync with Firebase. You can delete your account here. Ads and AI services may process data even when signed out. Data may be processed outside Türkiye. AI summaries can contain errors. Check the original story.</string>
     <string name="ai_summary">AI summary</string>
     <string name="ai_summary_switch">AI summary at the top of articles</string>
     <string name="ai_summary_hint">Gemini writes 3 to 5 bullet points with the key facts, credited to the article. Alerts and the 12:00 and 21:00 summaries also use it to say the news in one short line. The article text is sent to Google for this.</string>
@@ -395,4 +395,6 @@
     <string name="ad_free_monthly">Monthly · %s</string>
     <string name="ad_free_yearly">Yearly · %s</string>
     <string name="ad_privacy">Ad privacy choices</string>
+    <string name="current_password">Current password</string>
+    <string name="clear_search">Clear search</string>
 </resources>

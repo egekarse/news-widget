@@ -1,6 +1,7 @@
 package com.ege.newswidget
 
 import android.content.Context
+import kotlinx.coroutines.sync.withLock
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -34,7 +35,8 @@ object Account {
     val lastSync = MutableStateFlow(0L)
 
     /** Settings that belong to this phone only, so they don't travel. */
-    private val LOCAL_ONLY = setOf("notified", "alert_times", "battery_asked_at", "update_asked_for", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
+    private val LOCAL_ONLY = setOf("read", "notified", "alert_times", "battery_asked_at", "update_asked_for", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
+    internal fun canSync(key: String) = key !in LOCAL_ONLY
 
     private fun auth() = FirebaseAuth.getInstance()
     private fun doc(uid: String) = FirebaseFirestore.getInstance().collection("users").document(uid)
@@ -47,7 +49,7 @@ object Account {
     }
 
     /** Google's own account picker, then Firebase. Needs the activity's context. */
-    suspend fun signIn(activity: Context) {
+    private suspend fun googleCredential(activity: Context): com.google.firebase.auth.AuthCredential {
         val option = GetGoogleIdOption.Builder()
             .setServerClientId(activity.getString(R.string.default_web_client_id))
             .setFilterByAuthorizedAccounts(false)
@@ -57,7 +59,11 @@ object Account {
         val c = result.credential
         check(c is CustomCredential && c.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) { "Not a Google account" }
         val token = GoogleIdTokenCredential.createFrom(c.data).idToken
-        auth().signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+        return GoogleAuthProvider.getCredential(token, null)
+    }
+
+    suspend fun signIn(activity: Context) {
+        auth().signInWithCredential(googleCredential(activity)).await()
         refresh()
         // A new phone gets its settings back; a first sign-in saves this phone's.
         if (!restore(activity)) upload(activity)
@@ -108,31 +114,40 @@ object Account {
 
     fun signOut() {
         auth().signOut()
+        lastSync.value = 0L
         refresh()
     }
 
-    /** Deletes the user's record and account. Settings on this phone stay. */
-    suspend fun delete(activity: Context) {
-        val u = auth().currentUser ?: return
-        doc(u.uid).delete().await()
-        runCatching { u.delete().await() }.onFailure {
-            // Firebase asks for a fresh sign-in before deleting an account: sign in again, then delete.
-            signIn(activity)
+    private val writes = kotlinx.coroutines.sync.Mutex()
+    private fun usesGoogle(u: com.google.firebase.auth.FirebaseUser) =
+        u.providerData.any { it.providerId == "google.com" }
+
+    fun needsPassword() = auth().currentUser?.let { !usesGoogle(it) } == true
+
+    /** Verify the original user before modifying either record. Never sign in as a different user. */
+    suspend fun delete(activity: Context, password: String) {
+        val u = checkNotNull(auth().currentUser)
+        check(!u.isAnonymous)
+        val credential = if (usesGoogle(u)) googleCredential(activity)
+            else com.google.firebase.auth.EmailAuthProvider.getCredential(checkNotNull(u.email), password)
+        u.reauthenticate(credential).await()
+        writes.withLock {
+            check(auth().currentUser?.uid == u.uid)
             doc(u.uid).delete().await()
-            auth().currentUser?.delete()?.await()
+            u.delete().await()
+            lastSync.value = 0L
+            refresh()
         }
-        auth().signOut()
-        refresh()
     }
 
     /** Saves this phone's settings to the user's record. */
-    suspend fun upload(ctx: Context) {
-        val u = auth().currentUser ?: return
-        if (user.value?.verified != true) return
+    suspend fun upload(ctx: Context) = writes.withLock {
+        val u = auth().currentUser ?: return@withLock
+        if (u.isAnonymous || !u.isEmailVerified && !usesGoogle(u)) return@withLock
         val prefs = ctx.appStore.data.first().asMap()
         val settings = JSONObject()
         prefs.forEach { (k, v) ->
-            if (k.name in LOCAL_ONLY) return@forEach
+            if (!canSync(k.name)) return@forEach
             val tag = when (v) { is Boolean -> "b"; is Int -> "i"; is Long -> "l"; is Float -> "f"; else -> "s" }
             settings.put(k.name, JSONObject().put("t", tag).put("v", v.toString()))
         }
@@ -153,7 +168,7 @@ object Account {
         val settings = JSONObject(raw)
         ctx.appStore.edit { p ->
             settings.keys().forEach { k ->
-                if (k in LOCAL_ONLY) return@forEach
+                if (!canSync(k)) return@forEach
                 val o = settings.getJSONObject(k)
                 val v = o.getString("v")
                 runCatching {

@@ -170,6 +170,9 @@ class BrowserActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize(),
                             factory = { c ->
                                 WebView(c).apply {
+                                    settings.allowFileAccess = false
+                                    settings.allowContentAccess = false
+                                    settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                                     settings.javaScriptEnabled = true
                                     settings.domStorageEnabled = true
                                     settings.loadWithOverviewMode = true

@@ -26,7 +26,7 @@ object Updates {
     }
 
     fun current(context: Context): Long =
-        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode }.getOrDefault(0L)
+        runCatching { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0)) }.getOrDefault(0L)
 
     suspend fun latest(): Release? = withContext(Dispatchers.IO) {
         runCatching {
