@@ -1,0 +1,1 @@
+mehmetefeaytas/ema-tts-improved: acoustic None, decoder base EMA decoder; 21.8s of audio in 64.3s on a free runner CPU
