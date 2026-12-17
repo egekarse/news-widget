@@ -5,6 +5,23 @@ set -x
 PKG=com.ege.newswidget
 mkdir -p shots
 shot() { adb shell cmd statusbar collapse; sleep 1; adb exec-out screencap -p > "shots/$1.png"; }
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  python3 - "$1" <<'PY'
+import re, sys, subprocess
+xml = open('/tmp/ui.xml', encoding='utf-8').read()
+for m in re.finditer(r'<node [^>]*>', xml):
+    n = m.group(0)
+    t = re.search(r' text="([^"]*)"', n).group(1)
+    d = (re.search(r' content-desc="([^"]*)"', n) or re.search(r'()', '')).group(1)
+    if re.fullmatch(sys.argv[1], t, re.I) or (d and re.fullmatch(sys.argv[1], d, re.I)):
+        t = t or d
+        x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
+        subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)])
+        print('tapped', t); break
+PY
+}
 adb install -r Lahza.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
@@ -27,8 +44,14 @@ sleep 2; shot 05-reader-scrolled
 adb shell am force-stop $PKG
 adb shell am start -W -n $PKG/.MainActivity --es screen settings
 sleep 6; shot 06-settings
+tap_text "countries and outlets"
+sleep 3; shot 07-settings-outlets
 adb shell input swipe 500 1600 500 300 300
-sleep 2; shot 07-settings-more
+sleep 2; shot 07a-settings-outlets-more
+adb shell input keyevent 4
+sleep 2
+tap_text "notifications"
+sleep 3; shot 07c-settings-notifications
 adb shell cmd uimode night yes
 sleep 3
 adb shell am force-stop $PKG
@@ -38,23 +61,6 @@ adb shell cmd uimode night no
 adb shell am start -W -n $PKG/.SettingsActivity --ei appWidgetId 7
 sleep 6; shot 08-widget-settings
 # Add the widget to the home screen through the launcher's own dialog, then look at it.
-tap_text() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
-  python3 - "$1" <<'PY'
-import re, sys, subprocess
-xml = open('/tmp/ui.xml', encoding='utf-8').read()
-for m in re.finditer(r'<node [^>]*>', xml):
-    n = m.group(0)
-    t = re.search(r' text="([^"]*)"', n).group(1)
-    d = (re.search(r' content-desc="([^"]*)"', n) or re.search(r'()', '')).group(1)
-    if re.fullmatch(sys.argv[1], t, re.I) or (d and re.fullmatch(sys.argv[1], d, re.I)):
-        t = t or d
-        x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
-        subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)])
-        print('tapped', t); break
-PY
-}
 adb shell input keyevent 3
 sleep 2
 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true

@@ -225,4 +225,22 @@
     <string name="update_downloading">Downloading the update…</string>
     <string name="update_failed">The update couldn\'t be downloaded. Try again from Settings > About.</string>
     <string name="ok">OK</string>
+    <string name="set_outlets">Countries and outlets</string>
+    <string name="set_outlets_sub">Home country, tabs, outlets, add your own</string>
+    <string name="set_topics">Topics and filters</string>
+    <string name="set_topics_sub">Categories in the menu, muted words</string>
+    <string name="set_reading">Reading</string>
+    <string name="set_reading_sub">How stories open, pictures, reading mode</string>
+    <string name="set_audio">Listening</string>
+    <string name="set_audio_sub">Speed, how much the briefing reads</string>
+    <string name="set_notifications">Notifications</string>
+    <string name="set_notifications_sub">Breaking news, 12:00 and 21:00 summaries</string>
+    <string name="set_look">Look and language</string>
+    <string name="set_look_sub">Theme, app language</string>
+    <string name="set_offline">Offline and battery</string>
+    <string name="set_offline_sub">Downloads on Wi-Fi, background running</string>
+    <string name="set_widget">Widget</string>
+    <string name="set_widget_sub">Home screen widget</string>
+    <string name="set_about">About</string>
+    <string name="set_about_sub">Version, updates</string>
 </resources>

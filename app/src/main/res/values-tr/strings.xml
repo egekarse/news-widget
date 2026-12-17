@@ -225,4 +225,22 @@
     <string name="update_downloading">Güncelleme indiriliyor…</string>
     <string name="update_failed">Güncelleme indirilemedi. Ayarlar > Hakkında bölümünden tekrar dene.</string>
     <string name="ok">Tamam</string>
+    <string name="set_outlets">Ülkeler ve kaynaklar</string>
+    <string name="set_outlets_sub">Ana ülke, sekmeler, kaynaklar, kendi kaynağını ekle</string>
+    <string name="set_topics">Konular ve filtreler</string>
+    <string name="set_topics_sub">Menüdeki kategoriler, gizlenen kelimeler</string>
+    <string name="set_reading">Okuma</string>
+    <string name="set_reading_sub">Haberler nasıl açılır, resimler, okuma modu</string>
+    <string name="set_audio">Dinleme</string>
+    <string name="set_audio_sub">Hız, bültenin ne kadar okuyacağı</string>
+    <string name="set_notifications">Bildirimler</string>
+    <string name="set_notifications_sub">Son dakika, 12:00 ve 21:00 özetleri</string>
+    <string name="set_look">Görünüm ve dil</string>
+    <string name="set_look_sub">Tema, uygulama dili</string>
+    <string name="set_offline">Çevrimdışı ve pil</string>
+    <string name="set_offline_sub">Wi-Fi\'da indirme, arka planda çalışma</string>
+    <string name="set_widget">Widget</string>
+    <string name="set_widget_sub">Ana ekran widget\'ı</string>
+    <string name="set_about">Hakkında</string>
+    <string name="set_about_sub">Sürüm, güncellemeler</string>
 </resources>

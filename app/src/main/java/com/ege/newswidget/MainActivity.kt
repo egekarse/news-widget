@@ -937,199 +937,222 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
     fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
     var canNotify by remember { mutableStateOf(Breaking.canNotify(context)) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canNotify = it }
+    // A short list of groups; each opens its own page.
+    var page by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(page != null) { page = null }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.settings)) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(SETTINGS_PAGES.find { it.first == page }?.let { stringResource(it.second) } ?: stringResource(R.string.settings)) },
+                navigationIcon = { BackButton { if (page != null) page = null else onBack() } },
+            )
+        },
     ) { padding ->
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
         ) {
-            if (Build.VERSION.SDK_INT >= 33) {
-                SectionTitle(stringResource(R.string.language))
-                var lang by remember { mutableStateOf(appLanguage(context).take(2)) }
-                ChoiceChips(
-                    listOf("", "en", "tr"), lang,
-                    { if (it.isEmpty()) stringResource(R.string.lang_phone) else if (it == "en") "English" else "Türkçe" },
-                    { lang = it; setAppLanguage(context, it) },
-                )
-            }
+            when (page) {
+                null -> SettingsMenu { page = it }
+                "OUTLETS" -> {
+                    SectionTitle(stringResource(R.string.home_country))
+                    Hint(stringResource(R.string.home_country_hint))
+                    ChoiceChips(Region.entries, s.home, { "${it.flag} ${regionName(it)}" }, { r -> edit { it.copy(home = r) } })
 
-            SectionTitle(stringResource(R.string.home_country))
-            Hint(stringResource(R.string.home_country_hint))
-            ChoiceChips(Region.entries, s.home, { "${it.flag} ${regionName(it)}" }, { r -> edit { it.copy(home = r) } })
+                    SectionTitle(stringResource(R.string.countries))
+                    Hint(stringResource(R.string.app_countries_hint))
+                    RegionPicker(s.regions) { l -> edit { it.copy(regions = l) } }
 
-            SectionTitle(stringResource(R.string.countries))
-            Hint(stringResource(R.string.app_countries_hint))
-            RegionPicker(s.regions) { l -> edit { it.copy(regions = l) } }
+                    SectionTitle(stringResource(R.string.sources))
+                    Hint(stringResource(R.string.sources_hint))
+                    s.tabs().forEach { r ->
+                        val outlets = Feeds.outlets(r)
+                        if (outlets.isNotEmpty()) {
+                            Text(
+                                "${r.flag} ${regionName(r)}",
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                outlets.forEach { p ->
+                                    val on = p.name !in s.muted
+                                    FilterChip(
+                                        selected = on,
+                                        onClick = { edit { if (on) it.copy(muted = it.muted + p.name) else it.copy(muted = it.muted - p.name) } },
+                                        label = { Text(p.name) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    AddOutlet(s) { line -> edit { it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line) } }
+                    if (s.customOutlets.isNotEmpty()) {
+                        Hint(stringResource(R.string.your_outlets))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            s.customMap().forEach { (r, list) ->
+                                list.forEach { p ->
+                                    FilterChip(
+                                        selected = true,
+                                        onClick = { edit { it.copy(customOutlets = it.customOutlets - customLine(r, p)) } },
+                                        label = { Text("${r.flag} ${p.name}  ✕") },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    val outletNames = remember(s.customOutlets) { (PUBLISHERS.values.flatten() + s.customMap().values.flatten()).map { it.name }.toSet() }
+                    val hidden = s.muted.filter { it !in outletNames }
+                    if (hidden.isNotEmpty()) {
+                        SectionTitle(stringResource(R.string.hidden_sources))
+                        Hint(stringResource(R.string.hidden_sources_hint))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            hidden.forEach { name ->
+                                FilterChip(selected = false, onClick = { edit { it.copy(muted = it.muted - name) } }, label = { Text(name) })
+                            }
+                        }
+                    }
+                }
+                "TOPICS" -> {
+                    SectionTitle(stringResource(R.string.topics))
+                    Hint(stringResource(R.string.app_topics_hint))
+                    TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
 
-            SectionTitle(stringResource(R.string.topics))
-            Hint(stringResource(R.string.app_topics_hint))
-            TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
-
-            SectionTitle(stringResource(R.string.sources))
-            Hint(stringResource(R.string.sources_hint))
-            s.tabs().forEach { r ->
-                val outlets = Feeds.outlets(r)
-                if (outlets.isNotEmpty()) {
-                    Text(
-                        "${r.flag} ${regionName(r)}",
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(top = 8.dp),
+                    SectionTitle(stringResource(R.string.muted_words))
+                    Hint(stringResource(R.string.muted_words_hint))
+                    WordEditor(
+                        s.mutedWords,
+                        onRemove = { w -> edit { it.copy(mutedWords = it.mutedWords - w) } },
+                        onAdd = { w -> edit { if (w in it.mutedWords) it else it.copy(mutedWords = it.mutedWords + w) } },
                     )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        outlets.forEach { p ->
-                            val on = p.name !in s.muted
-                            FilterChip(
-                                selected = on,
-                                onClick = { edit { if (on) it.copy(muted = it.muted + p.name) else it.copy(muted = it.muted - p.name) } },
-                                label = { Text(p.name) },
-                            )
+                }
+                "READING" -> {
+                    SectionTitle(stringResource(R.string.open_with))
+                    ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
+
+                    SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
+                    Hint(stringResource(R.string.reading_default_hint))
+                    SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
+                }
+                "AUDIO" -> {
+                    SectionTitle(stringResource(R.string.listen_speed))
+                    ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
+                    SectionTitle(stringResource(R.string.briefing_length))
+                    ChoiceChips(BriefingLength.entries, s.briefingLength, { stringResource(it.labelRes) }, { v -> edit { it.copy(briefingLength = v) } })
+                }
+                "NOTIFICATIONS" -> {
+                    if ((s.breaking || s.digest) && !canNotify) {
+                        Spacer(Modifier.height(16.dp))
+                        Hint(stringResource(R.string.notifications_off))
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            OutlinedButton(onClick = { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
+                                Text(stringResource(R.string.allow_notifications))
+                            }
+                        }
+                    }
+
+                    SectionTitle(stringResource(R.string.breaking_news))
+                    SwitchRow(stringResource(R.string.breaking_alerts), s.breaking) { v -> edit { it.copy(breaking = v) } }
+                    Hint(stringResource(R.string.breaking_hint))
+                    if (s.breaking) {
+                        SwitchRow(stringResource(R.string.quiet_nights), s.quietNights) { v -> edit { it.copy(quietNights = v) } }
+                        Text(stringResource(R.string.breaking_countries), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
+                        RegionPicker(s.breakingRegions) { l -> edit { it.copy(breakingRegions = l) } }
+                        Text(stringResource(R.string.alert_sensitivity), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
+                        ChoiceChips(Sensitivity.entries, s.sensitivity, { stringResource(it.labelRes) }, { v -> edit { it.copy(sensitivity = v) } })
+                        Text(stringResource(R.string.alert_words), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
+                        Hint(stringResource(R.string.alert_words_hint))
+                        WordEditor(
+                            s.alertWords,
+                            onRemove = { w -> edit { it.copy(alertWords = it.alertWords - w) } },
+                            onAdd = { w -> edit { if (w in it.alertWords) it else it.copy(alertWords = it.alertWords + w) } },
+                        )
+                    }
+
+                    SectionTitle(stringResource(R.string.digest))
+                    SwitchRow(stringResource(R.string.digest_switch), s.digest) { v -> edit { it.copy(digest = v) } }
+                    Hint(stringResource(R.string.digest_hint))
+                    if (s.digest) {
+                        Text(stringResource(R.string.digest_country), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
+                        ChoiceChips(
+                            listOf<Region?>(null) + Region.entries, s.digestRegion,
+                            { if (it == null) "📍 " + stringResource(R.string.where_i_am) else "${it.flag} ${regionName(it)}" },
+                            { r -> edit { it.copy(digestRegion = r) } },
+                        )
+                        Text(stringResource(R.string.digest_times), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            s.digestTimes.forEach { t ->
+                                FilterChip(
+                                    selected = true,
+                                    onClick = { edit { it.copy(digestTimes = it.digestTimes - t) } },
+                                    label = { Text(timeLabel(t) + "  ✕") },
+                                )
+                            }
+                            OutlinedButton(onClick = {
+                                TimePickerDialog(context, { _, h, m ->
+                                    val v = h * 60 + m
+                                    edit { if (v in it.digestTimes) it else it.copy(digestTimes = (it.digestTimes + v).sorted()) }
+                                }, 9, 0, true).show()
+                            }) { Text(stringResource(R.string.add_time)) }
                         }
                     }
                 }
-            }
-            AddOutlet(s) { line -> edit { it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line) } }
-            if (s.customOutlets.isNotEmpty()) {
-                Hint(stringResource(R.string.your_outlets))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    s.customMap().forEach { (r, list) ->
-                        list.forEach { p ->
-                            FilterChip(
-                                selected = true,
-                                onClick = { edit { it.copy(customOutlets = it.customOutlets - customLine(r, p)) } },
-                                label = { Text("${r.flag} ${p.name}  ✕") },
-                            )
+                "LOOK" -> {
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        SectionTitle(stringResource(R.string.language))
+                        var lang by remember { mutableStateOf(appLanguage(context).take(2)) }
+                        ChoiceChips(
+                            listOf("", "en", "tr"), lang,
+                            { if (it.isEmpty()) stringResource(R.string.lang_phone) else if (it == "en") "English" else "Türkçe" },
+                            { lang = it; setAppLanguage(context, it) },
+                        )
+                    }
+
+                    SectionTitle(stringResource(R.string.theme))
+                    ChoiceChips(AppThemeMode.entries, s.theme, { stringResource(it.labelRes) }, { v -> edit { it.copy(theme = v) } })
+                }
+                "OFFLINE" -> {
+                    SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v -> edit { it.copy(offlineAuto = v) } }
+                    Hint(stringResource(R.string.offline_hint))
+
+                    SectionTitle(stringResource(R.string.background))
+                    val power = remember { context.getSystemService(PowerManager::class.java) }
+                    var unlimited by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
+                    val battery = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+                        unlimited = power.isIgnoringBatteryOptimizations(context.packageName)
+                    }
+                    Hint(stringResource(if (unlimited) R.string.battery_ok else R.string.battery_limited))
+                    if (!unlimited) {
+                        OutlinedButton(onClick = {
+                            runCatching {
+                                battery.launch(
+                                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName))
+                                )
+                            }
+                        }) { Text(stringResource(R.string.battery_button)) }
+                    }
+                }
+                "WIDGET" -> {
+                    SectionTitle(stringResource(R.string.widget))
+                    Hint(stringResource(R.string.widget_hint))
+                }
+                "ABOUT" -> {
+                    SectionTitle(stringResource(R.string.about))
+                    var checking by remember { mutableStateOf(false) }
+                    var found by remember { mutableStateOf<Updates.Release?>(null) }
+                    var upToDate by remember { mutableStateOf(false) }
+                    Hint(stringResource(R.string.version, Updates.current(context).toInt()))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(enabled = !checking, onClick = {
+                            checking = true
+                            scope.launch { found = Updates.newer(context); upToDate = found == null; checking = false }
+                        }) { Text(stringResource(R.string.check_updates)) }
+                        found?.let { u ->
+                            Button(onClick = { Installer.start(context, scope, u) }) { Text(stringResource(R.string.update)) }
                         }
                     }
+                    if (upToDate) Hint(stringResource(R.string.up_to_date))
                 }
             }
-            val outletNames = remember(s.customOutlets) { (PUBLISHERS.values.flatten() + s.customMap().values.flatten()).map { it.name }.toSet() }
-            val hidden = s.muted.filter { it !in outletNames }
-            if (hidden.isNotEmpty()) {
-                SectionTitle(stringResource(R.string.hidden_sources))
-                Hint(stringResource(R.string.hidden_sources_hint))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    hidden.forEach { name ->
-                        FilterChip(selected = false, onClick = { edit { it.copy(muted = it.muted - name) } }, label = { Text(name) })
-                    }
-                }
-            }
-
-            if ((s.breaking || s.digest) && !canNotify) {
-                Spacer(Modifier.height(16.dp))
-                Hint(stringResource(R.string.notifications_off))
-                if (Build.VERSION.SDK_INT >= 33) {
-                    OutlinedButton(onClick = { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
-                        Text(stringResource(R.string.allow_notifications))
-                    }
-                }
-            }
-
-            SectionTitle(stringResource(R.string.breaking_news))
-            SwitchRow(stringResource(R.string.breaking_alerts), s.breaking) { v -> edit { it.copy(breaking = v) } }
-            Hint(stringResource(R.string.breaking_hint))
-            if (s.breaking) {
-                SwitchRow(stringResource(R.string.quiet_nights), s.quietNights) { v -> edit { it.copy(quietNights = v) } }
-                Text(stringResource(R.string.breaking_countries), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                RegionPicker(s.breakingRegions) { l -> edit { it.copy(breakingRegions = l) } }
-                Text(stringResource(R.string.alert_sensitivity), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
-                ChoiceChips(Sensitivity.entries, s.sensitivity, { stringResource(it.labelRes) }, { v -> edit { it.copy(sensitivity = v) } })
-                Text(stringResource(R.string.alert_words), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                Hint(stringResource(R.string.alert_words_hint))
-                WordEditor(
-                    s.alertWords,
-                    onRemove = { w -> edit { it.copy(alertWords = it.alertWords - w) } },
-                    onAdd = { w -> edit { if (w in it.alertWords) it else it.copy(alertWords = it.alertWords + w) } },
-                )
-            }
-
-            SectionTitle(stringResource(R.string.digest))
-            SwitchRow(stringResource(R.string.digest_switch), s.digest) { v -> edit { it.copy(digest = v) } }
-            Hint(stringResource(R.string.digest_hint))
-            if (s.digest) {
-                Text(stringResource(R.string.digest_country), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
-                ChoiceChips(
-                    listOf<Region?>(null) + Region.entries, s.digestRegion,
-                    { if (it == null) "📍 " + stringResource(R.string.where_i_am) else "${it.flag} ${regionName(it)}" },
-                    { r -> edit { it.copy(digestRegion = r) } },
-                )
-                Text(stringResource(R.string.digest_times), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    s.digestTimes.forEach { t ->
-                        FilterChip(
-                            selected = true,
-                            onClick = { edit { it.copy(digestTimes = it.digestTimes - t) } },
-                            label = { Text(timeLabel(t) + "  ✕") },
-                        )
-                    }
-                    OutlinedButton(onClick = {
-                        TimePickerDialog(context, { _, h, m ->
-                            val v = h * 60 + m
-                            edit { if (v in it.digestTimes) it else it.copy(digestTimes = (it.digestTimes + v).sorted()) }
-                        }, 9, 0, true).show()
-                    }) { Text(stringResource(R.string.add_time)) }
-                }
-            }
-
-            SectionTitle(stringResource(R.string.theme))
-            ChoiceChips(AppThemeMode.entries, s.theme, { stringResource(it.labelRes) }, { v -> edit { it.copy(theme = v) } })
-
-            SectionTitle(stringResource(R.string.open_with))
-            ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
-
-            SectionTitle(stringResource(R.string.listen_speed))
-            ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
-            SectionTitle(stringResource(R.string.briefing_length))
-            ChoiceChips(BriefingLength.entries, s.briefingLength, { stringResource(it.labelRes) }, { v -> edit { it.copy(briefingLength = v) } })
-            SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
-            Hint(stringResource(R.string.reading_default_hint))
-            SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
-            SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v -> edit { it.copy(offlineAuto = v) } }
-            Hint(stringResource(R.string.offline_hint))
-
-            SectionTitle(stringResource(R.string.muted_words))
-            Hint(stringResource(R.string.muted_words_hint))
-            WordEditor(
-                s.mutedWords,
-                onRemove = { w -> edit { it.copy(mutedWords = it.mutedWords - w) } },
-                onAdd = { w -> edit { if (w in it.mutedWords) it else it.copy(mutedWords = it.mutedWords + w) } },
-            )
-
-            SectionTitle(stringResource(R.string.background))
-            val power = remember { context.getSystemService(PowerManager::class.java) }
-            var unlimited by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
-            val battery = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-                unlimited = power.isIgnoringBatteryOptimizations(context.packageName)
-            }
-            Hint(stringResource(if (unlimited) R.string.battery_ok else R.string.battery_limited))
-            if (!unlimited) {
-                OutlinedButton(onClick = {
-                    runCatching {
-                        battery.launch(
-                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName))
-                        )
-                    }
-                }) { Text(stringResource(R.string.battery_button)) }
-            }
-
-            SectionTitle(stringResource(R.string.widget))
-            Hint(stringResource(R.string.widget_hint))
-
-            SectionTitle(stringResource(R.string.about))
-            var checking by remember { mutableStateOf(false) }
-            var found by remember { mutableStateOf<Updates.Release?>(null) }
-            var upToDate by remember { mutableStateOf(false) }
-            Hint(stringResource(R.string.version, Updates.current(context).toInt()))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(enabled = !checking, onClick = {
-                    checking = true
-                    scope.launch { found = Updates.newer(context); upToDate = found == null; checking = false }
-                }) { Text(stringResource(R.string.check_updates)) }
-                found?.let { u ->
-                    Button(onClick = { Installer.start(context, scope, u) }) { Text(stringResource(R.string.update)) }
-                }
-            }
-            if (upToDate) Hint(stringResource(R.string.up_to_date))
             Spacer(Modifier.height(32.dp))
         }
     }
@@ -1167,4 +1190,39 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
         }) { if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.add)) }
     }
     note?.let { Hint(it) }
+}
+
+/** Settings groups: id, title, what's inside. */
+private val SETTINGS_PAGES = listOf(
+    Triple("OUTLETS", R.string.set_outlets, R.string.set_outlets_sub),
+    Triple("TOPICS", R.string.set_topics, R.string.set_topics_sub),
+    Triple("READING", R.string.set_reading, R.string.set_reading_sub),
+    Triple("AUDIO", R.string.set_audio, R.string.set_audio_sub),
+    Triple("NOTIFICATIONS", R.string.set_notifications, R.string.set_notifications_sub),
+    Triple("LOOK", R.string.set_look, R.string.set_look_sub),
+    Triple("OFFLINE", R.string.set_offline, R.string.set_offline_sub),
+    Triple("WIDGET", R.string.set_widget, R.string.set_widget_sub),
+    Triple("ABOUT", R.string.set_about, R.string.set_about_sub),
+)
+
+@Composable
+private fun SettingsMenu(onOpen: (String) -> Unit) {
+    Column(Modifier.padding(top = 8.dp)) {
+        SETTINGS_PAGES.forEach { (id, title, sub) ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpen(id) }
+                    .padding(horizontal = 8.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(sub), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
 }
