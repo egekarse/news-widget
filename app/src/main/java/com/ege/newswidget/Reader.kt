@@ -137,7 +137,14 @@ object ArticleText {
             ?.takeIf { it.length > 40 }?.let { descriptions[a.link] = it }
         val lead = doc.selectFirst("meta[property=og:image]")?.absUrl("content").orEmpty().ifBlank { a.image }
         val body = ldBody(doc)
-        val r = ReadResult.Text(withLead(blocks(doc), lead))
+        var b = blocks(doc)
+        // The site's own copy of the text tells which paragraphs belong to the story: keep only those.
+        if (body != null) {
+            val key = norm(body)
+            val kept = b.filter { it !is Block.Para || key.contains(norm(it.text).take(60)) }
+            if (kept.filterIsInstance<Block.Para>().sumOf { it.text.length } >= body.length / 2) b = kept
+        }
+        val r = ReadResult.Text(withLead(b, lead))
         if (r.length > 200 && (body == null || r.length >= body.length / 2)) return r
         // The page's layout hid the text from us; its structured data still has it.
         if (body != null) return ReadResult.Text(withLead(paragraphsOf(body), lead))
@@ -173,8 +180,42 @@ object ArticleText {
         return url
     }
 
+    private fun norm(t: String) = t.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+
+    /** Lists of other stories, share bars, tags and the like, by their usual names (also Turkish ones). */
+    private val JUNK = Regex(
+        "related|recommend|most-?read|popular|trending|\\btags?\\b|share|social|newsletter|comment|breadcrumb|promo|" +
+            "outbrain|taboola|sponsor|sidebar|more-news|read-?also|also-?read|ilgili|diger-?haber|cok-?okunan|okunan|etiket|" +
+            "haber-?listesi|news-?list|son-?dakika-?list|gallery-?list|video-?list",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** How much of an element's text is links: lists of headlines are mostly links. */
+    private fun linkShare(e: org.jsoup.nodes.Element): Double {
+        val all = e.text().length
+        if (all == 0) return 0.0
+        return e.select("a").sumOf { it.text().length }.toDouble() / all
+    }
+
+    /** Drops a run of headline-like lines at the end: no closing full stop, or cut off with "...". */
+    private fun trimTail(out: List<Block>): List<Block> {
+        var end = out.size
+        while (end > 1) {
+            val b = out[end - 1]
+            if (b is Block.Img) { end--; continue }
+            val t = (b as Block.Para).text.trim()
+            val headline = t.length < 160 && (t.endsWith("...") || t.endsWith("…") || t.last() !in ".!?\"”’»)")
+            if (!headline) break
+            end--
+        }
+        return out.subList(0, end)
+    }
+
     private fun blocks(doc: Document): List<Block> {
         doc.select("script, style, noscript, nav, header, footer, aside, figcaption, form, iframe, button").remove()
+        doc.select("[class], [id]").filter { e ->
+            JUNK.containsMatchIn(e.className() + " " + e.id()) && e.select("p").size < 8 && e.tagName() != "body" && e.tagName() != "article"
+        }.forEach { runCatching { it.remove() } }
         val root = doc.selectFirst("article") ?: doc.selectFirst("[itemprop=articleBody]") ?: doc.body() ?: return emptyList()
         fun collect(r: org.jsoup.nodes.Element): List<Block> {
             val seen = HashSet<String>()
@@ -183,14 +224,16 @@ object ArticleText {
                 if (e.tagName() == "img") {
                     imageUrl(e)?.takeIf { pictures < 8 && seen.add(it) }?.let { pictures++; Block.Img(it) }
                 } else {
-                    e.text().trim().takeIf { it.length >= 25 && seen.add(it) }?.let { Block.Para(it) }
+                    e.text().trim().takeIf { it.length >= 25 && linkShare(e) < 0.6 && seen.add(it) }?.let { Block.Para(it) }
                 }
             }
         }
         val out = collect(root)
-        return if (out.filterIsInstance<Block.Para>().sumOf { it.text.length } < 400 && root !== doc.body()) {
-            doc.body()?.let { collect(it) }.orEmpty()
-        } else out
+        return trimTail(
+            if (out.filterIsInstance<Block.Para>().sumOf { it.text.length } < 400 && root !== doc.body()) {
+                doc.body()?.let { collect(it) }.orEmpty()
+            } else out,
+        )
     }
 }
 

@@ -173,7 +173,8 @@ class MainActivity : ComponentActivity() {
                     if (a == null) { android.util.Log.i("LahzaTest", "read $site -> no story"); continue }
                     val (shown, r) = ArticleText.loadBest(a, emptyList(), Region.TURKIYE)
                     val n = (r as? ReadResult.Text)?.length ?: 0
-                    android.util.Log.i("LahzaTest", "read $site -> ${r::class.simpleName} $n chars from ${shown.link.take(90)} | decoded ${GoogleLinks.decode(a.link)?.take(70)}")
+                    val last = (r as? ReadResult.Text)?.paragraphs?.lastOrNull()?.take(90)
+                    android.util.Log.i("LahzaTest", "read $site -> ${r::class.simpleName} $n chars from ${shown.link.take(90)} | ends: $last")
                 }
                 val top = runCatching { Feeds.topWithOutlets(Region.TURKIYE) }.getOrDefault(emptyList())
                 top.filter { Classify.of(it) != null }.take(12).forEach {

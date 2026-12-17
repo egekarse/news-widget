@@ -102,8 +102,8 @@ sleep 30; shot 16-update-install
 adb shell input keyevent 4
 sleep 2
 # Google News stories open with their outlet's text.
-adb shell am start -n $PKG/.MainActivity --es test_read "log.com.tr,haberturk.com,milliyet.com.tr,cnnturk.com,webtekno.com,ntv.com.tr" >/dev/null
-sleep 75
+adb shell am start -n $PKG/.MainActivity --es test_read "log.com.tr,haberturk.com,milliyet.com.tr,cnnturk.com,ntv.com.tr,tr.euronews.com,indyturk.com,dw.com/tr,bbc.com/turkce" >/dev/null
+sleep 110
 # Lahza's own browser with ads blocked.
 adb shell am start -n $PKG/.MainActivity --es test_browser "https://www.haberturk.com/" >/dev/null
 sleep 40; shot 17-browser-adblock
