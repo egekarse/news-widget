@@ -215,4 +215,8 @@
     <string name="outlet_added">Added %1$s. Its stories show in Latest and in top stories.</string>
     <string name="outlet_not_found">No news feed found on that site. Check the address and try again.</string>
     <string name="your_outlets">Your outlets. Tap one to remove it.</string>
+    <string name="battery_prompt_title">Keep Lahza up to date?</string>
+    <string name="battery_prompt_text">Battery saving can hold back the widget, breaking news and your 12:00 and 21:00 summaries. Let Lahza run in the background so they come on time.</string>
+    <string name="battery_prompt_yes">Allow</string>
+    <string name="battery_prompt_no">Not now</string>
 </resources>

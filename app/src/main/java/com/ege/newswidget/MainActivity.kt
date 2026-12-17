@@ -153,7 +153,11 @@ class MainActivity : ComponentActivity() {
     private fun handleExtras(intent: Intent?) {
         // Lets automated tests go straight to the news.
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
-            lifecycleScope.launch { editApp { it.copy(onboarded = true) } }
+            lifecycleScope.launch { editApp { it.copy(onboarded = true, batteryAskedAt = System.currentTimeMillis()) } }
+        }
+        // Tests show the battery prompt again.
+        if (intent?.getBooleanExtra("test_battery_prompt", false) == true) {
+            lifecycleScope.launch { editApp { it.copy(batteryAskedAt = 0L) } }
         }
         // Tests check that finding a site's feed works: logs what was found.
         intent?.getStringExtra("test_outlet")?.let { site ->
@@ -188,6 +192,54 @@ private fun Background(s: AppSettings) {
             if (Build.VERSION.SDK_INT >= 33 && !Breaking.canNotify(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
+    BatteryPrompt(s)
+}
+
+/**
+ * Asks on opening to let Lahza run in the background without battery limits, so the widget,
+ * alerts and digests come on time. "Allow" opens Android's own dialog for exactly that.
+ * Never shows once allowed; after "Not now" it waits 3 days.
+ */
+@Composable
+private fun BatteryPrompt(s: AppSettings) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val power = remember { context.getSystemService(android.os.PowerManager::class.java) }
+    var exempt by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
+    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) exempt = power.isIgnoringBatteryOptimizations(context.packageName)
+        }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+    var dismissed by remember { mutableStateOf(false) }
+    val due = System.currentTimeMillis() - s.batteryAskedAt > 3 * 24 * 3_600_000L
+    if (exempt || dismissed || !due || !s.onboarded || !s.askedNotif) return
+    fun later() {
+        dismissed = true
+        scope.launch { context.editApp { it.copy(batteryAskedAt = System.currentTimeMillis()) } }
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { later() },
+        title = { Text(stringResource(R.string.battery_prompt_title)) },
+        text = { Text(stringResource(R.string.battery_prompt_text)) },
+        confirmButton = {
+            TextButton(onClick = {
+                dismissed = true
+                runCatching {
+                    context.startActivity(
+                        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName)),
+                    )
+                }.onFailure {
+                    // Some phones hide that dialog: open the battery settings list instead.
+                    runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                }
+            }) { Text(stringResource(R.string.battery_prompt_yes)) }
+        },
+        dismissButton = { TextButton(onClick = { later() }) { Text(stringResource(R.string.battery_prompt_no)) } },
+    )
 }
 
 /** What a tap on a story, or its ⋮ menu, does. */

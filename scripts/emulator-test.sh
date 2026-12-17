@@ -83,6 +83,13 @@ adb shell input keyevent KEYCODE_MEDIA_NEXT
 sleep 3; shot 13-briefing-next
 adb shell input keyevent KEYCODE_MEDIA_STOP
 sleep 2
+# The battery prompt on opening, and where "Allow" leads.
+adb shell am start -n $PKG/.MainActivity --ez test_battery_prompt true >/dev/null
+sleep 6; shot 14-battery-prompt
+tap_text "allow"
+sleep 4; shot 15-battery-system
+adb shell input keyevent 4
+sleep 2
 # Adding outlets by their website: one with its own feed link, one bare domain.
 for site in reuters.com bbc.com sozcu.com.tr; do
   adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null

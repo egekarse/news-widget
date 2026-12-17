@@ -215,4 +215,8 @@
     <string name="outlet_added">%1$s eklendi. Haberleri En son ve öne çıkanlarda görünür.</string>
     <string name="outlet_not_found">Bu sitede haber akışı bulunamadı. Adresi kontrol edip tekrar deneyin.</string>
     <string name="your_outlets">Eklediğin kaynaklar. Kaldırmak için dokun.</string>
+    <string name="battery_prompt_title">Lahza güncel kalsın mı?</string>
+    <string name="battery_prompt_text">Pil tasarrufu widget\'ı, son dakika haberlerini ve 12:00 ile 21:00 özetlerini geciktirebilir. Zamanında gelmeleri için Lahza\'nın arka planda çalışmasına izin ver.</string>
+    <string name="battery_prompt_yes">İzin ver</string>
+    <string name="battery_prompt_no">Şimdi değil</string>
 </resources>
