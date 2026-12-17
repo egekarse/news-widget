@@ -20,8 +20,8 @@ jobs:
           python-version: "3.11"
       - run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
-          pip install --quiet torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet coqui-tts soundfile six && pip install --quiet "transformers==4.46.3"
+          pip install --quiet torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet TTS==0.22.0 soundfile six "transformers==4.40.2"
       - env:
           COQUI_TOS_AGREED: "1"
         run: |
