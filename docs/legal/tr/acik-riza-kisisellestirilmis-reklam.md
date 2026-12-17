@@ -1,0 +1,21 @@
+# Kişiselleştirilmiş Reklam İçin Açık Rıza Metni
+
+Sürüm 1.0 · Son güncelleme: 17 Aralık 2026
+
+Kesit'in ücretsiz sürümünde Reklam gösterilir. Bu metin, Reklamların ilgi alanlarınıza göre seçilmesi için isteğe bağlı açık rızanızı ister. Rıza vermezseniz Kesit'in tüm özelliklerini aynı şekilde kullanmaya devam edersiniz; yalnızca size ilgi alanlarınıza göre seçilmemiş Reklamlar gösterilir.
+
+## Neye rıza veriyorum?
+
+Kesit'i geliştiren ve işleten [AD SOYAD] ("Geliştirici") tarafından Kesit'te Reklam sunmak üzere kullanılan Google LLC'nin (Google AdMob); cihazımın reklam kimliğinin, IP adresimin ve buradan çıkarılan yaklaşık konumumun, cihaz ve işletim sistemi bilgilerimin ve Reklamlarla etkileşimlerimin, ilgi alanlarıma göre kişiselleştirilmiş Reklam gösterilmesi, bu Reklamların performansının ölçülmesi ve bu amaçla Google'ın diğer hizmetlerinden edindiği bilgilerle birlikte değerlendirilmesi amacıyla işlenmesine 6698 sayılı Kişisel Verilerin Korunması Kanunu md. 5/1 uyarınca açık rıza veriyorum.
+
+## Bilmem gerekenler
+
+- Rıza vermek isteğe bağlıdır ve Kesit'i kullanmanın veya Reklamsız Kesit'e abone olmanın şartı değildir.
+- Rıza vermezsem veya rızamı geri alırsam, Kesit'te yalnızca kişiselleştirilmemiş Reklamlar gösterilir. Kişiselleştirilmemiş Reklamlar da reklam kimliğimi ve IP adresimi; Reklamların gösterilmesi, ölçülmesi, gösterim sıklığının sınırlanması ve sahteciliğin önlenmesi için kullanır.
+- Google, kişiselleştirilmiş Reklam için verileri kendi gizlilik politikası (policies.google.com/privacy) uyarınca bağımsız veri sorumlusu olarak işler. Verilerin Google'a aktarılması, KVKK md. 9/4-(c) uyarınca standart sözleşmeyle yapılır.
+- Rızamı dilediğim zaman, hiçbir gerekçe göstermeden ve ücretsiz olarak Kesit'te Ayarlar > Gizlilik > Reklam tercihleri bölümünden geri alabilirim. Geri alma, geri alma anından sonraki Reklam istekleri için hemen uygulanır ve önceki işlemelerin hukuka uygunluğunu etkilemez.
+- Cihazımın reklam kimliğini Android ayarlarından ayrıca sıfırlayabilir veya silebilirim.
+- Rıza tercihim; rastgele oluşturulan bir rıza kimliği, tercihim, bu metnin sürümü ve tarihiyle birlikte, rızanın ispatı amacıyla kaydedilir ve tercihimi en son değiştirdiğim tarihten itibaren 10 yıl saklanır.
+- Ayrıntılı bilgi Kesit KVKK Aydınlatma Metni ve Gizlilik Politikasında yer alır.
+
+**[Kabul ediyorum]** **[Kabul etmiyorum]**

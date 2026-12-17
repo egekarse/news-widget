@@ -3,8 +3,8 @@ name: Build Kesit
 on:
   push:
     branches: [main]
-    # Voice experiments don't change the app.
-    paths-ignore: [".github/workflows/tts-*.yml", "tools/**"]
+    # Voice experiments and docs don't change the app.
+    paths-ignore: [".github/workflows/tts-*.yml", "tools/**", "docs/**", "AGENTS.md", "README.md"]
   workflow_dispatch:
 
 permissions:

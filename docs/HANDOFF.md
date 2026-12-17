@@ -1,0 +1,78 @@
+# Kesit: devir notu (17 Aralık 2026)
+
+Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Codex ile çalışabilmesi için yazıldı. Teknik kurallar `AGENTS.md`'de; bu belge nerede kaldığımızı ve sırada ne olduğunu anlatır.
+
+## Şu an durum
+
+- **Son sürüm:** build-87 ([Releases](https://github.com/egekarse/news-widget/releases/latest), dosya `Kesit.apk`). Emülatör testinden geçti. Eskisinin üzerine kurulur, ayarlar kalır.
+- **Ad:** Uygulamanın adı 17 Aralık'ta Kesit olarak kesinleşti. Ekranlar, bildirimler, widget ve indirme dosyası Kesit. Paket adı (`com.ege.newswidget`) ve Firebase projesi (`pulse-9353c`) bilerek aynı kaldı.
+- **Logo:** Uygulama ikonu, bildirim ikonu ve temalı ikon onaylanan Kesit logosuyla (Dilim) değişti (commit 8a9026a). Kaynak SVG'ler `docs/brand/` içinde. Renkler: Obsidyen `#111317`, Sıcak Krem `#F4F1EA`, Kiremit `#EB4E2D`. K harfi ve yazı tipi Ege'nin görselinden; dilim kesiği K'nın 50° açısı ve boşluğu.
+
+### Bitenler
+
+- Oynatıcı: uygulama genelinde görünen çubuk, arka planda çalma, hız, ±15 sn, önceki/sonraki, uyku zamanlayıcı, kapatma (X).
+- Ses: yazgı female-04 telefonda çalışıyor (yaklaşık 150 MB, Wi-Fi ile iner); EMA ve telefonun sesi yedek.
+- Gündem (yalnızca önemli haberler, boş haberler eleniyor), Bana özel (menünün en üstünde, tamamen kişisel), ülke sekmeleri (varsayılan Türkiye + Dünya, "+" ile 10 ülke).
+- Yabancı haberlerin Türkçe çevirisi (ML Kit, telefonda). Ayarlarda "Çevirme, orijinal dilde göster" seçeneği, okuyucuda "Orijinali göster".
+- Sabah sesli gündemi rafa kaldırıldı: menüden ve ayarlardan gizli, kodu duruyor (`Morning.SHOWN = false`). Bir kullanıcı kitlesi oluşursa yeniden düşünülecek. Gemini ile 1.000 kullanıcıya sesli özet maliyeti hesaplandı: kişiye özel yaklaşık 3.000 $/ay, haber başına ortak ses yaklaşık 250 $/ay, telefonda yazgı 0 $.
+- İlk 3 bildirimi (12:00 ve 21:00): spor filtresi "Fenerbahçeli" gibi ekli kelimeleri de yakalıyor; görünüm düzenlendi (girintili maddeler, iki yana yaslı metin, uzun kelimeler hecesinden bölünüyor).
+- Reklamlar (AdMob, Google test kimlikleri): akışta yaklaşık her 7 haberde bir ve okuyucunun sonunda, "Reklam" etiketli kart. Geçiş reklamı yok; widget, bildirim ve oynatıcıda reklam yok. Reklamdan önce Google onay penceresi (UMP), ayarlarda reklam gizlilik seçenekleri.
+- Reklamsız abonelik (Google Play Faturalandırma): ürün `pulse_ad_free`, temel planlar `monthly` ve `yearly`. Play'den kurulmadıkça "kullanılamıyor" yazar.
+- Reklam engelleyici kontrolü: Google Play yalnızca başka uygulamaların reklamlarını engellemeyi yasaklıyor; Kesit'in kendi tarayıcısında site reklamlarını engellemek serbest.
+- Hukuki metinler (TR + EN, 8 metin) hazır: `docs/legal/`. Avukat notlarının tamamı Ege'nin proje klasöründe (`AVUKAT-NOTLARI.md`); yayından önceki işler aşağıda.
+
+### Bilinen sorunlar
+
+- **Test reklamı emülatörde yüklenmiyor:** "Incorrect native ad response. Click actions were not properly specified" hatası, Google'ın forumlarında emülatörlerde bilinen bir durum. Gerçek telefonda 7. haberden sonra "Test Ad" kartı görünmeli. Ege'nin telefonda kontrol etmesi bekleniyor; görünmezse ilk iş bu.
+- **APK büyük (yaklaşık 142 MB):** test sürümü tüm işlemci türlerini içeriyor (onnxruntime, ML Kit, reklam SDK'sı). Play için AAB'ye geçince işlemciye göre bölünür ve küçülür.
+- **Emülatör testi takılabiliyor:** bir kez `am start -W` 55 dakika takıldı; artık her başlatma 90 saniyeyle sınırlı. Test yaklaşık 30 dakika sürüyor.
+- **Reklam onayı ile hukuki metin uyuşmuyor:** kod Google'ın UMP penceresini kullanıyor; avukat notları eşit "Kabul ediyorum / Kabul etmiyorum" düğmeli kendi rıza ekranımızı ve Firestore'da rıza kaydını istiyor (aşağıda madde 4 ve 5). Yayından önce karar verilmeli.
+- **Gündem öncesi/sonrası listesi** Ege'ye henüz gönderilmedi (önce KPSS kılavuzu, dizi fragmanı gibi haberler giriyordu; şimdi kırmızı bülten iadesi, BoE faiz kararı, Ataşehir yangını gibi önemli haberler).
+
+## Sıradaki işler (öncelik sırasıyla)
+
+1. Ege telefonda test reklamını görürse: bir sonraki iş yok, görmezse reklam yüklemesini telefonda incele.
+2. Ege AdMob kimliklerini verince: `AndroidManifest.xml` içindeki `APPLICATION_ID` ve `Ads.kt` içindeki `NATIVE_UNIT` değerlerini değiştir (test kimlikleri yerine).
+3. Play'e hazırlık: imzalı AAB derlemesi (aynı imza anahtarı), sürüm notları, Play sayfası metinleri (mağaza başlığı fikri: "Kesit: Haber Özeti").
+4. Yayından hemen önce hukuki metinleri uygulamaya bağla (aşağıdaki liste). Ege: "en son ekleriz yayınlamadan önce".
+5. İsteğe bağlı: Ege kendi sesiyle yazgı eğitmek isterse RTX 5080 deneme adımları `tools/yazgi_finetune_smoke.py` içinde.
+
+## Yayından önce uygulamada yapılacaklar (avukat notları, bölüm 4)
+
+1. Kendi kendini güncellemeyi kaldır: Play sürümünden `Updates.kt` ve `REQUEST_INSTALL_PACKAGES` izni çıkmalı (Play bunu reddeder).
+2. Okuma geçmişi senkronize edilmesin: `Account.kt` içindeki `LOCAL_ONLY` listesine `"read"` eklenmeli.
+3. Ayarlar > Hukuki Metinler bölümü; ilk açılışta Kullanım Koşulları onayı (sürüm ve tarih cihazda, hesap varsa hesapta saklanır); hesap açma ekranında Aydınlatma Metni bağlantısı.
+4. Reklam rıza ekranı: AdMob başlamadan önce, eşit "Kabul ediyorum" ve "Kabul etmiyorum" düğmeleri; Ayarlar > Gizlilik > Reklam tercihleri'nden değiştirilebilir. Rıza yoksa kişiselleştirilmemiş reklam (npa=1).
+5. Rıza kaydı: Firestore'da `consents` koleksiyonu (rastgele kimlik, tercih, metin sürümü, zaman); kural yalnızca oluşturma ve kendi kaydını güncellemeye izin vermeli.
+6. AdMob: "Reklam" etiketi (var), AD_ID izni; arabulucu ağ eklenirse metinler güncellenmeli.
+7. Abonelik ekranında Abonelik Koşulları bağlantısı ve cayma hakkı onay kutusu; Ayarlar > Reklamsız Kesit > Aboneliği yönet / Aboneliği geri yükle.
+8. 3 ayda bir Ege'nin çalıştıracağı silme betiği (Firebase Admin SDK): 24 ay girişsiz hesaplar, 30 günde doğrulanmayan e-posta hesapları, 30 günden eski anonim kimlikler, 10 yılı geçen rıza kayıtları.
+9. Firebase: Ege'nin Google hesabında iki adımlı doğrulama, Firebase konsolunda veri işleme şartlarının kabulü, standart sözleşme.
+10. Ayar adları metinlerle aynı olmalı: Ayarlar > Hesap > Hesabımı sil, Ayarlar > Kişiselleştirme, Ayarlar > Lisanslar.
+11. Metinler bir web adresinde yayımlanmalı (ücretsiz seçenek: GitHub Pages), eski sürümler `/gizlilik/arsiv` altında.
+12. `Interests.kt`'deki "Nothing leaves the phone" yorumu düzeltilmeli (giriş yapılmışsa puanlar hesaba kaydediliyor).
+
+### Yayından önce kontroller
+
+- Google'ın KVKK standart sözleşmesini imzalayıp imzalamadığı belirsiz; Firebase desteğinden Türkiye standart sözleşmesi istenmeli. İmzalanmazsa Gizlilik Politikası 8.2, Aydınlatma Metni 4. bölüm ve Açık Rıza metni değişir.
+- Barselona'ya taşındıktan sonra yayına çıkılırsa: VERBİS kaydı, Türkiye'de veri sorumlusu temsilcisi ve GDPR metinlere eklenmeli.
+- Gemini ücretsiz katmanı AEA, İsviçre ve Birleşik Krallık'ta kullanılamaz; Play dağıtımı yalnızca Türkiye ile sınırlı varsayıldı. Uygulama 18+.
+- Play Console Veri Güvenliği formu ve beyanlar avukat notlarının 5. bölümünde.
+- Metinlerdeki boşluklar (ad, adres, telefon, e-posta, KEP, web adresi, vergi numarası) Ege tarafından doldurulacak.
+
+## Ege'nin kendi adımları
+
+1. **AdMob:** hesabı aç, şartları kabul et, uygulama kimliğini ve reklam birimi kimliğini ver.
+2. **Play Console:** geliştirici hesabı; `pulse_ad_free` aboneliği, `monthly` ve `yearly` planları (yıllık = aylığın 10 katı).
+3. **Ayrı bir stüdyo Google hesabı** (Play Console, AdMob ve Firebase için).
+4. **TÜRKPATENT:** "Kesit" için 9, 35, 38, 41 ve 42. sınıflarda marka araştırması ve başvuru. Not: Kesit adlı bir Mac uygulaması var; kesit.com ve kesit.app alınmış.
+5. **Alan adı:** getkesit.com.
+6. İsteğe bağlı: RTX 5080'de kendi sesiyle yazgı deneme testi.
+
+## Ege ile çalışma şekli
+
+- Türkçe yaz; sade ve kısa.
+- En iyi seçeneği (ücretsizler dahil) seç, kısaca söyle ve uygula. Gereksiz token harcama.
+- Ege'nin önerdiği bir ad yalnızca kontrol içindir; açıkça onaylamadan hiçbir şeyi yeniden adlandırma.
+- Para harcatan, şart kabul eden, hesap açan ya da geri alınamayan her şeyden önce Ege'ye sor.
+- Kapiş projesine (egekarse/sideby) dokunma.

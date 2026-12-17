@@ -1,0 +1,40 @@
+# Kesit Hesabının ve Verilerin Silinmesi
+
+Son güncelleme: 17 Aralık 2026
+
+Bu sayfa, Kesit Hesabınızı ve Hesabınıza bağlı verileri nasıl silebileceğinizi açıklar. Kesit'i geliştiren ve işleten: [AD SOYAD].
+
+## Kesit uygulamasından silme
+
+1. Kesit'i açın.
+2. Ayarlar > Hesap bölümüne gidin.
+3. **Hesabımı sil**'e dokunun ve onaylayın.
+
+Güvenlik nedeniyle Google sizden yeniden giriş yapmanızı isteyebilir. Silme işlemi onayınızla hemen gerçekleşir.
+
+## Kesit yüklü değilse silme talebi
+
+Kesit'i cihazınıza yeniden yüklemeden de Hesabınızın silinmesini isteyebilirsiniz. Kesit Hesabınıza kayıtlı e-posta adresinizden [E-POSTA ADRESİ] adresine "Kesit hesabımı sil" konulu bir e-posta gönderin. Talebinizin Hesap sahibinden geldiği doğrulandıktan sonra Hesabınız en geç 30 gün içinde silinir ve size e-postayla bildirilir.
+
+## Silinen veriler
+
+- Ad soyadınız, e-posta adresiniz, giriş bilgileriniz ve Firebase kullanıcı kimliğiniz,
+- Hesabınıza kaydedilen Kesit ayarları, kaydedilen haberler ve ilgi alanı puanları.
+
+Bu veriler canlı sistemlerden hemen, Google'ın yedekleme sistemlerinden ise Google ile yapılan veri işleme sözleşmesinde öngörülen süre içinde kalıcı olarak silinir.
+
+## Saklanmaya devam eden veriler
+
+- **Reklamsız Kesit satın alma kayıtları:** Vergi mevzuatı uyarınca satın alma yılını izleyen yılbaşından itibaren 10 yıl saklanır.
+- **Reklam tercihi kaydı:** Rızanın ispatı amacıyla, tercihin en son değiştirildiği tarihten itibaren 10 yıl saklanır. Bu kayıt adınızı veya e-posta adresinizi içermez.
+- **Başvuru ve destek yazışmaları:** Talebin sonuçlandığı tarihten itibaren 3 yıl saklanır.
+
+## Hesabın silinmesi aboneliği sona erdirmez
+
+Reklamsız Kesit aboneliğiniz Google hesabınıza bağlıdır ve Kesit Hesabının silinmesiyle sona ermez. Aboneliği iptal etmek için Google Play uygulamasında Ödemeler ve abonelikler > Abonelikler bölümünü kullanın.
+
+## Cihazınızdaki veriler
+
+Kesit'in cihazınızda tuttuğu ayarlar, kaydedilen haberler, okuma geçmişi ve indirilen dosyalar, Kesit'i cihazınızdan kaldırdığınızda veya cihaz ayarlarından Kesit'in verilerini temizlediğinizde silinir.
+
+Ayrıntılı bilgi için Kesit Gizlilik Politikası: [WEB ADRESİ]/gizlilik
