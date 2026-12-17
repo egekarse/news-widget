@@ -56,10 +56,21 @@ object AiSummary {
     /** Saves a new summary for everyone. Needs a (silent, anonymous) sign-in; skipped if that isn't on. */
     private suspend fun share(id: String, text: String) {
         withTimeoutOrNull(6_000) {
-            runCatching {
-                val auth = FirebaseAuth.getInstance()
+            val auth = FirebaseAuth.getInstance()
+            val data = mapOf("t" to text.take(700), "at" to FieldValue.serverTimestamp())
+            val first = runCatching {
                 if (auth.currentUser == null) auth.signInAnonymously().await()
-                store().document(id).set(mapOf("t" to text.take(700), "at" to FieldValue.serverTimestamp())).await()
+                store().document(id).set(data).await()
+            }
+            // The project deletes anonymous accounts after 30 days; then this phone just gets a new one.
+            // Nothing is kept on an anonymous account, so nothing is lost.
+            if (first.isFailure && auth.currentUser?.isAnonymous == true) runCatching {
+                val alive = runCatching { auth.currentUser?.reload()?.await() }.isSuccess
+                if (!alive) {
+                    auth.signOut()
+                    auth.signInAnonymously().await()
+                    store().document(id).set(data).await()
+                }
             }
         }
     }
