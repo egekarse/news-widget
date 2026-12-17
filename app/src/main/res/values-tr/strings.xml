@@ -267,4 +267,19 @@
     <string name="single_breaking_hint">Yalnızca birçok kaynak verdiğinde değil, bir kaynak bir haberi son dakika olarak verdiğinde de uyarır. Her uyarıda başlık ve özü anlatan bir cümle olur.</string>
     <string name="alerts_per_hour">Bir saatte en fazla son dakika uyarısı</string>
     <string name="trending">ÇOK KONUŞULUYOR</string>
+    <string name="set_account">Hesap</string>
+    <string name="set_account_sub">Ayarların yeni telefonda da kalsın diye giriş yap</string>
+    <string name="account_why">Giriş yapmak isteğe bağlı. Giriş yaparsan ayarların, kaydettiğin haberler ve Pulse\'un öğrendikleri yedeklenir, telefon değiştirirsen geri gelir.</string>
+    <string name="sign_in_google">Google ile giriş yap</string>
+    <string name="signed_in_as">%1$s olarak giriş yapıldı</string>
+    <string name="last_synced">Hesabına kaydedildi: %1$s</string>
+    <string name="sync_now">Şimdi kaydet</string>
+    <string name="sign_out">Çıkış yap</string>
+    <string name="delete_account">Hesabımı sil</string>
+    <string name="delete_account_text">Pulse hesabın ve içinde kayıtlı her şey silinir. Bu telefondaki ayarlar kalır.</string>
+    <string name="delete">Sil</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="account_failed">Olmadı. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="privacy">Gizlilik</string>
+    <string name="privacy_note">Giriş yapmadıkça Pulse senin hakkında hiçbir şey saklamaz. Giriş yaparsan Google hesabının e-postası ve adı, Pulse ayarların, kaydettiğin haberler ve okuma tercihlerin yalnızca yedeklemek ve başka telefonda geri getirmek için Google Firebase\'te saklanır. Veriler Türkiye dışında tutulabilir. Hiçbir şey satılmaz veya paylaşılmaz. Hesabını ve bu verileri istediğin zaman buradan silebilirsin.</string>
 </resources>

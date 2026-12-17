@@ -52,6 +52,10 @@ adb shell input keyevent 4
 sleep 2
 tap_text "notifications"
 sleep 3; shot 07c-settings-notifications
+adb shell input keyevent 4
+sleep 2
+tap_text "account"
+sleep 3; shot 07d-settings-account
 adb shell cmd uimode night yes
 sleep 3
 adb shell am force-stop $PKG

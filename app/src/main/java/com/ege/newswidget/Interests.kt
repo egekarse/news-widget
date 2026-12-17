@@ -73,6 +73,14 @@ object Interests {
     @Synchronized
     fun score(a: Article): Float = features(a).sumOf { (k, w) -> ((scores[k] ?: 0f) * w).toDouble() }.toFloat()
 
+    /** Reads the scores again, e.g. after they came back from the user's account. */
+    @Synchronized
+    fun reload(ctx: Context) {
+        scores.clear(); loaded = false
+        load(ctx)
+        version.value++
+    }
+
     @Synchronized
     fun reset(ctx: Context) {
         scores.clear()

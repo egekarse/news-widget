@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "60260775416",
+    "project_id": "pulse-9353c",
+    "storage_bucket": "pulse-9353c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:60260775416:android:775859232fe8aef26a920d",
+        "android_client_info": {
+          "package_name": "com.ege.newswidget"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "60260775416-pq2b21qlclu46gpnu6ojq7alnuvvc2ud.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ege.newswidget",
+            "certificate_hash": "032b6df2ccd70bdd66b44b696e57c9171795812f"
+          }
+        },
+        {
+          "client_id": "60260775416-hrrc1p4rpbilrpo54o5s6q8mkr575h5p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAqw4MsL3Bf9Hcv2uEVS2XOCTOXfxRhSkI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "60260775416-hrrc1p4rpbilrpo54o5s6q8mkr575h5p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

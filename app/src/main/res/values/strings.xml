@@ -267,4 +267,19 @@
     <string name="single_breaking_hint">Also alerts when one outlet runs a story as breaking news, not only when several outlets carry it. Each alert shows the headline and one sentence with the gist.</string>
     <string name="alerts_per_hour">Most breaking alerts in an hour</string>
     <string name="trending">MUCH TALKED ABOUT</string>
+    <string name="set_account">Account</string>
+    <string name="set_account_sub">Sign in to keep your settings on a new phone</string>
+    <string name="account_why">Signing in is optional. With it, your settings, saved stories and what Pulse learned about you are backed up, and come back if you change phones.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="signed_in_as">Signed in as %1$s</string>
+    <string name="last_synced">Saved to your account at %1$s</string>
+    <string name="sync_now">Save now</string>
+    <string name="sign_out">Sign out</string>
+    <string name="delete_account">Delete my account</string>
+    <string name="delete_account_text">This deletes your Pulse account and everything saved in it. The settings on this phone stay.</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="account_failed">That didn\'t work. Check your connection and try again.</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_note">Pulse stores nothing about you unless you sign in. If you do, it keeps your Google account\'s email and name, your Pulse settings, saved stories and reading preferences in Google Firebase, only to back them up and bring them back on another phone. Data may be stored outside Türkiye. Nothing is sold or shared. You can delete your account and this data here at any time.</string>
 </resources>

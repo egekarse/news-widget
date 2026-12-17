@@ -241,6 +241,73 @@ private fun Background(s: AppSettings) {
         }
     }
     BatteryPrompt(s)
+    // Signed in: changes are saved to the account a few seconds after they're made.
+    val user by Account.user.collectAsState()
+    val learned by Interests.version.collectAsState()
+    LaunchedEffect(Unit) { Account.refresh() }
+    LaunchedEffect(user, s, learned) {
+        if (user == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(8_000)
+        runCatching { Account.upload(context) }
+    }
+}
+
+/** Sign in with Google to keep settings on a new phone; sign out; delete the account. */
+@Composable
+private fun AccountPage() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val user by Account.user.collectAsState()
+    val synced by Account.lastSync.collectAsState()
+    var busy by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    val failed = stringResource(R.string.account_failed)
+    fun run(block: suspend () -> Unit) {
+        busy = true; note = null
+        scope.launch {
+            runCatching { block() }.onFailure { e ->
+                // Closing Google's account picker isn't an error worth showing.
+                if (e !is androidx.credentials.exceptions.GetCredentialCancellationException) note = failed
+            }
+            busy = false
+        }
+    }
+    val u = user
+    if (u == null) {
+        SectionTitle(stringResource(R.string.set_account))
+        Hint(stringResource(R.string.account_why))
+        Button(enabled = !busy, onClick = { run { Account.signIn(context) } }, modifier = Modifier.padding(top = 8.dp)) {
+            Text(stringResource(R.string.sign_in_google))
+        }
+    } else {
+        SectionTitle(stringResource(R.string.signed_in_as, u.email))
+        if (synced > 0) Hint(stringResource(R.string.last_synced, java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(synced))))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            OutlinedButton(enabled = !busy, onClick = { run { Account.upload(context) } }) { Text(stringResource(R.string.sync_now)) }
+            OutlinedButton(enabled = !busy, onClick = { Account.signOut() }) { Text(stringResource(R.string.sign_out)) }
+        }
+        TextButton(enabled = !busy, onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 8.dp)) {
+            Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error)
+        }
+    }
+    if (busy) CircularProgressIndicator(Modifier.padding(top = 12.dp).size(24.dp), strokeWidth = 2.dp)
+    note?.let { Hint(it) }
+    SectionTitle(stringResource(R.string.privacy))
+    Hint(stringResource(R.string.privacy_note))
+    if (confirmDelete) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_account)) },
+            text = { Text(stringResource(R.string.delete_account_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; run { Account.delete(context) } }) {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
 }
 
 /**
@@ -1234,6 +1301,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     SectionTitle(stringResource(R.string.widget))
                     Hint(stringResource(R.string.widget_hint))
                 }
+                "ACCOUNT" -> AccountPage()
                 "PERSONAL" -> {
                     SectionTitle(stringResource(R.string.set_personal))
                     SwitchRow(stringResource(R.string.personalize_switch), s.personalize) { v -> edit { it.copy(personalize = v) } }
@@ -1327,6 +1395,7 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
 
 /** Settings groups: id, title, what's inside. */
 private val SETTINGS_PAGES = listOf(
+    Triple("ACCOUNT", R.string.set_account, R.string.set_account_sub),
     Triple("OUTLETS", R.string.set_outlets, R.string.set_outlets_sub),
     Triple("TOPICS", R.string.set_topics, R.string.set_topics_sub),
     Triple("READING", R.string.set_reading, R.string.set_reading_sub),
