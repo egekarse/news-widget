@@ -67,6 +67,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -483,7 +484,7 @@ private object NewsCache {
     }
 }
 
-/** Loads a list once, keeps it for 10 minutes, and refreshes on pull. */
+/** Loads a list, keeps it for 3 minutes, and refreshes on pull and whenever the app comes back. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FeedView(
@@ -498,10 +499,20 @@ private fun FeedView(
     var force by remember(key) { mutableStateOf(false) }
     var reload by remember(key) { mutableIntStateOf(0) }
 
+    // Coming back to the app checks again, so the list is never older than a few minutes.
+    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(owner, key) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) reload++
+        }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+
     LaunchedEffect(key, reload) {
         val cached = NewsCache.load(context, key)
         if (articles == null && cached != null) articles = cached.second
-        if (!force && cached != null && System.currentTimeMillis() - cached.first < 10 * 60_000) return@LaunchedEffect
+        if (!force && cached != null && System.currentTimeMillis() - cached.first < 3 * 60_000) return@LaunchedEffect
         force = false
         loading = true; failed = false
         runCatching {
