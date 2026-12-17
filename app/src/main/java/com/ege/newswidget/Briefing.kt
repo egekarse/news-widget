@@ -22,6 +22,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.util.Locale
+import kotlinx.coroutines.flow.first
 
 /** An audio briefing: reads stories aloud one after another, also with the screen off. */
 object Briefing {
@@ -57,6 +58,7 @@ class BriefingService : Service() {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var index = 0
+    private var speed = 100
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -88,6 +90,7 @@ class BriefingService : Service() {
     }
 
     private fun init() {
+        scope.launch { speed = runCatching { appStore.data.first().appSettings().speechRate }.getOrDefault(100) }
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 ready = true
@@ -114,7 +117,7 @@ class BriefingService : Service() {
             TextCache.get(this, a)?.second?.paragraphs?.take(2)?.joinToString(" ").orEmpty()
         }.take(700)
         val text = listOf(a.source, a.title, more).filter { it.isNotBlank() }.joinToString(". ")
-        engine.language = if (text.any { it in "ğışĞİŞ" }) Locale.forLanguageTag("tr") else Locale.getDefault()
+        Voice.prepare(engine, text, speed)
         engine.stop()
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "story$index")
         Briefing.state.value = Briefing.State(index, q.size, a.title, true)

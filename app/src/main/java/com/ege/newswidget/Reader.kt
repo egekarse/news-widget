@@ -201,8 +201,7 @@ fun ReaderScreen(
         if (speaking) { tts.value?.stop(); speaking = false; return }
         val text = listOf(shown.title) + paras
         val start = { engine: TextToSpeech ->
-            val turkish = text.joinToString(" ").any { it in "ğışĞİŞ" }
-            engine.language = if (turkish) Locale.forLanguageTag("tr") else Locale.getDefault()
+            Voice.prepare(engine, text.joinToString(" "), s.speechRate)
             text.forEachIndexed { i, t -> engine.speak(t, TextToSpeech.QUEUE_ADD, null, "p$i") }
             speaking = true
         }
@@ -332,6 +331,8 @@ fun ReaderScreen(
                     ReaderTheme.entries, s.readerTheme, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerTheme = v) } },
                     swatch = { t -> t.bg?.let { Color(it) } },
                 )
+                SectionTitle(stringResource(R.string.listen_speed))
+                ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
                 SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
                 SectionTitle(stringResource(R.string.open_with))
                 ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
@@ -339,3 +340,5 @@ fun ReaderScreen(
         }
     }
 }
+
+fun speedLabel(p: Int): String = "×" + (if (p % 100 == 0) "${p / 100}" else "%.2f".format(java.util.Locale.US, p / 100f).trimEnd('0'))

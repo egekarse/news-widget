@@ -864,6 +864,8 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
             SectionTitle(stringResource(R.string.open_with))
             ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
 
+            SectionTitle(stringResource(R.string.listen_speed))
+            ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
             SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
             Hint(stringResource(R.string.reading_default_hint))
             SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }

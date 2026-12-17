@@ -49,6 +49,8 @@ data class AppSettings(
     val openMode: OpenMode = OpenMode.READER,
     val mutedWords: List<String> = emptyList(),
     val readerScale: Int = 100,
+    /** Listening speed in percent, for the reader and the audio briefing. */
+    val speechRate: Int = 100,
     val showImages: Boolean = true,
     val offlineAuto: Boolean = true,
     /** No breaking alerts from 23:00 to 07:00. */
@@ -91,6 +93,7 @@ private object AK {
     val openMode = stringPreferencesKey("open_mode")
     val mutedWords = stringPreferencesKey("muted_words")
     val readerScale = intPreferencesKey("reader_scale")
+    val speechRate = intPreferencesKey("speech_rate")
     val showImages = booleanPreferencesKey("show_images")
     val offlineAuto = booleanPreferencesKey("offline_auto")
     val quietNights = booleanPreferencesKey("quiet_nights")
@@ -127,6 +130,7 @@ fun Preferences.appSettings(): AppSettings {
         openMode = enumOr(this[AK.openMode], d.openMode),
         mutedWords = lines(this[AK.mutedWords]),
         readerScale = this[AK.readerScale] ?: d.readerScale,
+        speechRate = this[AK.speechRate] ?: d.speechRate,
         showImages = this[AK.showImages] ?: d.showImages,
         offlineAuto = this[AK.offlineAuto] ?: d.offlineAuto,
         quietNights = this[AK.quietNights] ?: d.quietNights,
@@ -160,6 +164,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.openMode] = s.openMode.name
     this[AK.mutedWords] = s.mutedWords.joinToString("\n")
     this[AK.readerScale] = s.readerScale
+    this[AK.speechRate] = s.speechRate
     this[AK.showImages] = s.showImages
     this[AK.offlineAuto] = s.offlineAuto
     this[AK.quietNights] = s.quietNights
