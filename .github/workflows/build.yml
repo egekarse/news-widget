@@ -6,6 +6,11 @@ on:
     # Voice experiments and docs don't change the app.
     paths-ignore: [".github/workflows/tts-*.yml", "tools/**", "docs/**", "AGENTS.md", "README.md"]
   workflow_dispatch:
+    inputs:
+      skip_test:
+        description: Skip the emulator test (low-risk changes)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -51,7 +56,7 @@ jobs:
   test:
     needs: build
     # Low-risk changes (icons, text, docs) skip the emulator: put [skip test] in the commit message.
-    if: ${{ !contains(github.event.head_commit.message, '[skip test]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[skip test]') && !inputs.skip_test }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
