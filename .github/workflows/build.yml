@@ -3,6 +3,8 @@ name: Build Pulse
 on:
   push:
     branches: [main]
+    # Voice experiments don't change the app.
+    paths-ignore: [".github/workflows/tts-*.yml"]
   workflow_dispatch:
 
 permissions:
