@@ -199,7 +199,7 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 val s0 = applicationContext.appStore.data.first().appSettings()
                 val found = runCatching { Breaking.find(Region.TURKIYE, s0, System.currentTimeMillis()) }.getOrDefault(emptyList())
-                val story = found.firstOrNull() ?: Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!).take(1)
+                val story = found.firstOrNull() ?: runCatching { Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!) }.getOrDefault(emptyList()).take(1)
                 val a = story.firstOrNull() ?: return@launch
                 val g = Breaking.gist(a, Region.TURKIYE)
                 android.util.Log.i("PulseTest", "breaking found ${found.size}; title: ${Breaking.cleanTitle(a.title)} | gist: $g")

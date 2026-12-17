@@ -39,7 +39,14 @@ object Classify {
         }
     }
 
-    private fun hits(text: String, words: List<String>) = words.count { w -> Regex("(^|\\W)" + Regex.escape(w) + "(\\W|$)").containsMatchIn(text) }
+    // One compiled pattern per word list, built once, instead of a new regex per word per story.
+    private val wordRx = HashMap<List<String>, Regex>()
+    private fun hits(text: String, words: List<String>): Int {
+        val rx = synchronized(wordRx) {
+            wordRx.getOrPut(words) { Regex("(^|\\W)(" + words.joinToString("|") { Regex.escape(it) } + ")(\\W|$)") }
+        }
+        return if (rx.containsMatchIn(text)) 1 else 0
+    }
 
     /** Whether a story's category is one the user turned off. Only the two that are easy to tell apart count. */
     fun hidden(a: Article, topics: List<String>): Boolean {
