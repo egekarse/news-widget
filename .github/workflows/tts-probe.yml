@@ -1,0 +1,18 @@
+name: TTS probe
+# Prints the model cards of Turkish voice models, to see how each runs and its licence.
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for r in freyavoice/Freya-TTS canberkkkkkk/ema-lightning canberkkkkkk/ema-tts elphi-si/elphi; do
+            echo "=================== $r"
+            curl -s "https://huggingface.co/api/models/$r" | python3 -c "import json,sys; d=json.load(sys.stdin); print('license:', d.get('cardData',{}).get('license'), '| tags:', d.get('tags')); print([s['rfilename'] for s in d.get('siblings',[])][:40])" || true
+            curl -sL "https://huggingface.co/$r/raw/main/README.md" | head -c 6000
+            echo
+          done
+          echo "=================== piper turkish voices"
+          curl -s "https://huggingface.co/api/models/rhasspy/piper-voices/tree/main/tr/tr_TR" | python3 -c "import json,sys; print([x['path'] for x in json.load(sys.stdin)])"
+          for v in dfki fahrettin fettah; do curl -sL "https://huggingface.co/rhasspy/piper-voices/raw/main/tr/tr_TR/$v/medium/MODEL_CARD" | head -c 800; echo; done
