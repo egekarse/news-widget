@@ -220,7 +220,7 @@
     <string name="battery_prompt_yes">Allow</string>
     <string name="battery_prompt_no">Not now</string>
     <string name="update_prompt_title">A new Pulse is ready</string>
-    <string name="update_prompt_text">Build %1$d is out. Update now? It installs over this one and keeps your settings.</string>
+    <string name="update_prompt_text">Version %1$d is ready to install. It brings new features and fixes; your settings and saved stories stay as they are.</string>
     <string name="update_now">Update now</string>
     <string name="update_downloading">Downloading the update…</string>
     <string name="update_failed">The update couldn\'t be downloaded. Try again from Settings > About.</string>
@@ -336,4 +336,11 @@
     <string name="morning_source">%1$s reports: %2$s.</string>
     <string name="ema_voice">Natural Turkish voice (EMA Lightning)</string>
     <string name="ema_voice_hint">Turkish is read by a 35 MB voice model on your phone, offline. It downloads once over Wi-Fi; until then, or for other languages, the phone\'s own voice reads. EMA Lightning by Canberk Aslan, Apache 2.0 licence.</string>
+    <string name="update_install">Install</string>
+    <string name="not_now">Not now</string>
+    <string name="updates_channel">Updates</string>
+    <string name="update_downloaded">Your Pulse update is downloaded</string>
+    <string name="update_tap_install">Tap to install it.</string>
+    <string name="update_ready_text">Install it now? Your settings and saved stories stay as they are.</string>
+    <string name="update_size">Download size: %1$s</string>
 </resources>

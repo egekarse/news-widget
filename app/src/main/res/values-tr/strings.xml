@@ -220,7 +220,7 @@
     <string name="battery_prompt_yes">İzin ver</string>
     <string name="battery_prompt_no">Şimdi değil</string>
     <string name="update_prompt_title">Pulse\'ın yenisi hazır</string>
-    <string name="update_prompt_text">%1$d sürümü çıktı. Şimdi güncellensin mi? Bunun üzerine kurulur, ayarların korunur.</string>
+    <string name="update_prompt_text">%1$d. sürüm yüklenmeye hazır. Yeni özellikler ve düzeltmelerle gelir; ayarların ve kaydettiklerin olduğu gibi kalır.</string>
     <string name="update_now">Şimdi güncelle</string>
     <string name="update_downloading">Güncelleme indiriliyor…</string>
     <string name="update_failed">Güncelleme indirilemedi. Ayarlar > Hakkında bölümünden tekrar dene.</string>
@@ -336,4 +336,11 @@
     <string name="morning_source">%1$s bildiriyor: %2$s.</string>
     <string name="ema_voice">Doğal Türkçe ses (EMA Lightning)</string>
     <string name="ema_voice_hint">Türkçe metinler telefonundaki 35 MB\'lık bir ses modeliyle, internetsiz okunur. Model bir kez Wi-Fi\'de iner; o zamana kadar ya da başka dillerde telefonun kendi sesi okur. EMA Lightning, Canberk Aslan, Apache 2.0 lisansı.</string>
+    <string name="update_install">Yükle</string>
+    <string name="not_now">Şimdi değil</string>
+    <string name="updates_channel">Güncellemeler</string>
+    <string name="update_downloaded">Pulse güncellemesi indirildi</string>
+    <string name="update_tap_install">Yüklemek için dokun.</string>
+    <string name="update_ready_text">Şimdi yüklensin mi? Ayarların ve kaydettiklerin olduğu gibi kalır.</string>
+    <string name="update_size">İndirme boyutu: %1$s</string>
 </resources>

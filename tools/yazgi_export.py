@@ -183,7 +183,7 @@ sf.write("out/sample-fp32.wav", a, 24000); print(f"ONNX fp32: {len(a)/24000:.1f}
 
 from onnxruntime.quantization import quantize_dynamic, QuantType
 for nm in ("prefill", "step", "head", "decoder"):
-    quantize_dynamic(f"out/{nm}.onnx", f"out/{nm}-int8.onnx", weight_type=QuantType.QInt8)
+    quantize_dynamic(f"out/{nm}.onnx", f"out/{nm}-int8.onnx", weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul", "Gemm"])
 Q = {nm: ort.InferenceSession(f"out/{nm}-int8.onnx", so, providers=["CPUExecutionProvider"]) for nm in ("prefill", "step", "head", "decoder")}
 t0 = time.time(); a = speak(passage, "female-04", Q); took = time.time() - t0
 sf.write("out/sample-int8.wav", a, 24000); print(f"ONNX int8: {len(a)/24000:.1f}s of audio in {took:.1f}s")

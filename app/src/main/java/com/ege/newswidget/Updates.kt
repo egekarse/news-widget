@@ -20,7 +20,10 @@ import java.net.URL
 object Updates {
     private const val LATEST = "https://api.github.com/repos/egekarse/news-widget/releases/latest"
 
-    data class Release(val number: Int, val apkUrl: String)
+    data class Release(val number: Int, val apkUrl: String, val bytes: Long = 0L) {
+        /** "12,4 MB" in the phone's own number style. */
+        fun size(): String = if (bytes <= 0) "" else String.format(java.util.Locale.getDefault(), "%.1f MB", bytes / 1_000_000.0)
+    }
 
     fun current(context: Context): Long =
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode }.getOrDefault(0L)
@@ -33,9 +36,8 @@ object Updates {
             val json = try { JSONObject(c.inputStream.bufferedReader().use { it.readText() }) } finally { c.disconnect() }
             val number = json.getString("tag_name").removePrefix("build-").toInt()
             val assets = json.getJSONArray("assets")
-            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
-                .first { it.getString("name").endsWith(".apk") }.getString("browser_download_url")
-            Release(number, apk)
+            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.first { it.getString("name").endsWith(".apk") }
+            Release(number, apk.getString("browser_download_url"), apk.optLong("size"))
         }.getOrNull()
     }
 
@@ -48,6 +50,10 @@ object Installer {
     /** Download progress 0..100 while downloading, else null. */
     val progress = MutableStateFlow<Int?>(null)
     val failed = MutableStateFlow(false)
+    /** A downloaded update waiting to be installed, e.g. when the download finished with Pulse in the background. */
+    val ready = MutableStateFlow<File?>(null)
+    /** Whether Pulse is on screen: Android only lets it open the installer then. */
+    @Volatile var foreground = false
     private var pending: File? = null
 
     fun start(context: Context, scope: CoroutineScope, u: Updates.Release) {
@@ -58,7 +64,11 @@ object Installer {
             progress.value = 0
             val file = withContext(Dispatchers.IO) { runCatching { download(app, u) }.getOrNull() }
             progress.value = null
-            if (file == null) failed.value = true else install(context, file)
+            when {
+                file == null -> failed.value = true
+                foreground -> install(app, file)
+                else -> { ready.value = file; notifyReady(app, file) }
+            }
         }
     }
 
@@ -89,8 +99,28 @@ object Installer {
         return out
     }
 
+    /** The download finished while Pulse was in the background: a notification that opens the installer. */
+    private fun notifyReady(context: Context, file: File) {
+        runCatching {
+            val nm = context.getSystemService(android.app.NotificationManager::class.java)
+            nm.createNotificationChannel(android.app.NotificationChannel("updates", context.getString(R.string.updates_channel), android.app.NotificationManager.IMPORTANCE_DEFAULT))
+            val open = android.app.PendingIntent.getActivity(
+                context, 77, Intent(context, MainActivity::class.java).putExtra("install_update", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            nm.notify(
+                7700,
+                android.app.Notification.Builder(context, "updates").setSmallIcon(R.drawable.ic_notification)
+                    .setContentTitle(context.getString(R.string.update_downloaded)).setContentText(context.getString(R.string.update_tap_install))
+                    .setContentIntent(open).setAutoCancel(true).build(),
+            )
+        }
+    }
+
     /** Opens the installer, or first Android's "install unknown apps" switch for Pulse. */
     fun install(context: Context, file: File) {
+        ready.value = null
+        runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(7700) }
         if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
             pending = file
             runCatching {

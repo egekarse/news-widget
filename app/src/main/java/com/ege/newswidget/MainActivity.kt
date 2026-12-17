@@ -113,9 +113,15 @@ class MainActivity : ComponentActivity() {
     private val opened = mutableStateOf<Article?>(null)
     private val openedReader = mutableStateOf(false)
 
+    override fun onPause() {
+        super.onPause()
+        Installer.foreground = false
+    }
+
     override fun onResume() {
         super.onResume()
         Installer.resume(this)
+        Installer.foreground = true
     }
 
     override fun onStop() {
@@ -175,6 +181,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleExtras(intent: Intent?) {
+        if (intent?.getBooleanExtra("install_update", false) == true) Installer.ready.value?.let { Installer.install(this, it) }
         if (intent?.getBooleanExtra("morning", false) == true) { Morning.clearNote(this); playMorning() }
         // Tests download the EMA voice, time it on this device and save a sample.
         if (intent?.getBooleanExtra("test_ema", false) == true) {
@@ -681,9 +688,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     ) {
         val openMenu = { scope.launch { drawer.open() }; Unit }
         when (screen) {
-            Screen.NEWS -> NewsScreen(s, topic, actions, openMenu, banner = {
-                update?.let { u -> UpdateBanner(u) { update = null } }
-            }) { screen = Screen.SEARCH }
+            Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
             Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
             Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
             Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
@@ -739,25 +744,6 @@ private fun BriefingBar() {
     }
 }
 
-@Composable
-private fun UpdateBanner(u: Updates.Release, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.primaryContainer) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.update_ready, u.number), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.later)) }
-            val scope = rememberCoroutineScope()
-            val p by Installer.progress.collectAsState()
-            Button(enabled = p == null, onClick = { Installer.start(context, scope, u) }) {
-                Text(p?.let { "$it%" } ?: stringResource(R.string.update))
-            }
-        }
-    }
-}
-
 /** Asks once per release, on opening, whether to update now; downloads and installs inside the app. */
 @Composable
 private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
@@ -783,18 +769,49 @@ private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
         )
         return
     }
-    if (u == null || dismissed || s.updateAskedFor >= u.number || !s.onboarded) return
+    // Downloaded while Pulse was in the background: offer to install it now.
+    val readyFile by Installer.ready.collectAsState()
+    readyFile?.let { f ->
+        UpdateDialog(
+            stringResource(R.string.update_downloaded), stringResource(R.string.update_ready_text),
+            onInstall = { Installer.install(context, f) }, onLater = { Installer.ready.value = null },
+        )
+        return
+    }
+    // A new release is offered once when the app opens; after "Not now" it waits a day before asking again.
+    val waited = System.currentTimeMillis() - s.updateAskedAt > 24 * 3_600_000L
+    if (u == null || dismissed || !s.onboarded || (s.updateAskedFor >= u.number && !waited)) return
     fun asked() {
         dismissed = true
-        scope.launch { context.editApp { it.copy(updateAskedFor = u.number) } }
+        scope.launch { context.editApp { it.copy(updateAskedFor = u.number, updateAskedAt = System.currentTimeMillis()) } }
     }
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = { asked() },
-        title = { Text(stringResource(R.string.update_prompt_title)) },
-        text = { Text(stringResource(R.string.update_prompt_text, u.number)) },
-        confirmButton = { TextButton(onClick = { asked(); Installer.start(context, scope, u) }) { Text(stringResource(R.string.update_now)) } },
-        dismissButton = { TextButton(onClick = { asked() }) { Text(stringResource(R.string.later)) } },
+    UpdateDialog(
+        stringResource(R.string.update_prompt_title),
+        stringResource(R.string.update_prompt_text, u.number) + if (u.bytes > 0) "\n" + stringResource(R.string.update_size, u.size()) else "",
+        onInstall = { asked(); Installer.start(context, scope, u) }, onLater = { asked() },
     )
+}
+
+/** The update question in Pulse's own style: what's ready, then Install or Not now. */
+@Composable
+private fun UpdateDialog(title: String, text: String, onInstall: () -> Unit, onLater: () -> Unit) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onLater) {
+        androidx.compose.material3.Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 6.dp) {
+            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Icon(painterResource(R.drawable.ic_notification), null, Modifier.padding(14.dp).size(28.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+                Spacer(Modifier.height(16.dp))
+                Text(title, style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Spacer(Modifier.height(8.dp))
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Spacer(Modifier.height(24.dp))
+                Button(onClick = onInstall, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.update_install)) }
+                TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.not_now)) }
+            }
+        }
+    }
 }
 
 @Composable

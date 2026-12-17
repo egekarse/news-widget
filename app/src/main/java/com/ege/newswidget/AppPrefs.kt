@@ -101,6 +101,7 @@ data class AppSettings(
     val batteryAskedAt: Long = 0L,
     /** The release the update prompt was last shown for, so it asks once per release. */
     val updateAskedFor: Int = 0,
+    val updateAskedAt: Long = 0L,
     /** Learn what the user likes and put the rest in the background. */
     val personalize: Boolean = true,
     /** Block ads and trackers in Pulse's own browser. */
@@ -166,6 +167,7 @@ private object AK {
     val lastSeen = longPreferencesKey("last_seen")
     val batteryAskedAt = longPreferencesKey("battery_asked_at")
     val updateAskedFor = intPreferencesKey("update_asked_for")
+    val updateAskedAt = longPreferencesKey("update_asked_at")
     val personalize = booleanPreferencesKey("personalize")
     val adBlock = booleanPreferencesKey("ad_block")
     val aiSummary = booleanPreferencesKey("ai_summary")
@@ -220,6 +222,7 @@ fun Preferences.appSettings(): AppSettings {
         lastSeen = this[AK.lastSeen] ?: 0L,
         batteryAskedAt = this[AK.batteryAskedAt] ?: 0L,
         updateAskedFor = this[AK.updateAskedFor] ?: 0,
+        updateAskedAt = this[AK.updateAskedAt] ?: 0L,
         personalize = this[AK.personalize] ?: d.personalize,
         adBlock = this[AK.adBlock] ?: d.adBlock,
         aiSummary = this[AK.aiSummary] ?: d.aiSummary,
@@ -271,6 +274,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.lastSeen] = s.lastSeen
     this[AK.batteryAskedAt] = s.batteryAskedAt
     this[AK.updateAskedFor] = s.updateAskedFor
+    this[AK.updateAskedAt] = s.updateAskedAt
     this[AK.personalize] = s.personalize
     this[AK.adBlock] = s.adBlock
     this[AK.aiSummary] = s.aiSummary
