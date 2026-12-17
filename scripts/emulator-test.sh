@@ -102,7 +102,7 @@ sleep 30; shot 16-update-install
 adb shell input keyevent 4
 sleep 2
 # Google News stories open with their outlet's text.
-adb shell am start -n $PKG/.MainActivity --es test_read "log.com.tr,haberturk.com,hurriyet.com.tr,ntv.com.tr,sozcu.com.tr" >/dev/null
+adb shell am start -n $PKG/.MainActivity --es test_read "log.com.tr,haberturk.com,milliyet.com.tr,cnnturk.com,webtekno.com,ntv.com.tr" >/dev/null
 sleep 75
 # Adding outlets by their website: one with its own feed link, one bare domain.
 for site in reuters.com bbc.com sozcu.com.tr; do

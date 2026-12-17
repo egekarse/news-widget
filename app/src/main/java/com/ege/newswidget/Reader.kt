@@ -97,8 +97,32 @@ object ArticleText {
                 val r = loadOne(o)
                 if (r is ReadResult.Text) return@withContext o to r
             }
-            a to (first ?: ReadResult.Unavailable)
+            // Nothing readable: show at least the outlet's own description of the story.
+            val shown = direct ?: a
+            shown.copy(summary = shown.summary.ifBlank { descriptions[shown.link].orEmpty() }) to (first ?: ReadResult.Unavailable)
         }
+
+    private val descriptions = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Many sites also put the article's text in their structured data. */
+    private fun ldBody(doc: Document): String? {
+        fun find(x: Any?): String? = when (x) {
+            is org.json.JSONObject -> x.optString("articleBody").takeIf { it.length > 200 }
+                ?: x.keys().asSequence().firstNotNullOfOrNull { find(x.opt(it)) }
+            is org.json.JSONArray -> (0 until x.length()).firstNotNullOfOrNull { find(x.opt(it)) }
+            else -> null
+        }
+        return doc.select("script[type=application/ld+json]").firstNotNullOfOrNull { s ->
+            runCatching { find(org.json.JSONTokener(s.data().trim()).nextValue()) }.getOrNull()
+        }
+    }
+
+    private fun paragraphsOf(text: String): List<Block> {
+        val clean = org.jsoup.parser.Parser.unescapeEntities(Jsoup.parse(text).text(), false)
+        val parts = clean.split(Regex("\\n+|\n+")).map { it.trim() }.filter { it.isNotBlank() }
+        val src = if (parts.size > 1) parts else Regex("(?<=[.!?])\\s+").split(clean).chunked(3).map { it.joinToString(" ") }
+        return src.filter { it.length >= 25 }.map { Block.Para(it) }
+    }
 
     private fun loadOne(a: Article): ReadResult {
         if (a.content.isNotBlank()) {
@@ -109,8 +133,14 @@ object ArticleText {
             Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Lahza").timeout(15_000).get()
         }.getOrNull() ?: return ReadResult.Unavailable
         if (isPaywalled(doc)) return ReadResult.Paywalled
+        doc.selectFirst("meta[property=og:description], meta[name=description]")?.attr("content")?.trim()
+            ?.takeIf { it.length > 40 }?.let { descriptions[a.link] = it }
         val lead = doc.selectFirst("meta[property=og:image]")?.absUrl("content").orEmpty().ifBlank { a.image }
+        val body = ldBody(doc)
         val r = ReadResult.Text(withLead(blocks(doc), lead))
+        if (r.length > 200 && (body == null || r.length >= body.length / 2)) return r
+        // The page's layout hid the text from us; its structured data still has it.
+        if (body != null) return ReadResult.Text(withLead(paragraphsOf(body), lead))
         return if (r.length > 200) r else ReadResult.Unavailable
     }
 
