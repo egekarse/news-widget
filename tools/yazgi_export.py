@@ -12,7 +12,7 @@ from yazgi_tts.synth import silence, pause_after
 
 root = snapshot_download("erkamk/yazgi-tts-1", allow_patterns=["config.json", "model.pt", "codec.pt", "voices/*"])
 tts = YazgiTTS(root, device="cpu")
-m, codec = tts.model.float().eval(), tts.codec.float().eval()
+m, codec = tts.model.float().eval().requires_grad_(False), tts.codec.float().eval().requires_grad_(False)
 cfg = m.cfg
 L_ = len(m.talker.blocks); H = cfg.heads; D = cfg.dim // cfg.heads
 os.makedirs("out/voices", exist_ok=True)
