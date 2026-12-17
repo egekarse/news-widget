@@ -1,0 +1,1 @@
+Converted to ONNX for Pulse (split into prefill/step/head/decoder graphs, int8 weight quantisation, sampling and overlap-add moved to the app). Modified from yazgı-tts-1 by Erkam Kavak, Apache-2.0.
