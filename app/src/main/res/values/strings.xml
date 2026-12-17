@@ -387,4 +387,12 @@
     <string name="translate_tr">Turkish</string>
     <string name="translate_off">Don\'t translate, show original</string>
     <string name="translate_hint">Headlines and articles from other countries are translated on your phone by Google ML Kit. Each language downloads once on Wi-Fi (about 30 MB); until then they show in the original.</string>
+    <string name="ad_label">Ad</string>
+    <string name="ad_free_title">Ad-free Pulse</string>
+    <string name="ad_free_hint">No ads anywhere in Pulse. Monthly, or yearly with two months free; cancel any time in Google Play.</string>
+    <string name="ad_free_active">You have ad-free Pulse. Thank you!</string>
+    <string name="ad_free_unavailable">Available when Pulse is installed from Google Play.</string>
+    <string name="ad_free_monthly">Monthly · %s</string>
+    <string name="ad_free_yearly">Yearly · %s</string>
+    <string name="ad_privacy">Ad privacy choices</string>
 </resources>

@@ -15,13 +15,24 @@ object Classify {
     private val SPORTS_PATH = Regex("/(spor|sport|sports|futbol|football|deportes|calcio|fussball|basketbol|basketball|skorer|sporarena)(/|-|$)", RegexOption.IGNORE_CASE)
     private val SPORTS_WORDS = listOf(
         "süper lig", "superlig", "maçı", "maçta", "maçın", "golü", "gol attı", "teknik direktör", "transfer", "derbi",
-        "fenerbahçe", "galatasaray", "beşiktaş", "trabzonspor", "başakşehir", "milli takım", "şampiyonlar ligi",
+        "beşiktaş", "milli takım", "şampiyonlar ligi",
         "avrupa ligi", "konferans ligi", "uefa", "fifa", "tff", "basketbol", "euroleague", "voleybol", "formula 1", "nba",
         "premier league", "la liga", "laliga", "serie a", "bundesliga", "champions league", "europa league", "world cup",
         "real madrid", "barcelona fc", "fc barcelona", "atlético", "manchester united", "manchester city",
         "chelsea", "juventus", "inter milan", "bayern", "psg", "tennis", "grand slam", "wimbledon",
         "fichaje", "entrenador", "golazo", "mundial de clubes",
     )
+    /**
+     * Clubs and sports roles, matched with any Turkish ending ("Fenerbahçeli", "Galatasaray'ın", "futbolcunun"),
+     * so a story about a player's tax debt or a club's finances counts as sports too.
+     */
+    private val SPORTS_STEMS = Regex(
+        "(^|\\W)(fenerbahçe|galatasaray|beşiktaşlı|beşiktaş'|trabzonspor|başakşehir|samsunspor|" +
+            "futbolcu|basketbolcu|voleybolcu|kaleci|antrenör)",
+    )
+    // Not the club: the district, the school, the university.
+    private val NOT_CLUB = Regex("belediye|üniversite|lisesi|ilçe|kaymakam", RegexOption.IGNORE_CASE)
+
     private val SHOWBIZ_SITES = listOf("magazin", "medyafaresi", "showtv", "starbilgi", "ntvmsnbc.com/magazin")
     private val SHOWBIZ_PATH = Regex("/(magazin|kelebek|televizyon|dizi|showbiz|entertainment|celebrity|gente|famosos)(/|-|$)", RegexOption.IGNORE_CASE)
     private val SHOWBIZ_WORDS = listOf("dizisi", "yeni bölüm", "fragman", "reyting", "ünlü oyuncu", "magazin", "netflix dizi", "sevdan bir ateş")
@@ -34,6 +45,7 @@ object Classify {
             SPORTS_SITES.any { it in where } || SPORTS_PATH.containsMatchIn(a.link) -> "SPORTS"
             SHOWBIZ_SITES.any { it in where } || SHOWBIZ_PATH.containsMatchIn(a.link) -> "ENTERTAINMENT"
             hits(title, SPORTS_WORDS) >= 1 && !title.contains("ekonomi") -> "SPORTS"
+            SPORTS_STEMS.containsMatchIn(title) && !NOT_CLUB.containsMatchIn(title) -> "SPORTS"
             hits(title, SHOWBIZ_WORDS) >= 1 -> "ENTERTAINMENT"
             else -> null
         }

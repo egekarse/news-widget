@@ -387,4 +387,12 @@
     <string name="translate_tr">Türkçe</string>
     <string name="translate_off">Çevirme, orijinal dilde göster</string>
     <string name="translate_hint">Diğer ülkelerin başlıkları ve haberleri telefonunda Google ML Kit ile çevrilir. Her dil bir kez Wi-Fi\'de iner (yaklaşık 30 MB); o zamana kadar orijinal dilde görünür.</string>
+    <string name="ad_label">Reklam</string>
+    <string name="ad_free_title">Reklamsız Pulse</string>
+    <string name="ad_free_hint">Pulse\'ın hiçbir yerinde reklam yok. Aylık ya da 2 ayı bedava yıllık; Google Play\'den istediğin zaman iptal edebilirsin.</string>
+    <string name="ad_free_active">Reklamsız Pulse kullanıyorsun. Teşekkürler!</string>
+    <string name="ad_free_unavailable">Pulse Google Play\'den kurulduğunda kullanılabilir.</string>
+    <string name="ad_free_monthly">Aylık · %s</string>
+    <string name="ad_free_yearly">Yıllık · %s</string>
+    <string name="ad_privacy">Reklam gizlilik seçenekleri</string>
 </resources>

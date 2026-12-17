@@ -1,6 +1,7 @@
 package com.ege.newswidget
 
 import android.Manifest
+import android.app.Activity
 import android.app.LocaleManager
 import android.app.TimePickerDialog
 import android.content.Context
@@ -154,6 +155,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Premium.start(this)
+        Ads.start(this)
         if (savedInstanceState == null) {
             opened.value = OpenArticle.read(intent)
             openedReader.value = OpenArticle.wantsReader(intent)
@@ -1084,6 +1087,7 @@ private fun ArticleList(
             val a = story.first()
             val forYou = learn && Interests.score(a) >= 2.5f
             ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, forYou, hot(story))
+            if ((i + 1) % Ads.EVERY == 0) NativeAdSlot()
         }
         if (quiet.isNotEmpty()) {
             item {
@@ -1626,6 +1630,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                             }
                         }
                     }
+                    AdFreeSection()
                     var licenses by remember { mutableStateOf(false) }
                     TextButton(onClick = { licenses = true }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.licenses)) }
                     if (licenses) LicensesDialog { licenses = false }
@@ -1633,6 +1638,30 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
             }
             Spacer(Modifier.height(32.dp))
         }
+    }
+}
+
+/** Ad-free Pulse: monthly or yearly, through Google Play; and the ads privacy choices where the law asks for them. */
+@Composable
+private fun AdFreeSection() {
+    val context = LocalContext.current
+    val adFree by Premium.adFree.collectAsState()
+    val plans by Premium.plans.collectAsState()
+    SectionTitle(stringResource(R.string.ad_free_title))
+    if (adFree) { Hint(stringResource(R.string.ad_free_active)); return }
+    Hint(stringResource(R.string.ad_free_hint))
+    if (plans.isEmpty()) { Hint(stringResource(R.string.ad_free_unavailable)) } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            plans[Premium.MONTHLY]?.let { (_, price) ->
+                OutlinedButton(onClick = { (context as? Activity)?.let { Premium.buy(it, Premium.MONTHLY) } }) { Text(stringResource(R.string.ad_free_monthly, price)) }
+            }
+            plans[Premium.YEARLY]?.let { (_, price) ->
+                Button(onClick = { (context as? Activity)?.let { Premium.buy(it, Premium.YEARLY) } }) { Text(stringResource(R.string.ad_free_yearly, price)) }
+            }
+        }
+    }
+    if (Ads.privacyOptionsRequired()) TextButton(onClick = { (context as? Activity)?.let { Ads.showPrivacyOptions(it) } }) {
+        Text(stringResource(R.string.ad_privacy))
     }
 }
 

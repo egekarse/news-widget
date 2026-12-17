@@ -473,6 +473,7 @@ fun ReaderScreen(
                     }
                 }
             }
+            item(key = "ad") { NativeAdSlot() }
             item {
                 OutlinedButton(onClick = { onOpenSite(shown) }, modifier = Modifier.padding(top = 16.dp)) {
                     Text(stringResource(R.string.reader_open_site, siteName))

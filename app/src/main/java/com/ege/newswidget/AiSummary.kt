@@ -90,9 +90,10 @@ object AiSummary {
 
     private fun clean(s: String?) = s?.trim()?.removeSurrounding("\"")?.trim()?.takeIf { it.length >= 20 }
     /** A notification line has to fit, so a longer answer is not used. */
-    private fun fits(s: String?) = s?.takeIf { it.length <= 95 }
+    private fun fits(s: String?, max: Int = 95) = s?.takeIf { it.length <= max }
 
-    private suspend fun askLine(id: String, prompt: String): String? = fits(ask(id, prompt, ::fits))
+    private suspend fun askLine(id: String, prompt: String, max: Int = 95): String? =
+        fits(ask(id, prompt) { fits(it, max) }, max)
 
     private suspend fun ask(id: String, prompt: String, ok: (String?) -> String? = { it }): String? {
         if (!enabled) return null
@@ -150,8 +151,8 @@ object AiSummary {
         }
     }
 
-    private fun oneLinePrompt(lang: String) =
-        "one sentence in $lang, at most 75 characters, that tells the news with its key detail (the number, name, " +
+    private fun oneLinePrompt(lang: String, chars: Int = 75) =
+        "one sentence in $lang, at most $chars characters, that tells the news with its key detail (the number, name, " +
             "place or decision), so a reader learns the news without opening it. No clickbait, no question, no " +
             "quotation marks, no source name. Only facts from the text."
 
@@ -159,30 +160,36 @@ object AiSummary {
      * One sentence that is the news itself with its key detail, for a notification: "2027 için asgari
      * ücret 38.000 lira oldu", not "Asgari ücret açıklandı".
      */
-    suspend fun oneLine(link: String, title: String, text: String): String? {
+    suspend fun oneLine(link: String, title: String, text: String, short: Boolean = false): String? {
         val l = lang(title + " " + text)
         val body = "\n\nHeadline: $title\n\nText:\n${text.take(3000)}"
+        val (chars, max, tag) = if (short) Triple(SHORT, SHORT_MAX, "s") else Triple(75, 95, "o")
         // Too long for a notification: ask once more for a shorter whole sentence instead of cutting it.
-        return askLine(key("o", link), "Write " + oneLinePrompt(l) + body)
-            ?: askLine(key("o", link), "Write " + oneLinePrompt(l).replace("at most 75 characters", "at most 60 characters, a short complete sentence") + body)
+        return askLine(key(tag, link), "Write " + oneLinePrompt(l, chars) + body, max)
+            ?: askLine(key(tag, link), "Write " + oneLinePrompt(l, chars * 4 / 5) + " Keep it a short complete sentence." + body, max)
     }
+
+    /** The digest's lines: short whole sentences, so three of them read tidily in one notification. */
+    const val SHORT = 60
+    const val SHORT_MAX = 70
 
     data class Item(val link: String, val title: String, val text: String)
 
     /** One-line gists for several stories with a single request (the digest), reusing any already made. */
-    suspend fun oneLines(items: List<Item>): List<String?> {
+    suspend fun oneLines(items: List<Item>, short: Boolean = false): List<String?> {
         if (!enabled || items.isEmpty()) return items.map { null }
-        val ids = items.map { key("o", it.link) }
+        val (chars, max, tag) = if (short) Triple(SHORT, SHORT_MAX, "s") else Triple(75, 95, "o")
+        val ids = items.map { key(tag, it.link) }
         val out = ids.map { id -> cache[id] ?: shared(id)?.also { cache[id] = it } }.toMutableList()
         val missing = items.indices.filter { out[it] == null }
         if (missing.isEmpty()) return out
         if (missing.size == 1) {
             val i = missing[0]
-            out[i] = oneLine(items[i].link, items[i].title, items[i].text)
+            out[i] = oneLine(items[i].link, items[i].title, items[i].text, short)
             return out
         }
         val prompt = buildString {
-            append("For each numbered news story below, write " + oneLinePrompt("the story's own language") + "\n")
+            append("For each numbered news story below, write " + oneLinePrompt("the story's own language", chars) + "\n")
             append("Answer with only a JSON array of ${missing.size} strings, in the same order.\n")
             missing.forEachIndexed { n, i ->
                 append("\n${n + 1}. Headline: ${items[i].title}\nText:\n${items[i].text.take(2000)}\n")
@@ -191,11 +198,11 @@ object AiSummary {
         val raw = generate(prompt) ?: return out
         val arr = runCatching { JSONArray(raw.substring(raw.indexOf('['), raw.lastIndexOf(']') + 1)) }.getOrNull() ?: return out
         missing.forEachIndexed { n, i ->
-            val s = fits(clean(arr.optString(n, ""))) ?: return@forEachIndexed
+            val s = fits(clean(arr.optString(n, "")), max) ?: return@forEachIndexed
             out[i] = s; cache[ids[i]] = s; share(ids[i], s)
         }
         // Any that came back too long get their own, shorter request.
-        missing.filter { out[it] == null }.forEach { i -> out[i] = oneLine(items[i].link, items[i].title, items[i].text) }
+        missing.filter { out[it] == null }.forEach { i -> out[i] = oneLine(items[i].link, items[i].title, items[i].text, short) }
         return out
     }
 }

@@ -1,0 +1,163 @@
+package com.ege.newswidget
+
+import android.app.Activity
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdLoader
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.nativead.MediaView
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdOptions
+import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Ads: native ads that look like Pulse's own story cards, marked "Reklam", every 7th story in lists and one at the end
+ * of an article. None in the widget, notifications or the player, and no full-screen ads. Google's consent form comes
+ * first where the law asks for it; without consent the ads aren't personalised. Ad-free subscribers see none.
+ *
+ * Google's test ad units until Pulse has its own AdMob account: swap [NATIVE_UNIT] and the APPLICATION_ID in the
+ * manifest then.
+ */
+object Ads {
+    const val NATIVE_UNIT = "ca-app-pub-3940256099942544/2247696110"
+    /** Lists show an ad after every this many stories. */
+    const val EVERY = 7
+
+    val ready = MutableStateFlow(false)
+    private val started = AtomicBoolean(false)
+    private var consent: ConsentInformation? = null
+
+    /** Asks for consent where needed, then starts the ads SDK. Called when the main screen opens. */
+    fun start(activity: Activity) {
+        val info = UserMessagingPlatform.getConsentInformation(activity).also { consent = it }
+        info.requestConsentInfoUpdate(activity, ConsentRequestParameters.Builder().build(), {
+            UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ -> if (info.canRequestAds()) initialize(activity) }
+        }, { _ -> if (info.canRequestAds()) initialize(activity) })
+        if (info.canRequestAds()) initialize(activity)
+    }
+
+    private fun initialize(context: Context) {
+        if (started.getAndSet(true)) return
+        CoroutineScope(Dispatchers.IO).launch {
+            MobileAds.initialize(context.applicationContext) { ready.value = true }
+        }
+    }
+
+    /** The privacy choices form, for the settings entry; only where the law asks for one. */
+    fun privacyOptionsRequired() =
+        consent?.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+
+    fun showPrivacyOptions(activity: Activity) = UserMessagingPlatform.showPrivacyOptionsForm(activity) { }
+
+    fun shows(): Boolean = ready.value && !Premium.adFree.value
+}
+
+/** One native ad in Pulse's card style; shows nothing when there's no ad or the user is ad-free. */
+@Composable
+fun NativeAdSlot(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val ready by Ads.ready.collectAsState()
+    val adFree by Premium.adFree.collectAsState()
+    if (!ready || adFree) return
+    var ad by remember { mutableStateOf<NativeAd?>(null) }
+    DisposableEffect(Unit) {
+        var alive = true
+        AdLoader.Builder(context, Ads.NATIVE_UNIT)
+            .forNativeAd { n -> if (alive) ad = n else n.destroy() }
+            .withAdListener(object : AdListener() { override fun onAdFailedToLoad(e: LoadAdError) {} })
+            .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
+            .build()
+            .loadAd(AdRequest.Builder().build())
+        onDispose { alive = false; ad?.destroy() }
+    }
+    val n = ad ?: return
+    val fg = MaterialTheme.colorScheme.onSurface.toArgb()
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
+    val accent = MaterialTheme.colorScheme.primary.toArgb()
+    val onAccent = MaterialTheme.colorScheme.onPrimary.toArgb()
+    val card = MaterialTheme.colorScheme.surfaceContainerLow.toArgb()
+    val label = context.getString(R.string.ad_label)
+    AndroidView(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        factory = { ctx -> adView(ctx, fg, muted, accent, onAccent, card, label) },
+        update = { v -> bind(v, n) },
+    )
+}
+
+private fun Context.dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+private fun adView(ctx: Context, fg: Int, muted: Int, accent: Int, onAccent: Int, card: Int, label: String): NativeAdView {
+    val root = NativeAdView(ctx)
+    val col = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(ctx.dp(14), ctx.dp(12), ctx.dp(14), ctx.dp(12))
+        background = GradientDrawable().apply { setColor(card); cornerRadius = ctx.dp(16).toFloat() }
+    }
+    val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+    val icon = ImageView(ctx).apply { layoutParams = LinearLayout.LayoutParams(ctx.dp(22), ctx.dp(22)).apply { marginEnd = ctx.dp(8) }; clipToOutline = true }
+    val badge = TextView(ctx).apply {
+        text = label; setTextColor(onAccent); textSize = 10f; typeface = Typeface.DEFAULT_BOLD
+        setPadding(ctx.dp(6), ctx.dp(1), ctx.dp(6), ctx.dp(1))
+        background = GradientDrawable().apply { setColor(accent); cornerRadius = ctx.dp(4).toFloat() }
+        layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ctx.dp(8) }
+    }
+    val advertiser = TextView(ctx).apply { setTextColor(muted); textSize = 12f; maxLines = 1 }
+    top.addView(icon); top.addView(badge); top.addView(advertiser)
+    val headline = TextView(ctx).apply { setTextColor(fg); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, ctx.dp(8), 0, ctx.dp(4)) }
+    val media = MediaView(ctx).apply { layoutParams = LinearLayout.LayoutParams(-1, ctx.dp(180)).apply { topMargin = ctx.dp(4) } }
+    val body = TextView(ctx).apply { setTextColor(muted); textSize = 14f; maxLines = 3; setPadding(0, ctx.dp(6), 0, 0) }
+    val cta = Button(ctx).apply {
+        setTextColor(onAccent); isAllCaps = false
+        background = GradientDrawable().apply { setColor(accent); cornerRadius = ctx.dp(20).toFloat() }
+        layoutParams = LinearLayout.LayoutParams(-2, ctx.dp(40)).apply { topMargin = ctx.dp(10) }
+    }
+    col.addView(top); col.addView(headline); col.addView(media); col.addView(body); col.addView(cta)
+    root.addView(col)
+    root.headlineView = headline; root.bodyView = body; root.callToActionView = cta; root.iconView = icon
+    root.advertiserView = advertiser; root.mediaView = media
+    return root
+}
+
+private fun bind(v: NativeAdView, n: NativeAd) {
+    (v.headlineView as TextView).text = n.headline
+    (v.bodyView as TextView).apply { text = n.body; visibility = if (n.body.isNullOrBlank()) View.GONE else View.VISIBLE }
+    (v.callToActionView as Button).apply { text = n.callToAction; visibility = if (n.callToAction.isNullOrBlank()) View.GONE else View.VISIBLE }
+    (v.advertiserView as TextView).text = n.advertiser ?: n.store ?: ""
+    (v.iconView as ImageView).apply { setImageDrawable(n.icon?.drawable); visibility = if (n.icon == null) View.GONE else View.VISIBLE }
+    v.mediaView?.mediaContent = n.mediaContent
+    v.setNativeAd(n)
+}

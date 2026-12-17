@@ -53,8 +53,8 @@ object Digest {
         wm.enqueueUniqueWork(WORK, if (afterCurrent) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE, req)
     }
 
-    /** One notification: a line for each story that says the news itself, without headlines. */
-    suspend fun post(context: Context, region: Region, stories: List<Article>, home: Region = region) {
+    /** One notification, a line for each story that says the news itself. Posts up to three of [stories] and returns the ones it used. */
+    suspend fun post(context: Context, region: Region, stories: List<Article>, home: Region = region): List<Article> {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.digest), NotificationManager.IMPORTANCE_DEFAULT)
@@ -65,12 +65,20 @@ object Digest {
         // Older versions posted each story on its own; clear those.
         (2001..2003).forEach { nm.cancel(it) }
         // All the digest's gists in one request to Gemini; stories already summarised come from the shared store.
+        // Each line is a short whole sentence, so the three read tidily and nothing is cut.
         val texts = stories.map { Breaking.gistText(it, home) }
-        val ai = AiSummary.oneLines(stories.mapIndexed { i, a -> AiSummary.Item(a.link, Breaking.cleanTitle(a.title), texts[i]) })
-        val lines = stories.mapIndexed { i, a ->
-            (ai[i] ?: Breaking.bestSentence(a, texts[i])).ifBlank { Breaking.cleanTitle(a.title) }
+        val ai = AiSummary.oneLines(stories.mapIndexed { i, a -> AiSummary.Item(a.link, Breaking.cleanTitle(a.title), texts[i]) }, short = true)
+        val max = AiSummary.SHORT_MAX
+        val short = stories.indices.map { i ->
+            val title = Breaking.cleanTitle(stories[i].title)
+            ai[i] ?: Breaking.bestSentence(stories[i], texts[i], max).ifBlank { title.takeIf { it.length <= max }.orEmpty() }
         }
-        val body = lines.joinToString("\n") { "• $it" }
+        // Stories with a short line come first; only if too few have one does a longer line fill in.
+        val order = stories.indices.sortedBy { if (short[it].isBlank()) 1 else 0 }.take(3).sorted()
+        val lines = order.map { i ->
+            short[i].ifBlank { Breaking.cleanTitle(stories[i].title) }
+        }
+        val body = bulleted(lines)
         nm.notify(
             2000,
             Notification.Builder(context, CHANNEL)
@@ -82,7 +90,27 @@ object Digest {
                 .setAutoCancel(true)
                 .build(),
         )
+        return order.map { stories[it] }
     }
+}
+
+/**
+ * Each story as its own bulleted paragraph: a wrapped line starts under the text, not under the bullet,
+ * and a small gap sits between stories, so they don't run together.
+ */
+fun bulleted(lines: List<String>): CharSequence {
+    val out = android.text.SpannableStringBuilder()
+    lines.forEachIndexed { i, line ->
+        if (i > 0) {
+            val gap = out.length
+            out.append("\n\n")
+            out.setSpan(android.text.style.RelativeSizeSpan(0.35f), gap + 1, gap + 2, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val start = out.length
+        out.append(line)
+        out.setSpan(android.text.style.BulletSpan(24), start, out.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+    return out
 }
 
 class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
@@ -99,10 +127,10 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             // Prefer stories that broke since the last digest, then fill from the rest of the top list.
             val since = s.lastDigestAt - 30 * 60_000L
             val pick = (unseen.filter { s.lastDigestAt == 0L || it.time == 0L || it.time > since } + unseen)
-                .distinctBy { it.link }.take(3)
-            if (pick.isNotEmpty() && Breaking.canNotify(ctx)) Digest.post(ctx, region, pick, s.home)
+                .distinctBy { it.link }.take(5)
+            val shown = if (pick.isNotEmpty() && Breaking.canNotify(ctx)) Digest.post(ctx, region, pick, s.home) else emptyList()
             ctx.editApp {
-                it.copy(lastDigestAt = System.currentTimeMillis(), digestSeen = it.digestSeen + pick.map { a -> Breaking.norm(a.title) })
+                it.copy(lastDigestAt = System.currentTimeMillis(), digestSeen = it.digestSeen + shown.map { a -> Breaking.norm(a.title) })
             }
         } catch (e: Exception) {
             if (runAttemptCount < 3) return Result.retry()

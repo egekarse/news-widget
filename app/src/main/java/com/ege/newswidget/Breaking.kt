@@ -144,12 +144,12 @@ object Breaking {
      * The sentence that says the most: numbers, names and amounts count for it; questions and
      * teaser phrases count against it.
      */
-    fun bestSentence(a: Article, text: String): String {
+    fun bestSentence(a: Article, text: String, max: Int = 95): String {
         val title = norm(cleanTitle(a.title))
         val clean = text.replace(PREFIX, "").replace(Regex("\\s+"), " ").trim()
         return Regex("(?<=[.!?])\\s+").split(clean).map { it.trim() }
             // Only whole sentences short enough for a notification line; nothing is cut.
-            .filter { it.length in 30..95 && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
+            .filter { it.length in 25..max && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
             .maxByOrNull { s ->
                 val digits = Regex("\\d+").findAll(s).count()
                 val names = s.split(' ').drop(1).count { w -> w.firstOrNull()?.isUpperCase() == true }

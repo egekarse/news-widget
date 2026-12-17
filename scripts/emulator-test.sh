@@ -25,10 +25,10 @@ PY
 adb install -r Pulse.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
-adb shell am start -W -n $PKG/.MainActivity
+timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 8; shot 00-welcome
 adb shell am force-stop $PKG
-adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
+timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 25; shot 01-news
 adb shell input swipe 900 1300 150 1300 250
 sleep 12; shot 02-next-tab
@@ -38,16 +38,16 @@ adb shell input keyevent 4
 LINK=$(curl -sL -A "Mozilla/5.0" https://feeds.bbci.co.uk/news/world/rss.xml | grep -o '<link><!\[CDATA\[[^]]*\|<link>[^<]*' | sed -n 3p | sed 's/<link>//; s/<!\[CDATA\[//; s/&amp;/\&/g')
 echo "Reader test link: $LINK"
 # By default a story opens on the outlet's site in Pulse's browser, with a reading mode button.
-adb shell am start -W -n $PKG/.MainActivity -a com.ege.newswidget.OPEN_ARTICLE -d "'$LINK'" --es title "'Reader test'" --es source "'BBC News'"
+timeout 90 adb shell am start -W -n $PKG/.MainActivity -a com.ege.newswidget.OPEN_ARTICLE -d "'$LINK'" --es title "'Reader test'" --es source "'BBC News'"
 sleep 15; shot 03b-story-in-browser
 adb shell input keyevent 4
 sleep 2
-adb shell am start -W -n $PKG/.MainActivity -a com.ege.newswidget.OPEN_ARTICLE -d "'$LINK'" --es title "'Reader test'" --es source "'BBC News'" --ez reader true
+timeout 90 adb shell am start -W -n $PKG/.MainActivity -a com.ege.newswidget.OPEN_ARTICLE -d "'$LINK'" --es title "'Reader test'" --es source "'BBC News'" --ez reader true
 sleep 15; shot 04-reader
 adb shell input swipe 500 1500 500 500 300
 sleep 2; shot 05-reader-scrolled
 adb shell am force-stop $PKG
-adb shell am start -W -n $PKG/.MainActivity --es screen settings
+timeout 90 adb shell am start -W -n $PKG/.MainActivity --es screen settings
 sleep 6; shot 06-settings
 tap_text "countries and outlets"
 sleep 3; shot 07-settings-outlets
@@ -64,22 +64,22 @@ sleep 3; shot 07d-settings-account
 adb shell cmd uimode night yes
 sleep 3
 adb shell am force-stop $PKG
-adb shell am start -W -n $PKG/.MainActivity
+timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 15; shot 07b-news-dark
 adb shell cmd uimode night no
-adb shell am start -W -n $PKG/.SettingsActivity --ei appWidgetId 7
+timeout 90 adb shell am start -W -n $PKG/.SettingsActivity --ei appWidgetId 7
 sleep 6; shot 08-widget-settings
 # Add the widget to the home screen through the launcher's own dialog, then look at it.
 adb shell input keyevent 3
 sleep 2
-adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true
+timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true
 sleep 4; shot 09-pin-dialog
 tap_text "add|add automatically|add to home screen"
 sleep 4
 adb shell input keyevent 3
 sleep 45; shot 10-widget-home
 # Audio briefing: start it from the app, pause it from the bar, then stop it.
-adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
+timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 12
 # The sort menu, then the headphone icon in the top bar (Pixel 6 screen, 1080 wide).
 adb shell input tap 880 210
