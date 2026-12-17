@@ -40,6 +40,8 @@ import java.util.concurrent.TimeUnit
  */
 object Morning {
     private const val WORK = "morning"
+    private const val NOTIFY = "morning-notify"
+    private const val RENDER = "morning-render"
     private const val CHANNEL = "morning"
     private const val NOTE_ID = 2100
 
@@ -183,33 +185,40 @@ object Morning {
         val minutes = ((chosen.sumOf { (p, b) -> seconds(Breaking.cleanTitle(p.a.title) + " " + b, s.speechRate).toDouble() } + 40) / 60).toInt().coerceAtLeast(1)
         val date = SimpleDateFormat("d MMMM EEEE", Locale.getDefault()).format(Date())
         val parts = mutableListOf(Part(ctx.getString(R.string.morning), ctx.getString(R.string.morning_intro, date, chosen.size, minutes)))
+        // Radio order: what this person follows first, then the day's other top stories.
+        val ordered = chosen.filter { it.first.why != "top" } + chosen.filter { it.first.why == "top" }
         var lastLabel = ""
-        val fillers = listOf(R.string.morning_next1, R.string.morning_next2, R.string.morning_next3)
-        chosen.forEachIndexed { i, (p, body) ->
+        val fillers = listOf(R.string.morning_next1, R.string.morning_next2, R.string.morning_next3, R.string.morning_next4, R.string.morning_next5)
+        ordered.forEachIndexed { i, (p, body) ->
+            val first = i == 0 && p.why != "top"
             val lead = when {
                 p.why == "k" -> ctx.getString(R.string.morning_keyword, p.label)
                 p.why == "saved" -> ctx.getString(R.string.morning_saved)
                 p.why == "topic" && p.label != lastLabel -> ctx.getString(R.string.morning_topic, p.label)
-                p.why == "top" && lastLabel != "top" -> ctx.getString(R.string.morning_top)
+                p.why == "top" && lastLabel != "top" -> ctx.getString(if (i == 0) R.string.morning_top_only else R.string.morning_top)
                 i == 0 -> ""
                 else -> ctx.getString(fillers[i % fillers.size])
             }
             lastLabel = if (p.why == "top") "top" else p.label
             val title = Breaking.cleanTitle(p.a.title).trimEnd('.')
             val head = if (p.a.source.isNotBlank()) ctx.getString(R.string.morning_source, p.a.source, title) else "$title."
-            parts += Part(title, listOf(lead, head, body).filter { it.isNotBlank() }.joinToString(" "), p.a.link, p.a.source)
+            val open = if (first) ctx.getString(R.string.morning_followed) else ""
+            parts += Part(title, listOf(open, lead, head, body).filter { it.isNotBlank() }.joinToString(" "), p.a.link, p.a.source)
         }
         parts += Part(ctx.getString(R.string.morning), ctx.getString(R.string.morning_outro))
-        // The natural Turkish voice: downloaded once, on Wi-Fi, so the briefing can use it.
-        if (s.emaVoice && EmaVoice.unmetered(ctx)) runCatching { EmaVoice.ensure(ctx) }
+        // The natural voice: downloaded once, on Wi-Fi, so the briefing can use it.
+        if (EmaVoice.unmetered(ctx)) Speech.ensure(ctx, s)
         Script(today(), parts, minutes, chosen.size, 0).also { save(ctx, it) }
     }
 
+    /** Made this long before the set time, so its audio is ready (and works offline) when the user wakes. */
+    private const val LEAD_MINUTES = 45
+
     fun schedule(context: Context, s: AppSettings, afterCurrent: Boolean = false) {
         val wm = WorkManager.getInstance(context)
-        if (!s.morning) { wm.cancelUniqueWork(WORK); return }
+        if (!s.morning) { wm.cancelUniqueWork(WORK); wm.cancelUniqueWork(NOTIFY); return }
         val req = OneTimeWorkRequestBuilder<MorningWorker>()
-            .setInitialDelay(Digest.delayToNext(listOf(s.morningTime)), TimeUnit.MILLISECONDS)
+            .setInitialDelay(Digest.delayToNext(listOf(Math.floorMod(s.morningTime - LEAD_MINUTES, 24 * 60))), TimeUnit.MILLISECONDS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
         wm.enqueueUniqueWork(WORK, if (afterCurrent) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE, req)
@@ -244,6 +253,66 @@ object Morning {
         nm.notify(NOTE_ID, n)
     }
 
+    /** Tells the user at the set time; at once if that has passed. */
+    fun notifyAt(ctx: Context, s: AppSettings) {
+        val cal = java.util.Calendar.getInstance()
+        val now = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        val wait = if (s.morningTime > now && s.morningTime - now <= LEAD_MINUTES + 30) Digest.delayToNext(listOf(s.morningTime)) else 0L
+        WorkManager.getInstance(ctx).enqueueUniqueWork(
+            NOTIFY, ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<MorningNotifyWorker>().setInitialDelay(wait, TimeUnit.MILLISECONDS).build(),
+        )
+    }
+
+    /** Carries on making the audio in a new run when one run's time is up. */
+    fun continueRender(ctx: Context) {
+        WorkManager.getInstance(ctx).enqueueUniqueWork(RENDER, ExistingWorkPolicy.APPEND_OR_REPLACE, OneTimeWorkRequestBuilder<MorningRenderWorker>().build())
+    }
+
+    private fun audioDir(ctx: Context) = File(ctx.filesDir, "morning-audio")
+
+    /** Part [i] of today's briefing as made ahead in [engine], or null. */
+    fun rendered(ctx: Context, i: Int, engine: String): FloatArray? = runCatching {
+        val d = audioDir(ctx)
+        val info = JSONObject(File(d, "info.json").readText())
+        if (info.getString("day") != today() || info.getString("engine") != engine) return null
+        val f = File(d, "$i.pcm").takeIf { it.exists() } ?: return null
+        val b = java.nio.ByteBuffer.wrap(f.readBytes()).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        FloatArray(b.remaining()) { b.get(it) / 32767f }
+    }.getOrNull()
+
+    /**
+     * Makes the natural voice's audio for today's briefing ahead of time, part by part, until [until] (uptime ms).
+     * True when every part is done.
+     */
+    fun render(ctx: Context, s: AppSettings, sc: Script, until: Long): Boolean {
+        val d = audioDir(ctx)
+        val engines = sc.parts.map { Speech.engine(ctx, s, it.text) }
+        val id = engines.firstNotNullOfOrNull { it }?.id ?: return true
+        val infoFile = File(d, "info.json")
+        val same = runCatching { JSONObject(infoFile.readText()).let { it.getString("day") == sc.day && it.getString("engine") == id } }.getOrDefault(false)
+        if (!same) { d.deleteRecursively(); d.mkdirs(); infoFile.writeText(JSONObject().put("day", sc.day).put("engine", id).toString()) }
+        for ((i, part) in sc.parts.withIndex()) {
+            val e = engines[i] ?: continue
+            if (e.id != id) continue
+            val f = File(d, "$i.pcm")
+            if (f.exists()) continue
+            if (android.os.SystemClock.uptimeMillis() > until) return false
+            val out = java.io.ByteArrayOutputStream()
+            fun put(a: FloatArray) {
+                val bb = java.nio.ByteBuffer.allocate(a.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                for (x in a) bb.putShort((x.coerceIn(-1f, 1f) * 32767f).toInt().toShort())
+                out.write(bb.array())
+            }
+            for (p in Speech.pieces(part.text)) {
+                put(e.synth(p)); put(FloatArray((e.rate * Speech.pauseAfter(p)).toInt()))
+            }
+            put(FloatArray(e.rate * 4 / 10))
+            val tmp = File(d, "$i.tmp"); tmp.writeBytes(out.toByteArray()); tmp.renameTo(f)
+        }
+        return true
+    }
+
     fun clearNote(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).cancel(NOTE_ID)
 }
 
@@ -254,8 +323,32 @@ class MorningWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         if (!s.morning) return Result.success()
         val sc = runCatching { Morning.prepare(ctx, s) }.getOrNull()
         if (sc == null && runAttemptCount < 2) return Result.retry()
-        sc?.let { Morning.notifyReady(ctx, it) }
+        if (sc != null) {
+            val done = runCatching { Morning.render(ctx, s, sc, android.os.SystemClock.uptimeMillis() + 7 * 60_000L) }.getOrDefault(true)
+            if (!done) Morning.continueRender(ctx)
+            Morning.notifyAt(ctx, s)
+        }
         Morning.schedule(ctx, ctx.appStore.data.first().appSettings(), afterCurrent = true)
+        return Result.success()
+    }
+}
+
+/** Goes on making the briefing's audio, about eight minutes per run. */
+class MorningRenderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val ctx = applicationContext
+        val s = ctx.appStore.data.first().appSettings()
+        val sc = Morning.todays(ctx) ?: return Result.success()
+        val done = runCatching { Morning.render(ctx, s, sc, android.os.SystemClock.uptimeMillis() + 7 * 60_000L) }.getOrDefault(true)
+        if (!done && runAttemptCount < 12) Morning.continueRender(ctx)
+        return Result.success()
+    }
+}
+
+/** Says the briefing is ready, at the time the user set. */
+class MorningNotifyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        Morning.todays(applicationContext)?.let { Morning.notifyReady(applicationContext, it) }
         return Result.success()
     }
 }

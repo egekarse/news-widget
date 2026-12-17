@@ -136,12 +136,28 @@ sleep 1
 adb shell am start -n $PKG/.MainActivity --ez test_ema true >/dev/null
 sleep 150
 adb pull /sdcard/Android/data/$PKG/files/ema-test.wav shots/ema-test.wav >/dev/null 2>&1 || true
-# The morning briefing: made from what's followed, then its notification.
+# Waits up to $2 seconds for a PulseTest log line.
+wait_log() { for _ in $(seq 1 $(( $2 / 5 ))); do adb logcat -d | grep -q "PulseTest.*$1" && return 0; sleep 5; done; return 1; }
+# The yazgı voice on the device: download, timing, and a sample.
+adb shell am start -n $PKG/.MainActivity --ez test_yazgi true >/dev/null
+wait_log "yazgi done" 600 || echo "yazgi test timed out"
+adb pull /sdcard/Android/data/$PKG/files/yazgi-test.wav shots/yazgi-test.wav >/dev/null 2>&1 || true
+# The player: an article read aloud, the bar staying at the bottom.
+adb shell am start -n $PKG/.MainActivity --ez test_player true >/dev/null
+sleep 25; adb exec-out screencap -p > shots/21-player.png
+adb shell cmd statusbar expand-notifications
+sleep 3; adb exec-out screencap -p > shots/22-player-notification.png
+adb shell cmd statusbar collapse
+sleep 20
+# The morning briefing: made from what's followed, its notification, then the whole thing in the natural voice.
 adb shell am start -n $PKG/.MainActivity --ez test_morning true >/dev/null
-sleep 90
+wait_log "morning [0-9]* stories" 180 || true
+sleep 3
 adb shell cmd statusbar expand-notifications
 sleep 3; adb exec-out screencap -p > shots/20-morning.png
 adb shell cmd statusbar collapse
+wait_log "morning audio saved" 1500 || echo "morning audio timed out"
+adb pull /sdcard/Android/data/$PKG/files/morning-sample.wav shots/morning-sample.wav >/dev/null 2>&1 || true
 sleep 1
 # Adding outlets by their website: one with its own feed link, one bare domain.
 for site in reuters.com bbc.com sozcu.com.tr; do

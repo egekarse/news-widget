@@ -51,7 +51,7 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -68,6 +68,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
           disable-animations: true
           script: bash scripts/emulator-test.sh
       - name: Share screenshots on the screenshots branch
@@ -79,6 +82,8 @@ jobs:
           git checkout --orphan screenshots
           git rm -rfq .
           cp /tmp/shots/* .
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          for f in *.wav; do [ -f "$f" ] && ffmpeg -loglevel error -y -i "$f" -b:a 64k "${f%.wav}.mp3" && rm "$f" || true; done
           git add -A
           git commit -qm "Screenshots of build ${{ github.run_number }}"
           git push -qf origin screenshots

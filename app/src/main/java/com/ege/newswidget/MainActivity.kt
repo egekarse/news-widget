@@ -32,6 +32,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -109,6 +112,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
 class MainActivity : ComponentActivity() {
+    /** Saves test audio as a WAV file for the emulator test to collect. */
+    private fun testWav(name: String, a: FloatArray, rate: Int) {
+        val f = java.io.File(getExternalFilesDir(null), name)
+        java.io.DataOutputStream(f.outputStream().buffered()).use { o ->
+            fun le32(v: Int) = o.write(byteArrayOf(v.toByte(), (v shr 8).toByte(), (v shr 16).toByte(), (v shr 24).toByte()))
+            fun le16(v: Int) = o.write(byteArrayOf(v.toByte(), (v shr 8).toByte()))
+            o.writeBytes("RIFF"); le32(36 + a.size * 2); o.writeBytes("WAVEfmt "); le32(16); le16(1); le16(1)
+            le32(rate); le32(rate * 2); le16(2); le16(16); o.writeBytes("data"); le32(a.size * 2)
+            for (x in a) le16((x.coerceIn(-1f, 1f) * 32767).toInt())
+        }
+    }
+
     /** A story from the widget or a notification, waiting to be shown. */
     private val opened = mutableStateOf<Article?>(null)
     private val openedReader = mutableStateOf(false)
@@ -218,7 +233,40 @@ class MainActivity : ComponentActivity() {
                 android.util.Log.i("PulseTest", "morning ${sc?.stories} stories, ~${sc?.minutes} min, made in ${(System.currentTimeMillis() - t0) / 1000}s")
                 sc?.parts?.take(4)?.forEach { android.util.Log.i("PulseTest", "morning part: " + it.text.take(300)) }
                 sc?.let { Morning.notifyReady(this@MainActivity, it) }
+                // The whole briefing in the natural voice, as one file to listen to.
+                if (sc != null) withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    val t1 = System.currentTimeMillis()
+                    val done = runCatching { Morning.render(applicationContext, s, sc, android.os.SystemClock.uptimeMillis() + 25 * 60_000L) }
+                        .onFailure { android.util.Log.w("PulseTest", "render failed", it) }.getOrDefault(false)
+                    val engine = sc.parts.firstNotNullOfOrNull { Speech.engine(applicationContext, s, it.text) }
+                    val all = sc.parts.indices.mapNotNull { i -> engine?.let { Morning.rendered(applicationContext, i, it.id) } }
+                    val audio = FloatArray(all.sumOf { it.size }).also { out -> var at = 0; all.forEach { it.copyInto(out, at); at += it.size } }
+                    android.util.Log.i("PulseTest", "morning audio ${engine?.id} done=$done ${audio.size / (engine?.rate ?: 1)}s in ${(System.currentTimeMillis() - t1) / 1000}s")
+                    if (engine != null) testWav("morning-sample.wav", audio, engine.rate)
+                    android.util.Log.i("PulseTest", "morning audio saved")
+                }
             }
+        }
+        if (intent?.getBooleanExtra("test_yazgi", false) == true) {
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                val t0 = System.currentTimeMillis()
+                val ok = YazgiVoice.ensure(applicationContext)
+                android.util.Log.i("PulseTest", "yazgi ready $ok after ${(System.currentTimeMillis() - t0) / 1000}s")
+                if (ok) runCatching {
+                    val text = "Günaydın! Bugün 17 Aralık Perşembe. THY'nin yolcu sayısı %12 arttı ve 3. çeyrekte 1.250.000 kişiye ulaştı. Trump, Google ve WhatsApp hakkında yeni bir açıklama yaptı."
+                    val t1 = System.currentTimeMillis()
+                    val a = Speech.pieces(text).flatMap { p -> listOf(YazgiVoice.speak(applicationContext, p).toList(), List((YazgiVoice.RATE * Speech.pauseAfter(p)).toInt()) { 0f }) }.flatten().toFloatArray()
+                    val took = (System.currentTimeMillis() - t1) / 1000f
+                    android.util.Log.i("PulseTest", "yazgi ${a.size / 24000f}s of audio in ${took}s")
+                    testWav("yazgi-test.wav", a, YazgiVoice.RATE)
+                }.onFailure { android.util.Log.w("PulseTest", "yazgi failed", it) }
+                android.util.Log.i("PulseTest", "yazgi done")
+            }
+        }
+        // The player: an article read aloud in the background, with the bar at the bottom.
+        if (intent?.getBooleanExtra("test_player", false) == true) {
+            val a = Article("Merkez Bankası faiz kararını açıkladı", "https://example.com/test", "Test Haber", System.currentTimeMillis())
+            Briefing.readArticle(this, a, listOf("Merkez Bankası bugün politika faizini yüzde kırk beşte sabit tuttu. Karar piyasalarda beklentilere uygun karşılandı.", "Ekonomistler, enflasyondaki düşüşün sürmesi halinde ilk indirimin şubatta gelebileceğini söylüyor."))
         }
         // Lets automated tests go straight to the news.
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
@@ -305,6 +353,7 @@ private fun Background(s: AppSettings) {
     LaunchedEffect(s.breaking) { if (s.breaking) Breaking.schedule(context) else Breaking.cancel(context) }
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
     LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
+    LaunchedEffect(s.voice) { if (s.voice != VoiceEngine.PHONE) Speech.scheduleDownload(context) }
     LaunchedEffect(s.offlineAuto) { Offline.schedule(context, s.offlineAuto) }
     LaunchedEffect(Unit) {
         if (!s.askedNotif && (s.breaking || s.digest)) {
@@ -687,6 +736,9 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         },
     ) {
         val openMenu = { scope.launch { drawer.open() }; Unit }
+        val playing by Briefing.state.collectAsState()
+        Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).then(if (playing != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
         when (screen) {
             Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
             Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
@@ -716,30 +768,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                 }
             }
         }
-    }
-}
-
-/** Shows what the audio briefing is reading, with its controls. */
-@Composable
-private fun BriefingBar() {
-    val context = LocalContext.current
-    val st by Briefing.state.collectAsState()
-    val b = st ?: return
-    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.secondaryContainer, tonalElevation = 3.dp) {
-        Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.briefing) + " · ${b.index + 1}/${b.total}", style = MaterialTheme.typography.labelMedium)
-                Text(b.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-            }
-            androidx.compose.material3.TextButton(onClick = { Briefing.command(context, BriefingService.PREV) }) { Text("⏮") }
-            androidx.compose.material3.TextButton(onClick = { Briefing.command(context, BriefingService.TOGGLE) }) { Text(if (b.playing) "⏸" else "▶") }
-            androidx.compose.material3.TextButton(onClick = { Briefing.command(context, BriefingService.NEXT) }) { Text("⏭") }
-            IconButton(onClick = { Briefing.command(context, BriefingService.STOP) }) {
-                Icon(painterResource(R.drawable.ic_stop), stringResource(R.string.reader_stop))
-            }
+        }
+        NowPlayingBar()
         }
     }
 }
@@ -874,7 +904,6 @@ private fun NewsScreen(
                 },
             )
         },
-        bottomBar = { BriefingBar() },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             banner()
@@ -1393,8 +1422,24 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         Text(stringResource(R.string.morning_length), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         ChoiceChips(listOf(5, 10, 15), s.morningMinutes, { stringResource(R.string.minutes_n, it) }, { v -> edit { it.copy(morningMinutes = v) } })
                     }
-                    SwitchRow(stringResource(R.string.ema_voice), s.emaVoice) { v -> edit { it.copy(emaVoice = v) } }
-                    Hint(stringResource(R.string.ema_voice_hint))
+                    SectionTitle(stringResource(R.string.voice_title))
+                    ChoiceChips(VoiceEngine.entries, s.voice, { stringResource(it.labelRes) }, { v ->
+                        edit { it.copy(voice = v) }; Speech.scheduleDownload(context)
+                    })
+                    if (s.voice == VoiceEngine.YAZGI) {
+                        Text(stringResource(R.string.voice_speaker), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
+                        val speakers = listOf("female-04", "female-01", "female-02", "female-03", "male-01", "male-02", "male-03", "male-04")
+                        ChoiceChips(speakers, s.speaker, { it.replace("female-0", "Kadın ").replace("male-0", "Erkek ") }, { v -> edit { it.copy(speaker = v) } })
+                    }
+                    val voiceReady = when (s.voice) {
+                        VoiceEngine.YAZGI -> YazgiVoice.ready(context)
+                        VoiceEngine.EMA -> EmaVoice.ready(context)
+                        VoiceEngine.PHONE -> true
+                    }
+                    if (s.voice != VoiceEngine.PHONE) Hint(
+                        stringResource(if (voiceReady) R.string.voice_ready else R.string.voice_waiting) + ". " +
+                            stringResource(R.string.voice_hint, YazgiFiles.MEGABYTES),
+                    )
                     SectionTitle(stringResource(R.string.listen_speed))
                     ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
                     SectionTitle(stringResource(R.string.briefing_length))

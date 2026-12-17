@@ -93,6 +93,7 @@ class BrowserActivity : ComponentActivity() {
                 var aiFor by remember { mutableStateOf("") }
                 BackHandler(canBack) { web?.goBack() }
                 Scaffold(
+                    bottomBar = { NowPlayingBar() },
                     topBar = {
                         TopAppBar(
                             navigationIcon = {

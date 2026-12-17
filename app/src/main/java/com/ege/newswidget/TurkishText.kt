@@ -35,6 +35,32 @@ object TurkishText {
         "lt" to "litre", "ml" to "mililitre", "sn" to "saniye", "dk" to "dakika", "km/s" to "kilometre hız", "°C" to "santigrat derece",
         "°" to "derece", "MW" to "megavat", "kW" to "kilovat", "GB" to "gigabayt", "MB" to "megabayt", "TB" to "terabayt",
     )
+    /** Foreign names and brands as a Turkish reader says them; a suffix after an apostrophe stays. */
+    private val FOREIGN = mapOf(
+        "Trump" to "Tramp", "Biden" to "Bayden", "Musk" to "Mask", "Elon" to "İlon", "Zuckerberg" to "Zakırberg", "Bezos" to "Beyzos",
+        "Macron" to "Makron", "Zelenskiy" to "Zelenski", "Zelensky" to "Zelenski", "Starmer" to "Starmır", "Merz" to "Merts",
+        "Washington" to "Vaşington", "New York" to "Nüyork", "Los Angeles" to "Los Ancelıs", "White House" to "Vayt Haus",
+        "Wall Street" to "Vol Strit", "Silicon Valley" to "Silikon Vadisi",
+        "Google" to "Gugıl", "Apple" to "Epıl", "Microsoft" to "Maykrosoft", "Facebook" to "Feysbuk", "Instagram" to "İnstagram",
+        "YouTube" to "Yutub", "Youtube" to "Yutub", "Twitter" to "Tivitır", "WhatsApp" to "Vatsap", "Whatsapp" to "Vatsap",
+        "Netflix" to "Netfliks", "Spotify" to "Spotifay", "Amazon" to "Amazon", "Xiaomi" to "Şaomi", "Huawei" to "Huavey",
+        "OpenAI" to "Open ey ay", "ChatGPT" to "Çet ci pi ti", "Nvidia" to "Envidya", "NVIDIA" to "Envidya", "iPhone" to "ayfon",
+        "iPad" to "aypet", "Android" to "Android", "Windows" to "Vindovs", "Bitcoin" to "Bitkoin", "Ethereum" to "İteryum",
+        "Starbucks" to "Starbaks", "Boeing" to "Boing", "Airbus" to "Erbas", "SpaceX" to "Speys iks", "Tesla" to "Tesla",
+        "Bloomberg" to "Blumberg", "Reuters" to "Roytırs", "Financial Times" to "Faynenşıl Tayms", "Wall Street Journal" to "Vol Strit Curnıl",
+        "The Guardian" to "Dı Gardiyın", "Guardian" to "Gardiyın", "New York Times" to "Nüyork Tayms", "Washington Post" to "Vaşington Post",
+        "Associated Press" to "Asoşieytıd Pres", "Euronews" to "Yuronyus", "Deutsche Welle" to "Doyçe Velle",
+        "Champions League" to "Şampiyonlar Ligi", "Premier League" to "Premiyır Lig", "Europa League" to "Avrupa Ligi",
+        "Manchester" to "Mençestır", "Liverpool" to "Liverpul", "Chelsea" to "Çelsi", "Tottenham" to "Totınım", "Juventus" to "Yuventus",
+        "Barcelona" to "Barselona", "Mourinho" to "Murinyo", "Mbappé" to "Mbape", "Mbappe" to "Mbape", "Haaland" to "Haland",
+        "Taylor Swift" to "Teylır Svift", "Jensen Huang" to "Censın Huang",
+        "CEO" to "si i o", "AI" to "ey ay", "BBC" to "bi bi si", "CNN" to "si en en", "FBI" to "ef bi ay", "CIA" to "si ay ey",
+        "NBA" to "en bi ey", "UFC" to "yu ef si", "IMF" to "ay em ef", "OPEC" to "Opek", "USB" to "yu es bi", "BMW" to "be me ve",
+        "WHO" to "Dünya Sağlık Örgütü", "UN" to "Birleşmiş Milletler", "EU" to "Avrupa Birliği", "LGS" to "le ge se",
+    )
+    private val FOREIGN_RX by lazy {
+        FOREIGN.entries.sortedByDescending { it.key.length }.map { (k, v) -> Regex("(?<![\\p{L}])" + Regex.escape(k) + "(?![\\p{L}])") to v }
+    }
     private val VOWELS = "aeıioöuüAEIİOÖUÜ"
     private val TYPO = mapOf('’' to '\'', '‘' to '\'', 'ʼ' to '\'', '´' to '\'', '`' to '\'', '“' to '"', '”' to '"', '„' to '"',
         '«' to '"', '»' to '"', '–' to '-', '—' to '-', '−' to '-')
@@ -133,6 +159,7 @@ object TurkishText {
         // Ranges: 3-5 -> üç beş
         t = Regex("(\\d+)-(\\d+)").replace(t) { number(it.groupValues[1]) + " " + number(it.groupValues[2]) }
         t = Regex(NUM).replace(t) { number(it.value) }
+        FOREIGN_RX.forEach { (rx, v) -> t = rx.replace(t, v) }
         // Acronyms, also with a suffix: THY'nin -> te he yenin
         t = Regex("(?<![\\p{L}])([A-ZÇĞİÖŞÜ]{2,6})(?:'(\\p{L}+))?(?![\\p{L}])").replace(t) { m ->
             acronym(m.groupValues[1]) + m.groupValues[2]

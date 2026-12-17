@@ -35,6 +35,11 @@ enum class BriefingLength(val labelRes: Int) {
     HEADLINES(R.string.length_headlines), SHORT(R.string.length_short), FULL(R.string.length_full),
 }
 
+/** Which voice reads aloud. The natural voices run on the phone; the phone's own voice is the fallback. */
+enum class VoiceEngine(val labelRes: Int) {
+    YAZGI(R.string.voice_yazgi), EMA(R.string.voice_ema), PHONE(R.string.voice_phone),
+}
+
 enum class ReaderFont(val labelRes: Int) { SANS(R.string.font_sans), SERIF(R.string.font_serif) }
 
 enum class ReaderSpacing(val labelRes: Int, val factor: Float) {
@@ -114,8 +119,12 @@ data class AppSettings(
     val morningTime: Int = 6 * 60 + 30,
     /** About how long it runs. */
     val morningMinutes: Int = 10,
-    /** Read Turkish in the EMA Lightning voice, on the phone, instead of the phone's own voice. */
-    val emaVoice: Boolean = true,
+    /** The voice for everything read aloud; Turkish only for the natural voices. */
+    val voice: VoiceEngine = VoiceEngine.YAZGI,
+    /** One of yazgı's built-in speakers. */
+    val speaker: String = YazgiVoice.DEFAULT,
+    /** Translate stories from other countries into Turkish. */
+    val translate: Boolean = true,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
@@ -174,7 +183,9 @@ private object AK {
     val morning = booleanPreferencesKey("morning")
     val morningTime = intPreferencesKey("morning_time")
     val morningMinutes = intPreferencesKey("morning_minutes")
-    val emaVoice = booleanPreferencesKey("ema_voice")
+    val voice = stringPreferencesKey("voice")
+    val speaker = stringPreferencesKey("speaker")
+    val translate = booleanPreferencesKey("translate")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
 
@@ -229,7 +240,9 @@ fun Preferences.appSettings(): AppSettings {
         morning = this[AK.morning] ?: d.morning,
         morningTime = this[AK.morningTime] ?: d.morningTime,
         morningMinutes = this[AK.morningMinutes] ?: d.morningMinutes,
-        emaVoice = this[AK.emaVoice] ?: d.emaVoice,
+        voice = enumOr(this[AK.voice], d.voice),
+        speaker = this[AK.speaker] ?: d.speaker,
+        translate = this[AK.translate] ?: d.translate,
         digestSeen = lines(this[AK.digestSeen]),
     )
 }
@@ -281,7 +294,9 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.morning] = s.morning
     this[AK.morningTime] = s.morningTime
     this[AK.morningMinutes] = s.morningMinutes
-    this[AK.emaVoice] = s.emaVoice
+    this[AK.voice] = s.voice.name
+    this[AK.speaker] = s.speaker
+    this[AK.translate] = s.translate
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }
 

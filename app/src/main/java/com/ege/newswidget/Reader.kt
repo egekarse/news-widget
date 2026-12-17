@@ -1,6 +1,5 @@
 package com.ege.newswidget
 
-import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.LinearProgressIndicator
@@ -36,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -279,7 +279,8 @@ fun ReaderScreen(
     val scope = rememberCoroutineScope()
     var shown by remember(article.link) { mutableStateOf(article) }
     var result by remember(article.link) { mutableStateOf<ReadResult?>(null) }
-    var speaking by remember { mutableStateOf(false) }
+    val playing by Briefing.state.collectAsState()
+    val speaking = playing?.link == article.link && Briefing.kind == Briefing.Kind.ARTICLE
     var sheet by remember { mutableStateOf(false) }
     var readingMode by remember(article.link) { mutableStateOf(s.readingDefault) }
     LaunchedEffect(article.link) {
@@ -293,31 +294,20 @@ fun ReaderScreen(
         }
     }
 
-    val tts = remember { mutableStateOf<TextToSpeech?>(null) }
     DisposableEffect(Unit) {
         val opened = System.currentTimeMillis()
         onDispose {
-            tts.value?.stop(); tts.value?.shutdown()
             // Time spent tells what the user cares about: a long read counts, a quick return a little against.
             val secs = (System.currentTimeMillis() - opened) / 1000
             if (secs >= 40) Interests.record(context, article, Interests.Signal.READ)
             else if (secs < 5) Interests.record(context, article, Interests.Signal.BACK_OUT)
         }
     }
+    /** Read aloud in the background: it goes on after leaving the article, with the player bar at the bottom. */
     fun speak(paras: List<String>) {
-        if (speaking) { tts.value?.stop(); speaking = false; return }
+        if (speaking) { Briefing.command(context, BriefingService.STOP); return }
         Interests.record(context, article, Interests.Signal.LISTEN)
-        val text = listOf(shown.title) + paras
-        val start = { engine: TextToSpeech ->
-            Voice.prepare(engine, text.joinToString(" "), s.speechRate)
-            text.forEachIndexed { i, t -> engine.speak(t, TextToSpeech.QUEUE_ADD, null, "p$i") }
-            speaking = true
-        }
-        tts.value?.let { start(it) } ?: run {
-            var engine: TextToSpeech? = null
-            engine = TextToSpeech(context) { status -> if (status == TextToSpeech.SUCCESS) engine?.let(start) }
-            tts.value = engine
-        }
+        Briefing.readArticle(context, shown.copy(link = article.link), paras)
     }
 
     // Article view: app colors with pictures. Reading mode: the reader settings, text only.

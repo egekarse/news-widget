@@ -1,0 +1,82 @@
+package com.ege.newswidget
+
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.flow.first
+
+/**
+ * Picks the voice that reads a text and splits texts into the pieces that are made one after another, so playback
+ * can start after the first sentence. The natural voices (yazgı, EMA) run on the phone, offline, and read Turkish;
+ * anything else, or anything before a model has downloaded, goes to the phone's own voice.
+ */
+object Speech {
+    class Engine(val id: String, val rate: Int, val synth: (String) -> FloatArray)
+
+    fun turkish(text: String) = Voice.localeOf(text).language == "tr"
+
+    /** The natural voice for this text, or null for the phone's voice. */
+    fun engine(ctx: Context, s: AppSettings, text: String): Engine? {
+        if (!turkish(text)) return null
+        val yazgi = Engine("yazgi:${s.speaker}", YazgiVoice.RATE) { YazgiVoice.speak(ctx, it, s.speaker) }
+        val ema = Engine("ema", EmaVoice.RATE) { EmaVoice.speak(ctx, it) }
+        return when (s.voice) {
+            VoiceEngine.YAZGI -> if (YazgiVoice.ready(ctx)) yazgi else if (EmaVoice.ready(ctx)) ema else null
+            VoiceEngine.EMA -> if (EmaVoice.ready(ctx)) ema else null
+            VoiceEngine.PHONE -> null
+        }
+    }
+
+    /** Whole sentences, packed into pieces of up to [max] characters; a sentence break needs a capital after it. */
+    fun pieces(text: String, max: Int = 260): List<String> {
+        val sentences = mutableListOf<String>()
+        for (part in text.trim().split(Regex("(?<=[.!?…:])\\s+(?=[\"'“(]?[A-ZÇĞİÖŞÜ0-9])")).filter { it.isNotBlank() }) {
+            var p = part.trim()
+            while (p.length > max) {
+                val cut = Regex("[,;]\\s").findAll(p).map { it.range.last + 1 }.filter { it in 40..max }.lastOrNull()
+                    ?: (p.lastIndexOf(' ', max).takeIf { it > 0 }?.plus(1) ?: max)
+                sentences += p.substring(0, cut).trim(); p = p.substring(cut).trim()
+            }
+            if (p.isNotBlank()) sentences += p
+        }
+        val out = mutableListOf<String>()
+        for (s in sentences) {
+            // The first piece stays short so the voice starts quickly.
+            val limit = if (out.size <= 1) max / 2 else max
+            if (out.isNotEmpty() && out.last().length + 1 + s.length <= limit) out[out.lastIndex] = out.last() + " " + s else out += s
+        }
+        return out
+    }
+
+    /** The breath after a piece: longer after a full stop. */
+    fun pauseAfter(piece: String) = if (piece.trimEnd().lastOrNull() in listOf('.', '!', '?', '…')) 0.35f else 0.2f
+
+    /** Downloads the chosen natural voice (and EMA as the lighter fallback) once, on Wi-Fi. */
+    fun scheduleDownload(ctx: Context) {
+        val req = OneTimeWorkRequestBuilder<VoiceDownloadWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).setRequiresStorageNotLow(true).build())
+            .build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("voice-download", ExistingWorkPolicy.KEEP, req)
+    }
+
+    suspend fun ensure(ctx: Context, s: AppSettings) {
+        if (s.voice == VoiceEngine.PHONE) return
+        runCatching { EmaVoice.ensure(ctx) }
+        if (s.voice == VoiceEngine.YAZGI) runCatching { YazgiVoice.ensure(ctx) }
+    }
+}
+
+class VoiceDownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val s = applicationContext.appStore.data.first().appSettings()
+        Speech.ensure(applicationContext, s)
+        val done = s.voice == VoiceEngine.PHONE ||
+            (EmaVoice.ready(applicationContext) && (s.voice != VoiceEngine.YAZGI || YazgiVoice.ready(applicationContext)))
+        return if (done || runAttemptCount >= 3) Result.success() else Result.retry()
+    }
+}
