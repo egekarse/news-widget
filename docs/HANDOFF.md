@@ -4,9 +4,9 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 
 ## Şu an durum
 
-- **Son sürüm:** build-87 ([Releases](https://github.com/egekarse/news-widget/releases/latest), dosya `Kesit.apk`). Emülatör testinden geçti. Eskisinin üzerine kurulur, ayarlar kalır.
+- **Son sürüm:** build-89 ([Releases](https://github.com/egekarse/news-widget/releases/latest), dosya `Kesit.apk`). İçeriği build-87 ile aynı, üstüne yeni Kesit ikonları geldi. Eskisinin üzerine kurulur, ayarlar kalır.
 - **Ad:** Uygulamanın adı 17 Aralık'ta Kesit olarak kesinleşti. Ekranlar, bildirimler, widget ve indirme dosyası Kesit. Paket adı (`com.ege.newswidget`) ve Firebase projesi (`pulse-9353c`) bilerek aynı kaldı.
-- **Logo:** Uygulama ikonu, bildirim ikonu ve temalı ikon onaylanan Kesit logosuyla (Dilim) değişti (commit 8a9026a). Kaynak SVG'ler `docs/brand/` içinde. Renkler: Obsidyen `#111317`, Sıcak Krem `#F4F1EA`, Kiremit `#EB4E2D`. K harfi ve yazı tipi Ege'nin görselinden; dilim kesiği K'nın 50° açısı ve boşluğu.
+- **Logo (bitti, build-89):** Uygulama ikonu, bildirim ikonu ve temalı ikon onaylanan Kesit logosuyla (Dilim) değişti. Kaynak SVG'ler `docs/brand/` içinde. Renkler: Obsidyen `#111317`, Sıcak Krem `#F4F1EA`, Kiremit `#EB4E2D`. K harfi ve yazı tipi Ege'nin görselinden; dilim kesiği K'nın 50° açısı ve boşluğu.
 
 ### Bitenler
 
@@ -26,6 +26,7 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 - **Test reklamı emülatörde yüklenmiyor:** "Incorrect native ad response. Click actions were not properly specified" hatası, Google'ın forumlarında emülatörlerde bilinen bir durum. Gerçek telefonda 7. haberden sonra "Test Ad" kartı görünmeli. Ege'nin telefonda kontrol etmesi bekleniyor; görünmezse ilk iş bu.
 - **APK büyük (yaklaşık 142 MB):** test sürümü tüm işlemci türlerini içeriyor (onnxruntime, ML Kit, reklam SDK'sı). Play için AAB'ye geçince işlemciye göre bölünür ve küçülür.
 - **Emülatör testi takılabiliyor:** bir kez `am start -W` 55 dakika takıldı; artık her başlatma 90 saniyeyle sınırlı. Test yaklaşık 30 dakika sürüyor.
+- **Emülatör testi yalnızca gerektiğinde (Ege'nin kuralı):** her değişiklikte testin gerekip gerekmediğine karar ver. Mantık ya da ekran davranışı değiştiyse test çalışsın. İkon, metin, belge, reklam kimliği gibi düşük riskli değişikliklerde commit mesajına `[skip test]` yaz (elle başlatılan derlemede `skip_test` seçeneği); APK yine derlenir ve yayımlanır. Yalnızca belge değişen commit'ler hiç derlenmez.
 - **Reklam onayı ile hukuki metin uyuşmuyor:** kod Google'ın UMP penceresini kullanıyor; avukat notları eşit "Kabul ediyorum / Kabul etmiyorum" düğmeli kendi rıza ekranımızı ve Firestore'da rıza kaydını istiyor (aşağıda madde 4 ve 5). Yayından önce karar verilmeli.
 - **Gündem öncesi/sonrası listesi** Ege'ye henüz gönderilmedi (önce KPSS kılavuzu, dizi fragmanı gibi haberler giriyordu; şimdi kırmızı bülten iadesi, BoE faiz kararı, Ataşehir yangını gibi önemli haberler).
 
