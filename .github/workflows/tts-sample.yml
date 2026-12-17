@@ -1,0 +1,50 @@
+name: TTS sample
+# Tries Chatterbox Multilingual (MIT) on a free GitHub runner: a Turkish sample and how long it takes.
+on:
+  workflow_dispatch:
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet chatterbox-tts
+      - name: Generate
+        run: |
+          cat > gen.py <<'PY'
+          import time, torch, torchaudio as ta
+          from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+          t0 = time.time()
+          m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
+          print(f"load {time.time()-t0:.0f}s", flush=True)
+          lines = [
+              "Günaydın! Bugün on yedi Aralık Perşembe. Son yirmi dört saatten senin için on dört haber var, yaklaşık on dakika.",
+              "Ekonomi haberleri. Habere göre asgari ücret için üçüncü toplantının tarihi belli oldu. Komisyonun yeni rakamı ay sonundan önce açıklaması bekleniyor.",
+              "Sabah gündemi bu kadar. İyi yolculuklar, güzel bir gün geçir.",
+          ]
+          parts = []
+          total_audio = 0.0
+          t1 = time.time()
+          for i, line in enumerate(lines):
+              s = time.time()
+              wav = m.generate(line, language_id="tr")
+              sec = wav.shape[-1] / m.sr
+              total_audio += sec
+              print(f"line {i}: {sec:.1f}s audio in {time.time()-s:.0f}s", flush=True)
+              parts += [wav, torch.zeros(1, int(m.sr * 0.6))]
+          ta.save("pulse-tr-sample.wav", torch.cat(parts, dim=1), m.sr)
+          took = time.time() - t1
+          print(f"TOTAL {total_audio:.1f}s audio in {took:.0f}s on {torch.get_num_threads()} threads; {took/total_audio:.1f}x slower than real time", flush=True)
+          PY
+          python gen.py | tee timing.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tts-sample
+          path: |
+            pulse-tr-sample.wav
+            timing.txt

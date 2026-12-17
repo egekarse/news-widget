@@ -148,8 +148,8 @@ object Breaking {
         val title = norm(cleanTitle(a.title))
         val clean = text.replace(PREFIX, "").replace(Regex("\\s+"), " ").trim()
         return Regex("(?<=[.!?])\\s+").split(clean).map { it.trim() }
-            .filter { it.length in 30..240 && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
-            .map { fitLine(it) }
+            // Only whole sentences short enough for a notification line; nothing is cut.
+            .filter { it.length in 30..95 && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
             .maxByOrNull { s ->
                 val digits = Regex("\\d+").findAll(s).count()
                 val names = s.split(' ').drop(1).count { w -> w.firstOrNull()?.isUpperCase() == true }
@@ -159,14 +159,6 @@ object Breaking {
             .orEmpty()
     }
 
-    /** Short enough for a notification line: cut at a clause, never mid-way with "…". */
-    private fun fitLine(s: String, max: Int = 95): String {
-        if (s.length <= max) return s
-        val cut = s.take(max)
-        val at = listOf(cut.lastIndexOf(", "), cut.lastIndexOf("; "), cut.lastIndexOf(" ve "), cut.lastIndexOf(" and "))
-            .filter { it >= 35 }.maxOrNull() ?: cut.lastIndexOf(' ').coerceAtLeast(35)
-        return s.take(at).trimEnd(',', ';', ' ') + "."
-    }
 
     fun schedule(context: Context) {
         val net = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()

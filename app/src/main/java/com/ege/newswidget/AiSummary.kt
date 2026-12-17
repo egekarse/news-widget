@@ -159,10 +159,13 @@ object AiSummary {
      * One sentence that is the news itself with its key detail, for a notification: "2027 için asgari
      * ücret 38.000 lira oldu", not "Asgari ücret açıklandı".
      */
-    suspend fun oneLine(link: String, title: String, text: String): String? = askLine(
-        key("o", link),
-        "Write " + oneLinePrompt(lang(title + " " + text)) + "\n\nHeadline: $title\n\nText:\n${text.take(3000)}",
-    )
+    suspend fun oneLine(link: String, title: String, text: String): String? {
+        val l = lang(title + " " + text)
+        val body = "\n\nHeadline: $title\n\nText:\n${text.take(3000)}"
+        // Too long for a notification: ask once more for a shorter whole sentence instead of cutting it.
+        return askLine(key("o", link), "Write " + oneLinePrompt(l) + body)
+            ?: askLine(key("o", link), "Write " + oneLinePrompt(l).replace("at most 75 characters", "at most 60 characters, a short complete sentence") + body)
+    }
 
     data class Item(val link: String, val title: String, val text: String)
 
@@ -191,6 +194,8 @@ object AiSummary {
             val s = fits(clean(arr.optString(n, ""))) ?: return@forEachIndexed
             out[i] = s; cache[ids[i]] = s; share(ids[i], s)
         }
+        // Any that came back too long get their own, shorter request.
+        missing.filter { out[it] == null }.forEach { i -> out[i] = oneLine(items[i].link, items[i].title, items[i].text) }
         return out
     }
 }
