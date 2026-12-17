@@ -67,6 +67,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -106,6 +107,12 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     /** A story from the widget or a notification, waiting to be shown. */
     private val opened = mutableStateOf<Article?>(null)
+
+    override fun onStop() {
+        super.onStop()
+        val now = System.currentTimeMillis()
+        lifecycleScope.launch { applicationContext.editApp { it.copy(lastSeen = now) } }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -220,6 +227,9 @@ private fun App(s: AppSettings, opened: Article?, onOpened: () -> Unit) {
     var reading by remember { mutableStateOf<Article?>(null) }
     var readingOthers by remember { mutableStateOf(emptyList<Article>()) }
     var readingQueue by remember { mutableStateOf(emptyList<List<Article>>()) }
+    // Stories that came out after the app was last left are marked new for this visit.
+    val since = remember { s.lastSeen }
+    newSince = since
     var backTo by rememberSaveable { mutableStateOf(Screen.NEWS) }
     val actions = remember(s.openMode) {
         ArticleActions(context, scope, s.openMode, onRead = { a, others, queue ->
@@ -550,6 +560,9 @@ private fun ArticleList(list: List<Article>, s: AppSettings, actions: ArticleAct
     }
 }
 
+/** Set once per visit by the app screen: stories newer than this are new to the reader. */
+private var newSince = 0L
+
 @Composable
 private fun ArticleRow(
     a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions,
@@ -579,6 +592,12 @@ private fun ArticleRow(
                         AsyncImage(
                             model = icon, contentDescription = null,
                             modifier = Modifier.padding(end = 6.dp).size(16.dp).clip(RoundedCornerShape(4.dp)),
+                        )
+                    }
+                    if (!read && newSince > 0 && a.time > newSince) {
+                        Box(
+                            Modifier.padding(end = 6.dp).size(8.dp).clip(RoundedCornerShape(4.dp))
+                                .background(Color(0xFFFF5A4E)),
                         )
                     }
                     Text(

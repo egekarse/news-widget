@@ -75,6 +75,8 @@ data class AppSettings(
     /** null means the country the phone is in. */
     val digestRegion: Region? = null,
     val lastDigestAt: Long = 0L,
+    /** When the app was last left; stories newer than this get a "new" dot. */
+    val lastSeen: Long = 0L,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
@@ -115,6 +117,7 @@ private object AK {
     val digestTimes = stringPreferencesKey("digest_times")
     val digestRegion = stringPreferencesKey("digest_region")
     val lastDigestAt = longPreferencesKey("last_digest_at")
+    val lastSeen = longPreferencesKey("last_seen")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
 
@@ -152,6 +155,7 @@ fun Preferences.appSettings(): AppSettings {
         digestTimes = this[AK.digestTimes]?.split(',')?.mapNotNull { it.toIntOrNull() }?.sorted() ?: d.digestTimes,
         digestRegion = Region.entries.find { it.name == this[AK.digestRegion] },
         lastDigestAt = this[AK.lastDigestAt] ?: 0L,
+        lastSeen = this[AK.lastSeen] ?: 0L,
         digestSeen = lines(this[AK.digestSeen]),
     )
 }
@@ -186,6 +190,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.digestTimes] = s.digestTimes.sorted().joinToString(",")
     this[AK.digestRegion] = s.digestRegion?.name.orEmpty()
     this[AK.lastDigestAt] = s.lastDigestAt
+    this[AK.lastSeen] = s.lastSeen
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }
 
