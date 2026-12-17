@@ -88,11 +88,42 @@ object Breaking {
         val widely = cluster(outlets.filter { it.time > 0 && now - it.time < HOUR })
             .filter { c -> c.map { it.source }.distinct().size >= s.sensitivity.outlets }
             .map { c -> c.sortedBy { it.time } }
+        // One outlet's own "son dakika" story, fresh, also counts when the user wants single alerts.
+        val inClusters = (widely + marked).flatten().map { it.link }.toHashSet()
+        val singles = if (!s.singleBreaking) emptyList() else
+            (outlets + top.filter { s.shows(it) })
+                .filter { isMarked(it.title) && it.time > 0 && now - it.time < 40 * 60_000L && it.link !in inClusters }
+                .distinctBy { norm(cleanTitle(it.title)) }
+                .map { listOf(it) }
         val words = s.alertWords.flatMap { w ->
             runCatching { Feeds.search(r, "\"$w\"", "1h") }.getOrDefault(emptyList())
                 .filter { norm(it.title).contains(norm(w)) }.take(2).map { listOf(it) }
         }
-        return widely + marked + words
+        return widely + marked + singles + words
+    }
+
+    private val PREFIX = Regex(
+        "^\\s*(son dak[iİIı]ka|fla[sşŞ]|breaking( news)?|[úuÚU]ltima hora|eilmeldung|derni[eèÈ]re minute|ultim'?ora)\\s*(haber(i|leri)?)?\\s*[:|!\\-–—.]*\\s*",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** The headline without its "SON DAKİKA |" label. */
+    fun cleanTitle(t: String): String = t.replace(PREFIX, "").trim().ifBlank { t }
+
+    /** One sentence with the gist: from the feed's summary, else from the start of the article. */
+    suspend fun gist(a: Article, home: Region): String {
+        fun pick(text: String): String? {
+            val title = norm(cleanTitle(a.title))
+            val clean = text.replace(PREFIX, "").replace(Regex("\\s+"), " ").trim()
+            return Regex("(?<=[.!?])\\s+").split(clean).map { it.trim() }
+                .firstOrNull { it.length >= 40 && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
+                ?.let { if (it.length > 200) it.take(197).substringBeforeLast(' ') + "…" else it }
+        }
+        pick(a.summary)?.let { return it }
+        val r = kotlinx.coroutines.withTimeoutOrNull(10_000) {
+            runCatching { ArticleText.loadBest(a, emptyList(), home).second }.getOrNull()
+        }
+        return (r as? ReadResult.Text)?.paragraphs?.take(3)?.firstNotNullOfOrNull { pick(it) }.orEmpty()
     }
 
     fun schedule(context: Context) {
@@ -108,7 +139,7 @@ object Breaking {
     fun canNotify(context: Context) = Build.VERSION.SDK_INT < 33 ||
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    fun notify(context: Context, story: List<Article>) {
+    fun notify(context: Context, story: List<Article>, gist: String = "") {
         val a = story.first()
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
@@ -121,14 +152,18 @@ object Breaking {
         val outlets = story.map { it.source }.filter { it.isNotBlank() }.distinct().size
         val n = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.breaking_news) + if (a.source.isNotBlank()) " · ${a.source}" else "")
-            .setContentText(a.title)
-            .setStyle(Notification.BigTextStyle().bigText(a.title))
+            // Like Bundle: the headline on top, one sentence with the gist under it.
+            .setContentTitle(cleanTitle(a.title))
+            .setContentText(gist.ifBlank { a.source })
+            .setStyle(Notification.BigTextStyle().bigText(gist.ifBlank { a.title }).setBigContentTitle(cleanTitle(a.title)))
             .setContentIntent(open)
             .setAutoCancel(true)
             .setWhen(if (a.time > 0) a.time else System.currentTimeMillis())
             .setShowWhen(true)
-            .apply { if (outlets > 1) setSubText(context.getString(R.string.outlets_count, outlets)) }
+            .setSubText(
+                listOf(context.getString(R.string.breaking_news), a.source.takeIf { it.isNotBlank() },
+                    if (outlets > 1) context.getString(R.string.outlets_count, outlets) else null).filterNotNull().joinToString(" · "),
+            )
             .build()
         nm.notify(a.link.hashCode(), n)
     }
@@ -145,23 +180,34 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
         val quiet = s.quietNights && (hour >= 23 || hour < 7)
         val fresh = mutableListOf<List<Article>>()
+        // Stories already alerted, so the same story from another outlet doesn't alert again.
+        val recent = s.notified.takeLast(80).map { Article(it, "", "", 0) }
         for (r in s.breakingRegions) {
             for (story in Breaking.find(r, s, now)) {
                 val keys = story.map { Breaking.norm(it.title) }
-                if (keys.none { it in seen }) {
+                val again = keys.any { it in seen } ||
+                    story.any { a -> (recent + fresh.flatten()).any { Breaking.sameStory(Article(Breaking.norm(Breaking.cleanTitle(a.title)), "", "", 0), Article(Breaking.norm(Breaking.cleanTitle(it.title)), "", "", 0)) } }
+                if (!again) {
                     fresh += story
                     seen += keys
                 }
             }
         }
-        // A burst of stories at once is rarely all breaking: send the three newest.
+        // Keeps to the user's limit per hour; widely covered stories go first, then the newest.
         // At night stories are only marked as seen, so the morning doesn't start with old alerts.
-        if (!quiet) {
-            val most = if (s.sensitivity == Sensitivity.HIGH) 3 else 2
-            fresh.sortedByDescending { it.maxOf { a -> a.time } }.take(most).forEach { Breaking.notify(ctx, it) }
-        }
+        val sentLastHour = s.alertTimes.count { now - it < 3_600_000L }
+        val room = (s.alertsPerHour - sentLastHour).coerceAtLeast(0)
+        val send = if (quiet) emptyList() else fresh
+            .sortedWith(compareByDescending<List<Article>> { st -> st.map { it.source }.distinct().size }.thenByDescending { st -> st.maxOf { it.time } })
+            .take(room)
+        for (story in send) Breaking.notify(ctx, story, Breaking.gist(story.first(), s.home))
         if (fresh.isNotEmpty()) {
-            ctx.editApp { it.copy(notified = it.notified + fresh.flatten().map { a -> Breaking.norm(a.title) }) }
+            ctx.editApp {
+                it.copy(
+                    notified = it.notified + fresh.flatten().map { a -> Breaking.norm(a.title) },
+                    alertTimes = (it.alertTimes + send.map { now }).filter { t -> now - t < 6 * 3_600_000L },
+                )
+            }
         }
         return Result.success()
     }

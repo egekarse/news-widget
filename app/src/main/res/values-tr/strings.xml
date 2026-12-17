@@ -263,4 +263,7 @@
     <string name="ads_blocked">%1$d engellendi</string>
     <string name="ad_block">Uygulama içi tarayıcıda reklamları engelle</string>
     <string name="ad_block_hint">EasyList, EasyPrivacy ve Türkçe reklam listelerini kullanır, haftada bir güncellenir. Kapatırsan Chrome\'un uygulama içi sekmesi kullanılır.</string>
+    <string name="single_breaking">Tek kaynaktan son dakika uyarıları</string>
+    <string name="single_breaking_hint">Yalnızca birçok kaynak verdiğinde değil, bir kaynak bir haberi son dakika olarak verdiğinde de uyarır. Her uyarıda başlık ve özü anlatan bir cümle olur.</string>
+    <string name="alerts_per_hour">Bir saatte en fazla son dakika uyarısı</string>
 </resources>

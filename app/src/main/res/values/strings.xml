@@ -263,4 +263,7 @@
     <string name="ads_blocked">%1$d blocked</string>
     <string name="ad_block">Block ads in the in-app browser</string>
     <string name="ad_block_hint">Uses the EasyList, EasyPrivacy and Turkish ad lists, updated weekly. Turn off to use Chrome\'s in-app tab instead.</string>
+    <string name="single_breaking">Alerts for single breaking stories</string>
+    <string name="single_breaking_hint">Also alerts when one outlet runs a story as breaking news, not only when several outlets carry it. Each alert shows the headline and one sentence with the gist.</string>
+    <string name="alerts_per_hour">Most breaking alerts in an hour</string>
 </resources>

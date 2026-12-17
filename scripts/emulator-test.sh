@@ -109,6 +109,13 @@ adb shell am start -n $PKG/.MainActivity --es test_browser "https://www.habertur
 sleep 40; shot 17-browser-adblock
 adb shell input keyevent 4
 sleep 2
+# A breaking alert with its one-line gist, seen in the notification shade.
+adb shell am start -n $PKG/.MainActivity --ez test_breaking true >/dev/null
+sleep 35
+adb shell cmd statusbar expand-notifications
+sleep 3; adb exec-out screencap -p > shots/18-breaking-alert.png
+adb shell cmd statusbar collapse
+sleep 1
 # Adding outlets by their website: one with its own feed link, one bare domain.
 for site in reuters.com bbc.com sozcu.com.tr; do
   adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null

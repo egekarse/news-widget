@@ -83,6 +83,12 @@ data class AppSettings(
     val saved: List<Article> = emptyList(),
     val read: List<String> = emptyList(),
     val notified: List<String> = emptyList(),
+    /** Also alert for one outlet's own "son dakika" story, not only stories many outlets carry. */
+    val singleBreaking: Boolean = true,
+    /** At most this many breaking alerts in any hour. */
+    val alertsPerHour: Int = 3,
+    /** When recent alerts went out, to keep to that limit. */
+    val alertTimes: List<Long> = emptyList(),
     val askedNotif: Boolean = false,
     val digest: Boolean = true,
     val digestTimes: List<Int> = listOf(12 * 60, 21 * 60),
@@ -138,6 +144,9 @@ private object AK {
     val saved = stringPreferencesKey("saved")
     val read = stringPreferencesKey("read")
     val notified = stringPreferencesKey("notified")
+    val singleBreaking = booleanPreferencesKey("single_breaking")
+    val alertsPerHour = intPreferencesKey("alerts_per_hour")
+    val alertTimes = stringPreferencesKey("alert_times")
     val askedNotif = booleanPreferencesKey("asked_notif")
     val digest = booleanPreferencesKey("digest")
     val digestTimes = stringPreferencesKey("digest_times")
@@ -183,6 +192,9 @@ fun Preferences.appSettings(): AppSettings {
         saved = decode(this[AK.saved]),
         read = lines(this[AK.read]),
         notified = lines(this[AK.notified]),
+        singleBreaking = this[AK.singleBreaking] ?: d.singleBreaking,
+        alertsPerHour = this[AK.alertsPerHour] ?: d.alertsPerHour,
+        alertTimes = lines(this[AK.alertTimes]).mapNotNull { it.toLongOrNull() },
         askedNotif = this[AK.askedNotif] ?: false,
         digest = this[AK.digest] ?: d.digest,
         digestTimes = this[AK.digestTimes]?.split(',')?.mapNotNull { it.toIntOrNull() }?.sorted() ?: d.digestTimes,
@@ -225,6 +237,9 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.saved] = encode(s.saved)
     this[AK.read] = s.read.takeLast(300).joinToString("\n")
     this[AK.notified] = s.notified.takeLast(300).joinToString("\n")
+    this[AK.singleBreaking] = s.singleBreaking
+    this[AK.alertsPerHour] = s.alertsPerHour
+    this[AK.alertTimes] = s.alertTimes.takeLast(30).joinToString("\n")
     this[AK.askedNotif] = s.askedNotif
     this[AK.digest] = s.digest
     this[AK.digestTimes] = s.digestTimes.sorted().joinToString(",")

@@ -106,6 +106,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 class MainActivity : ComponentActivity() {
     /** A story from the widget or a notification, waiting to be shown. */
@@ -188,6 +189,18 @@ class MainActivity : ComponentActivity() {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AdBlock.load(applicationContext); if (AdBlock.ruleCount == 0) AdBlock.update(applicationContext) }
                 android.util.Log.i("LahzaTest", "adblock rules ${AdBlock.ruleCount}")
                 BrowserActivity.open(this@MainActivity, u)
+            }
+        }
+        // Tests send one breaking alert: a single "son dakika" story if there is one, else the top story.
+        if (intent?.getBooleanExtra("test_breaking", false) == true) {
+            lifecycleScope.launch {
+                val s0 = applicationContext.appStore.data.first().appSettings()
+                val found = runCatching { Breaking.find(Region.TURKIYE, s0, System.currentTimeMillis()) }.getOrDefault(emptyList())
+                val story = found.firstOrNull() ?: Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!).take(1)
+                val a = story.firstOrNull() ?: return@launch
+                val g = Breaking.gist(a, Region.TURKIYE)
+                android.util.Log.i("LahzaTest", "breaking found ${found.size}; title: ${Breaking.cleanTitle(a.title)} | gist: $g")
+                Breaking.notify(this@MainActivity, story, g)
             }
         }
         // Tests show the battery prompt again.
@@ -1127,6 +1140,10 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         RegionPicker(s.breakingRegions) { l -> edit { it.copy(breakingRegions = l) } }
                         Text(stringResource(R.string.alert_sensitivity), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         ChoiceChips(Sensitivity.entries, s.sensitivity, { stringResource(it.labelRes) }, { v -> edit { it.copy(sensitivity = v) } })
+                        SwitchRow(stringResource(R.string.single_breaking), s.singleBreaking) { v -> edit { it.copy(singleBreaking = v) } }
+                        Hint(stringResource(R.string.single_breaking_hint))
+                        SectionTitle(stringResource(R.string.alerts_per_hour))
+                        ChoiceChips(listOf(1, 2, 3, 5, 10), s.alertsPerHour, { "$it" }, { v -> edit { it.copy(alertsPerHour = v) } })
                         Text(stringResource(R.string.alert_words), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
                         Hint(stringResource(R.string.alert_words_hint))
                         WordEditor(
