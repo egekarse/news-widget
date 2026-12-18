@@ -40,72 +40,23 @@ internal object Distribution {
     }
 
     @Composable
-    fun Version() {
-        val context = LocalContext.current
-        val scope = rememberCoroutineScope()
-        var checking by remember { mutableStateOf(false) }
-        // null: not checked yet; else the newest release, or a failed check.
-        var latest by remember { mutableStateOf<Result<Updates.Release>?>(null) }
-        val mine = Updates.current(context).toInt()
-        Hint(stringResource(R.string.version, mine))
-        OutlinedButton(enabled = !checking, onClick = {
-            checking = true
-            scope.launch {
-                latest = Updates.latest()?.let { Result.success(it) } ?: Result.failure(IllegalStateException())
-                checking = false
-            }
-        }) { Text(stringResource(if (checking) R.string.checking else R.string.check_updates)) }
-        latest?.let { res ->
-            val u = res.getOrNull()
-            val (text, tone) = when {
-                u == null -> stringResource(R.string.update_check_failed) to MaterialTheme.colorScheme.error
-                u.number > mine -> stringResource(R.string.update_available, mine, u.number) to MaterialTheme.colorScheme.primary
-                else -> stringResource(R.string.update_latest, mine) to MaterialTheme.colorScheme.onSurfaceVariant
-            }
-            androidx.compose.material3.Surface(
-                shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            ) {
-                Column(Modifier.padding(12.dp)) {
-                    Text(text, color = tone, style = MaterialTheme.typography.bodyMedium)
-                    if (u != null && u.number > mine) {
-                        Button(onClick = { Installer.start(context, u) }, modifier = Modifier.padding(top = 8.dp)) {
-                            Text(stringResource(R.string.update_now))
-                        }
-                    }
-                }
-            }
-        }
-    }
+    fun Version() = Hint(stringResource(R.string.version, BuildConfig.VERSION_CODE))
 }
 
-/** Asks once per release, on opening, whether to update now; downloads and installs inside the app. */
 @Composable
 private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val p by Installer.progress.collectAsState()
+    val progress by Installer.progress.collectAsState()
     val failed by Installer.failed.collectAsState()
-    var dismissed by remember { mutableStateOf(false) }
-    if (p != null) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.update_downloading)) },
-            text = { androidx.compose.material3.LinearProgressIndicator(progress = { (p ?: 0) / 100f }, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = {
-                TextButton(onClick = { Installer.cancel() }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
+    if (progress != null) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LinearProgressIndicator(progress = { (progress ?: 0) / 100f }, modifier = Modifier.weight(1f))
+            TextButton(onClick = { Installer.cancel() }) { Text(stringResource(R.string.cancel)) }
+        }
         return
     }
-    if (failed) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { Installer.failed.value = false },
-            title = { Text(stringResource(R.string.update_failed)) },
-            confirmButton = { TextButton(onClick = { Installer.failed.value = false }) { Text(stringResource(R.string.ok)) } },
-        )
-        return
-    }
+    if (failed) TextButton(onClick = { Installer.failed.value = false }) { Text(stringResource(R.string.update_failed)) }
     // Downloaded while Pulse was in the background: offer to install it now.
     val readyFile by Installer.ready.collectAsState()
     readyFile?.let { f ->
@@ -115,18 +66,16 @@ private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
         )
         return
     }
-    // A new release is offered once when the app opens; after "Not now" it waits a day before asking again.
-    val waited = System.currentTimeMillis() - s.updateAskedAt > 24 * 3_600_000L
-    if (u == null || dismissed || !s.onboarded || (s.updateAskedFor >= u.number && !waited)) return
-    fun asked() {
-        dismissed = true
-        scope.launch { context.editApp { it.copy(updateAskedFor = u.number, updateAskedAt = System.currentTimeMillis()) } }
+    if (u == null || s.updateAskedFor == u.number && System.currentTimeMillis() - s.updateAskedAt < 86_400_000L) return
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.update_short, u.number), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            TextButton(onClick = {
+                scope.launch { context.editApp { it.copy(updateAskedFor = u.number, updateAskedAt = System.currentTimeMillis()) } }
+            }) { Text(stringResource(R.string.update_later)) }
+            Button(onClick = { Installer.start(context, u) }) { Text(stringResource(R.string.update_install)) }
+        }
     }
-    UpdateDialog(
-        stringResource(R.string.update_prompt_title),
-        stringResource(R.string.update_prompt_text, u.number) + if (u.bytes > 0) "\n" + stringResource(R.string.update_size, u.size()) else "",
-        onInstall = { asked(); Installer.start(context, u) }, onLater = { asked() },
-    )
 }
 
 /** The update question in Pulse's own style: what's ready, then Install or Not now. */

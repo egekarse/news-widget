@@ -153,27 +153,38 @@ val TRADE_FEEDS = mapOf(
         Publisher("ShiftDelete.Net", "https://shiftdelete.net/feed"),
         Publisher("DonanımHaber", "https://donanimhaber.com/rss/tum/"),
         Publisher("LOG", "https://log.com.tr/feed/"),
+        Publisher("Dijital Gündem", "https://www.dijitalgundem.net/feed/"),
     ),
     "BUSINESS" to listOf(
         Publisher("Dünya", "https://www.dunya.com/rss"),
         Publisher("Ekonomim", "https://www.ekonomim.com/rss"),
+        Publisher("Ekonomist", "https://www.ekonomist.com.tr/rss"),
+        Publisher("Borsa Gündem", "https://www.borsagundem.com.tr/rss"),
     ),
     "HEALTH" to listOf(
         Publisher("Medikal Akademi", "https://www.medikalakademi.com.tr/feed/"),
+        Publisher("Sağlık Aktüel", "https://www.saglikaktuel.com/service/rss.php"),
     ),
     "s:aviation" to listOf(
         Publisher("AirTürkHaber", "https://www.airturkhaber.com/feed/"),
+        Publisher("HavaHaber", "https://havahaber.com/feed/"),
+        Publisher("Haber Aero", "https://www.haber.aero/feed/"),
+        Publisher("Aeroportist", "https://www.aeroportist.com/feed/"),
     ),
     "s:travel" to listOf(
         Publisher("Turizm Ajansı", "https://www.turizmajansi.com/rss"),
+        Publisher("Turizm Günlüğü", "https://www.turizmgunlugu.com/feed/"),
+        Publisher("Turizm Gazetesi", "https://www.turizmgazetesi.com/rss"),
     ),
     "s:startups" to listOf(
         Publisher("egirişim", "https://egirisim.com/feed/"),
         Publisher("Webrazzi", "https://webrazzi.com/feed/"),
+        Publisher("Girişim Haber", "https://www.girisimhaber.com/syndication.axd"),
     ),
     "s:defense" to listOf(
         Publisher("Defence Turk", "https://www.defenceturk.net/feed"),
         Publisher("SavunmaSanayiST", "https://www.savunmasanayist.com/feed/"),
+        Publisher("SavunmaTR", "https://www.savunmatr.com/feed/"),
     ),
     "s:energy" to listOf(
         Publisher("Enerji Günlüğü", "https://www.enerjigunlugu.net/service/rss.php"),
@@ -185,9 +196,78 @@ val TRADE_FEEDS = mapOf(
     "s:logistics" to listOf(
         Publisher("Transmedya", "https://www.transmedya.com/rss"),
         Publisher("MarineDeal News", "https://www.marinedealnews.com/feed/"),
+        Publisher("Deniz Haber", "https://www.denizhaber.net/rss"),
     ),
     "s:marketing" to listOf(
         Publisher("MediaCat", "https://mediacat.com/feed/"),
         Publisher("Marketing Türkiye", "https://www.marketingturkiye.com.tr/feed/"),
+    ),
+    "NATION" to listOf(
+        Publisher("Medyascope", "https://medyascope.tv/feed/"),
+        Publisher("Independent Türkçe", "https://www.indyturk.com/rss.xml"),
+    ),
+    "WORLD" to listOf(
+        Publisher("Anadolu Ajansı", "https://www.aa.com.tr/tr/rss/default?cat=dunya"),
+        Publisher("TRT Haber", "https://www.trthaber.com/dunya_articles.rss"),
+    ),
+    "SCIENCE" to listOf(
+        Publisher("Sarkaç", "https://sarkac.org/feed/"),
+        Publisher("Arkeofili", "https://arkeofili.com/feed/"),
+        Publisher("TRT Haber", "https://www.trthaber.com/bilim_teknoloji_articles.rss"),
+    ),
+    "SPORTS" to listOf(
+        Publisher("Anadolu Ajansı", "https://www.aa.com.tr/tr/rss/default?cat=spor"),
+        Publisher("TRT Haber", "https://www.trthaber.com/spor_articles.rss"),
+        Publisher("Sözcü", "https://www.sozcu.com.tr/feeds-rss-category-spor"),
+    ),
+    "ENTERTAINMENT" to listOf(
+        Publisher("TRT Haber", "https://www.trthaber.com/kultur_sanat_articles.rss"),
+        Publisher("Sanatatak", "https://sanatatak.com/feed/"),
+    ),
+    "s:politics" to listOf(
+        Publisher("YetkinReport", "https://yetkinreport.com/feed/"),
+        Publisher("Medyascope", "https://medyascope.tv/feed/"),
+    ),
+    "s:economy" to listOf(
+        Publisher("Bloomberg HT", "https://www.bloomberght.com/rss"),
+        Publisher("Ekonomim", "https://www.ekonomim.com/rss"),
+        Publisher("Dünya", "https://www.dunya.com/rss"),
+    ),
+    "s:football" to listOf(
+        Publisher("Sözcü", "https://www.sozcu.com.tr/feeds-rss-category-spor"),
+        Publisher("TRT Haber", "https://www.trthaber.com/spor_articles.rss"),
+    ),
+    "s:ai" to listOf(
+        Publisher("Türkiye Yapay Zekâ İnisiyatifi", "https://turkiye.ai/feed/"),
+    ),
+    "s:crypto" to listOf(
+        Publisher("Koin Bülteni", "https://koinbulteni.com/feed/"),
+        Publisher("CoinTürk", "https://coin-turk.com/feed/"),
+        Publisher("BTCHaber", "https://www.btchaber.com/feed/"),
+        Publisher("CoinKolik", "https://www.coinkolik.com/feed/"),
+    ),
+    "s:climate" to listOf(
+        Publisher("İklim Haber", "https://iklimhaber.org/feed/"),
+        Publisher("Yeşil Gazete", "https://yesilgazete.org/feed/"),
+        Publisher("EKOIQ", "https://www.ekoiq.com/feed/"),
+    ),
+    "s:cars" to listOf(
+        Publisher("Motor1 Türkiye", "https://tr.motor1.com/rss/news/all/"),
+        Publisher("Oto Ajanda", "https://www.otoajanda.com/feed/"),
+        Publisher("Otomobil", "https://www.otomobil.com.tr/feed/"),
+        Publisher("Otomobil Tutkunu", "https://www.otomobiltutkunu.com/feed/"),
+    ),
+    "s:culture" to listOf(
+        Publisher("Sanatatak", "https://sanatatak.com/feed/"),
+        Publisher("Edebiyat Haber", "https://www.edebiyathaber.net/feed/"),
+        Publisher("Arkeofili", "https://arkeofili.com/feed/"),
+    ),
+    "s:gaming" to listOf(
+        Publisher("PC Gamer", "https://www.pcgamer.com/rss/"),
+        Publisher("GamesRadar+", "https://www.gamesradar.com/rss/"),
+    ),
+    "s:space" to listOf(
+        Publisher("NASA", "https://www.nasa.gov/feed/"),
+        Publisher("Space.com", "https://www.space.com/feeds/all"),
     ),
 )

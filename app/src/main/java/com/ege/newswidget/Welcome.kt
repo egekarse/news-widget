@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.key
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,9 +48,11 @@ fun WelcomeScreen(s: AppSettings) {
     val scope = rememberCoroutineScope()
     fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
     var section by rememberSaveable { mutableStateOf("") }
+    var step by rememberSaveable { mutableStateOf(0) }
+    androidx.activity.compose.BackHandler(step > 0) { step-- }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.statusBarsPadding().navigationBarsPadding().imePadding()) {
-            Column(
+            key(step) { Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState())
                     .padding(horizontal = 22.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -60,7 +64,11 @@ fun WelcomeScreen(s: AppSettings) {
                     )
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 }
-                Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineSmall)
+                Text("${step + 1} / 4", color = MaterialTheme.colorScheme.primary)
+                val titles = listOf(R.string.welcome_title, R.string.pick_sources, R.string.pick_style, R.string.quick_tour)
+                Text(stringResource(titles[step]), style = MaterialTheme.typography.headlineSmall)
+                when (step) {
+                0 -> {
                 Text(
                     stringResource(R.string.welcome_text), style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -70,7 +78,7 @@ fun WelcomeScreen(s: AppSettings) {
                     section == "country", { section = if (section == "country") "" else "country" },
                 ) {
                     ChoiceChips(Region.entries, s.home, { "${it.flag} ${regionName(it)}" }, { r ->
-                        edit { it.copy(home = r) }
+                        edit { it.copy(home = r, breakingRegions = listOf(r)) }
                         section = ""
                     })
                 }
@@ -81,14 +89,38 @@ fun WelcomeScreen(s: AppSettings) {
                     Hint(stringResource(R.string.foryou_hint))
                     TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
                 }
-                SectionTitle(stringResource(R.string.notifications))
-                SwitchRow(stringResource(R.string.breaking_alerts), s.breaking) { v -> edit { it.copy(breaking = v) } }
-                SwitchRow(stringResource(R.string.digest_switch), s.digest) { v -> edit { it.copy(digest = v) } }
+                }
+                1 -> {
+                    Hint(stringResource(R.string.pick_sources_hint))
+                    OutletChoices(s, Feeds.outlets(s.home)) { name -> edit { it.toggleOutlet(name) } }
+                    SectorMenu(s, true) { name -> edit { it.toggleOutlet(name) } }
+                }
+                2 -> {
+                    Hint(stringResource(R.string.pick_style_hint))
+                    DensityPicker(s) { v -> edit { it.copy(density = v) } }
+                    SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
+                    SectionTitle(stringResource(R.string.notifications))
+                    SwitchRow(stringResource(R.string.breaking_alerts), s.breaking) { v -> edit { it.copy(breaking = v) } }
+                    SwitchRow(stringResource(R.string.digest_switch), s.digest) { v -> edit { it.copy(digest = v) } }
+                }
+                else -> {
+                    listOf(R.string.tour_tabs, R.string.tour_sources, R.string.tour_save, R.string.tour_follow).forEachIndexed { i, text ->
+                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                            Text("${i+1}   " + stringResource(text), Modifier.padding(14.dp))
+                        }
+                    }
+                }
+                }
+            } }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (step > 0) TextButton(onClick = { step-- }) { Text(stringResource(R.string.back)) }
+                Button(onClick = {
+                    if (step < 3) step++ else edit { it.copy(onboarded = true) }
+                }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    Text(stringResource(if (step == 3) R.string.start_reading else R.string.next))
+                }
             }
-            Button(
-                onClick = { edit { it.copy(onboarded = true) } },
-                modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp).fillMaxWidth().heightIn(min = 52.dp),
-            ) { Text(stringResource(R.string.start_reading)) }
         }
     }
 }

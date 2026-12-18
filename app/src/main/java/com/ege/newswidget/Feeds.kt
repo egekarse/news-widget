@@ -74,14 +74,15 @@ object Feeds {
     suspend fun fetchTopic(r: Region, t: Topic): List<Article> =
         when {
             t.id == LATEST -> fetchLatest(r)
-            r == Region.TURKIYE && (t.id in TRADE_FEEDS || t.id == "s:economy") -> sector(r, t)
+            r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t)
             else -> withContext(Dispatchers.IO) { parse(get(googleUrl(r, t)), google = true) }
         }
 
+    private val football = Regex("futbol|süper lig|gol |UEFA|FIFA|şampiyonlar ligi|trabzonspor|galatasaray|fenerbahçe|beşiktaş", RegexOption.IGNORE_CASE)
     private val tradeSlots = kotlinx.coroutines.sync.Semaphore(5)
 
     private suspend fun sector(r: Region, t: Topic) = coroutineScope {
-        val publishers = TRADE_FEEDS.getValue(if (t.id == "s:economy") "BUSINESS" else t.id)
+        val publishers = TRADE_FEEDS.getValue(t.id)
         val google = async(Dispatchers.IO) { runCatching { parse(get(googleUrl(r, t)), true) }.getOrDefault(emptyList()) }
         val now = System.currentTimeMillis()
         val direct = publishers.map { p ->
@@ -89,6 +90,7 @@ object Feeds {
                 tradeSlots.withPermit {
                     runCatching { parse(get(p.url), false) }.getOrDefault(emptyList())
                         .filter { it.time in (now - 72 * 3600000L)..(now + 900000L) }
+                        .filter { t.id != "s:football" || football.containsMatchIn(it.title) }
                         .take(6).map { it.copy(source = p.name, content = "") }
                 }
             }

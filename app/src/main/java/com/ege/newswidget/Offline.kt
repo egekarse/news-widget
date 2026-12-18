@@ -3,11 +3,9 @@ package com.ege.newswidget
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
@@ -17,7 +15,7 @@ import java.util.concurrent.TimeUnit
 /** Saved article texts, so stories open on the subway with no signal. */
 object TextCache {
     private fun dir(context: Context) = File(context.filesDir, "texts").apply { mkdirs() }
-    private fun file(context: Context, link: String) = dir(context).resolve(link.hashCode().toUInt().toString() + ".txt")
+    private fun file(context: Context, link: String) = dir(context).resolve(AiSummary.key("text", link) + ".txt")
 
     fun get(context: Context, a: Article): Pair<Article, ReadResult.Text>? = runCatching {
         val f = file(context, a.link)
@@ -48,30 +46,31 @@ object TextCache {
 
     fun has(context: Context, a: Article) = file(context, a.link).exists()
 
-    fun cleanup(context: Context) {
-        dir(context).listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 3 * 86_400_000L }?.forEach { it.delete() }
+    fun cleanup(context: Context, saved: List<Article>) {
+        val keep = saved.map { file(context, it.link).name }.toSet()
+        dir(context).listFiles()?.filter { it.name !in keep && System.currentTimeMillis() - it.lastModified() > 3 * 86_400_000L }?.forEach { it.delete() }
     }
 }
 
-/** Downloads the top stories' texts on Wi-Fi, a few times a day. */
+/** Saved items are independent of the optional daily digest. */
 object Offline {
-    private const val WORK = "offline"
-
-    fun schedule(context: Context, on: Boolean) {
+    fun schedule(context: Context, s: AppSettings, afterCurrent: Boolean = false) {
         val wm = WorkManager.getInstance(context)
-        if (!on) { wm.cancelUniqueWork(WORK); return }
-        val req = PeriodicWorkRequestBuilder<OfflineWorker>(3, TimeUnit.HOURS)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).setRequiresBatteryNotLow(true).build())
-            .build()
-        wm.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+        wm.cancelUniqueWork("offline") // retire the old three-hour job
+        if (!s.offlineAuto) { wm.cancelUniqueWork("daily_text"); return }
+        val request = OneTimeWorkRequestBuilder<OfflineWorker>()
+            .setInitialDelay(Digest.delayToNext(listOf(s.offlineTime)), TimeUnit.MILLISECONDS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED)
+                .setRequiresStorageNotLow(true).build()).build()
+        wm.enqueueUniqueWork("daily_text", if (afterCurrent) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE, request)
     }
 
-    /** Right now, on any network: the "Download for offline" button. */
-    fun now(context: Context) {
+    fun saved(context: Context) {
         val req = OneTimeWorkRequestBuilder<OfflineWorker>()
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .build()
-        WorkManager.getInstance(context).enqueueUniqueWork("offline_now", ExistingWorkPolicy.REPLACE, req)
+            .setInputData(androidx.work.workDataOf("saved" to true))
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresStorageNotLow(true).build()).build()
+        WorkManager.getInstance(context).enqueueUniqueWork("saved_text", ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 }
 
@@ -79,19 +78,33 @@ class OfflineWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
+        val savedOnly = inputData.getBoolean("saved", false)
+        TextCache.cleanup(ctx, s.saved)
+        if (!savedOnly && !s.offlineAuto) return Result.success()
         Feeds.custom = s.customMap()
-        TextCache.cleanup(ctx)
-        for (r in s.tabs().take(3)) {
-            for (id in listOf("TOP", LATEST)) {
-                val list = runCatching { Feeds.fetchTopic(r, topicOf(id)!!) }.getOrDefault(emptyList()).filter { s.shows(it) }
-                for (story in Breaking.cluster(list, keepAll = true).take(15)) {
-                    val a = story.first()
-                    if (TextCache.has(ctx, a)) continue
-                    val (shown, res) = runCatching { ArticleText.loadBest(a, story.drop(1), s.home) }.getOrNull() ?: continue
-                    if (res is ReadResult.Text) TextCache.put(ctx, a, shown, res)
-                }
-            }
+        val groups = if (savedOnly) s.saved.filterNot { TextCache.has(ctx, it) }.map { listOf(it) }
+        else {
+            val list = runCatching { Feeds.topWithOutlets(s.home) }.getOrDefault(emptyList())
+            Breaking.cluster(list.filter(s::shows), keepAll = true).take(10)
         }
+        val ready = mutableListOf<Article>()
+        var failed = false
+        for (story in groups) {
+            if (isStopped) return Result.success()
+            val a = story.first()
+            if (!TextCache.has(ctx, a)) {
+                val loaded = runCatching { ArticleText.loadBest(a, story.drop(1), s.home) }.getOrNull()
+                val text = loaded?.second as? ReadResult.Text
+                if (loaded != null && text != null) TextCache.put(ctx, a, loaded.first, text)
+                else if (loaded?.second !is ReadResult.Paywalled) failed = true
+            }
+            if (TextCache.has(ctx, a)) ready += a
+        }
+        if (savedOnly) return if (failed && runAttemptCount < 2) Result.retry() else Result.success()
+        if (ready.isEmpty() && runAttemptCount < 2) return Result.retry()
+        ctx.editApp { if (it.offlineAuto && it.offlineTime == s.offlineTime) it.copy(downloaded = ready) else it }
+        val latest = ctx.appStore.data.first().appSettings()
+        if (latest.offlineAuto && latest.offlineTime == s.offlineTime) Offline.schedule(ctx, latest, true)
         return Result.success()
     }
 }

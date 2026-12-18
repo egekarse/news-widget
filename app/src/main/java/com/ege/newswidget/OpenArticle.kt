@@ -13,7 +13,7 @@ object OpenArticle {
     fun intent(context: Context, a: Article, reader: Boolean = false): Intent = Intent(context, MainActivity::class.java)
         .setAction(ACTION)
         .setData(Uri.parse(a.link))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         .putExtra("title", a.title)
         .putExtra("source", a.source)
         .putExtra("time", a.time)
@@ -27,7 +27,7 @@ object OpenArticle {
     /** The story an intent asks to open, if any. */
     fun read(intent: Intent?): Article? {
         if (intent?.action != ACTION) return null
-        val link = intent.dataString ?: return null
+        val link = intent.data?.takeIf { it.scheme in setOf("https", "http") && !it.host.isNullOrBlank() }?.toString() ?: return null
         return Article(
             title = intent.getStringExtra("title").orEmpty(), link = link,
             source = intent.getStringExtra("source").orEmpty(), time = intent.getLongExtra("time", 0L),

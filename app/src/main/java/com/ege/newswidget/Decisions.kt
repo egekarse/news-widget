@@ -33,7 +33,6 @@ internal object Decisions {
 internal fun AdPreferences(onDecided: () -> Unit = {}) {
     val context = LocalContext.current
     val activity = androidx.activity.compose.LocalActivity.current
-    val optedIn by Ads.personalised.collectAsState()
     var picked by remember { mutableStateOf(Decisions.value(context, "ads")) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.ad_privacy), style = MaterialTheme.typography.titleLarge)
@@ -41,13 +40,13 @@ internal fun AdPreferences(onDecided: () -> Unit = {}) {
         LegalLink(Legal.ADS)
         LegalLink(Legal.NOTICE)
         if (picked != null) {
-            Text(stringResource(if (optedIn) R.string.ad_choice_yes else R.string.ad_choice_no),
+            Text(stringResource(if (picked == true) R.string.ad_choice_yes else R.string.ad_choice_no),
                 style = MaterialTheme.typography.labelLarge)
         }
         for (choice in listOf(false, true)) {
             OutlinedButton(onClick = {
                 Decisions.record(context, "ads", choice)
-                Ads.personalised.value = choice
+                Ads.personalised.value = !BuildConfig.DEBUG && choice
                 picked = choice
                 onDecided()
             }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
@@ -66,8 +65,10 @@ internal fun EntryGate(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val activity = androidx.activity.compose.LocalActivity.current
     val subscribed by Premium.adFree.collectAsState()
-    var terms by remember { mutableStateOf(BuildConfig.DEBUG || Decisions.value(ctx, "terms") == true) }
-    var ads by remember { mutableStateOf(BuildConfig.DEBUG || Decisions.value(ctx, "ads") != null) }
+    val smoke = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "smoke-gate").isFile }
+    val key = if (BuildConfig.DEBUG) "preview" else "terms"
+    var terms by remember { mutableStateOf(smoke || Decisions.value(ctx, key) == true) }
+    var ads by remember { mutableStateOf(smoke || Decisions.value(ctx, "ads") != null) }
     if (terms && (ads || subscribed)) {
         LaunchedEffect(activity, subscribed) {
             Ads.personalised.value = !BuildConfig.DEBUG && Decisions.value(ctx, "ads") == true
@@ -81,14 +82,14 @@ internal fun EntryGate(content: @Composable () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
             if (!terms) {
-                Text(stringResource(R.string.before_start))
+                Text(stringResource(if (BuildConfig.DEBUG) R.string.legal_draft else R.string.before_start))
                 LegalLink(Legal.TERMS)
                 LegalLink(Legal.PRIVACY)
                 LegalLink(Legal.NOTICE)
                 Button(onClick = {
-                    Decisions.record(ctx, "terms", true)
+                    Decisions.record(ctx, key, true)
                     terms = true
-                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.accept_terms)) }
+                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(if (BuildConfig.DEBUG) R.string.test_continue else R.string.accept_terms)) }
                 TextButton(onClick = { activity?.finish() }) { Text(stringResource(R.string.exit_app)) }
             } else AdPreferences { ads = true }
         }

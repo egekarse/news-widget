@@ -75,13 +75,13 @@ object Digest {
         val lines = order.map { i ->
             short[i].ifBlank { Breaking.cleanTitle(stories[i].title) }
         }
-        postLines(context, region, lines)
+        postLines(context, region, lines, order.firstOrNull()?.let { stories[it] })
         return order.map { stories[it] }
     }
 }
 
 /** Posts the digest's [lines] as one notification. */
-fun Digest.postLines(context: Context, region: Region, lines: List<String>) {
+fun Digest.postLines(context: Context, region: Region, lines: List<String>, first: Article? = null) {
     val nm = context.getSystemService(NotificationManager::class.java)
     val turkish = region == Region.TURKIYE || region == Region.KKTC
     val body = bulleted(if (turkish) lines.map(::hyphenate) else lines)
@@ -98,7 +98,7 @@ fun Digest.postLines(context: Context, region: Region, lines: List<String>) {
             .setCustomBigContentView(big)
             .setContentIntent(
                 PendingIntent.getActivity(
-                    context, 2000, Intent(context, MainActivity::class.java),
+                    context, 2000, first?.let { OpenArticle.intent(context, it, reader = true) } ?: Intent(context, MainActivity::class.java),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 ),
             )

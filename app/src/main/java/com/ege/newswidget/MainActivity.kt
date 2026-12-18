@@ -74,7 +74,9 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -183,7 +185,7 @@ class MainActivity : ComponentActivity() {
                 Interests.enabled = s.personalize
                 AppTheme(s.theme) {
                     EntryGate {
-                        Background(s)
+                        if (s.onboarded) Background(s)
                         if (!s.onboarded && opened.value == null) WelcomeScreen(s)
                         else App(s, opened.value, openedReader.value) { opened.value = null; openedReader.value = false }
                     }
@@ -194,6 +196,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         OpenArticle.read(intent)?.let { openedReader.value = OpenArticle.wantsReader(intent); opened.value = it }
         handleExtras(intent)
     }
@@ -402,19 +405,40 @@ private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING, ACC
 @Composable
 private fun Background(s: AppSettings) {
     val context = LocalContext.current
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LaunchedEffect(s.breaking) { if (s.breaking) Breaking.schedule(context) else Breaking.cancel(context) }
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
     LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
-    LaunchedEffect(s.voice) { if (s.voice != VoiceEngine.PHONE) Speech.scheduleDownload(context) }
-    LaunchedEffect(s.offlineAuto) { Offline.schedule(context, s.offlineAuto) }
-    LaunchedEffect(Unit) {
-        if (!s.askedNotif && (s.breaking || s.digest)) {
-            context.editApp { it.copy(askedNotif = true) }
-            if (Build.VERSION.SDK_INT >= 33 && !Breaking.canNotify(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    LaunchedEffect(s.offlineAuto, s.offlineTime) { Offline.schedule(context, s) }
+    LaunchedEffect(s.saved.map { it.link }) {
+        withContext(Dispatchers.IO) {
+            TextCache.cleanup(context, s.saved)
+            if (s.saved.any { !TextCache.has(context, it) }) Offline.saved(context)
         }
     }
-    if (BuildConfig.DEBUG) BatteryPrompt(s)
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner, s.breaking, s.breakingRegions, s.alertWords) {
+        if (s.breaking) owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            while (true) {
+                if (Breaking.canNotify(context)) Breaking.checkNow(context)
+                delay(180_000L)
+            }
+        }
+    }
+    var requesting by rememberSaveable { mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        requesting = false
+        if (it && s.breaking) Breaking.checkNow(context)
+    }
+    LaunchedEffect(s.breaking, s.digest) {
+        if (!s.askedNotif && (s.breaking || s.digest)) {
+            if (Build.VERSION.SDK_INT >= 33 && !Breaking.canNotify(context)) {
+                requesting = true
+                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            context.editApp { it.copy(askedNotif = true) }
+        }
+    }
+    if (!requesting && (s.askedNotif || (!s.breaking && !s.digest))) BatteryPrompt(s)
     LaunchedEffect(s.adBlock) {
         if (s.adBlock) AdBlock.schedule(context.applicationContext)
     }
@@ -460,8 +484,16 @@ private fun AccountPage() {
     }
     val u = user
     if (u == null) {
-        Hint(stringResource(R.string.account_why))
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+            Column(Modifier.padding(16.dp)) {
+                Text(stringResource(R.string.account_intro), style = MaterialTheme.typography.titleLarge)
+                Hint(stringResource(R.string.account_why))
+            }
+        }
+        Hint(stringResource(R.string.account_data))
         LegalLink(Legal.NOTICE)
+        LegalLink(Legal.PRIVACY)
         Button(enabled = !busy, onClick = { run { Account.signIn(context) } }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) {
             Text(stringResource(R.string.sign_in_google))
         }
@@ -594,9 +626,9 @@ private fun BatteryPrompt(s: AppSettings) {
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
-    var dismissed by remember { mutableStateOf(false) }
-    val due = System.currentTimeMillis() - s.batteryAskedAt > 3 * 24 * 3_600_000L
-    if (exempt || dismissed || !due || !s.onboarded || !s.askedNotif) return
+    var dismissed by remember(s.batteryAskedAt) { mutableStateOf(false) }
+    val due = s.batteryAskedAt == 0L
+    if (exempt || dismissed || !due || !s.onboarded) return
     fun later() {
         dismissed = true
         scope.launch { context.editApp { it.copy(batteryAskedAt = System.currentTimeMillis()) } }
@@ -607,7 +639,7 @@ private fun BatteryPrompt(s: AppSettings) {
         text = { Text(stringResource(R.string.battery_prompt_text)) },
         confirmButton = {
             TextButton(onClick = {
-                dismissed = true
+                later()
                 runCatching {
                     context.startActivity(
                         Distribution.batterySettings(context.packageName),
@@ -714,7 +746,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         })
     }
 
-    LaunchedEffect(opened) {
+    LaunchedEffect(opened, forceReader) {
+        if (opened != null) drawer.snapTo(DrawerValue.Closed)
         val first = opened
         if (first != null && !forceReader && s.openMode != OpenMode.READER) {
             // From the widget or an alert, the story opens the way the user chose.
@@ -729,7 +762,6 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             onOpened()
         }
     }
-    Distribution.Prompt(s)
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
@@ -773,17 +805,6 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         onClick = { go(Screen.TRACKING) },
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.download_offline)) },
-                        icon = { Icon(painterResource(R.drawable.ic_download), null) },
-                        selected = false,
-                        onClick = {
-                            Offline.now(context)
-                            android.widget.Toast.makeText(context, R.string.downloading, android.widget.Toast.LENGTH_LONG).show()
-                            scope.launch { drawer.close() }
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
                     if (Morning.SHOWN) NavigationDrawerItem(
                         label = { Text(stringResource(R.string.morning)) },
                         icon = { Icon(painterResource(R.drawable.ic_listen), null) },
@@ -797,7 +818,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     val who by Account.user.collectAsState()
                     NavigationDrawerItem(
                         label = { Text(who?.email?.ifBlank { null } ?: stringResource(R.string.sign_in_menu)) },
-                        icon = { Text("👤") },
+                        icon = { Text((who?.email?.take(1)?.uppercase() ?: "○"), style = MaterialTheme.typography.titleLarge) },
                         selected = screen == Screen.ACCOUNT,
                         onClick = { go(Screen.ACCOUNT) },
                         modifier = Modifier.padding(horizontal = 12.dp),
@@ -873,7 +894,7 @@ private fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun NewsScreen(
     s: AppSettings, topic: Topic, actions: ArticleActions, onMenu: () -> Unit,
@@ -927,16 +948,18 @@ private fun NewsScreen(
             banner()
             if (topic.id != ForYou.ID) {
                 val current = pager.currentPage.coerceIn(0, tabs.lastIndex)
-                ScrollableTabRow(selectedTabIndex = current, edgePadding = 8.dp) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     tabs.forEachIndexed { i, r ->
-                        Tab(
-                            selected = i == current,
-                            onClick = { scope.launch { pager.animateScrollToPage(i) } },
-                            text = { Text("${r.flag} ${regionName(r)}") },
-                        )
+                        val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+                        LaunchedEffect(current) { if (i == current) bring.bringIntoView() }
+                        FilterChip(selected = i == current, onClick = { scope.launch { pager.animateScrollToPage(i) } },
+                            modifier = Modifier.padding(horizontal = 3.dp).bringIntoViewRequester(bring),
+                            label = { Text("${r.flag} ${regionName(r)}") })
                     }
                     var adding by remember { mutableStateOf(false) }
-                    Tab(selected = false, onClick = { adding = true }, icon = { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country)) })
+                    IconButton(onClick = { adding = true }) {
+                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
+                    }
                     if (adding) AddCountryDialog(s.regions, onDismiss = { adding = false }) { r ->
                         adding = false
                         scope.launch { context.editApp { it.copy(regions = it.regions + r) } }
@@ -952,7 +975,7 @@ private fun NewsScreen(
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
                 // Other countries' news in Turkish, unless the user chose the original languages.
-                val translate = s.translate && r.lang != "tr"
+                val translate = s.translate && (r.lang != "tr" || topic.id in setOf("s:space", "s:gaming"))
                 FeedView(feedKey(topic.id, r, tabs, s.translate), s, actions) { show ->
                     val list = if (topic.id == "TOP") Feeds.topWithOutlets(r, if (translate) { _ -> } else show) else Feeds.fetchTopic(r, topic)
                     if (translate) Translate.list(context, list) else list
@@ -1227,13 +1250,19 @@ private fun ArticleRow(
                     .clip(RoundedCornerShape(12.dp)),
             )
         }
-        Box {
-            var menu by remember { mutableStateOf(false) }
+        Column {
+            var menu by remember(a.link) { mutableStateOf(false) }
+            var follow by remember(a.link) { mutableStateOf(false) }
+            if (follow) FollowDialog(a) { follow = false }
+            IconButton(onClick = { actions.toggleSave(a) }) {
+                Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
+                    stringResource(if (saved) R.string.unsave_article else R.string.save_article))
+            }
             IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(if (saved) R.string.unsave_article else R.string.save_article)) },
-                    onClick = { menu = false; actions.toggleSave(a) },
+                    text = { Text(stringResource(R.string.follow_story)) },
+                    onClick = { menu = false; follow = true },
                 )
                 DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
                 if (Interests.enabled) DropdownMenuItem(text = { Text(stringResource(R.string.more_like_this)) }, onClick = { menu = false; actions.like(a) })
@@ -1361,11 +1390,18 @@ private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> U
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.saved)) }, navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
-            if (s.saved.isEmpty()) {
-                EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
-            } else {
-                ArticleList(s.saved, s, actions, featureFirst = false, sort = SortMode.TOP)
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            var daily by rememberSaveable { mutableStateOf(false) }
+            if (s.downloaded.isNotEmpty()) {
+                Row(Modifier.padding(horizontal = 16.dp)) {
+                    ChoiceChips(listOf(false, true), daily, { stringResource(if (it) R.string.daily_tab else R.string.saved) }, { daily = it })
+                }
+            }
+            val list = if (daily && s.downloaded.isNotEmpty()) s.downloaded.filter(s::shows) else s.saved
+            if (list.isEmpty()) EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
+            else {
+                Text(stringResource(R.string.saved_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
+                ArticleList(list, s, remember(actions) { ArticleActions(actions.context, actions.scope, OpenMode.READER, actions.onRead) }, featureFirst = false, sort = SortMode.TOP)
             }
         }
     }
@@ -1408,11 +1444,9 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                 .verticalScroll(key(page) { rememberScrollState() }).padding(horizontal = 16.dp)
         ) {
             run {
-                if (page == null) SettingsMenu { page = it }
+                if (page == null) { Distribution.Prompt(s); SettingsMenu { page = it } }
                 if (page == "ACCOUNT") AccountPage()
                 if (page == "PREMIUM") AdFreeSection()
-                if (page == "LEGAL") LegalSection()
-                if (page == "PRIVACY") AdPreferences()
                 if (showsPage(page, "OUTLETS")) {
                     SectionTitle(stringResource(R.string.home_country))
                     Hint(stringResource(R.string.home_country_hint))
@@ -1428,28 +1462,15 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
 
                     SectionTitle(stringResource(R.string.sources))
                     Hint(stringResource(R.string.sources_hint))
-                    val groups = s.tabs().map { r -> "${r.flag} ${regionName(r)}" to Feeds.outlets(r) }.toMutableList()
-                    if (Region.TURKIYE in s.tabs()) groups.add(stringResource(R.string.specialists) to TRADE_FEEDS.values.flatten().distinctBy { it.url })
-                    groups.forEach { (label, outlets) ->
+                    SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
+                    s.tabs().forEach { r ->
+                        val outlets = Feeds.outlets(r)
                         if (outlets.isNotEmpty()) {
-                            Text(
-                                label,
-                                style = MaterialTheme.typography.labelLarge,
-                                modifier = Modifier.padding(top = 8.dp),
-                            )
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                outlets.forEach { p ->
-                                    val on = p.name !in s.muted
-                                    FilterChip(
-                                        selected = on,
-                                        onClick = { edit { if (on) it.copy(muted = it.muted + p.name) else it.copy(muted = it.muted - p.name) } },
-                                        label = { Text(p.name) },
-                                    )
-                                }
-                            }
+                            SectionTitle("${r.flag} ${regionName(r)}")
+                            OutletChoices(s, outlets) { name -> edit { it.toggleOutlet(name) } }
                         }
                     }
-                    AddOutlet(s) { line -> edit { it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line) } }
+                    AddOutlet(s) { line -> edit { it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line, regions = (it.regions + Region.valueOf(line.substringBefore('\t'))).distinct()) } }
                     if (s.customOutlets.isNotEmpty()) {
                         Hint(stringResource(R.string.your_outlets))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1495,9 +1516,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
 
                     SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
                     Hint(stringResource(R.string.reading_default_hint))
-                    SectionTitle(stringResource(R.string.density))
-                    val layouts = mapOf(1 to R.string.balanced, 2 to R.string.compact)
-                    ChoiceChips(layouts.keys.toList(), s.density, { stringResource(layouts.getValue(it)) }, { v -> edit { it.copy(density = v) } })
+                    DensityPicker(s) { v -> edit { it.copy(density = v) } }
                     SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
                     SwitchRow(stringResource(R.string.ai_summary_switch), s.aiSummary) { v -> edit { it.copy(aiSummary = v) } }
                     Hint(stringResource(R.string.ai_summary_hint))
@@ -1519,8 +1538,9 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         ChoiceChips(listOf(5, 10, 15), s.morningMinutes, { stringResource(R.string.minutes_n, it) }, { v -> edit { it.copy(morningMinutes = v) } })
                     }
                     SectionTitle(stringResource(R.string.voice_title))
+                    Hint(stringResource(R.string.voice_download_hint))
                     ChoiceChips(VoiceEngine.entries, s.voice, { stringResource(it.labelRes) }, { v ->
-                        edit { it.copy(voice = v) }; Speech.scheduleDownload(context)
+                        scope.launch { context.editApp { it.copy(voice = v) }; if (v != VoiceEngine.PHONE) Speech.scheduleDownload(context) }
                     })
                     if (s.voice == VoiceEngine.YAZGI) {
                         Text(stringResource(R.string.voice_speaker), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
@@ -1617,25 +1637,29 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     ChoiceChips(AppThemeMode.entries, s.theme, { stringResource(it.labelRes) }, { v -> edit { it.copy(theme = v) } })
                 }
                 if (showsPage(page, "OFFLINE")) {
-                    SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v -> edit { it.copy(offlineAuto = v) } }
+                    SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v -> edit { it.copy(offlineAuto = v, downloaded = if (v) it.downloaded else emptyList()) } }
+                    if (s.offlineAuto) OutlinedButton(onClick = {
+                        TimePickerDialog(context, { _, h, min -> edit { it.copy(offlineTime = h * 60 + min) } },
+                            s.offlineTime / 60, s.offlineTime % 60, true).show()
+                    }) { Text(timeLabel(s.offlineTime)) }
                     Hint(stringResource(R.string.offline_hint))
 
                     SectionTitle(stringResource(R.string.background))
                     val power = remember { context.getSystemService(PowerManager::class.java) }
                     var unlimited by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
-                    val battery = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-                        unlimited = power.isIgnoringBatteryOptimizations(context.packageName)
+                    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+                    DisposableEffect(owner) {
+                        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+                            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) unlimited = power.isIgnoringBatteryOptimizations(context.packageName)
+                        }
+                        owner.lifecycle.addObserver(obs)
+                        onDispose { owner.lifecycle.removeObserver(obs) }
+                    }
+                    SwitchRow(stringResource(R.string.background_toggle), unlimited) { enable ->
+                        if (enable) edit { it.copy(batteryAskedAt = 0L) }
+                        else runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                     }
                     Hint(stringResource(if (unlimited) R.string.battery_ok else R.string.battery_limited))
-                    if (!unlimited) {
-                        OutlinedButton(onClick = {
-                            runCatching {
-                                battery.launch(
-                                    Distribution.batterySettings(context.packageName)
-                                )
-                            }
-                        }) { Text(stringResource(R.string.battery_button)) }
-                    }
                 }
                 if (showsPage(page, "WIDGET")) {
                     SectionTitle(stringResource(R.string.widget))
@@ -1659,6 +1683,10 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                 if (showsPage(page, "ABOUT")) {
                     SectionTitle(stringResource(R.string.about))
                     Distribution.Version()
+                    Hint(stringResource(R.string.credit_voice))
+                    AdPreferences()
+                    SectionTitle(stringResource(R.string.legal_title))
+                    LegalSection()
                     var licenses by remember { mutableStateOf(false) }
                     TextButton(onClick = { licenses = true }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.licenses)) }
                     if (licenses) LicensesDialog { licenses = false }
@@ -1681,20 +1709,22 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     val added = stringResource(R.string.outlet_added)
     val none = stringResource(R.string.outlet_not_found)
     SectionTitle(stringResource(R.string.add_outlet))
-    ChoiceChips(s.tabs(), region, { "${it.flag} ${regionName(it)}" }, { region = it })
+    Hint(stringResource(R.string.outlet_region_hint))
+    ChoiceChips((s.tabs() + region).distinct(), region, { "${it.flag} ${regionName(it)}" }, { region = it })
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
-            value = site, onValueChange = { site = it.take(80); note = null },
+            value = site, onValueChange = { site = it.take(80); note = null; suggestedRegion(site)?.let { guess -> region = guess } },
             label = { Text(stringResource(R.string.outlet_site)) }, singleLine = true,
             modifier = Modifier.weight(1f),
         )
         TextButton(enabled = site.isNotBlank() && !busy, onClick = {
             busy = true; note = null
             scope.launch {
-                val p = Feeds.discover(site, region)
+                val destination = region
+                val p = Feeds.discover(site, destination)
                 busy = false
                 if (p == null) note = none else {
-                    onAdd(customLine(region, p)); site = ""
+                    onAdd(customLine(destination, p)); site = ""
                     note = added.format(p.name)
                 }
             }
@@ -1705,23 +1735,21 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
 
 /** Settings groups: id, title, what's inside. */
 private val SETTINGS_PAGES = listOf(
-    Triple("OUTLETS", R.string.set_outlets, R.string.set_outlets_sub),
-    Triple("TOPICS", R.string.set_topics, R.string.set_topics_sub),
-    Triple("READING", R.string.set_reading, R.string.set_reading_sub2),
     Triple("NOTIFICATIONS", R.string.set_notifications, R.string.set_notifications_sub),
+    Triple("READING", R.string.set_reading, R.string.set_reading_sub2),
+    Triple("TOPICS", R.string.set_topics, R.string.set_topics_sub),
+    Triple("OUTLETS", R.string.set_outlets, R.string.set_outlets_sub),
+    Triple("GENERAL", R.string.set_general, R.string.set_general_sub),
     Triple("PERSONAL", R.string.set_personal, R.string.set_personal_sub),
     Triple("ACCOUNT", R.string.set_account, R.string.set_account_sub),
     Triple("PREMIUM", R.string.ad_free_title, R.string.plan_sub),
-    Triple("PRIVACY", R.string.privacy, R.string.ad_privacy),
-    Triple("LEGAL", R.string.legal_title, R.string.legal_sub),
-    Triple("GENERAL", R.string.set_general, R.string.set_general_sub),
+    Triple("ABOUT", R.string.set_about, R.string.set_about_sub),
 )
 
 /** Which parts each settings page holds; the update check sits under the list itself. */
 private fun showsPage(page: String?, part: String) = when (part) {
     "AUDIO" -> page == "READING"
     "LOOK", "OFFLINE", "WIDGET" -> page == "GENERAL"
-    "ABOUT" -> page == "GENERAL"
     else -> page == part
 }
 

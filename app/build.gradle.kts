@@ -20,7 +20,17 @@ android {
         versionCode = buildNumber
         versionName = "1.$buildNumber"
         // Phones (arm64) and the test emulator only, to keep the voice engine's native code small.
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        if (!providers.gradleProperty("githubApks").isPresent) ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+    }
+
+    // GitHub produces separate installable APKs. Play already splits bundles by ABI.
+    if (providers.gradleProperty("githubApks").isPresent) {
+        splits.abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "x86_64")
+            isUniversalApk = false
+        }
     }
 
     // A fixed key, so each new build installs over the old one.
