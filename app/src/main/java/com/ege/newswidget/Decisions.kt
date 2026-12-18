@@ -88,7 +88,14 @@ internal fun EntryGate(content: @Composable () -> Unit) {
     val key = if (BuildConfig.DEBUG) "preview_v3" else "terms"
     var terms by remember { mutableStateOf(smoke || Decisions.value(ctx, key) == true) }
     var ads by remember { mutableStateOf(smoke || Decisions.value(ctx, adKey) != null) }
+    val user by Account.user.collectAsState()
+    var account by rememberSaveable { mutableStateOf(false) }
     if (terms && (ads || subscribed)) {
+        if (account) {
+            androidx.activity.compose.BackHandler { account = false }
+            AccountScreen(firstEntry = true) { account = false }
+            return
+        }
         LaunchedEffect(activity, subscribed) {
             Ads.personalised.value = !BuildConfig.DEBUG && Decisions.value(ctx, adKey) == true
             if (!subscribed && activity != null) Ads.start(activity)
@@ -98,6 +105,15 @@ internal fun EntryGate(content: @Composable () -> Unit) {
     }
     var accepted by rememberSaveable { mutableStateOf(false) }
     var personal by rememberSaveable { mutableStateOf(false) }
+    fun proceed(signIn: Boolean) {
+        if (!terms) Decisions.record(ctx, key, true)
+        if (!ads && !subscribed) {
+            Decisions.record(ctx, adKey, personal)
+            ads = true
+        }
+        account = signIn
+        terms = true
+    }
     Surface(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 20.dp)) {
@@ -115,16 +131,21 @@ internal fun EntryGate(content: @Composable () -> Unit) {
                     }
                     if (!ads && !subscribed) AdChoice(personal) { personal = it }
                 }
-                Button(enabled = terms || accepted,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).heightIn(min = 52.dp),
-                    onClick = {
-                        if (!terms) Decisions.record(ctx, key, true)
-                        if (!ads && !subscribed) {
-                            Decisions.record(ctx, adKey, personal)
-                            ads = true
-                        }
-                        terms = true
-                    }) { Text(stringResource(R.string.entry_continue)) }
+                val signedIn = user?.verified == true
+                Button(
+                    enabled = terms || accepted,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 52.dp),
+                    onClick = { proceed(!signedIn) },
+                ) {
+                    Text(stringResource(if (signedIn) R.string.entry_continue else R.string.entry_account))
+                }
+                if (!signedIn) TextButton(
+                    enabled = terms || accepted,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
+                    onClick = { proceed(false) },
+                ) {
+                    Text(stringResource(R.string.entry_guest), style = MaterialTheme.typography.labelSmall)
+                }
             }
         }
     }

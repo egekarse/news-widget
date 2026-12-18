@@ -1,6 +1,5 @@
 package com.ege.newswidget
 
-import android.content.Context
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.nl.languageid.LanguageIdentification
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -42,27 +41,35 @@ object Translate {
         }
         if (lang in ready) return t
         if (System.currentTimeMillis() - (failedAt[lang] ?: 0L) < 10 * 60_000L) return null
-        val ok = runCatching { t.downloadModelIfNeeded(DownloadConditions.Builder().requireWifi().build()).await() }.isSuccess
+        val ok = runCatching { t.downloadModelIfNeeded(DownloadConditions.Builder().requireWifi().build()).await() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.isSuccess
         if (ok) ready += lang else failedAt[lang] = System.currentTimeMillis()
         if (ok) t else null
     }
 
-    /** [text] in Turkish, or itself when it's Turkish already or can't be translated yet. */
-    suspend fun toTurkish(text: String, lang: String? = null): String = withContext(Dispatchers.Default) {
-        if (text.isBlank()) return@withContext text
-        synchronized(cache) { cache[text] }?.let { return@withContext it }
-        val l = lang ?: language(text) ?: return@withContext text
-        if (l == "tr") return@withContext text
-        val t = translator(l) ?: return@withContext text
-        runCatching { t.translate(text).await() }.getOrNull()?.also { synchronized(cache) { cache[text] = it } } ?: text
+    private val numbers = Regex("""\d+(?:[.,]\d+)*""")
+    private fun figures(text: String) = numbers.findAll(text).map { it.value.filter(Char::isDigit) }.sorted().toList()
+
+    suspend fun headline(a: Article): String {
+        val source = language(a.title) ?: language(a.title + ". " + a.summary.take(240)) ?: return a.title
+        return toTurkish(a.title, source)
     }
 
-    /** A list's headlines and summaries in Turkish; the language is found per story, since lists mix outlets. */
-    suspend fun list(ctx: Context, items: List<Article>): List<Article> = withContext(Dispatchers.Default) {
-        items.map { a ->
-            val lang = language(a.title + ". " + a.summary.take(200))
-            if (lang == null || lang == "tr") a
-            else a.copy(title = toTurkish(a.title, lang), summary = if (a.summary.isBlank()) a.summary else toTurkish(a.summary.take(600), lang))
+    suspend fun toTurkish(text: String, lang: String? = null): String = withContext(Dispatchers.Default) {
+        if (text.isBlank()) return@withContext text
+        val l = lang ?: language(text) ?: return@withContext text
+        if (l !in SUPPORTED) return@withContext text
+        val key = "$l\n$text"
+        synchronized(cache) { cache[key] }?.let { return@withContext it }
+        val t = translator(l) ?: return@withContext text
+        val translated = try {
+            t.translate(text).await().trim()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return@withContext text
         }
+        if (translated.isEmpty() || figures(translated) != figures(text)) return@withContext text
+        synchronized(cache) { cache[key] = translated }
+        translated
     }
 }

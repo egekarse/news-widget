@@ -463,7 +463,7 @@ private fun Background(s: AppSettings) {
 
 /** Sign in with Google to keep settings on a new phone; sign out; delete the account. */
 @Composable
-private fun AccountPage(onGuest: () -> Unit) {
+private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val user by Account.user.collectAsState()
@@ -495,6 +495,11 @@ private fun AccountPage(onGuest: () -> Unit) {
         }
     }
     val u = user
+    if (firstEntry && u?.verified == true) {
+        LaunchedEffect(busy) { if (!busy) onGuest() }
+        androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+        return
+    }
     val pending by Account.registrationEmail.collectAsState()
     val link by Account.registrationLink.collectAsState()
     val finishing = pending != null && link != null
@@ -1141,17 +1146,14 @@ private fun NewsScreen(
             }
             if (topic.id == ForYou.ID) {
                 FeedView(personalKey(s), s, actions) { show ->
-                    ForYou.build(context, s, show).let { l -> if (s.translate) { show(l); Translate.list(context, l) } else l }
+                    ForYou.build(context, s, show)
                 }
                 return@Column
             }
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
-                // Other countries' news in Turkish, unless the user chose the original languages.
-                val translate = s.translate && (r.lang != "tr" || topic.id in setOf("s:space", "s:gaming"))
                 FeedView(feedKey(topic.id, r, tabs, s.translate), s, actions) { show ->
-                    val list = if (topic.id == "TOP") Feeds.topWithOutlets(r, show) else Feeds.fetchTopic(r, topic, show)
-                    if (translate) { show(list); Translate.list(context, list) } else list
+                    if (topic.id == "TOP") Feeds.topWithOutlets(r, show) else Feeds.fetchTopic(r, topic, show)
                 }
             }
         }
@@ -1163,7 +1165,7 @@ private object NewsCache {
     val map = mutableMapOf<String, Pair<Long, List<Article>>>()
 
     private fun file(context: Context, key: String) =
-        java.io.File(context.cacheDir, "feeds").apply { mkdirs() }.resolve(key.hashCode().toString() + ".txt")
+        java.io.File(context.cacheDir, "feeds").apply { mkdirs() }.resolve("source-" + key.hashCode() + ".txt")
 
     suspend fun load(context: Context, key: String): Pair<Long, List<Article>>? {
         map[key]?.let { return it }
@@ -1324,6 +1326,7 @@ private fun ArticleList(
     }
     val (stories, quiet) = split
     val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
+    val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|"))
     val updates = remember(stories, newSince) {
         if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
     }
@@ -1339,7 +1342,7 @@ private fun ArticleList(
             val a = story.first()
             ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions,
                 story.drop(1), s.showImages, s.density,
-                guide = i == 0, allowHeadline = settled && s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
+                translate = translateTitles, guide = i == 0, allowHeadline = settled && s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
             if (i + 1 == highlights && stories.size > highlights) {
                 Text(stringResource(R.string.more_today), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.fillMaxWidth().padding(16.dp))
@@ -1357,7 +1360,7 @@ private fun ArticleList(
             if (showQuiet) itemsIndexed(quiet) { _, story ->
                 val a = story.first()
                 Box(Modifier.alpha(0.7f)) {
-                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, s.density)
+                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, s.density, translate = translateTitles)
                 }
             }
         }
@@ -1394,10 +1397,15 @@ private fun ArticleRow(
     densityMode: Int = 1,
     guide: Boolean = false,
     allowHeadline: Boolean = false,
+    translate: Boolean = false,
 ) = Column(Modifier.fillMaxWidth()) {
     var expanded by remember(a.link) { mutableStateOf(false) }
     var original by remember(a.link, a.title) { mutableStateOf(false) }
     val context = LocalContext.current
+    var translated by remember(a.link, a.title, translate) { mutableStateOf<String?>(null) }
+    LaunchedEffect(a.link, a.title, translate) {
+        if (translate) translated = Translate.headline(a).takeIf { it != a.title }
+    }
     val selected by produceState<String?>(null, a.link, a.title, allowHeadline) {
         value = null
         if (allowHeadline && Gundem.vague(a.title)) {
@@ -1416,18 +1424,18 @@ private fun ArticleRow(
             .padding(start = 16.dp).padding(vertical = if (compact) 6.dp else 10.dp),
     ) {
         Column(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(end = 48.dp)) {
-            val title = if (original || !allowHeadline) a.title else selected ?: a.title
-            val line = if (compact) 21 else 24
-            val titleHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (3 * line).sp.toDp() }
+            val title = if (original) a.title else translated ?: selected?.takeIf { allowHeadline } ?: a.title
+            val line = if (compact) 20 else 23
+            val titleHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (4 * line).sp.toDp() }
             Row(Modifier.fillMaxWidth().heightIn(min = titleHeight), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, modifier = Modifier.weight(1f),
-                    fontSize = (if (compact) 16 else 18).sp, lineHeight = line.sp,
+                    fontSize = (if (compact) 15 else 17).sp, lineHeight = line.sp,
                     fontWeight = when {
                         read -> FontWeight.Normal
                         featured -> FontWeight.Bold
                         else -> FontWeight.SemiBold
                     },
-                    maxLines = if (fullTitle) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
+                    maxLines = if (fullTitle) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
                     onTextLayout = { if (!fullTitle) clipped = it.hasVisualOverflow },
                     color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                 if (image != null && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.25f && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) {
@@ -1452,7 +1460,7 @@ private fun ArticleRow(
                 OutletLogo(a, showImages)
                 val credit = if (selected != null && !original && allowHeadline) stringResource(R.string.selected_credit, meta) else meta
                 Text(credit, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (sources.isNotEmpty()) {
                     Text(
                         androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, sources.size, sources.size) + "  " + if (expanded) "▲" else "▼",
@@ -1494,7 +1502,11 @@ private fun ArticleRow(
                     text = { Text(stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) },
                     onClick = { menu = false; fullTitle = !fullTitle },
                 )
-                if (selected != null && allowHeadline) DropdownMenuItem(
+                if (translated != null) DropdownMenuItem(
+                    text = { Text(stringResource(if (original) R.string.translate_to_turkish else R.string.show_original)) },
+                    onClick = { menu = false; original = !original; fullTitle = true },
+                )
+                else if (selected != null && allowHeadline) DropdownMenuItem(
                     text = { Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai)) },
                     onClick = { menu = false; original = !original; fullTitle = true },
                 )
@@ -2065,12 +2077,12 @@ private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Uni
 /** The account page, opened from the side menu. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AccountScreen(onBack: () -> Unit) {
+internal fun AccountScreen(firstEntry: Boolean = false, onBack: () -> Unit) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.set_account)) }, navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            AccountPage(onBack)
+            AccountPage(onBack, firstEntry)
             Spacer(Modifier.height(32.dp))
         }
     }

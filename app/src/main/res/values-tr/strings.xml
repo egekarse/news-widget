@@ -481,6 +481,8 @@
     <string name="verify_owner_error">Doğrulama başarısız oldu. Hesabın silinmedi.</string>
     <string name="entry_title">Başlamadan önce</string>
     <string name="entry_continue">Devam et</string>
+    <string name="entry_account">Giriş yap veya hesap oluştur</string>
+    <string name="entry_guest">Giriş yapmadan devam et</string>
     <string name="allow_personal">Kişiselleştirilmiş reklamlara izin ver</string>
     <string name="ad_personal">Kişiselleştirilmiş reklamlar</string>
     <string name="email_login">E-postayla giriş yap</string>

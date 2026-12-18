@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
@@ -328,9 +329,12 @@ fun ReaderScreen(
         val l = lang ?: return@LaunchedEffect
         if (!turkish || l == "tr" || tr != null) return@LaunchedEffect
         translating = true
-        val blocks = r.blocks.map { b -> if (b is Block.Para) Block.Para(Translate.toTurkish(b.text, l)) else b }
-        tr = Translate.toTurkish(shown.title, l) to ReadResult.Text(blocks)
-        translating = false
+        try {
+            val blocks = r.blocks.map { b -> if (b is Block.Para) Block.Para(Translate.toTurkish(b.text, l)) else b }
+            tr = Translate.headline(shown) to ReadResult.Text(blocks)
+        } finally {
+            translating = false
+        }
     }
     val foreign = lang != null && lang != "tr"
     val showResult = if (foreign && turkish) tr?.second ?: result else result
@@ -444,7 +448,7 @@ fun ReaderScreen(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp),
                             )
                             if (open && sum == null && !failed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                            if (open && sum != null) Text(sum, style = body.copy(color = MaterialTheme.colorScheme.onSecondaryContainer), modifier = Modifier.padding(top = 4.dp))
+                            if (open && sum != null) StreamingSummary(sum, body.copy(color = MaterialTheme.colorScheme.onSecondaryContainer), Modifier.padding(top = 4.dp))
                         }
                     }
                 }
@@ -555,6 +559,21 @@ fun ReaderScreen(
             }
         }
     }
+}
+
+@Composable
+private fun StreamingSummary(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    var shown by remember { mutableStateOf("") }
+    LaunchedEffect(text) {
+        if (!text.startsWith(shown)) shown = shown.commonPrefixWith(text)
+        var position = shown.length
+        while (position < text.length) {
+            position = Character.offsetByCodePoints(text, position, 1)
+            shown = text.take(position)
+            delay(10)
+        }
+    }
+    Text(shown, style = style, modifier = modifier)
 }
 
 fun speedLabel(p: Int): String = "×" + (if (p % 100 == 0) "${p / 100}" else "%.2f".format(java.util.Locale.US, p / 100f).trimEnd('0'))

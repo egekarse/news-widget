@@ -481,6 +481,8 @@
     <string name="verify_owner_error">Verification failed. Your account was not deleted.</string>
     <string name="entry_title">Before you start</string>
     <string name="entry_continue">Continue</string>
+    <string name="entry_account">Sign in or create an account</string>
+    <string name="entry_guest">Continue without signing in</string>
     <string name="allow_personal">Allow personalised ads</string>
     <string name="ad_personal">Personalised ads</string>
     <string name="email_login">Sign in with email</string>

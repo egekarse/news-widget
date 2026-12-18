@@ -46,11 +46,14 @@ object YazgiVoice {
     }
 
     suspend fun ensure(ctx: Context): Boolean = withContext(Dispatchers.IO) {
-        if (ready(ctx)) return@withContext true
         runCatching {
             for ((name, sum) in FILES) {
                 val f = File(dir(ctx), name)
-                if (f.exists()) continue
+                if (f.exists()) {
+                    if (runCatching { sha(f) == sum }.getOrDefault(false)) continue
+                    // Do not keep a truncated or stale voice/model file; it can sound badly degraded.
+                    check(f.delete())
+                }
                 f.parentFile?.mkdirs()
                 val tmp = File(f.path + ".part")
                 val c = URL(BASE + name).openConnection() as HttpURLConnection
@@ -60,10 +63,9 @@ object YazgiVoice {
                     c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
                 } finally { c.disconnect() }
                 if (sha(tmp) != sum) { tmp.delete(); error("checksum $name") }
-                tmp.renameTo(f)
+                check(tmp.renameTo(f))
             }
-        }.onFailure { android.util.Log.w("PulseVoice", "yazgi download", it) }
-        ready(ctx)
+        }.onFailure { android.util.Log.w("PulseVoice", "yazgi download", it) }.isSuccess && ready(ctx)
     }
 
     private class Model(

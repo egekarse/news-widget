@@ -186,7 +186,25 @@ object Breaking {
         return bestSentence(a, text)
     }
 
-    private val BAIT = Regex("işte|merak edil|detaylar|haberimizde|şok|bakın|herkes|kimse|you won't|here's|this is why", RegexOption.IGNORE_CASE)
+    private val BAIT = Regex("""\b(işte detaylar|merak edilen|haberimizde|bakın ne|neler söyledi|ne dedi|you won't|here's why)\b|(?:açıklaması|açıklama yaptı|açıklamalarda bulundu|detaylar)[.!…]*$|…$|\.{2,}$|\?""", RegexOption.IGNORE_CASE)
+
+    suspend fun alertLine(story: List<Article>, home: Region): Pair<Article, String>? {
+        for (a in story) {
+            val title = cleanTitle(a.title)
+            if (title.isNotBlank() && !BAIT.containsMatchIn(title) && !Gundem.vague(title)) return a to title
+        }
+        // Keep the notification link and attribution tied to the selected sentence.
+        for (a in story) {
+            val line = bestSentence(a, a.summary, 165)
+            if (line.isNotBlank()) return a to line
+        }
+        val a = story.first()
+        return kotlinx.coroutines.withTimeoutOrNull(3500L) {
+            val (source, result) = ArticleText.loadBest(a, emptyList(), home)
+            val body = (result as? ReadResult.Text)?.paragraphs?.take(5) ?: return@withTimeoutOrNull null
+            bestSentence(source, body.joinToString(" "), 165).takeIf { it.isNotBlank() }?.let { source to it }
+        }
+    }
 
     /**
      * The sentence that says the most: numbers, names and amounts count for it; questions and
@@ -197,12 +215,12 @@ object Breaking {
         val clean = text.replace(PREFIX, "").replace(Regex("\\s+"), " ").trim()
         return Regex("(?<=[.!?])\\s+").split(clean).map { it.trim() }
             // Only whole sentences short enough for a notification line; nothing is cut.
-            .filter { it.length in 25..max && !title.contains(norm(it)) && !norm(it).startsWith(title.take(40)) }
+            .filter { it.length in 25..max && !title.contains(norm(it)) && it.last() in ".!”" && !BAIT.containsMatchIn(it) }
             .maxByOrNull { s ->
                 val digits = Regex("\\d+").findAll(s).count()
                 val names = s.split(' ').drop(1).count { w -> w.firstOrNull()?.isUpperCase() == true }
                 val money = Regex("lira|tl|dolar|euro|avro|%|yüzde|milyon|milyar", RegexOption.IGNORE_CASE).containsMatchIn(s)
-                digits * 2 + names + (if (money) 2 else 0) - (if ('?' in s) 4 else 0) - (if (BAIT.containsMatchIn(s)) 4 else 0)
+                digits * 2 + names + (if (money) 2 else 0) + words(s).intersect(words(title)).size * 3
             }
             .orEmpty()
     }
@@ -292,9 +310,20 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             }.thenByDescending { st -> st.map { it.source }.distinct().size.coerceAtMost(4) }
                 .thenByDescending { st -> st.maxOf { it.time } })
             .take(room)
+        val prepared = coroutineScope {
+            send.map { story -> async {
+                try {
+                    Breaking.alertLine(story, s.home)?.let { (source, line) ->
+                        (listOf(source) + story.filter { it.link != source.link }) to line
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { null }
+            } }.awaitAll().filterNotNull()
+        }
         val latest = ctx.appStore.data.first().appSettings()
         if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !Breaking.canNotify(ctx)) return Result.success()
-        val posted = send.filter { latest.shows(it.first()) }
+        val eligible = prepared.filter { latest.shows(it.first.first()) }
+        val posted = eligible.map { it.first }
         // Rate-limited stories remain eligible until they expire.
         val handled = if (quiet) fresh else posted
         if (handled.isNotEmpty()) {
@@ -306,7 +335,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             }
         }
         // Persist first: a worker stopped immediately after notify must not replay the alert.
-        for (story in posted) Breaking.notify(ctx, story)
+        for ((story, line) in eligible) Breaking.notify(ctx, story, line)
         return Result.success()
     }
 }
