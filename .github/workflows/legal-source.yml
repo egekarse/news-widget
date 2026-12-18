@@ -16,8 +16,8 @@ jobs:
           out=pathlib.Path('legal-source')
           out.mkdir(exist_ok=True)
           for i,url in enumerate(['https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/edfed565-f2bf-4826-ab0e-ec46e745da2d.pdf', 'https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/b531d656-9cea-4cdb-84ce-1ab92198c9b1.pdf', 'https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/f2840ffa-4fcb-404f-ae01-573afb37ae85.pdf', 'https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/014912d2-ee35-437e-95a9-dbb6f256e3e1.pdf'],1):
-              with urllib.request.urlopen(url,timeout=60) as res:
-                  data=res.read()
+              import subprocess
+              data=subprocess.check_output([r"C:\Windows\System32\curl.exe","-fsSL","--max-time","55",url])
               assert data.startswith(b'%PDF-')
               print(i,url,hashlib.sha256(data).hexdigest())
               (out/f"KVKK-{i}.pdf").write_bytes(data)
