@@ -25,8 +25,8 @@ Bu veriler canlı sistemlerden hemen, Google'ın yedekleme sistemlerinden ise Go
 
 ## Saklanmaya devam eden veriler
 
-- **Reklamsız Kesit satın alma kayıtları:** Vergi mevzuatı uyarınca satın alma yılını izleyen yılbaşından itibaren 10 yıl saklanır.
-- **Reklam tercihi kaydı:** Rızanın ispatı amacıyla, tercihin en son değiştirildiği tarihten itibaren 10 yıl saklanır. Bu kayıt adınızı veya e-posta adresinizi içermez.
+- **Reklamsız Kesit satın alma kayıtları:** Google Play satın alma geçmişinizi kendi saklama politikasına göre tutar. Geliştirici, düzenlemekle yükümlü olduğu mali belgeleri ilgili mevzuatta öngörülen süre boyunca saklar.
+- **Reklam tercihi kaydı:** Son reklam tercihiniz, rastgele bir kimlik, metin sürümü ve tarihle birlikte yalnızca cihazınızda tutulur. Yeni tercih eskisinin yerini alır. Uygulama verilerini temizlediğinizde veya Kesit’i kaldırdığınızda kayıt silinir.
 - **Başvuru ve destek yazışmaları:** Talebin sonuçlandığı tarihten itibaren 3 yıl saklanır.
 
 ## Hesabın silinmesi aboneliği sona erdirmez

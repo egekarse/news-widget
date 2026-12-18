@@ -89,7 +89,7 @@ Your personal data is collected in electronic form, by fully or partly automated
 
 | Recipient | Data transferred | Purpose | Location |
 |---|---|---|---|
-| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), as data processor | Identity, contact, customer transaction, transaction security, marketing (consent record) | Hosting, authentication, storage of Synced Data, security, generation of AI Summaries | USA; Synced Data in the European Union (Belgium and the Netherlands) |
+| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), as data processor | Identity, contact, customer transaction, transaction security | Hosting, authentication, storage of Synced Data, security, generation of AI Summaries | USA; Synced Data in the European Union (Belgium and the Netherlands) |
 | Google LLC (Google AdMob), as independent data controller | The advertising data in Article 5.3 | Ad display, measurement and fraud prevention; personalised Ads where there is explicit consent | USA |
 | Google Play (Google LLC and its affiliates), as independent data controller | Purchase and subscription information | Collecting payment, verifying the purchase | USA and Ireland |
 | Email service provider, as data processor | Identity, contact, request/complaint management | Handling support and application correspondence | [COUNTRY OF EMAIL SERVICE PROVIDER] |
@@ -118,8 +118,8 @@ Kesit retrieves news and files by connecting directly from your device to the re
 | Account data and Synced Data | Until the Account is deleted. Deleted immediately when you delete your Account. Accounts not logged into for 24 months are deleted in the first periodic deletion process. |
 | Unverified email Accounts | If not verified within 30 days of opening, deleted in the first periodic deletion process. |
 | Anonymous ID | Deleted in the first periodic deletion process 30 days after its creation. Kesit generates a new anonymous ID when needed. |
-| Advertising preference record | 10 years from the date on which the record was created or the preference was last changed (limitation periods under Articles 72 and 146 of Turkish Code of Obligations No. 6098). |
-| Kesit Ad-Free purchase records | 10 years from the start of the calendar year following the year of purchase (Article 253 of Tax Procedure Law No. 213 and Article 146 of Turkish Code of Obligations No. 6098). |
+| Advertising preference record | Your latest advertising choice, a random ID, text version and date are stored only on your device. A new choice replaces the previous one. Clearing app data or uninstalling Kesit removes this record. |
+| Kesit Ad-Free purchase records | Google Play retains purchase history under its own policy. The Developer retains any required financial documents for the applicable statutory period. |
 | Application, support and right holder notification correspondence | 3 years from the date on which the request is concluded. |
 | Data that remains only on your device | Until Kesit is uninstalled from the device or you delete the data. |
 

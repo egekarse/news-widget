@@ -15,7 +15,7 @@ Kesit'i geliştiren ve işleten [AD SOYAD] ("Geliştirici") tarafından Kesit'te
 - Google, kişiselleştirilmiş Reklam için verileri kendi gizlilik politikası (policies.google.com/privacy) uyarınca bağımsız veri sorumlusu olarak işler. Kişiselleştirilmiş reklama rıza, tek başına yurt dışına aktarım izni vermez. Aktarımın ayrı hukuki dayanağı için Gizlilik Politikasının 8.2. maddesine bakın.
 - Rızamı dilediğim zaman, hiçbir gerekçe göstermeden ve ücretsiz olarak Kesit'te Ayarlar > Gizlilik > Reklam tercihleri bölümünden geri alabilirim. Geri alma, geri alma anından sonraki Reklam istekleri için hemen uygulanır ve önceki işlemelerin hukuka uygunluğunu etkilemez.
 - Cihazımın reklam kimliğini Android ayarlarından ayrıca sıfırlayabilir veya silebilirim.
-- Rıza tercihim; rastgele oluşturulan bir rıza kimliği, tercihim, bu metnin sürümü ve tarihiyle birlikte, rızanın ispatı amacıyla kaydedilir ve tercihimi en son değiştirdiğim tarihten itibaren 10 yıl saklanır.
+- Son reklam tercihiniz, rastgele bir kimlik, metin sürümü ve tarihle birlikte yalnızca cihazınızda tutulur. Yeni tercih eskisinin yerini alır. Uygulama verilerini temizlediğinizde veya Kesit’i kaldırdığınızda kayıt silinir.
 - Ayrıntılı bilgi Kesit KVKK Aydınlatma Metni ve Gizlilik Politikasında yer alır.
 
 **[Kabul ediyorum]** **[Kabul etmiyorum]**

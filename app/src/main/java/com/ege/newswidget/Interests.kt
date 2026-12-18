@@ -12,6 +12,7 @@ import java.io.File
  */
 object Interests {
     /** Changes whenever the scores change, so lists can update. */
+    @Volatile var enabled = false
     val version = MutableStateFlow(0)
     private val scores = HashMap<String, Float>()
     private var lastDecay = 0L
@@ -61,6 +62,7 @@ object Interests {
 
     @Synchronized
     fun record(ctx: Context, a: Article, signal: Signal) {
+        if (!enabled) return
         load(ctx)
         features(a).forEach { (k, w) ->
             scores[k] = ((scores[k] ?: 0f) + signal.weight * w).coerceIn(-20f, 20f)
@@ -71,7 +73,7 @@ object Interests {
 
     /** Above about 2: the user likes stories like this. Below about -2: they'd rather not see them. */
     @Synchronized
-    fun score(a: Article): Float = features(a).sumOf { (k, w) -> ((scores[k] ?: 0f) * w).toDouble() }.toFloat()
+    fun score(a: Article): Float = if (!enabled) 0f else features(a).sumOf { (k, w) -> ((scores[k] ?: 0f) * w).toDouble() }.toFloat()
 
     /** Reads the scores again, e.g. after they came back from the user's account. */
     @Synchronized

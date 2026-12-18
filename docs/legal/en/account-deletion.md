@@ -27,8 +27,8 @@ This data is permanently deleted from live systems immediately, and from Google'
 
 ## Data that continues to be retained
 
-- **Kesit Ad-Free purchase records:** Retained under tax legislation for 10 years from the start of the calendar year following the year of purchase.
-- **Advertising preference record:** Retained for the purpose of proving consent for 10 years from the date on which the preference was last changed. This record does not contain your name or email address.
+- **Kesit Ad-Free purchase records:** Google Play retains purchase history under its own policy. The Developer retains any required financial documents for the applicable statutory period.
+- **Advertising preference record:** Your latest advertising choice, a random ID, text version and date are stored only on your device. A new choice replaces the previous one. Clearing app data or uninstalling Kesit removes this record.
 - **Application and support correspondence:** Retained for 3 years from the date on which the request is concluded.
 
 ## Deleting your Account does not end your subscription

@@ -5,6 +5,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import android.Manifest
 import android.app.Activity
 import android.app.LocaleManager
@@ -137,13 +142,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        Installer.foreground = false
+        Distribution.pause()
     }
 
     override fun onResume() {
         super.onResume()
-        Installer.resume(this)
-        Installer.foreground = true
+        Premium.refresh(applicationContext)
+        Distribution.resume(this)
     }
 
     override fun onStop() {
@@ -162,7 +167,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Premium.start(this)
-        Ads.start(this)
         if (savedInstanceState == null) {
             opened.value = OpenArticle.read(intent)
             openedReader.value = OpenArticle.wantsReader(intent)
@@ -175,10 +179,13 @@ class MainActivity : ComponentActivity() {
                 Feeds.custom = s.customMap()
                 AdBlock.enabled = s.adBlock
                 AiSummary.enabled = s.aiSummary
+                Interests.enabled = s.personalize
                 AppTheme(s.theme) {
-                    Background(s)
-                    if (!s.onboarded && opened.value == null) WelcomeScreen(s)
-                    else App(s, opened.value, openedReader.value) { opened.value = null; openedReader.value = false }
+                    EntryGate {
+                        Background(s)
+                        if (!s.onboarded && opened.value == null) WelcomeScreen(s)
+                        else App(s, opened.value, openedReader.value) { opened.value = null; openedReader.value = false }
+                    }
                 }
             }
         }
@@ -212,7 +219,7 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        if (intent?.getBooleanExtra("install_update", false) == true) Installer.ready.value?.let { Installer.install(this, it) }
+        Distribution.open(this, intent)
         if (intent?.getBooleanExtra("morning", false) == true) { Morning.clearNote(this); playMorning() }
         // Test extras require a private marker placed by the emulator runner on a debug build.
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 ||
@@ -307,7 +314,7 @@ class MainActivity : ComponentActivity() {
         }
         // Tests download the newest release and hand it to the installer.
         if (intent?.getBooleanExtra("test_update", false) == true) {
-            lifecycleScope.launch { Updates.latest()?.let { Installer.start(this@MainActivity, it) } }
+            Distribution.test(this)
         }
         // Tests check that Google News stories open with their text, and which stories count as sports.
         intent?.getStringExtra("test_read")?.let { sites ->
@@ -453,6 +460,7 @@ private fun AccountPage() {
     val u = user
     if (u == null) {
         Hint(stringResource(R.string.account_why))
+        LegalLink(Legal.NOTICE)
         Button(enabled = !busy, onClick = { run { Account.signIn(context) } }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) {
             Text(stringResource(R.string.sign_in_google))
         }
@@ -528,7 +536,6 @@ private fun AccountPage() {
             Hint(stringResource(R.string.last_synced, time))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-            OutlinedButton(enabled = !busy, onClick = { run { Account.upload(context) } }) { Text(stringResource(R.string.sync_now)) }
             OutlinedButton(enabled = !busy, onClick = { Account.signOut() }) { Text(stringResource(R.string.sign_out)) }
         }
         TextButton(enabled = !busy, onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 8.dp)) {
@@ -650,17 +657,31 @@ private class ArticleActions(
         context.startActivity(Intent.createChooser(send, null))
     }
 
+    private fun feedback(id: Int) = android.widget.Toast.makeText(context, id, android.widget.Toast.LENGTH_SHORT).show()
+
     fun toggleSave(a: Article) = scope.launch {
+        var removed = false
         context.editApp { s ->
-            if (s.saved.any { it.link == a.link }) s.copy(saved = s.saved.filter { it.link != a.link })
+            removed = s.saved.any { it.link == a.link }
+            if (removed) s.copy(saved = s.saved.filter { it.link != a.link })
             else { Interests.record(context, a, Interests.Signal.SAVE); s.copy(saved = listOf(a) + s.saved) }
         }
+        feedback(if (removed) R.string.removed_notice else R.string.saved_notice)
     }
 
-    fun mute(source: String) = scope.launch { context.editApp { it.copy(muted = (it.muted - source) + source) } }
+    fun mute(source: String) = scope.launch {
+        context.editApp { it.copy(muted = (it.muted - source) + source) }
+        feedback(R.string.muted_notice)
+    }
 
-    fun like(a: Article) = Interests.record(context, a, Interests.Signal.LIKE)
-    fun dislike(a: Article) = Interests.record(context, a, Interests.Signal.DISLIKE)
+    fun like(a: Article) {
+        Interests.record(context, a, Interests.Signal.LIKE)
+        feedback(R.string.more_notice)
+    }
+    fun dislike(a: Article) {
+        Interests.record(context, a, Interests.Signal.DISLIKE)
+        feedback(R.string.less_notice)
+    }
 }
 
 @Composable
@@ -672,7 +693,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var screen by rememberSaveable {
         mutableStateOf(Screen.entries.find { it.name.equals(activity?.intent?.getStringExtra("screen"), true) } ?: Screen.NEWS)
     }
-    var topicId by rememberSaveable { mutableStateOf(s.topics.first()) }
+    var topicId by rememberSaveable { mutableStateOf(s.topics.firstOrNull() ?: "TOP") }
     // Bana özel always heads the menu.
     val topics = (listOf(ForYou.ID) + s.topics.filter { it != ForYou.ID }).mapNotNull { topicOf(it) }
     val topic = topics.find { it.id == topicId } ?: topics.first()
@@ -707,9 +728,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             onOpened()
         }
     }
-    var update by remember { mutableStateOf<Updates.Release?>(null) }
-    LaunchedEffect(Unit) { update = Updates.newer(context) }
-    UpdatePrompt(s, update)
+    Distribution.Prompt(s)
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
@@ -754,13 +773,6 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                     NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.saved) + if (s.saved.isNotEmpty()) "  ${s.saved.size}" else "") },
-                        icon = { Icon(painterResource(R.drawable.ic_saved), null) },
-                        selected = screen == Screen.SAVED,
-                        onClick = { go(Screen.SAVED) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                    NavigationDrawerItem(
                         label = { Text(stringResource(R.string.download_offline)) },
                         icon = { Icon(painterResource(R.drawable.ic_download), null) },
                         selected = false,
@@ -789,25 +801,19 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         onClick = { go(Screen.ACCOUNT) },
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.settings)) },
-                        icon = { Icon(painterResource(R.drawable.ic_settings), null) },
-                        selected = screen == Screen.SETTINGS,
-                        onClick = { go(Screen.SETTINGS) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
                 }
             }
         },
     ) {
         val openMenu = { scope.launch { drawer.open() }; Unit }
         val playing by Briefing.state.collectAsState()
-        Column(Modifier.fillMaxSize()) {
+        val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS
+        Column(Modifier.fillMaxSize().imePadding()) {
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-            Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+            Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 destinations.SaveableStateProvider(screen.name) {
                     when (screen) {
-                        Screen.NEWS -> NewsScreen(s, topic, actions, openMenu) { screen = Screen.SEARCH }
+                        Screen.NEWS -> NewsScreen(s, topic, actions, openMenu)
                         Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
@@ -837,78 +843,25 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     }
                 }
             }
-            NowPlayingBar()
-        }
-    }
-}
-
-/** Asks once per release, on opening, whether to update now; downloads and installs inside the app. */
-@Composable
-private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val p by Installer.progress.collectAsState()
-    val failed by Installer.failed.collectAsState()
-    var dismissed by remember { mutableStateOf(false) }
-    if (p != null) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.update_downloading)) },
-            text = { androidx.compose.material3.LinearProgressIndicator(progress = { (p ?: 0) / 100f }, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = {
-                TextButton(onClick = { Installer.cancel() }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
-        return
-    }
-    if (failed) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { Installer.failed.value = false },
-            title = { Text(stringResource(R.string.update_failed)) },
-            confirmButton = { TextButton(onClick = { Installer.failed.value = false }) { Text(stringResource(R.string.ok)) } },
-        )
-        return
-    }
-    // Downloaded while Pulse was in the background: offer to install it now.
-    val readyFile by Installer.ready.collectAsState()
-    readyFile?.let { f ->
-        UpdateDialog(
-            stringResource(R.string.update_downloaded), stringResource(R.string.update_ready_text),
-            onInstall = { Installer.install(context, f) }, onLater = { Installer.ready.value = null },
-        )
-        return
-    }
-    // A new release is offered once when the app opens; after "Not now" it waits a day before asking again.
-    val waited = System.currentTimeMillis() - s.updateAskedAt > 24 * 3_600_000L
-    if (u == null || dismissed || !s.onboarded || (s.updateAskedFor >= u.number && !waited)) return
-    fun asked() {
-        dismissed = true
-        scope.launch { context.editApp { it.copy(updateAskedFor = u.number, updateAskedAt = System.currentTimeMillis()) } }
-    }
-    UpdateDialog(
-        stringResource(R.string.update_prompt_title),
-        stringResource(R.string.update_prompt_text, u.number) + if (u.bytes > 0) "\n" + stringResource(R.string.update_size, u.size()) else "",
-        onInstall = { asked(); Installer.start(context, u) }, onLater = { asked() },
-    )
-}
-
-/** The update question in Pulse's own style: what's ready, then Install or Not now. */
-@Composable
-private fun UpdateDialog(title: String, text: String, onInstall: () -> Unit, onLater: () -> Unit) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onLater) {
-        androidx.compose.material3.Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 6.dp) {
-            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                    Icon(painterResource(R.drawable.ic_notification), null, Modifier.padding(14.dp).size(28.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
+            if (bottom) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    listOf(
+                        Triple(Screen.NEWS, R.drawable.ic_feed, R.string.nav_news),
+                        Triple(Screen.SEARCH, R.drawable.ic_search, R.string.search),
+                        Triple(Screen.SAVED, R.drawable.ic_save, R.string.nav_saved),
+                        Triple(Screen.SETTINGS, R.drawable.ic_settings, R.string.settings),
+                    ).forEach { (target, icon, label) ->
+                        NavigationBarItem(
+                            selected = screen == target,
+                            onClick = {
+                                screen = target
+                            },
+                            icon = { Icon(painterResource(icon), null) },
+                            label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        )
+                    }
                 }
-                Spacer(Modifier.height(16.dp))
-                Text(title, style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Spacer(Modifier.height(8.dp))
-                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Spacer(Modifier.height(24.dp))
-                Button(onClick = onInstall, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.update_install)) }
-                TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.not_now)) }
             }
         }
     }
@@ -923,7 +876,7 @@ private fun BackButton(onBack: () -> Unit) {
 @Composable
 private fun NewsScreen(
     s: AppSettings, topic: Topic, actions: ArticleActions, onMenu: () -> Unit,
-    banner: @Composable () -> Unit = {}, onSearch: () -> Unit,
+    banner: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     val tabs = s.tabs()
@@ -952,8 +905,14 @@ private fun NewsScreen(
                 actions = {
                     IconButton(onClick = {
                         val r = tabs[pager.currentPage.coerceIn(0, tabs.lastIndex)]
-                        val list = NewsCache.map[feedKey(topic.id, r, tabs, s.translate)]?.second.orEmpty().filter { s.shows(it) }
-                        Briefing.start(context, Breaking.cluster(list, keepAll = true).map { it.first() }.take(15))
+                        val list = NewsCache.map[if (topic.id == ForYou.ID) personalKey(s) else feedKey(topic.id, r, tabs, s.translate)]?.second.orEmpty().filter { s.shows(it) }
+                        if (list.isEmpty()) android.widget.Toast.makeText(context, R.string.listen_empty, android.widget.Toast.LENGTH_SHORT).show()
+                        else scope.launch {
+                            val queue = withContext(Dispatchers.Default) {
+                                Breaking.cluster(list, keepAll = true).map { it.first() }.take(15)
+                            }
+                            Briefing.start(context, queue)
+                        }
                     }) { Icon(painterResource(R.drawable.ic_listen), stringResource(R.string.listen_briefing)) }
                     Box {
                         var sortMenu by remember { mutableStateOf(false) }
@@ -970,7 +929,6 @@ private fun NewsScreen(
                             }
                         }
                     }
-                    IconButton(onClick = onSearch) { Icon(painterResource(R.drawable.ic_search), stringResource(R.string.search)) }
                 },
             )
         },
@@ -996,7 +954,7 @@ private fun NewsScreen(
                 }
             }
             if (topic.id == ForYou.ID) {
-                FeedView(feedKey(topic.id, s.home, tabs, s.translate), s, actions) {
+                FeedView(personalKey(s), s, actions) {
                     ForYou.build(context, s).let { l -> if (s.translate) Translate.list(context, l) else l }
                 }
                 return@Column
@@ -1076,34 +1034,41 @@ private fun FeedView(
                 }
             }
         }
-            .onSuccess { NewsCache.save(context, key, it); articles = it }
+            .onSuccess {
+                if (it.isEmpty() && !articles.isNullOrEmpty() && !key.startsWith("search|")) failed = true
+                else { NewsCache.save(context, key, it); articles = it }
+            }
             .onFailure {
                 if (it is kotlinx.coroutines.CancellationException) throw it
-                failed = articles.isNullOrEmpty()
+                failed = true
             }
         loading = false
     }
 
     PullToRefreshBox(
         isRefreshing = loading && articles != null,
-        onRefresh = { force = true; reload++ },
+        onRefresh = { if (!loading) { force = true; reload++ } },
         modifier = Modifier.fillMaxSize(),
     ) {
         val list = articles?.filter { s.shows(it) }
         when {
-            list.isNullOrEmpty() && !failed -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                if (loading || list == null) CircularProgressIndicator() else Text(stringResource(R.string.no_news))
+            list.isNullOrEmpty() && !failed && (loading || list == null) -> FeedLoading()
+            list.isNullOrEmpty() -> {
+                val message = when {
+                    failed -> R.string.load_failed
+                    key.startsWith("search|") -> R.string.search_empty
+                    key.startsWith("track|") -> R.string.no_matches
+                    key.startsWith(ForYou.ID + "|") -> R.string.no_personal
+                    else -> R.string.no_news
+                }
+                EmptyFeed(message, R.string.try_again) { force = true; reload++ }
             }
-            list.isNullOrEmpty() -> Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(stringResource(R.string.load_failed))
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = { force = true; reload++ }) { Text(stringResource(R.string.try_again)) }
+            else -> Column {
+                if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.stale_news))
+                }
+                ArticleList(list, s, actions)
             }
-            else -> ArticleList(list, s, actions)
         }
     }
 }
@@ -1278,8 +1243,8 @@ private fun ArticleRow(
                     onClick = { menu = false; actions.toggleSave(a) },
                 )
                 DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
-                DropdownMenuItem(text = { Text(stringResource(R.string.more_like_this)) }, onClick = { menu = false; actions.like(a) })
-                DropdownMenuItem(text = { Text(stringResource(R.string.less_like_this)) }, onClick = { menu = false; actions.dislike(a) })
+                if (Interests.enabled) DropdownMenuItem(text = { Text(stringResource(R.string.more_like_this)) }, onClick = { menu = false; actions.like(a) })
+                if (Interests.enabled) DropdownMenuItem(text = { Text(stringResource(R.string.less_like_this)) }, onClick = { menu = false; actions.dislike(a) })
                 if (a.source.isNotBlank()) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.hide_source, a.source)) },
@@ -1376,10 +1341,16 @@ private fun TrackingScreen(s: AppSettings, actions: ArticleActions, onBack: () -
         topBar = { TopAppBar(title = { Text(stringResource(R.string.tracking)) }, navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            if (s.alertWords.isEmpty()) {
-                Box(Modifier.fillMaxSize().padding(32.dp), Alignment.Center) { Hint(stringResource(R.string.tracking_empty)) }
-            } else {
-                Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { Hint(s.alertWords.joinToString(" · ")) }
+            val context = LocalContext.current
+            val scope = rememberCoroutineScope()
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Hint(stringResource(R.string.tracking_empty))
+                WordEditor(s.alertWords,
+                    onRemove = { w -> scope.launch { context.editApp { it.copy(alertWords = it.alertWords - w) } } },
+                    onAdd = { w -> scope.launch { context.editApp { it.copy(alertWords = (it.alertWords + w).distinct()) } } },
+                )
+            }
+            if (s.alertWords.isNotEmpty()) {
                 val words = s.alertWords
                 val r = s.home
                 FeedView("track|${r.name}|${words.joinToString(",")}", s, actions) {
@@ -1399,7 +1370,7 @@ private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> U
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             if (s.saved.isEmpty()) {
-                Box(Modifier.fillMaxSize().padding(32.dp), Alignment.Center) { Hint(stringResource(R.string.saved_empty)) }
+                EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
             } else {
                 ArticleList(s.saved, s, actions, featureFirst = false, sort = SortMode.TOP)
             }
@@ -1446,6 +1417,9 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
             run {
                 if (page == null) SettingsMenu { page = it }
                 if (page == "ACCOUNT") AccountPage()
+                if (page == "PREMIUM") AdFreeSection()
+                if (page == "LEGAL") LegalSection()
+                if (page == "PRIVACY") AdPreferences()
                 if (showsPage(page, "OUTLETS")) {
                     SectionTitle(stringResource(R.string.home_country))
                     Hint(stringResource(R.string.home_country_hint))
@@ -1687,40 +1661,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                 }
                 if (showsPage(page, "ABOUT")) {
                     SectionTitle(stringResource(R.string.about))
-                    var checking by remember { mutableStateOf(false) }
-                    // null: not checked yet; else the newest release, or a failed check.
-                    var latest by remember { mutableStateOf<Result<Updates.Release>?>(null) }
-                    val mine = Updates.current(context).toInt()
-                    Hint(stringResource(R.string.version, mine))
-                    OutlinedButton(enabled = !checking, onClick = {
-                        checking = true
-                        scope.launch {
-                            latest = Updates.latest()?.let { Result.success(it) } ?: Result.failure(IllegalStateException())
-                            checking = false
-                        }
-                    }) { Text(stringResource(if (checking) R.string.checking else R.string.check_updates)) }
-                    latest?.let { res ->
-                        val u = res.getOrNull()
-                        val (text, tone) = when {
-                            u == null -> stringResource(R.string.update_check_failed) to MaterialTheme.colorScheme.error
-                            u.number > mine -> stringResource(R.string.update_available, mine, u.number) to MaterialTheme.colorScheme.primary
-                            else -> stringResource(R.string.update_latest, mine) to MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                        androidx.compose.material3.Surface(
-                            shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        ) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text(text, color = tone, style = MaterialTheme.typography.bodyMedium)
-                                if (u != null && u.number > mine) {
-                                    Button(onClick = { Installer.start(context, u) }, modifier = Modifier.padding(top = 8.dp)) {
-                                        Text(stringResource(R.string.update_now))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    AdFreeSection()
+                    Distribution.Version()
                     var licenses by remember { mutableStateOf(false) }
                     TextButton(onClick = { licenses = true }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.licenses)) }
                     if (licenses) LicensesDialog { licenses = false }
@@ -1728,30 +1669,6 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
             }
             Spacer(Modifier.height(32.dp))
         }
-    }
-}
-
-/** Ad-free Pulse: monthly or yearly, through Google Play; and the ads privacy choices where the law asks for them. */
-@Composable
-private fun AdFreeSection() {
-    val context = LocalContext.current
-    val adFree by Premium.adFree.collectAsState()
-    val plans by Premium.plans.collectAsState()
-    SectionTitle(stringResource(R.string.ad_free_title))
-    if (adFree) { Hint(stringResource(R.string.ad_free_active)); return }
-    Hint(stringResource(R.string.ad_free_hint))
-    if (plans.isEmpty()) { Hint(stringResource(R.string.ad_free_unavailable)) } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-            plans[Premium.MONTHLY]?.let { (_, price) ->
-                OutlinedButton(onClick = { (context as? Activity)?.let { Premium.buy(it, Premium.MONTHLY) } }) { Text(stringResource(R.string.ad_free_monthly, price)) }
-            }
-            plans[Premium.YEARLY]?.let { (_, price) ->
-                Button(onClick = { (context as? Activity)?.let { Premium.buy(it, Premium.YEARLY) } }) { Text(stringResource(R.string.ad_free_yearly, price)) }
-            }
-        }
-    }
-    if (Ads.privacyOptionsRequired()) TextButton(onClick = { (context as? Activity)?.let { Ads.showPrivacyOptions(it) } }) {
-        Text(stringResource(R.string.ad_privacy))
     }
 }
 
@@ -1797,6 +1714,9 @@ private val SETTINGS_PAGES = listOf(
     Triple("NOTIFICATIONS", R.string.set_notifications, R.string.set_notifications_sub),
     Triple("PERSONAL", R.string.set_personal, R.string.set_personal_sub),
     Triple("ACCOUNT", R.string.set_account, R.string.set_account_sub),
+    Triple("PREMIUM", R.string.ad_free_title, R.string.plan_sub),
+    Triple("PRIVACY", R.string.privacy, R.string.ad_privacy),
+    Triple("LEGAL", R.string.legal_title, R.string.legal_sub),
     Triple("GENERAL", R.string.set_general, R.string.set_general_sub),
 )
 
@@ -1804,7 +1724,7 @@ private val SETTINGS_PAGES = listOf(
 private fun showsPage(page: String?, part: String) = when (part) {
     "AUDIO" -> page == "READING"
     "LOOK", "OFFLINE", "WIDGET" -> page == "GENERAL"
-    "ABOUT" -> page == null
+    "ABOUT" -> page == "GENERAL"
     else -> page == part
 }
 
