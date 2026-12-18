@@ -7,7 +7,7 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-val buildNumber = 105
+val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
 android {
     namespace = "com.ege.newswidget"
