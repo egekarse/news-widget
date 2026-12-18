@@ -1,6 +1,6 @@
 # Kesit Kullanıcı Sözleşmesi ve Kullanım Koşulları
 
-Sürüm 1.0 · Son güncelleme: 17 Aralık 2026
+Sürüm 1.1 · Son güncelleme: 18 Aralık 2026
 
 ## 1. Taraflar
 
@@ -67,7 +67,7 @@ Bu Sözleşmede ve Kesit'e ilişkin diğer metinlerde aşağıdaki terimler şu 
 
 ## 8. Yapay Zekâ Özetleri ve Çeviriler
 
-8.1. Yapay Zekâ Özetleri ve Çeviriler insan denetimi olmadan otomatik olarak oluşturulur. Eksik, hatalı veya haberin anlamından farklı olabilirler. Esas olan, Kaynakta yayımlanan haberin kendisidir.
+8.1. Yapay Zekâ Özetleri ve Çeviriler insan denetimi olmadan otomatik olarak oluşturulur. Eksik, hatalı veya haberin anlamından farklı olabilirler. Esas olan, Kaynakta yayımlanan haberin kendisidir. Akışta bazı başlıkların yerine yapay zekânın haberden seçtiği bir cümle gösterilebilir. Bu cümle bağlamı tam yansıtmayabilir. Özgün başlığı görmek için seçim etiketine dokunabilirsiniz.
 
 8.2. Yapay Zekâ Özetleri ve Çeviriler hukuki, mali, tıbbi veya yatırım tavsiyesi niteliği taşımaz. Kullanıcı, bir karar vermeden önce haberin aslını ve gerektiğinde uzman görüşünü esas almalıdır.
 

@@ -1,6 +1,6 @@
 # Kesit Gizlilik Politikası
 
-Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.0 · Son güncelleme: 17 Aralık 2026
+Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.1 · Son güncelleme: 18 Aralık 2026
 
 ## 1. Veri sorumlusu
 
@@ -94,7 +94,7 @@ Kişisel verileriniz; Kesit'e girdiğiniz bilgilerden, Kesit'i kullanırken ciha
 | Yetkili kamu kurum ve kuruluşları ile yargı mercileri | Talebin gerektirdiği veriler | Kanuni yükümlülüklerin yerine getirilmesi | Türkiye |
 | Hukuk ve mali müşavirler | Uyuşmazlığın veya işin gerektirdiği veriler | Hukuki ve mali danışmanlık, vergi yükümlülükleri | Türkiye |
 
-Yapay Zekâ Özetleri için Google'a yalnızca haberin herkese açık metni gönderilir; bu istekle birlikte adınız, e-posta adresiniz, ayarlarınız veya ilgi alanlarınız gönderilmez.
+Yapay Zekâ Özetleri ve bazı başlıklar yerine haberdeki bir cümlenin seçilmesi için Google'a yalnızca haberin herkese açık metni gönderilir; bu istekle birlikte adınız, e-posta adresiniz, ayarlarınız veya ilgi alanlarınız gönderilmez.
 
 ### 8.2. Yurt dışına aktarım
 

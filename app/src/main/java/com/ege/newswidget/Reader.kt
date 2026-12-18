@@ -127,6 +127,9 @@ object ArticleText {
         return src.filter { it.length >= 25 }.map { Block.Para(it) }
     }
 
+    // Never use the alternate-source fallback when changing a publisher's displayed headline.
+    internal fun original(a: Article): ReadResult.Text? = loadOne(a) as? ReadResult.Text
+
     private fun loadOne(a: Article): ReadResult {
         if (a.content.isNotBlank()) {
             val r = ReadResult.Text(withLead(blocks(Jsoup.parse(a.content)), a.image))
@@ -337,7 +340,7 @@ fun ReaderScreen(
     val bg = (if (readingMode) s.readerTheme.bg?.let { Color(it) } else null) ?: MaterialTheme.colorScheme.background
     val fg = (if (readingMode) s.readerTheme.fg?.let { Color(it) } else null) ?: MaterialTheme.colorScheme.onBackground
     val family = if (readingMode && s.readerFont == ReaderFont.SERIF) FontFamily.Serif else FontFamily.SansSerif
-    val size = 17f * s.readerScale / 100f
+    val size = 18f * s.readerScale / 100f
     val spacing = if (readingMode) s.readerSpacing.factor else ReaderSpacing.NORMAL.factor
     val body = TextStyle(fontSize = size.sp, lineHeight = (size * spacing).sp, fontFamily = family, color = fg)
     val siteName = shown.source.ifBlank { stringResource(R.string.reader_site) }

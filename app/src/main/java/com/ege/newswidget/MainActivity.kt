@@ -107,6 +107,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -702,7 +704,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var readingOthers by remember { mutableStateOf(emptyList<Article>()) }
     var readingQueue by remember { mutableStateOf(emptyList<List<Article>>()) }
     // Stories that came out after the app was last left are marked new for this visit.
-    val since = remember { s.lastSeen }
+    val since = s.lastSeen
     newSince = since
     var backTo by rememberSaveable { mutableStateOf(Screen.NEWS) }
     val actions = remember(s.openMode) {
@@ -1056,7 +1058,7 @@ private fun FeedView(
                 if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.stale_news))
                 }
-                ArticleList(list, s, actions)
+                ArticleList(list, s, actions, feed = key, settled = !loading && !failed)
             }
         }
     }
@@ -1065,7 +1067,7 @@ private fun FeedView(
 @Composable
 private fun ArticleList(
     list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true,
-    sort: SortMode = s.sort,
+    sort: SortMode = s.sort, feed: String = "", settled: Boolean = true,
 ) {
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
@@ -1094,17 +1096,31 @@ private fun ArticleList(
         }
     }
     val (stories, quiet) = split
-    // "Much talked about": run by 4+ outlets at once, or among the first 5 of Google's top stories.
-    val googleTop = remember(list) { list.filter { GoogleLinks.isGoogle(it.link) }.take(5).map { it.link }.toSet() }
-    fun hot(st: List<Article>) = featureFirst &&
-        (st.map { it.source }.filter { it.isNotBlank() }.distinct().size >= 4 || st.any { it.link in googleTop })
+    val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
+    val updates = remember(stories, newSince) {
+        if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
+    }
+    val highlights = if (agenda && settled) minOf(5, stories.size) else 0
     var showQuiet by remember(list) { mutableStateOf(false) }
     val listActions = remember(actions, stories, quiet) { actions.withQueue(stories + quiet) }
     LazyColumn(Modifier.fillMaxSize()) {
+        if (agenda && updates > 0 && settled) item {
+            Text(stringResource(R.string.since_visit, updates), style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
+        }
         itemsIndexed(stories) { i, story ->
             val a = story.first()
-            val forYou = learn && Interests.score(a) >= 2.5f
-            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, forYou, i == 0 && hot(story))
+            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions,
+                story.drop(1), s.showImages, s.density,
+                allowHeadline = settled && s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
+            if (i + 1 == highlights) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text(stringResource(R.string.caught_up), style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (stories.size > highlights) Text(stringResource(R.string.more_today),
+                        style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+                }
+            }
             if ((i + 1) % Ads.EVERY == 0) NativeAdSlot()
         }
         if (quiet.isNotEmpty()) {
@@ -1118,7 +1134,7 @@ private fun ArticleList(
             if (showQuiet) itemsIndexed(quiet) { _, story ->
                 val a = story.first()
                 Box(Modifier.alpha(0.7f)) {
-                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages)
+                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, s.density)
                 }
             }
         }
@@ -1133,73 +1149,70 @@ private fun ArticleRow(
     a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions,
     others: List<Article> = emptyList(),
     showImages: Boolean = true,
-    /** Matches what the user likes; gets a small mark. */
-    forYou: Boolean = false,
-    /** Much talked about right now. */
-    hot: Boolean = false,
+    densityMode: Int = 1,
+    allowHeadline: Boolean = false,
 ) = Column(Modifier.fillMaxWidth()) {
     var expanded by remember(a.link) { mutableStateOf(false) }
-    // A story's picture can come from any outlet that covered it.
-    val image = if (showImages) (listOf(a) + others).firstOrNull { it.image.isNotBlank() }?.image else null
-    if (featured && image != null) {
+    var original by remember(a.link, a.title) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val selected by produceState<String?>(null, a.link, a.title, allowHeadline) {
+        value = null
+        if (allowHeadline && Gundem.vague(a.title)) {
+            kotlinx.coroutines.delay(900)
+            value = try { Editorial.headline(context, a) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { null }
+        }
+    }
+    val compact = densityMode == 2
+    val roomy = densityMode == 0
+    val hero = featured && !compact
+    val image = if (showImages && !compact) (listOf(a) + others).firstOrNull { it.image.isNotBlank() }?.image else null
+    if (hero && image != null) {
         AsyncImage(
             model = image, contentDescription = null, contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
-                .aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)).clickable { actions.open(a, others) },
+                .aspectRatio(if (roomy) 2.1f else 2.65f).clip(RoundedCornerShape(16.dp)).clickable { actions.open(a, others) },
         )
     }
     Row(
-        Modifier.fillMaxWidth().clickable { actions.open(a, others) }.padding(start = 16.dp, top = 15.dp, bottom = 15.dp),
+        Modifier.fillMaxWidth().clickable { actions.open(a, others) }
+            .padding(start = 16.dp).padding(vertical = if (compact) 9.dp else if (roomy) 20.dp else 15.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Column(Modifier.weight(1f).alpha(if (read) 0.72f else 1f)) {
-            val meta = listOf(if (forYou) "★ " + a.source else a.source, timeAgo(a.time)).filter { it.isNotBlank() }.joinToString(" · ")
-            if (meta.isNotEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val icon = (listOf(a) + others).firstOrNull { it.icon.isNotBlank() }?.icon
-                    if (icon != null) {
-                        AsyncImage(
-                            model = icon, contentDescription = null,
-                            modifier = Modifier.padding(end = 6.dp).size(16.dp).clip(RoundedCornerShape(4.dp)),
-                        )
-                    }
-                    if (!read && newSince > 0 && a.time > newSince) {
-                        Box(
-                            Modifier.padding(end = 6.dp).size(8.dp).clip(RoundedCornerShape(4.dp))
-                                .background(Color(0xFFFF5A4E)),
-                        )
-                    }
-                    Text(
-                        meta,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+        Column(Modifier.weight(1f)) {
+            val title = if (original || !allowHeadline) a.title else selected ?: a.title
+            val size = when { hero -> if (roomy) 26 else 24; roomy -> 20; compact -> 16; else -> 18 }
+            Text(title, fontSize = size.sp, lineHeight = (size + 6).sp,
+                fontWeight = if (read) FontWeight.Normal else FontWeight.SemiBold,
+                color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+            if (selected != null && allowHeadline) {
+                TextButton(onClick = { original = !original }) {
+                    Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai))
                 }
             }
-            if (hot) {
-                Text(
-                    stringResource(R.string.trending),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(top = 6.dp)
-                        .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
-                )
+            if ((hero || roomy) && selected == null) {
+                val lead = remember(a.title, a.summary) { Editorial.candidates(a, a.summary).firstOrNull() }
+                if (lead != null) Text(lead, fontSize = 16.sp, lineHeight = 23.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
-            Text(
-                a.title,
-                style = if (featured) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            val updated = others.any { it.time > newSince && it.time > a.time && it.source != a.source } &&
+                newSince > 0 && a.time in 1..newSince
+            val meta = listOf(a.source, timeAgo(a.time), if (updated) stringResource(R.string.coverage_update) else "")
+                .filter { it.isNotBlank() }.joinToString(" · ")
+            if (meta.isNotBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!read && newSince > 0 && a.time > newSince) {
+                    Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp))
+                        .background(MaterialTheme.colorScheme.primary))
+                }
+                Text(meta, fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             val sources = others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
             if (sources.isNotEmpty()) {
                 Text(
                     stringResource(R.string.more_outlets, sources.size) + "  " + if (expanded) "▲" else "▼",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.padding(top = 6.dp).clickable { expanded = !expanded },
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable { expanded = !expanded }.padding(vertical = 9.dp),
                 )
             }
             AnimatedVisibility(visible = expanded) {
@@ -1216,10 +1229,10 @@ private fun ArticleRow(
                 }
             }
         }
-        if (!featured && image != null) {
+        if (!hero && image != null && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.25f && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) {
             AsyncImage(
                 model = image, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.padding(start = 12.dp, top = 4.dp).size(width = 92.dp, height = 70.dp)
+                modifier = Modifier.padding(start = 12.dp, top = 4.dp).size(width = 78.dp, height = 66.dp)
                     .clip(RoundedCornerShape(12.dp)),
             )
         }
@@ -1424,11 +1437,12 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
 
                     SectionTitle(stringResource(R.string.sources))
                     Hint(stringResource(R.string.sources_hint))
-                    s.tabs().forEach { r ->
-                        val outlets = Feeds.outlets(r)
+                    val groups = s.tabs().map { r -> "${r.flag} ${regionName(r)}" to Feeds.outlets(r) }.toMutableList()
+                    if (Region.TURKIYE in s.tabs()) groups.add(stringResource(R.string.specialists) to TRADE_FEEDS.values.flatten().distinctBy { it.url })
+                    groups.forEach { (label, outlets) ->
                         if (outlets.isNotEmpty()) {
                             Text(
-                                "${r.flag} ${regionName(r)}",
+                                label,
                                 style = MaterialTheme.typography.labelLarge,
                                 modifier = Modifier.padding(top = 8.dp),
                             )
@@ -1459,7 +1473,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                             }
                         }
                     }
-                    val outletNames = remember(s.customOutlets) { (PUBLISHERS.values.flatten() + s.customMap().values.flatten()).map { it.name }.toSet() }
+                    val outletNames = remember(s.customOutlets) { (PUBLISHERS.values.flatten() + TRADE_FEEDS.values.flatten() + s.customMap().values.flatten()).map { it.name }.toSet() }
                     val hidden = s.muted.filter { it !in outletNames }
                     if (hidden.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.hidden_sources))
@@ -1490,6 +1504,9 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
 
                     SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
                     Hint(stringResource(R.string.reading_default_hint))
+                    SectionTitle(stringResource(R.string.density))
+                    val layouts = listOf(R.string.comfortable, R.string.balanced, R.string.compact)
+                    ChoiceChips(listOf(0, 1, 2), s.density, { stringResource(layouts[it]) }, { v -> edit { it.copy(density = v) } })
                     SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
                     SwitchRow(stringResource(R.string.ai_summary_switch), s.aiSummary) { v -> edit { it.copy(aiSummary = v) } }
                     Hint(stringResource(R.string.ai_summary_hint))

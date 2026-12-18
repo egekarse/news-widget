@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 
 /** Version the legal decisions separately from app releases and never infer consent from sign-in. */
 internal object Decisions {
-    const val VERSION = "1.0"
+    const val VERSION = "1.1"
     fun prefs(ctx: Context) = ctx.getSharedPreferences("legal", Context.MODE_PRIVATE)
     fun record(ctx: Context, name: String, granted: Boolean) {
         prefs(ctx).edit()
