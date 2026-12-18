@@ -725,6 +725,9 @@ private class ArticleActions(
     }
 }
 
+internal val LocalShowPlans = androidx.compose.runtime.staticCompositionLocalOf<() -> Unit> { {} }
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, firstTour: Boolean, onOpened: () -> Unit) {
     val context = LocalContext.current
@@ -733,6 +736,22 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     // "screen" lets a link or a test open a page directly, e.g. settings.
     var screen by rememberSaveable {
         mutableStateOf(Screen.entries.find { it.name.equals(activity?.intent?.getStringExtra("screen"), true) } ?: Screen.NEWS)
+    }
+    var showPlans by rememberSaveable { mutableStateOf(false) }
+    val openPlans = remember { { showPlans = true } }
+    if (showPlans && opened == null) {
+        androidx.compose.material3.ModalBottomSheet(
+            onDismissRequest = { showPlans = false },
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.ad_free_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    TextButton(onClick = { showPlans = false }) { Text(stringResource(R.string.done_legal)) }
+                }
+                AdFreeSection()
+            }
+        }
     }
     var tour by rememberSaveable { mutableStateOf(if (firstTour) 0 else -1) }
     LaunchedEffect(screen, opened) { if (screen != Screen.NEWS || opened != null) tour = -1 }
@@ -768,7 +787,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     }
 
     LaunchedEffect(opened, forceReader) {
-        if (opened != null) { replay = false; drawer.snapTo(DrawerValue.Closed) }
+        if (opened != null) { showPlans = false; replay = false; drawer.snapTo(DrawerValue.Closed) }
         val first = opened
         if (first != null && !forceReader && s.openMode != OpenMode.READER) {
             // From the widget or an alert, the story opens the way the user chose.
@@ -851,8 +870,23 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         val openMenu = { scope.launch { drawer.open() }; Unit }
         val playing by Briefing.state.collectAsState()
         val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS
-        androidx.compose.runtime.CompositionLocalProvider(LocalTour provides tour) {
-        Column(Modifier.fillMaxSize().imePadding()) {
+        fun moveTour(next: Int) {
+            tour = if (next == 1 && topic.id == ForYou.ID) (if (tour == 0) 2 else 0) else next
+        }
+        val spot = remember(tour, screen, topic.id) {
+            if (tour < 0 || screen != Screen.NEWS) null
+            else TourSpotlight(tour) { moveTour(tour + 1) }
+        }
+        var menuTried by remember { mutableStateOf(false) }
+        LaunchedEffect(drawer.isOpen, tour) {
+            if (tour == 0 && drawer.isOpen) menuTried = true
+            if (menuTried && !drawer.isOpen) {
+                menuTried = false
+                if (tour == 0) moveTour(1)
+            }
+        }
+        androidx.compose.runtime.CompositionLocalProvider(LocalTour provides spot, LocalShowPlans provides openPlans) {
+        Column(Modifier.fillMaxSize().imePadding().spotlight(spot)) {
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 destinations.SaveableStateProvider(screen.name) {
@@ -887,7 +921,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     }
                 }
             }
-            if (tour >= 0 && screen == Screen.NEWS) FeedGuide(tour) { tour = it }
+            if (spot != null) FeedGuide(spot, drawer.isOpen, ::moveTour)
             NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
             if (bottom) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
@@ -981,12 +1015,14 @@ private fun NewsScreen(
                             modifier = Modifier.padding(horizontal = 3.dp).bringIntoViewRequester(bring),
                             label = { Text("${r.flag} ${regionName(r)}") })
                     }
+                    val countryTour = LocalTour.current?.takeIf { it.step == 1 }
                     var adding by remember { mutableStateOf(false) }
+                    fun closeCountries() { adding = false; countryTour?.advance?.invoke() }
                     IconButton(modifier = Modifier.tourFocus(1), onClick = { adding = true }) {
                         Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
                     }
-                    if (adding) AddCountryDialog(s.tabs(), onDismiss = { adding = false }) { r ->
-                        adding = false
+                    if (adding) AddCountryDialog(s.tabs(), onDismiss = ::closeCountries) { r ->
+                        closeCountries()
                         scope.launch { context.editApp { it.copy(regions = it.regions + r) } }
                     }
                 }
@@ -1054,8 +1090,14 @@ private fun FeedView(
     // Coming back to the app checks again, so the list is never older than a few minutes.
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(owner, key) {
+        // addObserver synchronously replays ON_RESUME. Do not restart a cold fetch.
+        var paused = false
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
-            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) reload++
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) paused = true
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME && paused) {
+                paused = false
+                if (!loading) reload++
+            }
         }
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
@@ -1069,15 +1111,17 @@ private fun FeedView(
             failed = false
             return@LaunchedEffect
         }
+        val manual = force
         force = false
         loading = true; failed = false
-        runCatching {
-            fetch { early ->
-                if (articles.isNullOrEmpty() && early.any { s.shows(it) }) {
-                    articles = early
-                    NewsCache.map[key] = 0L to early
-                }
+        val preview: (List<Article>) -> Unit = { early ->
+            if (articles?.any(s::shows) != true && early.any(s::shows)) {
+                articles = early
+                NewsCache.map[key] = 0L to early
             }
+        }
+        runCatching {
+            if (manual) withContext(ManualRefresh) { fetch(preview) } else fetch(preview)
         }
             .onSuccess {
                 if (it.isEmpty() && !articles.isNullOrEmpty() && !key.startsWith("search|")) failed = true
@@ -1090,29 +1134,46 @@ private fun FeedView(
         loading = false
     }
 
-    PullToRefreshBox(
-        isRefreshing = loading && articles != null,
-        onRefresh = { if (!loading) { force = true; reload++ } },
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        val list = articles?.filter { s.shows(it) }
-        when {
-            list.isNullOrEmpty() && !failed && (loading || list == null) -> FeedLoading()
-            list.isNullOrEmpty() -> {
-                val message = when {
-                    failed -> R.string.load_failed
-                    key.startsWith("search|") -> R.string.search_empty
-                    key.startsWith("track|") -> R.string.no_matches
-                    key.startsWith(ForYou.ID + "|") -> R.string.no_personal
-                    else -> R.string.no_news
+    val list = remember(articles, s.topics, s.muted, s.mutedWords) { articles?.filter(s::shows) }
+    var status by remember(key) { mutableStateOf(false) }
+    LaunchedEffect(key, loading) {
+        if (loading) delay(300)
+        status = loading
+    }
+    Column(Modifier.fillMaxSize()) {
+        if (loading && status) {
+            Text(
+                stringResource(if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+            )
+        }
+        PullToRefreshBox(
+            isRefreshing = loading,
+            indicator = {},
+            onRefresh = { if (!loading) { force = true; reload++ } },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            when {
+                list.isNullOrEmpty() && !failed && (loading || list == null) -> Unit
+                list.isNullOrEmpty() -> {
+                    val message = when {
+                        failed -> R.string.load_failed
+                        key.startsWith("search|") -> R.string.search_empty
+                        key.startsWith("track|") -> R.string.no_matches
+                        key.startsWith(ForYou.ID + "|") -> R.string.no_personal
+                        else -> R.string.no_news
+                    }
+                    EmptyFeed(message, R.string.try_again) { force = true; reload++ }
                 }
-                EmptyFeed(message, R.string.try_again) { force = true; reload++ }
-            }
-            else -> Column {
-                if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.stale_news))
+                else -> Column {
+                    if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.stale_news))
+                    }
+                    ArticleList(list, s, actions, feed = key, settled = !loading && !failed)
                 }
-                ArticleList(list, s, actions, feed = key, settled = !loading && !failed)
             }
         }
     }
@@ -1220,47 +1281,57 @@ private fun ArticleRow(
         }
     }
     val compact = densityMode == 2
-    val leadStory = featured && !compact
+    var fullTitle by remember(a.link) { mutableStateOf(false) }
+    var clipped by remember(a.link) { mutableStateOf(false) }
     val image = if (showImages && !compact) (listOf(a) + others).firstOrNull { it.image.isNotBlank() }?.image else null
     Box(
         Modifier.fillMaxWidth().clickable { actions.open(a, others) }
-            .padding(start = 16.dp).padding(vertical = if (compact) 9.dp else 15.dp),
+            .padding(start = 16.dp).padding(vertical = if (compact) 6.dp else 10.dp),
     ) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(end = 48.dp)) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(end = 48.dp)) {
             val title = if (original || !allowHeadline) a.title else selected ?: a.title
-            val size = when { leadStory -> 20; compact -> 16; else -> 18 }
-            Text(title, fontSize = size.sp, lineHeight = (size + 6).sp,
-                fontWeight = if (read) FontWeight.Normal else FontWeight.SemiBold,
-                color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-            if (selected != null && allowHeadline) {
-                TextButton(onClick = { original = !original }) {
-                    Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai))
+            val line = if (compact) 21 else 24
+            val titleHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (3 * line).sp.toDp() }
+            Row(Modifier.fillMaxWidth().heightIn(min = titleHeight), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, modifier = Modifier.weight(1f),
+                    fontSize = (if (compact) 16 else 18).sp, lineHeight = line.sp,
+                    fontWeight = when {
+                        read -> FontWeight.Normal
+                        featured -> FontWeight.Bold
+                        else -> FontWeight.SemiBold
+                    },
+                    maxLines = if (fullTitle) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { if (!fullTitle) clipped = it.hasVisualOverflow },
+                    color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                if (image != null && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.25f && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) {
+                    AsyncImage(
+                        model = image, contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.padding(start = 12.dp).size(width = 78.dp, height = 66.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                    )
                 }
-            }
-            if (leadStory && selected == null) {
-                val lead = remember(a.title, a.summary) { Editorial.candidates(a, a.summary).firstOrNull() }
-                if (lead != null) Text(lead, fontSize = 16.sp, lineHeight = 23.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
             val updated = others.any { it.time > newSince && it.time > a.time && it.source != a.source } &&
                 newSince > 0 && a.time in 1..newSince
             val meta = listOf(a.source, timeAgo(a.time), if (updated) stringResource(R.string.coverage_update) else "")
                 .filter { it.isNotBlank() }.joinToString(" · ")
-            if (meta.isNotBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            val sources = others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
+            Row(Modifier.fillMaxWidth().heightIn(min = if (compact) 34.dp else 38.dp),
+                verticalAlignment = Alignment.CenterVertically) {
                 if (!read && newSince > 0 && a.time > newSince) {
                     Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp))
                         .background(Color(0xFFEB4E2D)))
                 }
-                Text(meta, fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            val sources = others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
-            if (sources.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.more_outlets, sources.size) + "  " + if (expanded) "▲" else "▼",
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.clickable { expanded = !expanded }.padding(vertical = 9.dp),
-                )
+                val credit = if (selected != null && !original && allowHeadline) stringResource(R.string.selected_credit, meta) else meta
+                Text(credit, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (sources.isNotEmpty()) {
+                    Text(
+                        androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, sources.size, sources.size) + "  " + if (expanded) "▲" else "▼",
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.clickable { expanded = !expanded }.padding(start = 6.dp, top = 8.dp, bottom = 8.dp),
+                    )
+                }
             }
             AnimatedVisibility(visible = expanded) {
                 Column {
@@ -1276,20 +1347,26 @@ private fun ArticleRow(
                 }
             }
         }
-        if (image != null && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.25f && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) {
-            AsyncImage(
-                model = image, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.padding(start = 12.dp, top = 4.dp).size(width = 78.dp, height = 66.dp)
-                    .clip(RoundedCornerShape(12.dp)),
-            )
-        }
-        }
+        val articleTour = LocalTour.current?.takeIf { guide }
         Box(Modifier.align(Alignment.TopEnd)) {
             var menu by remember(a.link) { mutableStateOf(false) }
             var follow by remember(a.link) { mutableStateOf(false) }
-            if (follow) FollowDialog(a) { follow = false }
+            fun finishMenu() {
+                menu = false
+                follow = false
+                if (articleTour?.step == 2) articleTour.advance()
+            }
+            if (follow) FollowDialog(a, ::finishMenu)
             IconButton(modifier = Modifier.tourFocus(if (guide) 2 else -1), onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenu(expanded = menu, onDismissRequest = ::finishMenu) {
+                if (clipped || fullTitle) DropdownMenuItem(
+                    text = { Text(stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) },
+                    onClick = { menu = false; fullTitle = !fullTitle },
+                )
+                if (selected != null && allowHeadline) DropdownMenuItem(
+                    text = { Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai)) },
+                    onClick = { menu = false; original = !original; fullTitle = true },
+                )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.follow_story)) },
                     onClick = { menu = false; follow = true },
@@ -1305,7 +1382,12 @@ private fun ArticleRow(
                 }
             }
         }
-            IconButton(modifier = Modifier.align(Alignment.BottomEnd).tourFocus(if (guide) 3 else -1), onClick = { actions.toggleSave(a) }) {
+            IconButton(modifier = Modifier.align(Alignment.BottomEnd).tourFocus(if (guide) 3 else -1), onClick = {
+                if (articleTour?.step == 3) {
+                    if (!saved) actions.toggleSave(a)
+                    articleTour.advance()
+                } else actions.toggleSave(a)
+            }) {
                 Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
                     stringResource(if (saved) R.string.unsave_article else R.string.save_article))
             }
@@ -1468,7 +1550,7 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(SETTINGS_PAGES.find { it.first == page }?.let { stringResource(it.second) } ?: stringResource(R.string.settings)) },
+                title = { Text(settingsTitles[page]?.let { stringResource(it) } ?: stringResource(R.string.settings)) },
                 navigationIcon = { BackButton { if (page != null) page = null else onBack() } },
             )
         },
@@ -1545,13 +1627,13 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
                     )
                 }
                 if (showsPage(page, "READING")) {
+                    DensityPicker(s) { v -> edit { it.copy(density = v) } }
+                    if (s.density == 1) SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
                     SectionTitle(stringResource(R.string.open_with))
                     ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
 
                     SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
                     Hint(stringResource(R.string.reading_default_hint))
-                    DensityPicker(s) { v -> edit { it.copy(density = v) } }
-                    SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
                     SwitchRow(stringResource(R.string.ai_summary_switch), s.aiSummary) { v -> edit { it.copy(aiSummary = v) } }
                     Hint(stringResource(R.string.ai_summary_hint))
                     SwitchRow(stringResource(R.string.ad_block), s.adBlock) { v -> edit { it.copy(adBlock = v) } }
@@ -1797,22 +1879,27 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     note?.let { Hint(it) }
 }
 
-/** Settings groups: id, title, what's inside. */
-private val SETTINGS_PAGES = listOf(
-    Triple("NOTIFICATIONS", R.string.set_notifications, R.string.set_notifications_sub),
-    Triple("READING", R.string.set_reading, R.string.set_reading_sub2),
-    Triple("TOPICS", R.string.set_topics, R.string.set_topics_sub),
-    Triple("OUTLETS", R.string.set_outlets, R.string.set_outlets_sub),
-    Triple("GENERAL", R.string.set_general, R.string.set_general_sub),
-    Triple("PERSONAL", R.string.set_personal, R.string.set_personal_sub),
-    Triple("ACCOUNT", R.string.set_account, R.string.set_account_sub),
-    Triple("PREMIUM", R.string.ad_free_title, R.string.plan_sub),
-    Triple("ABOUT", R.string.set_about, R.string.set_about_sub),
+private val settingsGroups = listOf(
+    R.string.group_feed to listOf(
+        "TOPICS" to R.string.set_topics,
+        "OUTLETS" to R.string.set_outlets,
+        "NOTIFICATIONS" to R.string.set_notifications,
+    ),
+    R.string.group_app to listOf(
+        "READING" to R.string.set_reading,
+        "AUDIO" to R.string.set_audio,
+        "GENERAL" to R.string.set_general,
+    ),
+    R.string.group_account to listOf(
+        "ACCOUNT" to R.string.set_account,
+        "PREMIUM" to R.string.ad_free_title,
+        "ABOUT" to R.string.set_about,
+    ),
 )
+private val settingsTitles = settingsGroups.flatMap { it.second }.toMap()
 
-/** Which parts each settings page holds; the update check sits under the list itself. */
 private fun showsPage(page: String?, part: String) = when (part) {
-    "AUDIO" -> page == "READING"
+    "PERSONAL" -> page == "TOPICS"
     "LOOK", "OFFLINE", "WIDGET" -> page == "GENERAL"
     else -> page == part
 }
@@ -1830,24 +1917,25 @@ private fun Modifier.pageEntrance(route: Any?): Modifier {
 
 @Composable
 private fun SettingsMenu(onOpen: (String) -> Unit) {
-    Column(
-        Modifier.padding(vertical = 8.dp).clip(RoundedCornerShape(20.dp)),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        SETTINGS_PAGES.forEach { (id, title, sub) ->
-            Row(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow).clickable { onOpen(id) }
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(sub), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+    settingsGroups.forEach { (group, pages) ->
+        Text(stringResource(group), Modifier.padding(start = 6.dp, top = 14.dp, bottom = 6.dp),
+            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        Column(Modifier.clip(RoundedCornerShape(18.dp)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            pages.forEach { (id, title) ->
+                Row(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .clickable { onOpen(id) }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                        if (id == "GENERAL" || id == "ABOUT") {
+                            Text(stringResource(if (id == "GENERAL") R.string.set_general_sub else R.string.set_about_sub),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

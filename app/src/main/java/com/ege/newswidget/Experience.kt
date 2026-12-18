@@ -22,22 +22,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun FeedLoading() {
-    val tint = MaterialTheme.colorScheme.surfaceContainerHighest
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        LinearProgressIndicator(Modifier.fillMaxWidth())
-        Text(stringResource(R.string.loading), style = MaterialTheme.typography.labelMedium)
-        repeat(4) {
-            Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (width in listOf(0.28f, 0.93f, 0.64f)) {
-                    Spacer(Modifier.fillMaxWidth(width).height(14.dp).background(tint, RoundedCornerShape(6.dp)))
-                }
-            }
-        }
-    }
-}
-
-@Composable
 internal fun EmptyFeed(message: Int, action: Int, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp),

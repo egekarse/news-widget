@@ -1,6 +1,7 @@
 package com.ege.newswidget
 
-import androidx.compose.foundation.border
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.luminance
@@ -132,7 +133,9 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) TextButton(onClick = { step-- }) { Text(stringResource(R.string.back)) }
                     Button(onClick = {
-                        if (step < 2) step++ else if (onComplete != null) onComplete() else edit { it.copy(onboarded = true) }
+                        if (step < 2) step++ else if (onComplete != null) onComplete() else edit {
+                            it.copy(onboarded = true, alertsFrom = System.currentTimeMillis())
+                        }
                     }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                         Text(stringResource(if (step == 2) R.string.start_reading else R.string.next))
                     }
@@ -166,20 +169,13 @@ private fun WelcomeChoice(title: String, summary: String, expanded: Boolean, tog
     }
 }
 
-internal val LocalTour = androidx.compose.runtime.compositionLocalOf { -1 }
-
-@Composable
-internal fun Modifier.tourFocus(index: Int): Modifier =
-    if (index >= 0 && LocalTour.current == index)
-        border(2.dp, Color(0xFFEB4E2D), RoundedCornerShape(16.dp))
-    else this
-
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun FeedGuide(step: Int, change: (Int) -> Unit) {
+internal fun FeedGuide(spot: TourSpotlight, menuOpen: Boolean, change: (Int) -> Unit) {
+    val step = spot.step
     val hints = listOf(R.string.tour_sources, R.string.tour_tabs, R.string.tour_follow, R.string.tour_save, R.string.tour_library)
-    androidx.activity.compose.BackHandler { change(-1) }
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(18.dp),
+    androidx.activity.compose.BackHandler(!menuOpen) { change(-1) }
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).onGloballyPositioned { spot.guide = it.boundsInRoot() }, shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.4f).dp)
             .verticalScroll(key(step) { rememberScrollState() }).padding(horizontal = 16.dp, vertical = 8.dp)) {

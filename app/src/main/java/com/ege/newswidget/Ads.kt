@@ -11,6 +11,11 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -118,11 +123,18 @@ fun NativeAdSlot(modifier: Modifier = Modifier) {
     val onAccent = MaterialTheme.colorScheme.onPrimary.toArgb()
     val card = MaterialTheme.colorScheme.surfaceContainerLow.toArgb()
     val label = context.getString(R.string.ad_label)
-    AndroidView(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        factory = { ctx -> adView(ctx, fg, muted, accent, onAccent, card, label) },
-        update = { v -> bind(v, n) },
-    )
+    val showPlans = LocalShowPlans.current
+    Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+        AndroidView(
+            modifier = Modifier.fillMaxWidth(),
+            factory = { ctx -> adView(ctx, fg, muted, accent, onAccent, card, label) },
+            update = { v -> bind(v, n) },
+        )
+        // Keep publisher controls outside NativeAdView and its click tracking.
+        TextButton(onClick = showPlans, modifier = Modifier.align(Alignment.End).padding(top = 4.dp)) {
+            Text(stringResource(R.string.remove_ads), style = MaterialTheme.typography.labelMedium)
+        }
+    }
 }
 
 private fun Context.dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()

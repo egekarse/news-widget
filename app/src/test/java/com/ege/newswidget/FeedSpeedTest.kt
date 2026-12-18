@@ -1,0 +1,46 @@
+package com.ege.newswidget
+
+import kotlinx.coroutines.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class FeedSpeedTest {
+    private val story = Article("Made in EU görüşmeleri askıya alındı", "https://example.org/a", "A", 100000L)
+
+    @Test fun manualRefreshAndExpiryBypassSharedCache() = runBlocking {
+        var clock = 1L
+        val cache = FeedRequests { clock }
+        var count = 0
+        suspend fun request() = cache.load("a") { count++; listOf(story) }
+        request()
+        request()
+        assertEquals(1, count)
+        withContext(ManualRefresh) { request() }
+        assertEquals(2, count)
+        clock += 45_000
+        request()
+        assertEquals(3, count)
+    }
+
+    @Test fun alertMatchesEvenAfterRetitlingOrReset() {
+        val history = Breaking.alertKeys(story)
+        val reset = AppSettings(notified = history, onboarded = true).resetSetup()
+        val renamed = story.copy(title = "Yeni başlık", link = story.link + "?utm_source=feed")
+        assertTrue(Breaking.alertKeys(renamed).any { it in reset.notified })
+        val settings = reset.copy(alertsFrom = story.time + 1)
+        assertTrue(Breaking.candidates(listOf(story), emptyList(), listOf(story), settings, story.time + 60_000).isEmpty())
+        assertFalse(Account.canSync("alerts_from"))
+    }
+
+    @Test fun indexedGroupsPreserveFirstMatchAndSourceOrder() {
+        val articles = (0..140).map { i ->
+            story.copy(link = i.toString(), title = "Kent${i%9} liman${i%7} ortak haber proje${i%4} sonuç${i%5}")
+        } + story.copy(title = "Kısa")
+        val expected = mutableListOf<MutableList<Article>>()
+        for (a in articles) {
+            val group = expected.firstOrNull { Breaking.sameStory(a, it.first()) }
+            if (group == null) expected.add(mutableListOf(a)) else group.add(a)
+        }
+        assertEquals(expected, Breaking.cluster(articles, keepAll = true))
+    }
+}
