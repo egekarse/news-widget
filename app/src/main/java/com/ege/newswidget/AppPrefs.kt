@@ -209,7 +209,7 @@ fun Preferences.appSettings(): AppSettings {
         briefingLength = enumOr(this[AK.briefingLength], d.briefingLength),
         sort = enumOr(this[AK.sort], d.sort),
         customOutlets = lines(this[AK.customOutlets]),
-        density = (this[AK.density] ?: d.density).coerceIn(0, 2),
+        density = (this[AK.density] ?: d.density).coerceIn(1, 2),
         showImages = this[AK.showImages] ?: d.showImages,
         offlineAuto = this[AK.offlineAuto] ?: d.offlineAuto,
         quietNights = this[AK.quietNights] ?: d.quietNights,
