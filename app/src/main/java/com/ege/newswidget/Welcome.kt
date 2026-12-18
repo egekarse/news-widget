@@ -3,7 +3,7 @@ package com.ege.newswidget
 import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +39,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -61,13 +59,12 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     .padding(horizontal = 22.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Image(
-                        painterResource(R.drawable.ic_launcher_fg), contentDescription = null,
-                        modifier = Modifier.size(56.dp).background(Color(0xFF111317), CircleShape),
-                    )
-                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                }
+                val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                Image(
+                    painterResource(if (darkSurface) R.drawable.kesit_wordmark_dark else R.drawable.kesit_wordmark_light),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.size(156.dp, 48.dp),
+                )
                 Text("${step + 1} / 3", color = MaterialTheme.colorScheme.primary)
                 val titles = listOf(R.string.welcome_title, R.string.pick_sources, R.string.pick_style)
                 Text(stringResource(titles[step]), style = MaterialTheme.typography.headlineSmall)
