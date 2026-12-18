@@ -469,10 +469,10 @@
     <string name="pick_style">How do you like to read?</string>
     <string name="pick_style_hint">Balanced includes thumbnails. Compact shows just headlines and sources.</string>
     <string name="quick_tour">A quick tour</string>
-    <string name="tour_tabs">Swipe between countries. Tap + beside the tabs to add another country.</string>
-    <string name="tour_sources">Open topics from the top left. Tap the source count under a story to compare coverage.</string>
-    <string name="tour_save">Bookmark a story to save it. Find your saved stories in the bottom bar, even offline.</string>
-    <string name="tour_follow">Follow a topic from a story’s three-dot menu. Find updates under Following in the menu.</string>
+    <string name="tour_tabs">Swipe between countries or tap + to add one.</string>
+    <string name="tour_sources">Open the highlighted menu to switch topics.</string>
+    <string name="tour_save">Tap the bookmark at the bottom right of a story to save it.</string>
+    <string name="tour_follow">Tap the three dots on a story to follow a topic.</string>
     <string name="follow_story">Follow topic</string>
     <string name="follow_hint">Enter a name or topic. You will get matching alerts if breaking news is enabled.</string>
     <string name="follow_done">Added to following</string>
@@ -485,4 +485,6 @@
     <string name="test_continue">Continue to preview</string>
     <string name="voice_download_hint">Natural voices download on Wi-Fi when first used or selected. The system voice needs no extra download.</string>
     <string name="revisit_setup">Revisit setup and tour</string>
+    <string name="tour_library">Find saved stories here. Available articles download automatically.</string>
+    <string name="skip_tour">Skip</string>
 </resources>

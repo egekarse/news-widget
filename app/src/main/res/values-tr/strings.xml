@@ -469,10 +469,10 @@
     <string name="pick_style">Nasıl okumak istersin?</string>
     <string name="pick_style_hint">Dengeli görünümde küçük fotoğraflar var. Kompakt görünümde yalnızca başlıkları ve kaynakları görürsün.</string>
     <string name="quick_tour">Kesit’e kısa bir tur</string>
-    <string name="tour_tabs">Ülke değiştirmek için yana kaydır. Yeni bir ülke için sekmelerin yanındaki + işaretine dokun.</string>
-    <string name="tour_sources">Sol üstteki menüden konuları aç. Bir haberi başka yayınlardan okumak için altındaki kaynak sayısına dokun.</string>
-    <string name="tour_save">Yer imiyle haberi kaydet. Kaydettiklerine alt menüden internetsiz de ulaşabilirsin.</string>
-    <string name="tour_follow">Haberin yanındaki üç noktadan bir konu takip et. Yeni haberleri menüdeki Takip ettiklerim bölümünde bulabilirsin.</string>
+    <string name="tour_tabs">Ülkeler arasında geçmek için yana kaydır. Yeni ülke eklemek için + düğmesine dokun.</string>
+    <string name="tour_sources">Konular arasında geçmek için sol üstteki menüye dokun.</string>
+    <string name="tour_save">Bir haberi saklamak için kartın sağ altındaki yer imine dokun.</string>
+    <string name="tour_follow">Bir konuyu takip etmek için haberin sağ üstündeki üç noktaya dokun.</string>
     <string name="follow_story">Konuyu takip et</string>
     <string name="follow_hint">Takip etmek istediğin kişi veya konuyu yaz. Son dakika bildirimleri açıksa eşleşen haberler için uyarı alırsın.</string>
     <string name="follow_done">Takip ettiklerine eklendi</string>
@@ -485,4 +485,6 @@
     <string name="test_continue">Deneme sürümüne devam et</string>
     <string name="voice_download_hint">Doğal sesler ilk dinlemede veya ses seçtiğinde Wi-Fi üzerinden indirilir. Telefonun sesi ek indirme gerektirmez.</string>
     <string name="revisit_setup">İlk kurulumu ve turu yeniden aç</string>
+    <string name="tour_library">Kaydettiğin haberler burada. Erişilebilen metinler otomatik indirilir.</string>
+    <string name="skip_tour">Atla</string>
 </resources>

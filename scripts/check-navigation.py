@@ -58,6 +58,9 @@ def launch(*extras):
 def main():
     SHOTS.mkdir(exist_ok=True)
     adb("install", "-r", "Kesit.apk")
+    # The fresh Google APIs image restarts FontsProvider during provisioning.
+    # Let it settle before opening a UI that depends on Play Services.
+    time.sleep(90)
     # A heads-up alert can intercept the clear button during the search test.
     adb("shell", "settings", "put", "global", "heads_up_notifications_enabled", "0")
     adb("shell", "dumpsys", "deviceidle", "whitelist", "+" + PACKAGE)
@@ -71,18 +74,20 @@ def main():
         find("I do not agree", tap=True)
         find("Next")
         screenshot("welcome")
-        find("Topics", tap=True)
-        find("Done")
+        find("Sports", tap=True)
         screenshot("topics")
-        find("Done", tap=True)
+        find("Sports", tap=True)
         find("Next", tap=True)
         find("Which outlets do you follow?")
         screenshot("sources")
         find("Next", tap=True)
         find("How do you like to read?")
-        find("Next", tap=True)
-        find("A quick tour")
+        find("Start reading", tap=True)
+        find("Skip")
         screenshot("tutorial")
+        for _ in range(4):
+            find("Next", tap=True)
+        screenshot("library-tour")
         find("Start reading", tap=True)
         find("Search")
         screenshot("feed")
