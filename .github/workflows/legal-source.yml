@@ -12,31 +12,15 @@ jobs:
       - shell: bash
         run: |
           python -X utf8 - <<'PY'
-          import subprocess
-          subprocess.run(["curl.exe","-fsSL","--max-time","25","https://www.kvkk.gov.tr/","-o","NUL"])
-          from urllib.parse import urljoin,urlsplit
-          from urllib.request import urlopen
-          import html,re,pathlib
-          out=pathlib.Path('legal-source');out.mkdir(exist_ok=True)
-          queue=['https://www.kvkk.gov.tr/']
-          seen=set()
-          while queue and len(seen)<16:
-           u=queue.pop(0)
-           if u in seen:continue
-           seen.add(u); print(u,flush=True)
-           try:
-            with urlopen(u,timeout=18) as f: b=f.read()
-           except OSError as e: print(e);continue
-           (out/str(len(seen))).write_bytes(b)
-           if b.startswith((b'PK',b'%PDF')):continue
-           for link,body in re.findall(r'<a\b[^>]*?href=["\x27]([^"\x27]+)["\x27][^>]*>(.*?)</a>',b.decode('utf8','ignore'),re.S|re.I):
-            t=' '.join(re.sub('<[^>]*>','',body).split())[:220]
-            url=urljoin(u,html.unescape(link))
-            if urlsplit(url).hostname!='www.kvkk.gov.tr' or not url.startswith('https:'):continue
-            if re.search('standart.?s[oö]zle|yurt.?d[iı][sş]|veri.?sorumlusundan|veri.?[iİ]şleyenden',link+' '+t,re.I):
-             print(t,url,flush=True)
-             if "standart" in (t+link).lower() or "Veri Sorumlusundan" in t:queue.insert(0,url)
-             else:queue.append(url)
+          import hashlib, pathlib, urllib.request
+          out=pathlib.Path('legal-source')
+          out.mkdir(exist_ok=True)
+          for i,url in enumerate(['https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/edfed565-f2bf-4826-ab0e-ec46e745da2d.pdf', 'https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/b531d656-9cea-4cdb-84ce-1ab92198c9b1.pdf', 'https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/f2840ffa-4fcb-404f-ae01-573afb37ae85.pdf', 'https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/014912d2-ee35-437e-95a9-dbb6f256e3e1.pdf'],1):
+              with urllib.request.urlopen(url,timeout=60) as res:
+                  data=res.read()
+              assert data.startswith(b'%PDF-')
+              print(i,url,hashlib.sha256(data).hexdigest())
+              (out/f"KVKK-{i}.pdf").write_bytes(data)
           PY
       - uses: actions/upload-artifact@v4
         with:
