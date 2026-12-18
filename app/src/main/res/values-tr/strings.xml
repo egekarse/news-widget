@@ -101,7 +101,7 @@
     <string name="try_again">Tekrar dene</string>
 
     <string name="home_country">Ana ülke</string>
-    <string name="home_country_hint">İlk sekmen. Buradaki Gündem, o ülkede en çok okunan haberlerdir.</string>
+    <string name="home_country_hint">Ana ülken her zaman ilk sekmede yer alır.</string>
     <string name="app_countries_hint">Bunlar sekme olarak görünür. Aralarında geçmek için sağa sola kaydır.</string>
     <string name="app_topics_hint">Bunlar menüde bu sırayla görünür.</string>
     <string name="reading">Okuma</string>
@@ -490,4 +490,8 @@
     <string name="reset_setup">Kurulumu sıfırla</string>
     <string name="reset_setup_detail">Ülkeler, konular, yayın seçimleri ve okuma görünümü varsayılana döner. İlk kurulum yeniden açılır. Hesabın, kayıtların, eklediğin yayınlar ve izinlerin korunur.</string>
     <string name="reset_confirm">Sıfırla</string>
+    <string name="move_region_up">%1$s sekmesini yukarı taşı</string>
+    <string name="move_region_down">%1$s sekmesini aşağı taşı</string>
+    <string name="remove_region">%1$s sekmesini kaldır</string>
+    <string name="google_no_account">Bu telefonda kullanılabilir bir Google hesabı bulunamadı. E-postanla giriş yapabilirsin.</string>
 </resources>

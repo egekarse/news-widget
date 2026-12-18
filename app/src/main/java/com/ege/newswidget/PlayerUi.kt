@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -134,7 +135,9 @@ private fun PlayerSheet(onClose: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet) {
         val b = st ?: run { LaunchedEffect(Unit) { onClose() }; return@ModalBottomSheet }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
+        val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(horizontal = if (compact) 12.dp else 24.dp).padding(bottom = 24.dp)) {
             Text(
                 b.label + if (b.total > 1) " · ${b.index + 1}/${b.total}" else "",
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
@@ -170,11 +173,11 @@ private fun PlayerSheet(onClose: () -> Unit) {
                 IconButton(onClick = { Briefing.command(context, BriefingService.PREV) }) {
                     Icon(painterResource(R.drawable.ic_skip_previous), stringResource(R.string.previous), Modifier.size(30.dp))
                 }
-                IconButton(onClick = { Briefing.command(context, BriefingService.SEEK, -15) }, modifier = Modifier.size(56.dp)) { SkipIcon(false, big = true) }
-                FilledIconButton(onClick = { Briefing.command(context, BriefingService.TOGGLE) }, modifier = Modifier.size(72.dp)) {
+                IconButton(onClick = { Briefing.command(context, BriefingService.SEEK, -15) }, modifier = Modifier.size(if (compact) 48.dp else 56.dp)) { SkipIcon(false, big = true) }
+                FilledIconButton(onClick = { Briefing.command(context, BriefingService.TOGGLE) }, modifier = Modifier.size(if (compact) 56.dp else 72.dp)) {
                     Icon(painterResource(if (b.playing) R.drawable.ic_pause else R.drawable.ic_play), stringResource(if (b.playing) R.string.pause else R.string.resume), Modifier.size(36.dp))
                 }
-                IconButton(onClick = { Briefing.command(context, BriefingService.SEEK, 15) }, modifier = Modifier.size(56.dp)) { SkipIcon(true, big = true) }
+                IconButton(onClick = { Briefing.command(context, BriefingService.SEEK, 15) }, modifier = Modifier.size(if (compact) 48.dp else 56.dp)) { SkipIcon(true, big = true) }
                 IconButton(onClick = { Briefing.command(context, BriefingService.NEXT) }, enabled = b.index + 1 < b.total) {
                     Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.next), Modifier.size(30.dp))
                 }

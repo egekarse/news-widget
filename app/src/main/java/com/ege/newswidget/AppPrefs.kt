@@ -132,7 +132,7 @@ data class AppSettings(
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
-    fun tabs(): List<Region> = listOf(home) + regions.filter { it != home }
+    fun tabs(): List<Region> = (listOf(home) + regions).distinct()
 
     /** Hides stories from muted sources or with muted words. */
     fun shows(a: Article) = a.source !in muted &&

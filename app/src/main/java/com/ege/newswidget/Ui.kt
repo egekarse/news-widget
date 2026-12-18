@@ -35,6 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -115,13 +117,30 @@ fun <T> ChoiceChips(
 /** Countries, kept in the order they're listed. Never lets the list go empty. */
 /** The country tabs in order: move up or down, remove, or add one of the offered countries. */
 @Composable
-fun RegionPicker(selected: List<Region>, onChange: (List<Region>) -> Unit) {
+fun RegionPicker(selected: List<Region>, pinFirst: Boolean = false, onChange: (List<Region>) -> Unit) {
     selected.forEachIndexed { i, r ->
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${r.flag}  ${regionName(r)}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 12.dp))
-            TextButton(enabled = i > 0, onClick = { onChange(selected.toMutableList().apply { add(i - 1, removeAt(i)) }) }) { Text("↑") }
-            TextButton(enabled = i < selected.lastIndex, onClick = { onChange(selected.toMutableList().apply { add(i + 1, removeAt(i)) }) }) { Text("↓") }
-            TextButton(enabled = selected.size > 1, onClick = { onChange(selected - r) }) { Text("✕") }
+            if (pinFirst && i == 0) {
+                Text(stringResource(R.string.home_country), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary, modifier = Modifier.weight(0.6f))
+            } else {
+                val name = regionName(r)
+                @Composable
+                fun action(symbol: String, label: Int, enabled: Boolean, click: () -> Unit) {
+                    val description = stringResource(label, name)
+                    androidx.compose.material3.IconButton(onClick = click, enabled = enabled) {
+                        Text(symbol, Modifier.clearAndSetSemantics { contentDescription = description })
+                    }
+                }
+                action("↑", R.string.move_region_up, i > (if (pinFirst) 1 else 0)) {
+                    onChange(selected.toMutableList().apply { add(i - 1, removeAt(i)) })
+                }
+                action("↓", R.string.move_region_down, i < selected.lastIndex) {
+                    onChange(selected.toMutableList().apply { add(i + 1, removeAt(i)) })
+                }
+                action("✕", R.string.remove_region, selected.size > 1) { onChange(selected - r) }
+            }
         }
     }
     var adding by remember { mutableStateOf(false) }
