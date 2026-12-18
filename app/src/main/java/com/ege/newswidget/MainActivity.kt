@@ -186,8 +186,11 @@ class MainActivity : ComponentActivity() {
                 AppTheme(s.theme) {
                     EntryGate {
                         if (s.onboarded) Background(s)
-                        val firstTour = rememberSaveable { !s.onboarded && opened.value == null }
-                        if (!s.onboarded && opened.value == null) WelcomeScreen(s)
+                        var firstTour by rememberSaveable { mutableStateOf(!s.onboarded) }
+                        if (!s.onboarded) {
+                            LaunchedEffect(Unit) { firstTour = true }
+                            WelcomeScreen(s)
+                        }
                         else App(s, opened.value, openedReader.value, firstTour) { opened.value = null; openedReader.value = false }
                     }
                 }
@@ -478,7 +481,11 @@ private fun AccountPage() {
         scope.launch {
             runCatching { block() }.onFailure { e ->
                 // Closing Google's account picker isn't an error worth showing.
-                if (e !is androidx.credentials.exceptions.GetCredentialCancellationException) note = failed
+                note = when (e) {
+                    is androidx.credentials.exceptions.GetCredentialCancellationException -> null
+                    is androidx.credentials.exceptions.NoCredentialException -> context.getString(R.string.google_no_account)
+                    else -> failed
+                }
             }
             busy = false
         }
@@ -730,6 +737,17 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var tour by rememberSaveable { mutableStateOf(if (firstTour) 0 else -1) }
     LaunchedEffect(screen, opened) { if (screen != Screen.NEWS || opened != null) tour = -1 }
     var topicId by rememberSaveable { mutableStateOf(s.topics.firstOrNull() ?: "TOP") }
+    var replay by rememberSaveable { mutableStateOf(false) }
+    if (replay && opened == null) {
+        BackHandler { replay = false }
+        WelcomeScreen(s) {
+            topicId = s.topics.firstOrNull() ?: "TOP"
+            screen = Screen.NEWS
+            tour = 0
+            replay = false
+        }
+        return
+    }
     // Bana özel always heads the menu.
     val topics = (listOf(ForYou.ID) + s.topics.filter { it != ForYou.ID }).mapNotNull { topicOf(it) }
     val topic = topics.find { it.id == topicId } ?: topics.first()
@@ -750,7 +768,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     }
 
     LaunchedEffect(opened, forceReader) {
-        if (opened != null) drawer.snapTo(DrawerValue.Closed)
+        if (opened != null) { replay = false; drawer.snapTo(DrawerValue.Closed) }
         val first = opened
         if (first != null && !forceReader && s.openMode != OpenMode.READER) {
             // From the widget or an alert, the story opens the way the user chose.
@@ -842,7 +860,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         Screen.NEWS -> NewsScreen(s, topic, actions, openMenu)
                         Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
-                        Screen.SETTINGS -> AppSettingsScreen(s, onTour = { screen = Screen.NEWS; tour = 0 }) { screen = Screen.NEWS }
+                        Screen.SETTINGS -> AppSettingsScreen(s, onTour = { replay = true }) { screen = Screen.NEWS }
                         Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
                         Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
                         Screen.READER -> {
@@ -880,7 +898,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         Triple(Screen.SETTINGS, R.drawable.ic_settings, R.string.settings),
                     ).forEach { (target, icon, label) ->
                         NavigationBarItem(
-                            modifier = tourFocus(if (target == Screen.SAVED) 4 else -1),
+                            modifier = Modifier.tourFocus(if (target == Screen.SAVED) 4 else -1),
                             selected = screen == target,
                             onClick = {
                                 screen = target
@@ -929,7 +947,7 @@ private fun NewsScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(modifier = tourFocus(0), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
+                    IconButton(modifier = Modifier.tourFocus(0), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },
                 actions = {
                     Box {
@@ -964,10 +982,10 @@ private fun NewsScreen(
                             label = { Text("${r.flag} ${regionName(r)}") })
                     }
                     var adding by remember { mutableStateOf(false) }
-                    IconButton(modifier = tourFocus(1), onClick = { adding = true }) {
+                    IconButton(modifier = Modifier.tourFocus(1), onClick = { adding = true }) {
                         Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
                     }
-                    if (adding) AddCountryDialog(s.regions, onDismiss = { adding = false }) { r ->
+                    if (adding) AddCountryDialog(s.tabs(), onDismiss = { adding = false }) { r ->
                         adding = false
                         scope.launch { context.editApp { it.copy(regions = it.regions + r) } }
                     }
@@ -1270,7 +1288,7 @@ private fun ArticleRow(
             var menu by remember(a.link) { mutableStateOf(false) }
             var follow by remember(a.link) { mutableStateOf(false) }
             if (follow) FollowDialog(a) { follow = false }
-            IconButton(modifier = tourFocus(if (guide) 2 else -1), onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
+            IconButton(modifier = Modifier.tourFocus(if (guide) 2 else -1), onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.follow_story)) },
@@ -1287,7 +1305,7 @@ private fun ArticleRow(
                 }
             }
         }
-            IconButton(modifier = Modifier.align(Alignment.BottomEnd).then(tourFocus(if (guide) 3 else -1)), onClick = { actions.toggleSave(a) }) {
+            IconButton(modifier = Modifier.align(Alignment.BottomEnd).tourFocus(if (guide) 3 else -1), onClick = { actions.toggleSave(a) }) {
                 Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
                     stringResource(if (saved) R.string.unsave_article else R.string.save_article))
             }
@@ -1470,7 +1488,7 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
 
                     SectionTitle(stringResource(R.string.countries))
                     Hint(stringResource(R.string.app_countries_hint))
-                    RegionPicker(s.regions) { l -> edit { it.copy(regions = l) } }
+                    RegionPicker(s.tabs(), pinFirst = true) { l -> edit { it.copy(regions = l) } }
 
                     SectionTitle(stringResource(R.string.translate_title))
                     ChoiceChips(listOf(true, false), s.translate, { stringResource(if (it) R.string.translate_tr else R.string.translate_off) }, { v -> edit { it.copy(translate = v) } })
@@ -1676,6 +1694,20 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
                         else runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                     }
                     Hint(stringResource(if (unlimited) R.string.battery_ok else R.string.battery_limited))
+                    var confirmReset by rememberSaveable { mutableStateOf(false) }
+                    OutlinedButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.reset_setup)) }
+                    if (confirmReset) androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { confirmReset = false },
+                        title = { Text(stringResource(R.string.reset_setup)) },
+                        text = { Text(stringResource(R.string.reset_setup_detail), Modifier.verticalScroll(rememberScrollState())) },
+                        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                confirmReset = false
+                                edit { it.resetSetup() }
+                            }) { Text(stringResource(R.string.reset_confirm)) }
+                        },
+                    )
                 }
                 if (showsPage(page, "WIDGET")) {
                     SectionTitle(stringResource(R.string.widget))
@@ -1699,12 +1731,7 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
                 if (showsPage(page, "ABOUT")) {
                     SectionTitle(stringResource(R.string.about))
                     Distribution.Version()
-                    var setup by rememberSaveable { mutableStateOf(false) }
-                    OutlinedButton(onClick = { setup = true }) { Text(stringResource(R.string.revisit_setup)) }
-                    if (setup) androidx.compose.ui.window.Dialog(
-                        onDismissRequest = { setup = false },
-                        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-                    ) { WelcomeScreen(s) { setup = false; onTour() } }
+                    OutlinedButton(onClick = onTour) { Text(stringResource(R.string.revisit_setup)) }
                     Hint(stringResource(R.string.credit_voice))
                     AdPreferences()
                     SectionTitle(stringResource(R.string.legal_title))

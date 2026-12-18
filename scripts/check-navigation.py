@@ -46,7 +46,7 @@ def find(label, tap=False):
             if tap:
                 x, y, r, b = map(int, re.findall(r"\d+", node.get("bounds")))
                 adb("shell", "input", "tap", str((x+r)//2), str((y+b)//2))
-            return
+            return tuple(map(int, re.findall(r"\d+", node.get("bounds"))))
     raise RuntimeError(f"Missing UI element: {label}")
 
 
@@ -148,12 +148,44 @@ def main():
             screenshot("feed-" + name)
             find("Ayarlar", tap=True)
             find("Haber görünümü")
+        find("Geri", tap=True)
+        find("Hakkında", tap=True)
+        find("İlk kurulumu ve turu yeniden aç", tap=True)
+        find("Sonraki")
+        screenshot("setup-replay")
+        adb("shell", "input", "keyevent", "BACK")
+        find("Genel", tap=True)
+        for _ in range(3):
+            adb("shell", "input", "swipe", "490", "1650", "490", "500", "350")
+        find("Kurulumu sıfırla", tap=True)
+        find("Sıfırla", tap=True)
+        find("Hangi haberleri görmek istersin?")
+        screenshot("setup-reset")
+        # Reopen midway. An incomplete reset must never drop into the feed.
+        launch()
+        find("Sonraki")
+        adb("shell", "wm", "density", "320")
+        adb("shell", "wm", "size", "640x1060")
+        adb("shell", "settings", "put", "system", "font_scale", "1.5")
+        time.sleep(5)
+        for n, label in enumerate(["Sonraki", "Sonraki", "Okumaya başla"]):
+            x, y, r, b = find(label)
+            assert b <= 1060 and b-y >= 96 and r <= 640, (x, y, r, b)
+            screenshot("compact-setup-" + str(n))
+            find(label, tap=True)
+        find("Atla")
+        screenshot("compact-tour")
+        find("Atla", tap=True)
+        find("Sırala")
     except Exception:
         print(adb("logcat", "-d", "-b", "crash", "-t", "60").decode(errors="replace"))
         print(adb("shell", "dumpsys", "activity", "exit-info", PACKAGE).decode(errors="replace")[:2000])
         screenshot("failure")
         raise
     finally:
+        adb("shell", "wm", "size", "reset")
+        adb("shell", "wm", "density", "reset")
+        adb("shell", "settings", "put", "system", "font_scale", "1.0")
         adb("shell", "run-as", PACKAGE, "rm", "-f", "no_backup/emulator-tests")
 
 

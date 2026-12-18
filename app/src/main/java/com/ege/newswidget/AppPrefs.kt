@@ -132,7 +132,7 @@ data class AppSettings(
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
-    fun tabs(): List<Region> = listOf(home) + regions.filter { it != home }
+    fun tabs(): List<Region> = (listOf(home) + regions).distinct()
 
     /** Hides stories from muted sources or with muted words. */
     fun shows(a: Article) = a.source !in muted &&
@@ -326,3 +326,13 @@ fun AppSettings.customMap(): Map<Region, List<Publisher>> = customOutlets.mapNot
 }.groupBy({ it.first }, { it.second })
 
 fun customLine(r: Region, p: Publisher) = "${r.name}\t${p.name.replace(Regex("\\s+"), " ").trim()}\t${p.url}"
+
+/** Reset the setup wizard's choices without changing privacy preferences or deleting user content. */
+internal fun AppSettings.resetSetup(): AppSettings {
+    val defaults = AppSettings()
+    return copy(
+        onboarded = false, home = defaults.home, regions = defaults.regions,
+        breakingRegions = defaults.breakingRegions, topics = defaults.topics,
+        muted = defaults.muted, density = defaults.density, readingDefault = defaults.readingDefault,
+    )
+}

@@ -101,7 +101,7 @@
     <string name="try_again">Try again</string>
 
     <string name="home_country">Home country</string>
-    <string name="home_country_hint">Your first tab. Its top stories are the most popular news in that country.</string>
+    <string name="home_country_hint">Your home country always appears first.</string>
     <string name="app_countries_hint">These show as tabs. Swipe left and right to move between them.</string>
     <string name="app_topics_hint">These show in the menu, in this order.</string>
     <string name="reading">Reading</string>
@@ -487,4 +487,11 @@
     <string name="revisit_setup">Revisit setup and tour</string>
     <string name="tour_library">Find saved stories here. Available articles download automatically.</string>
     <string name="skip_tour">Skip</string>
+    <string name="reset_setup">Reset setup</string>
+    <string name="reset_setup_detail">Countries, topics, outlet selections and reading layout return to defaults. Setup starts again. Your account, saved stories, custom outlets and permissions stay intact.</string>
+    <string name="reset_confirm">Reset</string>
+    <string name="move_region_up">Move %1$s up</string>
+    <string name="move_region_down">Move %1$s down</string>
+    <string name="remove_region">Remove %1$s</string>
+    <string name="google_no_account">No Google account available on this phone. You can sign in with email.</string>
 </resources>
