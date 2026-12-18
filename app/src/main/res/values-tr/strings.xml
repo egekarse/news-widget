@@ -187,7 +187,6 @@
     <string name="briefing">Sesli bülten</string>
     <string name="previous">Önceki</string>
     <string name="next">Sonraki</string>
-    <string name="listen_briefing">Bu haberleri dinle</string>
     <string name="download_offline">İnternetsiz okumak için indir</string>
     <string name="downloading">Öne çıkan haberler çevrimdışı okuma için indiriliyor…</string>
     <string name="offline_auto">Öne çıkan haberleri Wi-Fi ile indir</string>
@@ -406,7 +405,6 @@
     <string name="muted_notice">Kaynak gizlendi. Ayarlardan geri alabilirsin.</string>
     <string name="more_notice">Benzer haberlere daha sık yer vereceğiz.</string>
     <string name="less_notice">Benzer haberleri daha az göreceksin.</string>
-    <string name="listen_empty">Haberler yüklendiğinde dinleyebilirsin.</string>
     <string name="search_empty">Eşleşen haber bulamadık. Daha kısa bir arama yapabilir veya tarih aralığını genişletebilirsin.</string>
     <string name="no_matches">Takip ettiğin kelimelerle ilgili bu hafta yeni haber yok.</string>
     <string name="no_personal">Şimdilik hepsini okudun. Yeni haberler için daha sonra tekrar bak.</string>

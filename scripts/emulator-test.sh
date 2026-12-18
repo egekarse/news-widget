@@ -106,24 +106,24 @@ tap_text "add|add automatically|add to home screen"
 sleep 4
 adb shell input keyevent 3
 sleep 45; shot 10-widget-home
-# Audio briefing: start it from the app, pause it from the bar, then stop it.
+# Feed toolbar and single-article playback controls.
 timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 12
-# The sort menu, then the headphone icon in the top bar (Pixel 6 screen, 1080 wide).
+# The sort menu is the only action on the right (Pixel 6 screen, 1080 wide).
 adb shell input tap 1015 210
 sleep 2; shot 10b-sort-menu
 adb shell input keyevent 4
 sleep 1
-adb shell input tap 875 210
-sleep 8; shot 11-briefing
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_player true >/dev/null
+sleep 8; shot 11-article
 # Media keys go through the media session, like headphone buttons do.
 adb shell input keyevent KEYCODE_MEDIA_PAUSE
-sleep 3; shot 12-briefing-paused
+sleep 3; shot 12-article-paused
 adb shell dumpsys media_session | grep -iE "lahza|state=PlaybackState|Media button session" | head -6 || true
 adb shell input keyevent KEYCODE_MEDIA_PLAY
 sleep 3
-adb shell input keyevent KEYCODE_MEDIA_NEXT
-sleep 3; shot 13-briefing-next
+adb shell input keyevent KEYCODE_MEDIA_FAST_FORWARD
+sleep 3; shot 13-article-forward
 adb shell input keyevent KEYCODE_MEDIA_STOP
 sleep 2
 # The battery prompt on opening, and where "Allow" leads.

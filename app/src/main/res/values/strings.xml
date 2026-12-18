@@ -187,7 +187,6 @@
     <string name="briefing">Audio briefing</string>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
-    <string name="listen_briefing">Listen to these stories</string>
     <string name="download_offline">Download for offline</string>
     <string name="downloading">Downloading the top stories for offline reading…</string>
     <string name="offline_auto">Download top stories on Wi-Fi</string>
@@ -406,7 +405,6 @@
     <string name="muted_notice">Source hidden. You can undo this in Settings.</string>
     <string name="more_notice">You’ll see more stories like this.</string>
     <string name="less_notice">You’ll see fewer stories like this.</string>
-    <string name="listen_empty">Wait for stories to load before listening.</string>
     <string name="search_empty">No matches. Try fewer words or a wider date range.</string>
     <string name="no_matches">No stories matched your keywords this week.</string>
     <string name="no_personal">You’re caught up for now. Check back later for new stories.</string>

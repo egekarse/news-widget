@@ -903,17 +903,6 @@ private fun NewsScreen(
                     IconButton(onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },
                 actions = {
-                    IconButton(onClick = {
-                        val r = tabs[pager.currentPage.coerceIn(0, tabs.lastIndex)]
-                        val list = NewsCache.map[if (topic.id == ForYou.ID) personalKey(s) else feedKey(topic.id, r, tabs, s.translate)]?.second.orEmpty().filter { s.shows(it) }
-                        if (list.isEmpty()) android.widget.Toast.makeText(context, R.string.listen_empty, android.widget.Toast.LENGTH_SHORT).show()
-                        else scope.launch {
-                            val queue = withContext(Dispatchers.Default) {
-                                Breaking.cluster(list, keepAll = true).map { it.first() }.take(15)
-                            }
-                            Briefing.start(context, queue)
-                        }
-                    }) { Icon(painterResource(R.drawable.ic_listen), stringResource(R.string.listen_briefing)) }
                     Box {
                         var sortMenu by remember { mutableStateOf(false) }
                         IconButton(onClick = { sortMenu = true }) { Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort)) }
