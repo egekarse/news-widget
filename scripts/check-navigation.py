@@ -76,6 +76,8 @@ def main():
     try:
         adb("shell", "run-as", PACKAGE, "touch", "no_backup/smoke-gate")
         launch("--ez", "skip_welcome", "true")
+        time.sleep(6)
+        launch()
         find("A new Kesit is ready")
         find("Install")
         screenshot("update-dialog")
