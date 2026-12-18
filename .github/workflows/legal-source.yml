@@ -6,11 +6,14 @@ on:
 permissions: {}
 jobs:
   sources:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 5
     steps:
-      - run: |
-          python3 - <<'PY'
+      - shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess
+          subprocess.run(["curl.exe","-fsSL","--max-time","25","https://www.kvkk.gov.tr/","-o","NUL"])
           from urllib.parse import urljoin,urlsplit
           from urllib.request import urlopen
           import html,re,pathlib
