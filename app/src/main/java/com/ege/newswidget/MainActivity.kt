@@ -851,8 +851,23 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         val openMenu = { scope.launch { drawer.open() }; Unit }
         val playing by Briefing.state.collectAsState()
         val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS
-        androidx.compose.runtime.CompositionLocalProvider(LocalTour provides tour) {
-        Column(Modifier.fillMaxSize().imePadding()) {
+        fun moveTour(next: Int) {
+            tour = if (next == 1 && topic.id == ForYou.ID) (if (tour == 0) 2 else 0) else next
+        }
+        val spot = remember(tour, screen, topic.id) {
+            if (tour < 0 || screen != Screen.NEWS) null
+            else TourSpotlight(tour) { moveTour(tour + 1) }
+        }
+        var menuTried by remember { mutableStateOf(false) }
+        LaunchedEffect(drawer.isOpen, tour) {
+            if (tour == 0 && drawer.isOpen) menuTried = true
+            if (menuTried && !drawer.isOpen) {
+                menuTried = false
+                if (tour == 0) moveTour(1)
+            }
+        }
+        androidx.compose.runtime.CompositionLocalProvider(LocalTour provides spot) {
+        Column(Modifier.fillMaxSize().imePadding().spotlight(spot)) {
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 destinations.SaveableStateProvider(screen.name) {
@@ -887,7 +902,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     }
                 }
             }
-            if (tour >= 0 && screen == Screen.NEWS) FeedGuide(tour) { tour = it }
+            if (spot != null) FeedGuide(spot, drawer.isOpen, ::moveTour)
             NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
             if (bottom) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
@@ -981,12 +996,14 @@ private fun NewsScreen(
                             modifier = Modifier.padding(horizontal = 3.dp).bringIntoViewRequester(bring),
                             label = { Text("${r.flag} ${regionName(r)}") })
                     }
+                    val countryTour = LocalTour.current?.takeIf { it.step == 1 }
                     var adding by remember { mutableStateOf(false) }
+                    fun closeCountries() { adding = false; countryTour?.advance?.invoke() }
                     IconButton(modifier = Modifier.tourFocus(1), onClick = { adding = true }) {
                         Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
                     }
-                    if (adding) AddCountryDialog(s.tabs(), onDismiss = { adding = false }) { r ->
-                        adding = false
+                    if (adding) AddCountryDialog(s.tabs(), onDismiss = ::closeCountries) { r ->
+                        closeCountries()
                         scope.launch { context.editApp { it.copy(regions = it.regions + r) } }
                     }
                 }
@@ -1257,7 +1274,7 @@ private fun ArticleRow(
             val sources = others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
             if (sources.isNotEmpty()) {
                 Text(
-                    stringResource(R.string.more_outlets, sources.size) + "  " + if (expanded) "▲" else "▼",
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, sources.size, sources.size) + "  " + if (expanded) "▲" else "▼",
                     style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.clickable { expanded = !expanded }.padding(vertical = 9.dp),
                 )
@@ -1284,12 +1301,18 @@ private fun ArticleRow(
             )
         }
         }
+        val articleTour = LocalTour.current?.takeIf { guide }
         Box(Modifier.align(Alignment.TopEnd)) {
             var menu by remember(a.link) { mutableStateOf(false) }
             var follow by remember(a.link) { mutableStateOf(false) }
-            if (follow) FollowDialog(a) { follow = false }
+            fun finishMenu() {
+                menu = false
+                follow = false
+                if (articleTour?.step == 2) articleTour.advance()
+            }
+            if (follow) FollowDialog(a, ::finishMenu)
             IconButton(modifier = Modifier.tourFocus(if (guide) 2 else -1), onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenu(expanded = menu, onDismissRequest = ::finishMenu) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.follow_story)) },
                     onClick = { menu = false; follow = true },
@@ -1305,7 +1328,12 @@ private fun ArticleRow(
                 }
             }
         }
-            IconButton(modifier = Modifier.align(Alignment.BottomEnd).tourFocus(if (guide) 3 else -1), onClick = { actions.toggleSave(a) }) {
+            IconButton(modifier = Modifier.align(Alignment.BottomEnd).tourFocus(if (guide) 3 else -1), onClick = {
+                if (articleTour?.step == 3) {
+                    if (!saved) actions.toggleSave(a)
+                    articleTour.advance()
+                } else actions.toggleSave(a)
+            }) {
                 Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
                     stringResource(if (saved) R.string.unsave_article else R.string.save_article))
             }
