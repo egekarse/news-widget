@@ -125,14 +125,22 @@ object Account {
     fun needsPassword() = auth().currentUser?.let { !usesGoogle(it) } == true
 
     /** Verify the original user before modifying either record. Never sign in as a different user. */
-    suspend fun delete(activity: Context, password: String) {
+    internal class DeletionProof(val uid: String, val issuedAt: Long)
+
+    internal suspend fun verifyDeletion(activity: Context, password: String, email: String): DeletionProof {
         val u = checkNotNull(auth().currentUser)
-        check(!u.isAnonymous)
+        check(!u.isAnonymous && u.email == email)
         val credential = if (usesGoogle(u)) googleCredential(activity)
             else com.google.firebase.auth.EmailAuthProvider.getCredential(checkNotNull(u.email), password)
         u.reauthenticate(credential).await()
+        return DeletionProof(u.uid, android.os.SystemClock.elapsedRealtime())
+    }
+
+    internal suspend fun delete(proof: DeletionProof) {
         writes.withLock {
-            check(auth().currentUser?.uid == u.uid)
+            val u = checkNotNull(auth().currentUser)
+            check(!u.isAnonymous && u.uid == proof.uid)
+            check(android.os.SystemClock.elapsedRealtime() - proof.issuedAt in 0L..120_000L)
             doc(u.uid).delete().await()
             u.delete().await()
             lastSync.value = 0L

@@ -271,7 +271,7 @@
     <string name="trending">Trending</string>
     <string name="set_account">Account</string>
     <string name="set_account_sub">Sign-in, sync and account deletion</string>
-    <string name="account_why">Keep your settings, saved stories and interests when switching phones. You can also read without an account.</string>
+    <string name="account_why">Take your saved stories and preferences to other devices. You can also use Kesit without an account.</string>
     <string name="sign_in_google">Sign in with Google</string>
     <string name="signed_in_as">Signed in as %1$s</string>
     <string name="last_synced">Saved to your account at %1$s</string>
@@ -289,7 +289,7 @@
     <string name="sign_in_menu">Sign in</string>
     <string name="or_email">Or with email</string>
     <string name="email">Email</string>
-    <string name="password">Password (at least 6 characters)</string>
+    <string name="password">Password</string>
     <string name="sign_in">Sign in</string>
     <string name="create_account">Create account</string>
     <string name="forgot_password">Forgot password?</string>
@@ -301,7 +301,7 @@
     <string name="set_general">General</string>
     <string name="set_general_sub">Language, theme, downloads and battery</string>
     <string name="name">Name</string>
-    <string name="password_new">Password (8+ characters, letters and numbers)</string>
+    <string name="password_new">Create a password</string>
     <string name="password_again">Password again</string>
     <string name="err_mismatch">The two passwords aren\'t the same.</string>
     <string name="err_too_many">Too many tries. Wait a few minutes and try again.</string>
@@ -419,13 +419,13 @@
     <string name="legal_terms">Terms of use</string>
     <string name="legal_privacy">Privacy policy</string>
     <string name="legal_notice">Data protection notice</string>
-    <string name="legal_ads">Personalised ad consent</string>
+    <string name="legal_ads">Personalised ad consent details</string>
     <string name="legal_plan">Subscription terms and purchase information</string>
     <string name="legal_delete">Deleting your account and data</string>
     <string name="legal_request">Data rights request form</string>
     <string name="legal_imprint">Publisher and contact</string>
     <string name="done_legal">Close</string>
-    <string name="legal_draft">Draft for review. These terms are not yet in effect.</string>
+    <string name="legal_draft">Preview · These documents are drafts.</string>
     <string name="renewal_note">Your plan renews each period until cancelled. Cancel anytime through Google Play.</string>
     <string name="accept_plan">I have read the terms and withdrawal information and request immediate access.</string>
     <string name="plan_continue">Continue with Google Play</string>
@@ -436,14 +436,14 @@
     <string name="plan_none">No active subscription on this Google Play account.</string>
     <string name="plan_error">Could not connect to Google Play. Try again later.</string>
     <string name="plan_pending">Your subscription starts once payment is confirmed.</string>
-    <string name="ad_choice_info">Allow ads based on your interests? Declining does not affect access. Non-personalised ads may still process device information. You can change your choice anytime.</string>
+    <string name="ad_choice_info">Optional. Google AdMob can use device data and ad interactions to tailor ads to your interests. General ads may still use device data when this is off.</string>
     <string name="ad_choice_yes">You allowed personalised ads.</string>
     <string name="ad_choice_no">Personalised ads are off.</string>
     <string name="ad_allow">I agree</string>
     <string name="ad_decline">I do not agree</string>
     <string name="google_privacy">Google ad choices</string>
     <string name="before_start">You must be 18 or older to use Kesit. Review the terms before you begin.</string>
-    <string name="accept_terms">I am 18 or older and agree to the terms</string>
+    <string name="accept_terms">I am 18 or older and accept the terms of use.</string>
     <string name="exit_app">Exit app</string>
     <string name="preview_price">Preview · Proposed price in Türkiye is TRY 19.90 monthly or TRY 199 yearly. No payment is taken here.</string>
     <string name="topic_startups">Startups</string>
@@ -482,9 +482,8 @@
     <string name="follow_word">Name or topic</string>
     <string name="sector_hint">Feeds are added by topic. Turning off an outlet hides it across topics.</string>
     <string name="outlet_region_hint">We suggest the country for known outlets and country domains. You can change it before adding.</string>
-    <string name="account_intro">Your Kesit account</string>
-    <string name="account_data">See how your data is used when you register or sign in.</string>
-    <string name="credit_voice">Voice models · yazgı-tts-1 — Erkam Kavak and EMA Lightning — Canberk Aslan</string>
+    <string name="account_intro">Pick up where you left off</string>
+    <string name="account_data">Kesit uses your name and email for your account and transfers data to Google Firebase for syncing.</string>
     <string name="test_continue">Continue to preview</string>
     <string name="voice_download_hint">Natural voices download on Wi-Fi when first used or selected. The system voice needs no extra download.</string>
     <string name="revisit_setup">Revisit setup and tour</string>
@@ -505,4 +504,15 @@
     <string name="group_app">App</string>
     <string name="group_account">Account and membership</string>
     <string name="selected_credit">AI · %1$s</string>
+    <string name="verify_owner">Verify identity</string>
+    <string name="delete_google_info">Select this Google account again to verify your identity. You will confirm deletion separately.</string>
+    <string name="delete_password_info">Enter your password. Your account is only deleted if you confirm in the next step.</string>
+    <string name="verify_google">Verify with Google</string>
+    <string name="verify_owner_error">Verification failed. Your account was not deleted.</string>
+    <string name="entry_title">Before you start</string>
+    <string name="entry_continue">Continue</string>
+    <string name="ad_personal">Personalised ads</string>
+    <string name="notice_intro">Review our terms and see how we use your data.</string>
+    <string name="email_login">Sign in with email</string>
+    <string name="account_methods">‹ Other sign-in options</string>
 </resources>

@@ -10,7 +10,8 @@ This page explains how you can delete your Kesit Account and the data linked to 
 
 1. Open Kesit.
 2. Go to Settings > Account.
-3. Tap **Delete my account** and confirm.
+3. Tap **Delete my account**.
+4. Verify your identity. Deletion only begins when you tap **Delete** on the next screen.
 
 Confirm the email address shown. For a Google account, select the same account again. For an email account, enter your current password. If verification fails, deletion does not start. If the connection is interrupted, contact [EMAIL ADDRESS] to check the outcome. Never send us a password or verification code.
 

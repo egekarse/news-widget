@@ -1,6 +1,6 @@
 # Kesit User Agreement and Terms of Use
 
-Version 1.1 · Last updated: 18 December 2026
+Version 1.2 · Last updated: 18 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -96,7 +96,7 @@ The User agrees not to do any of the following when using Kesit:
 
 11.1. In the free version of Kesit, Ads are displayed through the Google AdMob advertising network. Ads are displayed with the label "Ad" so that they are clearly distinguishable from the news feed.
 
-11.2. If the User gives explicit consent to personalised advertising, Ads may be selected according to their interests. A User who does not give explicit consent, or who withdraws their consent, is shown non-personalised Ads; this does not restrict any feature of Kesit.
+11.2. If the User gives explicit consent to personalised advertising, Ads may be selected according to their interests. A User who does not give explicit consent, or who withdraws their consent, is shown non-personalised Ads; this does not restrict any feature of Kesit. Accepting the Agreement does not constitute explicit consent to personalised advertising. This option is off by default. The User may opt in separately on first launch or under Settings > About > Ad privacy choices and withdraw consent there at any time.
 
 11.3. The content of Ads is the responsibility of the advertisers. Purchases made and relationships entered into on websites reached through Ads are between the User and the relevant advertiser.
 

@@ -104,6 +104,7 @@ Google’a yurt dışına veri aktarımı için KVKK’nın 9. maddesi kapsamın
 
 Kesit, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğrudan cihazınızdan ilgili hizmete bağlanarak alır. Bu bağlantılarda IP adresiniz ve cihazınızın standart bağlantı bilgileri ilgili hizmete ulaşır ve bu hizmetler kendi gizlilik politikalarına tabidir:
 
+- Yayın logoları için Google’a (Google LLC) yayının alan adı iletilir. Bu istek haber bağlantısını veya başlığını içermez. Google bağlantı sırasında IP adresinizi görebilir.
 - Google Haberler (Google LLC): haber listeleri alınırken. Takip ettiğiniz konular ve bildirim için belirlediğiniz anahtar kelimeler, ilgili haberlerin bulunması için arama terimi olarak Google Haberlere iletilir.
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri alınırken ve bir haber Uygulama İçi Tarayıcıda açıldığında.
 - GitHub (GitHub, Inc.): Kesit'in cihazda çalışan seslendirme modelleri indirilirken.

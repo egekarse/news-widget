@@ -1,6 +1,7 @@
 package com.ege.newswidget
 
 import android.content.Intent
+import androidx.compose.foundation.clickable
 import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
@@ -46,9 +47,27 @@ internal enum class Legal(val title: Int, val tr: String, val en: String) {
 }
 
 @Composable
-internal fun LegalLink(doc: Legal) {
+internal fun DocumentList(vararg docs: Legal) {
+    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column {
+            docs.forEachIndexed { i, doc ->
+                if (i != 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                LegalLink(doc, asRow = true)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun LegalLink(doc: Legal, asRow: Boolean = false) {
     var open by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { open = true }) { Text(stringResource(doc.title)) }
+    if (asRow) {
+        Row(Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(doc.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleLarge)
+        }
+    } else TextButton(onClick = { open = true }) { Text(stringResource(doc.title), color = MaterialTheme.colorScheme.secondary) }
     if (!open) return
     val ctx = LocalContext.current
     val turkish = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "tr"
@@ -81,7 +100,7 @@ internal fun LegalLink(doc: Legal) {
 @Composable
 internal fun LegalSection() {
     if (BuildConfig.DEBUG) Hint(stringResource(R.string.legal_draft))
-    Legal.entries.forEach { LegalLink(it) }
+    DocumentList(*Legal.entries.toTypedArray())
 }
 
 @Composable

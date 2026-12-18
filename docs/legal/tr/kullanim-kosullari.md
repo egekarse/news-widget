@@ -1,6 +1,6 @@
 # Kesit Kullanıcı Sözleşmesi ve Kullanım Koşulları
 
-Sürüm 1.1 · Son güncelleme: 18 Aralık 2026
+Sürüm 1.2 · Son güncelleme: 18 Aralık 2026
 
 ## 1. Taraflar
 
@@ -94,7 +94,7 @@ Kullanıcı Kesit'i kullanırken aşağıdakileri yapmayacağını kabul eder:
 
 11.1. Kesit'in ücretsiz sürümünde Google AdMob reklam ağı aracılığıyla Reklamlar gösterilir. Reklamlar, haber akışından açıkça ayırt edilecek şekilde "Reklam" ibaresiyle gösterilir.
 
-11.2. Kullanıcının kişiselleştirilmiş reklam için açık rıza vermesi hâlinde Reklamlar ilgi alanlarına göre seçilebilir. Açık rıza vermeyen veya rızasını geri alan Kullanıcıya kişiselleştirilmemiş Reklamlar gösterilir; bu durum Kesit'in hiçbir özelliğini kısıtlamaz.
+11.2. Kullanıcının kişiselleştirilmiş reklam için açık rıza vermesi hâlinde Reklamlar ilgi alanlarına göre seçilebilir. Açık rıza vermeyen veya rızasını geri alan Kullanıcıya kişiselleştirilmemiş Reklamlar gösterilir; bu durum Kesit'in hiçbir özelliğini kısıtlamaz. Sözleşmeyi kabul etmek, kişiselleştirilmiş reklama açık rıza vermek anlamına gelmez. Bu seçenek başlangıçta kapalıdır. Kullanıcı, ilk açılışta veya Ayarlar > Hakkında > Reklam tercihleri bölümünde ayrı bir seçim yapabilir ve rızasını aynı bölümden dilediği zaman geri alabilir.
 
 11.3. Reklamların içeriği reklam verenlerin sorumluluğundadır. Reklamlar aracılığıyla ulaşılan sitelerde yapılan alışverişler ve kurulan ilişkiler, Kullanıcı ile ilgili reklam veren arasındadır.
 
