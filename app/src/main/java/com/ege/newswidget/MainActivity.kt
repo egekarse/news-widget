@@ -109,7 +109,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.produceState
@@ -1165,24 +1164,16 @@ private fun ArticleRow(
         }
     }
     val compact = densityMode == 2
-    val roomy = densityMode == 0
-    val hero = featured && !compact
+    val leadStory = featured && !compact
     val image = if (showImages && !compact) (listOf(a) + others).firstOrNull { it.image.isNotBlank() }?.image else null
-    if (hero && image != null) {
-        AsyncImage(
-            model = image, contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
-                .aspectRatio(if (roomy) 2.1f else 2.65f).clip(RoundedCornerShape(16.dp)).clickable { actions.open(a, others) },
-        )
-    }
     Row(
         Modifier.fillMaxWidth().clickable { actions.open(a, others) }
-            .padding(start = 16.dp).padding(vertical = if (compact) 9.dp else if (roomy) 20.dp else 15.dp),
+            .padding(start = 16.dp).padding(vertical = if (compact) 9.dp else 15.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f)) {
             val title = if (original || !allowHeadline) a.title else selected ?: a.title
-            val size = when { hero -> if (roomy) 26 else 24; roomy -> 20; compact -> 16; else -> 18 }
+            val size = when { leadStory -> 20; compact -> 16; else -> 18 }
             Text(title, fontSize = size.sp, lineHeight = (size + 6).sp,
                 fontWeight = if (read) FontWeight.Normal else FontWeight.SemiBold,
                 color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
@@ -1191,7 +1182,7 @@ private fun ArticleRow(
                     Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai))
                 }
             }
-            if ((hero || roomy) && selected == null) {
+            if (leadStory && selected == null) {
                 val lead = remember(a.title, a.summary) { Editorial.candidates(a, a.summary).firstOrNull() }
                 if (lead != null) Text(lead, fontSize = 16.sp, lineHeight = 23.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
@@ -1229,7 +1220,7 @@ private fun ArticleRow(
                 }
             }
         }
-        if (!hero && image != null && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.25f && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) {
+        if (image != null && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.25f && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) {
             AsyncImage(
                 model = image, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.padding(start = 12.dp, top = 4.dp).size(width = 78.dp, height = 66.dp)
@@ -1505,8 +1496,8 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
                     Hint(stringResource(R.string.reading_default_hint))
                     SectionTitle(stringResource(R.string.density))
-                    val layouts = listOf(R.string.comfortable, R.string.balanced, R.string.compact)
-                    ChoiceChips(listOf(0, 1, 2), s.density, { stringResource(layouts[it]) }, { v -> edit { it.copy(density = v) } })
+                    val layouts = mapOf(1 to R.string.balanced, 2 to R.string.compact)
+                    ChoiceChips(layouts.keys.toList(), s.density, { stringResource(layouts.getValue(it)) }, { v -> edit { it.copy(density = v) } })
                     SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
                     SwitchRow(stringResource(R.string.ai_summary_switch), s.aiSummary) { v -> edit { it.copy(aiSummary = v) } }
                     Hint(stringResource(R.string.ai_summary_hint))

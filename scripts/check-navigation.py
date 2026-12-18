@@ -104,7 +104,7 @@ def main():
         find("Okuma ve dinleme", tap=True)
         find("Haber görünümü")
         screenshot("layout-picker")
-        for label, name in [("Kompakt", "compact"), ("Rahat", "roomy"), ("Dengeli", "balanced")]:
+        for label, name in [("Kompakt", "compact"), ("Dengeli", "balanced")]:
             find(label, tap=True)
             time.sleep(1)
             find("Akış", tap=True)
