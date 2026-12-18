@@ -2,6 +2,10 @@ package com.ege.newswidget
 
 import android.content.Intent
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
@@ -122,55 +126,82 @@ internal fun AdFreeSection() {
     val status by Premium.status.collectAsState()
     var selected by rememberSaveable { mutableStateOf(Premium.MONTHLY) }
     val plan = if (selected in plans) selected else plans.keys.firstOrNull()
-    val canBuy = !subscribed && plan != null && activity != null
-    var agreed by rememberSaveable(plan) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(if (subscribed) R.string.ad_free_active else R.string.plan_title),
-                    style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(R.string.ad_free_hint), style = MaterialTheme.typography.bodyMedium)
-            }
+    val pending = status == R.string.plan_pending
+    val canBuy = !subscribed && !pending && plan != null && activity != null
+    var agreed by rememberSaveable(plan, plan?.let { plans[it]?.second }) { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().animateContentSize().padding(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(if (subscribed) R.string.ad_free_active else R.string.plan_title),
+                style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.ad_free_hint), style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant)
         }
         if (canBuy) {
-            listOf(Premium.MONTHLY, Premium.YEARLY).forEach { id ->
-                plans[id]?.let { (_, price) ->
-                    val active = id == plan
-                    Surface(selected = active, onClick = { selected = id }, shape = RoundedCornerShape(16.dp),
-                        color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = active, onClick = null)
-                            Spacer(Modifier.width(12.dp))
-                            Text(stringResource(if (id == Premium.MONTHLY) R.string.ad_free_monthly else R.string.ad_free_yearly, price),
-                                style = MaterialTheme.typography.titleMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(Premium.MONTHLY, Premium.YEARLY).forEach { id ->
+                    plans[id]?.let { (_, price) ->
+                        val active = id == plan
+                        val tint by animateColorAsState(if (active) colors.secondaryContainer else colors.surfaceContainerLow)
+                        Surface(selected = active, onClick = { selected = id }, shape = RoundedCornerShape(16.dp),
+                            color = tint, contentColor = colors.onSurface) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                RadioButton(selected = active, onClick = null,
+                                    colors = RadioButtonDefaults.colors(selectedColor = colors.secondary))
+                                Text(stringResource(if (id == Premium.MONTHLY) R.string.ad_free_monthly else R.string.ad_free_yearly, price),
+                                    style = MaterialTheme.typography.titleMedium)
+                            }
                         }
                     }
                 }
             }
             Hint(stringResource(R.string.renewal_note))
-        } else if (!subscribed) {
-            Text(stringResource(if (status == R.string.plan_loading) status else R.string.ad_free_unavailable))
         }
-        LegalLink(Legal.PLAN)
+        if (!subscribed && (!canBuy || status != 0)) {
+            Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerLow) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    if (status == R.string.plan_loading) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = colors.secondary)
+                    }
+                    Text(stringResource(if (status != 0) status else R.string.ad_free_unavailable),
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
         if (canBuy) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = agreed, onCheckedChange = { agreed = it })
+            LegalLink(Legal.PLAN, asRow = true)
+            Row(Modifier.fillMaxWidth().toggleable(agreed, role = Role.Checkbox) { agreed = it }.heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = agreed, onCheckedChange = null, modifier = Modifier.size(44.dp))
                 Text(stringResource(R.string.accept_plan), style = MaterialTheme.typography.bodySmall)
             }
             Button(onClick = { Premium.buy(requireNotNull(activity), requireNotNull(plan)) },
-                enabled = agreed, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+                enabled = agreed && status != R.string.plan_loading,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.plan_continue))
             }
         }
-        if (subscribed) {
-            Button(onClick = {
-                if (!openSubscriptions(ctx)) Premium.status.value = R.string.manage_failed
-            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.manage_plan)) }
+        if (subscribed) SubscriptionManagement()
+        else if (!pending) {
+            OutlinedButton(onClick = { Premium.restore(ctx) }, modifier = Modifier.fillMaxWidth(),
+                enabled = status != R.string.plan_loading) { Text(stringResource(R.string.restore_plan)) }
         }
-        OutlinedButton(onClick = { Premium.restore(ctx) }, modifier = Modifier.fillMaxWidth(),
-            enabled = status != R.string.plan_loading) { Text(stringResource(R.string.restore_plan)) }
-        if (status != 0 && status != R.string.plan_loading) Hint(stringResource(status))
+        if (!canBuy) DocumentList(Legal.PLAN)
     }
+}
+
+@Composable
+internal fun SubscriptionManagement() {
+    val subscribed by Premium.adFree.collectAsState()
+    if (!subscribed) return
+    val ctx = LocalContext.current
+    var failed by remember { mutableStateOf(false) }
+    OutlinedButton(onClick = { failed = !openSubscriptions(ctx) },
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(stringResource(R.string.manage_plan)) }
+    if (failed) Hint(stringResource(R.string.manage_failed))
 }
 
 internal fun openSubscriptions(ctx: android.content.Context): Boolean {

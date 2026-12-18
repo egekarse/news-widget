@@ -1,6 +1,12 @@
 package com.ege.newswidget
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
@@ -1070,6 +1076,25 @@ private fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
 }
 
+@Composable
+private fun SortMenu(current: SortMode, onSelect: (SortMode) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            SortMode.entries.forEach { mode ->
+                DropdownMenuItem(
+                    leadingIcon = { Text(if (mode == current) "✓" else "", color = MaterialTheme.colorScheme.secondary) },
+                    text = { Text(stringResource(mode.labelRes)) },
+                    onClick = { open = false; onSelect(mode) },
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun NewsScreen(
@@ -1101,20 +1126,8 @@ private fun NewsScreen(
                     IconButton(modifier = Modifier.tourFocus(0), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },
                 actions = {
-                    Box {
-                        var sortMenu by remember { mutableStateOf(false) }
-                        IconButton(onClick = { sortMenu = true }) { Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort)) }
-                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
-                            SortMode.entries.forEach { m ->
-                                DropdownMenuItem(
-                                    text = { Text((if (m == s.sort) "✓  " else "     ") + stringResource(m.labelRes)) },
-                                    onClick = {
-                                        sortMenu = false
-                                        scope.launch { context.editApp { it.copy(sort = m) } }
-                                    },
-                                )
-                            }
-                        }
+                    SortMenu(s.sort) { mode ->
+                        scope.launch { context.editApp { it.copy(sort = mode) } }
                     }
                 },
             )
@@ -1191,6 +1204,7 @@ private object NewsCache {
 @Composable
 private fun FeedView(
     key: String, s: AppSettings, actions: ArticleActions,
+    sort: SortMode = s.sort,
     /** Loads the list; may show a first part early through its argument. */
     fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
 ) {
@@ -1249,25 +1263,50 @@ private fun FeedView(
     }
 
     val list = remember(articles, s.topics, s.muted, s.mutedWords) { articles?.filter(s::shows) }
+    val pull = rememberPullToRefreshState()
     var status by remember(key) { mutableStateOf(false) }
     LaunchedEffect(key, loading) {
-        if (loading) delay(300)
+        if (loading && !status) delay(240)
+        if (!loading && status) delay(100)
         status = loading
     }
-    Column(Modifier.fillMaxSize()) {
-        if (loading && status) {
-            Text(
-                stringResource(if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-            )
-        }
+    Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
+            state = pull,
             isRefreshing = loading,
-            indicator = {},
-            onRefresh = { if (!loading) { force = true; reload++ } },
+            indicator = {
+                AnimatedVisibility(
+                    visible = status || (!loading && pull.distanceFraction > 0.08f),
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp),
+                    enter = fadeIn(tween(140)) + slideInVertically(tween(180)) { -it / 2 },
+                    exit = fadeOut(tween(130)) + slideOutVertically(tween(150)) { -it / 2 },
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shadowElevation = 2.dp,
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val ring = Modifier.size(15.dp)
+                            val accent = MaterialTheme.colorScheme.secondary
+                            if (loading || status) {
+                                CircularProgressIndicator(modifier = ring, strokeWidth = 2.dp, color = accent)
+                            } else {
+                                CircularProgressIndicator(progress = { pull.distanceFraction.coerceIn(0f, 1f) },
+                                    modifier = ring, strokeWidth = 2.dp, color = accent)
+                            }
+                            Text(stringResource(when {
+                                loading || status -> if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news
+                                pull.distanceFraction >= 1f -> R.string.release_refresh
+                                else -> R.string.pull_refresh
+                            }), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            },
+            onRefresh = { if (!loading) { status = true; force = true; reload++ } },
             modifier = Modifier.fillMaxSize(),
         ) {
             when {
@@ -1286,7 +1325,7 @@ private fun FeedView(
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
                     }
-                    ArticleList(list, s, actions, feed = key, settled = !loading && !failed)
+                    ArticleList(list, s, actions, feed = key, sort = sort)
                 }
             }
         }
@@ -1296,7 +1335,7 @@ private fun FeedView(
 @Composable
 private fun ArticleList(
     list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true,
-    sort: SortMode = s.sort, feed: String = "", settled: Boolean = true,
+    sort: SortMode = s.sort, feed: String = "",
 ) {
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
@@ -1304,9 +1343,10 @@ private fun ArticleList(
     // Grouping runs off the main thread so long lists scroll smoothly.
     val context = LocalContext.current
     val learned by Interests.version.collectAsState()
-    val learn = s.personalize && featureFirst
+    val learn = s.personalize && featureFirst && sort == SortMode.TOP && !feed.startsWith("search|")
     // Main list in the chosen order, and the stories the user tends to skip, kept in the background.
-    val split by produceState(initialValue = list.map { listOf(it) } to emptyList<List<Article>>(), list, sort, learned, learn) {
+    val initial = remember(list) { list.map { listOf(it) } to emptyList<List<Article>>() }
+    val split by produceState(initialValue = initial, list, sort, learned, learn) {
         value = withContext(Dispatchers.Default) {
             Interests.load(context)
             val c = Breaking.cluster(list, keepAll = true)
@@ -1330,11 +1370,17 @@ private fun ArticleList(
     val updates = remember(stories, newSince) {
         if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
     }
-    val highlights = if (agenda && settled) minOf(5, stories.size) else 0
+    val highlights = if (agenda) minOf(5, stories.size) else 0
     var showQuiet by remember(list) { mutableStateOf(false) }
     val listActions = remember(actions, stories, quiet) { actions.withQueue(stories + quiet) }
-    LazyColumn(Modifier.fillMaxSize()) {
-        if (agenda && updates > 0 && settled) item {
+    val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
+    var lastSort by remember { mutableStateOf(sort) }
+    LaunchedEffect(sort) {
+        if (lastSort != sort) scroll.scrollToItem(0)
+        lastSort = sort
+    }
+    LazyColumn(Modifier.fillMaxSize(), state = scroll) {
+        if (agenda && updates > 0) item {
             Text(stringResource(R.string.since_visit, updates), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
         }
@@ -1342,7 +1388,7 @@ private fun ArticleList(
             val a = story.first()
             ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions,
                 story.drop(1), s.showImages, s.density,
-                translate = translateTitles, guide = i == 0, allowHeadline = settled && s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
+                translate = translateTitles, guide = i == 0, allowHeadline = s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
             if (i + 1 == highlights && stories.size > highlights) {
                 Text(stringResource(R.string.more_today), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.fillMaxWidth().padding(16.dp))
@@ -1460,7 +1506,7 @@ private fun ArticleRow(
                 OutletLogo(a, showImages)
                 val credit = if (selected != null && !original && allowHeadline) stringResource(R.string.selected_credit, meta) else meta
                 Text(credit, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    fontSize = 11.sp, lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (sources.isNotEmpty()) {
                     Text(
                         androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, sources.size, sources.size) + "  " + if (expanded) "▲" else "▼",
@@ -1545,6 +1591,8 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
     var submitted by rememberSaveable { mutableStateOf("") }
     var region by rememberSaveable { mutableStateOf(s.home) }
     var window by rememberSaveable { mutableStateOf("") }
+    var searchSort by rememberSaveable { mutableStateOf(SortMode.TOP) }
+    val focusManager = LocalFocusManager.current
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { if (submitted.isBlank()) focus.requestFocus() }
@@ -1552,6 +1600,12 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
+                actions = {
+                    SortMenu(searchSort) { mode ->
+                        searchSort = mode
+                        if (submitted.isNotEmpty()) focusManager.clearFocus()
+                    }
+                },
                 title = {
                     TextField(
                         value = query,
@@ -1574,7 +1628,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = {
                             submitted = query.trim()
-                            if (submitted.isNotEmpty()) keyboard?.hide()
+                            if (submitted.isNotEmpty()) { focusManager.clearFocus(); keyboard?.hide() }
                         }),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
@@ -1607,7 +1661,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                 val q = submitted
                 val r = region
                 val w = window
-                FeedView("search|${r.name}|$w|$q", s, actions) { Feeds.search(r, q, w.ifEmpty { null }) }
+                FeedView("search|${r.name}|$w|$q", s, actions, sort = searchSort) { Feeds.search(r, q, w.ifEmpty { null }) }
             }
         }
     }
@@ -1710,7 +1764,10 @@ private fun AppSettingsScreen(
         ) {
             run {
                 if (page == null) { Distribution.Prompt(s); SettingsMenu { onPageChange(it) } }
-                if (page == "ACCOUNT") AccountPage(onBack)
+                if (page == "ACCOUNT") {
+                    SubscriptionManagement()
+                    AccountPage(onBack)
+                }
                 if (page == "PREMIUM") AdFreeSection()
                 if (showsPage(page, "OUTLETS")) {
                     SectionTitle(stringResource(R.string.home_country))
@@ -2014,7 +2071,6 @@ private val settingsGroups = listOf(
     ),
     R.string.group_account to listOf(
         "ACCOUNT" to R.string.set_account,
-        "PREMIUM" to R.string.ad_free_title,
         "ABOUT" to R.string.set_about,
     ),
 )
@@ -2024,7 +2080,7 @@ private val aboutRows = listOf(
     "LEGAL" to R.string.legal_title,
     "LICENSES" to R.string.licenses,
 )
-private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows).toMap()
+private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + ("PREMIUM" to R.string.ad_free_title)).toMap()
 
 private fun showsPage(page: String?, part: String) = when (part) {
     "PERSONAL" -> page == "TOPICS"
@@ -2045,8 +2101,26 @@ private fun Modifier.pageEntrance(route: Any?): Modifier {
 
 @Composable
 private fun SettingsMenu(onOpen: (String) -> Unit) {
+    val subscribed by Premium.adFree.collectAsState()
+    if (!subscribed) {
+        Surface(
+            onClick = { onOpen("PREMIUM") },
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(R.drawable.ic_focus), null, Modifier.size(24.dp))
+                Text(stringResource(R.string.ad_free_title), Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("›", style = MaterialTheme.typography.titleLarge)
+            }
+        }
+    }
     settingsGroups.forEach { (group, pages) ->
-        Text(stringResource(group), Modifier.padding(start = 6.dp, top = 14.dp, bottom = 6.dp),
+        Text(stringResource(group), Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp),
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
         SettingsRows(pages, onOpen)
     }
@@ -2054,20 +2128,27 @@ private fun SettingsMenu(onOpen: (String) -> Unit) {
 
 @Composable
 private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Unit) {
-    Column(Modifier.clip(RoundedCornerShape(18.dp)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        pages.forEach { (id, title) ->
-            Row(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .clickable { onOpen(id) }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-                    if (id == "GENERAL" || id == "ABOUT") {
-                        Text(stringResource(if (id == "GENERAL") R.string.set_general_sub else R.string.set_about_sub),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+    Column(Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+        pages.forEachIndexed { index, (id, title) ->
+            val icon = when (id) {
+                "TOPICS" -> R.drawable.ic_feed
+                "OUTLETS" -> R.drawable.ic_globe
+                "NOTIFICATIONS" -> R.drawable.ic_bell
+                "READING" -> R.drawable.ic_layout
+                "AUDIO" -> R.drawable.ic_listen
+                "GENERAL" -> R.drawable.ic_settings
+                "ACCOUNT" -> R.drawable.ic_person
+                "ABOUT" -> R.drawable.ic_info
+                else -> null
+            }
+            if (index > 0) HorizontalDivider(Modifier.padding(start = if (icon == null) 16.dp else 50.dp, end = 16.dp),
+                thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            Row(Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = 50.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

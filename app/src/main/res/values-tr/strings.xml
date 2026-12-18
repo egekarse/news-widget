@@ -54,7 +54,7 @@
     <string name="size_large">Büyük</string>
     <string name="size_huge">Çok büyük</string>
 
-    <string name="loading">Yükleniyor…</string>
+    <string name="loading">Yükleniyor</string>
     <string name="updated_at">Güncellendi: %1$s</string>
     <string name="offline">çevrimdışı</string>
     <string name="couldnt_load_region">%1$s yüklenemedi. Tekrar denemek için yenile\'ye dokun.</string>
@@ -136,7 +136,7 @@
     <string name="muted_words">Bu kelimeleri içeren haberleri gizle</string>
     <string name="any_time">Her zaman</string>
     <string name="past_day">Son 24 saat</string>
-    <string name="past_week">Son 1 hafta</string>
+    <string name="past_week">Son 7 gün</string>
     <string name="background">Arka plan</string>
     <string name="battery_button">Pil ayarlarını aç</string>
     <string name="open_with">Haberler nerede açılsın?</string>
@@ -196,7 +196,7 @@
     <string name="sort">Sırala</string>
     <string name="sort_top">Öne çıkanlar</string>
     <string name="sort_popular">Çok konuşulanlar</string>
-    <string name="sort_recent">En yeni</string>
+    <string name="sort_recent">Önce en yeniler</string>
     <string name="add_outlet">Kaynak ekle</string>
     <string name="outlet_site">Web sitesi, ör. reuters.com</string>
     <string name="outlet_added">%1$s eklendi.</string>
@@ -234,8 +234,8 @@
     <string name="update_check_failed">Güncelleme kontrol edilemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="update_available">Kullandığın sürüm %1$d. Yeni sürüm %2$d indirilmeye hazır.</string>
     <string name="update_latest">Kesit güncel (sürüm %1$d).</string>
-    <string name="less_relevant_show">Genelde geçtiğin %1$d haberi göster</string>
-    <string name="less_relevant_hide">Genelde geçtiğin %1$d haberi gizle</string>
+    <string name="less_relevant_show">Diğer haberleri göster (%1$d)</string>
+    <string name="less_relevant_hide">Diğer haberleri gizle (%1$d)</string>
     <string name="more_like_this">Buna benzer haberler göster</string>
     <string name="less_like_this">Bu tür haberleri azalt</string>
     <string name="thanks">Anlaşıldı</string>
@@ -264,7 +264,7 @@
     <string name="account_failed">İşlemi tamamlayamadık. Bağlantını kontrol edip tekrar dene.</string>
     <string name="privacy">Gizlilik</string>
     <string name="privacy_note">Okuma geçmişin bu cihazda kalır. Hesabınla giriş yaptığında profil bilgilerin, ayarların, kaydettiğin haberler ve ilgi puanların Firebase ile eşitlenebilir. Hesabını buradan silebilirsin. Reklam ve yapay zekâ hizmetleri giriş yapmadan da veri işleyebilir. Veriler Türkiye dışında işlenebilir. Yapay zekâ özetlerinde hata olabilir, asıl haberi kontrol et.</string>
-    <string name="ai_summary">Yapay zeka özeti</string>
+    <string name="ai_summary">Yapay zekâ özeti</string>
     <string name="ai_summary_switch">Yapay zekâ ile özet ve başlıklar</string>
     <string name="ai_summary_hint">Bu özellik açıkken herkese açık haber metinleri Google Gemini’ye gönderilir.</string>
     <string name="sign_in_menu">Giriş yap</string>
@@ -294,7 +294,7 @@
     <string name="verify_done">Onayladım</string>
     <string name="verify_not_yet">Henüz onaylanmamış. Önce e-postadaki bağlantıyı aç.</string>
     <string name="verify_resend">Bağlantıyı tekrar gönder</string>
-    <string name="ai_unavailable">Yapay zeka özetleri şu anda kullanılamıyor.</string>
+    <string name="ai_unavailable">Şu anda özet oluşturulamıyor.</string>
     <string name="morning">Sabah gündemi</string>
     <string name="morning_switch">Her sabah sesli gündem özeti</string>
     <string name="morning_time">Hazır olma saati</string>
@@ -364,13 +364,13 @@
     <string name="translate_to_turkish">Türkçeye çevir</string>
     <string name="translate_title">Yabancı haberleri çevir</string>
     <string name="translate_tr">Türkçe</string>
-    <string name="translate_off">Özgün dil</string>
-    <string name="translate_hint">Her dil için Wi-Fi üzerinden yaklaşık 30 MB indirilir.</string>
+    <string name="translate_off">Orijinal dil</string>
+    <string name="translate_hint">Çeviri cihazında yapılır. Her dil için Wi-Fi üzerinden yaklaşık 30 MB indirilir.</string>
     <string name="ad_label">Reklam</string>
     <string name="ad_free_title">Reklamsız Kesit</string>
-    <string name="ad_free_hint">Akıştaki ve haber sonundaki Kesit reklamları kalkar. Haber sitelerinin kendi reklamları görünebilir.</string>
-    <string name="ad_free_active">Reklamsız Kesit’in aktif</string>
-    <string name="ad_free_unavailable">Şu anda satın alma seçeneği yok. Daha önce abone olduysan aboneliğini geri yükleyebilirsin.</string>
+    <string name="ad_free_hint">Akışta ve haberlerin sonunda Kesit reklamı görmezsin. Haber sitelerinin kendi reklamları görünebilir.</string>
+    <string name="ad_free_active">Reklamsız Kesit aboneliğin aktif</string>
+    <string name="ad_free_unavailable">Şu anda yeni abonelik başlatılamıyor.</string>
     <string name="ad_free_monthly">Aylık · %s</string>
     <string name="ad_free_yearly">Yıllık · %s</string>
     <string name="ad_privacy">Reklam tercihleri</string>
@@ -386,10 +386,10 @@
     <string name="muted_notice">Kaynak gizlendi. Ayarlardan geri alabilirsin.</string>
     <string name="more_notice">Benzer haberlere daha sık yer vereceğiz.</string>
     <string name="less_notice">Benzer haberleri daha az göreceksin.</string>
-    <string name="search_empty">Eşleşen haber bulamadık. Daha kısa bir arama yapabilir veya tarih aralığını genişletebilirsin.</string>
+    <string name="search_empty">Haber bulunamadı. Farklı kelimelerle ara veya tarih aralığını genişlet.</string>
     <string name="no_matches">Takip ettiğin kelimelerle ilgili bu hafta yeni haber yok.</string>
-    <string name="no_personal">Şimdilik hepsini okudun. Yeni haberler için daha sonra tekrar bak.</string>
-    <string name="stale_news">Yenileyemedik. Son haberler için tekrar dene.</string>
+    <string name="no_personal">Şimdilik yeni haber yok. Biraz sonra tekrar bak.</string>
+    <string name="stale_news">Haberler güncellenemedi. Tekrar denemek için dokun.</string>
     <string name="plan_title">Sadece habere odaklan</string>
     <string name="plan_sub">Abonelik seçenekleri ve işlemleri</string>
     <string name="legal_title">Hukuki metinler</string>
@@ -409,9 +409,9 @@
     <string name="restore_plan">Aboneliği geri yükle</string>
     <string name="manage_plan">Aboneliği yönet</string>
     <string name="manage_failed">Google Play’i açamadık. Play Store’da Ödemeler ve abonelikler bölümüne git.</string>
-    <string name="plan_loading">Google Play’e bağlanıyoruz…</string>
+    <string name="plan_loading">Google Play’e bağlanılıyor…</string>
     <string name="plan_none">Bu Google Play hesabında etkin abonelik bulunamadı.</string>
-    <string name="plan_error">Google Play’e bağlanamadık. Biraz sonra tekrar dene.</string>
+    <string name="plan_error">Google Play’e bağlanılamadı. Biraz sonra tekrar dene.</string>
     <string name="plan_pending">Ödeme onaylanınca aboneliğin başlayacak.</string>
     <string name="ad_choice_yes">Kişiselleştirmeye izin verdin.</string>
     <string name="ad_choice_no">Kişiselleştirmeyi kapattın.</string>
@@ -467,12 +467,12 @@
     <string name="remove_region">%1$s sekmesini kaldır</string>
     <string name="google_no_account">Bu telefonda kullanılabilir bir Google hesabı bulunamadı. E-postanla giriş yapabilirsin.</string>
     <string name="remove_ads">Reklamları kaldır</string>
-    <string name="refreshing_news">Yenileniyor…</string>
+    <string name="refreshing_news">Yenileniyor</string>
     <string name="full_title">Başlığın tamamını göster</string>
     <string name="shorten_title">Başlığı daralt</string>
     <string name="group_feed">Haber akışın</string>
     <string name="group_app">Uygulama</string>
-    <string name="group_account">Hesap ve üyelik</string>
+    <string name="group_account">Hesap ve diğer ayarlar</string>
     <string name="selected_credit">YZ · %1$s</string>
     <string name="verify_owner">Kimliğini doğrula</string>
     <string name="delete_google_info">Hesabını silmeden önce bu Google hesabını yeniden seç. Doğrulamadan sonra son kez onayını isteyeceğiz.</string>
@@ -499,4 +499,6 @@
     <string name="complete_registration">Üyeliği tamamla</string>
     <string name="cancel_subscription">Aboneliğimi iptal et</string>
     <string name="link_expired">Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.</string>
+    <string name="pull_refresh">Yenilemek için çek</string>
+    <string name="release_refresh">Yenilemek için bırak</string>
 </resources>
