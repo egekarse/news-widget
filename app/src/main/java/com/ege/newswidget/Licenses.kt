@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-/** Open-source parts in Pulse, with their licences; the voice models' full texts come from the app's assets. */
+/** Open-source parts in Kesit, with their licences; the voice models' full texts come from the app's assets. */
 private val LICENSES = listOf(
-    Triple("yazgı-tts-1 (Erkam Kavak)", "Apache License 2.0. Modified: converted to ONNX, int8 weights, sampling moved into Pulse.",
+    Triple("yazgı-tts-1 (Erkam Kavak)", "Apache License 2.0. Modified: converted to ONNX, int8 weights, sampling moved into Kesit.",
         listOf("licenses/yazgi/NOTICE", "licenses/yazgi/MODIFIED", "licenses/yazgi/LICENSE", "licenses/yazgi/ATTRIBUTION.md")),
     Triple("EMA Lightning (Canberk Aslan)", "Apache License 2.0. Modified: converted to ONNX for the phone.", listOf("licenses/ema.txt")),
     Triple("ONNX Runtime (Microsoft)", "MIT License", emptyList()),

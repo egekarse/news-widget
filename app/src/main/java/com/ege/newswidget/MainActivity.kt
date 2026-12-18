@@ -1599,13 +1599,20 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canNotify = it }
     // A short list of groups; each opens its own page.
     var page by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(page != null) { page = null }
+    fun goBack() {
+        when (page) {
+            "AD_PREFS", "LEGAL" -> page = "ABOUT"
+            null -> onBack()
+            else -> page = null
+        }
+    }
+    BackHandler(page != null) { goBack() }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(settingsTitles[page]?.let { stringResource(it) } ?: stringResource(R.string.settings)) },
-                navigationIcon = { BackButton { if (page != null) page = null else onBack() } },
+                navigationIcon = { BackButton { goBack() } },
             )
         },
     ) { padding ->
@@ -1864,21 +1871,20 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
                         Text(stringResource(R.string.reset_learning))
                     }
                 }
-                if (showsPage(page, "ABOUT")) {
-                    SectionTitle(stringResource(R.string.about))
-                    Distribution.Version()
-                    OutlinedButton(onClick = onTour) { Text(stringResource(R.string.revisit_setup)) }
-                    Hint(stringResource(R.string.credit_voice))
-                    AdPreferences()
-                    var legalOpen by rememberSaveable { mutableStateOf(false) }
-                    TextButton(onClick = { legalOpen = !legalOpen }) {
-                        Text(stringResource(R.string.legal_title) + if (legalOpen) "  ▲" else "  ▼")
+                if (page == "ABOUT") {
+                    AboutBrand()
+                    var licenses by rememberSaveable { mutableStateOf(false) }
+                    SettingsRows(aboutRows) {
+                        when (it) {
+                            "TOUR" -> onTour()
+                            "LICENSES" -> licenses = true
+                            else -> page = it
+                        }
                     }
-                    if (legalOpen) LegalSection()
-                    var licenses by remember { mutableStateOf(false) }
-                    TextButton(onClick = { licenses = true }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.licenses)) }
                     if (licenses) LicensesDialog { licenses = false }
                 }
+                if (page == "AD_PREFS") AdPreferences()
+                if (page == "LEGAL") LegalSection()
             }
             Spacer(Modifier.height(32.dp))
         }
@@ -1953,7 +1959,13 @@ private val settingsGroups = listOf(
         "ABOUT" to R.string.set_about,
     ),
 )
-private val settingsTitles = settingsGroups.flatMap { it.second }.toMap()
+private val aboutRows = listOf(
+    "TOUR" to R.string.revisit_setup,
+    "AD_PREFS" to R.string.ad_privacy,
+    "LEGAL" to R.string.legal_title,
+    "LICENSES" to R.string.licenses,
+)
+private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows).toMap()
 
 private fun showsPage(page: String?, part: String) = when (part) {
     "PERSONAL" -> page == "TOPICS"
@@ -1977,22 +1989,27 @@ private fun SettingsMenu(onOpen: (String) -> Unit) {
     settingsGroups.forEach { (group, pages) ->
         Text(stringResource(group), Modifier.padding(start = 6.dp, top = 14.dp, bottom = 6.dp),
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
-        Column(Modifier.clip(RoundedCornerShape(18.dp)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            pages.forEach { (id, title) ->
-                Row(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)
-                        .clickable { onOpen(id) }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-                        if (id == "GENERAL" || id == "ABOUT") {
-                            Text(stringResource(if (id == "GENERAL") R.string.set_general_sub else R.string.set_about_sub),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+        SettingsRows(pages, onOpen)
+    }
+}
+
+@Composable
+private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Unit) {
+    Column(Modifier.clip(RoundedCornerShape(18.dp)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        pages.forEach { (id, title) ->
+            Row(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .clickable { onOpen(id) }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                    if (id == "GENERAL" || id == "ABOUT") {
+                        Text(stringResource(if (id == "GENERAL") R.string.set_general_sub else R.string.set_about_sub),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

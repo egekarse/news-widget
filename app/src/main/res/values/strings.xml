@@ -484,7 +484,6 @@
     <string name="outlet_region_hint">We suggest the country for known outlets and country domains. You can change it before adding.</string>
     <string name="account_intro">Pick up where you left off</string>
     <string name="account_data">Kesit uses your name and email for your account and transfers data to Google Firebase for syncing.</string>
-    <string name="credit_voice">Voice models · yazgı-tts-1 — Erkam Kavak and EMA Lightning — Canberk Aslan</string>
     <string name="test_continue">Continue to preview</string>
     <string name="voice_download_hint">Natural voices download on Wi-Fi when first used or selected. The system voice needs no extra download.</string>
     <string name="revisit_setup">Revisit setup and tour</string>

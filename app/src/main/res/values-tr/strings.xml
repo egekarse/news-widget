@@ -484,7 +484,6 @@
     <string name="outlet_region_hint">Ülkeyi bildiğimiz yayınlarda ve ülke uzantılı adreslerde otomatik seçeriz. Eklemeden önce değiştirebilirsin.</string>
     <string name="account_intro">Kaldığın yerden devam et</string>
     <string name="account_data">Hesabın için adın ve e-posta adresin kullanılır. Eşitleme için Google Firebase’e veri aktarılır.</string>
-    <string name="credit_voice">Seslendirme · yazgı-tts-1 — Erkam Kavak ve EMA Lightning — Canberk Aslan</string>
     <string name="test_continue">Devam et</string>
     <string name="voice_download_hint">Doğal sesler ilk dinlemede veya ses seçtiğinde Wi-Fi üzerinden indirilir. Telefonun sesi ek indirme gerektirmez.</string>
     <string name="revisit_setup">İlk kurulumu ve turu yeniden aç</string>

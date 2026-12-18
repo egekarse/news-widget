@@ -55,7 +55,6 @@ internal fun AdPreferences() {
     val context = LocalContext.current
     val activity = androidx.activity.compose.LocalActivity.current
     var picked by remember { mutableStateOf(Decisions.value(context, adKey) == true) }
-    SectionTitle(stringResource(R.string.ad_privacy))
     AdChoice(picked) { choice ->
         Decisions.record(context, adKey, choice)
         Ads.personalised.value = !BuildConfig.DEBUG && choice
@@ -91,9 +90,7 @@ internal fun EntryGate(content: @Composable () -> Unit) {
             Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 20.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Image(painterResource(if (MaterialTheme.colorScheme.surface.luminance() < 0.5f)
-                        R.drawable.kesit_wordmark_dark else R.drawable.kesit_wordmark_light),
-                        stringResource(R.string.app_name), Modifier.size(130.dp, 40.dp))
+                    Wordmark()
                     Text(stringResource(R.string.entry_title), style = MaterialTheme.typography.headlineSmall)
                     if (BuildConfig.DEBUG) Hint(stringResource(R.string.legal_draft))
                     Text(stringResource(R.string.notice_intro), style = MaterialTheme.typography.bodyMedium)
@@ -119,5 +116,21 @@ internal fun EntryGate(content: @Composable () -> Unit) {
                     }) { Text(stringResource(if (BuildConfig.DEBUG) R.string.test_continue else R.string.entry_continue)) }
             }
         }
+    }
+}
+
+@Composable
+private fun Wordmark() {
+    Image(painterResource(if (MaterialTheme.colorScheme.surface.luminance() < 0.5f)
+        R.drawable.kesit_wordmark_dark else R.drawable.kesit_wordmark_light),
+        stringResource(R.string.app_name), Modifier.size(130.dp, 40.dp))
+}
+
+@Composable
+internal fun AboutBrand() {
+    Column(Modifier.fillMaxWidth().padding(vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Wordmark()
+        Distribution.Version()
     }
 }
