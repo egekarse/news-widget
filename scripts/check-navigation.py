@@ -230,6 +230,7 @@ def main():
         find("Sonraki")
         screenshot("setup-replay")
         adb("shell", "input", "keyevent", "BACK")
+        find("Ayarlar", tap=True)
         find("Genel", tap=True)
         for _ in range(3):
             adb("shell", "input", "swipe", "490", "1650", "490", "500", "350")
