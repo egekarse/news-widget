@@ -110,11 +110,11 @@ sleep 45; shot 10-widget-home
 timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 12
 # The sort menu, then the headphone icon in the top bar (Pixel 6 screen, 1080 wide).
-adb shell input tap 880 210
+adb shell input tap 1015 210
 sleep 2; shot 10b-sort-menu
 adb shell input keyevent 4
 sleep 1
-adb shell input tap 754 210
+adb shell input tap 875 210
 sleep 8; shot 11-briefing
 # Media keys go through the media session, like headphone buttons do.
 adb shell input keyevent KEYCODE_MEDIA_PAUSE

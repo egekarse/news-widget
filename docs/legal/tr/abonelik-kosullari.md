@@ -18,7 +18,7 @@ Bu metin, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Söz
 
 ## 2. Hizmetin temel nitelikleri
 
-2.1. Reklamsız Kesit, abonelik süresince Kesit'te Reklam gösterilmemesini sağlayan, elektronik ortamda sunulan bir hizmettir. Reklamsız Kesit, Kesit'in diğer özelliklerini değiştirmez; Kesit'in ücretsiz sürümündeki tüm özellikler abonelik süresince de kullanılabilir.
+2.1. Reklamsız Kesit, abonelik süresince Kesit'te Reklam gösterilmemesini sağlayan, elektronik ortamda sunulan bir hizmettir. Reklamsız Kesit, Kesit'in diğer özelliklerini değiştirmez; Kesit'in ücretsiz sürümündeki tüm özellikler abonelik süresince de kullanılabilir. Yayıncıların kendi sitelerinde gösterdiği reklamlar bu hizmetin kapsamı dışındadır.
 
 2.2. Reklamsız Kesit iki abonelik seçeneğiyle sunulur:
 

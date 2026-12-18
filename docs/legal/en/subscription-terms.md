@@ -20,7 +20,7 @@ Payment is collected through Google Play's in-app payment system. Google Play ac
 
 ## 2. Main characteristics of the service
 
-2.1. Kesit Ad-Free is a service provided in electronic form which ensures that Ads are not displayed in Kesit for the duration of the subscription. Kesit Ad-Free does not change Kesit's other features; all features of the free version of Kesit remain available for the duration of the subscription.
+2.1. Kesit Ad-Free is a service provided in electronic form which ensures that Ads are not displayed in Kesit for the duration of the subscription. Kesit Ad-Free does not change Kesit's other features; all features of the free version of Kesit remain available for the duration of the subscription.Ads served on publishers’ own websites are outside the scope of this service.
 
 2.2. Kesit Ad-Free is offered with two subscription options:
 

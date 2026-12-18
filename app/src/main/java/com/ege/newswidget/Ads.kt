@@ -57,6 +57,7 @@ object Ads {
     /** Lists show an ad after every this many stories. */
     const val EVERY = 7
 
+    val personalised = MutableStateFlow(false)
     val ready = MutableStateFlow(false)
     private val started = AtomicBoolean(false)
     private var consent: ConsentInformation? = null
@@ -93,15 +94,21 @@ fun NativeAdSlot(modifier: Modifier = Modifier) {
     val ready by Ads.ready.collectAsState()
     val adFree by Premium.adFree.collectAsState()
     if (!ready || adFree) return
-    var ad by remember { mutableStateOf<NativeAd?>(null) }
-    DisposableEffect(Unit) {
+    val personalised by Ads.personalised.collectAsState()
+    var ad by remember(personalised) { mutableStateOf<NativeAd?>(null) }
+    DisposableEffect(personalised) {
         var alive = true
         AdLoader.Builder(context, Ads.NATIVE_UNIT)
             .forNativeAd { n -> if (alive) ad = n else n.destroy() }
             .withAdListener(object : AdListener() { override fun onAdFailedToLoad(e: LoadAdError) {} })
             .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
             .build()
-            .loadAd(AdRequest.Builder().build())
+            .loadAd(AdRequest.Builder().apply {
+                if (!personalised || BuildConfig.DEBUG) {
+                    val options = android.os.Bundle().apply { putString("npa", "1") }
+                    addNetworkExtrasBundle(com.google.ads.mediation.admob.AdMobAdapter::class.java, options)
+                }
+            }.build())
         onDispose { alive = false; ad?.destroy() }
     }
     val n = ad ?: return

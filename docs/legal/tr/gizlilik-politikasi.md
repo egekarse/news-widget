@@ -87,7 +87,7 @@ Kişisel verileriniz; Kesit'e girdiğiniz bilgilerden, Kesit'i kullanırken ciha
 
 | Alıcı | Aktarılan veriler | Amaç | Konum |
 |---|---|---|---|
-| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), veri işleyen sıfatıyla | Kimlik, iletişim, müşteri işlem, işlem güvenliği, pazarlama (rıza kaydı) | Barındırma, kimlik doğrulama, Senkronize Verilerin saklanması, güvenlik, Yapay Zekâ Özetlerinin oluşturulması | ABD; Senkronize Veriler Avrupa Birliğinde (Belçika ve Hollanda) |
+| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), veri işleyen sıfatıyla | Kimlik, iletişim, müşteri işlem, işlem güvenliği | Barındırma, kimlik doğrulama, Senkronize Verilerin saklanması, güvenlik, Yapay Zekâ Özetlerinin oluşturulması | ABD; Senkronize Veriler Avrupa Birliğinde (Belçika ve Hollanda) |
 | Google LLC (Google AdMob), bağımsız veri sorumlusu sıfatıyla | 5.3. maddesindeki reklam verileri | Reklam gösterimi, ölçümü ve sahtecilik önleme; açık rıza varsa kişiselleştirilmiş Reklam | ABD |
 | Google Play (Google LLC ve bağlı şirketleri), bağımsız veri sorumlusu sıfatıyla | Satın alma ve abonelik bilgileri | Ödemenin alınması, satın almanın doğrulanması | ABD ve İrlanda |
 | E-posta hizmet sağlayıcısı, veri işleyen sıfatıyla | Kimlik, iletişim, talep/şikâyet yönetimi | Destek ve başvuru yazışmalarının yürütülmesi | [E-POSTA HİZMET SAĞLAYICISININ ÜLKESİ] |
@@ -116,8 +116,8 @@ Kesit, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğr
 | Hesap verileri ve Senkronize Veriler | Hesap silinene kadar. Hesabı sildiğinizde hemen silinir. 24 ay boyunca giriş yapılmayan Hesaplar ilk periyodik silme işleminde silinir. |
 | Doğrulanmamış e-posta Hesapları | Açılıştan sonra 30 gün içinde doğrulanmazsa ilk periyodik silme işleminde silinir. |
 | Anonim kimlik | Oluşturulmasından itibaren 30 gün sonra ilk periyodik silme işleminde silinir. Kesit gerektiğinde yeni bir anonim kimlik oluşturur. |
-| Reklam tercihi kaydı | Kaydın oluşturulduğu veya tercihin en son değiştirildiği tarihten itibaren 10 yıl (6098 sayılı Türk Borçlar Kanunu md. 72 ve 146'daki zamanaşımı süreleri). |
-| Reklamsız Kesit satın alma kayıtları | Satın alma yılını izleyen yılbaşından itibaren 10 yıl (213 sayılı Vergi Usul Kanunu md. 253 ve 6098 sayılı Türk Borçlar Kanunu md. 146). |
+| Reklam tercihi kaydı | Son reklam tercihiniz, rastgele bir kimlik, metin sürümü ve tarihle birlikte yalnızca cihazınızda tutulur. Yeni tercih eskisinin yerini alır. Uygulama verilerini temizlediğinizde veya Kesit’i kaldırdığınızda kayıt silinir. |
+| Reklamsız Kesit satın alma kayıtları | Google Play satın alma geçmişinizi kendi saklama politikasına göre tutar. Geliştirici, düzenlemekle yükümlü olduğu mali belgeleri ilgili mevzuatta öngörülen süre boyunca saklar. |
 | Başvuru, destek ve hak sahibi bildirimi yazışmaları | Talebin sonuçlandığı tarihten itibaren 3 yıl. |
 | Yalnızca cihazınızda kalan veriler | Kesit cihazdan kaldırılana veya verileri siz silene kadar. |
 

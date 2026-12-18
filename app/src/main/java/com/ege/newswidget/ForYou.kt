@@ -12,13 +12,13 @@ import kotlinx.coroutines.coroutineScope
 object ForYou {
     const val ID = "FORYOU"
 
-    private class Cand(val a: Article, var score: Float, val why: String)
+    internal class Cand(val a: Article, val score: Float, val why: String)
 
     suspend fun build(ctx: android.content.Context, s: AppSettings): List<Article> = coroutineScope {
         val now = System.currentTimeMillis()
         val keywords = (s.topics.filter { it.startsWith("k:") }.map { it.removePrefix("k:") } + s.alertWords)
             .map { it.trim() }.filter { it.isNotBlank() }.distinctBy { Breaking.norm(it) }.take(8)
-        val followed = s.topics.filter { !it.startsWith("k:") && it != "TOP" && it != LATEST && it != ID }.take(8)
+        val followed = s.topics.filter { !it.startsWith("k:") && it != "TOP" && it != LATEST && it != ID }
         val custom = s.customOutlets.mapNotNull { it.split('\t').getOrNull(1) }.toSet()
         val home = s.home
         val jobs = mutableListOf<kotlinx.coroutines.Deferred<List<Cand>>>()
@@ -36,21 +36,39 @@ object ForYou {
                     .map { Cand(it, if (it.source in custom) 3f else 0f, "o:${r.name}") }
             }
         }
-        val read = s.read.toHashSet()
-        val all = jobs.awaitAll().flatten()
-            .filter { it.a.link !in read && s.shows(it.a) && (it.a.time == 0L || it.a.time > now - 48 * 3_600_000L) }
-        Interests.load(ctx)
+        val pool = jobs.awaitAll().flatten()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            if (s.personalize) Interests.load(ctx)
+            rank(pool, s, now, keywords, Interests::score)
+        }
+    }
 
-        // One entry per story; the strongest reason wins.
-        val groups = Breaking.cluster(all.map { it.a }, keepAll = true)
-        val byLink = all.groupBy { it.a.link }
-        val ranked = groups.map { g ->
-            val best = g.flatMap { byLink[it.link].orEmpty() }.maxBy { it.score }
-            val hours = if (best.a.time == 0L) 12f else (now - best.a.time) / 3_600_000f
-            val learned = Interests.score(best.a).coerceIn(-6f, 6f)
-            val kw = keywords.any { Breaking.norm(best.a.title).contains(Breaking.norm(it)) }
-            Cand(best.a, best.score + learned * 1.2f + (if (kw) 3f else 0f) - hours * 0.12f + (g.map { it.source }.distinct().size - 1) * 0.2f, best.why) to g
-        }.filter { it.first.score > -2f }.sortedByDescending { it.first.score }
+    internal fun rank(
+        pool: List<Cand>, s: AppSettings, now: Long, keywords: List<String>, learnedScore: (Article) -> Float,
+    ): List<Article> {
+        val read = s.read.toHashSet()
+        val terms = keywords.map(Breaking::norm)
+        // One vote per URL even if an outlet, a topic and a keyword all surfaced it.
+        val byLink = pool.asSequence().filter {
+            it.a.link.isNotBlank() && s.shows(it.a) &&
+                (it.a.time == 0L || it.a.time in (now - 48 * 3_600_000L)..(now + 15 * 60_000L))
+        }.groupBy { it.a.link }.mapValues { (_, candidates) -> candidates.maxBy { it.score } }
+        val groups = Breaking.cluster(byLink.values.map { it.a }, keepAll = true)
+        val ranked = groups.mapNotNull { stories ->
+            // Reading one version also covers alternate headlines for this event.
+            if (stories.any { it.link in read }) return@mapNotNull null
+            val coverage = (stories.distinctBy { it.source }.size - 1).coerceAtMost(4) * 0.2f
+            val scored = stories.map { a ->
+                val c = byLink.getValue(a.link)
+                val hours = if (a.time == 0L) 12f else (now - a.time).coerceAtLeast(0L) / 3_600_000f
+                val learned = if (s.personalize) learnedScore(a).coerceIn(-6f, 6f) else 0f
+                val title = Breaking.norm(a.title)
+                val match = if (terms.any { it in title }) 3f else 0f
+                Cand(a, c.score + learned * 1.2f + match - hours * 0.12f + coverage, c.why)
+            }
+            val best = scored.maxBy { it.score }
+            if (best.score <= -2f) null else best to stories
+        }.sortedByDescending { it.first.score }
 
         // Variety: each further story from the same outlet or subject counts a little less.
         val seenSource = HashMap<String, Int>(); val seenKind = HashMap<String, Int>()
@@ -65,6 +83,6 @@ object ForYou {
             seenSource.merge(pick.first.a.source, 1, Int::plus)
             seenKind.merge(pick.first.why, 1, Int::plus)
         }
-        out.flatten()
+        return out.flatten()
     }
 }

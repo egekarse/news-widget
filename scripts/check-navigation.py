@@ -79,6 +79,17 @@ def main():
         find("Sign in with Google")
         adb("shell", "input", "keyevent", "BACK")
         find("Countries and outlets")
+        adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--user", "0", "--locales", "tr-TR")
+        launch("--es", "screen", "settings")
+        time.sleep(3)
+        screenshot("settings-tr")
+        adb("shell", "input", "swipe", "500", "1600", "500", "650", "450")
+        find("Reklamsız Kesit", tap=True)
+        find("Sadece habere odaklan")
+        screenshot("premium-tr")
+        find("Abonelik koşulları ve ön bilgilendirme", tap=True)
+        find("Kapat")
+        screenshot("terms-tr")
     except Exception:
         screenshot("failure")
         raise

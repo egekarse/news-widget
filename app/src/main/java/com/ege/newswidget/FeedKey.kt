@@ -6,3 +6,8 @@ internal fun feedKey(topic: String, region: Region, tabs: List<Region>, translat
     val base = if (personal) "$topic|${tabs.joinToString { it.name }}" else "${region.name}|$topic"
     return if (translate && (personal || region.lang != "tr")) "$base|tr" else base
 }
+
+internal fun personalKey(s: AppSettings): String {
+    val choices = listOf(s.personalize, s.topics, s.alertWords, s.muted, s.mutedWords, s.customOutlets)
+    return feedKey(ForYou.ID, s.home, s.tabs(), s.translate) + "|" + choices.hashCode()
+}

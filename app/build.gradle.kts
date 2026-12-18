@@ -11,12 +11,12 @@ val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
 android {
     namespace = "com.ege.newswidget"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.ege.newswidget"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = buildNumber
         versionName = "1.$buildNumber"
         // Phones (arm64) and the test emulator only, to keep the voice engine's native code small.
@@ -36,7 +36,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
+    sourceSets.getByName("main").assets.srcDir(rootProject.file("docs/legal"))
 }
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
