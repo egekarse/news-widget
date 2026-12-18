@@ -1,0 +1,101 @@
+package com.ege.newswidget
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+
+internal fun suggestedRegion(input: String): Region? {
+    fun host(s: String) = s.trim().lowercase().substringAfter("://").substringBefore('/').substringBefore('?')
+        .substringBefore(':').removePrefix("www.").trimEnd('.')
+    val domain = host(input)
+    if ('.' !in domain || '@' in domain) return null
+    val matches = PUBLISHERS.filterValues { list -> list.any { host(it.url) == domain } }.keys
+    if (matches.size == 1 && matches.first() != Region.WORLD) return matches.first()
+    if (domain.endsWith(".ct.tr")) return Region.KKTC
+    val suffix = domain.substringAfterLast('.')
+    if (suffix == "uk") return Region.UK
+    return Region.entries.firstOrNull { it != Region.WORLD && it.gl.lowercase() == suffix }
+}
+
+@Composable
+internal fun DensityPicker(s: AppSettings, change: (Int) -> Unit) {
+    SectionTitle(stringResource(R.string.density))
+    ChoiceChips(listOf(1, 2), s.density, { stringResource(if (it == 1) R.string.balanced else R.string.compact) }, change)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun OutletChoices(s: AppSettings, list: List<Publisher>, toggle: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        list.distinctBy { it.name }.forEach { p ->
+            val on = p.name !in s.muted
+            FilterChip(selected = on, onClick = { toggle(p.name) },
+                label = { Text(if (on) "✓ " + p.name else p.name) })
+        }
+    }
+}
+
+internal fun AppSettings.toggleOutlet(name: String) =
+    copy(muted = if (name in muted) muted - name else muted + name)
+
+@Composable
+internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) -> Unit) {
+    if (Region.TURKIYE !in s.tabs()) return
+    val ctx = LocalContext.current
+    val topics = PRESET_TOPICS.filter { it.id in TRADE_FEEDS && (!selectedOnly || it.id in s.topics) }
+        .sortedByDescending { it.id in s.topics }
+    if (topics.isEmpty()) return
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf("") }
+    val active = topics.filter { it.id in s.topics }.flatMap { TRADE_FEEDS.getValue(it.id) }
+        .map { it.name }.distinct().count { it !in s.muted }
+    OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.specialists) + " · $active " + if (expanded) "▴" else "▾")
+    }
+    if (!expanded) {
+        if (selectedOnly) Hint(topics.joinToString(" · ") { it.label(ctx) })
+        return
+    }
+    Hint(stringResource(R.string.sector_hint))
+    topics.forEach { topic ->
+        val list = TRADE_FEEDS.getValue(topic.id)
+        TextButton(onClick = { open = if (open == topic.id) "" else topic.id }) {
+            Text((if (topic.id in s.topics) "✓ " else "") + topic.label(ctx) + " · " +
+                list.count { it.name !in s.muted } + "/" + list.size + if (open == topic.id) " ▴" else " ▾")
+        }
+        if (open == topic.id) OutletChoices(s, list, toggle)
+    }
+}
+
+@Composable
+internal fun FollowDialog(a: Article, close: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var word by rememberSaveable(a.link) { mutableStateOf("") }
+    AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.follow_story)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(a.title, style = MaterialTheme.typography.titleSmall)
+                Hint(stringResource(R.string.follow_hint))
+                OutlinedTextField(value = word, onValueChange = { word = it.take(64).replace('\n',' ') },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    singleLine = true, label = { Text(stringResource(R.string.follow_word)) })
+            }
+        }, confirmButton = {
+            TextButton(enabled = word.trim().length >= 2, onClick = {
+                scope.launch {
+                    context.editApp { it.copy(alertWords = (it.alertWords + word.trim()).distinctBy(Breaking::norm)) }
+                    android.widget.Toast.makeText(context, R.string.follow_done, android.widget.Toast.LENGTH_SHORT).show()
+                    close()
+                }
+            }) { Text(stringResource(R.string.add)) }
+        }, dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.cancel)) } })
+}

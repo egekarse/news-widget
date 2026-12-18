@@ -45,12 +45,16 @@ jobs:
           if [ -n "$SIGNING_KEYSTORE_B64" ]; then
             echo "$SIGNING_KEYSTORE_B64" | base64 -d > app/signing.keystore
           fi
-      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk Kesit.apk
+      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug -PgithubApks
+      - run: |
+          cp app/build/outputs/apk/debug/app-arm64-v8a-debug.apk Kesit.apk
+          cp app/build/outputs/apk/debug/app-x86_64-debug.apk Kesit_x86_64.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: Kesit.apk
+          path: |
+            Kesit.apk
+            Kesit_x86_64.apk
 
   # Opens the app on an Android emulator and saves screenshots. A crash stops the release.
   test:
@@ -64,6 +68,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: apk
+      - run: mv -f Kesit_x86_64.apk Kesit.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -110,7 +115,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-${{ github.run_number }}" Kesit.apk \
+          gh release create "build-${{ github.run_number }}" Kesit.apk Kesit_x86_64.apk \
             --title "Kesit build ${{ github.run_number }}" \
-            --notes "Download Kesit.apk on your phone and open it to install. It installs over the earlier version." \
+            --notes "Android telefonlar için Kesit.apk (ARM64). Intel ve AMD tabanlı Android cihazlar için Kesit_x86_64.apk." \
             --latest

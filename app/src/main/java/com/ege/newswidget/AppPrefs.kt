@@ -72,7 +72,9 @@ data class AppSettings(
     val customOutlets: List<String> = emptyList(),
     val density: Int = 1,
     val showImages: Boolean = true,
-    val offlineAuto: Boolean = true,
+    val offlineAuto: Boolean = false,
+    val offlineTime: Int = 7 * 60,
+    val downloaded: List<Article> = emptyList(),
     /** No breaking alerts from 23:00 to 07:00. */
     val quietNights: Boolean = true,
     val onboarded: Boolean = false,
@@ -153,6 +155,8 @@ private object AK {
     val density = intPreferencesKey("feed_density")
     val showImages = booleanPreferencesKey("show_images")
     val offlineAuto = booleanPreferencesKey("offline_auto")
+    val offlineTime = intPreferencesKey("offline_time")
+    val downloaded = stringPreferencesKey("downloaded_daily")
     val quietNights = booleanPreferencesKey("quiet_nights")
     val onboarded = booleanPreferencesKey("onboarded")
     val readingDefault = booleanPreferencesKey("reading_default")
@@ -212,6 +216,8 @@ fun Preferences.appSettings(): AppSettings {
         density = (this[AK.density] ?: d.density).coerceIn(1, 2),
         showImages = this[AK.showImages] ?: d.showImages,
         offlineAuto = this[AK.offlineAuto] ?: d.offlineAuto,
+        offlineTime = (this[AK.offlineTime] ?: d.offlineTime).coerceIn(0, 1439),
+        downloaded = decode(this[AK.downloaded]),
         quietNights = this[AK.quietNights] ?: d.quietNights,
         onboarded = this[AK.onboarded] ?: d.onboarded,
         readingDefault = this[AK.readingDefault] ?: d.readingDefault,
@@ -267,6 +273,8 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.density] = s.density
     this[AK.showImages] = s.showImages
     this[AK.offlineAuto] = s.offlineAuto
+    this[AK.offlineTime] = s.offlineTime
+    this[AK.downloaded] = encode(s.downloaded)
     this[AK.quietNights] = s.quietNights
     this[AK.onboarded] = s.onboarded
     this[AK.readingDefault] = s.readingDefault

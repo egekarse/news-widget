@@ -27,7 +27,7 @@ In this Agreement and in the other texts relating to Kesit, the following terms 
 
 ## 3. Conclusion of the Agreement
 
-3.1. The User concludes this Agreement by confirming, when opening Kesit for the first time, that they have read and accepted it. The current text of the Agreement is accessible at all times in Kesit under Settings > Legal and at [WEBSITE]/en/kosullar, and may be stored and printed by the User.
+3.1. The User concludes this Agreement by confirming, when opening Kesit for the first time, that they have read and accepted it. The current text of the Agreement is accessible at all times in Kesit under Settings > About > Legal information and at [WEBSITE]/en/kosullar, and may be stored and printed by the User.
 
 3.2. Information on the processing of personal data does not form part of this Agreement; it is provided separately in the KVKK Information Notice and the Privacy Policy. The explicit consent requested for personalised Ads is independent of this Agreement and is not a condition for using Kesit.
 
@@ -114,7 +114,7 @@ The User agrees not to do any of the following when using Kesit:
 
 13.1. All rights in Kesit's software, name, logo, interface design and other elements created by the Developer belong to the Developer. This Agreement grants the User a non-exclusive, non-transferable and revocable licence to use Kesit for personal purposes for the term of the Agreement.
 
-13.2. The open-source software components used in Kesit are subject to their own licences. The list of these components and their licences is available in Kesit under Settings > Licenses.
+13.2. The open-source software components used in Kesit are subject to their own licences. The list of these components and their licences is available in Kesit under Settings > About > Licenses.
 
 13.3. The names and logos of Sources and Third-Party Content belong to the relevant right holders. Their display in Kesit does not grant the User any rights in such content.
 
@@ -142,7 +142,7 @@ The User agrees not to do any of the following when using Kesit:
 
 ## 17. Personal data
 
-The User's personal data is processed in accordance with Law No. 6698 on the Protection of Personal Data ("KVKK") and related legislation. Which data is processed, for which purposes and on which legal grounds, to whom it is transferred, and the User's rights are explained in the KVKK Information Notice and the Privacy Policy. These texts are available in Kesit under Settings > Legal and at [WEBSITE]/en/gizlilik.
+The User's personal data is processed in accordance with Law No. 6698 on the Protection of Personal Data ("KVKK") and related legislation. Which data is processed, for which purposes and on which legal grounds, to whom it is transferred, and the User's rights are explained in the KVKK Information Notice and the Privacy Policy. These texts are available in Kesit under Settings > About > Legal information and at [WEBSITE]/en/gizlilik.
 
 ## 18. Amendments to the Agreement
 

@@ -23,6 +23,9 @@ object Gundem {
     private val bait = Regex("inanamayacaksınız|şoke etti|herkes bunu konuşuyor|bakın (ne|kim)|bunu (yapan|duyan)|işte (o|detaylar)|ortalık karıştı|görenler|ağızları açık|nefesler tutuldu|şok gelişme|yer yerinden|[!?]{2,}", RegexOption.IGNORE_CASE)
     private val impact = Regex("kredi kartı.*(yapılandır|düzenleme)|vergi sistemi|yaptırım paketi|faiz karar|politika faiz|merkez bankası|asgari ücret|ateşkes|sıkıyönetim|seçim sonuç|olağanüstü hal|tahliye kararı|tsunami|[5-9][,.][0-9] büyüklüğünde deprem|meclis.*kabul edildi|salgın ilan", RegexOption.IGNORE_CASE)
 
+    private val urgent = Regex("deprem.*[5-9][,.][0-9]|acil tahliye|tsunami|darbe girişimi|hava sahası kapatıldı|savaş ilan|afet bölgesi|seferberlik|terör saldırısı|patlama meydana geldi|ceasefire|evacuation order|state of emergency", RegexOption.IGNORE_CASE)
+    fun highImpact(title: String) = impact.containsMatchIn(title) || urgent.containsMatchIn(title)
+
     fun vague(title: String) = title.length > 110 || bait.containsMatchIn(title) || title.endsWith("?")
 
     fun light(t: List<Article>) = rank(t.take(15), emptyList()).filter { Classify.of(it) == null }.take(15)

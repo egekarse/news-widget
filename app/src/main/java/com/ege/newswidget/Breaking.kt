@@ -18,6 +18,12 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -93,32 +99,49 @@ object Breaking {
     }
 
     /** Breaking stories in one country: marked as breaking, or run by many outlets within the hour. */
-    suspend fun find(r: Region, s: AppSettings, now: Long): List<List<Article>> {
-        val top = runCatching { Feeds.fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())
-        val outlets = runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()).filter { s.shows(it) }
-        // Many outlets label everyday stories "son dakika", so a label alone isn't enough:
-        // the story must also be new and run by at least two outlets.
-        val marked = cluster((top + outlets).filter { it.time == 0L || now - it.time < 2 * HOUR })
-            .filter { c ->
-                c.any { isMarked(it.title) && (it.time == 0L || now - it.time < HOUR) } &&
-                    c.map { it.source }.filter { it.isNotBlank() }.distinct().size >= 2
+    private val keywordSlots = kotlinx.coroutines.sync.Semaphore(3)
+    internal val checking = Mutex()
+
+    suspend fun find(r: Region, s: AppSettings, now: Long): List<List<Article>> = coroutineScope {
+        val top = async { runCatching { Feeds.fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList()) }
+        val outlets = async { runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()) }
+        val searches = s.alertWords.distinct().map { word ->
+            async {
+                keywordSlots.withPermit {
+                    runCatching { Feeds.search(r, "\"$word\"", "1h") }.getOrDefault(emptyList())
+                        .filter { norm(it.title).contains(norm(word)) }.take(2)
+                }
             }
-            .map { c -> c.sortedBy { it.time } }
-        val widely = cluster(outlets.filter { it.time > 0 && now - it.time < HOUR })
-            .filter { c -> c.map { it.source }.distinct().size >= s.sensitivity.outlets }
-            .map { c -> c.sortedBy { it.time } }
-        // One outlet's own "son dakika" story, fresh, also counts when the user wants single alerts.
-        val inClusters = (widely + marked).flatten().map { it.link }.toHashSet()
-        val singles = if (!s.singleBreaking) emptyList() else
-            (outlets + top.filter { s.shows(it) })
-                .filter { isMarked(it.title) && it.time > 0 && now - it.time < 40 * 60_000L && it.link !in inClusters }
-                .distinctBy { norm(cleanTitle(it.title)) }
-                .map { listOf(it) }
-        val words = s.alertWords.flatMap { w ->
-            runCatching { Feeds.search(r, "\"$w\"", "1h") }.getOrDefault(emptyList())
-                .filter { norm(it.title).contains(norm(w)) }.take(2).map { listOf(it) }
         }
-        return widely + marked + singles + words
+        candidates(top.await(), outlets.await(), searches.awaitAll().flatten(), s, now)
+    }
+
+    internal fun candidates(top: List<Article>, outlets: List<Article>, tracked: List<Article>,
+                            s: AppSettings, now: Long): List<List<Article>> {
+        val followed = tracked.map { it.link }.toSet()
+        val front = top.take(6).map { it.link }.toSet()
+        val eligible = (top + outlets + tracked).distinctBy { it.link }.filter {
+            it.time in (now - HOUR)..(now + 5 * 60000L) && it.link.isNotBlank() && s.shows(it) &&
+                (it.link in followed || !Gundem.filler(cleanTitle(it.title)))
+        }
+        return cluster(eligible, keepAll = true).mapNotNull { group ->
+            val n = group.map { norm(it.source).filter(Char::isLetterOrDigit).removeSuffix("comtr").removeSuffix("com") }
+                .filter { it.isNotBlank() }.distinct().size
+            val marked = group.any { isMarked(it.title) }
+            val prominent = group.any { it.link in front } && group.any { Gundem.highImpact(it.title) }
+            val important = n >= s.sensitivity.outlets || n >= 2 && (marked || (prominent && s.sensitivity != Sensitivity.LOW))
+            val single = s.singleBreaking && marked && group.any { isMarked(it.title) && now - it.time <= 40 * 60000L }
+            if (important || single || group.any { it.link in followed }) group.sortedByDescending { it.time } else null
+        }
+    }
+
+    @Volatile private var lastCheck = 0L
+    fun checkNow(context: Context) {
+        if (lastCheck != 0L && android.os.SystemClock.elapsedRealtime() - lastCheck < 90_000L) return
+        lastCheck = android.os.SystemClock.elapsedRealtime()
+        val request = androidx.work.OneTimeWorkRequestBuilder<BreakingWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
+        WorkManager.getInstance(context).enqueueUniqueWork("breaking_now", androidx.work.ExistingWorkPolicy.KEEP, request)
     }
 
     private val PREFIX = Regex(
@@ -175,6 +198,7 @@ object Breaking {
 
     fun cancel(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK)
+        WorkManager.getInstance(context).cancelUniqueWork("breaking_now")
     }
 
     fun canNotify(context: Context) = Build.VERSION.SDK_INT < 33 ||
@@ -187,7 +211,7 @@ object Breaking {
             NotificationChannel(CHANNEL, context.getString(R.string.breaking_news), NotificationManager.IMPORTANCE_HIGH)
         )
         val open = PendingIntent.getActivity(
-            context, a.link.hashCode(), OpenArticle.intent(context, a),
+            context, a.link.hashCode(), OpenArticle.intent(context, a, reader = true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val outlets = story.map { it.source }.filter { it.isNotBlank() }.distinct().size
@@ -210,7 +234,9 @@ object Breaking {
 }
 
 class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = Breaking.checking.withLock { scan() }
+
+    private suspend fun scan(): Result {
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
         Feeds.custom = s.customMap()
@@ -223,8 +249,11 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val fresh = mutableListOf<List<Article>>()
         // Stories already alerted, so the same story from another outlet doesn't alert again.
         val recent = s.notified.takeLast(80).map { Article(it, "", "", 0) }
-        for (r in s.breakingRegions) {
-            for (story in Breaking.find(r, s, now)) {
+        val groups = coroutineScope {
+            s.breakingRegions.distinct().map { r -> async { Breaking.find(r, s, now) } }.awaitAll()
+        }
+        for (region in groups) {
+            for (story in region) {
                 val keys = story.map { Breaking.norm(it.title) }
                 val again = keys.any { it in seen } ||
                     story.any { a -> (recent + fresh.flatten()).any { Breaking.sameStory(Article(Breaking.norm(Breaking.cleanTitle(a.title)), "", "", 0), Article(Breaking.norm(Breaking.cleanTitle(it.title)), "", "", 0)) } }
@@ -234,19 +263,27 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 }
             }
         }
-        // Keeps to the user's limit per hour; widely covered stories go first, then the newest.
+        // Prioritise time-sensitive developments and followed terms before routine syndication.
         // At night stories are only marked as seen, so the morning doesn't start with old alerts.
         val sentLastHour = s.alertTimes.count { now - it < 3_600_000L }
         val room = (s.alertsPerHour - sentLastHour).coerceAtLeast(0)
         val send = if (quiet) emptyList() else fresh
-            .sortedWith(compareByDescending<List<Article>> { st -> st.map { it.source }.distinct().size }.thenByDescending { st -> st.maxOf { it.time } })
+            .sortedWith(compareByDescending<List<Article>> { st ->
+                st.any { a -> Gundem.highImpact(a.title) || s.alertWords.any { Breaking.norm(a.title).contains(Breaking.norm(it)) } }
+            }.thenByDescending { st -> st.map { it.source }.distinct().size.coerceAtMost(4) }
+                .thenByDescending { st -> st.maxOf { it.time } })
             .take(room)
-        for (story in send) Breaking.notify(ctx, story, Breaking.gist(story.first(), s.home))
-        if (fresh.isNotEmpty()) {
+        val latest = ctx.appStore.data.first().appSettings()
+        if (!latest.breaking || !Breaking.canNotify(ctx)) return Result.success()
+        val posted = send.filter { latest.shows(it.first()) }
+        for (story in posted) Breaking.notify(ctx, story)
+        // Rate-limited stories remain eligible until they expire.
+        val handled = if (quiet) fresh else posted
+        if (handled.isNotEmpty()) {
             ctx.editApp {
                 it.copy(
-                    notified = it.notified + fresh.flatten().map { a -> Breaking.norm(a.title) },
-                    alertTimes = (it.alertTimes + send.map { now }).filter { t -> now - t < 6 * 3_600_000L },
+                    notified = it.notified + handled.flatten().map { a -> Breaking.norm(a.title) },
+                    alertTimes = (it.alertTimes + posted.map { now }).filter { t -> now - t < 6 * 3_600_000L },
                 )
             }
         }

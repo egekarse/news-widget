@@ -42,8 +42,11 @@ object Updates {
             val json = try { JSONObject(c.inputStream.bufferedReader().use { it.readText() }) } finally { c.disconnect() }
             val number = json.getString("tag_name").removePrefix("build-").toInt()
             val assets = json.getJSONArray("assets")
-            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.first { it.getString("name").endsWith(".apk") }
-            Release(number, apk.getString("browser_download_url"), apk.getLong("size"), apk.getString("digest"))
+            val files = (0 until assets.length()).map { assets.getJSONObject(it) }
+            val apk = if (android.os.Build.SUPPORTED_ABIS.firstOrNull() == "x86_64")
+                files.firstOrNull { it.getString("name") == "Kesit_x86_64.apk" } else null
+            val target = apk ?: files.first { it.getString("name") == "Kesit.apk" }
+            Release(number, target.getString("browser_download_url"), target.getLong("size"), target.getString("digest"))
         }.getOrNull()
     }
 

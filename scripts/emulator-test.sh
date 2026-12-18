@@ -44,8 +44,8 @@ PY
 }
 timeout 120 adb install -r Kesit.apk || exit 1
 adb shell run-as "$PKG" mkdir -p no_backup || exit 1
-adb shell run-as "$PKG" touch no_backup/emulator-tests || exit 1
-trap 'timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests' EXIT
+adb shell run-as "$PKG" touch no_backup/emulator-tests no_backup/smoke-gate || exit 1
+trap 'timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate' EXIT
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 # Preserve crash diagnostics even if the emulator itself disappears.
@@ -196,7 +196,7 @@ if grep -q "FATAL EXCEPTION" shots/logcat.txt /tmp/kesit-emulator-crashes.txt; t
   STATUS=1
 fi
 # Shut the emulator down here: the runner's own shutdown sometimes hangs.
-timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests || true
+timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate || true
 trap - EXIT
 adb emu kill || true
 exit $STATUS

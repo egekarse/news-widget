@@ -4,7 +4,7 @@ package com.ege.newswidget
 internal fun feedKey(topic: String, region: Region, tabs: List<Region>, translate: Boolean): String {
     val personal = topic == ForYou.ID
     val base = if (personal) "$topic|${tabs.joinToString { it.name }}" else "${region.name}|$topic"
-    return if (translate && (personal || region.lang != "tr")) "$base|tr" else base
+    return if (translate && (personal || region.lang != "tr" || topic in setOf("s:space", "s:gaming"))) "$base|tr" else base
 }
 
 internal fun personalKey(s: AppSettings): String {

@@ -367,8 +367,8 @@ fun ReaderScreen(
                             stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
                         )
                     }
-                    IconButton(onClick = { onSave(shown) }) {
-                        Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), stringResource(R.string.save_article))
+                    IconButton(onClick = { onSave(article) }) {
+                        Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), stringResource(if (saved) R.string.unsave_article else R.string.save_article))
                     }
                     IconButton(onClick = { onShare(shown) }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
                     IconButton(onClick = { sheet = true }) { Text("Aa", color = fg, fontWeight = FontWeight.Bold) }
