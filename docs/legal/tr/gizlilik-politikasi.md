@@ -1,6 +1,6 @@
 # Kesit Gizlilik Politikası
 
-Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.1 · Son güncelleme: 18 Aralık 2026
+Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.2 · Son güncelleme: 18 Aralık 2026
 
 ## 1. Veri sorumlusu
 
@@ -115,7 +115,8 @@ Kesit, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğr
 | Veri | Saklama süresi |
 |---|---|
 | Hesap verileri ve Senkronize Veriler | Hesap silinene kadar. Hesabı sildiğinizde hemen silinir. 24 ay boyunca giriş yapılmayan Hesaplar ilk periyodik silme işleminde silinir. |
-| Doğrulanmamış e-posta Hesapları | Açılıştan sonra 30 gün içinde doğrulanmazsa ilk periyodik silme işleminde silinir. |
+| Bekleyen kayıt | E-posta adresi ve gönderim zamanı cihazda tutulur. Kayıt tamamlandığında, hesapsız devam edildiğinde veya 24 saat geçtikten sonraki ilk uygulama açılışında silinir. |
+| Önceki sürümlerde oluşturulan doğrulanmamış e-posta Hesapları | Açılıştan sonra 30 gün içinde doğrulanmazsa ilk periyodik silme işleminde silinir. |
 | Anonim kimlik | Oluşturulmasından itibaren 30 gün sonra ilk periyodik silme işleminde silinir. Kesit gerektiğinde yeni bir anonim kimlik oluşturur. |
 | Reklam tercihi kaydı | Son reklam tercihiniz, rastgele bir kimlik, metin sürümü ve tarihle birlikte yalnızca cihazınızda tutulur. Yeni tercih eskisinin yerini alır. Uygulama verilerini temizlediğinizde veya Kesit’i kaldırdığınızda kayıt silinir. |
 | Reklamsız Kesit satın alma kayıtları | Google Play satın alma geçmişinizi kendi saklama politikasına göre tutar. Geliştirici, düzenlemekle yükümlü olduğu mali belgeleri ilgili mevzuatta öngörülen süre boyunca saklar. |

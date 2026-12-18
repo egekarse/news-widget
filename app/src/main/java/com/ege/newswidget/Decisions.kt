@@ -23,18 +23,19 @@ import androidx.compose.ui.unit.dp
 
 /** Version the legal decisions separately from app releases and never infer consent from sign-in. */
 internal object Decisions {
-    const val VERSION = "1.2"
+    // Keep the existing ad decision when only the account terms change.
+    private fun version(key: String) = if (key == "ads" || key == "preview_ads") "1.2" else "1.3"
     fun prefs(ctx: Context) = ctx.getSharedPreferences("legal", Context.MODE_PRIVATE)
     fun record(ctx: Context, name: String, granted: Boolean) {
         prefs(ctx).edit()
-            .putString(name + "_version", VERSION)
+            .putString(name + "_version", version(name))
             .putLong(name + "_time", System.currentTimeMillis())
             .putString(name + "_id", java.util.UUID.randomUUID().toString())
             .putBoolean(name, granted).apply()
     }
     fun value(ctx: Context, name: String): Boolean? {
         val data = prefs(ctx)
-        return if (data.getString(name + "_version", null) == VERSION && data.contains(name))
+        return if (data.getString(name + "_version", null) == version(name) && data.contains(name))
             data.getBoolean(name, false) else null
     }
 }

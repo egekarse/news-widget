@@ -34,7 +34,7 @@ This data is permanently deleted from live systems immediately, and from Google'
 
 ## Deleting your Account does not end your subscription
 
-Your Kesit Ad-Free subscription is linked to your Google account and does not end when your Kesit Account is deleted. To cancel the subscription, use Payments & subscriptions > Subscriptions in the Google Play app.
+Your Kesit Ad-Free subscription is linked to your Google account and does not end when your Kesit Account is deleted. After verifying your identity, select **Cancel my subscription** to open Google Play, or go to Payments & subscriptions > Subscriptions in Google Play. Complete the cancellation there.
 
 ## Data on your device
 

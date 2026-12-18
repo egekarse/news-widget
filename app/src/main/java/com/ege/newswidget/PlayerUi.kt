@@ -58,7 +58,7 @@ private fun clock(ms: Long): String {
     return "%d:%02d".format(s / 60, s % 60)
 }
 
-private fun speedText(v: Int) = (if (v % 100 == 0) "${v / 100}" else "%.2f".format(v / 100f).trimEnd('0')).replace('.', ',') + "×"
+private fun speedText(v: Int) = (if (v % 100 == 0) "${v / 100}" else "%.2f".format(v / 100f).trimEnd('0')) + "×"
 
 /** The small player at the bottom of every screen while something is read aloud; a tap opens the full player. */
 @Composable
@@ -76,12 +76,20 @@ fun NowPlayingBar(modifier: Modifier = Modifier) {
     ) {
         Column(Modifier.clickable { open = true }) {
             Row(Modifier.padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (b.loading && b.playing) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    else Icon(painterResource(R.drawable.ic_equalizer), null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                Box {
+                    var speeds by remember { mutableStateOf(false) }
+                    TextButton(
+                        onClick = { speeds = true },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
+                    ) { Text(speedText(b.speed)) }
+                    androidx.compose.material3.DropdownMenu(expanded = speeds, onDismissRequest = { speeds = false }) {
+                        Voice.SPEEDS.forEach { rate ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(speedText(rate)) },
+                                onClick = { speeds = false; Briefing.command(context, BriefingService.SPEED, rate) },
+                            )
+                        }
+                    }
                 }
                 Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                     Text(
@@ -186,7 +194,7 @@ private fun PlayerSheet(onClose: () -> Unit) {
 
             Text(stringResource(R.string.player_speed), style = MaterialTheme.typography.titleSmall)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(75, 100, 125, 150, 175, 200).forEach { v ->
+                Voice.SPEEDS.forEach { v ->
                     FilterChip(selected = b.speed == v, onClick = { Briefing.command(context, BriefingService.SPEED, v) }, label = { Text(speedText(v)) })
                 }
             }

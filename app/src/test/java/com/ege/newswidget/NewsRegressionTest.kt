@@ -24,6 +24,23 @@ class NewsRegressionTest {
         assertTrue(Account.canSync("saved"))
     }
 
+    @Test fun registrationUsesOnlyKesitHostingLinks() {
+        val host = "pulse-9353c.firebaseapp.com"
+        assertTrue(Account.isRegistrationUrl("https://$host/__/auth/links?link=sample"))
+        assertTrue(Account.isRegistrationUrl("https://$host/__/auth/action?mode=signIn"))
+        assertFalse(Account.isRegistrationUrl("https://$host/__/auth/action"))
+        assertFalse(Account.isRegistrationUrl("http://$host/__/auth/links?link=sample"))
+        assertFalse(Account.isRegistrationUrl("https://$host.example.org/__/auth/links?link=sample"))
+        assertFalse(Account.isRegistrationUrl("https://$host/other?link=sample"))
+        assertFalse(Account.isRegistrationUrl("not a link"))
+    }
+
+    @Test fun onlyApprovedYazgiVoiceIsDownloaded() {
+        assertEquals(listOf("voices/female-04.bin"), YazgiFiles.SUMS.keys.filter { it.startsWith("voices/") })
+        assertEquals("female-04", YazgiVoice.DEFAULT)
+        assertFalse(Account.canSync("speaker"))
+    }
+
     @Test fun passwordPolicy() {
         assertFalse(Account.strong("abcdefgh"))
         assertFalse(Account.strong("12345678"))

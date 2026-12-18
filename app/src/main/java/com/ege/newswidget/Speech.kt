@@ -33,7 +33,7 @@ object Speech {
     /** The natural voice for this text, or null for the phone's voice. */
     fun engine(ctx: Context, s: AppSettings, text: String): Engine? {
         if (!turkish(text)) return null
-        val yazgi = Engine("yazgi:${s.speaker}", YazgiVoice.RATE) { YazgiVoice.speak(ctx, it, s.speaker) }
+        val yazgi = Engine("yazgi:${YazgiVoice.DEFAULT}", YazgiVoice.RATE) { YazgiVoice.speak(ctx, it) }
         val ema = Engine("ema", EmaVoice.RATE) { EmaVoice.speak(ctx, it) }
         return when (s.voice) {
             VoiceEngine.YAZGI -> if (YazgiVoice.ready(ctx)) yazgi else if (EmaVoice.ready(ctx)) ema else null

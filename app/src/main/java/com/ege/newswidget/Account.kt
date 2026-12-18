@@ -35,7 +35,7 @@ object Account {
     val lastSync = MutableStateFlow(0L)
 
     /** Settings that belong to this phone only, so they don't travel. */
-    private val LOCAL_ONLY = setOf("alerts_from", "onboarded", "downloaded_daily", "read", "notified", "alert_times", "battery_asked_at", "update_asked_for", "update_asked_at", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
+    private val LOCAL_ONLY = setOf("speaker", "alerts_from", "onboarded", "downloaded_daily", "read", "notified", "alert_times", "battery_asked_at", "update_asked_for", "update_asked_at", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
     internal fun canSync(key: String) = key !in LOCAL_ONLY
 
     private fun auth() = FirebaseAuth.getInstance()
@@ -79,12 +79,76 @@ object Account {
         if (user.value?.verified == true && !restore(ctx)) upload(ctx)
     }
 
-    /** A new email account: sets the name and sends the confirmation link. */
-    suspend fun createEmail(name: String, email: String, password: String) {
-        val r = auth().createUserWithEmailAndPassword(email.trim(), password).await()
-        r.user?.updateProfile(com.google.firebase.auth.UserProfileChangeRequest.Builder().setDisplayName(name.trim()).build())?.await()
-        r.user?.sendEmailVerification()?.await()
-        refresh()
+    // A request stores only the address and send time locally. Never persist passwords or link credentials.
+    private const val HOST = "pulse-9353c.firebaseapp.com"
+    private fun pending(ctx: Context) = ctx.getSharedPreferences("pending_registration", Context.MODE_PRIVATE)
+    val registrationEmail = MutableStateFlow<String?>(null)
+    val registrationLink = MutableStateFlow<String?>(null)
+
+    fun loadRegistration(ctx: Context) {
+        val prefs = pending(ctx)
+        if (auth().currentUser?.isAnonymous == false ||
+            System.currentTimeMillis() - prefs.getLong("sent", 0L) !in 0L..86_400_000L) {
+            leaveRegistration(ctx)
+        } else registrationEmail.value = prefs.getString("email", null)
+    }
+
+    fun leaveRegistration(ctx: Context) {
+        pending(ctx).edit().clear().apply()
+        registrationLink.value = null
+        registrationEmail.value = null
+    }
+
+    suspend fun sendRegistration(ctx: Context, address: String) {
+        val email = address.trim()
+        val action = com.google.firebase.auth.ActionCodeSettings.newBuilder()
+            .setUrl("https://$HOST/finishSignup")
+            .setHandleCodeInApp(true)
+            .setAndroidPackageName(ctx.packageName, false, null)
+            .build()
+        auth().sendSignInLinkToEmail(email, action).await()
+        pending(ctx).edit().putString("email", email).putLong("sent", System.currentTimeMillis()).apply()
+        registrationLink.value = null
+        registrationEmail.value = email
+    }
+
+    internal fun isRegistrationUrl(link: String): Boolean = runCatching {
+        val uri = java.net.URI(link)
+        uri.scheme == "https" && uri.rawAuthority == HOST &&
+            uri.rawPath in setOf("/__/auth/links", "/__/auth/action") && !uri.rawQuery.isNullOrBlank()
+    }.getOrDefault(false)
+
+    fun receiveRegistration(link: String): Boolean {
+        if (registrationEmail.value == null || auth().currentUser?.isAnonymous == false ||
+            !isRegistrationUrl(link) || !runCatching { auth().isSignInWithEmailLink(link) }.getOrDefault(false)) return false
+        registrationLink.value = link
+        return true
+    }
+
+    suspend fun finishRegistration(ctx: Context, name: String, password: String) {
+        val email = checkNotNull(registrationEmail.value)
+        val link = checkNotNull(registrationLink.value)
+        require(strong(password) && name.isNotBlank())
+        // Firebase validates the single-use link before creating an identity.
+        check(auth().currentUser?.isAnonymous != false)
+        val result = try { auth().signInWithEmailLink(email, link).await() }
+        catch (e: com.google.firebase.auth.FirebaseAuthInvalidCredentialsException) {
+            registrationLink.value = null
+            throw e
+        }
+        val u = checkNotNull(result.user)
+        try {
+            check(u.isEmailVerified)
+            if (result.additionalUserInfo?.isNewUser == true) {
+                u.updatePassword(password).await()
+                u.updateProfile(com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                    .setDisplayName(name.trim()).build()).await()
+            }
+        } finally {
+            leaveRegistration(ctx)
+            refresh()
+        }
+        if (!restore(ctx)) upload(ctx)
     }
 
     /** After the user opened the link: checks again and starts syncing. */

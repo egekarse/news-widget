@@ -131,9 +131,9 @@ object YazgiVoice {
     }
 
     /** 24 kHz mono audio for a text, in the given built-in voice. */
-    fun speak(ctx: Context, text: String, voiceName: String = DEFAULT, seed: Long = System.nanoTime()): FloatArray {
+    fun speak(ctx: Context, text: String, seed: Long = System.nanoTime()): FloatArray {
         val m = load(ctx)
-        val v = voice(ctx, voiceName)
+        val v = voice(ctx, DEFAULT)
         val rnd = java.util.Random(seed)
         val L = m.layers; val H = m.heads; val D = m.headDim
         val kBuf = ByteBuffer.allocateDirect(L * H * SLOTS * D * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()

@@ -164,13 +164,19 @@ internal fun AdFreeSection() {
         }
         if (subscribed) {
             Button(onClick = {
-                val uri = Uri.parse("https://play.google.com/store/account/subscriptions?sku=${Premium.PRODUCT}&package=${ctx.packageName}")
-                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-                    .onFailure { Premium.status.value = R.string.manage_failed }
+                if (!openSubscriptions(ctx)) Premium.status.value = R.string.manage_failed
             }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.manage_plan)) }
         }
         OutlinedButton(onClick = { Premium.restore(ctx) }, modifier = Modifier.fillMaxWidth(),
             enabled = status != R.string.plan_loading) { Text(stringResource(R.string.restore_plan)) }
         if (status != 0 && status != R.string.plan_loading) Hint(stringResource(status))
     }
+}
+
+internal fun openSubscriptions(ctx: android.content.Context): Boolean {
+    val uri = Uri.parse("https://play.google.com/store/account/subscriptions")
+        .buildUpon().appendQueryParameter("sku", Premium.PRODUCT)
+        .appendQueryParameter("package", ctx.packageName).build()
+    return runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).setPackage("com.android.vending")) }
+        .recoverCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri)) }.isSuccess
 }

@@ -2,6 +2,10 @@
 
 18 Aralık 2026 • Android • Türkiye
 
+## E-posta ile kayıt ve abonelik
+
+Yeni e-posta kaydında bağlantı istemek hesap oluşturmaz. E-posta adresi ve gönderim zamanı doğrulama için geçici olarak cihazda saklanır. Bağlantı Firebase tarafından doğrulanınca hesap oluşturulur. Önceki sürümlerin doğrulanmamış kayıtları ve bunların silinme süreleri ayrıca denetlenmelidir. Hesap silme ekranındaki abonelik düğmesi Google Play’i açar. İptal işlemini kullanıcı Google Play’de tamamlar.
+
 ## İncelemenin kapsamı
 
 Türkçe sekiz belge ile İngilizce karşılıkları aynı işleyişi anlatır. Türkçe metin esas alınarak iki sürüm birlikte güncellenmelidir. Köşeli parantezler bilgi veya karar gerektiren alanlardır. Bu dosya avukat incelemesine yöneliktir. Standart sözleşmeler imzasız resmî örneklerdir.
