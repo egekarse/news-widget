@@ -67,9 +67,9 @@ private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
         return
     }
     if (u == null || s.updateAskedFor == u.number && System.currentTimeMillis() - s.updateAskedAt < 86_400_000L) return
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.update_short, u.number), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.update_short, u.number), Modifier.weight(1f), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleSmall)
             TextButton(onClick = {
                 scope.launch { context.editApp { it.copy(updateAskedFor = u.number, updateAskedAt = System.currentTimeMillis()) } }
             }) { Text(stringResource(R.string.update_later)) }

@@ -157,7 +157,7 @@ private fun WelcomeChoice(title: String, summary: String, expanded: Boolean, tog
                         Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(stringResource(if (expanded) R.string.collapse_choice else R.string.edit_choice),
-                        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                        color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
                 }
             }
             AnimatedVisibility(expanded) {
@@ -172,7 +172,7 @@ internal val LocalTour = androidx.compose.runtime.compositionLocalOf { -1 }
 @Composable
 internal fun tourFocus(index: Int): Modifier =
     if (index >= 0 && LocalTour.current == index)
-        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+        Modifier.border(2.dp, Color(0xFFEB4E2D), RoundedCornerShape(16.dp))
     else Modifier
 
 @Composable
@@ -180,9 +180,9 @@ internal fun FeedGuide(step: Int, change: (Int) -> Unit) {
     val hints = listOf(R.string.tour_sources, R.string.tour_tabs, R.string.tour_follow, R.string.tour_save, R.string.tour_library)
     androidx.activity.compose.BackHandler { change(-1) }
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer) {
+        color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text("${step + 1} / ${hints.size}   " + stringResource(R.string.quick_tour), style = MaterialTheme.typography.labelLarge)
+            Text("${step + 1} / ${hints.size}   " + stringResource(R.string.quick_tour), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
             Text(stringResource(hints[step]), style = MaterialTheme.typography.bodyMedium)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { change(-1) }) { Text(stringResource(R.string.skip_tour)) }
