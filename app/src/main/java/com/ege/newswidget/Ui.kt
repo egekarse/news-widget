@@ -181,7 +181,6 @@ fun AddCountryDialog(selected: List<Region>, onDismiss: () -> Unit, onAdd: (Regi
 @Composable
 fun WordEditor(words: List<String>, onRemove: (String) -> Unit, onAdd: (String) -> Unit) {
     if (words.isNotEmpty()) {
-        Hint(stringResource(R.string.your_keywords))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             words.forEach { w -> FilterChip(selected = true, onClick = { onRemove(w) }, label = { Text("$w  ✕") }) }
         }

@@ -1534,9 +1534,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                     FilterChip(selected = w == window, onClick = { window = w }, label = { Text(stringResource(label)) })
                 }
             }
-            if (submitted.isBlank()) {
-                Box(Modifier.fillMaxSize().padding(32.dp), Alignment.Center) { Hint(stringResource(R.string.search_prompt)) }
-            } else {
+            if (submitted.isNotBlank()) {
                 val q = submitted
                 val r = region
                 val w = window
@@ -1556,7 +1554,7 @@ private fun TrackingScreen(s: AppSettings, actions: ArticleActions, onBack: () -
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
             Column(Modifier.padding(horizontal = 16.dp)) {
-                Hint(stringResource(R.string.tracking_empty))
+                if (s.alertWords.isEmpty()) Hint(stringResource(R.string.tracking_empty))
                 WordEditor(s.alertWords,
                     onRemove = { w -> scope.launch { context.editApp { it.copy(alertWords = it.alertWords - w) } } },
                     onAdd = { w -> scope.launch { context.editApp { it.copy(alertWords = (it.alertWords + w).distinct()) } } },
@@ -1779,11 +1777,9 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
                         Text(stringResource(R.string.alert_sensitivity), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         ChoiceChips(Sensitivity.entries, s.sensitivity, { stringResource(it.labelRes) }, { v -> edit { it.copy(sensitivity = v) } })
                         SwitchRow(stringResource(R.string.single_breaking), s.singleBreaking) { v -> edit { it.copy(singleBreaking = v) } }
-                        Hint(stringResource(R.string.single_breaking_hint))
                         SectionTitle(stringResource(R.string.alerts_per_hour))
                         ChoiceChips(listOf(1, 2, 3, 5, 10), s.alertsPerHour, { "$it" }, { v -> edit { it.copy(alertsPerHour = v) } })
                         Text(stringResource(R.string.alert_words), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                        Hint(stringResource(R.string.alert_words_hint))
                         WordEditor(
                             s.alertWords,
                             onRemove = { w -> edit { it.copy(alertWords = it.alertWords - w) } },

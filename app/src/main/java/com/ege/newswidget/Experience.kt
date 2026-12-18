@@ -68,28 +68,39 @@ internal fun LegalLink(doc: Legal, asRow: Boolean = false) {
             Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleLarge)
         }
     } else TextButton(onClick = { open = true }) { Text(stringResource(doc.title), color = MaterialTheme.colorScheme.secondary) }
-    if (!open) return
+    if (open) LegalDialog(doc, onClose = { open = false })
+}
+
+@Composable
+internal fun LegalDialog(doc: Legal, onClose: () -> Unit, onConsent: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val turkish = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "tr"
     val path = if (turkish) "tr/${doc.tr}.md" else "en/${doc.en}.md"
     val lines by produceState(emptyList<String>(), path) {
         value = withContext(Dispatchers.IO) { ctx.assets.open(path).bufferedReader().use { it.readLines() } }
     }
-    Dialog({ open = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(horizontal = 20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(doc.title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = { open = false }) { Text(stringResource(R.string.done_legal)) }
+                    TextButton(onClick = onClose) { Text(stringResource(R.string.done_legal)) }
                 }
                 HorizontalDivider()
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (BuildConfig.DEBUG) Hint(stringResource(R.string.legal_draft))
                     for (line in lines.filter { it.isNotBlank() && !it.startsWith("|---") }) {
                         val body = line.trimStart('#', ' ').trim('|').replace("**", "").replace(" | ", "\n")
                         Text(if (body.startsWith("- ")) "• " + body.drop(2) else body,
                             style = if (line.startsWith("#")) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+                    }
+                    if (onConsent != null && lines.isNotEmpty()) {
+                        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                        Button(onClick = onConsent, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.allow_personal))
+                        }
                     }
                 }
             }
@@ -99,7 +110,6 @@ internal fun LegalLink(doc: Legal, asRow: Boolean = false) {
 
 @Composable
 internal fun LegalSection() {
-    if (BuildConfig.DEBUG) Hint(stringResource(R.string.legal_draft))
     DocumentList(*Legal.entries.toTypedArray())
 }
 
@@ -140,7 +150,6 @@ internal fun AdFreeSection() {
             Hint(stringResource(R.string.renewal_note))
         } else if (!subscribed) {
             Text(stringResource(if (status == R.string.plan_loading) status else R.string.ad_free_unavailable))
-            if (BuildConfig.DEBUG) Hint(stringResource(R.string.preview_price))
         }
         LegalLink(Legal.PLAN)
         if (canBuy) {

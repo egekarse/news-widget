@@ -8,6 +8,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -40,13 +43,22 @@ private val adKey get() = if (BuildConfig.DEBUG) "preview_ads" else "ads"
 
 @Composable
 private fun AdChoice(allowed: Boolean, change: (Boolean) -> Unit) {
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-            SwitchRow(stringResource(R.string.ad_personal), allowed, change)
-            Text(stringResource(R.string.ad_choice_info), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            LegalLink(Legal.ADS)
+    var showDetails by rememberSaveable { mutableStateOf(false) }
+    val label = stringResource(R.string.ad_personal)
+    Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { showDetails = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Text(label, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.secondary,
+                textDecoration = TextDecoration.Underline)
         }
+        Switch(checked = allowed, modifier = Modifier.semantics { contentDescription = label },
+            onCheckedChange = { if (it) showDetails = true else change(false) })
+    }
+    if (showDetails) {
+        LegalDialog(Legal.ADS, onClose = { showDetails = false },
+            onConsent = if (allowed) null else ({
+                showDetails = false
+                change(true)
+            }))
     }
 }
 
@@ -72,7 +84,7 @@ internal fun EntryGate(content: @Composable () -> Unit) {
     val activity = androidx.activity.compose.LocalActivity.current
     val subscribed by Premium.adFree.collectAsState()
     val smoke = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "smoke-gate").isFile }
-    val key = if (BuildConfig.DEBUG) "preview_v2" else "terms"
+    val key = if (BuildConfig.DEBUG) "preview_v3" else "terms"
     var terms by remember { mutableStateOf(smoke || Decisions.value(ctx, key) == true) }
     var ads by remember { mutableStateOf(smoke || Decisions.value(ctx, adKey) != null) }
     if (terms && (ads || subscribed)) {
@@ -92,10 +104,8 @@ internal fun EntryGate(content: @Composable () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Wordmark()
                     Text(stringResource(R.string.entry_title), style = MaterialTheme.typography.headlineSmall)
-                    if (BuildConfig.DEBUG) Hint(stringResource(R.string.legal_draft))
-                    Text(stringResource(R.string.notice_intro), style = MaterialTheme.typography.bodyMedium)
                     DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
-                    if (!terms && !BuildConfig.DEBUG) {
+                    if (!terms) {
                             Row(Modifier.fillMaxWidth().toggleable(accepted, role = Role.Checkbox, onValueChange = { accepted = it }),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(checked = accepted, onCheckedChange = null, modifier = Modifier.size(48.dp))
@@ -104,7 +114,7 @@ internal fun EntryGate(content: @Composable () -> Unit) {
                     }
                     if (!ads && !subscribed) AdChoice(personal) { personal = it }
                 }
-                Button(enabled = terms || BuildConfig.DEBUG || accepted,
+                Button(enabled = terms || accepted,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).heightIn(min = 52.dp),
                     onClick = {
                         if (!terms) Decisions.record(ctx, key, true)
@@ -113,7 +123,7 @@ internal fun EntryGate(content: @Composable () -> Unit) {
                             ads = true
                         }
                         terms = true
-                    }) { Text(stringResource(if (BuildConfig.DEBUG) R.string.test_continue else R.string.entry_continue)) }
+                    }) { Text(stringResource(R.string.entry_continue)) }
             }
         }
     }
