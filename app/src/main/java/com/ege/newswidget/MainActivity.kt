@@ -186,8 +186,9 @@ class MainActivity : ComponentActivity() {
                 AppTheme(s.theme) {
                     EntryGate {
                         if (s.onboarded) Background(s)
+                        val firstTour = rememberSaveable { !s.onboarded && opened.value == null }
                         if (!s.onboarded && opened.value == null) WelcomeScreen(s)
-                        else App(s, opened.value, openedReader.value) { opened.value = null; openedReader.value = false }
+                        else App(s, opened.value, openedReader.value, firstTour) { opened.value = null; openedReader.value = false }
                     }
                 }
             }
@@ -718,7 +719,7 @@ private class ArticleActions(
 }
 
 @Composable
-private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, onOpened: () -> Unit) {
+private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, firstTour: Boolean, onOpened: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val activity = androidx.activity.compose.LocalActivity.current
@@ -726,6 +727,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var screen by rememberSaveable {
         mutableStateOf(Screen.entries.find { it.name.equals(activity?.intent?.getStringExtra("screen"), true) } ?: Screen.NEWS)
     }
+    var tour by rememberSaveable { mutableStateOf(if (firstTour) 0 else -1) }
+    LaunchedEffect(screen, opened) { if (screen != Screen.NEWS || opened != null) tour = -1 }
     var topicId by rememberSaveable { mutableStateOf(s.topics.firstOrNull() ?: "TOP") }
     // Bana özel always heads the menu.
     val topics = (listOf(ForYou.ID) + s.topics.filter { it != ForYou.ID }).mapNotNull { topicOf(it) }
@@ -830,6 +833,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         val openMenu = { scope.launch { drawer.open() }; Unit }
         val playing by Briefing.state.collectAsState()
         val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS
+        androidx.compose.runtime.CompositionLocalProvider(LocalTour provides tour) {
         Column(Modifier.fillMaxSize().imePadding()) {
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
@@ -838,7 +842,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         Screen.NEWS -> NewsScreen(s, topic, actions, openMenu)
                         Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
-                        Screen.SETTINGS -> AppSettingsScreen(s) { screen = Screen.NEWS }
+                        Screen.SETTINGS -> AppSettingsScreen(s, onTour = { screen = Screen.NEWS; tour = 0 }) { screen = Screen.NEWS }
                         Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
                         Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
                         Screen.READER -> {
@@ -865,6 +869,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     }
                 }
             }
+            if (tour >= 0 && screen == Screen.NEWS) FeedGuide(tour) { tour = it }
             NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
             if (bottom) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
@@ -875,6 +880,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         Triple(Screen.SETTINGS, R.drawable.ic_settings, R.string.settings),
                     ).forEach { (target, icon, label) ->
                         NavigationBarItem(
+                            modifier = tourFocus(if (target == Screen.SAVED) 4 else -1),
                             selected = screen == target,
                             onClick = {
                                 screen = target
@@ -885,6 +891,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     }
                 }
             }
+        }
         }
     }
 }
@@ -922,7 +929,7 @@ private fun NewsScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
+                    IconButton(modifier = tourFocus(0), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },
                 actions = {
                     Box {
@@ -957,7 +964,7 @@ private fun NewsScreen(
                             label = { Text("${r.flag} ${regionName(r)}") })
                     }
                     var adding by remember { mutableStateOf(false) }
-                    IconButton(onClick = { adding = true }) {
+                    IconButton(modifier = tourFocus(1), onClick = { adding = true }) {
                         Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
                     }
                     if (adding) AddCountryDialog(s.regions, onDismiss = { adding = false }) { r ->
@@ -1134,7 +1141,7 @@ private fun ArticleList(
             val a = story.first()
             ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions,
                 story.drop(1), s.showImages, s.density,
-                allowHeadline = settled && s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
+                guide = i == 0, allowHeadline = settled && s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
             if (i + 1 == highlights) {
                 Column(Modifier.fillMaxWidth().padding(16.dp)) {
                     Text(stringResource(R.string.caught_up), style = MaterialTheme.typography.labelLarge,
@@ -1172,6 +1179,7 @@ private fun ArticleRow(
     others: List<Article> = emptyList(),
     showImages: Boolean = true,
     densityMode: Int = 1,
+    guide: Boolean = false,
     allowHeadline: Boolean = false,
 ) = Column(Modifier.fillMaxWidth()) {
     var expanded by remember(a.link) { mutableStateOf(false) }
@@ -1189,11 +1197,11 @@ private fun ArticleRow(
     val compact = densityMode == 2
     val leadStory = featured && !compact
     val image = if (showImages && !compact) (listOf(a) + others).firstOrNull { it.image.isNotBlank() }?.image else null
-    Row(
+    Box(
         Modifier.fillMaxWidth().clickable { actions.open(a, others) }
             .padding(start = 16.dp).padding(vertical = if (compact) 9.dp else 15.dp),
-        verticalAlignment = Alignment.Top,
     ) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(end = 48.dp)) {
         Column(Modifier.weight(1f)) {
             val title = if (original || !allowHeadline) a.title else selected ?: a.title
             val size = when { leadStory -> 20; compact -> 16; else -> 18 }
@@ -1250,15 +1258,12 @@ private fun ArticleRow(
                     .clip(RoundedCornerShape(12.dp)),
             )
         }
-        Column {
+        }
+        Box(Modifier.align(Alignment.TopEnd)) {
             var menu by remember(a.link) { mutableStateOf(false) }
             var follow by remember(a.link) { mutableStateOf(false) }
             if (follow) FollowDialog(a) { follow = false }
-            IconButton(onClick = { actions.toggleSave(a) }) {
-                Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
-                    stringResource(if (saved) R.string.unsave_article else R.string.save_article))
-            }
-            IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
+            IconButton(modifier = tourFocus(if (guide) 2 else -1), onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.follow_story)) },
@@ -1275,6 +1280,10 @@ private fun ArticleRow(
                 }
             }
         }
+            IconButton(modifier = Modifier.align(Alignment.BottomEnd).then(tourFocus(if (guide) 3 else -1)), onClick = { actions.toggleSave(a) }) {
+                Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
+                    stringResource(if (saved) R.string.unsave_article else R.string.save_article))
+            }
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
@@ -1421,7 +1430,7 @@ private fun timeLabel(min: Int) = "%02d:%02d".format(min / 60, min % 60)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
+private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
@@ -1688,7 +1697,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                     if (setup) androidx.compose.ui.window.Dialog(
                         onDismissRequest = { setup = false },
                         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-                    ) { WelcomeScreen(s) { setup = false } }
+                    ) { WelcomeScreen(s) { setup = false; onTour() } }
                     Hint(stringResource(R.string.credit_voice))
                     AdPreferences()
                     SectionTitle(stringResource(R.string.legal_title))

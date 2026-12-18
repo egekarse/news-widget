@@ -1,5 +1,6 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Spacer
@@ -64,8 +66,8 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     )
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 }
-                Text("${step + 1} / 4", color = MaterialTheme.colorScheme.primary)
-                val titles = listOf(R.string.welcome_title, R.string.pick_sources, R.string.pick_style, R.string.quick_tour)
+                Text("${step + 1} / 3", color = MaterialTheme.colorScheme.primary)
+                val titles = listOf(R.string.welcome_title, R.string.pick_sources, R.string.pick_style)
                 Text(stringResource(titles[step]), style = MaterialTheme.typography.headlineSmall)
                 when (step) {
                 0 -> {
@@ -82,12 +84,30 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                         section = ""
                     })
                 }
-                WelcomeChoice(
-                    stringResource(R.string.topics), stringResource(R.string.selected_count, s.topics.size),
-                    section == "topics", { section = if (section == "topics") "" else "topics" },
-                ) {
-                    Hint(stringResource(R.string.foryou_hint))
-                    TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
+                Text(stringResource(R.string.selected_count, s.topics.size), style = MaterialTheme.typography.labelLarge)
+                val cards = PRESET_TOPICS.filter { it.id != ForYou.ID }
+                val columns = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.25f) 2 else 3
+                cards.chunked(columns).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { topic ->
+                            val selected = topic.id in s.topics
+                            Surface(
+                                selected = selected, modifier = Modifier.weight(1f),
+                                onClick = { edit { old ->
+                                    val ids = if (topic.id in old.topics) old.topics - topic.id else old.topics + topic.id
+                                    if (ids.isEmpty()) old else old.copy(topics = ids)
+                                } },
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                            ) {
+                                Column(Modifier.heightIn(min = 60.dp).padding(8.dp), verticalArrangement = Arrangement.Center) {
+                                    Text(if (selected) "✓" else "＋", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.labelMedium)
+                                    Text(topicName(topic), style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
                 }
                 1 -> {
@@ -103,22 +123,15 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     SwitchRow(stringResource(R.string.breaking_alerts), s.breaking) { v -> edit { it.copy(breaking = v) } }
                     SwitchRow(stringResource(R.string.digest_switch), s.digest) { v -> edit { it.copy(digest = v) } }
                 }
-                else -> {
-                    listOf(R.string.tour_tabs, R.string.tour_sources, R.string.tour_save, R.string.tour_follow).forEachIndexed { i, text ->
-                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                            Text("${i+1}   " + stringResource(text), Modifier.padding(14.dp))
-                        }
-                    }
-                }
                 }
             } }
             Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (step > 0) TextButton(onClick = { step-- }) { Text(stringResource(R.string.back)) }
                 Button(onClick = {
-                    if (step < 3) step++ else if (onComplete != null) onComplete() else edit { it.copy(onboarded = true) }
+                    if (step < 2) step++ else if (onComplete != null) onComplete() else edit { it.copy(onboarded = true) }
                 }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
-                    Text(stringResource(if (step == 3) R.string.start_reading else R.string.next))
+                    Text(stringResource(if (step == 2) R.string.start_reading else R.string.next))
                 }
             }
         }
@@ -144,6 +157,36 @@ private fun WelcomeChoice(title: String, summary: String, expanded: Boolean, tog
             }
             AnimatedVisibility(expanded) {
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { content() }
+            }
+        }
+    }
+}
+
+internal val LocalTour = androidx.compose.runtime.compositionLocalOf { -1 }
+
+@Composable
+internal fun tourFocus(index: Int): Modifier =
+    if (index >= 0 && LocalTour.current == index)
+        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+    else Modifier
+
+@Composable
+internal fun FeedGuide(step: Int, change: (Int) -> Unit) {
+    val hints = listOf(R.string.tour_sources, R.string.tour_tabs, R.string.tour_follow, R.string.tour_save, R.string.tour_library)
+    androidx.activity.compose.BackHandler { change(-1) }
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text("${step + 1} / ${hints.size}   " + stringResource(R.string.quick_tour), style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(hints[step]), style = MaterialTheme.typography.bodyMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { change(-1) }) { Text(stringResource(R.string.skip_tour)) }
+                Spacer(Modifier.weight(1f))
+                if (step > 0) TextButton(onClick = { change(step - 1) }) { Text(stringResource(R.string.back)) }
+                val last = step == hints.lastIndex
+                Button(onClick = { change(if (last) -1 else step + 1) }) {
+                    Text(stringResource(if (last) R.string.start_reading else R.string.next))
+                }
             }
         }
     }
