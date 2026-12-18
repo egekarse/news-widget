@@ -135,7 +135,10 @@ object Breaking {
         }
     }
 
+    @Volatile private var lastCheck = 0L
     fun checkNow(context: Context) {
+        if (lastCheck != 0L && android.os.SystemClock.elapsedRealtime() - lastCheck < 90_000L) return
+        lastCheck = android.os.SystemClock.elapsedRealtime()
         val request = androidx.work.OneTimeWorkRequestBuilder<BreakingWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
         WorkManager.getInstance(context).enqueueUniqueWork("breaking_now", androidx.work.ExistingWorkPolicy.KEEP, request)
@@ -260,12 +263,15 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 }
             }
         }
-        // Keeps to the user's limit per hour; widely covered stories go first, then the newest.
+        // Prioritise time-sensitive developments and followed terms before routine syndication.
         // At night stories are only marked as seen, so the morning doesn't start with old alerts.
         val sentLastHour = s.alertTimes.count { now - it < 3_600_000L }
         val room = (s.alertsPerHour - sentLastHour).coerceAtLeast(0)
         val send = if (quiet) emptyList() else fresh
-            .sortedWith(compareByDescending<List<Article>> { st -> st.map { it.source }.distinct().size }.thenByDescending { st -> st.maxOf { it.time } })
+            .sortedWith(compareByDescending<List<Article>> { st ->
+                st.any { a -> Gundem.highImpact(a.title) || s.alertWords.any { Breaking.norm(a.title).contains(Breaking.norm(it)) } }
+            }.thenByDescending { st -> st.map { it.source }.distinct().size.coerceAtMost(4) }
+                .thenByDescending { st -> st.maxOf { it.time } })
             .take(room)
         val latest = ctx.appStore.data.first().appSettings()
         if (!latest.breaking || !Breaking.canNotify(ctx)) return Result.success()

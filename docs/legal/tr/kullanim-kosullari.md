@@ -25,7 +25,7 @@ Bu Sözleşmede ve Kesit'e ilişkin diğer metinlerde aşağıdaki terimler şu 
 
 ## 3. Sözleşmenin kurulması
 
-3.1. Kullanıcı, Kesit'i ilk açtığında bu Sözleşmeyi okuyup kabul ettiğini onaylayarak Sözleşmeyi kurmuş olur. Sözleşmenin güncel metni Kesit'in Ayarlar > Hukuki Metinler bölümünde ve [WEB ADRESİ]/kosullar adresinde her zaman erişilebilir durumdadır ve Kullanıcı tarafından saklanabilir ve yazdırılabilir.
+3.1. Kullanıcı, Kesit'i ilk açtığında bu Sözleşmeyi okuyup kabul ettiğini onaylayarak Sözleşmeyi kurmuş olur. Sözleşmenin güncel metni Kesit'in Ayarlar > Hakkında > Hukuki metinler bölümünde ve [WEB ADRESİ]/kosullar adresinde her zaman erişilebilir durumdadır ve Kullanıcı tarafından saklanabilir ve yazdırılabilir.
 
 3.2. Kişisel verilerin işlenmesine ilişkin bilgiler bu Sözleşmenin parçası değildir; bunlar KVKK Aydınlatma Metni ve Gizlilik Politikasında ayrıca sunulur. Kişiselleştirilmiş reklam için istenen açık rıza bu Sözleşmeden bağımsızdır ve Kesit'i kullanmanın şartı değildir.
 
@@ -112,7 +112,7 @@ Kullanıcı Kesit'i kullanırken aşağıdakileri yapmayacağını kabul eder:
 
 13.1. Kesit'in yazılımı, adı, logosu, arayüz tasarımı ve Geliştirici tarafından oluşturulan diğer unsurlar üzerindeki tüm haklar Geliştiriciye aittir. Bu Sözleşme, Kullanıcıya Kesit'i Sözleşme süresince kişisel amaçla kullanma için münhasır olmayan, devredilemeyen ve geri alınabilir bir kullanım izni verir.
 
-13.2. Kesit'te kullanılan açık kaynak yazılım bileşenleri kendi lisanslarına tabidir. Bu bileşenlerin listesi ve lisansları Kesit'in Ayarlar > Lisanslar bölümünde yer alır.
+13.2. Kesit'te kullanılan açık kaynak yazılım bileşenleri kendi lisanslarına tabidir. Bu bileşenlerin listesi ve lisansları Kesit'in Ayarlar > Hakkında > Lisanslar bölümünde yer alır.
 
 13.3. Kaynaklara ait adlar, logolar ve Üçüncü Kişi İçeriği ilgili hak sahiplerine aittir. Bunların Kesit'te gösterilmesi, Kullanıcıya bu içerikler üzerinde herhangi bir hak vermez.
 
@@ -140,7 +140,7 @@ Kullanıcı Kesit'i kullanırken aşağıdakileri yapmayacağını kabul eder:
 
 ## 17. Kişisel veriler
 
-Kullanıcının kişisel verileri 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuata uygun olarak işlenir. Hangi verilerin hangi amaçla ve hangi hukuki sebeple işlendiği, kimlere aktarıldığı ve Kullanıcının hakları KVKK Aydınlatma Metninde ve Gizlilik Politikasında açıklanır. Bu metinler Kesit'in Ayarlar > Hukuki Metinler bölümünde ve [WEB ADRESİ]/gizlilik adresinde yer alır.
+Kullanıcının kişisel verileri 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuata uygun olarak işlenir. Hangi verilerin hangi amaçla ve hangi hukuki sebeple işlendiği, kimlere aktarıldığı ve Kullanıcının hakları KVKK Aydınlatma Metninde ve Gizlilik Politikasında açıklanır. Bu metinler Kesit'in Ayarlar > Hakkında > Hukuki metinler bölümünde ve [WEB ADRESİ]/gizlilik adresinde yer alır.
 
 ## 18. Sözleşmede değişiklik
 

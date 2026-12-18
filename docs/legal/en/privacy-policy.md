@@ -145,7 +145,7 @@ As a natural-person data controller with no employees, whose annual balance shee
 
 ## 12. Automated processing and profiling
 
-12.1. Kesit may sort your news feed according to interest scores. This sorting is performed on your device and can be turned off under Settings > Personalisation.
+12.1. Kesit may sort your news feed according to interest scores. This sorting is performed on your device and can be turned off under Settings > Learning what you like.
 
 12.2. If you have given explicit consent to personalised Ads, Google selects Ads according to your interests.
 
@@ -157,7 +157,7 @@ As a natural-person data controller with no employees, whose annual balance shee
 
 13.2. Source websites opened in the In-App Browser may place their own cookies and tracking technologies on your device. These cookies are the responsibility of the relevant Source. The advertising and tracking blocker in the In-App Browser can be turned on and off in Settings.
 
-13.3. Google AdMob uses your device's Android advertising ID to display Ads. You can reset or delete the advertising ID in your device's Settings > Privacy > Ads section. You can change your personalised advertising preference in Kesit under Settings > Privacy > Ad preferences.
+13.3. Google AdMob uses your device's Android advertising ID to display Ads. You can reset or delete the advertising ID in your device's Settings > Privacy > Ads section. You can change your personalised advertising preference in Kesit under Settings > About > Ad privacy choices.
 
 ## 14. Children
 
@@ -176,7 +176,7 @@ Pursuant to KVKK Art. 11, by applying to the Developer you have the right to:
 - f) object to a result to your detriment arising from the analysis of the processed data exclusively by automated systems,
 - g) claim compensation for damage if you suffer damage due to the unlawful processing of your personal data.
 
-You may withdraw the consent you have given for processing based on explicit consent at any time in Kesit under Settings > Privacy > Ad preferences. Withdrawal of consent does not affect the lawfulness of processing carried out before the date of withdrawal.
+You may withdraw the consent you have given for processing based on explicit consent at any time in Kesit under Settings > About > Ad privacy choices. Withdrawal of consent does not affect the lawfulness of processing carried out before the date of withdrawal.
 
 ## 16. Method of application
 
@@ -198,4 +198,4 @@ The application form is available at [WEBSITE]/en/kvkk-basvuru.
 
 ## 17. Entry into force and updates
 
-This Policy enters into force on the date on which it is published at [WEBSITE]/en/gizlilik and in Kesit under Settings > Legal. Material changes to the Policy are notified within Kesit before they enter into force. Previous versions are kept at [WEBSITE]/en/gizlilik/arsiv.
+This Policy enters into force on the date on which it is published at [WEBSITE]/en/gizlilik and in Kesit under Settings > About > Legal information. Material changes to the Policy are notified within Kesit before they enter into force. Previous versions are kept at [WEBSITE]/en/gizlilik/arsiv.

@@ -155,7 +155,7 @@ Geliştirici, çalışanı bulunmayan, yıllık mali bilanço toplamı Kişisel 
 
 13.2. Uygulama İçi Tarayıcıda açılan Kaynak siteleri, kendi çerezlerini ve izleme teknolojilerini cihazınıza yerleştirebilir. Bu çerezler ilgili Kaynağın sorumluluğundadır. Uygulama İçi Tarayıcıdaki reklam ve izleme engelleyici, Ayarlardan açılıp kapatılabilir.
 
-13.3. Google AdMob, Reklam gösterimi için cihazınızın Android reklam kimliğini kullanır. Reklam kimliğini cihazınızın Ayarlar > Gizlilik > Reklamlar bölümünden sıfırlayabilir veya silebilirsiniz. Kişiselleştirilmiş Reklam tercihinizi Kesit'te Ayarlar > Gizlilik > Reklam tercihleri bölümünden değiştirebilirsiniz.
+13.3. Google AdMob, Reklam gösterimi için cihazınızın Android reklam kimliğini kullanır. Reklam kimliğini cihazınızın Ayarlar > Gizlilik > Reklamlar bölümünden sıfırlayabilir veya silebilirsiniz. Kişiselleştirilmiş Reklam tercihinizi Kesit'te Ayarlar > Hakkında > Reklam tercihleri bölümünden değiştirebilirsiniz.
 
 ## 14. Çocuklar
 
@@ -176,7 +176,7 @@ KVKK md. 11 uyarınca Geliştiriciye başvurarak;
 
 haklarına sahipsiniz.
 
-Açık rızaya dayanan işlemeler için verdiğiniz rızayı dilediğiniz zaman, Kesit'te Ayarlar > Gizlilik > Reklam tercihleri bölümünden geri alabilirsiniz. Rızanın geri alınması, geri alma tarihinden önceki işlemelerin hukuka uygunluğunu etkilemez.
+Açık rızaya dayanan işlemeler için verdiğiniz rızayı dilediğiniz zaman, Kesit'te Ayarlar > Hakkında > Reklam tercihleri bölümünden geri alabilirsiniz. Rızanın geri alınması, geri alma tarihinden önceki işlemelerin hukuka uygunluğunu etkilemez.
 
 ## 16. Başvuru yöntemi
 
@@ -198,4 +198,4 @@ iletebilirsiniz. Başvuru formu [WEB ADRESİ]/kvkk-basvuru adresindedir.
 
 ## 17. Yürürlük ve güncelleme
 
-Bu Politika [WEB ADRESİ]/gizlilik adresinde ve Kesit'in Ayarlar > Hukuki Metinler bölümünde yayımlandığı tarihte yürürlüğe girer. Politikada yapılan esaslı değişiklikler, yürürlüğe girmeden önce Kesit içinde bildirilir. Önceki sürümler [WEB ADRESİ]/gizlilik/arsiv adresinde saklanır.
+Bu Politika [WEB ADRESİ]/gizlilik adresinde ve Kesit'in Ayarlar > Hakkında > Hukuki metinler bölümünde yayımlandığı tarihte yürürlüğe girer. Politikada yapılan esaslı değişiklikler, yürürlüğe girmeden önce Kesit içinde bildirilir. Önceki sürümler [WEB ADRESİ]/gizlilik/arsiv adresinde saklanır.

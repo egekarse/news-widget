@@ -1683,6 +1683,12 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                 if (showsPage(page, "ABOUT")) {
                     SectionTitle(stringResource(R.string.about))
                     Distribution.Version()
+                    var setup by rememberSaveable { mutableStateOf(false) }
+                    OutlinedButton(onClick = { setup = true }) { Text(stringResource(R.string.revisit_setup)) }
+                    if (setup) androidx.compose.ui.window.Dialog(
+                        onDismissRequest = { setup = false },
+                        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+                    ) { WelcomeScreen(s) { setup = false } }
                     Hint(stringResource(R.string.credit_voice))
                     AdPreferences()
                     SectionTitle(stringResource(R.string.legal_title))
@@ -1710,10 +1716,25 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     val none = stringResource(R.string.outlet_not_found)
     SectionTitle(stringResource(R.string.add_outlet))
     Hint(stringResource(R.string.outlet_region_hint))
-    ChoiceChips((s.tabs() + region).distinct(), region, { "${it.flag} ${regionName(it)}" }, { region = it })
+    var choosing by remember { mutableStateOf(false) }
+    TextButton(enabled = !busy, onClick = { choosing = true }) {
+        Text("${region.flag} ${regionName(region)}  ▾")
+    }
+    if (choosing) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { choosing = false },
+        title = { Text(stringResource(R.string.home_country)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            ChoiceChips(Region.entries, region, { "${it.flag} ${regionName(it)}" }, { region = it; choosing = false })
+        } },
+        confirmButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.cancel)) } },
+    )
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
-            value = site, onValueChange = { site = it.take(80); note = null; suggestedRegion(site)?.let { guess -> region = guess } },
+            enabled = !busy, value = site, onValueChange = {
+                val before = site.substringAfter("://").substringBefore('/')
+                site = it.take(160); note = null
+                if (before != site.substringAfter("://").substringBefore('/')) suggestedRegion(site)?.let { guess -> region = guess }
+            },
             label = { Text(stringResource(R.string.outlet_site)) }, singleLine = true,
             modifier = Modifier.weight(1f),
         )
