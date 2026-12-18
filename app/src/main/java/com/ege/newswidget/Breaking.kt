@@ -68,9 +68,16 @@ object Breaking {
         return wa.size >= 2 && wb.size >= 2 && similar(wa, wb)
     }
 
+    // Procedural phrases frequently recur across unrelated cases on the same day.
+    private val boilerplate = setOf("yasa", "dışı", "bahis", "operas", "gözalt", "soruşt", "tutukl",
+        "şüphel", "merkez", "açıkla", "dakika", "kararı", "resmi", "gazete", "yayıml", "gelişm",
+        "bugün", "hakkın", "yöneti", "kredi", "yakala", "saldır", "ilinde", "ilçesi", "meydan")
     private fun similar(a: Set<String>, b: Set<String>): Boolean {
-        val shared = a.intersect(b).size
-        return shared >= 3 || (shared >= 2 && shared.toDouble() / (a + b).size >= 0.25)
+        if (a == b) return true
+        val common = a.intersect(b)
+        if (common.count { it !in boilerplate } < 2) return false
+        val ratio = common.size.toDouble() / (a.size + b.size - common.size)
+        return common.size >= 4 || (common.size >= 3 && ratio >= 0.2) || ratio >= 0.33
     }
 
     /** Groups headlines that look like the same story, in order. With keepAll, odd ones stand alone. */
@@ -79,7 +86,7 @@ object Breaking {
         for (a in items) {
             val w = words(a.title)
             if (w.size < 2) { if (keepAll) groups += mutableListOf(a to w); continue }
-            val g = groups.firstOrNull { grp -> grp.any { it.second.size >= 2 && similar(w, it.second) } }
+            val g = groups.firstOrNull { grp -> grp.first().second.size >= 2 && similar(w, grp.first().second) }
             if (g != null) g += a to w else groups += mutableListOf(a to w)
         }
         return groups.map { g -> g.map { it.first } }

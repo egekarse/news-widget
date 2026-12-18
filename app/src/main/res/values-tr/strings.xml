@@ -281,8 +281,8 @@
     <string name="privacy">Gizlilik</string>
     <string name="privacy_note">Okuma geçmişin bu cihazda kalır. Hesabınla giriş yaptığında profil bilgilerin, ayarların, kaydettiğin haberler ve ilgi puanların Firebase ile eşitlenebilir. Hesabını buradan silebilirsin. Reklam ve yapay zekâ hizmetleri giriş yapmadan da veri işleyebilir. Veriler Türkiye dışında işlenebilir. Yapay zekâ özetlerinde hata olabilir, asıl haberi kontrol et.</string>
     <string name="ai_summary">Yapay zeka özeti</string>
-    <string name="ai_summary_switch">Haberin başında özet göster</string>
-    <string name="ai_summary_hint">Gemini, haber metnini Google’a göndererek kısa bir özet hazırlar. Bildirimlerde de kullanılır. Özetlerde hata olabilir.</string>
+    <string name="ai_summary_switch">Yapay zekâyla özet ve başlık seçimi</string>
+    <string name="ai_summary_hint">Herkese açık haber metni Google’a gönderilir. Gemini haberleri ve bildirimleri özetler. Bazı uzun veya belirsiz başlıkların yerine haberden bir cümle seçebilir. Asıl başlığa her zaman dönebilirsin.</string>
     <string name="sign_in_menu">Giriş yap</string>
     <string name="or_email">Ya da e-postayla</string>
     <string name="email">E-posta</string>
@@ -443,4 +443,21 @@
     <string name="accept_terms">18 yaşımı doldurdum ve koşulları kabul ediyorum</string>
     <string name="exit_app">Uygulamadan çık</string>
     <string name="preview_price">Deneme sürümü · Planlanan fiyat aylık 19,90 TL veya yıllık 199 TL. Bu ekrandan ödeme alınmaz.</string>
+    <string name="topic_startups">Girişimler</string>
+    <string name="topic_energy">Enerji</string>
+    <string name="topic_defense">Savunma sanayii</string>
+    <string name="topic_agriculture">Tarım</string>
+    <string name="topic_logistics">Lojistik</string>
+    <string name="topic_marketing">Pazarlama</string>
+    <string name="density">Haber görünümü</string>
+    <string name="comfortable">Rahat</string>
+    <string name="balanced">Dengeli</string>
+    <string name="compact">Kompakt</string>
+    <string name="caught_up">Öne çıkanlar burada bitiyor</string>
+    <string name="more_today">Diğer gelişmeler</string>
+    <string name="since_visit">Son ziyaretinden beri %1$d yeni gelişme</string>
+    <string name="coverage_update">Yeni kaynak</string>
+    <string name="headline_ai">Yapay zekâ seçimi · Asıl başlık</string>
+    <string name="specialists">Sektör yayınları</string>
+    <string name="selected_text">Haberdeki cümleyi göster</string>
 </resources>

@@ -281,8 +281,8 @@
     <string name="privacy">Privacy</string>
     <string name="privacy_note">Reading history stays on this device. When you sign in, your profile, settings, saved stories and interest scores may sync with Firebase. You can delete your account here. Ads and AI services may process data even when signed out. Data may be processed outside Türkiye. AI summaries can contain errors. Check the original story.</string>
     <string name="ai_summary">AI summary</string>
-    <string name="ai_summary_switch">AI summary at the top of articles</string>
-    <string name="ai_summary_hint">Gemini writes 3 to 5 bullet points with the key facts, credited to the article. Alerts and the 12:00 and 21:00 summaries also use it to say the news in one short line. The article text is sent to Google for this.</string>
+    <string name="ai_summary_switch">AI summaries and headline selection</string>
+    <string name="ai_summary_hint">Public article text is sent to Google. Gemini summarises articles and alerts and may select a sentence to replace a long or vague headline. You can always see the original title.</string>
     <string name="sign_in_menu">Sign in</string>
     <string name="or_email">Or with email</string>
     <string name="email">Email</string>
@@ -443,4 +443,21 @@
     <string name="accept_terms">I am 18 or older and agree to the terms</string>
     <string name="exit_app">Exit app</string>
     <string name="preview_price">Preview · Proposed price in Türkiye is TRY 19.90 monthly or TRY 199 yearly. No payment is taken here.</string>
+    <string name="topic_startups">Startups</string>
+    <string name="topic_energy">Energy</string>
+    <string name="topic_defense">Defence industry</string>
+    <string name="topic_agriculture">Agriculture</string>
+    <string name="topic_logistics">Logistics</string>
+    <string name="topic_marketing">Marketing</string>
+    <string name="density">Feed layout</string>
+    <string name="comfortable">Roomy</string>
+    <string name="balanced">Balanced</string>
+    <string name="compact">Compact</string>
+    <string name="caught_up">End of the highlights</string>
+    <string name="more_today">More stories</string>
+    <string name="since_visit">New since your last visit · %1$d</string>
+    <string name="coverage_update">New coverage</string>
+    <string name="headline_ai">AI selection · Original headline</string>
+    <string name="specialists">Specialist publications</string>
+    <string name="selected_text">Show selected sentence</string>
 </resources>
