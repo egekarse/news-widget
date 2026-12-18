@@ -44,7 +44,7 @@
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>
     <string name="theme_black">Siyah</string>
-    <string name="theme_paper">Kağıt</string>
+    <string name="theme_paper">Kâğıt</string>
     <string name="theme_midnight">Gece mavisi</string>
     <string name="theme_forest">Orman</string>
     <string name="theme_rose">Gül</string>
@@ -148,7 +148,7 @@
     <string name="background">Arka plan</string>
     <string name="battery_ok">Kesit arka planda sınırsız çalışabiliyor.</string>
     <string name="battery_limited">Pil tasarrufu uyarıları ve özetleri geciktirebilir.</string>
-    <string name="battery_button">Kesit için pil tasarrufunu kapat</string>
+    <string name="battery_button">Pil ayarlarını aç</string>
     <string name="open_with">Haberleri şurada aç</string>
     <string name="open_reader">Okuyucu</string>
     <string name="open_in_app_browser">Uygulama içi tarayıcı</string>
@@ -273,7 +273,6 @@
     <string name="sign_in_google">Google ile giriş yap</string>
     <string name="signed_in_as">%1$s olarak giriş yapıldı</string>
     <string name="last_synced">Son eşitleme · %1$s</string>
-    <string name="sync_now">Şimdi kaydet</string>
     <string name="sign_out">Çıkış yap</string>
     <string name="delete_account">Hesabımı sil</string>
     <string name="delete_account_text">Kesit hesabın ve içinde kayıtlı her şey silinir. Telefondaki ayarlar kalır. Aboneliğin varsa ayrıca Google Play üzerinden iptal etmelisin.</string>
@@ -349,7 +348,7 @@
     <string name="ahead15">15 saniye ileri</string>
     <string name="player_close">Durdur ve kapat</string>
     <string name="player_making">Hazırlanıyor…</string>
-    <string name="player_phone_voice">Telefonun kendi sesi okuyor; atlama haber haber yapılır.</string>
+    <string name="player_phone_voice">Telefonun sesi kullanılıyor. İleri ve geri tuşlarıyla haber değiştirebilirsin.</string>
     <string name="player_speed">Hız</string>
     <string name="player_sleep">Uyku zamanlayıcı</string>
     <string name="player_sleep_in">%s sonra duraklar</string>

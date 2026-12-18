@@ -2,7 +2,14 @@
 
 Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Codex ile çalışabilmesi için yazıldı. Teknik kurallar `AGENTS.md`'de; bu belge nerede kaldığımızı ve sırada ne olduğunu anlatır.
 
-## Şu an durum
+## 18 Aralık güncellemesi
+
+- Güncel APK için [son GitHub sürümünü](https://github.com/egekarse/news-widget/releases/latest) kontrol et. Alt menü, abonelik, otomatik eşitleme ve kişisel akış yenilendi.
+- API 36 hedefleniyor. GitHub sürümü uygulama içinden güncellenir. Play paketinde APK yükleme ve doğrudan pil muafiyeti izinleri yoktur. Play için ayrı yükleme anahtarı gerekir.
+- Yasal taslaklar çevrimdışı okunur. GitHub deneme sürümünde ilk açılışta sözleşme onayı alınmaz. Play sürümünde onay ve reklam tercihi cihazda tutulur. Sunucuya rıza kaydı gönderilmez. Okuma geçmişi eşitlenmez.
+- Güncel kontrol listeleri [Play hazırlığı](PLAY.md) ve [hukuk incelemesi](AVUKAT.md) belgelerinde. Aşağıdaki 17 Aralık notları önceki durumun kaydıdır.
+
+## 17 Aralık durumu
 
 - **Son sürüm:** build-89 ([Releases](https://github.com/egekarse/news-widget/releases/latest), dosya `Kesit.apk`). İçeriği build-87 ile aynı, üstüne yeni Kesit ikonları geldi. Eskisinin üzerine kurulur, ayarlar kalır.
 - **Ad:** Uygulamanın adı 17 Aralık'ta Kesit olarak kesinleşti. Ekranlar, bildirimler, widget ve indirme dosyası Kesit. Paket adı (`com.ege.newswidget`) ve Firebase projesi (`pulse-9353c`) bilerek aynı kaldı.

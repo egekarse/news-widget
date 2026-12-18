@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 /** Play owns updates. No installer code or APK provider is linked into this variant. */
 @Suppress("UNUSED_PARAMETER")
 internal object Distribution {
+    fun batterySettings(packageName: String) = Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
     fun pause() = Unit
     fun resume(activity: MainActivity) = Unit
     fun open(activity: MainActivity, intent: Intent?) = Unit

@@ -413,7 +413,7 @@ private fun Background(s: AppSettings) {
             if (Build.VERSION.SDK_INT >= 33 && !Breaking.canNotify(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
-    BatteryPrompt(s)
+    if (BuildConfig.DEBUG) BatteryPrompt(s)
     LaunchedEffect(s.adBlock) {
         if (s.adBlock) AdBlock.schedule(context.applicationContext)
     }
@@ -609,7 +609,7 @@ private fun BatteryPrompt(s: AppSettings) {
                 dismissed = true
                 runCatching {
                     context.startActivity(
-                        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName)),
+                        Distribution.batterySettings(context.packageName),
                     )
                 }.onFailure {
                     // Some phones hide that dialog: open the battery settings list instead.
@@ -1634,7 +1634,7 @@ private fun AppSettingsScreen(s: AppSettings, onBack: () -> Unit) {
                         OutlinedButton(onClick = {
                             runCatching {
                                 battery.launch(
-                                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName))
+                                    Distribution.batterySettings(context.packageName)
                                 )
                             }
                         }) { Text(stringResource(R.string.battery_button)) }

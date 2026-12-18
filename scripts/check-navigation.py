@@ -29,6 +29,14 @@ def find(label, tap=False):
             root = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
         except (ET.ParseError, subprocess.CalledProcessError):
             continue
+        # Only dismiss an emulator launcher ANR, never a Kesit error.
+        if any("Pixel Launcher isn" in n.get("text", "") for n in root.iter("node")):
+            for node in root.iter("node"):
+                if node.get("resource-id") == "android:id/aerr_close":
+                    x, y, r, b = map(int, re.findall(r"\d+", node.get("bounds")))
+                    adb("shell", "input", "tap", str((x+r)//2), str((y+b)//2))
+                    break
+            continue
         for node in root.iter("node"):
             if node.get("package") != PACKAGE:
                 continue
@@ -79,6 +87,17 @@ def main():
         find("Sign in with Google")
         adb("shell", "input", "keyevent", "BACK")
         find("Countries and outlets")
+        adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--user", "0", "--locales", "tr-TR")
+        time.sleep(4)
+        launch("--es", "screen", "settings")
+        time.sleep(3)
+        screenshot("settings-tr")
+        find("Reklamsız Kesit", tap=True)
+        find("Sadece habere odaklan")
+        screenshot("premium-tr")
+        find("Abonelik koşulları ve ön bilgilendirme", tap=True)
+        find("Kapat")
+        screenshot("terms-tr")
     except Exception:
         screenshot("failure")
         raise
