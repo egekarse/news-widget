@@ -82,6 +82,8 @@ class BrowserActivity : ComponentActivity() {
                 var canBack by remember { mutableStateOf(false) }
                 // AI summary of the page that's open, from the text already on screen (no second download).
                 // Collapsed at first; Gemini is only asked when the user opens it.
+                var aiDraft by remember { mutableStateOf<String?>(null) }
+                var aiJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
                 var aiText by remember { mutableStateOf<String?>(null) }
                 var aiSrc by remember { mutableStateOf<String?>(null) }
                 var aiBusy by remember { mutableStateOf(false) }
@@ -140,9 +142,9 @@ class BrowserActivity : ComponentActivity() {
                                         aiFailed = false
                                         val u = aiFor
                                         aiBusy = true
-                                        lifecycleScope.launch {
-                                            val r = AiSummary.article(u, title, src)
-                                            if (aiFor == u) { aiBusy = false; if (r == null) aiFailed = true else aiText = r }
+                                        aiJob = lifecycleScope.launch {
+                                            val r = AiSummary.article(u, title, src) { if (aiFor == u) aiDraft = it }
+                                            if (aiFor == u) { aiDraft = null; aiBusy = false; if (r == null) aiFailed = true else aiText = r }
                                         }
                                     }
                                 },
@@ -157,8 +159,8 @@ class BrowserActivity : ComponentActivity() {
                                         stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp),
                                     )
-                                    if (aiOpen && aiText == null && !aiFailed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                                    val t = aiText
+                                    if (aiOpen && aiText == null && aiDraft == null && !aiFailed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                                    val t = aiText ?: aiDraft
                                     if (aiOpen && t != null) Text(t, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(top = 4.dp))
                                 }
                             }
@@ -208,6 +210,7 @@ class BrowserActivity : ComponentActivity() {
 
                                         override fun onPageStarted(view: WebView, u: String, favicon: Bitmap?) {
                                             pageHost = Uri.parse(u).host; url = u; blocked = 0
+                                            aiJob?.cancel(); aiDraft = null
                                             aiFor = ""; aiSrc = null; aiText = null
                                             aiOpen = false; aiBusy = false; aiFailed = false
                                         }

@@ -415,13 +415,16 @@ fun ReaderScreen(
             if (s.aiSummary) (result as? ReadResult.Text)?.let { r ->
                 item(key = "ai") {
                     // Collapsed at first; Gemini is only asked when the user opens it.
+                    var draft by remember(article.link) { mutableStateOf<String?>(null) }
                     var summary by remember(article.link) { mutableStateOf<String?>(null) }
                     var open by remember(article.link) { mutableStateOf(false) }
                     var failed by remember(article.link) { mutableStateOf(false) }
                     LaunchedEffect(article.link, r, open) {
                         if (open && summary == null) {
                             failed = false
-                            val got = AiSummary.article(article.link, shown.title, r.paragraphs.joinToString("\n"))
+                            draft = null
+                            val got = AiSummary.article(article.link, shown.title, r.paragraphs.joinToString("\n")) { draft = it }
+                            draft = null
                             if (got == null) failed = true else summary = got
                         }
                     }
@@ -435,7 +438,7 @@ fun ReaderScreen(
                                 stringResource(R.string.ai_summary) + if (open) "  ▲" else "  ▼", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
                             )
-                            val sum = summary
+                            val sum = summary ?: draft
                             if (open && sum == null && failed) Text(
                                 stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp),
