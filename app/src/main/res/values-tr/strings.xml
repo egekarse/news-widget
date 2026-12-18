@@ -219,10 +219,10 @@
     <string name="battery_prompt_yes">Pil ayarlarını aç</string>
     <string name="battery_prompt_no">Şimdi değil</string>
     <string name="update_prompt_title">Kesit’in yeni sürümü hazır</string>
-    <string name="update_prompt_text">%1$d numaralı güncellemeyi şimdi yüklemek ister misin? Ayarların ve kayıtların korunur.</string>
+    <string name="update_prompt_text">Kesit 1.%1$d sürümüne geçmek ister misin? Ayarların ve kayıtların korunur.</string>
     <string name="update_now">Şimdi güncelle</string>
     <string name="update_downloading">Güncelleme indiriliyor…</string>
-    <string name="update_failed">Güncelleme indirilemedi. Ayarlar › Genel bölümünden tekrar deneyebilirsin.</string>
+    <string name="update_failed">Güncelleme indirilemedi. Ayarlar’dan tekrar deneyebilirsin.</string>
     <string name="ok">Tamam</string>
     <string name="set_outlets">Ülkeler ve kaynaklar</string>
     <string name="set_outlets_sub">Ülke sekmeleri, takip ettiğin ve gizlediğin kaynaklar</string>

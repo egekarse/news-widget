@@ -858,6 +858,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         }
     }
 
+    Distribution.Startup(s, screen == Screen.NEWS && opened == null && tour < 0 && !showPlans && drawer.isClosed)
+
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
         screen = if (screen == Screen.READER) backTo else Screen.NEWS

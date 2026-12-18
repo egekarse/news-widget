@@ -4,6 +4,10 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,6 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 
 internal object Distribution {
     fun batterySettings(packageName: String) = Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:$packageName"))
@@ -31,17 +36,77 @@ internal object Distribution {
         activity.lifecycleScope.launch { Updates.latest()?.let { Installer.start(activity, it) } }
     }
 
+    private var available by mutableStateOf<Updates.Release?>(null)
+    private var lastCheck: Long? = null
+
+    private val checkLock = kotlinx.coroutines.sync.Mutex()
+
+    private suspend fun refresh(context: android.content.Context) {
+        checkLock.withLock {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (lastCheck?.let { now - it < 60_000L } == true) return
+            val latest = Updates.latest() ?: return
+            available = latest.takeIf { it.number > Updates.current(context) }
+            lastCheck = now
+        }
+    }
+
+    @Composable
+    fun Startup(s: AppSettings, canShow: Boolean) {
+        val context = LocalContext.current
+        val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        val scope = rememberCoroutineScope()
+        LaunchedEffect(owner) {
+            owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                refresh(context)
+            }
+        }
+        if (!canShow) return
+        val progress by Installer.progress.collectAsState()
+        val ready by Installer.ready.collectAsState()
+        val failed by Installer.failed.collectAsState()
+        if (progress != null) {
+            AlertDialog(onDismissRequest = {}, title = { Text(stringResource(R.string.update_downloading)) },
+                text = { LinearProgressIndicator(progress = { (progress ?: 0) / 100f }, modifier = Modifier.fillMaxWidth()) },
+                confirmButton = { TextButton(onClick = { Installer.cancel() }) { Text(stringResource(R.string.cancel)) } })
+            return
+        }
+        ready?.let { file ->
+            UpdateDialog(stringResource(R.string.update_downloaded), stringResource(R.string.update_ready_text),
+                onInstall = { Installer.install(context, file) }, onLater = { Installer.ready.value = null })
+            return
+        }
+        if (failed) {
+            AlertDialog(onDismissRequest = { Installer.failed.value = false },
+                text = { Text(stringResource(R.string.update_failed)) },
+                confirmButton = { TextButton(onClick = { Installer.failed.value = false }) { Text(stringResource(R.string.done_legal)) } })
+            return
+        }
+        val u = available ?: return
+        var handled by androidx.compose.runtime.saveable.rememberSaveable(u.number) { mutableStateOf(false) }
+        if (handled || s.deferred(u.number)) return
+        val size = if (u.bytes > 0) "\n" + stringResource(R.string.update_size, u.size()) else ""
+        UpdateDialog(stringResource(R.string.update_prompt_title), stringResource(R.string.update_prompt_text, u.number) + size,
+            onInstall = { handled = true; Installer.start(context, u) },
+            onLater = {
+                handled = true
+                scope.launch { context.editApp { it.copy(updateAskedFor = u.number, updateAskedAt = System.currentTimeMillis()) } }
+            })
+    }
+
     @Composable
     fun Prompt(s: AppSettings) {
         val context = LocalContext.current
-        var update by remember { mutableStateOf<Updates.Release?>(null) }
-        LaunchedEffect(Unit) { update = Updates.newer(context) }
-        UpdatePrompt(s, update)
+        LaunchedEffect(Unit) { refresh(context) }
+        UpdatePrompt(s, available)
     }
 
     @Composable
     fun Version() = Hint(stringResource(R.string.version, BuildConfig.VERSION_CODE))
 }
+
+private fun AppSettings.deferred(number: Int) =
+    updateAskedFor == number && System.currentTimeMillis() - updateAskedAt in 0L until 86_400_000L
 
 @Composable
 private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
@@ -66,11 +131,11 @@ private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
         )
         return
     }
-    if (u == null || s.updateAskedFor == u.number && System.currentTimeMillis() - s.updateAskedAt < 86_400_000L) return
+    if (u == null) return
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.update_short, u.number), Modifier.weight(1f), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleSmall)
-            TextButton(onClick = {
+            if (!s.deferred(u.number)) TextButton(onClick = {
                 scope.launch { context.editApp { it.copy(updateAskedFor = u.number, updateAskedAt = System.currentTimeMillis()) } }
             }) { Text(stringResource(R.string.update_later)) }
             Button(onClick = { Installer.start(context, u) }) { Text(stringResource(R.string.update_install)) }
@@ -83,7 +148,7 @@ private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
 private fun UpdateDialog(title: String, text: String, onInstall: () -> Unit, onLater: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onLater) {
         androidx.compose.material3.Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 6.dp) {
-            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                     Icon(painterResource(R.drawable.ic_notification), null, Modifier.padding(14.dp).size(28.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
@@ -94,7 +159,7 @@ private fun UpdateDialog(title: String, text: String, onInstall: () -> Unit, onL
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Spacer(Modifier.height(24.dp))
                 Button(onClick = onInstall, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.update_install)) }
-                TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.not_now)) }
+                TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.update_later)) }
             }
         }
     }

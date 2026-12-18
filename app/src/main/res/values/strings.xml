@@ -219,10 +219,10 @@
     <string name="battery_prompt_yes">Open battery settings</string>
     <string name="battery_prompt_no">Not now</string>
     <string name="update_prompt_title">A new Kesit is ready</string>
-    <string name="update_prompt_text">Version %1$d is ready to install. It brings new features and fixes; your settings and saved stories stay as they are.</string>
+    <string name="update_prompt_text">Update to Kesit 1.%1$d? Your settings and saved stories will be kept.</string>
     <string name="update_now">Update now</string>
     <string name="update_downloading">Downloading the update…</string>
-    <string name="update_failed">The update couldn\'t be downloaded. Try again from Settings > About.</string>
+    <string name="update_failed">The update couldn\'t be downloaded. Try again from Settings.</string>
     <string name="ok">OK</string>
     <string name="set_outlets">Countries and outlets</string>
     <string name="set_outlets_sub">Home country, tabs, outlets, add your own</string>
