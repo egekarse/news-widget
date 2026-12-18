@@ -20,7 +20,7 @@ def screenshot(name):
     (SHOTS / f"{name}.png").write_bytes(png)
 
 
-def find(label, tap=False):
+def find(label, tap=False, control=False):
     deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         time.sleep(1)
@@ -42,6 +42,12 @@ def find(label, tap=False):
                 continue
             if label not in (node.get("text"), node.get("content-desc")):
                 continue
+            if control:
+                parents = {child: parent for parent in root.iter() for child in parent}
+                while node.get("clickable") != "true" and node in parents:
+                    node = parents[node]
+                assert node.get("clickable") == "true", label
+                print("Touch area", label, node.get("bounds"), flush=True)
             print("Found", label, flush=True)
             if tap:
                 x, y, r, b = map(int, re.findall(r"\d+", node.get("bounds")))
@@ -169,8 +175,8 @@ def main():
         adb("shell", "settings", "put", "system", "font_scale", "1.5")
         time.sleep(5)
         for n, label in enumerate(["Sonraki", "Sonraki", "Okumaya başla"]):
-            x, y, r, b = find(label)
-            assert b <= 1060 and b-y >= 96 and r <= 640, (x, y, r, b)
+            x, y, r, b = find(label, control=True)
+            assert b <= 1012 and b-y >= 96 and r <= 640, (x, y, r, b)
             screenshot("compact-setup-" + str(n))
             find(label, tap=True)
         find("Atla")
