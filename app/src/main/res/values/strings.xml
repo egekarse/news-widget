@@ -455,7 +455,6 @@
     <string name="density">Feed layout</string>
     <string name="balanced">Balanced</string>
     <string name="compact">Compact</string>
-    <string name="caught_up">End of the highlights</string>
     <string name="more_today">More stories</string>
     <string name="since_visit">New since your last visit · %1$d</string>
     <string name="coverage_update">New coverage</string>

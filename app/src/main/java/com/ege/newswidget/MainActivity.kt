@@ -1283,13 +1283,9 @@ private fun ArticleList(
             ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions,
                 story.drop(1), s.showImages, s.density,
                 guide = i == 0, allowHeadline = settled && s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
-            if (i + 1 == highlights) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(stringResource(R.string.caught_up), style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (stories.size > highlights) Text(stringResource(R.string.more_today),
-                        style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
-                }
+            if (i + 1 == highlights && stories.size > highlights) {
+                Text(stringResource(R.string.more_today), style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp))
             }
             if ((i + 1) % Ads.EVERY == 0) NativeAdSlot()
         }

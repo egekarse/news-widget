@@ -455,7 +455,6 @@
     <string name="density">Haber görünümü</string>
     <string name="balanced">Dengeli</string>
     <string name="compact">Kompakt</string>
-    <string name="caught_up">Öne çıkanlar burada bitiyor</string>
     <string name="more_today">Diğer gelişmeler</string>
     <string name="since_visit">Son ziyaretinden beri %1$d yeni gelişme</string>
     <string name="coverage_update">Yeni kaynak</string>
