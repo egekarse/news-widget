@@ -154,15 +154,15 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         try {
             val region = Digest.regionNow(ctx, s)
             val top = Feeds.fetchTopic(region, topicOf("TOP")!!)
-            val seen = s.digestSeen.toHashSet()
-            val unseen = top.filter { s.shows(it) && Breaking.norm(it.title) !in seen }
+            val seen = (s.digestSeen + s.notified).toHashSet()
+            val unseen = top.filter { s.shows(it) && Breaking.alertKeys(it).none(seen::contains) }
             // Prefer stories that broke since the last digest, then fill from the rest of the top list.
             val since = s.lastDigestAt - 30 * 60_000L
             val pick = (unseen.filter { s.lastDigestAt == 0L || it.time == 0L || it.time > since } + unseen)
                 .distinctBy { it.link }.take(5)
             val shown = if (pick.isNotEmpty() && Breaking.canNotify(ctx)) Digest.post(ctx, region, pick, s.home) else emptyList()
             ctx.editApp {
-                it.copy(lastDigestAt = System.currentTimeMillis(), digestSeen = it.digestSeen + shown.map { a -> Breaking.norm(a.title) })
+                it.copy(lastDigestAt = System.currentTimeMillis(), digestSeen = it.digestSeen + shown.flatMap(Breaking::alertKeys))
             }
         } catch (e: Exception) {
             if (runAttemptCount < 3) return Result.retry()

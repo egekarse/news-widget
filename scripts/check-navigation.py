@@ -160,7 +160,7 @@ def main():
         find("Kapat", tap=True)
         find("Sadece habere odaklan")
         find("Geri", tap=True)
-        find("Okuma ve dinleme", tap=True)
+        find("Haber görünümü ve okuma", tap=True)
         find("Haber görünümü")
         screenshot("layout-picker")
         for label, name in [("Kompakt", "compact"), ("Dengeli", "balanced")]:

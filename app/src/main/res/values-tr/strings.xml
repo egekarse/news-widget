@@ -229,9 +229,9 @@
     <string name="ok">Tamam</string>
     <string name="set_outlets">Ülkeler ve kaynaklar</string>
     <string name="set_outlets_sub">Ülke sekmeleri, takip ettiğin ve gizlediğin kaynaklar</string>
-    <string name="set_topics">Konular ve filtreler</string>
+    <string name="set_topics">Konular ve kişiselleştirme</string>
     <string name="set_topics_sub">Menüdeki konular ve görmek istemediğin kelimeler</string>
-    <string name="set_reading">Okuma ve dinleme</string>
+    <string name="set_reading">Haber görünümü ve okuma</string>
     <string name="set_reading_sub">Haberler nasıl açılır, resimler, okuma modu</string>
     <string name="set_audio">Dinleme</string>
     <string name="set_audio_sub">Ses hızı ve bülten uzunluğu</string>
@@ -299,7 +299,7 @@
     <string name="err_wrong_login">E-posta ya da şifre yanlış.</string>
     <string name="set_reading_sub2">Okuma modu, ses, çeviri ve yapay zekâ</string>
     <string name="set_general">Genel</string>
-    <string name="set_general_sub">Dil, tema, indirmeler ve pil ayarları</string>
+    <string name="set_general_sub">Dil, tema, indirmeler ve arka plan</string>
     <string name="name">Ad</string>
     <string name="password_new">Şifre oluştur</string>
     <string name="password_again">Şifreni tekrar gir</string>
@@ -497,4 +497,12 @@
     <string name="move_region_down">%1$s sekmesini aşağı taşı</string>
     <string name="remove_region">%1$s sekmesini kaldır</string>
     <string name="google_no_account">Bu telefonda kullanılabilir bir Google hesabı bulunamadı. E-postanla giriş yapabilirsin.</string>
+    <string name="remove_ads">Reklamları kaldır</string>
+    <string name="refreshing_news">Yenileniyor…</string>
+    <string name="full_title">Başlığın tamamını göster</string>
+    <string name="shorten_title">Başlığı daralt</string>
+    <string name="group_feed">Haber akışın</string>
+    <string name="group_app">Uygulama</string>
+    <string name="group_account">Hesap ve üyelik</string>
+    <string name="selected_credit">YZ · %1$s</string>
 </resources>

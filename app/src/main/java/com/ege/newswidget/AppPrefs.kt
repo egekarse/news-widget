@@ -91,6 +91,7 @@ data class AppSettings(
     val muted: List<String> = emptyList(),
     val saved: List<Article> = emptyList(),
     val read: List<String> = emptyList(),
+    val alertsFrom: Long = 0L,
     val notified: List<String> = emptyList(),
     /** Also alert for one outlet's own "son dakika" story, not only stories many outlets carry. */
     val singleBreaking: Boolean = true,
@@ -171,6 +172,7 @@ private object AK {
     val muted = stringPreferencesKey("muted")
     val saved = stringPreferencesKey("saved")
     val read = stringPreferencesKey("read")
+    val alertsFrom = longPreferencesKey("alerts_from")
     val notified = stringPreferencesKey("notified")
     val singleBreaking = booleanPreferencesKey("single_breaking")
     val alertsPerHour = intPreferencesKey("alerts_per_hour")
@@ -232,6 +234,7 @@ fun Preferences.appSettings(): AppSettings {
         muted = lines(this[AK.muted]),
         saved = decode(this[AK.saved]),
         read = lines(this[AK.read]),
+        alertsFrom = this[AK.alertsFrom] ?: 0L,
         notified = lines(this[AK.notified]),
         singleBreaking = this[AK.singleBreaking] ?: d.singleBreaking,
         alertsPerHour = this[AK.alertsPerHour] ?: d.alertsPerHour,
@@ -289,7 +292,8 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.muted] = s.muted.joinToString("\n")
     this[AK.saved] = encode(s.saved)
     this[AK.read] = s.read.takeLast(300).joinToString("\n")
-    this[AK.notified] = s.notified.takeLast(300).joinToString("\n")
+    this[AK.alertsFrom] = s.alertsFrom
+    this[AK.notified] = s.notified.takeLast(600).joinToString("\n")
     this[AK.singleBreaking] = s.singleBreaking
     this[AK.alertsPerHour] = s.alertsPerHour
     this[AK.alertTimes] = s.alertTimes.takeLast(30).joinToString("\n")

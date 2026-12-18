@@ -133,7 +133,9 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) TextButton(onClick = { step-- }) { Text(stringResource(R.string.back)) }
                     Button(onClick = {
-                        if (step < 2) step++ else if (onComplete != null) onComplete() else edit { it.copy(onboarded = true) }
+                        if (step < 2) step++ else if (onComplete != null) onComplete() else edit {
+                            it.copy(onboarded = true, alertsFrom = System.currentTimeMillis())
+                        }
                     }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                         Text(stringResource(if (step == 2) R.string.start_reading else R.string.next))
                     }

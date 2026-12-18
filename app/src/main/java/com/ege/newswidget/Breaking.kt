@@ -88,14 +88,29 @@ object Breaking {
 
     /** Groups headlines that look like the same story, in order. With keepAll, odd ones stand alone. */
     fun cluster(items: List<Article>, keepAll: Boolean = false): List<List<Article>> {
-        val groups = mutableListOf<MutableList<Pair<Article, Set<String>>>>()
-        for (a in items) {
-            val w = words(a.title)
-            if (w.size < 2) { if (keepAll) groups += mutableListOf(a to w); continue }
-            val g = groups.firstOrNull { grp -> grp.first().second.size >= 2 && similar(w, grp.first().second) }
-            if (g != null) g += a to w else groups += mutableListOf(a to w)
+        val groups = mutableListOf<MutableList<Article>>()
+        val anchors = mutableListOf<Set<String>>()
+        val byWord = HashMap<String, MutableList<Int>>()
+        for (article in items) {
+            val terms = words(article.title)
+            if (terms.size < 2 && !keepAll) continue
+            // A match shares at least two terms. Check only plausible anchors,
+            // in original order so ties still go to the first matching story.
+            val hits = HashMap<Int, Int>()
+            if (terms.size >= 2) for (term in terms) {
+                for (index in byWord[term].orEmpty()) hits[index] = (hits[index] ?: 0) + 1
+            }
+            val match = hits.asSequence().filter { it.value >= 2 && similar(terms, anchors[it.key]) }
+                .minOfOrNull { it.key }
+            if (match != null) groups[match].add(article)
+            else {
+                val index = groups.size
+                groups.add(mutableListOf(article))
+                anchors.add(terms)
+                if (terms.size >= 2) for (term in terms) byWord.getOrPut(term) { mutableListOf() }.add(index)
+            }
         }
-        return groups.map { g -> g.map { it.first } }
+        return groups
     }
 
     /** Breaking stories in one country: marked as breaking, or run by many outlets within the hour. */
@@ -116,12 +131,15 @@ object Breaking {
         candidates(top.await(), outlets.await(), searches.awaitAll().flatten(), s, now)
     }
 
+    internal fun alertKeys(a: Article): List<String> =
+        listOf(norm(a.title).trim(), "url:" + AiSummary.key("alert", a.link))
+
     internal fun candidates(top: List<Article>, outlets: List<Article>, tracked: List<Article>,
                             s: AppSettings, now: Long): List<List<Article>> {
         val followed = tracked.map { it.link }.toSet()
         val front = top.take(6).map { it.link }.toSet()
         val eligible = (top + outlets + tracked).distinctBy { it.link }.filter {
-            it.time in (now - HOUR)..(now + 5 * 60000L) && it.link.isNotBlank() && s.shows(it) &&
+            it.time >= s.alertsFrom && it.time in (now - HOUR)..(now + 5 * 60000L) && it.link.isNotBlank() && s.shows(it) &&
                 (it.link in followed || !Gundem.filler(cleanTitle(it.title)))
         }
         return cluster(eligible, keepAll = true).mapNotNull { group ->
@@ -221,6 +239,7 @@ object Breaking {
             .setContentText(gist.ifBlank { cleanTitle(a.title) })
             .setStyle(Notification.BigTextStyle().bigText(gist.ifBlank { cleanTitle(a.title) }))
             .setContentIntent(open)
+            .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .setWhen(if (a.time > 0) a.time else System.currentTimeMillis())
             .setShowWhen(true)
@@ -241,20 +260,20 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val s = ctx.appStore.data.first().appSettings()
         Feeds.custom = s.customMap()
         AiSummary.enabled = s.aiSummary
-        if (!s.breaking || !Breaking.canNotify(ctx)) return Result.success()
+        if (!s.onboarded || !s.breaking || !Breaking.canNotify(ctx)) return Result.success()
         val now = System.currentTimeMillis()
-        val seen = s.notified.toHashSet()
+        val seen = (s.notified + s.digestSeen).toHashSet()
         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
         val quiet = s.quietNights && (hour >= 23 || hour < 7)
         val fresh = mutableListOf<List<Article>>()
         // Stories already alerted, so the same story from another outlet doesn't alert again.
-        val recent = s.notified.takeLast(80).map { Article(it, "", "", 0) }
+        val recent = s.notified.filterNot { it.startsWith("url:") }.takeLast(80).map { Article(it, "", "", 0) }
         val groups = coroutineScope {
             s.breakingRegions.distinct().map { r -> async { Breaking.find(r, s, now) } }.awaitAll()
         }
         for (region in groups) {
             for (story in region) {
-                val keys = story.map { Breaking.norm(it.title) }
+                val keys = story.flatMap(Breaking::alertKeys)
                 val again = keys.any { it in seen } ||
                     story.any { a -> (recent + fresh.flatten()).any { Breaking.sameStory(Article(Breaking.norm(Breaking.cleanTitle(a.title)), "", "", 0), Article(Breaking.norm(Breaking.cleanTitle(it.title)), "", "", 0)) } }
                 if (!again) {
@@ -274,19 +293,20 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 .thenByDescending { st -> st.maxOf { it.time } })
             .take(room)
         val latest = ctx.appStore.data.first().appSettings()
-        if (!latest.breaking || !Breaking.canNotify(ctx)) return Result.success()
+        if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !Breaking.canNotify(ctx)) return Result.success()
         val posted = send.filter { latest.shows(it.first()) }
-        for (story in posted) Breaking.notify(ctx, story)
         // Rate-limited stories remain eligible until they expire.
         val handled = if (quiet) fresh else posted
         if (handled.isNotEmpty()) {
             ctx.editApp {
                 it.copy(
-                    notified = it.notified + handled.flatten().map { a -> Breaking.norm(a.title) },
+                    notified = it.notified + handled.flatten().flatMap(Breaking::alertKeys),
                     alertTimes = (it.alertTimes + posted.map { now }).filter { t -> now - t < 6 * 3_600_000L },
                 )
             }
         }
+        // Persist first: a worker stopped immediately after notify must not replay the alert.
+        for (story in posted) Breaking.notify(ctx, story)
         return Result.success()
     }
 }

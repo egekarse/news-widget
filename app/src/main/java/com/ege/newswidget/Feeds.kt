@@ -72,11 +72,16 @@ object Feeds {
     }
 
     /** All articles of one topic. "Latest" merges the country's own outlets, newest first. */
+    private val requests = FeedRequests()
+
+    private suspend fun rss(url: String, google: Boolean) =
+        requests.load("$google|$url") { parse(get(url, fast = true), google) }
+
     suspend fun fetchTopic(r: Region, t: Topic, preview: ((List<Article>) -> Unit)? = null): List<Article> =
         when {
             t.id == LATEST -> fetchLatest(r, preview)
             r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t, preview)
-            else -> withContext(Dispatchers.IO) { parse(get(googleUrl(r, t)), google = true) }
+            else -> withContext(Dispatchers.IO) { rss(googleUrl(r, t), google = true) }
         }
 
     private val football = Regex("futbol|süper lig|gol |UEFA|FIFA|şampiyonlar ligi|trabzonspor|galatasaray|fenerbahçe|beşiktaş", RegexOption.IGNORE_CASE)
@@ -84,12 +89,12 @@ object Feeds {
 
     private suspend fun sector(r: Region, t: Topic, preview: ((List<Article>) -> Unit)?) = coroutineScope {
         val publishers = TRADE_FEEDS.getValue(t.id)
-        val google = async(Dispatchers.IO) { runCatching { parse(get(googleUrl(r, t)), true) }.getOrDefault(emptyList()) }
+        val google = async(Dispatchers.IO) { runCatching { rss(googleUrl(r, t), true) }.getOrDefault(emptyList()) }
         val now = System.currentTimeMillis()
         val direct = publishers.map { p ->
             async(Dispatchers.IO) {
                 tradeSlots.withPermit {
-                    runCatching { parse(get(p.url), false) }.getOrDefault(emptyList())
+                    runCatching { rss(p.url, false) }.getOrDefault(emptyList())
                         .filter { it.time in (now - 72 * 3600000L)..(now + 900000L) }
                         .filter { t.id != "s:football" || football.containsMatchIn(it.title) }
                         .take(6).map { it.copy(source = p.name, content = "") }
@@ -114,7 +119,7 @@ object Feeds {
         val lists = outlets(r).map { p ->
             async(Dispatchers.IO) {
                 runCatching {
-                    parse(get(p.url), google = p.url.contains("news.google.com")).map { it.copy(source = p.name) }
+                    rss(p.url, google = p.url.contains("news.google.com")).map { it.copy(source = p.name) }
                 }.getOrDefault(emptyList())
             }
         }.withPreview(preview)
@@ -187,10 +192,10 @@ object Feeds {
         return out.values.toList()
     }
 
-    private fun get(u: String): String {
+    private fun get(u: String, fast: Boolean = false): String {
         val c = URL(u).openConnection() as HttpURLConnection
-        c.connectTimeout = 10_000
-        c.readTimeout = 15_000
+        c.connectTimeout = if (fast) 4_000 else 10_000
+        c.readTimeout = if (fast) 6_000 else 15_000
         c.instanceFollowRedirects = true
         c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pulse")
         try {
@@ -206,17 +211,18 @@ object Feeds {
         "EEE, d MMM yyyy HH:mm:ss zzz", "dd MMM yyyy HH:mm:ss Z", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
     )
 
-    private fun parseDate(s: String): Long {
+    private fun parseDate(s: String, formats: MutableMap<String, SimpleDateFormat>): Long {
         val t = s.trim()
         if (t.isEmpty()) return 0L
         for (f in dateFormats) {
-            runCatching { SimpleDateFormat(f, Locale.US).apply { isLenient = false }.parse(t)?.time }
+            runCatching { formats.getOrPut(f) { SimpleDateFormat(f, Locale.US).apply { isLenient = false } }.parse(t)?.time }
                 .getOrNull()?.let { return it }
         }
         return 0L
     }
 
     private fun parse(xml: String, google: Boolean): List<Article> {
+        val formats = mutableMapOf<String, SimpleDateFormat>()
         val p = Xml.newPullParser()
         p.setInput(StringReader(xml.trimStart()))
         val out = mutableListOf<Article>()
@@ -247,7 +253,7 @@ object Feeds {
                     val t = flat(title)
                     val summary = if (google) "" else plain(desc).take(1200)
                     if (image.isEmpty() && !google) image = IMG.find(desc + body)?.groupValues?.get(1).orEmpty()
-                    out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date), summary, body, image, site)
+                    out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date, formats), summary, body, image, site)
                 }
             }
             ev = p.next()

@@ -229,9 +229,9 @@
     <string name="ok">OK</string>
     <string name="set_outlets">Countries and outlets</string>
     <string name="set_outlets_sub">Home country, tabs, outlets, add your own</string>
-    <string name="set_topics">Topics and filters</string>
+    <string name="set_topics">Topics and personalisation</string>
     <string name="set_topics_sub">Categories in the menu, muted words</string>
-    <string name="set_reading">Reading</string>
+    <string name="set_reading">Layout and reading</string>
     <string name="set_reading_sub">How stories open, pictures, reading mode</string>
     <string name="set_audio">Listening</string>
     <string name="set_audio_sub">Speed, how much the briefing reads</string>
@@ -497,4 +497,12 @@
     <string name="move_region_down">Move %1$s down</string>
     <string name="remove_region">Remove %1$s</string>
     <string name="google_no_account">No Google account available on this phone. You can sign in with email.</string>
+    <string name="remove_ads">Remove ads</string>
+    <string name="refreshing_news">Refreshing…</string>
+    <string name="full_title">Show full headline</string>
+    <string name="shorten_title">Collapse headline</string>
+    <string name="group_feed">Your feed</string>
+    <string name="group_app">App</string>
+    <string name="group_account">Account and membership</string>
+    <string name="selected_credit">AI · %1$s</string>
 </resources>
