@@ -58,6 +58,8 @@ def launch(*extras):
 def main():
     SHOTS.mkdir(exist_ok=True)
     adb("install", "-r", "Kesit.apk")
+    # A heads-up alert can intercept the clear button during the search test.
+    adb("shell", "settings", "put", "global", "heads_up_notifications_enabled", "0")
     adb("shell", "dumpsys", "deviceidle", "whitelist", "+" + PACKAGE)
     adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
     adb("shell", "run-as", PACKAGE, "mkdir", "-p", "no_backup")
