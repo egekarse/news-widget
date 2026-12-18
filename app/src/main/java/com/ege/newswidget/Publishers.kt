@@ -145,3 +145,49 @@ val PUBLISHERS: Map<Region, List<Publisher>> = mapOf(
         Publisher("Yeni Bakış", "https://www.yenibakisgazetesi.com/rss"),
     ),
 )
+
+// Queried only when the corresponding topic is requested.
+val TRADE_FEEDS = mapOf(
+    "TECHNOLOGY" to listOf(
+        Publisher("Webrazzi", "https://webrazzi.com/feed/"),
+        Publisher("ShiftDelete.Net", "https://shiftdelete.net/feed"),
+        Publisher("DonanımHaber", "https://donanimhaber.com/rss/tum/"),
+        Publisher("LOG", "https://log.com.tr/feed/"),
+    ),
+    "BUSINESS" to listOf(
+        Publisher("Dünya", "https://www.dunya.com/rss"),
+        Publisher("Ekonomim", "https://www.ekonomim.com/rss"),
+    ),
+    "HEALTH" to listOf(
+        Publisher("Medikal Akademi", "https://www.medikalakademi.com.tr/feed/"),
+    ),
+    "s:aviation" to listOf(
+        Publisher("AirTürkHaber", "https://www.airturkhaber.com/feed/"),
+    ),
+    "s:travel" to listOf(
+        Publisher("Turizm Ajansı", "https://www.turizmajansi.com/rss"),
+    ),
+    "s:startups" to listOf(
+        Publisher("egirişim", "https://egirisim.com/feed/"),
+        Publisher("Webrazzi", "https://webrazzi.com/feed/"),
+    ),
+    "s:defense" to listOf(
+        Publisher("Defence Turk", "https://www.defenceturk.net/feed"),
+        Publisher("SavunmaSanayiST", "https://www.savunmasanayist.com/feed/"),
+    ),
+    "s:energy" to listOf(
+        Publisher("Enerji Günlüğü", "https://www.enerjigunlugu.net/service/rss.php"),
+    ),
+    "s:agriculture" to listOf(
+        Publisher("Tarım Dünyası", "https://www.tarimdunyasi.net/feed/"),
+        Publisher("Tarımdan Haber", "https://www.tarimdanhaber.com/rss"),
+    ),
+    "s:logistics" to listOf(
+        Publisher("Transmedya", "https://www.transmedya.com/rss"),
+        Publisher("MarineDeal News", "https://www.marinedealnews.com/feed/"),
+    ),
+    "s:marketing" to listOf(
+        Publisher("MediaCat", "https://mediacat.com/feed/"),
+        Publisher("Marketing Türkiye", "https://www.marketingturkiye.com.tr/feed/"),
+    ),
+)

@@ -70,6 +70,7 @@ data class AppSettings(
     val sort: SortMode = SortMode.TOP,
     /** Outlets the user added by their website: "REGION<tab>name<tab>feed address" per line. */
     val customOutlets: List<String> = emptyList(),
+    val density: Int = 1,
     val showImages: Boolean = true,
     val offlineAuto: Boolean = true,
     /** No breaking alerts from 23:00 to 07:00. */
@@ -149,6 +150,7 @@ private object AK {
     val briefingLength = stringPreferencesKey("briefing_length")
     val sort = stringPreferencesKey("sort")
     val customOutlets = stringPreferencesKey("custom_outlets")
+    val density = intPreferencesKey("feed_density")
     val showImages = booleanPreferencesKey("show_images")
     val offlineAuto = booleanPreferencesKey("offline_auto")
     val quietNights = booleanPreferencesKey("quiet_nights")
@@ -207,6 +209,7 @@ fun Preferences.appSettings(): AppSettings {
         briefingLength = enumOr(this[AK.briefingLength], d.briefingLength),
         sort = enumOr(this[AK.sort], d.sort),
         customOutlets = lines(this[AK.customOutlets]),
+        density = (this[AK.density] ?: d.density).coerceIn(0, 2),
         showImages = this[AK.showImages] ?: d.showImages,
         offlineAuto = this[AK.offlineAuto] ?: d.offlineAuto,
         quietNights = this[AK.quietNights] ?: d.quietNights,
@@ -261,6 +264,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.briefingLength] = s.briefingLength.name
     this[AK.sort] = s.sort.name
     this[AK.customOutlets] = s.customOutlets.joinToString("\n")
+    this[AK.density] = s.density
     this[AK.showImages] = s.showImages
     this[AK.offlineAuto] = s.offlineAuto
     this[AK.quietNights] = s.quietNights

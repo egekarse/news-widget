@@ -1,6 +1,6 @@
 # Kesit Privacy Policy
 
-Personal Data Protection and Processing Policy · Version 1.0 · Last updated: 17 December 2026
+Personal Data Protection and Processing Policy · Version 1.1 · Last updated: 18 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -96,7 +96,7 @@ Your personal data is collected in electronic form, by fully or partly automated
 | Competent public authorities and institutions and judicial bodies | Data required by the request | Fulfilment of legal obligations | Türkiye |
 | Legal and financial advisers | Data required by the dispute or the matter | Legal and financial advice, tax obligations | Türkiye |
 
-For AI Summaries, only the publicly available text of the news item is sent to Google; your name, email address, settings or interests are not sent with this request.
+For AI Summaries and the selection of a sentence from the article in place of some headlines, only the publicly available text of the news item is sent to Google; your name, email address, settings or interests are not sent with this request.
 
 ### 8.2. Transfer abroad
 

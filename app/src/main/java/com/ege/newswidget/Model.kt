@@ -69,6 +69,12 @@ val PRESET_TOPICS = listOf(
     Topic("s:gaming", R.string.topic_gaming, queries = q("video games", "video oyunları", "videojuegos", "Videospiele", "jeux vidéo", "videogiochi")),
     Topic("s:cars", R.string.topic_cars, queries = q("cars", "otomobil", "coches", "Autos", "automobile", "auto")),
     Topic("s:space", R.string.topic_space, queries = q("space exploration", "uzay", "espacio", "Raumfahrt", "espace", "spazio")),
+    Topic("s:startups", R.string.topic_startups, queries = mapOf("tr" to "Girişimler", "en" to "Startups")),
+    Topic("s:energy", R.string.topic_energy, queries = mapOf("tr" to "Enerji", "en" to "Energy")),
+    Topic("s:defense", R.string.topic_defense, queries = mapOf("tr" to "Savunma sanayii", "en" to "Defence industry")),
+    Topic("s:agriculture", R.string.topic_agriculture, queries = mapOf("tr" to "Tarım", "en" to "Agriculture")),
+    Topic("s:logistics", R.string.topic_logistics, queries = mapOf("tr" to "Lojistik", "en" to "Logistics")),
+    Topic("s:marketing", R.string.topic_marketing, queries = mapOf("tr" to "Pazarlama", "en" to "Marketing")),
     Topic("s:culture", R.string.topic_culture, queries = q("culture", "kültür sanat", "cultura", "Kultur", "culture", "cultura")),
 )
 

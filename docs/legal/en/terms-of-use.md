@@ -1,6 +1,6 @@
 # Kesit User Agreement and Terms of Use
 
-Version 1.0 · Last updated: 17 December 2026
+Version 1.1 · Last updated: 18 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -69,7 +69,7 @@ In this Agreement and in the other texts relating to Kesit, the following terms 
 
 ## 8. AI Summaries and Translations
 
-8.1. AI Summaries and Translations are generated automatically without human review. They may be incomplete, inaccurate or differ from the meaning of the news item. The news item as published by the Source is authoritative.
+8.1. AI Summaries and Translations are generated automatically without human review. They may be incomplete, inaccurate or differ from the meaning of the news item. The news item as published by the Source is authoritative. Some feed headlines may be replaced by an AI-selected sentence from the article. The sentence may lack context. Tap the selection label to see the original headline.
 
 8.2. AI Summaries and Translations do not constitute legal, financial, medical or investment advice. Before making a decision, the User should rely on the original news item and, where necessary, on expert opinion.
 

@@ -7,7 +7,7 @@ object Gundem {
             "saat kaçta|hangi kanalda|canlı izle|şifresiz|burç|namaz vakt|ezan vakt|imsakiye|iftar vakt|sahur vakt|çekiliş sonuç|" +
             "milli piyango|şans topu|sayısal loto|on numara|süper loto|nöbetçi eczane|elektrik kesinti|su kesinti|kimdir|kaç yaşında|" +
             "nereli|evli mi|yeni bölüm|fragman|reyting|ne demek|anlamı ne|tarifi|puan durumu|başvuru şart|açıklandı mı|maç özeti|" +
-            "hangi gün|tatil mi|okullar tatil|güncel liste|altın fiyatları|döviz kurları|bugün hava nasıl|izle\\b|bedava)",
+            "hangi gün|tatil mi|okullar tatil|güncel liste|borsa güne|döviz fiyatları|altın fiyatları|döviz kurları|bugün hava nasıl|izle\\b|bedava)",
         RegexOption.IGNORE_CASE,
     )
     private val QUESTION = Regex("\\b(mi|mı|mu|mü|nedir|kimdir|nerede|kaç)\\b[^.!]*\\?\\s*$", RegexOption.IGNORE_CASE)
@@ -20,29 +20,39 @@ object Gundem {
         return shouting || FILLER.containsMatchIn(title) || QUESTION.containsMatchIn(title) || SEO_TAIL.containsMatchIn(title)
     }
 
-    /** Google's own top block, shown first while the outlets load: no showbiz or sports. */
-    fun light(t: List<Article>) = t.filter { Classify.of(it) == null }.take(15)
+    private val bait = Regex("inanamayacaksınız|şoke etti|herkes bunu konuşuyor|bakın (ne|kim)|bunu (yapan|duyan)|işte (o|detaylar)|ortalık karıştı|görenler|ağızları açık|nefesler tutuldu|şok gelişme|yer yerinden|[!?]{2,}", RegexOption.IGNORE_CASE)
+    private val impact = Regex("kredi kartı.*(yapılandır|düzenleme)|vergi sistemi|yaptırım paketi|faiz karar|politika faiz|merkez bankası|asgari ücret|ateşkes|sıkıyönetim|seçim sonuç|olağanüstü hal|tahliye kararı|tsunami|[5-9][,.][0-9] büyüklüğünde deprem|meclis.*kabul edildi|salgın ilan", RegexOption.IGNORE_CASE)
 
-    fun rank(t: List<Article>, o: List<Article>): List<Article> {
-        class Story(val a: Article, val same: List<Article>, val score: Float)
-        val used = HashSet<String>()
-        val stories = mutableListOf<Story>()
-        t.forEachIndexed { i, a ->
-            if (a.link in used) return@forEachIndexed
-            val same = o.filter { it.link !in used && Breaking.sameStory(a, it) }
-            used += a.link; used += same.map { it.link }
-            val outlets = (same.map { it.source } + a.source).distinct().size
-            val kind = Classify.of(a)
-            // Lower down Google's list are its section picks (tech, showbiz, sport): kept only with wide coverage.
-            if (kind != null && outlets < 4) return@forEachIndexed
-            if (i >= 12 && outlets < 2) return@forEachIndexed
-            stories += Story(a, same, outlets * 1.5f + maxOf(0, 14 - i) * 0.4f)
+    fun vague(title: String) = title.length > 110 || bait.containsMatchIn(title) || title.endsWith("?")
+
+    fun light(t: List<Article>) = rank(t.take(15), emptyList()).filter { Classify.of(it) == null }.take(15)
+
+    fun rank(t: List<Article>, o: List<Article>, now: Long = System.currentTimeMillis()): List<Article> {
+        val order = t.mapIndexed { i, a -> a.link to i }.toMap()
+        val pool = (t + o).distinctBy { it.link }.filter {
+            it.link.isNotBlank() && !filler(it.title) &&
+                (it.time == 0L || it.time in (now - 36 * 3600000L)..(now + 900000L))
         }
-        // Big stories Google hasn't put up yet: three or more of the country's outlets on it.
-        for (g in Breaking.cluster(o.filter { it.link !in used })) {
-            val outlets = g.map { it.source }.distinct().size
-            if (outlets >= 3 && Classify.of(g.first()) == null) stories += Story(g.first(), g.drop(1), outlets * 1.5f)
-        }
-        return stories.sortedByDescending { it.score }.take(30).flatMap { st -> listOf(st.a) + st.same.distinctBy { it.source }.take(4) }
+        fun source(a: Article) = Breaking.norm(a.source).filter { it.isLetterOrDigit() }.removeSuffix("comtr").removeSuffix("com")
+        return Breaking.cluster(pool, keepAll = true).mapNotNull { group ->
+            val sources = group.map(::source).filter { it.isNotEmpty() }.distinct().size
+            val pos = group.minOf { order[it.link] ?: Int.MAX_VALUE }
+            val headline = group.minBy { (if (vague(it.title)) 10 else 0) +
+                (if (it.summary.isBlank()) 1 else 0) + (if (it.time == 0L) 1 else 0) + (if (Breaking.cleanTitle(it.title) != it.title) 2 else 0) }
+            val publicInterest = impact.containsMatchIn(headline.title)
+            if (Classify.of(headline) != null && sources < 4) return@mapNotNull null
+            if (pos == Int.MAX_VALUE && sources < (if (publicInterest) 2 else 3)) return@mapNotNull null
+            if (pos >= 12 && sources < 2 || sources < 2 && vague(headline.title)) return@mapNotNull null
+            val newest = group.maxOf { it.time }
+            val age = if (newest == 0L) 15f else (now - newest).coerceAtLeast(0L) / 3600000f
+            // Reprints still appear as alternatives, with a smaller contribution to rank.
+            val variants = group.distinctBy { Breaking.norm(Breaking.cleanTitle(it.title)) }.size
+            val coverage = sources.coerceAtMost(5) * 0.7f + minOf(variants, sources, 5) * 0.5f
+            val prominence = (12 - pos).coerceAtLeast(0) * 0.18f
+            val niche = if (Classify.of(headline) != null) 3f else 0f
+            val score = coverage + prominence - age * 0.14f - niche +
+                (if (publicInterest) 1.7f else 0f) - (if (vague(headline.title)) 3f else 0f)
+            score to (listOf(headline) + group.sortedByDescending { it.time }).distinctBy(::source)
+        }.sortedByDescending { it.first }.take(30).flatMap { it.second }
     }
 }

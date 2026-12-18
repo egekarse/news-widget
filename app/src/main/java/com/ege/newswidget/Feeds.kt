@@ -4,6 +4,7 @@ import android.text.Html
 import android.util.Xml
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
@@ -71,7 +72,33 @@ object Feeds {
 
     /** All articles of one topic. "Latest" merges the country's own outlets, newest first. */
     suspend fun fetchTopic(r: Region, t: Topic): List<Article> =
-        if (t.id == LATEST) fetchLatest(r) else withContext(Dispatchers.IO) { parse(get(googleUrl(r, t)), google = true) }
+        when {
+            t.id == LATEST -> fetchLatest(r)
+            r == Region.TURKIYE && (t.id in TRADE_FEEDS || t.id == "s:economy") -> sector(r, t)
+            else -> withContext(Dispatchers.IO) { parse(get(googleUrl(r, t)), google = true) }
+        }
+
+    private val tradeSlots = kotlinx.coroutines.sync.Semaphore(5)
+
+    private suspend fun sector(r: Region, t: Topic) = coroutineScope {
+        val publishers = TRADE_FEEDS.getValue(if (t.id == "s:economy") "BUSINESS" else t.id)
+        val google = async(Dispatchers.IO) { runCatching { parse(get(googleUrl(r, t)), true) }.getOrDefault(emptyList()) }
+        val now = System.currentTimeMillis()
+        val direct = publishers.map { p ->
+            async(Dispatchers.IO) {
+                tradeSlots.withPermit {
+                    runCatching { parse(get(p.url), false) }.getOrDefault(emptyList())
+                        .filter { it.time in (now - 72 * 3600000L)..(now + 900000L) }
+                        .take(6).map { it.copy(source = p.name, content = "") }
+                }
+            }
+        }.awaitAll()
+        val feeds = listOf(google.await()) + direct
+        check(feeds.any { it.isNotEmpty() }) { "No feeds for ${t.id}" }
+        // Interleave instead of burying small publishers under Google's longer feed.
+        (0 until feeds.maxOf { it.size }).flatMap { i -> feeds.mapNotNull { it.getOrNull(i) } }
+            .distinctBy { it.link }
+    }
 
     /** Google News search, optionally limited to a time window like "1h". */
     suspend fun search(r: Region, q: String, window: String? = null): List<Article> = withContext(Dispatchers.IO) {
@@ -89,7 +116,7 @@ object Feeds {
             }
         }.awaitAll()
         check(lists.any { it.isNotEmpty() }) { "No outlets answered for ${r.name}" }
-        lists.flatten().distinctBy { it.title.lowercase() }.sortedByDescending { it.time }
+        lists.flatten().distinctBy { it.link }.sortedByDescending { it.time }
     }
 
     /**
