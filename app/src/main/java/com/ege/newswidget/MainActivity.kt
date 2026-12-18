@@ -974,18 +974,18 @@ private fun NewsScreen(
                 }
             }
             if (topic.id == ForYou.ID) {
-                FeedView(personalKey(s), s, actions) {
-                    ForYou.build(context, s).let { l -> if (s.translate) Translate.list(context, l) else l }
+                FeedView(personalKey(s), s, actions) { show ->
+                    ForYou.build(context, s, show).let { l -> if (s.translate) { show(l); Translate.list(context, l) } else l }
                 }
                 return@Column
             }
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
                 // Other countries' news in Turkish, unless the user chose the original languages.
                 val translate = s.translate && (r.lang != "tr" || topic.id in setOf("s:space", "s:gaming"))
                 FeedView(feedKey(topic.id, r, tabs, s.translate), s, actions) { show ->
-                    val list = if (topic.id == "TOP") Feeds.topWithOutlets(r, if (translate) { _ -> } else show) else Feeds.fetchTopic(r, topic)
-                    if (translate) Translate.list(context, list) else list
+                    val list = if (topic.id == "TOP") Feeds.topWithOutlets(r, show) else Feeds.fetchTopic(r, topic, show)
+                    if (translate) { show(list); Translate.list(context, list) } else list
                 }
             }
         }
@@ -999,14 +999,22 @@ private object NewsCache {
     private fun file(context: Context, key: String) =
         java.io.File(context.cacheDir, "feeds").apply { mkdirs() }.resolve(key.hashCode().toString() + ".txt")
 
-    fun load(context: Context, key: String): Pair<Long, List<Article>>? = map[key] ?: runCatching {
-        val f = file(context, key)
-        if (!f.exists()) null else (f.lastModified() to decode(f.readText())).also { map[key] = it }
-    }.getOrNull()
+    suspend fun load(context: Context, key: String): Pair<Long, List<Article>>? {
+        map[key]?.let { return it }
+        val disk = withContext(Dispatchers.IO) {
+            runCatching {
+                val f = file(context, key)
+                if (!f.exists()) null else f.lastModified() to decode(f.readText())
+            }.getOrNull()
+        }
+        return map[key] ?: disk?.also { map[key] = it }
+    }
 
-    fun save(context: Context, key: String, list: List<Article>, fresh: Boolean = true) {
-        map[key] = (if (fresh) System.currentTimeMillis() else 0L) to list
-        runCatching { file(context, key).apply { writeText(encode(list)); if (!fresh) setLastModified(0L) } }
+    suspend fun save(context: Context, key: String, list: List<Article>) {
+        map[key] = System.currentTimeMillis() to list
+        withContext(Dispatchers.IO) {
+            runCatching { file(context, key).writeText(encode(list)) }
+        }
     }
 }
 
@@ -1047,16 +1055,15 @@ private fun FeedView(
         loading = true; failed = false
         runCatching {
             fetch { early ->
-                if (articles == null) {
+                if (articles.isNullOrEmpty() && early.any { s.shows(it) }) {
                     articles = early
-                    // Kept for offline use too, marked old so it's refreshed next time.
-                    NewsCache.save(context, key, early, fresh = false)
+                    NewsCache.map[key] = 0L to early
                 }
             }
         }
             .onSuccess {
                 if (it.isEmpty() && !articles.isNullOrEmpty() && !key.startsWith("search|")) failed = true
-                else { NewsCache.save(context, key, it); articles = it }
+                else { articles = it; NewsCache.save(context, key, it) }
             }
             .onFailure {
                 if (it is kotlinx.coroutines.CancellationException) throw it

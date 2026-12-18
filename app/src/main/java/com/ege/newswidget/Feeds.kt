@@ -3,6 +3,7 @@ package com.ege.newswidget
 import android.text.Html
 import android.util.Xml
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.awaitAll
@@ -71,17 +72,17 @@ object Feeds {
     }
 
     /** All articles of one topic. "Latest" merges the country's own outlets, newest first. */
-    suspend fun fetchTopic(r: Region, t: Topic): List<Article> =
+    suspend fun fetchTopic(r: Region, t: Topic, preview: ((List<Article>) -> Unit)? = null): List<Article> =
         when {
-            t.id == LATEST -> fetchLatest(r)
-            r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t)
+            t.id == LATEST -> fetchLatest(r, preview)
+            r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t, preview)
             else -> withContext(Dispatchers.IO) { parse(get(googleUrl(r, t)), google = true) }
         }
 
     private val football = Regex("futbol|süper lig|gol |UEFA|FIFA|şampiyonlar ligi|trabzonspor|galatasaray|fenerbahçe|beşiktaş", RegexOption.IGNORE_CASE)
     private val tradeSlots = kotlinx.coroutines.sync.Semaphore(5)
 
-    private suspend fun sector(r: Region, t: Topic) = coroutineScope {
+    private suspend fun sector(r: Region, t: Topic, preview: ((List<Article>) -> Unit)?) = coroutineScope {
         val publishers = TRADE_FEEDS.getValue(t.id)
         val google = async(Dispatchers.IO) { runCatching { parse(get(googleUrl(r, t)), true) }.getOrDefault(emptyList()) }
         val now = System.currentTimeMillis()
@@ -94,8 +95,8 @@ object Feeds {
                         .take(6).map { it.copy(source = p.name, content = "") }
                 }
             }
-        }.awaitAll()
-        val feeds = listOf(google.await()) + direct
+        }
+        val feeds = (listOf(google) + direct).withPreview(preview)
         check(feeds.any { it.isNotEmpty() }) { "No feeds for ${t.id}" }
         // Interleave instead of burying small publishers under Google's longer feed.
         (0 until feeds.maxOf { it.size }).flatMap { i -> feeds.mapNotNull { it.getOrNull(i) } }
@@ -109,14 +110,14 @@ object Feeds {
     }
 
     /** Every outlet of the country at once; one that fails is skipped. */
-    suspend fun fetchLatest(r: Region): List<Article> = coroutineScope {
+    suspend fun fetchLatest(r: Region, preview: ((List<Article>) -> Unit)? = null): List<Article> = coroutineScope {
         val lists = outlets(r).map { p ->
             async(Dispatchers.IO) {
                 runCatching {
                     parse(get(p.url), google = p.url.contains("news.google.com")).map { it.copy(source = p.name) }
                 }.getOrDefault(emptyList())
             }
-        }.awaitAll()
+        }.withPreview(preview)
         check(lists.any { it.isNotEmpty() }) { "No outlets answered for ${r.name}" }
         lists.flatten().distinctBy { it.link }.sortedByDescending { it.time }
     }
@@ -131,10 +132,30 @@ object Feeds {
      * holiday?") are left out, and so are showbiz and sports unless nearly everyone covers them. Without Google, the
      * stories several outlets carry stand in; never the outlets' raw latest list.
      */
-    suspend fun topWithOutlets(r: Region, showEarly: (List<Article>) -> Unit = {}): List<Article> = coroutineScope {
+    suspend fun topWithOutlets(r: Region, showEarly: ((List<Article>) -> Unit)? = null): List<Article> = coroutineScope {
+        val shown = java.util.concurrent.atomic.AtomicBoolean()
+        val local = async {
+            val partial = mutableListOf<Article>()
+            val preview: ((List<Article>) -> Unit)? = if (showEarly == null) null else { batch ->
+                if (!shown.get() && partial.size < 100) {
+                    partial += batch.take(25)
+                    if (partial.size > 25) {
+                        val snapshot = partial.toList()
+                        launch {
+                            val ranked = withContext(Dispatchers.Default) { Gundem.rank(emptyList(), snapshot) }
+                            if (ranked.isNotEmpty() && shown.compareAndSet(false, true)) showEarly(ranked)
+                        }
+                    }
+                }
+            }
+            runCatching { fetchLatest(r, preview) }.getOrDefault(emptyList())
+        }
         val t = fresh(runCatching { fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())).filterNot { Gundem.filler(it.title) }
-        if (t.isNotEmpty()) withContext(Dispatchers.Main) { showEarly(Gundem.light(t)) }
-        val o = runCatching { fetchLatest(r) }.getOrDefault(emptyList()).filterNot { Gundem.filler(it.title) }
+        if (showEarly != null && !shown.get() && t.isNotEmpty()) {
+            val first = withContext(Dispatchers.Default) { Gundem.light(t) }
+            if (first.isNotEmpty() && shown.compareAndSet(false, true)) showEarly(first)
+        }
+        val o = local.await().filterNot { Gundem.filler(it.title) }
         withContext(Dispatchers.Default) { Gundem.rank(t, o) }.ifEmpty { error("No news for ${r.name}") }
     }
 
@@ -248,4 +269,19 @@ object Feeds {
         val i = t.lastIndexOf(" - ")
         return if (i > 0) t.substring(0, i) else t
     }
+}
+
+// Deliver completed batches in the caller context. Keep publisher order for the final ranking.
+internal suspend fun <T> List<kotlinx.coroutines.Deferred<List<T>>>.withPreview(
+    preview: ((List<T>) -> Unit)?,
+): List<List<T>> = coroutineScope {
+    if (preview != null) {
+        val completed = kotlinx.coroutines.channels.Channel<List<T>>(capacity = size)
+        for (job in this@withPreview) launch { completed.send(job.await()) }
+        repeat(this@withPreview.size) {
+            val batch = completed.receive()
+            if (batch.isNotEmpty()) preview(batch)
+        }
+    }
+    this@withPreview.awaitAll()
 }
