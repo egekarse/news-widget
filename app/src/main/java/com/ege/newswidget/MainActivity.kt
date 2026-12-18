@@ -783,7 +783,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         stringResource(R.string.topics),
                         modifier = Modifier.padding(start = 28.dp, top = 12.dp, bottom = 8.dp),
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.secondary,
                     )
                     topics.forEach { t ->
                         NavigationDrawerItem(
@@ -1135,7 +1135,7 @@ private fun ArticleList(
     LazyColumn(Modifier.fillMaxSize()) {
         if (agenda && updates > 0 && settled) item {
             Text(stringResource(R.string.since_visit, updates), style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
+                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
         }
         itemsIndexed(stories) { i, story ->
             val a = story.first()
@@ -1156,7 +1156,7 @@ private fun ArticleList(
             item {
                 Text(
                     stringResource(if (showQuiet) R.string.less_relevant_hide else R.string.less_relevant_show, quiet.size),
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.fillMaxWidth().clickable { showQuiet = !showQuiet }.padding(16.dp),
                 )
             }
@@ -1225,7 +1225,7 @@ private fun ArticleRow(
             if (meta.isNotBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (!read && newSince > 0 && a.time > newSince) {
                     Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.primary))
+                        .background(Color(0xFFEB4E2D)))
                 }
                 Text(meta, fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -1233,7 +1233,7 @@ private fun ArticleRow(
             if (sources.isNotEmpty()) {
                 Text(
                     stringResource(R.string.more_outlets, sources.size) + "  " + if (expanded) "▲" else "▼",
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.clickable { expanded = !expanded }.padding(vertical = 9.dp),
                 )
             }

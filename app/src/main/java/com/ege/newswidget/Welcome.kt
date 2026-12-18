@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /** First run: pick a home country, topics and alerts, then start reading. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
     val context = LocalContext.current
@@ -86,27 +88,30 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                 }
                 Text(stringResource(R.string.selected_count, s.topics.size), style = MaterialTheme.typography.labelLarge)
                 val cards = PRESET_TOPICS.filter { it.id != ForYou.ID }
-                val columns = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.25f) 2 else 3
-                cards.chunked(columns).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { topic ->
-                            val selected = topic.id in s.topics
-                            Surface(
-                                selected = selected, modifier = Modifier.weight(1f),
-                                onClick = { edit { old ->
-                                    val ids = if (topic.id in old.topics) old.topics - topic.id else old.topics + topic.id
-                                    if (ids.isEmpty()) old else old.copy(topics = ids)
-                                } },
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    cards.forEach { topic ->
+                        val selected = topic.id in s.topics
+                        Surface(
+                            selected = selected,
+                            onClick = { edit { old ->
+                                val ids = if (topic.id in old.topics) old.topics - topic.id else old.topics + topic.id
+                                if (ids.isEmpty()) old else old.copy(topics = ids)
+                            } },
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Row(
+                                Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Column(Modifier.heightIn(min = 60.dp).padding(8.dp), verticalArrangement = Arrangement.Center) {
-                                    Text(if (selected) "✓" else "＋", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.labelMedium)
-                                    Text(topicName(topic), style = MaterialTheme.typography.labelLarge)
-                                }
+                                Text(if (selected) "✓" else "＋", Modifier.width(18.dp).clearAndSetSemantics {}, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelMedium)
+                                Text(topicName(topic), style = MaterialTheme.typography.labelLarge)
                             }
                         }
-                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
                 }
@@ -152,7 +157,7 @@ private fun WelcomeChoice(title: String, summary: String, expanded: Boolean, tog
                         Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(stringResource(if (expanded) R.string.collapse_choice else R.string.edit_choice),
-                        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                        color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
                 }
             }
             AnimatedVisibility(expanded) {
@@ -167,7 +172,7 @@ internal val LocalTour = androidx.compose.runtime.compositionLocalOf { -1 }
 @Composable
 internal fun tourFocus(index: Int): Modifier =
     if (index >= 0 && LocalTour.current == index)
-        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+        Modifier.border(2.dp, Color(0xFFEB4E2D), RoundedCornerShape(16.dp))
     else Modifier
 
 @Composable
@@ -175,9 +180,9 @@ internal fun FeedGuide(step: Int, change: (Int) -> Unit) {
     val hints = listOf(R.string.tour_sources, R.string.tour_tabs, R.string.tour_follow, R.string.tour_save, R.string.tour_library)
     androidx.activity.compose.BackHandler { change(-1) }
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer) {
+        color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text("${step + 1} / ${hints.size}   " + stringResource(R.string.quick_tour), style = MaterialTheme.typography.labelLarge)
+            Text("${step + 1} / ${hints.size}   " + stringResource(R.string.quick_tour), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
             Text(stringResource(hints[step]), style = MaterialTheme.typography.bodyMedium)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { change(-1) }) { Text(stringResource(R.string.skip_tour)) }

@@ -3,7 +3,6 @@ package com.ege.newswidget
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.heightIn
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,8 +27,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,24 +37,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun AppTheme(mode: AppThemeMode = AppThemeMode.WALLPAPER, content: @Composable () -> Unit) {
-    val ctx = LocalContext.current
     val dark = when (mode) {
         AppThemeMode.WALLPAPER -> isSystemInDarkTheme()
         AppThemeMode.LIGHT -> false
         AppThemeMode.DARK, AppThemeMode.BLACK -> true
     }
-    var scheme = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> darkColorScheme()
-        else -> lightColorScheme()
-    }
-    if (mode == AppThemeMode.BLACK) scheme = scheme.copy(background = Color.Black, surface = Color.Black)
+    val scheme = kesitColors(dark, mode == AppThemeMode.BLACK)
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
@@ -211,5 +201,32 @@ fun TopicPicker(selected: List<String>, onChange: (List<String>) -> Unit) {
         custom.map { it.keyword.orEmpty() },
         onRemove = { toggle(keywordTopicId(it)) },
         onAdd = { val id = keywordTopicId(it); if (id !in selected) onChange(selected + id) },
+    )
+}
+
+// docs/brand: use deeper/lighter orange for readable text on tinted surfaces.
+internal fun kesitColors(dark: Boolean, black: Boolean = false): androidx.compose.material3.ColorScheme {
+    fun tone(light: Long, night: Long) = Color(if (dark) night else light)
+    val ink = tone(0xFF111317, 0xFFF4F1EA)
+    val page = if (black) Color.Black else tone(0xFFFFFEFA, 0xFF111317)
+    val panel = tone(0xFFF4F1EA, 0xFF23262B)
+    val accent = tone(0xFFA23015, 0xFFFF997B)
+    val selected = tone(0xFFFFE6DC, 0xFF47261F)
+    return (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = ink, onPrimary = tone(0xFFFFFFFF, 0xFF111317),
+        primaryContainer = selected, onPrimaryContainer = accent, inversePrimary = page,
+        secondary = accent, onSecondary = page,
+        secondaryContainer = selected, onSecondaryContainer = accent,
+        tertiary = accent, onTertiary = page,
+        tertiaryContainer = selected, onTertiaryContainer = accent,
+        background = page, onBackground = ink, surface = page, onSurface = ink,
+        surfaceVariant = panel, onSurfaceVariant = tone(0xFF56514B, 0xFFCAC4BD),
+        surfaceTint = Color.Transparent, inverseSurface = ink, inverseOnSurface = page,
+        outline = tone(0xFF79736C, 0xFF99938D), outlineVariant = tone(0xFFDEDAD3, 0xFF414349),
+        surfaceBright = tone(0xFFFFFFFF, 0xFF383A40), surfaceDim = tone(0xFFE2DFD9, 0xFF111317),
+        surfaceContainerLowest = tone(0xFFFFFFFF, 0xFF0C0D10),
+        surfaceContainerLow = panel, surfaceContainer = panel,
+        surfaceContainerHigh = tone(0xFFEEEAE3, 0xFF2B2E33),
+        surfaceContainerHighest = tone(0xFFE7E3DC, 0xFF34373D),
     )
 }

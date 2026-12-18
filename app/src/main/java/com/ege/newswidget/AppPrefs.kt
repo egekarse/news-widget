@@ -13,7 +13,8 @@ import androidx.datastore.preferences.preferencesDataStore
 val Context.appStore by preferencesDataStore("app")
 
 enum class AppThemeMode(val labelRes: Int) {
-    WALLPAPER(R.string.theme_wallpaper), LIGHT(R.string.theme_light), DARK(R.string.theme_dark), BLACK(R.string.theme_black),
+    // Keep the persisted key for automatic light/dark mode.
+    WALLPAPER(R.string.theme_system), LIGHT(R.string.theme_light), DARK(R.string.theme_dark), BLACK(R.string.theme_black),
 }
 
 /** How many different outlets must run a story within the hour for an alert. */
