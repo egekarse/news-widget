@@ -106,6 +106,7 @@ Transfers to Google abroad require a separate legal basis under Article 9 of the
 
 Kesit retrieves news and files by connecting directly from your device to the relevant service, not through the Developer's server. In these connections, your IP address and your device's standard connection information reach the relevant service, and these services are subject to their own privacy policies:
 
+- To retrieve publisher icons, Kesit sends the publisher domain to Google (Google LLC). This request does not include the story URL or headline. Google can see your IP address when you connect.
 - Google News (Google LLC): when news lists are retrieved. The topics you follow and the keywords you specify for notifications are passed to Google News as search terms so that the relevant news can be found.
 - Source websites: when news lists, images and news texts are retrieved and when a news item is opened in the In-App Browser.
 - GitHub (GitHub, Inc.): when the voice models that run on the device are downloaded for Kesit.

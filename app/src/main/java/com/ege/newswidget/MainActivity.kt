@@ -117,6 +117,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CoroutineScope
@@ -1314,6 +1315,25 @@ private fun ArticleList(
 private var newSince = 0L
 
 @Composable
+private fun OutletLogo(article: Article, showImages: Boolean) {
+    if (article.source.isBlank()) return
+    val icon = remember(article.site, article.link, showImages) {
+        if (showImages) article.icon else ""
+    }
+    var failed by remember(icon) { mutableStateOf(false) }
+    Box(Modifier.padding(end = 5.dp).size(16.dp).clip(RoundedCornerShape(4.dp))
+        .background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+        if (icon.isNotEmpty() && !failed) {
+            AsyncImage(model = icon, contentDescription = null, modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit, onError = { failed = true })
+        } else {
+            Text(article.source.trim().take(1), Modifier.clearAndSetSemantics { },
+                fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
 private fun ArticleRow(
     a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions,
     others: List<Article> = emptyList(),
@@ -1376,6 +1396,7 @@ private fun ArticleRow(
                     Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp))
                         .background(Color(0xFFEB4E2D)))
                 }
+                OutletLogo(a, showImages)
                 val credit = if (selected != null && !original && allowHeadline) stringResource(R.string.selected_credit, meta) else meta
                 Text(credit, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1394,7 +1415,10 @@ private fun ArticleRow(
                             Modifier.fillMaxWidth().clickable { actions.open(o, listOf(a) + others - o) }
                                 .padding(top = 8.dp),
                         ) {
-                            Text(o.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                OutletLogo(o, showImages)
+                                Text(o.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            }
                             Text(o.title, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
