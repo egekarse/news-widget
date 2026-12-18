@@ -8,7 +8,9 @@ Türkçe sekiz belge ile İngilizce karşılıkları aynı işleyişi anlatır. 
 
 ## İlk açılış ve üyelik
 
-Play sürümünde yaş beyanı ve sözleşme kabulü için boş başlayan bir kutu bulunur. Aydınlatma metni ve gizlilik politikası ilk açılışta ve hesap ekranında sunulur. KVKK metni bir izin kutusuna bağlanmaz. Kişiselleştirilmiş reklamlar ayrı ve varsayılan olarak kapalıdır. Açık rıza metnini, kullanıcı arayüzünü ve Google tarafından sunulabilen ek seçim ekranını birlikte inceleyin.
+İlk açılışta yaş beyanı ve sözleşme kabulü için boş başlayan bir kutu bulunur. Aydınlatma metni ve gizlilik politikası ilk açılışta ve hesap ekranında sunulur. KVKK metni bir izin kutusuna bağlanmaz. Kişiselleştirilmiş reklamlar ayrı ve varsayılan olarak kapalıdır. Reklam başlığı veya kapalı anahtar rıza metnini açar. Yalnızca metnin sonundaki izin düğmesi seçimi açar. Kapatmak için anahtara dokunmak yeterlidir. İlk açılışta seçim Devam et ile kaydedilir. Açık rıza metnini, kullanıcı arayüzünü ve Google tarafından sunulabilen ek seçim ekranını birlikte inceleyin.
+
+[Türk Borçlar Kanunu m. 1, 12 ve 21](https://www.lexpera.com.tr/mevzuat/kanunlar/turk-borclar-kanunu-6098) kapsamında genel işlem koşullarının sunumunu, kabulün ispatını ve yaş beyanının yeterliliğini değerlendirin. Kutunun işaretlenmesi yaş doğrulaması sağlamaz.
 
 [Tebliğ m. 5/1-e ve f](https://www.resmigazete.gov.tr/eskiler/2018/03/20180310-5.htm) uyarınca aydınlatmanın ispatı ve açık rızadan ayrı sunumu ayrıca değerlendirilmelidir. Uygulamanın yerel kayıtları uygulama verileri temizlenince silinir. Sunum ve tercihlerin ne kadar süreyle ve nasıl belgeleneceğini yayın öncesinde netleştirin. Test sürümü gerçek kabul veya reklam rızası kaydetmez.
 

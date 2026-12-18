@@ -80,18 +80,16 @@
     <string name="show_time">Ne kadar önce</string>
     <string name="title">Başlık</string>
 
-    <string name="your_keywords">Takip listem</string>
     <string name="add_keyword">Bir isim veya konu yaz</string>
     <string name="add">Ekle</string>
 
     <string name="menu">Menü</string>
     <string name="search">Ara</string>
     <string name="search_news">Haberlerde ara</string>
-    <string name="search_prompt">Bir konu, kişi ya da yer ara.</string>
     <string name="back">Geri</string>
     <string name="more">Diğer</string>
     <string name="saved">Kaydedilenler</string>
-    <string name="saved_empty">Haberin yanındaki yer imine dokun. Kaydettiklerin burada görünür.</string>
+    <string name="saved_empty">Haber kaydetmek için yer imine dokun.</string>
     <string name="save_article">Kaydet</string>
     <string name="unsave_article">Kaydedilenlerden çıkar</string>
     <string name="share">Paylaş</string>
@@ -112,25 +110,24 @@
     <string name="breaking_alerts">Son dakika bildirimleri</string>
     <string name="breaking_hint">Kesit açıkken birkaç dakikada bir kontrol ederiz. Arka planda Android bildirimleri geciktirebilir.</string>
     <string name="breaking_countries">Takip edilen ülkeler</string>
-    <string name="alert_words">Takip ettiğin kelimeler</string>
-    <string name="alert_words_hint">Bu kelimelerle ilgili yeni bir haber olduğunda sana haber verelim.</string>
+    <string name="alert_words">Bildirim alacağın kelimeler</string>
     <string name="notifications_off">Kesit için bildirimler kapalı. Uyarı almak için telefon ayarlarından aç.</string>
     <string name="hidden_sources">Gizlenen kaynaklar</string>
     <string name="hidden_sources_hint">Tekrar göstermek için kaynağa dokun.</string>
     <string name="widget">Widget</string>
-    <string name="widget_hint">Ana ekranında boş bir yere uzun bas, Widget\'lar\'ı aç ve Kesit\'i ekle. Her widget\'ın kendi ayarları var: ülkeler, konular, düzen, tema ve daha fazlası. Bunları widget\'taki kaydırıcı simgesinden açabilirsin.</string>
+    <string name="widget_hint">Ana ekrana uzun basıp Widget’lar’dan Kesit’i ekle. Her widget’ı üzerindeki ayar simgesinden düzenleyebilirsin.</string>
     <string name="topic_latest">Son haberler</string>
     <string name="alert_sensitivity">Hangi haberlerde bildirim almak istersin?</string>
     <string name="sens_low">Sadece en büyük haberler</string>
     <string name="sens_normal">Büyük haberler</string>
     <string name="sens_high">Daha fazla uyarı</string>
     <string name="sources">Kaynaklar</string>
-    <string name="sources_hint">Görmek istediğin yayınları seç. Bir yayını kapattığında o kaynaktan bildirim de almazsın.</string>
+    <string name="sources_hint">Kapattığın kaynaklardan bildirim de almazsın.</string>
     <string name="outlets_count">%1$d kaynak</string>
     <string name="drawer_more">Diğer</string>
     <string name="digest">Günün öne çıkanları</string>
     <string name="digest_switch">Günün en önemli 3 haberini gönder</string>
-    <string name="digest_hint">Özetin hangi saatlerde gelsin? Aynı haberi bir sonraki özette tekrarlamıyoruz.</string>
+    <string name="digest_hint">Son özetteki haberler tekrarlanmaz.</string>
     <string name="digest_country">Ülke</string>
     <string name="where_i_am">Bulunduğum yer</string>
     <string name="digest_times">Saatler</string>
@@ -138,7 +135,7 @@
     <string name="digest_title">İlk 3 · %1$s</string>
     <string name="allow_notifications">Bildirimlere izin ver</string>
     <string name="tracking">Takip ettiklerim</string>
-    <string name="tracking_empty">İlgini çeken bir isim veya konu ekle. Son bir haftanın ilgili haberlerini burada bulabilirsin. Son dakika uyarıları açıksa bildirim de alabilirsin.</string>
+    <string name="tracking_empty">Takip ettiğin konuların son 7 gündeki haberleri burada görünür. Son dakika bildirimleri açıksa ilgili haberler için uyarı alırsın.</string>
     <plurals name="more_outlets">
         <item quantity="one">%1$d kaynak daha</item>
         <item quantity="other">%1$d kaynak daha</item>
@@ -195,7 +192,7 @@
     <string name="offline_auto">Gündemi her gün indir</string>
     <string name="offline_hint">Wi-Fi bağlantısı olduğunda en fazla 10 haberin metnini indiririz. Android saati erteleyebilir. Kaydettiğin haberler bu ayardan bağımsız olarak internete bağlandığında indirilir.</string>
     <string name="welcome_title">Hangi haberleri görmek istersin?</string>
-    <string name="welcome_text">Ülkeni ve ilgilendiğin konuları seç. İstersen daha sonra değiştirebilirsin.</string>
+    <string name="welcome_text">Seçimlerini daha sonra değiştirebilirsin.</string>
     <string name="notifications">Bildirimler</string>
     <string name="start_reading">Okumaya başla</string>
     <string name="quiet_nights">Gece bildirimlerini sessize al (23.00–07.00)</string>
@@ -214,7 +211,7 @@
     <string name="sort_recent">En yeni</string>
     <string name="add_outlet">Kaynak ekle</string>
     <string name="outlet_site">Web sitesi, ör. reuters.com</string>
-    <string name="outlet_added">%1$s eklendi. Haberlerini akışta görebilirsin.</string>
+    <string name="outlet_added">%1$s eklendi.</string>
     <string name="outlet_not_found">Haber akışını bulamadık. Site adresini kontrol edip tekrar dene.</string>
     <string name="your_outlets">Eklediğin kaynaklar. Kaldırmak için dokun.</string>
     <string name="battery_prompt_title">Kesit güncel kalsın mı?</string>
@@ -265,8 +262,7 @@
     <string name="ads_blocked">%1$d engellendi</string>
     <string name="ad_block">Uygulama içi tarayıcıda reklamları engelle</string>
     <string name="ad_block_hint">Kesit’in tarayıcısında reklamları ve izleyicileri azaltır. Filtreler haftada bir güncellenir.</string>
-    <string name="single_breaking">Tek kaynaktan son dakika uyarıları</string>
-    <string name="single_breaking_hint">İlk kaynak son dakika olarak duyurduğunda, diğer kaynakları beklemeden haber ver.</string>
+    <string name="single_breaking">Tek kaynak da olsa son dakika bildirimi gönder</string>
     <string name="alerts_per_hour">Saatlik bildirim sınırı</string>
     <string name="trending">Çok konuşulan</string>
     <string name="set_account">Hesap</string>
@@ -316,7 +312,7 @@
     <string name="ai_unavailable">Yapay zeka özetleri şu anda kullanılamıyor.</string>
     <string name="morning">Sabah gündemi</string>
     <string name="morning_switch">Her sabah sesli gündem özeti</string>
-    <string name="morning_hint">Son 24 saat, takip ettiğin anahtar kelimeler, konular ve kaynaklarla kaydettiğin haberlerdeki gelişmelerden derlenir; en çok okuduklarına göre sıralanır, yer kalırsa günün öne çıkan haberleri eklenir. Aşağıdaki saatte hazırlanır ve internetsiz de çalar. Dinlemek için menüden aç.</string>
+    <string name="morning_hint">Takip ettiklerin ve kaydettiğin haberlerdeki son 24 saatlik gelişmeler, okuma alışkanlıklarına göre sıralanır. Gündemi menüden çevrimdışı da dinleyebilirsin.</string>
     <string name="morning_time">Hazır olma saati</string>
     <string name="morning_length">Süre</string>
     <string name="minutes_n">%d dk</string>
@@ -350,7 +346,7 @@
     <string name="ahead15">15 saniye ileri</string>
     <string name="player_close">Durdur ve kapat</string>
     <string name="player_making">Hazırlanıyor…</string>
-    <string name="player_phone_voice">Telefonun sesi kullanılıyor. İleri ve geri tuşlarıyla haber değiştirebilirsin.</string>
+    <string name="player_phone_voice">Telefonun sesi kullanılıyor.</string>
     <string name="player_speed">Hız</string>
     <string name="player_sleep">Uyku zamanlayıcı</string>
     <string name="player_sleep_in">%s sonra duraklar</string>
@@ -425,7 +421,6 @@
     <string name="legal_request">KVKK başvuru formu</string>
     <string name="legal_imprint">Künye ve iletişim</string>
     <string name="done_legal">Kapat</string>
-    <string name="legal_draft">Önizleme · Metinler henüz taslak.</string>
     <string name="renewal_note">İptal etmediğin sürece seçtiğin plan her dönem yenilenir. Google Play üzerinden istediğin zaman iptal edebilirsin.</string>
     <string name="accept_plan">Abonelik koşullarını ve cayma hakkıyla ilgili açıklamayı okudum. Hizmetin hemen başlamasını istiyorum.</string>
     <string name="plan_continue">Google Play ile devam et</string>
@@ -436,7 +431,6 @@
     <string name="plan_none">Bu Google Play hesabında etkin abonelik bulunamadı.</string>
     <string name="plan_error">Google Play’e bağlanamadık. Biraz sonra tekrar dene.</string>
     <string name="plan_pending">Ödeme onaylanınca aboneliğin başlayacak.</string>
-    <string name="ad_choice_info">İsteğe bağlı. Açarsan Google AdMob, cihaz ve reklam etkileşim verilerini ilgi alanlarına göre reklam seçmek için kullanabilir. Kapalıyken de genel reklamlar için cihaz bilgileri işlenebilir.</string>
     <string name="ad_choice_yes">Kişiselleştirmeye izin verdin.</string>
     <string name="ad_choice_no">Kişiselleştirmeyi kapattın.</string>
     <string name="ad_allow">Kabul ediyorum</string>
@@ -445,7 +439,6 @@
     <string name="before_start">Kesit’i kullanmak için 18 yaşını doldurmuş olman gerekiyor. Başlamadan önce kullanım koşullarını incele.</string>
     <string name="accept_terms">18 yaşımı doldurdum. Kullanım koşullarını kabul ediyorum.</string>
     <string name="exit_app">Uygulamadan çık</string>
-    <string name="preview_price">Deneme sürümü · Planlanan fiyat aylık 19,90 TL veya yıllık 199 TL. Bu ekrandan ödeme alınmaz.</string>
     <string name="topic_startups">Girişimler</string>
     <string name="topic_energy">Enerji</string>
     <string name="topic_defense">Savunma sanayii</string>
@@ -455,7 +448,6 @@
     <string name="density">Haber görünümü</string>
     <string name="balanced">Dengeli</string>
     <string name="compact">Kompakt</string>
-    <string name="caught_up">Öne çıkanlar burada bitiyor</string>
     <string name="more_today">Diğer gelişmeler</string>
     <string name="since_visit">Son ziyaretinden beri %1$d yeni gelişme</string>
     <string name="coverage_update">Yeni kaynak</string>
@@ -468,23 +460,22 @@
     <string name="update_short">Kesit %1$d hazır</string>
     <string name="update_later">Daha sonra</string>
     <string name="pick_sources">Hangi yayınları takip ediyorsun?</string>
-    <string name="pick_sources_hint">İşaretli yayınlardan haber alırsın. Seçtiğin konuların sektör yayınları da otomatik eklenir. İstemediğin yayına dokunarak kapatabilirsin.</string>
+    <string name="pick_sources_hint">Seçtiğin konulara göre sektör yayınları da eklenir.</string>
     <string name="pick_style">Nasıl okumak istersin?</string>
-    <string name="pick_style_hint">Dengeli görünümde küçük fotoğraflar var. Kompakt görünümde yalnızca başlıkları ve kaynakları görürsün.</string>
+    <string name="pick_style_hint">Kompakt görünümde haber fotoğrafları gizlenir.</string>
     <string name="quick_tour">Kesit’e kısa bir tur</string>
     <string name="tour_tabs">Ülkeleri görmek için + düğmesine dokun. İstersen yeni bir ülke ekle.</string>
     <string name="tour_sources">Menüyü açıp konulara göz at. Bir konu seçebilir ya da menüyü kapatabilirsin.</string>
     <string name="tour_save">Yer imine dokunarak bu haberi kaydet. Zaten kayıtlıysa saklamaya devam edeceğiz.</string>
     <string name="tour_follow">Üç noktaya dokun. Takip etmek istediğin konuyu buradan seçebilirsin.</string>
     <string name="follow_story">Konuyu takip et</string>
-    <string name="follow_hint">Takip etmek istediğin kişi veya konuyu yaz. Son dakika bildirimleri açıksa eşleşen haberler için uyarı alırsın.</string>
+    <string name="follow_hint">Son dakika bildirimleri açıksa ilgili haberler için uyarı alırsın.</string>
     <string name="follow_done">Takip ettiklerine eklendi</string>
     <string name="follow_word">Kişi veya konu</string>
     <string name="sector_hint">Konularına göre bu yayınlardan haberler eklenir. Bir yayını kapatırsan diğer kategorilerde de gizlenir.</string>
-    <string name="outlet_region_hint">Ülkeyi bildiğimiz yayınlarda ve ülke uzantılı adreslerde otomatik seçeriz. Eklemeden önce değiştirebilirsin.</string>
+    <string name="outlet_region_hint">Önerilen ülkeyi değiştirebilirsin.</string>
     <string name="account_intro">Kaldığın yerden devam et</string>
     <string name="account_data">Hesabın için adın ve e-posta adresin kullanılır. Eşitleme için Google Firebase’e veri aktarılır.</string>
-    <string name="test_continue">Devam et</string>
     <string name="voice_download_hint">Doğal sesler ilk dinlemede veya ses seçtiğinde Wi-Fi üzerinden indirilir. Telefonun sesi ek indirme gerektirmez.</string>
     <string name="revisit_setup">İlk kurulumu ve turu yeniden aç</string>
     <string name="tour_library">Kaydettiğin haberleri görmek için Kayıtlar’a dokun.</string>
@@ -511,8 +502,8 @@
     <string name="verify_owner_error">Doğrulama başarısız oldu. Hesabın silinmedi.</string>
     <string name="entry_title">Başlamadan önce</string>
     <string name="entry_continue">Devam et</string>
+    <string name="allow_personal">Kişiselleştirilmiş reklamlara izin ver</string>
     <string name="ad_personal">Kişiselleştirilmiş reklamlar</string>
-    <string name="notice_intro">Kesit’i kullanmadan önce koşulları ve verilerini nasıl işlediğimizi inceleyebilirsin.</string>
     <string name="email_login">E-postayla giriş yap</string>
     <string name="account_methods">‹ Diğer giriş seçenekleri</string>
 </resources>

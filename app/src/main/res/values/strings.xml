@@ -80,18 +80,16 @@
     <string name="show_time">How long ago</string>
     <string name="title">Title</string>
 
-    <string name="your_keywords">Your keywords (tap to remove)</string>
     <string name="add_keyword">Add a keyword, e.g. Barcelona</string>
     <string name="add">Add</string>
 
     <string name="menu">Menu</string>
     <string name="search">Search</string>
     <string name="search_news">Search news</string>
-    <string name="search_prompt">Type a word and press search.</string>
     <string name="back">Back</string>
     <string name="more">More</string>
     <string name="saved">Saved</string>
-    <string name="saved_empty">Tap the bookmark beside a story to save it here.</string>
+    <string name="saved_empty">Tap the bookmark on a story to save it.</string>
     <string name="save_article">Save</string>
     <string name="unsave_article">Remove from saved</string>
     <string name="share">Share</string>
@@ -112,25 +110,24 @@
     <string name="breaking_alerts">Breaking news alerts</string>
     <string name="breaking_hint">We check every few minutes while Kesit is open. Android may delay background checks.</string>
     <string name="breaking_countries">Countries to watch</string>
-    <string name="alert_words">Alert words</string>
-    <string name="alert_words_hint">You get a notification when a new story mentions one of these.</string>
+    <string name="alert_words">Keywords for alerts</string>
     <string name="notifications_off">Notifications are off for Kesit. Turn them on in your phone\'s settings to get alerts.</string>
     <string name="hidden_sources">Hidden sources</string>
     <string name="hidden_sources_hint">Tap a source to show it again.</string>
     <string name="widget">Widget</string>
-    <string name="widget_hint">Long-press an empty spot on your home screen, open Widgets and add Kesit. Each widget has its own settings: countries, topics, layout, theme and more. Open them from the sliders icon on the widget.</string>
+    <string name="widget_hint">Long-press your home screen and add Kesit from Widgets. Use the settings icon on each widget to customise it.</string>
     <string name="topic_latest">Latest</string>
     <string name="alert_sensitivity">When to alert</string>
     <string name="sens_low">Only the biggest stories</string>
     <string name="sens_normal">Big stories</string>
     <string name="sens_high">More alerts</string>
     <string name="sources">Sources</string>
-    <string name="sources_hint">Choose your outlets. Muted outlets also stop sending alerts.</string>
+    <string name="sources_hint">Muting an outlet also stops its alerts.</string>
     <string name="outlets_count">%1$d outlets</string>
     <string name="drawer_more">More</string>
     <string name="digest">Top 3 digest</string>
     <string name="digest_switch">Top 3 stories at set times</string>
-    <string name="digest_hint">The 3 most popular stories in the country you pick, leaving out anything from the last digest.</string>
+    <string name="digest_hint">Stories from the last digest are skipped.</string>
     <string name="digest_country">Country</string>
     <string name="where_i_am">Where I am</string>
     <string name="digest_times">Times</string>
@@ -138,7 +135,7 @@
     <string name="digest_title">Top 3 · %1$s</string>
     <string name="allow_notifications">Allow notifications</string>
     <string name="tracking">Tracked words</string>
-    <string name="tracking_empty">Add a name or topic to see matches from the past week. You may also get alerts if breaking news is on.</string>
+    <string name="tracking_empty">See the past week’s stories on topics you follow. If breaking news alerts are on, you’ll also get alerts for matching stories.</string>
     <plurals name="more_outlets">
         <item quantity="one">%1$d more outlet</item>
         <item quantity="other">%1$d more outlets</item>
@@ -195,7 +192,7 @@
     <string name="offline_auto">Download headlines daily</string>
     <string name="offline_hint">Up to 10 stories download on unmetered networks. Android may delay the start. Saved stories download separately on any connection.</string>
     <string name="welcome_title">What do you want to read?</string>
-    <string name="welcome_text">Choose your home country and topics. You can change these later.</string>
+    <string name="welcome_text">You can change your choices later.</string>
     <string name="notifications">Notifications</string>
     <string name="start_reading">Start reading</string>
     <string name="quiet_nights">Quiet at night (23:00 to 07:00)</string>
@@ -214,7 +211,7 @@
     <string name="sort_recent">Newest first</string>
     <string name="add_outlet">Add an outlet</string>
     <string name="outlet_site">Website, e.g. reuters.com</string>
-    <string name="outlet_added">Added %1$s. Its stories show in Latest and in top stories.</string>
+    <string name="outlet_added">Added %1$s.</string>
     <string name="outlet_not_found">No news feed found on that site. Check the address and try again.</string>
     <string name="your_outlets">Your outlets. Tap one to remove it.</string>
     <string name="battery_prompt_title">Keep Kesit up to date?</string>
@@ -265,8 +262,7 @@
     <string name="ads_blocked">%1$d blocked</string>
     <string name="ad_block">Block ads in the in-app browser</string>
     <string name="ad_block_hint">Uses the EasyList, EasyPrivacy and Turkish ad lists, updated weekly. Turn off to use Chrome\'s in-app tab instead.</string>
-    <string name="single_breaking">Alerts for single breaking stories</string>
-    <string name="single_breaking_hint">Also alerts when one outlet runs a story as breaking news, not only when several outlets carry it. Each alert shows the headline and one sentence with the gist.</string>
+    <string name="single_breaking">Allow breaking alerts from a single outlet</string>
     <string name="alerts_per_hour">Most breaking alerts in an hour</string>
     <string name="trending">Trending</string>
     <string name="set_account">Account</string>
@@ -316,7 +312,7 @@
     <string name="ai_unavailable">AI summaries are unavailable right now.</string>
     <string name="morning">Morning briefing</string>
     <string name="morning_switch">Spoken briefing every morning</string>
-    <string name="morning_hint">About the last 24 hours, made from the keywords, topics and outlets you follow and news on stories you saved, ordered by what you read most; top stories fill any room left. It\'s made at the time below and plays without a connection. Tap it in the menu to listen.</string>
+    <string name="morning_hint">Your briefing covers the last 24 hours of updates on what you follow and save, ranked by your reading habits. Listen offline from the menu.</string>
     <string name="morning_time">Ready at</string>
     <string name="morning_length">Length</string>
     <string name="minutes_n">%d min</string>
@@ -350,7 +346,7 @@
     <string name="ahead15">Ahead 15 seconds</string>
     <string name="player_close">Stop and close</string>
     <string name="player_making">Preparing…</string>
-    <string name="player_phone_voice">The phone\'s voice is reading; skip moves story by story.</string>
+    <string name="player_phone_voice">Using the device voice.</string>
     <string name="player_speed">Speed</string>
     <string name="player_sleep">Sleep timer</string>
     <string name="player_sleep_in">Pauses in %s</string>
@@ -425,7 +421,6 @@
     <string name="legal_request">Data rights request form</string>
     <string name="legal_imprint">Publisher and contact</string>
     <string name="done_legal">Close</string>
-    <string name="legal_draft">Preview · These documents are drafts.</string>
     <string name="renewal_note">Your plan renews each period until cancelled. Cancel anytime through Google Play.</string>
     <string name="accept_plan">I have read the terms and withdrawal information and request immediate access.</string>
     <string name="plan_continue">Continue with Google Play</string>
@@ -436,7 +431,6 @@
     <string name="plan_none">No active subscription on this Google Play account.</string>
     <string name="plan_error">Could not connect to Google Play. Try again later.</string>
     <string name="plan_pending">Your subscription starts once payment is confirmed.</string>
-    <string name="ad_choice_info">Optional. Google AdMob can use device data and ad interactions to tailor ads to your interests. General ads may still use device data when this is off.</string>
     <string name="ad_choice_yes">You allowed personalised ads.</string>
     <string name="ad_choice_no">Personalised ads are off.</string>
     <string name="ad_allow">I agree</string>
@@ -445,7 +439,6 @@
     <string name="before_start">You must be 18 or older to use Kesit. Review the terms before you begin.</string>
     <string name="accept_terms">I am 18 or older and accept the terms of use.</string>
     <string name="exit_app">Exit app</string>
-    <string name="preview_price">Preview · Proposed price in Türkiye is TRY 19.90 monthly or TRY 199 yearly. No payment is taken here.</string>
     <string name="topic_startups">Startups</string>
     <string name="topic_energy">Energy</string>
     <string name="topic_defense">Defence industry</string>
@@ -455,7 +448,6 @@
     <string name="density">Feed layout</string>
     <string name="balanced">Balanced</string>
     <string name="compact">Compact</string>
-    <string name="caught_up">End of the highlights</string>
     <string name="more_today">More stories</string>
     <string name="since_visit">New since your last visit · %1$d</string>
     <string name="coverage_update">New coverage</string>
@@ -468,23 +460,22 @@
     <string name="update_short">Kesit %1$d is ready</string>
     <string name="update_later">Later</string>
     <string name="pick_sources">Which outlets do you follow?</string>
-    <string name="pick_sources_hint">Selected outlets are included. Specialist feeds follow your topics automatically. Tap an outlet to turn it off.</string>
+    <string name="pick_sources_hint">Specialist outlets are added based on your topics.</string>
     <string name="pick_style">How do you like to read?</string>
-    <string name="pick_style_hint">Balanced includes thumbnails. Compact shows just headlines and sources.</string>
+    <string name="pick_style_hint">Compact hides story photos.</string>
     <string name="quick_tour">A quick tour</string>
     <string name="tour_tabs">Tap + to explore countries. Add one if you like.</string>
     <string name="tour_sources">Open the menu to explore topics. Pick one or close the menu.</string>
     <string name="tour_save">Tap the bookmark to save this story. Already saved stories stay saved.</string>
     <string name="tour_follow">Tap the three dots to see how to follow a topic.</string>
     <string name="follow_story">Follow topic</string>
-    <string name="follow_hint">Enter a name or topic. You will get matching alerts if breaking news is enabled.</string>
+    <string name="follow_hint">If breaking news alerts are on, you’ll get alerts for matching stories.</string>
     <string name="follow_done">Added to following</string>
     <string name="follow_word">Name or topic</string>
     <string name="sector_hint">Feeds are added by topic. Turning off an outlet hides it across topics.</string>
-    <string name="outlet_region_hint">We suggest the country for known outlets and country domains. You can change it before adding.</string>
+    <string name="outlet_region_hint">You can change the suggested country.</string>
     <string name="account_intro">Pick up where you left off</string>
     <string name="account_data">Kesit uses your name and email for your account and transfers data to Google Firebase for syncing.</string>
-    <string name="test_continue">Continue to preview</string>
     <string name="voice_download_hint">Natural voices download on Wi-Fi when first used or selected. The system voice needs no extra download.</string>
     <string name="revisit_setup">Revisit setup and tour</string>
     <string name="tour_library">Tap Saved to see your bookmarked stories.</string>
@@ -511,8 +502,8 @@
     <string name="verify_owner_error">Verification failed. Your account was not deleted.</string>
     <string name="entry_title">Before you start</string>
     <string name="entry_continue">Continue</string>
+    <string name="allow_personal">Allow personalised ads</string>
     <string name="ad_personal">Personalised ads</string>
-    <string name="notice_intro">Review our terms and see how we use your data.</string>
     <string name="email_login">Sign in with email</string>
     <string name="account_methods">‹ Other sign-in options</string>
 </resources>

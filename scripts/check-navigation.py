@@ -76,9 +76,14 @@ def main():
     try:
         launch()
         find("Kesit")
-        find("Continue to preview")
+        terms = "I am 18 or older and accept the terms of use."
+        find(terms)
         screenshot("entry")
-        find("Continue to preview", tap=True)
+        find("Personalised ads", tap=True)
+        find("Personalised ad consent details")
+        find("Close", tap=True)
+        find(terms, tap=True)
+        find("Continue", tap=True)
         find("Next")
         screenshot("welcome")
         find("Sports", tap=True)
