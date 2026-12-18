@@ -74,13 +74,14 @@ def main():
         find("Start reading", tap=True)
         find("Search")
         screenshot("feed")
-        launch("--ez", "skip_welcome", "true", "--es", "screen", "search")
+        find("Search", tap=True)
         find("Search news", tap=True)
         adb("shell", "input", "text", "test")
         find("Clear search", tap=True)
         find("Search news")
         screenshot("search")
-        launch("--es", "screen", "settings")
+        find("Back", tap=True)
+        find("Settings", tap=True)
         find("Account")
         screenshot("settings")
         find("Account", tap=True)
@@ -99,6 +100,8 @@ def main():
         find("Kapat")
         screenshot("terms-tr")
     except Exception:
+        print(adb("logcat", "-d", "-b", "crash", "-t", "60").decode(errors="replace"))
+        print(adb("shell", "dumpsys", "activity", "exit-info", PACKAGE).decode(errors="replace")[:2000])
         screenshot("failure")
         raise
     finally:
