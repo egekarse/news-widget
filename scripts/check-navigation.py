@@ -29,6 +29,14 @@ def find(label, tap=False):
             root = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
         except (ET.ParseError, subprocess.CalledProcessError):
             continue
+        # Only dismiss an emulator launcher ANR, never a Kesit error.
+        if any("Pixel Launcher isn" in n.get("text", "") for n in root.iter("node")):
+            for node in root.iter("node"):
+                if node.get("resource-id") == "android:id/aerr_close":
+                    x, y, r, b = map(int, re.findall(r"\d+", node.get("bounds")))
+                    adb("shell", "input", "tap", str((x+r)//2), str((y+b)//2))
+                    break
+            continue
         for node in root.iter("node"):
             if node.get("package") != PACKAGE:
                 continue

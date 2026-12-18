@@ -1,0 +1,37 @@
+# Kesit hukuk incelemesi
+
+18 Aralık 2026 • Android • Türkiye
+
+## İncelemenin kapsamı
+
+Türkçe sekiz belge ile İngilizce karşılıkları aynı işleyişi anlatır. Türkçe metin esas alınarak iki sürüm birlikte güncellenmelidir. Köşeli parantezler bilgi veya karar gerektiren alanlardır. Bu dosya avukat incelemesine yöneliktir. Standart sözleşmeler imzasız resmî örneklerdir.
+
+## Yurt dışına aktarım
+
+Her hizmet için sözleşme tarafını, ülkeyi, fiilî veri işleme rolünü, veri kategorilerini, sonraki alıcıları, saklama süresini ve güvenlik tedbirlerini ayrı ayrı belgeleyin. KVKK madde 9 kapsamındaki aktarım dayanağını belirleyin. Reklam izninin rutin yurt dışı aktarımlarını kendiliğinden kapsadığını varsaymayın.
+
+- KVKK-1, veri sorumlusundan veri sorumlusuna aktarım içindir. AdMob ve Play kendi amaçları için veri işliyorsa aktarımın taraflarını ve bu modelin gerekip gerekmediğini değerlendirin.
+- KVKK-2, veri sorumlusundan veri işleyene aktarım içindir. Firebase Authentication ve Firestore için yayıncının talimatıyla işlenen müşteri verilerinde öncelikle bu rol dağılımını kontrol edin.
+- KVKK-3, veri işleyenden veri işleyene aktarım içindir.
+- KVKK-4, veri işleyenden veri sorumlusuna aktarım içindir.
+
+Firebase App Check, AI Logic ve Gemini koşullarını ürün ve kullanım katmanı bazında inceleyin. Haber aramaları, kaynak siteler ve çeviri modeli indirmelerinde cihazdan üçüncü tarafa giden verileri de envantere ekleyin. AB sunucu bölgesi seçimi Türkiye dışına aktarımı ortadan kaldırmaz.
+
+Google Cloud veri işleme ekinin Türkiye bölümündeki 2.1 ve 2.2 hükümleri, fatura adresi Türkiye’deyse ve Google ilgili ek şartları sunarsa uygulanır. Bu hüküm tek başına Google’ın Kesit için sözleşme imzaladığını göstermez. Geçerli metni ve imza yetkisini Google’dan doğrulayın. Her hizmetin ilgili eki kapsadığını ayrıca teyit edin.
+
+Standart sözleşme kullanılacaksa resmî metni değiştirmeden uygun seçimleri yapın, ekleri somut veri akışına göre doldurun ve yetki belgelerini hazırlayın. İmzaların tamamlanmasından itibaren beş iş günü içinde Kuruma bildirim sürecini tamamlayın. Anılan Google hükmü kapsamında bildirim müşteriye aittir. Bildirim kanıtını saklayın ve Google’a iletin. Geçerli dayanak sağlanamayan aktarımları yayından önce durdurun.
+
+## Yayından önce karara bağlanacak konular
+
+1. Yayıncının gerçek veya tüzel kişi statüsünü, adresini, e-posta ve telefonunu, uygulanıyorsa KEP, vergi ve sicil bilgilerini doğrulayın. Web, başvuru ve hesap silme adreslerini test edin.
+2. Okuma geçmişi cihazda kalır. Hesapla eşitlenen ilgi puanlarından hassas çıkarımlar yapılabilmesi riskini ve kişiselleştirmeyi kapatma etkisini inceleyin. Reklam tercihi kaydı cihazda değiştirilebilir ve silinebilir. İspat için ek kayıt gerekiyorsa veri minimizasyonunu ve saklama süresini ayrıca belirleyin.
+3. Anonim kimlik, etkin olmayan hesap, yedek ve günlükler için metinlerdeki imha sürelerini gerçek sunucu yapılandırmasıyla eşleştirin. Otomatik imhaya ilişkin çalıştırma kanıtını isteyin.
+4. Reklamsız Kesit için planlanan bedeller aylık 19,90 TL ve yıllık 199 TL. Nihai tutar ve dönem Google Play ödeme ekranında görünür. Otomatik yenileme, cayma hakkı, anında ifa, fesih, iade ve kalıcı veri saklayıcısı gerekliliklerini inceleyin. Hesap silme aboneliği sonlandırmaz.
+5. Haber kaynaklarının kullanım şartları, başlık ve görsel hakları, çevrimdışı kopyalar, seslendirme ve yapay zekâ özetleri için izin ve kaldırma süreçlerini kontrol edin. Yaş sınırını mağaza beyanıyla eşleştirin.
+
+## Birincil kaynaklar
+
+- [KVKK standart sözleşmeleri](https://www.kvkk.gov.tr/Icerik/7929/Standart-Sozlesmeler)
+- [Google Cloud veri işleme eki](https://cloud.google.com/terms/data-processing-addendum)
+- [Firebase veri işleme şartları](https://firebase.google.com/terms/data-processing-terms)
+- [Firebase hizmet şartları](https://firebase.google.com/terms)

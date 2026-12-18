@@ -148,7 +148,7 @@
     <string name="background">Background</string>
     <string name="battery_ok">Kesit can run in the background without limits.</string>
     <string name="battery_limited">Battery saving can delay alerts and digests.</string>
-    <string name="battery_button">Turn off battery saving for Kesit</string>
+    <string name="battery_button">Open battery settings</string>
     <string name="open_with">Open articles in</string>
     <string name="open_reader">Reader</string>
     <string name="open_in_app_browser">In-app browser</string>
@@ -273,7 +273,6 @@
     <string name="sign_in_google">Sign in with Google</string>
     <string name="signed_in_as">Signed in as %1$s</string>
     <string name="last_synced">Saved to your account at %1$s</string>
-    <string name="sync_now">Save now</string>
     <string name="sign_out">Sign out</string>
     <string name="delete_account">Delete my account</string>
     <string name="delete_account_text">This deletes your Kesit account and everything saved in it. Local settings stay. Cancel any subscription separately in Google Play.</string>
