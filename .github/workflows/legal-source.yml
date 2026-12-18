@@ -11,7 +11,7 @@ jobs:
     steps:
       - shell: bash
         run: |
-          python - <<'PY'
+          python -X utf8 - <<'PY'
           import subprocess
           subprocess.run(["curl.exe","-fsSL","--max-time","25","https://www.kvkk.gov.tr/","-o","NUL"])
           from urllib.parse import urljoin,urlsplit
@@ -20,7 +20,7 @@ jobs:
           out=pathlib.Path('legal-source');out.mkdir(exist_ok=True)
           queue=['https://www.kvkk.gov.tr/']
           seen=set()
-          while queue and len(seen)<9:
+          while queue and len(seen)<16:
            u=queue.pop(0)
            if u in seen:continue
            seen.add(u); print(u,flush=True)
@@ -35,7 +35,7 @@ jobs:
             if urlsplit(url).hostname!='www.kvkk.gov.tr' or not url.startswith('https:'):continue
             if re.search('standart.?s[oö]zle|yurt.?d[iı][sş]|veri.?sorumlusundan|veri.?[iİ]şleyenden',link+' '+t,re.I):
              print(t,url,flush=True)
-             if 'standart' in (t+link).lower() or 'Veri Sorumlusundan' in t:queue.insert(0,url)
+             if "standart" in (t+link).lower() or "Veri Sorumlusundan" in t:queue.insert(0,url)
              else:queue.append(url)
           PY
       - uses: actions/upload-artifact@v4
