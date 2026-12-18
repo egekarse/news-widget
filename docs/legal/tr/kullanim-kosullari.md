@@ -1,6 +1,6 @@
 # Kesit Kullanıcı Sözleşmesi ve Kullanım Koşulları
 
-Sürüm 1.2 · Son güncelleme: 18 Aralık 2026
+Sürüm 1.3 · Son güncelleme: 18 Aralık 2026
 
 ## 1. Taraflar
 
@@ -47,7 +47,7 @@ Bu Sözleşmede ve Kesit'e ilişkin diğer metinlerde aşağıdaki terimler şu 
 
 6.1. Kesit, Hesap açılmadan kullanılabilir. Hesap, yalnızca Senkronize Verilerin yedeklenmesi ve başka bir cihazda geri yüklenmesi için gereklidir.
 
-6.2. Hesap, Google hesabıyla veya e-posta adresi ve şifreyle açılabilir. E-posta ile açılan Hesap, e-posta adresine gönderilen bağlantı ile doğrulanmadıkça senkronizasyon yapılmaz.
+6.2. Hesap, Google hesabıyla veya e-posta adresi ve şifreyle açılabilir. E-posta ile yeni kayıt sırasında bağlantı istemek tek başına Hesap oluşturmaz. Kullanıcı, kendisine gönderilen bağlantıyı Kesit’te açıp üyeliği tamamladığında ve bağlantı doğrulandığında Hesap oluşturulur. Doğrulanmamış eski Hesaplar için senkronizasyon kapalıdır.
 
 6.3. Kullanıcı, Hesabına giriş bilgilerini gizli tutmakla ve Hesabında kendisinin bilgisi dışında bir işlem yapıldığını fark ettiğinde bunu Geliştiriciye bildirmekle yükümlüdür. Her Hesap yalnızca bir kişi tarafından kullanılabilir.
 

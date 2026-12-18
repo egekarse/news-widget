@@ -1,6 +1,6 @@
 # Kesit User Agreement and Terms of Use
 
-Version 1.2 · Last updated: 18 December 2026
+Version 1.3 · Last updated: 18 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -49,7 +49,7 @@ In this Agreement and in the other texts relating to Kesit, the following terms 
 
 6.1. Kesit can be used without opening an Account. An Account is required only to back up Synced Data and restore it on another device.
 
-6.2. An Account may be opened with a Google account or with an email address and password. An Account opened with an email address is not synchronised unless it is verified via the link sent to that email address.
+6.2. An Account may be opened with a Google account or an email address and password. Requesting a link alone does not create an Account. For new email registrations, an Account is created when the User opens the link in Kesit, completes registration and the link is validated. Previously created unverified Accounts cannot sync.
 
 6.3. The User is obliged to keep their Account login details confidential and to notify the Developer upon becoming aware that an action has been taken in their Account without their knowledge. Each Account may be used by one person only.
 

@@ -126,8 +126,6 @@ data class AppSettings(
     val morningMinutes: Int = 10,
     /** The voice for everything read aloud; Turkish only for the natural voices. */
     val voice: VoiceEngine = VoiceEngine.YAZGI,
-    /** One of yazgı's built-in speakers. */
-    val speaker: String = YazgiVoice.DEFAULT,
     /** Translate stories from other countries into Turkish. */
     val translate: Boolean = true,
     val digestSeen: List<String> = emptyList(),
@@ -193,7 +191,6 @@ private object AK {
     val morningTime = intPreferencesKey("morning_time")
     val morningMinutes = intPreferencesKey("morning_minutes")
     val voice = stringPreferencesKey("voice")
-    val speaker = stringPreferencesKey("speaker")
     val translate = booleanPreferencesKey("translate")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
@@ -255,7 +252,6 @@ fun Preferences.appSettings(): AppSettings {
         morningTime = this[AK.morningTime] ?: d.morningTime,
         morningMinutes = this[AK.morningMinutes] ?: d.morningMinutes,
         voice = enumOr(this[AK.voice], d.voice),
-        speaker = this[AK.speaker] ?: d.speaker,
         translate = this[AK.translate] ?: d.translate,
         digestSeen = lines(this[AK.digestSeen]),
     )
@@ -313,7 +309,6 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.morningTime] = s.morningTime
     this[AK.morningMinutes] = s.morningMinutes
     this[AK.voice] = s.voice.name
-    this[AK.speaker] = s.speaker
     this[AK.translate] = s.translate
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }

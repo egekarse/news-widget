@@ -2,11 +2,16 @@
 
 Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Codex ile çalışabilmesi için yazıldı. Teknik kurallar `AGENTS.md`'de; bu belge nerede kaldığımızı ve sırada ne olduğunu anlatır.
 
+## Sonraki sürüm için yerel değişiklikler
+
+- Duru, Yazgı female-04 sesidir. Ekin, EMA Lightning kullanır. Sistem seçeneği Android sesidir. Kısa MP3 örnekleri 109 sürümünün emülatör kayıtlarında ilk iki cümlenin ardından gelen sessizlikte kesildi.
+- E-posta kaydı Firebase e-posta bağlantısına geçti. Dağıtımdan önce [yapılandırma ve test adımlarını](PLAY.md) tamamla. İlk açılışta yaş ve koşullar her iki sürümde de gösterilir. GitHub test sürümünün karar kayıtları ayrıdır.
+
 ## 18 Aralık güncellemesi
 
 - Güncel APK için [son GitHub sürümünü](https://github.com/egekarse/news-widget/releases/latest) kontrol et. Alt menü, abonelik, otomatik eşitleme ve kişisel akış yenilendi.
 - API 36 hedefleniyor. GitHub sürümü uygulama içinden güncellenir. Play paketinde APK yükleme ve doğrudan pil muafiyeti izinleri yoktur. Play için ayrı yükleme anahtarı gerekir.
-- Yasal taslaklar çevrimdışı okunur. GitHub deneme sürümünde ilk açılışta sözleşme onayı alınmaz. Play sürümünde onay ve reklam tercihi cihazda tutulur. Sunucuya rıza kaydı gönderilmez. Okuma geçmişi eşitlenmez.
+- Yasal taslaklar çevrimdışı okunur. GitHub sürümündeki onay ve reklam tercihleri test amaçlıdır. Play sürümünde onay ve reklam tercihi cihazda tutulur. Sunucuya rıza kaydı gönderilmez. Okuma geçmişi eşitlenmez.
 - Güncel kontrol listeleri [Play hazırlığı](PLAY.md) ve [hukuk incelemesi](AVUKAT.md) belgelerinde. Aşağıdaki 17 Aralık notları önceki durumun kaydıdır.
 
 ## 17 Aralık durumu

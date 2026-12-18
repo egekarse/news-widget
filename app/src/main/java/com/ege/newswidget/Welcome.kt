@@ -121,7 +121,7 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     2 -> {
                         Hint(stringResource(R.string.pick_style_hint))
                         DensityPicker(s) { v -> edit { it.copy(density = v) } }
-                        SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
+                        ArticleOpeningPicker(s) { edit(it) }
                         SectionTitle(stringResource(R.string.notifications))
                         SwitchRow(stringResource(R.string.breaking_alerts), s.breaking) { v -> edit { it.copy(breaking = v) } }
                         SwitchRow(stringResource(R.string.digest_switch), s.digest) { v -> edit { it.copy(digest = v) } }

@@ -1,6 +1,6 @@
 # Kesit Privacy Policy
 
-Personal Data Protection and Processing Policy · Version 1.1 · Last updated: 18 December 2026
+Personal Data Protection and Processing Policy · Version 1.2 · Last updated: 18 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -117,7 +117,8 @@ Kesit retrieves news and files by connecting directly from your device to the re
 | Data | Retention period |
 |---|---|
 | Account data and Synced Data | Until the Account is deleted. Deleted immediately when you delete your Account. Accounts not logged into for 24 months are deleted in the first periodic deletion process. |
-| Unverified email Accounts | If not verified within 30 days of opening, deleted in the first periodic deletion process. |
+| Pending registration | The address and time of sending are stored on the device until registration is completed, the user continues without an account or the app next launches after 24 hours. |
+| Unverified email Accounts from previous versions | If not verified within 30 days of opening, deleted in the first periodic deletion process. |
 | Anonymous ID | Deleted in the first periodic deletion process 30 days after its creation. Kesit generates a new anonymous ID when needed. |
 | Advertising preference record | Your latest advertising choice, a random ID, text version and date are stored only on your device. A new choice replaces the previous one. Clearing app data or uninstalling Kesit removes this record. |
 | Kesit Ad-Free purchase records | Google Play retains purchase history under its own policy. The Developer retains any required financial documents for the applicable statutory period. |

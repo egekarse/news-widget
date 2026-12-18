@@ -32,7 +32,7 @@ Bu veriler canlı sistemlerden hemen, Google'ın yedekleme sistemlerinden ise Go
 
 ## Hesabın silinmesi aboneliği sona erdirmez
 
-Reklamsız Kesit aboneliğiniz Google hesabınıza bağlıdır ve Kesit Hesabının silinmesiyle sona ermez. Aboneliği iptal etmek için Google Play uygulamasında Ödemeler ve abonelikler > Abonelikler bölümünü kullanın.
+Reklamsız Kesit aboneliğiniz Google hesabınıza bağlıdır ve Kesit Hesabının silinmesiyle sona ermez. Kimliğinizi doğruladıktan sonra **Aboneliğimi iptal et** düğmesiyle Google Play’e geçebilir veya Google Play’de Ödemeler ve abonelikler > Abonelikler bölümünü açabilirsiniz. İptali Google Play’de tamamlayın.
 
 ## Cihazınızdaki veriler
 

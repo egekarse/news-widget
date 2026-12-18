@@ -26,6 +26,19 @@ internal fun suggestedRegion(input: String): Region? {
 }
 
 @Composable
+internal fun ArticleOpeningPicker(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit) {
+    SectionTitle(stringResource(R.string.open_with))
+    ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { mode ->
+        edit { it.copy(openMode = mode) }
+    })
+    if (s.openMode == OpenMode.READER) {
+        SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { value ->
+            edit { it.copy(readingDefault = value) }
+        }
+    }
+}
+
+@Composable
 internal fun DensityPicker(s: AppSettings, change: (Int) -> Unit) {
     SectionTitle(stringResource(R.string.density))
     ChoiceChips(listOf(1, 2), s.density, { stringResource(if (it == 1) R.string.balanced else R.string.compact) }, change)

@@ -2,13 +2,20 @@
 
 ## Fiyat ve ölçüm
 
-Türkiye için önerilen liste fiyatı aylık 19,90 TL, yıllık 199 TL. Yıllık plan 12 ayrı aylık ödemeye göre 39,80 TL daha ucuz. Google Play Console'da `pulse_ad_free` aboneliğinin `monthly` ve `yearly` temel planlarına girilir. Satın alma ekranında Play'in döndürdüğü yerel fiyat geçerlidir. GitHub sürümündeki örnek fiyat satın alma teklifi değildir.
+Türkiye için önerilen liste fiyatı aylık 19,90 TL, yıllık 199 TL. Yıllık plan 12 ayrı aylık ödemeye göre 39,80 TL daha ucuz. Google Play Console'da `pulse_ad_free` aboneliğinin `monthly` ve `yearly` temel planlarına girilir. Satın alma ekranında Play'in döndürdüğü yerel fiyat geçerlidir. Google Play fiyatı alınamadığında satın alma başlatılmaz.
 
 Gerçek reklam geliri henüz ölçülmedi. Örnek ayda 15 gün × 2 oturum × (akışta 2 reklam + haber sonunda 1 reklam) × %75 gösterim oranı = 67,5 gösterim. Bin gösterim başına 30 TL varsayımıyla gelir yaklaşık 2,03 TL olur. 10–70 TL aralığında 0,68–4,73 TL eder. Bunlar piyasa verisi değil, duyarlılık hesabıdır. Fiyat seçimi reklam kaybını, yoğun okurların daha çok reklam görmesini, vergi ve mağaza kesintilerini hesaba katacak pay bırakır. Talep garantisi yoktur. İlk tam ay sonunda gerçekleşen gösterim gelirini, abonelik dönüşümünü ve iptalleri birlikte değerlendir.
 
+## E-posta ile kayıt testi
+
+- Firebase Authentication’da e-posta/şifre ve e-posta bağlantısıyla giriş yöntemlerini etkinleştir. Projenin yetkili alan adlarında `pulse-9353c.firebaseapp.com` adresini ve Firebase Hosting bağlantılarını kontrol et.
+- `com.ege.newswidget` için dağıtımda kullanılan imzaların SHA-1 ve SHA-256 değerlerini Firebase’e ekle. Play App Signing sertifikasını da doğrula. Android App Links ile `https://pulse-9353c.firebaseapp.com/__/auth/links` bağlantısının uygulamaya açıldığını test et.
+- Ayrı bir test adresinde bağlantı istemenin tek başına yeni bir e-posta hesabı oluşturmadığını, misafir seçiminin bekleyen adresi temizlediğini ve süresi dolan bağlantının üyelik oluşturmadığını doğrula. Yeni bağlantıyla kayıt, şifreyle tekrar giriş, eski hesabın şifresinin korunması ve iptal bağlantısının doğru ürünü açması da kontrol edilmeli.
+- [Firebase Android e-posta bağlantısı belgeleri](https://firebase.google.com/docs/auth/android/email-link-auth)
+
 ## Yayın sırası
 
-1. Avukat onayından sonra kimlik ve iletişim alanlarını, aktarım dayanaklarını, silme sürelerini ve web bağlantılarını iki dilde tamamla. Gizlilik ve hesap silme sayfalarını herkese açık HTTPS adreslerinde doğrula. Metin değişikliğinde Decisions.VERSION değerini güncelle.
+1. Avukat onayından sonra kimlik ve iletişim alanlarını, aktarım dayanaklarını, silme sürelerini ve web bağlantılarını iki dilde tamamla. Gizlilik ve hesap silme sayfalarını herkese açık HTTPS adreslerinde doğrula. Metin değişikliğinde Decisions.version içinde ilgili kararın sürümünü güncelle.
 2. Üretim AdMob uygulama ve birim kimliklerini yapılandır. Testleri test kimlikleriyle yap. UMP, rızanın geri alınması ve reklamsız abonede reklam isteği oluşmamasını doğrula.
 3. Play App Signing ve ayrı yükleme anahtarı kullan. GitHub APK'sının debug sertifikasını kullanma. Play sertifikasını Firebase ve App Check'e kaydet. Üretim Firestore kurallarını ve veri silme işlemlerini doğrula.
 4. Artan sürüm koduyla bundleRelease çalıştır. API 36, 16 KB sayfa uyumu, cihaz raporu, veri güvenliği, hedef kitle, haber uygulaması beyanı ve içerik haklarını kontrol et.
