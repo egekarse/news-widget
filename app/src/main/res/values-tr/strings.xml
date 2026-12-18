@@ -248,7 +248,7 @@
     <string name="reset_learning">Öğrenilen ilgilerimi temizle</string>
     <string name="ads_blocked">%1$d engellendi</string>
     <string name="ad_block">Site reklamlarını engelle</string>
-    <string name="single_breaking">Tek kaynak yeterli olsun</string>
+    <string name="single_breaking">Tek kaynaktan gelen haberleri de bildir</string>
     <string name="alerts_per_hour">Saatlik bildirim sınırı</string>
     <string name="trending">Çok konuşulan</string>
     <string name="set_account">Hesap</string>
@@ -288,7 +288,11 @@
     <string name="err_too_many">Çok fazla deneme oldu. Birkaç dakika bekleyip tekrar dene.</string>
     <string name="no_account">Hesabın yok mu? Oluştur</string>
     <string name="have_account">Hesabın var mı? Giriş yap</string>
-    <string name="wait_seconds">%1$d saniye sonra tekrar deneyebilirsin.</string>
+    <plurals name="wait_seconds">
+        <item quantity="one">%1$d saniye sonra tekrar dene.</item>
+        <item quantity="other">%1$d saniye sonra tekrar dene.</item>
+    </plurals>
+    <string name="translation_failed">Çeviri yapılamadı. Wi-Fi bağlantını kontrol et.</string>
     <string name="verify_sent">Bağlantıyı %1$s adresine tekrar gönderdik.</string>
     <string name="verify_needed">E-postanı onayla</string>
     <string name="verify_done">Onayladım</string>
@@ -358,7 +362,7 @@
     <string name="topic_foryou">Bana Özel</string>
     <string name="foryou_hint">Seçtiğin konular Bana Özel akışını şekillendirir.</string>
     <string name="translating">Türkçeye çevriliyor…</string>
-    <string name="translated">Telefonunda Türkçeye çevrildi</string>
+    <string name="translated">Türkçeye çevrildi</string>
     <string name="original_language">Orijinal dilinde</string>
     <string name="show_original">Orijinali göster</string>
     <string name="translate_to_turkish">Türkçeye çevir</string>

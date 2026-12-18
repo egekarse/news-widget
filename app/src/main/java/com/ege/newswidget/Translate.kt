@@ -17,10 +17,10 @@ import kotlinx.coroutines.withContext
  * once, on Wi-Fi; until then, and when translation is off, stories stay in their own language.
  */
 object Translate {
-    private val translators = HashMap<String, Translator>()
-    private val ready = HashSet<String>()
-    private val failedAt = HashMap<String, Long>()
-    private val lock = Mutex()
+    private val translators = java.util.concurrent.ConcurrentHashMap<String, Translator>()
+    private val ready = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val failedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val locks by lazy { SUPPORTED.associateWith { Mutex() } }
     private val cache = object : LinkedHashMap<String, String>(512, 0.75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, String>) = size > 3000
     }
@@ -30,11 +30,15 @@ object Translate {
     /** The language of a text, as a two-letter code, or null when unsure. */
     suspend fun language(text: String): String? = runCatching {
         identifier.identifyLanguage(text).await().takeIf { it != "und" }
-    }.getOrNull()
+    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
 
     /** A translator from [lang] into Turkish, its pack downloaded (Wi-Fi only); null when not ready. */
-    private suspend fun translator(lang: String): Translator? = lock.withLock {
-        if (lang !in SUPPORTED) return null
+    suspend fun prepare(lang: String, retry: Boolean): Boolean {
+        if (retry) failedAt.remove(lang)
+        return translator(lang) != null
+    }
+
+    private suspend fun translator(lang: String): Translator? = locks[lang]?.withLock {
         val src = TranslateLanguage.fromLanguageTag(lang) ?: return null
         val t = translators.getOrPut(lang) {
             Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(src).setTargetLanguage(TranslateLanguage.TURKISH).build())
@@ -42,15 +46,18 @@ object Translate {
         if (lang in ready) return t
         if (System.currentTimeMillis() - (failedAt[lang] ?: 0L) < 10 * 60_000L) return null
         val ok = runCatching { t.downloadModelIfNeeded(DownloadConditions.Builder().requireWifi().build()).await() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.isSuccess
-        if (ok) ready += lang else failedAt[lang] = System.currentTimeMillis()
+        if (ok) ready.add(lang) else failedAt[lang] = System.currentTimeMillis()
         if (ok) t else null
     }
 
     private val numbers = Regex("""\d+(?:[.,]\d+)*""")
     private fun figures(text: String) = numbers.findAll(text).map { it.value.filter(Char::isDigit) }.sorted().toList()
 
-    suspend fun headline(a: Article): String {
-        val source = language(a.title) ?: language(a.title + ". " + a.summary.take(240)) ?: return a.title
+    suspend fun headline(a: Article, articleLanguage: String? = null): String {
+        val titleLanguage = language(a.title)
+        if (titleLanguage == "tr") return a.title
+        val source = articleLanguage ?: (if (a.title.length < 60 && a.summary.isNotBlank())
+            language(a.title + ". " + a.summary.take(240)) else null) ?: titleLanguage ?: return a.title
         return toTurkish(a.title, source)
     }
 

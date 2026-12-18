@@ -134,12 +134,17 @@ def main():
         find("Search", tap=True)
         find("Search news", tap=True)
         adb("shell", "input", "text", "test")
+        find("Clear search")
+        screenshot("search-input")
         adb("shell", "input", "keyevent", "KEYCODE_ENTER")
+        find("Clear search")
+        screenshot("search-results")
         find("Sort")
         adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
         ui = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
         fields = [n for n in ui.iter("node") if n.get("class") == "android.widget.EditText"]
-        assert fields and all(n.get("focused") != "true" for n in fields), "Search kept focus"
+        assert fields, "Search field disappeared"
+        assert all(n.get("focused") != "true" for n in fields), "Search kept focus"
         find("Sort", tap=True)
         find("Newest first")
         screenshot("sort-search")

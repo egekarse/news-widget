@@ -7,6 +7,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
@@ -193,7 +198,7 @@ class MainActivity : ComponentActivity() {
                 AiSummary.enabled = s.aiSummary
                 Interests.enabled = s.personalize
                 AppTheme(s.theme) {
-                    EntryGate {
+                    EntryGate(onboarded = s.onboarded) {
                         if (s.onboarded) Background(s)
                         var firstTour by rememberSaveable { mutableStateOf(!s.onboarded) }
                         if (!s.onboarded) {
@@ -620,7 +625,10 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
                 creating -> R.string.send_link
                 else -> R.string.sign_in
             })) }
-            if (waiting) Hint(stringResource(R.string.wait_seconds, ((waitUntil - now) / 1000).toInt() + 1))
+            if (waiting) {
+                val seconds = ((waitUntil - now + 999) / 1000).toInt()
+                Hint(androidx.compose.ui.res.pluralStringResource(R.plurals.wait_seconds, seconds, seconds))
+            }
             if (!creating) TextButton(enabled = validEmail && !busy && !waiting, onClick = {
                 cooled { Account.resetPassword(email); note = context.getString(R.string.reset_sent, email.trim()) }
             }) { Text(stringResource(R.string.forgot_password)) }
@@ -1113,10 +1121,12 @@ private fun NewsScreen(
                 title = {
                     Column(Modifier.clickable(onClick = onMenu)) {
                         Text(topicName(topic))
-                        val today = remember {
-                            java.time.LocalDate.now().format(
+                        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+                        val date = java.time.LocalDate.now()
+                        val today = remember(locale, date) {
+                            date.format(
                                 java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL)
-                                    .withLocale(java.util.Locale.getDefault()),
+                                    .withLocale(locale),
                             )
                         }
                         Text(today, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1242,8 +1252,10 @@ private fun FeedView(
         val manual = force
         force = false
         loading = true; failed = false
+        var needsPreview = articles?.any(s::shows) != true
         val preview: (List<Article>) -> Unit = { early ->
-            if (articles?.any(s::shows) != true && early.any(s::shows)) {
+            if (needsPreview && early.any(s::shows)) {
+                needsPreview = false
                 articles = early
                 NewsCache.map[key] = 0L to early
             }
@@ -1262,7 +1274,14 @@ private fun FeedView(
         loading = false
     }
 
-    val list = remember(articles, s.topics, s.muted, s.mutedWords) { articles?.filter(s::shows) }
+    // Keep the current results visible while classifying new headlines off the UI thread.
+    val snapshot = articles
+    val filtered by androidx.compose.runtime.key(key, s.topics, s.muted, s.mutedWords) {
+        produceState<List<Article>?>(null, snapshot) {
+            value = snapshot?.let { withContext(Dispatchers.Default) { it.filter(s::shows) } }
+        }
+    }
+    val list = filtered
     val pull = rememberPullToRefreshState()
     var status by remember(key) { mutableStateOf(false) }
     LaunchedEffect(key, loading) {
@@ -1366,7 +1385,8 @@ private fun ArticleList(
     }
     val (stories, quiet) = split
     val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
-    val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|"))
+    val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|") ||
+        (feed.startsWith("search|") && Region.entries.any { it.lang != "tr" && feed.startsWith("search|${it.name}|") }))
     val updates = remember(stories, newSince) {
         if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
     }
@@ -1595,6 +1615,13 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
     val focusManager = LocalFocusManager.current
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    fun submit() {
+        submitted = query.trim()
+        if (submitted.isNotEmpty()) {
+            keyboard?.hide()
+            focusManager.clearFocus(force = true)
+        }
+    }
     LaunchedEffect(Unit) { if (submitted.isBlank()) focus.requestFocus() }
     Scaffold(
         topBar = {
@@ -1626,15 +1653,18 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                         placeholder = { Text(stringResource(R.string.search_news)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = {
-                            submitted = query.trim()
-                            if (submitted.isNotEmpty()) { focusManager.clearFocus(); keyboard?.hide() }
-                        }),
+                        keyboardActions = KeyboardActions(onSearch = { submit() }),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                         ),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                        modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
+                            if (event.key != Key.Enter && event.key != Key.NumPadEnter) false
+                            else {
+                                if (event.type == KeyEventType.KeyUp) submit()
+                                true
+                            }
+                        },
                     )
                 },
             )
@@ -2090,7 +2120,7 @@ private fun showsPage(page: String?, part: String) = when (part) {
 
 /** Animate only the incoming surface so outgoing screens cannot keep collecting or handling back. */
 @Composable
-private fun Modifier.pageEntrance(route: Any?): Modifier {
+internal fun Modifier.pageEntrance(route: Any?): Modifier {
     val progress = remember(route) { Animatable(0f) }
     LaunchedEffect(progress) { progress.animateTo(1f, tween(190)) }
     return graphicsLayer {

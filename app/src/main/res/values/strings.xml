@@ -248,8 +248,8 @@
     <string name="reset_learning">Forget what it learned</string>
     <string name="ads_blocked">%1$d blocked</string>
     <string name="ad_block">Block website ads</string>
-    <string name="single_breaking">Allow single-source alerts</string>
-    <string name="alerts_per_hour">Most breaking alerts in an hour</string>
+    <string name="single_breaking">Allow alerts from a single outlet</string>
+    <string name="alerts_per_hour">Hourly alert limit</string>
     <string name="trending">Trending</string>
     <string name="set_account">Account</string>
     <string name="set_account_sub">Sign-in, sync and account deletion</string>
@@ -288,7 +288,11 @@
     <string name="err_too_many">Too many tries. Wait a few minutes and try again.</string>
     <string name="no_account">No account? Create one</string>
     <string name="have_account">Have an account? Sign in</string>
-    <string name="wait_seconds">You can try again in %1$d seconds.</string>
+    <plurals name="wait_seconds">
+        <item quantity="one">Try again in %1$d second.</item>
+        <item quantity="other">Try again in %1$d seconds.</item>
+    </plurals>
+    <string name="translation_failed">Translation unavailable. Check your Wi-Fi connection.</string>
     <string name="verify_sent">We sent a new link to %1$s.</string>
     <string name="verify_needed">Confirm your email</string>
     <string name="verify_done">I confirmed it</string>
@@ -358,7 +362,7 @@
     <string name="topic_foryou">For you</string>
     <string name="foryou_hint">For you starts from what you pick here and learns from what you read.</string>
     <string name="translating">Translating into Turkish…</string>
-    <string name="translated">Translated into Turkish on your phone</string>
+    <string name="translated">Translated into Turkish</string>
     <string name="original_language">In its original language</string>
     <string name="show_original">Show original</string>
     <string name="translate_to_turkish">Translate into Turkish</string>
