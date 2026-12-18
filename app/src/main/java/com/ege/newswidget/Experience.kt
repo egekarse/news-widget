@@ -72,7 +72,7 @@ internal fun LegalLink(doc: Legal) {
     val lines by produceState(emptyList<String>(), path) {
         value = withContext(Dispatchers.IO) { ctx.assets.open(path).bufferedReader().use { it.readLines() } }
     }
-    Dialog({ open = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog({ open = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(horizontal = 20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -186,8 +186,11 @@ class MainActivity : ComponentActivity() {
                 AppTheme(s.theme) {
                     EntryGate {
                         if (s.onboarded) Background(s)
-                        val firstTour = rememberSaveable { !s.onboarded && opened.value == null }
-                        if (!s.onboarded && opened.value == null) WelcomeScreen(s)
+                        var firstTour by rememberSaveable { mutableStateOf(!s.onboarded) }
+                        if (!s.onboarded) {
+                            LaunchedEffect(Unit) { firstTour = true }
+                            WelcomeScreen(s)
+                        }
                         else App(s, opened.value, openedReader.value, firstTour) { opened.value = null; openedReader.value = false }
                     }
                 }
@@ -730,6 +733,17 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var tour by rememberSaveable { mutableStateOf(if (firstTour) 0 else -1) }
     LaunchedEffect(screen, opened) { if (screen != Screen.NEWS || opened != null) tour = -1 }
     var topicId by rememberSaveable { mutableStateOf(s.topics.firstOrNull() ?: "TOP") }
+    var replay by rememberSaveable { mutableStateOf(false) }
+    if (replay && opened == null) {
+        BackHandler { replay = false }
+        WelcomeScreen(s) {
+            topicId = s.topics.firstOrNull() ?: "TOP"
+            screen = Screen.NEWS
+            tour = 0
+            replay = false
+        }
+        return
+    }
     // Bana özel always heads the menu.
     val topics = (listOf(ForYou.ID) + s.topics.filter { it != ForYou.ID }).mapNotNull { topicOf(it) }
     val topic = topics.find { it.id == topicId } ?: topics.first()
@@ -750,7 +764,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     }
 
     LaunchedEffect(opened, forceReader) {
-        if (opened != null) drawer.snapTo(DrawerValue.Closed)
+        if (opened != null) { replay = false; drawer.snapTo(DrawerValue.Closed) }
         val first = opened
         if (first != null && !forceReader && s.openMode != OpenMode.READER) {
             // From the widget or an alert, the story opens the way the user chose.
@@ -842,7 +856,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         Screen.NEWS -> NewsScreen(s, topic, actions, openMenu)
                         Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
-                        Screen.SETTINGS -> AppSettingsScreen(s, onTour = { screen = Screen.NEWS; tour = 0 }) { screen = Screen.NEWS }
+                        Screen.SETTINGS -> AppSettingsScreen(s, onTour = { replay = true }) { screen = Screen.NEWS }
                         Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
                         Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
                         Screen.READER -> {
@@ -1676,6 +1690,20 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
                         else runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                     }
                     Hint(stringResource(if (unlimited) R.string.battery_ok else R.string.battery_limited))
+                    var confirmReset by rememberSaveable { mutableStateOf(false) }
+                    OutlinedButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.reset_setup)) }
+                    if (confirmReset) androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { confirmReset = false },
+                        title = { Text(stringResource(R.string.reset_setup)) },
+                        text = { Text(stringResource(R.string.reset_setup_detail), Modifier.verticalScroll(rememberScrollState())) },
+                        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                confirmReset = false
+                                edit { it.resetSetup() }
+                            }) { Text(stringResource(R.string.reset_confirm)) }
+                        },
+                    )
                 }
                 if (showsPage(page, "WIDGET")) {
                     SectionTitle(stringResource(R.string.widget))
@@ -1699,12 +1727,7 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
                 if (showsPage(page, "ABOUT")) {
                     SectionTitle(stringResource(R.string.about))
                     Distribution.Version()
-                    var setup by rememberSaveable { mutableStateOf(false) }
-                    OutlinedButton(onClick = { setup = true }) { Text(stringResource(R.string.revisit_setup)) }
-                    if (setup) androidx.compose.ui.window.Dialog(
-                        onDismissRequest = { setup = false },
-                        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-                    ) { WelcomeScreen(s) { setup = false; onTour() } }
+                    OutlinedButton(onClick = onTour) { Text(stringResource(R.string.revisit_setup)) }
                     Hint(stringResource(R.string.credit_voice))
                     AdPreferences()
                     SectionTitle(stringResource(R.string.legal_title))

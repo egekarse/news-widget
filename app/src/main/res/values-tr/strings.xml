@@ -258,7 +258,7 @@
     <string name="you_like">Daha çok okudukların</string>
     <string name="you_skip">Genelde geçtiklerin</string>
     <string name="nothing_yet">Henüz bir şey yok. Okudukça öğrenir.</string>
-    <string name="reset_learning">İlgi alanlarımı sıfırla</string>
+    <string name="reset_learning">Öğrenilen ilgilerimi temizle</string>
     <string name="ads_blocked">%1$d engellendi</string>
     <string name="ad_block">Uygulama içi tarayıcıda reklamları engelle</string>
     <string name="ad_block_hint">Kesit’in tarayıcısında reklamları ve izleyicileri azaltır. Filtreler haftada bir güncellenir.</string>
@@ -487,4 +487,7 @@
     <string name="revisit_setup">İlk kurulumu ve turu yeniden aç</string>
     <string name="tour_library">Kaydettiğin haberler burada. Erişilebilen metinler otomatik indirilir.</string>
     <string name="skip_tour">Atla</string>
+    <string name="reset_setup">Kurulumu sıfırla</string>
+    <string name="reset_setup_detail">Ülkeler, konular, yayın seçimleri ve okuma görünümü varsayılana döner. İlk kurulum yeniden açılır. Hesabın, kayıtların, eklediğin yayınlar ve izinlerin korunur.</string>
+    <string name="reset_confirm">Sıfırla</string>
 </resources>

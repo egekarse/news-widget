@@ -2,6 +2,7 @@ package com.ege.newswidget
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,9 +41,9 @@ private val LICENSES = listOf(
 fun LicensesDialog(onClose: () -> Unit) {
     val context = LocalContext.current
     var open by remember { mutableStateOf<List<String>?>(null) }
-    Dialog(onDismissRequest = { if (open != null) open = null else onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = { if (open != null) open = null else onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.padding(16.dp)) {
+            Column(Modifier.safeDrawingPadding().padding(16.dp)) {
                 TextButton(onClick = { if (open != null) open = null else onClose() }) { Text("← " + stringResource(R.string.back)) }
                 val files = open
                 if (files == null) LazyColumn {

@@ -3,15 +3,13 @@ package com.ege.newswidget
 import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,12 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -40,7 +38,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -55,19 +52,19 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
     var step by rememberSaveable { mutableStateOf(0) }
     androidx.activity.compose.BackHandler(step > 0) { step-- }
     Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.statusBarsPadding().navigationBarsPadding().imePadding()) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 620.dp).fillMaxSize()) {
             key(step) { Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState())
                     .padding(horizontal = 22.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Image(
-                        painterResource(R.drawable.ic_launcher_fg), contentDescription = null,
-                        modifier = Modifier.size(56.dp).background(Color(0xFF111317), CircleShape),
-                    )
-                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                }
+                val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                Image(
+                    painterResource(if (darkSurface) R.drawable.kesit_wordmark_dark else R.drawable.kesit_wordmark_light),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.size(156.dp, 48.dp),
+                )
                 Text("${step + 1} / 3", color = MaterialTheme.colorScheme.primary)
                 val titles = listOf(R.string.welcome_title, R.string.pick_sources, R.string.pick_style)
                 Text(stringResource(titles[step]), style = MaterialTheme.typography.headlineSmall)
@@ -108,7 +105,7 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(if (selected) "✓" else "＋", Modifier.width(18.dp).clearAndSetSemantics {}, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelMedium)
+                                Text(if (selected) "✓" else "＋", Modifier.widthIn(min = 18.dp).clearAndSetSemantics {}, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelMedium)
                                 Text(topicName(topic), style = MaterialTheme.typography.labelLarge)
                             }
                         }
@@ -130,7 +127,8 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                 }
                 }
             } }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp),
+            androidx.compose.material3.HorizontalDivider()
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (step > 0) TextButton(onClick = { step-- }) { Text(stringResource(R.string.back)) }
                 Button(onClick = {
@@ -139,6 +137,7 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     Text(stringResource(if (step == 2) R.string.start_reading else R.string.next))
                 }
             }
+        }
         }
     }
 }
@@ -175,18 +174,19 @@ internal fun tourFocus(index: Int): Modifier =
         Modifier.border(2.dp, Color(0xFFEB4E2D), RoundedCornerShape(16.dp))
     else Modifier
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun FeedGuide(step: Int, change: (Int) -> Unit) {
     val hints = listOf(R.string.tour_sources, R.string.tour_tabs, R.string.tour_follow, R.string.tour_save, R.string.tour_library)
     androidx.activity.compose.BackHandler { change(-1) }
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(Modifier.heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.4f).dp)
+            .verticalScroll(key(step) { rememberScrollState() }).padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text("${step + 1} / ${hints.size}   " + stringResource(R.string.quick_tour), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
             Text(stringResource(hints[step]), style = MaterialTheme.typography.bodyMedium)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = { change(-1) }) { Text(stringResource(R.string.skip_tour)) }
-                Spacer(Modifier.weight(1f))
                 if (step > 0) TextButton(onClick = { change(step - 1) }) { Text(stringResource(R.string.back)) }
                 val last = step == hints.lastIndex
                 Button(onClick = { change(if (last) -1 else step + 1) }) {

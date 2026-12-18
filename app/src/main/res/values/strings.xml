@@ -487,4 +487,7 @@
     <string name="revisit_setup">Revisit setup and tour</string>
     <string name="tour_library">Find saved stories here. Available articles download automatically.</string>
     <string name="skip_tour">Skip</string>
+    <string name="reset_setup">Reset setup</string>
+    <string name="reset_setup_detail">Countries, topics, outlet selections and reading layout return to defaults. Setup starts again. Your account, saved stories, custom outlets and permissions stay intact.</string>
+    <string name="reset_confirm">Reset</string>
 </resources>
