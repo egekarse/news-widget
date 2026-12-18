@@ -13,7 +13,7 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 
 - **Son sürüm:** build-89 ([Releases](https://github.com/egekarse/news-widget/releases/latest), dosya `Kesit.apk`). İçeriği build-87 ile aynı, üstüne yeni Kesit ikonları geldi. Eskisinin üzerine kurulur, ayarlar kalır.
 - **Ad:** Uygulamanın adı 17 Aralık'ta Kesit olarak kesinleşti. Ekranlar, bildirimler, widget ve indirme dosyası Kesit. Paket adı (`com.ege.newswidget`) ve Firebase projesi (`pulse-9353c`) bilerek aynı kaldı.
-- **Logo (bitti, build-89):** Uygulama ikonu, bildirim ikonu ve temalı ikon onaylanan Kesit logosuyla (Dilim) değişti. Kaynak SVG'ler `docs/brand/` içinde. Renkler: Obsidyen `#111317`, Sıcak Krem `#F4F1EA`, Kiremit `#EB4E2D`. K harfi ve yazı tipi Ege'nin görselinden; dilim kesiği K'nın 50° açısı ve boşluğu.
+- **Logo • Ayraç** — Ege’nin seçtiği K simgesi uygulama, bildirim ve temalı ikonlarda kullanılıyor. SVG dosyaları `docs/brand/` içinde. Renkler Obsidyen `#111317`, Sıcak Krem `#F4F1EA` ve Kiremit `#EB4E2D`.
 
 ### Bitenler
 

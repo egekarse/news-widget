@@ -1,7 +1,7 @@
 package com.ege.newswidget
 
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 
 /**
@@ -14,7 +14,7 @@ object ForYou {
 
     internal class Cand(val a: Article, val score: Float, val why: String)
 
-    suspend fun build(ctx: android.content.Context, s: AppSettings): List<Article> = coroutineScope {
+    suspend fun build(ctx: android.content.Context, s: AppSettings, show: (List<Article>) -> Unit = {}): List<Article> = coroutineScope {
         val now = System.currentTimeMillis()
         val keywords = (s.topics.filter { it.startsWith("k:") }.map { it.removePrefix("k:") } + s.alertWords)
             .map { it.trim() }.filter { it.isNotBlank() }.distinctBy { Breaking.norm(it) }.take(8)
@@ -22,21 +22,46 @@ object ForYou {
         val custom = s.customOutlets.mapNotNull { it.split('\t').getOrNull(1) }.toSet()
         val home = s.home
         val jobs = mutableListOf<kotlinx.coroutines.Deferred<List<Cand>>>()
+        val partial = mutableListOf<Cand>()
+        var previewStarted = false
+        fun offer(batch: List<Cand>) {
+            if (previewStarted) return
+            partial += batch.filter { s.shows(it.a) && it.a.link !in s.read }.take(12)
+            if (partial.size < 3) return
+            previewStarted = true
+            val snapshot = partial.toList()
+            launch {
+                val first = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    if (s.personalize) Interests.load(ctx)
+                    rank(snapshot, s, now, keywords, Interests::score)
+                }
+                if (first.isNotEmpty()) show(first)
+                else { partial.clear(); previewStarted = false }
+            }
+        }
         keywords.forEach { k ->
             jobs += async { runCatching { Feeds.search(home, k, "2d") }.getOrDefault(emptyList()).take(8).map { Cand(it, 6f, "k") } }
         }
         followed.forEach { id ->
             val t = topicOf(id) ?: return@forEach
-            jobs += async { runCatching { Feeds.fetchTopic(home, t) }.getOrDefault(emptyList()).take(12).map { Cand(it, 2.5f, "t:$id") } }
-        }
-        // Every country tab's own outlets: the pool the learned interests choose from.
-        s.tabs().forEach { r ->
             jobs += async {
-                runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()).take(60)
-                    .map { Cand(it, if (it.source in custom) 3f else 0f, "o:${r.name}") }
+                fun candidates(list: List<Article>) = list.take(12).map { Cand(it, 2.5f, "t:$id") }
+                val list = runCatching {
+                    Feeds.fetchTopic(home, t) { offer(candidates(it)) }
+                }.getOrDefault(emptyList())
+                candidates(list)
             }
         }
-        val pool = jobs.awaitAll().flatten()
+        s.tabs().forEach { r ->
+            jobs += async {
+                fun candidate(a: Article) = Cand(a, if (a.source in custom) 3f else 0f, "o:${r.name}")
+                val list = runCatching {
+                    Feeds.fetchLatest(r) { offer(it.take(12).map(::candidate)) }
+                }.getOrDefault(emptyList())
+                list.take(60).map(::candidate)
+            }
+        }
+        val pool = jobs.withPreview(::offer).flatten()
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             if (s.personalize) Interests.load(ctx)
             rank(pool, s, now, keywords, Interests::score)
