@@ -1,6 +1,13 @@
 package com.ege.newswidget
 
 import android.content.Context
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,7 +20,7 @@ import androidx.compose.ui.unit.dp
 
 /** Version the legal decisions separately from app releases and never infer consent from sign-in. */
 internal object Decisions {
-    const val VERSION = "1.1"
+    const val VERSION = "1.2"
     fun prefs(ctx: Context) = ctx.getSharedPreferences("legal", Context.MODE_PRIVATE)
     fun record(ctx: Context, name: String, granted: Boolean) {
         prefs(ctx).edit()
@@ -29,69 +36,88 @@ internal object Decisions {
     }
 }
 
+private val adKey get() = if (BuildConfig.DEBUG) "preview_ads" else "ads"
+
 @Composable
-internal fun AdPreferences(onDecided: () -> Unit = {}) {
-    val context = LocalContext.current
-    val activity = androidx.activity.compose.LocalActivity.current
-    var picked by remember { mutableStateOf(Decisions.value(context, "ads")) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.ad_privacy), style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(R.string.ad_choice_info))
-        LegalLink(Legal.ADS)
-        LegalLink(Legal.NOTICE)
-        if (picked != null) {
-            Text(stringResource(if (picked == true) R.string.ad_choice_yes else R.string.ad_choice_no),
-                style = MaterialTheme.typography.labelLarge)
-        }
-        for (choice in listOf(false, true)) {
-            OutlinedButton(onClick = {
-                Decisions.record(context, "ads", choice)
-                Ads.personalised.value = !BuildConfig.DEBUG && choice
-                picked = choice
-                onDecided()
-            }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(stringResource(if (choice) R.string.ad_allow else R.string.ad_decline))
-            }
-        }
-        if (activity != null && Ads.privacyOptionsRequired()) {
-            TextButton(onClick = { Ads.showPrivacyOptions(activity) }) { Text(stringResource(R.string.google_privacy)) }
+private fun AdChoice(allowed: Boolean, change: (Boolean) -> Unit) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+            SwitchRow(stringResource(R.string.ad_personal), allowed, change)
+            Text(stringResource(R.string.ad_choice_info), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LegalLink(Legal.ADS)
         }
     }
 }
 
-/** Preview builds show drafts for review. Only the Play variant collects acceptance. */
+@Composable
+internal fun AdPreferences() {
+    val context = LocalContext.current
+    val activity = androidx.activity.compose.LocalActivity.current
+    var picked by remember { mutableStateOf(Decisions.value(context, adKey) == true) }
+    SectionTitle(stringResource(R.string.ad_privacy))
+    AdChoice(picked) { choice ->
+        Decisions.record(context, adKey, choice)
+        Ads.personalised.value = !BuildConfig.DEBUG && choice
+        picked = choice
+    }
+    if (activity != null && Ads.privacyOptionsRequired()) {
+        TextButton(onClick = { Ads.showPrivacyOptions(activity) }) { Text(stringResource(R.string.google_privacy)) }
+    }
+}
+
+/** Preview acknowledgements never count as a Play agreement or ad consent. */
 @Composable
 internal fun EntryGate(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val activity = androidx.activity.compose.LocalActivity.current
     val subscribed by Premium.adFree.collectAsState()
     val smoke = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "smoke-gate").isFile }
-    val key = if (BuildConfig.DEBUG) "preview" else "terms"
+    val key = if (BuildConfig.DEBUG) "preview_v2" else "terms"
     var terms by remember { mutableStateOf(smoke || Decisions.value(ctx, key) == true) }
-    var ads by remember { mutableStateOf(smoke || Decisions.value(ctx, "ads") != null) }
+    var ads by remember { mutableStateOf(smoke || Decisions.value(ctx, adKey) != null) }
     if (terms && (ads || subscribed)) {
         LaunchedEffect(activity, subscribed) {
-            Ads.personalised.value = !BuildConfig.DEBUG && Decisions.value(ctx, "ads") == true
+            Ads.personalised.value = !BuildConfig.DEBUG && Decisions.value(ctx, adKey) == true
             if (!subscribed && activity != null) Ads.start(activity)
         }
         content()
         return
     }
+    var accepted by rememberSaveable { mutableStateOf(false) }
+    var personal by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
-            if (!terms) {
-                Text(stringResource(if (BuildConfig.DEBUG) R.string.legal_draft else R.string.before_start))
-                LegalLink(Legal.TERMS)
-                LegalLink(Legal.PRIVACY)
-                LegalLink(Legal.NOTICE)
-                Button(onClick = {
-                    Decisions.record(ctx, key, true)
-                    terms = true
-                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(if (BuildConfig.DEBUG) R.string.test_continue else R.string.accept_terms)) }
-                TextButton(onClick = { activity?.finish() }) { Text(stringResource(R.string.exit_app)) }
-            } else AdPreferences { ads = true }
+        Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 20.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Image(painterResource(if (MaterialTheme.colorScheme.surface.luminance() < 0.5f)
+                        R.drawable.kesit_wordmark_dark else R.drawable.kesit_wordmark_light),
+                        stringResource(R.string.app_name), Modifier.size(130.dp, 40.dp))
+                    Text(stringResource(R.string.entry_title), style = MaterialTheme.typography.headlineSmall)
+                    if (BuildConfig.DEBUG) Hint(stringResource(R.string.legal_draft))
+                    Text(stringResource(R.string.notice_intro), style = MaterialTheme.typography.bodyMedium)
+                    DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
+                    if (!terms && !BuildConfig.DEBUG) {
+                            Row(Modifier.fillMaxWidth().toggleable(accepted, role = Role.Checkbox, onValueChange = { accepted = it }),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = accepted, onCheckedChange = null, modifier = Modifier.size(48.dp))
+                                Text(stringResource(R.string.accept_terms), style = MaterialTheme.typography.bodyMedium)
+                            }
+                    }
+                    if (!ads && !subscribed) AdChoice(personal) { personal = it }
+                }
+                Button(enabled = terms || BuildConfig.DEBUG || accepted,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).heightIn(min = 52.dp),
+                    onClick = {
+                        if (!terms) Decisions.record(ctx, key, true)
+                        if (!ads && !subscribed) {
+                            Decisions.record(ctx, adKey, personal)
+                            ads = true
+                        }
+                        terms = true
+                    }) { Text(stringResource(if (BuildConfig.DEBUG) R.string.test_continue else R.string.entry_continue)) }
+            }
         }
     }
 }

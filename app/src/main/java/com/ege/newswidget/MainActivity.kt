@@ -466,7 +466,7 @@ private fun AccountPage() {
     val synced by Account.lastSync.collectAsState()
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    var confirmDelete by remember(user) { mutableStateOf(false) }
     val failed = stringResource(R.string.account_failed)
     // Email sign-in shows the reason it failed, in plain words.
     fun runEmail(@Suppress("UNUSED_PARAMETER") creating: Boolean, block: suspend () -> Unit) {
@@ -492,72 +492,91 @@ private fun AccountPage() {
     }
     val u = user
     if (u == null) {
-        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-            Column(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.account_intro), style = MaterialTheme.typography.titleLarge)
-                Hint(stringResource(R.string.account_why))
+        var emailOpen by rememberSaveable { mutableStateOf(false) }
+        var creating by rememberSaveable { mutableStateOf(false) }
+        if (!emailOpen) {
+            Text(stringResource(R.string.account_intro), Modifier.padding(top = 12.dp),
+                style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.account_why), Modifier.padding(top = 8.dp, bottom = 16.dp),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(enabled = !busy, onClick = { run { Account.signIn(context) } },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.sign_in_google))
+            }
+            OutlinedButton(enabled = !busy, onClick = { creating = false; emailOpen = true; note = null },
+                modifier = Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.email_login))
+            }
+            TextButton(enabled = !busy, onClick = { creating = true; emailOpen = true; note = null },
+                modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.create_account), color = MaterialTheme.colorScheme.secondary)
             }
         }
-        Hint(stringResource(R.string.account_data))
-        LegalLink(Legal.NOTICE)
-        LegalLink(Legal.PRIVACY)
-        Button(enabled = !busy, onClick = { run { Account.signIn(context) } }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) {
-            Text(stringResource(R.string.sign_in_google))
-        }
-        SectionTitle(stringResource(R.string.or_email))
-        var creating by remember { mutableStateOf(false) }
         var name by remember { mutableStateOf("") }
         var email by remember { mutableStateOf("") }
         var password by remember { mutableStateOf("") }
         var again by remember { mutableStateOf("") }
+        BackHandler(emailOpen) { emailOpen = false; note = null; password = ""; again = "" }
         // A short wait between attempts, so a button can't be used to flood sign-ups or reset emails.
         var waitUntil by remember { mutableStateOf(0L) }
         var now by remember { mutableStateOf(System.currentTimeMillis()) }
         LaunchedEffect(waitUntil) { while (System.currentTimeMillis() < waitUntil) { kotlinx.coroutines.delay(1000); now = System.currentTimeMillis() } }
         val waiting = now < waitUntil
         fun cooled(block: suspend () -> Unit) { waitUntil = System.currentTimeMillis() + 30_000; now = System.currentTimeMillis(); runEmail(creating, block) }
-        val emailKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email)
-        val pwKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password)
-        val hidden = androidx.compose.ui.text.input.PasswordVisualTransformation()
-        if (creating) {
-            OutlinedTextField(value = name, onValueChange = { name = it.take(60) }, singleLine = true,
-                label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth())
-        }
-        OutlinedTextField(value = email, onValueChange = { email = it.take(120) }, singleLine = true,
-            label = { Text(stringResource(R.string.email)) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), keyboardOptions = emailKb)
-        OutlinedTextField(value = password, onValueChange = { password = it.take(128) }, singleLine = true,
-            label = { Text(stringResource(if (creating) R.string.password_new else R.string.password)) },
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb)
-        if (creating) {
-            OutlinedTextField(value = again, onValueChange = { again = it.take(128) }, singleLine = true,
-                label = { Text(stringResource(R.string.password_again)) },
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb,
-                isError = again.isNotEmpty() && again != password)
-            val problem = when {
-                password.isNotEmpty() && !Account.strong(password) -> stringResource(R.string.err_weak_password)
-                again.isNotEmpty() && again != password -> stringResource(R.string.err_mismatch)
-                else -> null
+        if (emailOpen) {
+            TextButton(enabled = !busy, onClick = { emailOpen = false; note = null; password = ""; again = "" }) {
+                Text(stringResource(R.string.account_methods))
             }
-            problem?.let { Hint(it) }
-        }
-        val validEmail = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$").matches(email.trim())
-        val ready = !busy && !waiting && validEmail && if (creating) {
-            name.isNotBlank() && Account.strong(password) && again == password
-        } else password.isNotEmpty()
-        Button(enabled = ready, modifier = Modifier.padding(top = 8.dp).fillMaxWidth(), onClick = {
-            if (creating) cooled { Account.createEmail(name, email, password); note = context.getString(R.string.verify_sent, email.trim()) }
-            else cooled { Account.signInEmail(context, email, password) }
-        }) { Text(stringResource(if (creating) R.string.create_account else R.string.sign_in)) }
-        if (waiting) Hint(stringResource(R.string.wait_seconds, ((waitUntil - now) / 1000).toInt() + 1))
-        Row {
-            TextButton(onClick = { creating = !creating; note = null }) {
-                Text(stringResource(if (creating) R.string.have_account else R.string.no_account))
+            Text(stringResource(if (creating) R.string.create_account else R.string.email_login),
+                style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 10.dp))
+            val emailKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email)
+            val pwKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password)
+            val hidden = androidx.compose.ui.text.input.PasswordVisualTransformation()
+            if (creating) {
+                OutlinedTextField(value = name, onValueChange = { name = it.take(60) }, singleLine = true,
+                    label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth())
             }
+            OutlinedTextField(value = email, onValueChange = { email = it.take(120) }, singleLine = true,
+                label = { Text(stringResource(R.string.email)) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), keyboardOptions = emailKb)
+            OutlinedTextField(value = password, onValueChange = { password = it.take(128) }, singleLine = true,
+                label = { Text(stringResource(if (creating) R.string.password_new else R.string.password)) },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb)
+            if (creating) {
+                OutlinedTextField(value = again, onValueChange = { again = it.take(128) }, singleLine = true,
+                    label = { Text(stringResource(R.string.password_again)) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb,
+                    isError = again.isNotEmpty() && again != password)
+                val problem = when {
+                    password.isNotEmpty() && !Account.strong(password) -> stringResource(R.string.err_weak_password)
+                    again.isNotEmpty() && again != password -> stringResource(R.string.err_mismatch)
+                    else -> null
+                }
+                problem?.let { Hint(it) }
+            }
+            val validEmail = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$").matches(email.trim())
+            val ready = !busy && !waiting && validEmail && if (creating) {
+                name.isNotBlank() && Account.strong(password) && again == password
+            } else password.isNotEmpty()
+            if (creating) LegalLink(Legal.NOTICE)
+            Button(enabled = ready, modifier = Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 52.dp), onClick = {
+                if (creating) cooled { Account.createEmail(name, email, password); note = context.getString(R.string.verify_sent, email.trim()) }
+                else cooled { Account.signInEmail(context, email, password) }
+            }) { Text(stringResource(if (creating) R.string.create_account else R.string.sign_in)) }
+            if (waiting) Hint(stringResource(R.string.wait_seconds, ((waitUntil - now) / 1000).toInt() + 1))
             if (!creating) TextButton(enabled = validEmail && !busy && !waiting, onClick = {
                 cooled { Account.resetPassword(email); note = context.getString(R.string.reset_sent, email.trim()) }
             }) { Text(stringResource(R.string.forgot_password)) }
+            TextButton(enabled = !busy, onClick = { creating = !creating; note = null; password = ""; again = "" }) {
+                Text(stringResource(if (creating) R.string.have_account else R.string.no_account))
+            }
         }
+        if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+        note?.let { Hint(it) }
+        HorizontalDivider(Modifier.padding(vertical = 14.dp))
+        Text(stringResource(R.string.account_data), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
+        if (creating && emailOpen) LegalLink(Legal.PRIVACY)
+        else DocumentList(Legal.NOTICE, Legal.PRIVACY)
     } else {
         SectionTitle(stringResource(R.string.signed_in_as, u.name.ifBlank { u.email }))
         if (!u.verified) {
@@ -583,34 +602,69 @@ private fun AccountPage() {
             Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error)
         }
     }
-    if (busy) CircularProgressIndicator(Modifier.padding(top = 12.dp).size(24.dp), strokeWidth = 2.dp)
-    note?.let { Hint(it) }
-    SectionTitle(stringResource(R.string.privacy))
-    Hint(stringResource(R.string.privacy_note))
+    if (u != null) {
+        if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+        note?.let { Hint(it) }
+        SectionTitle(stringResource(R.string.privacy))
+        DocumentList(Legal.NOTICE, Legal.PRIVACY)
+    }
     if (confirmDelete && u != null) {
         val needsPassword = remember(u) { Account.needsPassword() }
         var password by remember(u) { mutableStateOf("") }
+        var proof by remember(u) { mutableStateOf<Account.DeletionProof?>(null) }
+        var error by remember(u) { mutableStateOf(false) }
         androidx.compose.material3.AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_account)) },
+            onDismissRequest = { if (!busy) confirmDelete = false },
+            title = { Text(stringResource(if (proof == null) R.string.verify_owner else R.string.delete_account)) },
             text = {
-                Column {
-                    Text(stringResource(R.string.delete_account_text))
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(u.email, style = MaterialTheme.typography.titleSmall)
-                    if (needsPassword) androidx.compose.material3.OutlinedTextField(
-                        value = password, onValueChange = { password = it }, singleLine = true,
+                    Text(stringResource(when {
+                        proof != null -> R.string.delete_account_text
+                        needsPassword -> R.string.delete_password_info
+                        else -> R.string.delete_google_info
+                    }))
+                    if (needsPassword && proof == null) OutlinedTextField(
+                        value = password, onValueChange = { password = it.take(128) }, singleLine = true,
                         label = { Text(stringResource(R.string.current_password)) },
                         keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password),
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                     )
+                    if (error) Text(stringResource(R.string.verify_owner_error), color = MaterialTheme.colorScheme.error)
+                    if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
-                TextButton(enabled = !needsPassword || password.isNotEmpty(), onClick = { confirmDelete = false; run { Account.delete(context, password) } }) {
-                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                val verified = proof
+                if (verified == null) {
+                    TextButton(enabled = !busy && (!needsPassword || password.isNotEmpty()), onClick = {
+                        busy = true
+                        error = false
+                        scope.launch {
+                            try {
+                                proof = Account.verifyDeletion(context, password, u.email)
+                            } catch (_: androidx.credentials.exceptions.GetCredentialCancellationException) {
+                                // Remain at the verification step.
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                error = true
+                            } finally {
+                                password = ""
+                                busy = false
+                            }
+                        }
+                    }) { Text(stringResource(if (needsPassword) R.string.verify_owner else R.string.verify_google)) }
+                } else {
+                    TextButton(enabled = !busy, onClick = {
+                        run {
+                            try { Account.delete(verified) }
+                            finally { confirmDelete = false }
+                        }
+                    }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(enabled = !busy, onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -644,7 +698,7 @@ private fun BatteryPrompt(s: AppSettings) {
     androidx.compose.material3.AlertDialog(
         onDismissRequest = { later() },
         title = { Text(stringResource(R.string.battery_prompt_title)) },
-        text = { Text(stringResource(R.string.battery_prompt_text)) },
+        text = { Text(stringResource(R.string.battery_prompt_text), Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
             TextButton(onClick = {
                 later()
@@ -1816,8 +1870,11 @@ private fun AppSettingsScreen(s: AppSettings, onTour: () -> Unit, onBack: () -> 
                     OutlinedButton(onClick = onTour) { Text(stringResource(R.string.revisit_setup)) }
                     Hint(stringResource(R.string.credit_voice))
                     AdPreferences()
-                    SectionTitle(stringResource(R.string.legal_title))
-                    LegalSection()
+                    var legalOpen by rememberSaveable { mutableStateOf(false) }
+                    TextButton(onClick = { legalOpen = !legalOpen }) {
+                        Text(stringResource(R.string.legal_title) + if (legalOpen) "  ▲" else "  ▼")
+                    }
+                    if (legalOpen) LegalSection()
                     var licenses by remember { mutableStateOf(false) }
                     TextButton(onClick = { licenses = true }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.licenses)) }
                     if (licenses) LicensesDialog { licenses = false }

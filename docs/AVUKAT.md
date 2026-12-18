@@ -6,6 +6,12 @@
 
 Türkçe sekiz belge ile İngilizce karşılıkları aynı işleyişi anlatır. Türkçe metin esas alınarak iki sürüm birlikte güncellenmelidir. Köşeli parantezler bilgi veya karar gerektiren alanlardır. Bu dosya avukat incelemesine yöneliktir. Standart sözleşmeler imzasız resmî örneklerdir.
 
+## İlk açılış ve üyelik
+
+Play sürümünde yaş beyanı ve sözleşme kabulü için boş başlayan bir kutu bulunur. Aydınlatma metni ve gizlilik politikası ilk açılışta ve hesap ekranında sunulur. KVKK metni bir izin kutusuna bağlanmaz. Kişiselleştirilmiş reklamlar ayrı ve varsayılan olarak kapalıdır. Açık rıza metnini, kullanıcı arayüzünü ve Google tarafından sunulabilen ek seçim ekranını birlikte inceleyin.
+
+[Tebliğ m. 5/1-e ve f](https://www.resmigazete.gov.tr/eskiler/2018/03/20180310-5.htm) uyarınca aydınlatmanın ispatı ve açık rızadan ayrı sunumu ayrıca değerlendirilmelidir. Uygulamanın yerel kayıtları uygulama verileri temizlenince silinir. Sunum ve tercihlerin ne kadar süreyle ve nasıl belgeleneceğini yayın öncesinde netleştirin. Test sürümü gerçek kabul veya reklam rızası kaydetmez.
+
 ## Yurt dışına aktarım
 
 Her hizmet için sözleşme tarafını, ülkeyi, fiilî veri işleme rolünü, veri kategorilerini, sonraki alıcıları, saklama süresini ve güvenlik tedbirlerini ayrı ayrı belgeleyin. KVKK madde 9 kapsamındaki aktarım dayanağını belirleyin. Reklam izninin rutin yurt dışı aktarımlarını kendiliğinden kapsadığını varsaymayın.
