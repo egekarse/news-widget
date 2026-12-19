@@ -8,6 +8,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SummaryStreamTest {
+    @Test fun unmarkedParagraphStillRendersAsThreePoints() {
+        val lines = listOf("İstanbul’daki asayiş denetiminde 1.160 kişi gözaltına alındı.",
+            "Aralarında aranan 733 kişi vardı.", "Polis 13 ruhsatsız tabanca buldu.")
+        val expected = lines.joinToString("\n") { "• $it" }
+        assertEquals(expected, AiSummary.formatted(lines.joinToString(" ")))
+        assertEquals(expected, AiSummary.formatted(expected))
+        assertEquals(expected, AiSummary.formatted("1. " + lines.joinToString("\n- ")))
+        assertNull(AiSummary.formatted(lines.first()))
+        assertNull(AiSummary.formatted(lines.joinToString("\n") { lines.first() }))
+        assertTrue(AiSummary.bulletPrompt("Turkish").contains("olayın adını"))
+    }
+
     @Test fun rendersBeforeEndAndCollectsSplitBullets() = runBlocking {
         val updates = mutableListOf<String>()
         val full = AiSummary.assemble(flow {

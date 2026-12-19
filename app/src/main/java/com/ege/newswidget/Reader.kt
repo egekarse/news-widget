@@ -11,7 +11,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +23,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +51,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -296,6 +297,8 @@ fun ReaderScreen(
     var sheet by remember { mutableStateOf(false) }
     var readingMode by remember(article.link) { mutableStateOf(s.readingDefault) }
     LaunchedEffect(article.link) {
+        // A deterministic slow page for the emulator's loading-state screenshot only.
+        if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) delay(9_000)
         val cached = withContext(Dispatchers.IO) { TextCache.get(context, article) }
         if (cached != null) {
             shown = cached.first; result = cached.second
@@ -386,10 +389,15 @@ fun ReaderScreen(
                 },
                 actions = {
                     val paras = (showResult as? ReadResult.Text)?.paragraphs ?: listOfNotNull(shown.summary.ifBlank { null })
-                    TextButton(onClick = { readingMode = !readingMode }) {
-                        Text(stringResource(if (readingMode) R.string.article_view else R.string.reading_mode), color = fg)
+                    val switchLabel = stringResource(if (readingMode) R.string.article_view else R.string.reading_mode)
+                    if (LocalConfiguration.current.screenWidthDp < 375 || LocalDensity.current.fontScale > 1.15f) {
+                        IconButton(onClick = { readingMode = !readingMode }) {
+                            Icon(painterResource(R.drawable.ic_layout), switchLabel)
+                        }
+                    } else TextButton(onClick = { readingMode = !readingMode }) {
+                        Text(switchLabel, color = fg, maxLines = 1)
                     }
-                    IconButton(onClick = { speak(showTitle, paras) }) {
+                    IconButton(enabled = showResult != null || speaking, onClick = { speak(showTitle, paras) }) {
                         Icon(
                             painterResource(if (speaking) R.drawable.ic_stop else R.drawable.ic_listen),
                             stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
@@ -464,34 +472,39 @@ fun ReaderScreen(
                         if (open && summary == null) {
                             failed = false
                             draft = null
-                            val got = AiSummary.article(article.link, shown.title, r.paragraphs.joinToString("\n")) { draft = it }
+                            // Reuse the publisher URL across Google News redirects and browser opens.
+                            val legacy = article.link.takeIf { it != shown.link && shown.source == article.source }
+                            val got = AiSummary.article(shown.link, shown.title, r.paragraphs.joinToString("\n"), legacy) { draft = it }
                             draft = null
                             if (got == null) failed = true else summary = got
                         }
                     }
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { open = !open },
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             Text(
                                 stringResource(R.string.ai_summary) + if (open) "  ▲" else "  ▼", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                                color = MaterialTheme.colorScheme.secondary,
                             )
                             val sum = summary ?: draft
                             if (open && sum == null && failed) Text(
                                 stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp),
+                                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 4.dp),
                             )
                             if (open && sum == null && !failed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                            if (open && sum != null) StreamingSummary(sum, body.copy(color = MaterialTheme.colorScheme.onSecondaryContainer), Modifier.padding(top = 4.dp))
+                            if (open && sum != null) StreamingSummary(sum, size = (size * .84f).coerceAtLeast(14f), family = family)
                         }
                     }
                 }
             }
             when (val r = showResult) {
-                null -> item { Box(Modifier.fillMaxSize().padding(48.dp), Alignment.Center) { CircularProgressIndicator() } }
+                null -> {
+                    item(key = "reader-loading") { ArticleSkeleton(fg, size) }
+                    return@LazyColumn
+                }
                 is ReadResult.Text -> items(if (readingMode) r.blocks.filterIsInstance<Block.Para>() else r.blocks) { b ->
                     when (b) {
                         is Block.Para -> SelectionContainer { Text(b.text, style = body) }
@@ -531,19 +544,8 @@ fun ReaderScreen(
                     }
                 }
             }
-            item {
-                // Teach Pulse what to show more or less of.
-                androidx.compose.foundation.layout.Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp),
-                ) {
-                    var said by remember(article.link) { mutableStateOf(0) }
-                    OutlinedButton(enabled = said == 0, onClick = { said = 1; Interests.record(context, article, Interests.Signal.LIKE) }) {
-                        Text(if (said == 1) "👍 " + stringResource(R.string.thanks) else "👍 " + stringResource(R.string.more_like_this))
-                    }
-                    OutlinedButton(enabled = said == 0, onClick = { said = -1; Interests.record(context, article, Interests.Signal.DISLIKE) }) {
-                        Text(if (said == -1) "👎 " + stringResource(R.string.thanks) else "👎 " + stringResource(R.string.less_like_this))
-                    }
-                }
+            if (s.personalize) item(key = "feedback") {
+                ReaderFeedback(article)
             }
             if (next != null) item {
                 Surface(
@@ -598,19 +600,90 @@ fun ReaderScreen(
     }
 }
 
+/** Static, theme-aware lines leave the title and navigation readable without an animation loop. */
 @Composable
-private fun StreamingSummary(text: String, style: TextStyle, modifier: Modifier = Modifier) {
-    var shown by remember { mutableStateOf("") }
-    LaunchedEffect(text) {
-        if (!text.startsWith(shown)) shown = shown.commonPrefixWith(text)
-        var position = shown.length
-        while (position < text.length) {
-            position = Character.offsetByCodePoints(text, position, 1)
-            shown = text.take(position)
-            delay(10)
+private fun ArticleSkeleton(ink: Color, size: Float) {
+    val line = with(LocalDensity.current) { (size * .68f).sp.toDp() }
+    val loading = stringResource(R.string.loading)
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp).clearAndSetSemantics { contentDescription = loading },
+        verticalArrangement = Arrangement.spacedBy(line * 1.2f)) {
+        repeat(3) { paragraph ->
+            Column(verticalArrangement = Arrangement.spacedBy(line)) {
+                for (fraction in listOf(.97f, .90f, 1f, .95f, .59f + .08f * paragraph)) {
+                    Spacer(Modifier.fillMaxWidth(fraction).height(line)
+                        .background(ink.copy(alpha = .10f), RoundedCornerShape(6.dp)))
+                }
+            }
         }
     }
-    Text(shown, style = style, modifier = modifier)
+}
+
+@Composable
+private fun ReaderFeedback(article: Article) {
+    val context = LocalContext.current
+    var said by remember(article.link) { mutableStateOf(0) }
+    @Composable fun Choice(more: Boolean, modifier: Modifier) {
+        val signal = if (more) 1 else -1
+        val label = if (said == signal) R.string.thanks else if (more) R.string.more_like_this else R.string.less_like_this
+        OutlinedButton(modifier = modifier, enabled = said == 0,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+            onClick = {
+                said = signal
+                Interests.record(context, article, if (more) Interests.Signal.LIKE else Interests.Signal.DISLIKE)
+            }) {
+            Text((if (more) "👍 " else "👎 ") + stringResource(label),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        if (maxWidth < 364.dp || LocalDensity.current.fontScale > 1.1f) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Choice(true, Modifier.fillMaxWidth())
+                Choice(false, Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Choice(true, Modifier.weight(1f))
+                Choice(false, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun StreamingSummary(
+    text: String, modifier: Modifier = Modifier, size: Float = 15f, family: FontFamily? = null,
+) {
+    // Normalise only when a chunk arrives. A new bullet never shifts earlier lines to the right.
+    val points = remember(text) { AiSummary.points(text).take(5) }
+    val target = remember(points) { points.joinToString("\n") }
+    var shown by remember { mutableStateOf("") }
+    LaunchedEffect(target) {
+        if (!target.startsWith(shown)) shown = shown.commonPrefixWith(target)
+        var position = shown.length
+        // Do not redraw the entire list faster than the display or lag behind on slow devices.
+        val start = androidx.compose.runtime.withFrameNanos { it }
+        val initial = position
+        while (position < target.length) {
+            val elapsed = androidx.compose.runtime.withFrameNanos { it } - start
+            val until = minOf(target.length, initial + 1 + (elapsed / 14_000_000L).toInt())
+            while (position < until) position = Character.offsetByCodePoints(target, position, 1)
+            shown = target.take(position)
+        }
+    }
+    val style = MaterialTheme.typography.bodyMedium.copy(
+        fontSize = size.sp, lineHeight = (size * 1.42f).sp, fontFamily = family,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    Column(modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        shown.split('\n').forEachIndexed { i, point ->
+            if (point.isNotBlank()) Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("•", Modifier.clearAndSetSemantics { }, style = style,
+                    color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+                Text(point, style = style, fontWeight = if (i == 0) FontWeight.Medium else FontWeight.Normal)
+            }
+        }
+    }
 }
 
 @Composable

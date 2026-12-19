@@ -123,6 +123,9 @@ object Feeds {
         parse(get("https://news.google.com/rss/search?q=" + URLEncoder.encode(term, "UTF-8") + "&" + loc(r)), google = true)
     }
 
+    internal suspend fun publisher(p: Publisher): List<Article> =
+        rss(p.url, google = p.url.startsWith("https://news.google.com/")).map { it.copy(source = p.name) }
+
     /** Every outlet of the country at once; one that fails is skipped. */
     suspend fun fetchLatest(r: Region, preview: ((List<Article>) -> Unit)? = null): List<Article> = coroutineScope {
         val lists = outlets(r).map { p ->

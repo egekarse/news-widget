@@ -85,7 +85,7 @@
 
     <string name="menu">Menü</string>
     <string name="search">Ara</string>
-    <string name="search_news">Haberlerde ara</string>
+    <string name="search_news">Haber veya kaynak ara</string>
     <string name="back">Geri</string>
     <string name="more">Diğer</string>
     <string name="saved">Kaydedilenler</string>
@@ -377,11 +377,12 @@
     <string name="translate_hint">Çeviri cihazında yapılır. Her dil için Wi-Fi üzerinden yaklaşık 30 MB indirilir.</string>
     <string name="ad_label">Reklam</string>
     <string name="ad_free_title">Reklamsız Kesit</string>
-    <string name="ad_free_hint">Akış ve okuyucu reklamsız olur. Haber sitelerinin kendi reklamları kalır.</string>
+    <string name="ad_free_hint">Akışta ve okuyucuda Kesit reklamlarını kaldır. Yayıncıların kendi sitelerindeki reklamlar kalır.</string>
     <string name="ad_free_active">Reklamsız Kesit aboneliğin aktif</string>
     <string name="ad_free_unavailable">Şu anda yeni abonelik başlatılamıyor.</string>
-    <string name="ad_free_monthly">Aylık · %s</string>
-    <string name="ad_free_yearly">Yıllık · %s</string>
+    <string name="ad_free_monthly">Aylık</string>
+    <string name="ad_free_yearly">Yıllık</string>
+    <string name="plan_saving">10 ay fiyatına 12 ay</string>
     <string name="ad_privacy">Reklam tercihleri</string>
     <string name="current_password">Mevcut şifre</string>
     <string name="clear_search">Aramayı temizle</string>
@@ -511,4 +512,6 @@
     <string name="link_expired">Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.</string>
     <string name="pull_refresh">Yenilemek için çek</string>
     <string name="release_refresh">Yenilemek için bırak</string>
+    <string name="outlet_news">%s haberleri</string>
+    <string name="no_outlet_news">Bu kaynaktan gösterilecek yeni haber yok.</string>
 </resources>

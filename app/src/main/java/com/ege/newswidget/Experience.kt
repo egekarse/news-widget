@@ -2,6 +2,13 @@ package com.ege.newswidget
 
 import android.content.Intent
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.selection.toggleable
@@ -118,13 +125,71 @@ internal fun LegalSection() {
 }
 
 @Composable
+private fun PlanIntro(subscribed: Boolean) {
+    val ivory = Color(0xFFF4F1EA)
+    Box(Modifier.fillMaxWidth().background(
+        Brush.linearGradient(listOf(Color(0xFF191C23), Color(0xFF29232A), Color(0xFF56281F))),
+        RoundedCornerShape(24.dp),
+    )) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Image(painterResource(R.drawable.kesit_wordmark_dark), null, Modifier.size(96.dp, 30.dp))
+            Text(stringResource(if (subscribed) R.string.ad_free_active else R.string.plan_title),
+                style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = ivory)
+            Text(stringResource(R.string.ad_free_hint), style = MaterialTheme.typography.bodyMedium,
+                color = ivory.copy(alpha = .88f))
+        }
+    }
+}
+
+@Composable
+private fun PlanPicker(plans: Map<String, PlanPrice>, selected: String, choose: (String) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val saving = tenMonthPrice(plans)
+    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (id in listOf(Premium.MONTHLY, Premium.YEARLY)) {
+            val offer = plans[id] ?: continue
+            val active = id == selected
+            val annual = id == Premium.YEARLY
+            val fill by animateColorAsState(if (active) colors.secondaryContainer else colors.surfaceContainerLow)
+            val edge by animateColorAsState(if (active) colors.secondary else Color.Transparent)
+            Surface(selected = active, onClick = { choose(id) }, shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, edge), color = fill, contentColor = colors.onSurface) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    RadioButton(selected = active, onClick = null,
+                        colors = RadioButtonDefaults.colors(selectedColor = colors.secondary))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(stringResource(if (annual) R.string.ad_free_yearly else R.string.ad_free_monthly),
+                            style = MaterialTheme.typography.titleMedium)
+                        if (annual && saving) Text(stringResource(R.string.plan_saving),
+                            style = MaterialTheme.typography.labelMedium, color = colors.secondary)
+                    }
+                    Box(Modifier.widthIn(max = 136.dp)) {
+                        Text(offer.label, style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold, color = if (active) colors.secondary else colors.onSurface)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 internal fun AdFreeSection() {
     val ctx = LocalContext.current
     val activity = LocalActivity.current
     val subscribed by Premium.adFree.collectAsState()
-    val plans by Premium.plans.collectAsState()
-    val billingStatus by Premium.status.collectAsState()
-    val loadingPlans by Premium.loadingPlans.collectAsState()
+    val livePlans by Premium.plans.collectAsState()
+    val liveStatus by Premium.status.collectAsState()
+    val liveLoading by Premium.loadingPlans.collectAsState()
+    // Only the debug emulator can display the test fixture. It can never launch checkout.
+    val fixture = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "sample-plans").isFile }
+    val plans = if (fixture) remember { mapOf(
+        Premium.MONTHLY to PlanPrice("", "₺19,90", 19_900_000L, "TRY"),
+        Premium.YEARLY to PlanPrice("", "₺199,00", 199_000_000L, "TRY"),
+    ) } else livePlans
+    val billingStatus = if (fixture) 0 else liveStatus
+    val loadingPlans = !fixture && liveLoading
     val status = if (loadingPlans && billingStatus == 0) R.string.plan_loading else billingStatus
     var selected by rememberSaveable { mutableStateOf(Premium.MONTHLY) }
     val plan = if (selected in plans) selected else plans.keys.firstOrNull()
@@ -133,34 +198,13 @@ internal fun AdFreeSection() {
     val offer = plan?.let { plans[it] }
     var agreed by remember(plan, offer) { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().animateContentSize().padding(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(if (subscribed) R.string.ad_free_active else R.string.plan_title),
-                style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.ad_free_hint), style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant)
-        }
-        if (canBuy) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Premium.MONTHLY, Premium.YEARLY).forEach { id ->
-                    plans[id]?.let { (_, price) ->
-                        val active = id == plan
-                        val tint by animateColorAsState(if (active) colors.secondaryContainer else colors.surfaceContainerLow)
-                        Surface(selected = active, onClick = { selected = id }, shape = RoundedCornerShape(16.dp),
-                            color = tint, contentColor = colors.onSurface) {
-                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                RadioButton(selected = active, onClick = null,
-                                    colors = RadioButtonDefaults.colors(selectedColor = colors.secondary))
-                                Text(stringResource(if (id == Premium.MONTHLY) R.string.ad_free_monthly else R.string.ad_free_yearly, price),
-                                    style = MaterialTheme.typography.titleMedium)
-                            }
-                        }
-                    }
-                }
-            }
-            Hint(stringResource(R.string.renewal_note))
+    Column(Modifier.fillMaxWidth().animateContentSize().padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PlanIntro(subscribed)
+        if (canBuy && plan != null) {
+            PlanPicker(plans, plan) { selected = it }
+            Text(stringResource(R.string.renewal_note), style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         }
         if (!subscribed && (!canBuy || status != 0)) {
             Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerLow) {
@@ -175,6 +219,7 @@ internal fun AdFreeSection() {
             }
         }
         if (canBuy && plan != null && activity != null && offer != null) {
+            HorizontalDivider(color = colors.outlineVariant)
             LegalLink(Legal.PLAN, asRow = true)
             Row(Modifier.fillMaxWidth().toggleable(agreed, role = Role.Checkbox) { agreed = it }.heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically) {
@@ -182,16 +227,16 @@ internal fun AdFreeSection() {
                 Text(stringResource(R.string.accept_plan), style = MaterialTheme.typography.bodySmall)
             }
             Button(onClick = {
-                Premium.buy(activity, plan, offer)
+                if (!fixture) Premium.buy(activity, plan, offer)
             }, enabled = agreed && !loadingPlans && status != R.string.plan_loading,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 val label = if (plan == Premium.MONTHLY) R.string.subscribe_monthly else R.string.subscribe_yearly
-                Text(stringResource(label, offer.second), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(stringResource(label, offer.label), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
         if (subscribed) SubscriptionManagement()
         else if (!pending) {
-            OutlinedButton(onClick = { Premium.restore(ctx) }, modifier = Modifier.fillMaxWidth(),
+            TextButton(onClick = { if (!fixture) Premium.restore(ctx) }, modifier = Modifier.fillMaxWidth(),
                 enabled = status != R.string.plan_loading) { Text(stringResource(R.string.restore_plan)) }
         }
         if (!canBuy) DocumentList(Legal.PLAN)

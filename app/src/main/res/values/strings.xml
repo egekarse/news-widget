@@ -85,7 +85,7 @@
 
     <string name="menu">Menu</string>
     <string name="search">Search</string>
-    <string name="search_news">Search news</string>
+    <string name="search_news">News or outlet</string>
     <string name="back">Back</string>
     <string name="more">More</string>
     <string name="saved">Saved</string>
@@ -377,11 +377,12 @@
     <string name="translate_hint">Translation runs on your device. Each language needs a one-time download of about 30 MB over Wi-Fi.</string>
     <string name="ad_label">Ad</string>
     <string name="ad_free_title">Ad-free Kesit</string>
-    <string name="ad_free_hint">Read your feed and stories without Kesit ads. Publishers may still show ads on their sites.</string>
+    <string name="ad_free_hint">Remove Kesit ads from your feed and reader. Publishers may still show ads on their own sites.</string>
     <string name="ad_free_active">Your ad-free plan is active</string>
     <string name="ad_free_unavailable">New subscriptions are currently unavailable.</string>
-    <string name="ad_free_monthly">Monthly · %s</string>
-    <string name="ad_free_yearly">Yearly · %s</string>
+    <string name="ad_free_monthly">Monthly</string>
+    <string name="ad_free_yearly">Yearly</string>
+    <string name="plan_saving">12 months for the price of 10</string>
     <string name="ad_privacy">Ad privacy choices</string>
     <string name="current_password">Current password</string>
     <string name="clear_search">Clear search</string>
@@ -511,4 +512,6 @@
     <string name="link_expired">The link is invalid or has expired. Request a new link.</string>
     <string name="pull_refresh">Pull to refresh</string>
     <string name="release_refresh">Release to refresh</string>
+    <string name="outlet_news">News from %s</string>
+    <string name="no_outlet_news">No recent stories from this outlet.</string>
 </resources>
