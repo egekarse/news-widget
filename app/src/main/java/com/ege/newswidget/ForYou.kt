@@ -47,7 +47,7 @@ object ForYou {
             jobs += async {
                 fun candidates(list: List<Article>) = list.take(12).map { Cand(it, 2.5f, "t:$id") }
                 val list = runCatching {
-                    Feeds.fetchTopic(home, t) { offer(candidates(it)) }
+                    Feeds.fetchTopic(home, t, s.international) { offer(candidates(it)) }
                 }.getOrDefault(emptyList())
                 candidates(list)
             }

@@ -967,12 +967,15 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         drawerContent = {
             ModalDrawerSheet {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-                    Text(
-                        stringResource(R.string.topics),
-                        modifier = Modifier.padding(start = 28.dp, top = 12.dp, bottom = 8.dp),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
+                    Row(Modifier.fillMaxWidth().padding(start = 28.dp, end = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.topics), Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
+                        IconButton(onClick = { settingsPage = "TOPICS"; go(Screen.SETTINGS) }) {
+                            Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_categories),
+                                modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.secondary)
+                        }
+                    }
                     topics.forEach { t ->
                         NavigationDrawerItem(
                             label = { Text(topicName(t)) },
@@ -1025,7 +1028,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         }.collectAsState(initial = Briefing.state.value != null)
         val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS
         fun moveTour(next: Int) {
-            tour = if (next == 1 && topic.id == ForYou.ID) (if (tour == 0) 2 else 0) else next
+            tour = if (next == 1 && (topic.id == ForYou.ID || topic.id == WORLD_TOPIC)) (if (tour == 0) 2 else 0) else next
         }
         val spot = remember(tour, screen, topic.id) {
             if (tour < 0 || screen != Screen.NEWS) null
@@ -1188,6 +1191,20 @@ private fun NewsScreen(
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             banner()
+            if (topic.id == WORLD_TOPIC) {
+                Box(Modifier.padding(horizontal = 16.dp)) {
+                    SwitchRow(stringResource(R.string.world_international), s.international) { selected ->
+                        scope.launch {
+                            context.editApp { it.copy(international = selected) }
+                            Refresh.now(context)
+                        }
+                    }
+                }
+                FeedView(worldKey(s), s, actions) { show ->
+                    Feeds.fetchTopic(Region.TURKIYE, topic, s.international, show)
+                }
+                return@Column
+            }
             if (topic.id != ForYou.ID) {
                 val current = pager.currentPage.coerceIn(0, tabs.lastIndex)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1219,7 +1236,7 @@ private fun NewsScreen(
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
                 FeedView(feedKey(topic.id, r, tabs, s.translate), s, actions) { show ->
-                    if (topic.id == "TOP") Feeds.topWithOutlets(r, show) else Feeds.fetchTopic(r, topic, show)
+                    if (topic.id == "TOP") Feeds.topWithOutlets(r, show) else Feeds.fetchTopic(r, topic, preview = show)
                 }
             }
         }
@@ -1238,6 +1255,15 @@ private object NewsCache {
 
     private fun file(context: Context, key: String) =
         java.io.File(context.cacheDir, "feeds").apply { mkdirs() }.resolve("source-" + key.hashCode() + ".txt")
+
+    fun expirePersonal(context: Context, settings: AppSettings) {
+        val key = personalKey(settings)
+        map[key]?.let { map[key] = 0L to it.second }
+        val cacheFile = file(context, key)
+        kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+            runCatching { cacheFile.setLastModified(0L) }
+        }
+    }
 
     suspend fun load(context: Context, key: String): Pair<Long, List<Article>>? {
         map[key]?.let { return it }
@@ -2089,7 +2115,7 @@ private fun AppSettingsScreen(
                     if (s.digest) {
                         Text(stringResource(R.string.digest_country), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         ChoiceChips(
-                            listOf<Region?>(null) + Region.entries, s.digestRegion,
+                            listOf<Region?>(null) + COUNTRIES, s.digestRegion,
                             { if (it == null) "📍 " + stringResource(R.string.where_i_am) else "${it.flag} ${regionName(it)}" },
                             { r -> edit { it.copy(digestRegion = r) } },
                         )
@@ -2165,23 +2191,9 @@ private fun AppSettingsScreen(
                     )
                 }
                 if (showsPage(page, "PERSONAL")) {
-                    HorizontalDivider(Modifier.padding(vertical = 12.dp))
-                    SwitchRow(stringResource(R.string.personalize_switch), s.personalize) { v -> edit { it.copy(personalize = v) } }
-                    Hint(stringResource(R.string.personalize_hint))
-                    val v by Interests.version.collectAsState()
-                    val (liked, disliked) = remember(v) { Interests.load(context); Interests.summary() }
-                    fun label(k: String) = PRESET_TOPICS.find { it.id == k }?.labelRes?.let { context.getString(it) } ?: k
-                    if (liked.isNotEmpty()) {
-                        SectionTitle(stringResource(R.string.you_like))
-                        Hint(liked.joinToString(", ") { label(it) })
-                    }
-                    if (disliked.isNotEmpty()) {
-                        SectionTitle(stringResource(R.string.you_skip))
-                        Hint(disliked.joinToString(", ") { label(it) })
-                    }
-                    OutlinedButton(onClick = { Interests.reset(context) }, modifier = Modifier.padding(top = 12.dp)) {
-                        Text(stringResource(R.string.reset_learning))
-                    }
+                    PersonalisationSettings(s,
+                        onToggle = { enabled -> edit { it.copy(personalize = enabled) } },
+                        onSourcesChanged = { NewsCache.expirePersonal(context, s) })
                 }
                 if (page == "ABOUT") {
                     AboutBrand()
@@ -2209,7 +2221,7 @@ private fun AppSettingsScreen(
 private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var site by remember { mutableStateOf("") }
-    var region by remember { mutableStateOf(s.tabs().firstOrNull { it != Region.WORLD } ?: s.home) }
+    var region by remember { mutableStateOf(s.home) }
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
     val added = stringResource(R.string.outlet_added)
@@ -2227,7 +2239,7 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
         onDismissRequest = { choosing = false },
         title = { Text(stringResource(R.string.home_country)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            ChoiceChips(Region.entries, region, { "${it.flag} ${regionName(it)}" }, { region = it; choosing = false })
+            ChoiceChips(COUNTRIES, region, { "${it.flag} ${regionName(it)}" }, { region = it; choosing = false })
         } },
         confirmButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.cancel)) } },
     )

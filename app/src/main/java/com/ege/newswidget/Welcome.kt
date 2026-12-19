@@ -79,7 +79,7 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                         stringResource(R.string.home_country), "${s.home.flag} ${regionName(s.home)}",
                         section == "country", { section = if (section == "country") "" else "country" },
                     ) {
-                        ChoiceChips(Region.entries, s.home, { "${it.flag} ${regionName(it)}" }, { r ->
+                        ChoiceChips(COUNTRIES, s.home, { "${it.flag} ${regionName(it)}" }, { r ->
                             edit { it.copy(home = r, breakingRegions = listOf(r)) }
                             section = ""
                         })

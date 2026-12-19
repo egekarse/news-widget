@@ -133,13 +133,18 @@ object Interests {
         changed(ctx)
     }
 
-    /** What it learned, strongest first: liked outlets and words, then disliked ones. */
     @Synchronized
-    fun summary(): Pair<List<String>, List<String>> {
-        fun label(k: String) = k.substringAfter(':')
-        val shown = scores.filter { it.key.startsWith("src:") || it.key.startsWith("kind:") }
-        val liked = shown.filter { it.value >= 1.5f }.entries.sortedByDescending { it.value }.take(12).map { label(it.key) }
-        val disliked = shown.filter { it.value <= -1.5f }.entries.sortedBy { it.value }.take(12).map { label(it.key) }
-        return liked to disliked
+    fun preferredSources(): List<String> = scores.entries.asSequence()
+        .filter { it.key.startsWith("src:") && it.value >= 1.5f }
+        .sortedByDescending { it.value }.map { it.key.removePrefix("src:") }.toList()
+
+    // Removing a preference never mutes a publisher or deletes reading history.
+    @Synchronized
+    fun setPreferred(ctx: Context, source: String, selected: Boolean) {
+        if (source.isBlank()) return
+        load(ctx)
+        val key = "src:$source"
+        if (selected) scores[key] = maxOf(scores[key] ?: 0f, Signal.LIKE.weight) else scores.remove(key)
+        changed(ctx)
     }
 }

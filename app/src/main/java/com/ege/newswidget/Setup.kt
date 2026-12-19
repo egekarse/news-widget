@@ -1,6 +1,10 @@
 package com.ege.newswidget
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -148,7 +152,7 @@ internal fun CountrySettings(s: AppSettings, edit: ((AppSettings) -> AppSettings
         onDismissRequest = { choosingHome = false },
         title = { Text(stringResource(R.string.home_country)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            ChoiceChips(Region.entries, s.home, { "${it.flag} ${regionName(it)}" }, { r ->
+            ChoiceChips(COUNTRIES, s.home, { "${it.flag} ${regionName(it)}" }, { r ->
                 edit { it.copy(home = r, regions = it.tabs()) }
                 choosingHome = false
             })
@@ -159,14 +163,15 @@ internal fun CountrySettings(s: AppSettings, edit: ((AppSettings) -> AppSettings
 
 @Composable
 internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) -> Unit) {
-    if (Region.TURKIYE !in s.tabs()) return
+    val local = Region.TURKIYE in s.tabs()
     val ctx = LocalContext.current
-    val topics = PRESET_TOPICS.filter { it.id in TRADE_FEEDS && (!selectedOnly || it.id in s.topics) }
+    val topics = PRESET_TOPICS.filter { (local || it.id == WORLD_TOPIC) && it.id in TRADE_FEEDS && (!selectedOnly || it.id in s.topics) }
         .sortedByDescending { it.id in s.topics }
     if (topics.isEmpty()) return
     var expanded by rememberSaveable { mutableStateOf(false) }
     var open by rememberSaveable { mutableStateOf("") }
-    val active = topics.filter { it.id in s.topics }.flatMap { TRADE_FEEDS.getValue(it.id) }
+    fun outlets(id: String) = if (id == WORLD_TOPIC) Feeds.worldPublishers(s.international) else TRADE_FEEDS.getValue(id)
+    val active = topics.filter { it.id in s.topics }.flatMap { outlets(it.id) }
         .map { it.name }.distinct().count { it !in s.muted }
     OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.specialists) + " · $active " + if (expanded) "▴" else "▾")
@@ -177,13 +182,104 @@ internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) 
     }
     Hint(stringResource(R.string.sector_hint))
     topics.forEach { topic ->
-        val list = TRADE_FEEDS.getValue(topic.id)
+        val list = outlets(topic.id)
         TextButton(onClick = { open = if (open == topic.id) "" else topic.id }) {
             Text((if (topic.id in s.topics) "✓ " else "") + topic.label(ctx) + " · " +
                 list.count { it.name !in s.muted } + "/" + list.size + if (open == topic.id) " ▴" else " ▾")
         }
         if (open == topic.id) OutletChoices(s, list, toggle)
     }
+}
+
+@Composable
+internal fun PersonalisationSettings(s: AppSettings, onToggle: (Boolean) -> Unit, onSourcesChanged: () -> Unit) {
+    val context = LocalContext.current
+    val revision by Interests.version.collectAsState()
+    val preferred by produceState(emptyList<String>(), revision) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            Interests.load(context)
+            Interests.preferredSources()
+        }
+    }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    Surface(Modifier.padding(vertical = 20.dp), shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+            SwitchRow(stringResource(R.string.personalize_switch), s.personalize, onToggle)
+            HorizontalDivider(Modifier.padding(top = 4.dp), thickness = .5.dp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.you_like), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                TextButton(onClick = { editing = true }) {
+                    Text(stringResource(R.string.edit_sources), color = colors.secondary)
+                }
+            }
+            if (preferred.isNotEmpty()) {
+                Text(preferred.take(5).joinToString(" · "), Modifier.padding(bottom = 10.dp),
+                    style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            }
+        }
+    }
+    if (editing) SourceEditor(s, preferred, onSourcesChanged) { editing = false }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SourceEditor(s: AppSettings, preferred: List<String>, onChange: () -> Unit, close: () -> Unit) {
+    val ctx = LocalContext.current
+    var query by rememberSaveable { mutableStateOf("") }
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    // Keep the tapped row in place until the editor is closed.
+    val initial = remember { preferred }
+    val choices = remember(initial, s.customOutlets, s.muted, s.international, s.topics, s.regions, s.home) {
+        val countries = s.tabs().flatMap { Feeds.outlets(it) }
+        val topics = TRADE_FEEDS.filterKeys { it in s.topics && it != WORLD_TOPIC }.values.flatten()
+        val world = if (WORLD_TOPIC in s.topics) Feeds.worldPublishers(s.international) else emptyList()
+        val available = (countries + topics + world).map { it.name }.filterNot { it in s.muted }.sortedBy(::outletQuery)
+        (initial + available).distinct()
+    }
+    val visible = remember(query, choices) {
+        val term = outletQuery(query)
+        choices.filter { term in outletQuery(it) }
+    }
+    AppSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.you_like), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = close) { Text(stringResource(R.string.ok)) }
+            }
+            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+                singleLine = true, placeholder = { Text(stringResource(R.string.source_search)) })
+            LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth()) {
+                if (visible.isEmpty()) item { Text(stringResource(R.string.source_empty), Modifier.padding(16.dp)) }
+                items(visible, key = { it }) { name ->
+                    val selected = name in preferred
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .toggleable(selected, role = Role.Checkbox, onValueChange = {
+                            Interests.setPreferred(ctx, name, it)
+                            onChange()
+                        }), verticalAlignment = Alignment.CenterVertically) {
+                        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Checkbox(checked = selected, onCheckedChange = null)
+                    }
+                }
+            }
+            HorizontalDivider()
+            TextButton(onClick = { confirm = true }) {
+                Text(stringResource(R.string.reset_learning), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+    if (confirm) AppAlertDialog(
+        onDismissRequest = { confirm = false },
+        title = { Text(stringResource(R.string.reset_learning)) },
+        text = { Text(stringResource(R.string.reset_learning_detail)) },
+        confirmButton = { TextButton(onClick = {
+            Interests.reset(ctx)
+            onChange()
+            confirm = false
+        }) { Text(stringResource(R.string.clear_preferences)) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

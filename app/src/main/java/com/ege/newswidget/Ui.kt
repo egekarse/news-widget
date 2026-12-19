@@ -230,7 +230,7 @@ val OFFERED_REGIONS = listOf(
 
 @Composable
 fun AddCountryDialog(selected: List<Region>, onDismiss: () -> Unit, onAdd: (Region) -> Unit) {
-    val left = (listOf(Region.TURKIYE, Region.WORLD) + OFFERED_REGIONS).filter { it !in selected }
+    val left = (listOf(Region.TURKIYE) + OFFERED_REGIONS).filter { it !in selected }
     AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add_country)) },

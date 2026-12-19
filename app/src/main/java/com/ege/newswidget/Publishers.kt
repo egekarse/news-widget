@@ -215,6 +215,13 @@ val TRADE_FEEDS = mapOf(
     "WORLD" to listOf(
         Publisher("Anadolu Ajansı", "https://www.aa.com.tr/tr/rss/default?cat=dunya"),
         Publisher("TRT Haber", "https://www.trthaber.com/dunya_articles.rss"),
+        Publisher("NTV", "https://www.ntv.com.tr/dunya.rss"),
+        Publisher("Sözcü", "https://www.sozcu.com.tr/feeds-rss-category-dunya"),
+        Publisher("Hürriyet", "https://www.hurriyet.com.tr/rss/dunya"),
+        Publisher("Habertürk", "https://www.haberturk.com/rss/dunya.xml"),
+        Publisher("Milliyet", "https://www.milliyet.com.tr/rss/rssnew/dunyarss.xml"),
+        Publisher("Cumhuriyet", "https://www.cumhuriyet.com.tr/rss/dunya.xml"),
+        Publisher("CNN Türk", "https://www.cnnturk.com/feed/rss/dunya/news"),
     ),
     "SCIENCE" to listOf(
         Publisher("Sarkaç", "https://sarkac.org/feed/"),
