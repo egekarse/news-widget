@@ -122,6 +122,12 @@ def main():
         find("Feed", tap=True)
         find("Search")
         screenshot("feed")
+        adb("shell", "input", "swipe", "480", "715", "480", "2000", "600")
+        time.sleep(0.25)
+        screenshot("refresh")
+        find("More")
+        time.sleep(4)
+        screenshot("after-refresh")
         # Deliver the same intent as a notification without restarting the open activity.
         for i in (1, 2):
             title = "AlertStory" + str(i)

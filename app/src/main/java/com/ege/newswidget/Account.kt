@@ -7,7 +7,6 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -36,7 +35,7 @@ object Account {
 
     /** Settings that belong to this phone only, so they don't travel. */
     private val LOCAL_ONLY = setOf("speaker", "alerts_from", "onboarded", "downloaded_daily", "read", "notified", "alert_times", "battery_asked_at", "update_asked_for", "update_asked_at", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
-    internal fun canSync(key: String) = key !in LOCAL_ONLY
+    internal fun canSync(key: String) = key !in LOCAL_ONLY && key in settingTypes
 
     private fun auth() = FirebaseAuth.getInstance()
     private fun doc(uid: String) = FirebaseFirestore.getInstance().collection("users").document(uid)
@@ -220,7 +219,7 @@ object Account {
         val settings = JSONObject()
         prefs.forEach { (k, v) ->
             if (!canSync(k.name)) return@forEach
-            val tag = when (v) { is Boolean -> "b"; is Int -> "i"; is Long -> "l"; is Float -> "f"; else -> "s" }
+            val tag = settingTypes.getValue(k.name)
             settings.put(k.name, JSONObject().put("t", tag).put("v", v.toString()))
         }
         val learned = runCatching { File(ctx.filesDir, "interests.json").readText() }.getOrDefault("")
@@ -236,20 +235,22 @@ object Account {
     suspend fun restore(ctx: Context): Boolean {
         val u = auth().currentUser ?: return false
         val snap = doc(u.uid).get().await()
+        check(auth().currentUser?.uid == u.uid)
         val raw = snap.getString("settings") ?: return false
         val settings = JSONObject(raw)
         ctx.appStore.edit { p ->
             settings.keys().forEach { k ->
                 if (!canSync(k)) return@forEach
-                val o = settings.getJSONObject(k)
+                val o = settings.optJSONObject(k) ?: return@forEach
+                if (o.optString("t") != settingTypes[k] || o.isNull("v")) return@forEach
                 val v = o.getString("v")
                 runCatching {
                     when (o.getString("t")) {
-                        "b" -> p[booleanPreferencesKey(k)] = v.toBoolean()
+                        "b" -> p[booleanPreferencesKey(k)] = v.toBooleanStrict()
                         "i" -> p[intPreferencesKey(k)] = v.toInt()
                         "l" -> p[longPreferencesKey(k)] = v.toLong()
-                        "f" -> p[floatPreferencesKey(k)] = v.toFloat()
-                        else -> p[stringPreferencesKey(k)] = v
+                        "s" -> p[stringPreferencesKey(k)] = v
+                        else -> Unit
                     }
                 }
             }

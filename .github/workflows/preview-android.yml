@@ -35,7 +35,7 @@ jobs:
           cores: 4
           ram-size: 3072M
           disk-size: 6000M
-          disable-animations: true
+          disable-animations: false
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none -feature -Vulkan
           script: ${{ contains(github.event.head_commit.message, '[navigation]') && 'python3 scripts/check-navigation.py' || 'bash scripts/emulator-test.sh' }}
       - uses: actions/upload-artifact@v4

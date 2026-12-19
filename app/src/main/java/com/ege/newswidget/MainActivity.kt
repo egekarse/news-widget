@@ -1,6 +1,8 @@
 package com.ege.newswidget
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -243,7 +245,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         Distribution.open(this, intent)
-        if (intent?.getBooleanExtra("morning", false) == true) { Morning.clearNote(this); playMorning() }
+        if (Morning.SHOWN && intent?.getBooleanExtra("morning", false) == true) { Morning.clearNote(this); playMorning() }
         // Test extras require a private marker placed by the emulator runner on a debug build.
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 ||
             !java.io.File(noBackupFilesDir, "emulator-tests").isFile) return
@@ -1185,13 +1187,20 @@ private fun NewsScreen(
 
 /** Last loaded lists, in memory and on disk so the app opens with news even offline. */
 private object NewsCache {
-    val map = mutableMapOf<String, Pair<Long, List<Article>>>()
+    // Only the latest tabs stay resident. Search and tracking results never go to disk.
+    val map: MutableMap<String, Pair<Long, List<Article>>> =
+        object : LinkedHashMap<String, Pair<Long, List<Article>>>(16, .75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, List<Article>>>) = size > 16
+        }
+
+    private fun persistent(key: String) = !key.startsWith("search|") && !key.startsWith("track|")
 
     private fun file(context: Context, key: String) =
         java.io.File(context.cacheDir, "feeds").apply { mkdirs() }.resolve("source-" + key.hashCode() + ".txt")
 
     suspend fun load(context: Context, key: String): Pair<Long, List<Article>>? {
         map[key]?.let { return it }
+        if (!persistent(key)) return null
         val disk = withContext(Dispatchers.IO) {
             runCatching {
                 val f = file(context, key)
@@ -1203,8 +1212,14 @@ private object NewsCache {
 
     suspend fun save(context: Context, key: String, list: List<Article>) {
         map[key] = System.currentTimeMillis() to list
+        if (!persistent(key)) return
         withContext(Dispatchers.IO) {
-            runCatching { file(context, key).writeText(encode(list)) }
+            runCatching {
+                val target = file(context, key)
+                target.writeText(encode(list))
+                target.parentFile?.listFiles()?.filter { it.isFile && it.extension == "txt" }
+                    ?.sortedByDescending { it.lastModified() }?.drop(32)?.forEach { it.delete() }
+            }
         }
     }
 }
@@ -1284,10 +1299,26 @@ private fun FeedView(
     val list = filtered
     val pull = rememberPullToRefreshState()
     var status by remember(key) { mutableStateOf(false) }
-    LaunchedEffect(key, loading) {
+    val dragHint by remember(pull) {
+        derivedStateOf {
+            when {
+                pull.isAnimating || pull.distanceFraction <= 0.08f -> null
+                pull.distanceFraction >= 1f -> R.string.release_refresh
+                else -> R.string.pull_refresh
+            }
+        }
+    }
+    // Even a cache hit can finish in one frame. Always retire a manual indicator.
+    LaunchedEffect(key, loading, force, reload) {
+        if (force) return@LaunchedEffect
         if (loading && !status) delay(240)
         if (!loading && status) delay(100)
         status = loading
+    }
+    val hint = when {
+        status -> if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news
+        loading -> null
+        else -> dragHint
     }
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
@@ -1295,32 +1326,32 @@ private fun FeedView(
             isRefreshing = loading,
             indicator = {
                 AnimatedVisibility(
-                    visible = status || (!loading && pull.distanceFraction > 0.08f),
+                    visible = hint != null,
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp),
                     enter = fadeIn(tween(140)) + slideInVertically(tween(180)) { -it / 2 },
                     exit = fadeOut(tween(130)) + slideOutVertically(tween(150)) { -it / 2 },
                 ) {
+                    // Keep the last label and ring until the fade-out is complete.
+                    var lastHint by remember { mutableIntStateOf(hint ?: R.string.pull_refresh) }
+                    if (hint != null) androidx.compose.runtime.SideEffect { lastHint = hint }
+                    val label = hint ?: lastHint
                     Surface(
                         shape = RoundedCornerShape(24.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shadowElevation = 2.dp,
                     ) {
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        Row(Modifier.animateContentSize(tween(160)).padding(horizontal = 14.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val ring = Modifier.size(15.dp)
                             val accent = MaterialTheme.colorScheme.secondary
-                            if (loading || status) {
+                            if (label == R.string.loading || label == R.string.refreshing_news) {
                                 CircularProgressIndicator(modifier = ring, strokeWidth = 2.dp, color = accent)
                             } else {
                                 CircularProgressIndicator(progress = { pull.distanceFraction.coerceIn(0f, 1f) },
                                     modifier = ring, strokeWidth = 2.dp, color = accent)
                             }
-                            Text(stringResource(when {
-                                loading || status -> if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news
-                                pull.distanceFraction >= 1f -> R.string.release_refresh
-                                else -> R.string.pull_refresh
-                            }), style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
