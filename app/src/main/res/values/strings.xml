@@ -63,6 +63,8 @@
 
     <string name="widget_settings">Widget settings</string>
     <string name="save">Save</string>
+    <string name="edit_countries">Edit</string>
+    <string name="active_sources">%1$d/%2$d sources</string>
     <string name="countries">Countries</string>
     <string name="widget_countries_hint">Each country gets its own section in the widget.</string>
     <string name="topics">Topics</string>
@@ -117,7 +119,6 @@
     <string name="sens_normal">Standard</string>
     <string name="sens_high">More</string>
     <string name="sources">Sources</string>
-    <string name="sources_hint">Muting an outlet also stops its alerts.</string>
     <string name="outlets_count">%1$d outlets</string>
     <string name="drawer_more">More</string>
     <string name="digest">Top 3 digest</string>
@@ -374,10 +375,8 @@
     <string name="original_language">In its original language</string>
     <string name="show_original">Show original</string>
     <string name="translate_to_turkish">Translate into Turkish</string>
-    <string name="translate_title">Translate foreign news</string>
-    <string name="translate_tr">Turkish</string>
-    <string name="translate_off">Original language</string>
-    <string name="translate_hint">Translation runs on your device. Each language needs a one-time download of about 30 MB over Wi-Fi.</string>
+    <string name="translate_title">Automatically translate foreign news into Turkish</string>
+    <string name="translate_hint">Translations may contain errors.</string>
     <string name="ad_label">Ad</string>
     <string name="ad_free_title">Ad-free Kesit</string>
     <string name="ad_free_hint">Remove Kesit ads from your feed and reader.</string>
