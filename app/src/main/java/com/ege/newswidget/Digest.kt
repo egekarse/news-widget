@@ -90,7 +90,7 @@ object Digest {
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.take(3)
     }
 
-    internal fun post(context: Context, region: Region, entries: List<Entry>) {
+    internal fun post(context: Context, entries: List<Entry>) {
         if (entries.isEmpty()) return
         val lines = entries.map { it.line }
         val first = entries.first().article
@@ -99,20 +99,14 @@ object Digest {
             NotificationChannel(CHANNEL, context.getString(R.string.digest), NotificationManager.IMPORTANCE_DEFAULT)
         )
         (2001..2003).forEach { nm.cancel(it) }
-        val turkish = region == Region.TURKIYE || region == Region.KKTC
-        val body = bulleted(if (turkish) lines.map(::hyphenate) else lines)
-        val big = android.widget.RemoteViews(context.packageName, R.layout.digest_big).apply {
-            setTextViewText(R.id.digest_text, body)
-        }
+        val body = digestBody(lines).ifEmpty { return }
         nm.notify(
             2000,
-            Notification.Builder(context, "digest")
+            Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setSubText(if (lines.size == 3) context.getString(R.string.digest_title, context.getString(region.labelRes))
-                        else context.getString(R.string.digest))
-                .setContentText(lines.first())
-                .setStyle(Notification.DecoratedCustomViewStyle())
-                .setCustomBigContentView(big)
+                .setContentTitle(context.getString(R.string.digest_title))
+                .setContentText(body.substringBefore('\n'))
+                .setStyle(Notification.BigTextStyle().bigText(body))
                 .setContentIntent(
                     PendingIntent.getActivity(
                         context, 2000, OpenArticle.intent(context, first, reader = true),
@@ -125,43 +119,9 @@ object Digest {
     }
 }
 
-/**
- * Marks where a long Turkish word may be split, between syllables (a soft hyphen before a consonant that
- * starts the next syllable), so a long name wraps as "Oosterwol-de'nin" instead of leaving a gap.
- */
-fun hyphenate(text: String): String = text.split(' ').joinToString(" ") { w ->
-    if (w.length < 9) return@joinToString w
-    val vowels = "aeıioöuüâîûAEIİOÖUÜ"
-    val b = StringBuilder()
-    for (i in w.indices) {
-        val next = w.getOrNull(i + 1)
-        // A break before w[i] when w[i] is a consonant followed by a vowel, at least 2 letters in and 3 from the end.
-        if (i >= 2 && i <= w.length - 3 && w[i].isLetter() && w[i] !in vowels && next != null && next in vowels &&
-            w.substring(0, i).any { it in vowels } && w[i - 1].isLetter()
-        ) b.append('\u00AD')
-        b.append(w[i])
-    }
-    b.toString()
-}
-
-/**
- * Each story as its own bulleted paragraph: a wrapped line starts under the text, not under the bullet,
- * and a small gap sits between stories, so they don't run together.
- */
-fun bulleted(lines: List<String>): CharSequence {
-    val out = android.text.SpannableStringBuilder()
-    lines.forEachIndexed { i, line ->
-        if (i > 0) {
-            val gap = out.length
-            out.append("\n\n")
-            out.setSpan(android.text.style.RelativeSizeSpan(0.35f), gap + 1, gap + 2, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        val start = out.length
-        out.append(line)
-        out.setSpan(android.text.style.BulletSpan(24), start, out.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
-    return out
-}
+internal fun digestBody(lines: List<String>): String =
+    lines.map { it.replace(Regex("""[\s\u00a0]+"""), " ").trim().removePrefix("•").trimStart() }
+        .filter { it.isNotBlank() }.distinct().take(3).joinToString("\n") { "• $it" }
 
 class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
@@ -183,7 +143,7 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     val keys = entries.flatMap { it.related }.flatMap(Breaking::alertKeys) +
                         entries.map { Breaking.norm(it.line) }
                     ctx.editApp { it.copy(lastDigestAt = System.currentTimeMillis(), digestSeen = it.digestSeen + keys.distinct()) }
-                    Digest.post(ctx, region, entries)
+                    Digest.post(ctx, entries)
                 }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {

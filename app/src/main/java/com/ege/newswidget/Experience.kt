@@ -90,10 +90,12 @@ internal fun LegalDialog(doc: Legal, onClose: () -> Unit, onConsent: (() -> Unit
     }
     AppFullScreenDialog(onClose) {
         Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding().padding(horizontal = 20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(doc.title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = onClose) { Text(stringResource(R.string.done_legal)) }
+            Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+                Row(Modifier.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(doc.title), Modifier.weight(1f).padding(vertical = 8.dp),
+                        style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    if (doc != Legal.PLAN) TextButton(onClick = onClose) { Text(stringResource(R.string.done_legal)) }
                 }
                 HorizontalDivider()
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 28.dp),
@@ -103,12 +105,6 @@ internal fun LegalDialog(doc: Legal, onClose: () -> Unit, onConsent: (() -> Unit
                         Text(if (body.startsWith("- ")) "• " + body.drop(2) else body,
                             style = if (line.startsWith("#")) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
                     }
-                    if (doc == Legal.PLAN && lines.isNotEmpty()) {
-                        HorizontalDivider(Modifier.padding(top = 12.dp))
-                        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.done_legal))
-                        }
-                    }
                     if (onConsent != null && lines.isNotEmpty()) {
                         OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.cancel))
@@ -116,6 +112,13 @@ internal fun LegalDialog(doc: Legal, onClose: () -> Unit, onConsent: (() -> Unit
                         Button(onClick = onConsent, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.allow_personal))
                         }
+                    }
+                }
+                if (doc == Legal.PLAN) {
+                    HorizontalDivider()
+                    OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()
+                        .padding(top = 10.dp, bottom = 16.dp).heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.done_legal))
                     }
                 }
             }
@@ -188,16 +191,14 @@ internal fun AdFreeSection() {
     val liveLoading by Premium.loadingPlans.collectAsState()
     // Only the debug emulator can display the test fixture. It can never launch checkout.
     val fixture = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "sample-plans").isFile }
-    val plans = if (fixture) remember { mapOf(
-        Premium.MONTHLY to PlanPrice("", "₺19,90", 19_900_000L, "TRY"),
-        Premium.YEARLY to PlanPrice("", "₺199,00", 199_000_000L, "TRY"),
-    ) } else livePlans
+    val plans = if (fixture) plannedPrices else livePlans
     val billingStatus = if (fixture) 0 else liveStatus
     val loadingPlans = !fixture && liveLoading
     val status = if (loadingPlans && billingStatus == 0) R.string.plan_loading else billingStatus
     var selected by rememberSaveable { mutableStateOf(Premium.MONTHLY) }
     val plan = if (selected in plans) selected else plans.keys.firstOrNull()
     val pending = status == R.string.plan_pending
+    val upcoming = !subscribed && !pending && plans.isEmpty() && BuildConfig.BUILD_TYPE != "release"
     val canBuy = !subscribed && !pending && plan != null && activity != null && status != R.string.plan_error
     val offer = plan?.let { plans[it] }
     var agreed by remember(plan, offer) { mutableStateOf(false) }
@@ -210,7 +211,11 @@ internal fun AdFreeSection() {
             Text(stringResource(R.string.renewal_note), style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         }
-        if (!subscribed && (!canBuy || status != 0)) {
+        if (upcoming) {
+            PlanPicker(plannedPrices, selected) { selected = it }
+            Text(stringResource(R.string.plans_soon), style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+        } else if (!subscribed && (!canBuy || status != 0)) {
             Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerLow) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically) {

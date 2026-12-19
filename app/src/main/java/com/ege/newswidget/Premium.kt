@@ -129,7 +129,7 @@ object Premium {
     fun buy(activity: Activity, basePlan: String, displayedOffer: PlanPrice) {
         if (adFree.value || loadingPlans.value || status.value !in listOf(0, R.string.plan_none)) return
         val d = details ?: return
-        val token = plans.value[basePlan]?.takeIf { it == displayedOffer }?.token ?: return
+        val token = plans.value[basePlan]?.takeIf { it == displayedOffer }?.token?.takeIf { it.isNotBlank() } ?: return
         val result = client?.launchBillingFlow(
             activity,
             BillingFlowParams.newBuilder().setProductDetailsParamsList(
@@ -159,6 +159,12 @@ internal fun matchesPlan(id: String, period: String, price: String) = price.isNo
 }
 
 data class PlanPrice(val token: String, val label: String, val micros: Long, val currency: String)
+
+// Indicative Turkish pricing for the sideloaded edition only. Never passed to BillingClient.
+internal val plannedPrices = mapOf(
+    Premium.MONTHLY to PlanPrice("", "₺19,90", 19_900_000L, "TRY"),
+    Premium.YEARLY to PlanPrice("", "₺199,00", 199_000_000L, "TRY"),
+)
 
 internal fun tenMonthPrice(plans: Map<String, PlanPrice>): Boolean {
     val month = plans[Premium.MONTHLY] ?: return false

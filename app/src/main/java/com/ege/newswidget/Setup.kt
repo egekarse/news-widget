@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -195,7 +196,7 @@ internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) 
 internal fun PersonalisationSettings(s: AppSettings, onToggle: (Boolean) -> Unit, onSourcesChanged: () -> Unit) {
     val context = LocalContext.current
     val revision by Interests.version.collectAsState()
-    val preferred by produceState(emptyList<String>(), revision) {
+    val preferred by produceState<List<String>?>(null, revision) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             Interests.load(context)
             Interests.preferredSources()
@@ -209,17 +210,18 @@ internal fun PersonalisationSettings(s: AppSettings, onToggle: (Boolean) -> Unit
             HorizontalDivider(Modifier.padding(top = 4.dp), thickness = .5.dp)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.you_like), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                TextButton(onClick = { editing = true }) {
-                    Text(stringResource(R.string.edit_sources), color = colors.secondary)
+                IconButton(onClick = { editing = true }, enabled = preferred != null) {
+                    Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_sources),
+                        modifier = Modifier.size(20.dp), tint = colors.secondary)
                 }
             }
-            if (preferred.isNotEmpty()) {
-                Text(preferred.take(5).joinToString(" · "), Modifier.padding(bottom = 10.dp),
+            if (!preferred.isNullOrEmpty()) {
+                Text(preferred.orEmpty().take(5).joinToString(" · "), Modifier.padding(bottom = 10.dp),
                     style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
         }
     }
-    if (editing) SourceEditor(s, preferred, onSourcesChanged) { editing = false }
+    if (editing) preferred?.let { SourceEditor(s, it, onSourcesChanged) { editing = false } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -229,7 +231,10 @@ private fun SourceEditor(s: AppSettings, preferred: List<String>, onChange: () -
     var query by rememberSaveable { mutableStateOf("") }
     var confirm by rememberSaveable { mutableStateOf(false) }
     // Keep the tapped row in place until the editor is closed.
-    val initial = remember { preferred }
+    val initial = rememberSaveable { ArrayList(preferred) }
+    var draft by rememberSaveable { mutableStateOf(ArrayList(initial)) }
+    var clear by rememberSaveable { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
     val choices = remember(initial, s.customOutlets, s.muted, s.international, s.topics, s.regions, s.home) {
         val countries = s.tabs().flatMap { Feeds.outlets(it) }
         val topics = if (Region.TURKIYE in s.tabs())
@@ -242,31 +247,64 @@ private fun SourceEditor(s: AppSettings, preferred: List<String>, onChange: () -
         val term = outletQuery(query)
         choices.filter { term in outletQuery(it) }
     }
-    AppSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.you_like), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = close) { Text(stringResource(R.string.ok)) }
-            }
-            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-                singleLine = true, placeholder = { Text(stringResource(R.string.source_search)) })
-            LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth()) {
-                if (visible.isEmpty()) item { Text(stringResource(R.string.source_empty), Modifier.padding(16.dp)) }
-                items(visible, key = { it }) { name ->
-                    val selected = name in preferred
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .toggleable(selected, role = Role.Checkbox, onValueChange = {
-                            Interests.setPreferred(ctx, name, it)
-                            onChange()
-                        }), verticalAlignment = Alignment.CenterVertically) {
-                        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Checkbox(checked = selected, onCheckedChange = null)
+    AppFullScreenDialog(close) {
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = close) {
+                        Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
+                    }
+                    Text(stringResource(R.string.you_like), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    TextButton(onClick = { confirm = true }) {
+                        Text(stringResource(R.string.clear_preferences), color = colors.error)
                     }
                 }
-            }
-            HorizontalDivider()
-            TextButton(onClick = { confirm = true }) {
-                Text(stringResource(R.string.reset_learning), color = MaterialTheme.colorScheme.error)
+                OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth()
+                    .padding(vertical = 10.dp), shape = MaterialTheme.shapes.large,
+                    singleLine = true, placeholder = { Text(stringResource(R.string.source_search)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
+                            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search))
+                        }
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = colors.secondary,
+                        unfocusedBorderColor = colors.outlineVariant))
+                Surface(Modifier.weight(1f).fillMaxWidth(), shape = MaterialTheme.shapes.large,
+                    color = colors.surfaceContainerLow) {
+                    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+                    LaunchedEffect(query) { listState.scrollToItem(0) }
+                    LazyColumn(state = listState) {
+                        if (visible.isEmpty()) item { Text(stringResource(R.string.source_empty), Modifier.padding(16.dp)) }
+                        items(visible, key = { it }) { name ->
+                            val selected = name in draft
+                            Row(Modifier.fillMaxWidth().heightIn(min = 54.dp)
+                                .toggleable(selected, role = Role.Checkbox, onValueChange = {
+                                    draft = ArrayList(if (it) draft + name else draft - name)
+                                }).padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+                                Checkbox(checked = selected, onCheckedChange = null,
+                                    colors = CheckboxDefaults.colors(checkedColor = colors.secondary,
+                                        checkmarkColor = colors.onSecondary, uncheckedColor = colors.outline))
+                            }
+                            if (name != visible.last()) HorizontalDivider(Modifier.padding(horizontal = 16.dp),
+                                color = colors.outlineVariant, thickness = .5.dp)
+                        }
+                    }
+                }
+                Button(onClick = {
+                    if (clear || draft.toSet() != initial.toSet()) {
+                        Interests.applySources(ctx, initial, draft, clear)
+                        onChange()
+                    }
+                    close()
+                }, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp).heightIn(min = 52.dp)) {
+                    Text(stringResource(R.string.save_apply))
+                }
             }
         }
     }
@@ -275,8 +313,9 @@ private fun SourceEditor(s: AppSettings, preferred: List<String>, onChange: () -
         title = { Text(stringResource(R.string.reset_learning)) },
         text = { Text(stringResource(R.string.reset_learning_detail)) },
         confirmButton = { TextButton(onClick = {
-            Interests.reset(ctx)
-            onChange()
+            draft = arrayListOf()
+            clear = true
+            query = ""
             confirm = false
         }) { Text(stringResource(R.string.clear_preferences)) } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
