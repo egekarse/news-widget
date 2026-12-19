@@ -170,7 +170,7 @@
     <string name="later">Sonra</string>
     <string name="update">Güncelle</string>
     <string name="about">Hakkında</string>
-    <string name="version">Sürüm: %1$d</string>
+    <string name="version">Sürüm %1$s</string>
     <string name="check_updates">Güncellemeleri denetle</string>
     <string name="up_to_date">En son sürümü kullanıyorsun.</string>
     <string name="briefing">Sesli bülten</string>
@@ -292,7 +292,10 @@
         <item quantity="one">%1$d saniye sonra tekrar dene.</item>
         <item quantity="other">%1$d saniye sonra tekrar dene.</item>
     </plurals>
-    <string name="translation_failed">Çeviri yapılamadı. Wi-Fi bağlantını kontrol et.</string>
+    <string name="translation_failed">Çeviri yapılamadı. Özgün metni görüyorsun.</string>
+    <string name="translation_pack">Dil paketini indirmek için Wi-Fi ağına bağlan.</string>
+    <string name="translation_partial">Bazı bölümler çevrilemedi.</string>
+    <string name="playback_failed">Seslendirme başlatılamadı. Ayarlar’dan başka bir ses seçebilirsin.</string>
     <string name="verify_sent">Bağlantıyı %1$s adresine tekrar gönderdik.</string>
     <string name="verify_needed">E-postanı onayla</string>
     <string name="verify_done">Onayladım</string>

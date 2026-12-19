@@ -29,6 +29,7 @@ object TextCache {
                 else -> null
             }
         }
+        if (blocks.none { it is Block.Para && it.text.isNotBlank() }) return null
         shown to ReadResult.Text(blocks)
     }.getOrNull()
 
@@ -40,11 +41,19 @@ object TextCache {
                     is Block.Img -> "I:" + b.url
                 }
             }
-            file(context, original.link).writeText(encode(listOf(shown)) + "\n" + body)
+            // Never expose a partially written story to a reader or player.
+            val target = file(context, original.link)
+            val tmp = File.createTempFile("article-", ".part", target.parentFile)
+            try {
+                tmp.writeText(encode(listOf(shown)) + "\n" + body)
+                java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            } finally {
+                tmp.delete()
+            }
         }
     }
 
-    fun has(context: Context, a: Article) = file(context, a.link).exists()
+    fun has(context: Context, a: Article) = file(context, a.link).length() > 0
 
     fun cleanup(context: Context, saved: List<Article>) {
         val keep = saved.map { file(context, it.link).name }.toSet()

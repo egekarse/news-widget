@@ -27,6 +27,8 @@ object Translate {
     private val identifier by lazy { LanguageIdentification.getClient() }
     private val SUPPORTED = setOf("en", "es", "de", "fr", "it", "nl", "sv", "pt", "el", "ru", "ar")
 
+    fun supports(lang: String) = lang in SUPPORTED
+
     /** The language of a text, as a two-letter code, or null when unsure. */
     suspend fun language(text: String): String? = runCatching {
         identifier.identifyLanguage(text).await().takeIf { it != "und" }

@@ -102,7 +102,7 @@ internal object Distribution {
     }
 
     @Composable
-    fun Version() = Hint(stringResource(R.string.version, BuildConfig.VERSION_CODE))
+    fun Version() = Hint(stringResource(R.string.version, BuildConfig.VERSION_NAME))
 }
 
 private fun AppSettings.deferred(number: Int) =

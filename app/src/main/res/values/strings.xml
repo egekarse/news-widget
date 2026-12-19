@@ -170,7 +170,7 @@
     <string name="later">Later</string>
     <string name="update">Update</string>
     <string name="about">About</string>
-    <string name="version">Version: build %1$d</string>
+    <string name="version">Version %1$s</string>
     <string name="check_updates">Check for updates</string>
     <string name="up_to_date">You have the latest version.</string>
     <string name="briefing">Audio briefing</string>
@@ -292,7 +292,10 @@
         <item quantity="one">Try again in %1$d second.</item>
         <item quantity="other">Try again in %1$d seconds.</item>
     </plurals>
-    <string name="translation_failed">Translation unavailable. Check your Wi-Fi connection.</string>
+    <string name="translation_failed">Translation failed. Showing the original.</string>
+    <string name="translation_pack">Connect to Wi-Fi to download the language pack.</string>
+    <string name="translation_partial">Partially translated into Turkish</string>
+    <string name="playback_failed">Playback failed. Try another voice in Settings.</string>
     <string name="verify_sent">We sent a new link to %1$s.</string>
     <string name="verify_needed">Confirm your email</string>
     <string name="verify_done">I confirmed it</string>

@@ -313,10 +313,10 @@ fun ReaderScreen(
         }
     }
     /** Read aloud in the background: it goes on after leaving the article, with the player bar at the bottom. */
-    fun speak(paras: List<String>) {
+    fun speak(title: String, paras: List<String>) {
         if (speaking) { Briefing.command(context, BriefingService.STOP); return }
         Interests.record(context, article, Interests.Signal.LISTEN)
-        Briefing.readArticle(context, shown.copy(link = article.link), paras)
+        Briefing.readArticle(context, shown.copy(title = title, link = article.link), paras)
     }
 
     // Foreign articles in Turkish (ML Kit, on the phone), with a switch back to the original.
@@ -324,7 +324,8 @@ fun ReaderScreen(
     var turkish by remember(article.link) { mutableStateOf(s.translate) }
     var tr by remember(article.link) { mutableStateOf<Pair<String, ReadResult.Text>?>(null) }
     var translating by remember(article.link) { mutableStateOf(false) }
-    var translationFailed by remember(article.link) { mutableStateOf(false) }
+    var translationError by remember(article.link) { mutableStateOf<Int?>(null) }
+    var partial by remember(article.link) { mutableStateOf(false) }
     var retry by remember(article.link) { mutableStateOf(0) }
     LaunchedEffect(result) {
         val r = result as? ReadResult.Text ?: return@LaunchedEffect
@@ -333,22 +334,29 @@ fun ReaderScreen(
     LaunchedEffect(result, turkish, lang, retry) {
         val r = result as? ReadResult.Text ?: return@LaunchedEffect
         val l = lang ?: return@LaunchedEffect
-        if (!turkish || l == "tr" || tr != null) return@LaunchedEffect
-        translationFailed = false
+        if (!turkish || !Translate.supports(l) || tr != null) return@LaunchedEffect
+        translationError = null
         translating = true
         try {
             if (!Translate.prepare(l, retry > 0)) {
-                translationFailed = true
+                translationError = R.string.translation_pack
                 return@LaunchedEffect
             }
             val blocks = r.blocks.map { b -> if (b is Block.Para) Block.Para(Translate.toTurkish(b.text, l)) else b }
-            if (blocks == r.blocks) translationFailed = true
-            else tr = Translate.headline(shown, l) to ReadResult.Text(blocks)
+            if (blocks == r.blocks) translationError = R.string.translation_failed
+            else {
+                val title = Translate.headline(shown, l)
+                partial = (title == shown.title && title.length >= 35) || blocks.indices.any { i ->
+                    val b = blocks[i]
+                    b is Block.Para && b.text.length >= 60 && b == r.blocks[i]
+                }
+                tr = title to ReadResult.Text(blocks)
+            }
         } finally {
             translating = false
         }
     }
-    val foreign = lang != null && lang != "tr"
+    val foreign = lang?.let(Translate::supports) == true
     val showResult = if (foreign && turkish) tr?.second ?: result else result
     val showTitle = if (foreign && turkish) tr?.first ?: shown.title else shown.title
 
@@ -377,7 +385,7 @@ fun ReaderScreen(
                     TextButton(onClick = { readingMode = !readingMode }) {
                         Text(stringResource(if (readingMode) R.string.article_view else R.string.reading_mode), color = fg)
                     }
-                    IconButton(onClick = { speak(paras) }) {
+                    IconButton(onClick = { speak(showTitle, paras) }) {
                         Icon(
                             painterResource(if (speaking) R.drawable.ic_stop else R.drawable.ic_listen),
                             stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
@@ -422,18 +430,19 @@ fun ReaderScreen(
                 )
             }
             if (foreign) item(key = "translate") {
-                val failed = turkish && translationFailed
+                val error = translationError.takeIf { turkish }
                 Row(Modifier.animateContentSize(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(when {
-                        failed -> R.string.translation_failed
+                        error != null -> error
+                        turkish && partial -> R.string.translation_partial
                         turkish && tr != null -> R.string.translated
                         turkish && translating -> R.string.translating
                         else -> R.string.original_language
                     }), style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = 0.78f),
                         modifier = Modifier.weight(1f))
-                    TextButton(onClick = { if (failed) retry++ else turkish = !turkish }) {
+                    TextButton(onClick = { if (error != null) retry++ else turkish = !turkish }) {
                         Text(stringResource(when {
-                            failed -> R.string.try_again
+                            error != null -> R.string.try_again
                             turkish -> R.string.show_original
                             else -> R.string.translate_to_turkish
                         }), color = fg)
