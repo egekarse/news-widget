@@ -14,6 +14,7 @@ internal object ManualRefresh : AbstractCoroutineContextElement(Key) {
 internal class FeedRequests(private val now: () -> Long = { System.nanoTime() / 1_000_000 }) {
     private class Slot {
         val lock = Mutex()
+        @Volatile var revision = 0L
         var at = 0L
         var stories = emptyList<Article>()
         var weight = 0L
@@ -26,8 +27,11 @@ internal class FeedRequests(private val now: () -> Long = { System.nanoTime() / 
             slots.getOrPut(key) { Slot() }.also { trim() }
         }
         val manual = coroutineContext[ManualRefresh.Key] != null
+        val revision = slot.revision
         return slot.lock.withLock {
-            if (!manual && slot.stories.isNotEmpty() && now() - slot.at in 0L until 45_000L) {
+            // A pull still bypasses an older cached response. If another consumer
+            // just finished this exact request while we waited, use its fresh result.
+            if ((!manual || revision != slot.revision) && slot.stories.isNotEmpty() && now() - slot.at in 0L until 45_000L) {
                 return@withLock slot.stories
             }
             val stories = fetch()
@@ -42,6 +46,7 @@ internal class FeedRequests(private val now: () -> Long = { System.nanoTime() / 
                         slot.stories = stories
                         slot.weight = weight
                         slot.at = now()
+                        slot.revision++
                         trim()
                     }
                 }

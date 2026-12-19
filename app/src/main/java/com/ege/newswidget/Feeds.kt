@@ -111,7 +111,10 @@ object Feeds {
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) { emptyList() }
             }
-        }.withPreview(preview)
+        }.withPreview(preview = preview, checkpoint = preview.checkpoint { batches ->
+            val pool = batches.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+            (Gundem.rank(emptyList(), pool, now) + pool).distinctBy { it.link }
+        })
         check(feeds.any { it.isNotEmpty() }) { "No world feeds available" }
         withContext(Dispatchers.Default) {
             val pool = feeds.flatten().distinctBy { it.link }.sortedByDescending { it.time }
@@ -137,12 +140,14 @@ object Feeds {
                 }
             }
         }
-        val feeds = (listOf(google) + direct).withPreview(preview)
+        val feeds = (listOf(google) + direct).withPreview(preview = preview, checkpoint = preview.checkpoint(::interleave))
         check(feeds.any { it.isNotEmpty() }) { "No feeds for ${t.id}" }
-        // Interleave instead of burying small publishers under Google's longer feed.
-        (0 until feeds.maxOf { it.size }).flatMap { i -> feeds.mapNotNull { it.getOrNull(i) } }
-            .distinctBy { it.link }
+        interleave(feeds)
     }
+
+    // Keep small publishers visible alongside longer Google feeds.
+    private fun interleave(feeds: List<List<Article>>) =
+        (0 until feeds.maxOf { it.size }).flatMap { i -> feeds.mapNotNull { it.getOrNull(i) } }.distinctBy { it.link }
 
     /** Google News search, optionally limited to a time window like "1h". */
     suspend fun search(r: Region, q: String, window: String? = null): List<Article> = withContext(Dispatchers.IO) {
@@ -164,7 +169,9 @@ object Feeds {
                         .take(50).map { it.copy(source = p.name) }.toList()
                 }.getOrDefault(emptyList())
             }
-        }.withPreview(preview)
+        }.withPreview(preview = preview, checkpoint = preview.checkpoint { batches ->
+            batches.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+        })
         check(lists.any { it.isNotEmpty() }) { "No outlets answered for ${r.name}" }
         withContext(Dispatchers.Default) {
             lists.flatten().distinctBy { it.link }.sortedByDescending { it.time }
@@ -183,12 +190,15 @@ object Feeds {
      */
     suspend fun topWithOutlets(r: Region, showEarly: ((List<Article>) -> Unit)? = null): List<Article> = coroutineScope {
         val shown = java.util.concurrent.atomic.AtomicBoolean()
+        var top = emptyList<Article>()
         val local = async {
             val partial = mutableListOf<Article>()
+            var received = 0
             val preview: ((List<Article>) -> Unit)? = if (showEarly == null) null else { batch ->
                 if (!shown.get() && partial.size < 100) {
                     partial += batch.take(25)
-                    if (partial.size > 25) {
+                    received++
+                    if (received in listOf(2, 4, 8) || partial.size >= 100) {
                         val snapshot = partial.toList()
                         launch {
                             val ranked = withContext(Dispatchers.Default) { Gundem.rank(emptyList(), snapshot) }
@@ -197,9 +207,18 @@ object Feeds {
                     }
                 }
             }
-            runCatching { fetchLatest(r, preview) }.getOrDefault(emptyList())
+            val progress = if (preview != null && showEarly is FeedPreview) FeedPreview(preview) { articles ->
+                val google = top
+                val ranked = withContext(Dispatchers.Default) { Gundem.rank(google, articles) }
+                if (ranked.isNotEmpty()) {
+                    shown.set(true)
+                    showEarly.update(ranked)
+                }
+            } else preview
+            runCatching { fetchLatest(r, progress) }.getOrDefault(emptyList())
         }
         val t = fresh(runCatching { fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())).filterNot { Gundem.filler(it.title) }
+        top = t
         if (showEarly != null && !shown.get() && t.isNotEmpty()) {
             val first = withContext(Dispatchers.Default) { Gundem.light(t) }
             if (first.isNotEmpty() && shown.compareAndSet(false, true)) showEarly(first)
@@ -258,6 +277,10 @@ object Feeds {
     private fun parseDate(s: String, formats: MutableMap<String, SimpleDateFormat>): Long {
         val t = s.trim()
         if (t.isEmpty()) return 0L
+        // ISO feeds used to throw on five RFC date patterns for every headline.
+        if (t.getOrNull(4) == '-' && t.getOrNull(10) == 'T') {
+            runCatching { java.time.Instant.parse(t).toEpochMilli() }.getOrNull()?.let { return it }
+        }
         for (f in dateFormats) {
             runCatching { formats.getOrPut(f) { SimpleDateFormat(f, Locale.US).apply { isLenient = false } }.parse(t)?.time }
                 .getOrNull()?.let { return it }
@@ -359,17 +382,47 @@ object Feeds {
     }
 }
 
+// Only foreground screens request an intermediate ranking. Alerts and widgets
+// always wait for the complete set, and a fast refresh never waits for a timer.
+internal class FeedPreview(
+    private val first: (List<Article>) -> Unit,
+    val update: suspend (List<Article>) -> Unit,
+) : (List<Article>) -> Unit {
+    override fun invoke(batch: List<Article>) = first(batch)
+}
+
+private fun ((List<Article>) -> Unit)?.checkpoint(
+    rank: (List<List<Article>>) -> List<Article>,
+): (suspend (List<List<Article>>) -> Unit)? {
+    val screen = this as? FeedPreview ?: return null
+    return { batches -> screen.update(withContext(Dispatchers.Default) { rank(batches) }) }
+}
+
 // Deliver completed batches in the caller context. Keep publisher order for the final ranking.
 internal suspend fun <T> List<kotlinx.coroutines.Deferred<List<T>>>.withPreview(
+    checkpoint: (suspend (List<List<T>>) -> Unit)? = null,
     preview: ((List<T>) -> Unit)?,
 ): List<List<T>> = coroutineScope {
-    if (preview != null) {
-        val completed = kotlinx.coroutines.channels.Channel<List<T>>(capacity = size)
-        for (job in this@withPreview) launch { completed.send(job.await()) }
-        repeat(this@withPreview.size) {
-            val batch = completed.receive()
-            if (batch.isNotEmpty()) preview(batch)
+    if (preview == null) return@coroutineScope this@withPreview.awaitAll()
+    val batches = MutableList<List<T>>(size) { emptyList() }
+    val completed = kotlinx.coroutines.channels.Channel<Pair<Int, List<T>>>(capacity = size)
+    for ((i, job) in this@withPreview.withIndex()) launch { completed.send(i to job.await()) }
+    var interim: kotlinx.coroutines.Job? = null
+    var ready = 0
+    repeat(this@withPreview.size) {
+        val (index, batch) = completed.receive()
+        synchronized(batches) { batches[index] = batch }
+        if (batch.isNotEmpty()) {
+            preview(batch)
+            ready++
+            if (ready == 2 && checkpoint != null) {
+                interim = launch {
+                    kotlinx.coroutines.delay(650)
+                    checkpoint(synchronized(batches) { batches.toList() })
+                }
+            }
         }
     }
-    this@withPreview.awaitAll()
+    interim?.cancel()
+    batches
 }

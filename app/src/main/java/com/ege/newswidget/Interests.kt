@@ -126,25 +126,26 @@ object Interests {
     }
 
     @Synchronized
-    fun reset(ctx: Context) {
-        scores.clear()
-        loaded = true
-        lastDecay = System.currentTimeMillis()
-        changed(ctx)
-    }
-
-    @Synchronized
     fun preferredSources(): List<String> = scores.entries.asSequence()
         .filter { it.key.startsWith("src:") && it.value >= 1.5f }
         .sortedByDescending { it.value }.map { it.key.removePrefix("src:") }.toList()
 
     // Removing a preference never mutes a publisher or deletes reading history.
     @Synchronized
-    fun setPreferred(ctx: Context, source: String, selected: Boolean) {
-        if (source.isBlank()) return
+    fun applySources(ctx: Context, before: List<String>, after: List<String>, clear: Boolean) {
         load(ctx)
-        val key = "src:$source"
-        if (selected) scores[key] = maxOf(scores[key] ?: 0f, Signal.LIKE.weight) else scores.remove(key)
+        if (clear) {
+            scores.clear()
+            lastDecay = System.currentTimeMillis()
+        }
+        updateSourceScores(scores, if (clear) emptyList() else before, after)
         changed(ctx)
     }
+}
+
+internal fun updateSourceScores(scores: MutableMap<String, Float>, before: List<String>, after: List<String>) {
+    val removed = before.toSet() - after.toSet()
+    val added = after.toSet() - before.toSet()
+    removed.forEach { scores.remove("src:$it") }
+    added.filter { it.isNotBlank() }.forEach { scores["src:$it"] = Interests.Signal.LIKE.weight }
 }

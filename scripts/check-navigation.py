@@ -115,6 +115,7 @@ def main():
         find("More", tap=True)
         find("Follow topic", tap=True)
         find("Cancel", tap=True)
+        find("Tap the bookmark to save this story. Already saved stories stay saved.")
         find("Save")
         screenshot("save-tour")
         find("Save", tap=True)
@@ -163,6 +164,9 @@ def main():
         find("More")
         screenshot("world-mixed")
         find(international, tap=True)
+        for line in adb("logcat", "-d", "-s", "PulseTest:I").decode(errors="replace").splitlines():
+            if "afterMs=" in line:
+                print(line, flush=True)
         find("Menu", tap=True)
         find("Edit categories", tap=True)
         find("Categories and personalisation")
@@ -170,12 +174,24 @@ def main():
             adb("shell", "input", "swipe", "520", "1770", "520", "500", "400")
         find("Frequently read sources")
         screenshot("personalisation")
-        find("Edit", tap=True)
-        find("Clear learned preferences")
+        find("Edit sources", tap=True)
+        find("Save and apply", control=True)
         screenshot("source-editor")
-        find("Clear learned preferences", tap=True)
+        find("Clear", tap=True)
+        find("Clear learned preferences?")
+        screenshot("source-clear")
         find("Cancel", tap=True)
-        find("OK", tap=True)
+        find("Clear", tap=True)
+        find("Clear learned preferences?")
+        find("Clear", tap=True)
+        find("Anadolu Ajansı", tap=True)
+        find("Save and apply", tap=True)
+        find("Anadolu Ajansı")
+        find("Edit sources", tap=True)
+        find("Anadolu Ajansı", tap=True)
+        find("Back", tap=True)
+        find("Anadolu Ajansı")
+        screenshot("source-saved")
         find("Back", tap=True)
         find("Feed", tap=True)
         find("Menu", tap=True)
@@ -273,6 +289,12 @@ def main():
         find("Haber", tap=True)
         find("Okuma modu")
         screenshot("aa-article")
+        launch("--es", "screen", "settings")
+        find("Reklamları kaldır", tap=True)
+        find("Aylık")
+        find("Yıllık", tap=True)
+        find("Yakında Google Play’de. Fiyatlar Türkiye için planlanan tutarlardır.")
+        screenshot("plans-upcoming")
         adb("shell", "run-as", PACKAGE, "touch", "no_backup/sample-plans")
         launch("--es", "screen", "settings")
         time.sleep(3)
@@ -421,6 +443,30 @@ def main():
         find("Reklamları kaldır", tap=True)
         find("Sadece habere odaklan")
         screenshot("compact-premium-dark")
+        terms_label = "Abonelik koşulları ve ön bilgilendirme"
+        for _ in range(8):
+            adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
+            if terms_label in adb("exec-out", "cat", "/sdcard/window.xml").decode():
+                break
+            adb("shell", "input", "swipe", "320", "800", "320", "510", "350")
+        find(terms_label, tap=True)
+        x, y, r, b = find("Kapat", control=True)
+        assert b <= 1012 and b-y >= 96 and r <= 640, (x, y, r, b)
+        # At 150% the text occupies many more viewports. Stop at the actual
+        # last clause instead of assuming a fixed number of small flings.
+        for _ in range(14):
+            for _ in range(10):
+                adb("shell", "input", "swipe", "330", "790", "330", "190", "150")
+            time.sleep(.6)
+            find("Kapat", control=True)
+            if "8.2. Kişisel verilerin" in adb("exec-out", "cat", "/sdcard/window.xml").decode():
+                adb("shell", "input", "swipe", "330", "790", "330", "190", "160")
+                time.sleep(.7)
+                break
+        screenshot("compact-terms-end")
+        assert find("Kapat", control=True) == (x, y, r, b)
+        assert "8.2. Kişisel verilerin" in adb("exec-out", "cat", "/sdcard/window.xml").decode()
+
     except Exception:
         print(adb("logcat", "-d", "-b", "crash", "-t", "60").decode(errors="replace"))
         print(adb("shell", "dumpsys", "activity", "exit-info", PACKAGE).decode(errors="replace")[:2000])

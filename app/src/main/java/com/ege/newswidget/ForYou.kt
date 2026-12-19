@@ -61,7 +61,15 @@ object ForYou {
                 list.take(60).map(::candidate)
             }
         }
-        val pool = jobs.withPreview(::offer).flatten()
+        val pool = jobs.withPreview(preview = ::offer, checkpoint = { batches ->
+            if (show is FeedPreview) {
+                val ranked = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    if (s.personalize) Interests.load(ctx)
+                    rank(batches.flatten(), s, now, keywords, Interests::score)
+                }
+                if (ranked.isNotEmpty()) show.update(ranked)
+            }
+        }).flatten()
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             if (s.personalize) Interests.load(ctx)
             rank(pool, s, now, keywords, Interests::score)

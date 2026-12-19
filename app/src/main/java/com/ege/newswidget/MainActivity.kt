@@ -405,7 +405,7 @@ class MainActivity : ComponentActivity() {
                 val ranked = runCatching { Feeds.topWithOutlets(Region.TURKIYE) }.getOrDefault(emptyList())
                 getSystemService(android.app.NotificationManager::class.java).cancelAll()
                 val entries = Digest.choose(ranked, AppSettings())
-                Digest.post(this@MainActivity, Region.TURKIYE, entries)
+                Digest.post(this@MainActivity, entries)
                 android.util.Log.i("PulseTest", "digest posted " + entries.joinToString { it.line })
             }
         }
@@ -1306,6 +1306,7 @@ private fun FeedView(
     val context = LocalContext.current
     var articles by remember(key) { mutableStateOf(NewsCache.map[key]?.second) }
     var loading by remember(key) { mutableStateOf(false) }
+    var populated by remember(key) { mutableStateOf(false) }
     var failed by remember(key) { mutableStateOf(false) }
     var force by remember(key) { mutableStateOf(false) }
     var reload by remember(key) { mutableIntStateOf(0) }
@@ -1336,21 +1337,40 @@ private fun FeedView(
         }
         val manual = force
         force = false
+        populated = false
         loading = true; failed = false
-        var needsPreview = articles?.any(s::shows) != true
-        val preview: (List<Article>) -> Unit = { early ->
-            if (needsPreview && early.any(s::shows)) {
-                needsPreview = false
-                articles = early
-                NewsCache.map[key] = 0L to early
-            }
+        val previous = articles
+        var needsPreview = previous.isNullOrEmpty() || withContext(Dispatchers.Default) { previous.none(s::shows) }
+        val cold = needsPreview
+        val started = android.os.SystemClock.elapsedRealtime()
+        fun showPartial(list: List<Article>, stage: String) {
+            if (BuildConfig.DEBUG) android.util.Log.i("PulseTest",
+                "feed $stage afterMs=" + (android.os.SystemClock.elapsedRealtime() - started) + " count=" + list.size)
+            needsPreview = false
+            articles = list
+            // A partial list should never start the freshness timer or replace a full disk entry.
+            if (cold) NewsCache.map[key] = 0L to list
         }
+        val preview = FeedPreview(first = { early ->
+            if (needsPreview && early.any(s::shows)) showPartial(early, "first")
+        }, update = { ranked ->
+            val usable = withContext(Dispatchers.Default) { ranked.count(s::shows) }
+            if (usable >= 5 || (needsPreview && usable > 0)) {
+                showPartial(ranked, "combined")
+                populated = usable >= 5
+            }
+        })
         runCatching {
             if (manual) withContext(ManualRefresh) { fetch(preview) } else fetch(preview)
         }
             .onSuccess {
                 if (it.isEmpty() && !articles.isNullOrEmpty() && !key.startsWith("search|")) failed = true
-                else { articles = it; NewsCache.save(context, key, it) }
+                else {
+                    if (BuildConfig.DEBUG) android.util.Log.i("PulseTest",
+                        "feed complete afterMs=" + (android.os.SystemClock.elapsedRealtime() - started) + " count=" + it.size)
+                    articles = it
+                    NewsCache.save(context, key, it)
+                }
             }
             .onFailure {
                 if (it is kotlinx.coroutines.CancellationException) throw it
@@ -1379,11 +1399,12 @@ private fun FeedView(
         }
     }
     // Even a cache hit can finish in one frame. Always retire a manual indicator.
-    LaunchedEffect(key, loading, force, reload) {
+    LaunchedEffect(key, loading, populated, force, reload) {
         if (force) return@LaunchedEffect
-        if (loading && !status) delay(240)
-        if (!loading && status) delay(100)
-        status = loading
+        val busy = loading && !populated
+        if (busy && !status) delay(240)
+        if (!busy && status) delay(100)
+        status = busy
     }
     val hint = when {
         status -> if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news
@@ -1399,7 +1420,7 @@ private fun FeedView(
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
             state = pull,
-            isRefreshing = loading,
+            isRefreshing = loading && !populated,
             indicator = {
                 AnimatedVisibility(
                     visible = hint != null,
@@ -1432,7 +1453,7 @@ private fun FeedView(
                     }
                 }
             },
-            onRefresh = { if (!loading) { status = true; force = true; reload++ } },
+            onRefresh = { if (!loading || populated) { status = true; force = true; reload++ } },
             modifier = Modifier.fillMaxSize(),
         ) {
             when {
@@ -1496,7 +1517,11 @@ private fun ArticleList(
             }
         }
     }
-    val (stories, quiet) = split ?: return
+    val current = split ?: return
+    // A later ranking can move the keyed first story below the viewport.
+    // Keep the same target for both the menu and bookmark tutorial steps.
+    val guiding = LocalTour.current?.step.let { it == 2 || it == 3 }
+    val (stories, quiet) = if (guiding) remember(feed) { current } else current
     val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
     val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|") ||
         (feed.startsWith("search|") && Region.entries.any { it.lang != "tr" && feed.startsWith("search|${it.name}|") }))
@@ -1508,8 +1533,8 @@ private fun ArticleList(
     val listActions = remember(actions, stories, quiet, feed) { actions.withQueue(stories + quiet, feed) }
     val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
     var lastSort by remember { mutableStateOf(sort) }
-    LaunchedEffect(sort) {
-        if (lastSort != sort) scroll.scrollToItem(0)
+    LaunchedEffect(sort, guiding) {
+        if (guiding || lastSort != sort) scroll.scrollToItem(0)
         lastSort = sort
     }
     LazyColumn(Modifier.fillMaxSize(), state = scroll) {

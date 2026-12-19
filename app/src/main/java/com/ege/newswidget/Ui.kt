@@ -2,6 +2,11 @@ package com.ege.newswidget
 
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,13 +98,22 @@ internal fun AppSheet(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AppFullScreenDialog(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
     val density = LocalDensity.current
+    // Some dialog windows report a zero navigation bar inset. Reserve at least the
+    // host's bars, without adding the same space twice when both report it.
+    val hostBars = WindowInsets.systemBarsIgnoringVisibility
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismissRequest,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) { CompositionLocalProvider(LocalDensity provides density, content = content) }
+    ) {
+        CompositionLocalProvider(LocalDensity provides density) {
+            Box(Modifier.background(MaterialTheme.colorScheme.surface)
+                .windowInsetsPadding(WindowInsets.safeDrawing.union(hostBars))) { content() }
+        }
+    }
 }
 
 @Composable

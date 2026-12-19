@@ -127,7 +127,7 @@
     <string name="where_i_am">Bulunduğum yer</string>
     <string name="digest_times">Saatler</string>
     <string name="add_time">Saat ekle</string>
-    <string name="digest_title">İlk 3 · %1$s</string>
+    <string name="digest_title">Günün Kesiti</string>
     <string name="allow_notifications">Bildirimlere izin ver</string>
     <string name="tracking">Takip ettiklerim</string>
     <string name="tracking_empty">Takip ettiğin konuların son 7 gündeki haberleri burada görünür. Son dakika bildirimleri açıksa ilgili haberler için uyarı alırsın.</string>
@@ -249,7 +249,7 @@
     <string name="set_personal_sub">İlgi alanların ve okuma tercihlerin</string>
     <string name="personalize_switch">Okuduklarıma göre önerileri düzenle</string>
     <string name="you_like">Çok okuduğun kaynaklar</string>
-    <string name="reset_learning">Öğrenilen tercihleri temizle</string>
+    <string name="reset_learning">Öğrenilen tercihleri temizlemek istediğine emin misin?</string>
     <string name="ads_blocked">%1$d engellendi</string>
     <string name="ad_block">Site reklamlarını engelle</string>
     <string name="single_breaking">Tek kaynaktan gelen haberleri de bildir</string>
@@ -514,10 +514,12 @@
     <string name="outlet_news">%s haberleri</string>
     <string name="no_outlet_news">Bu kaynaktan gösterilecek yeni haber yok.</string>
     <string name="edit_categories">Kategorileri düzenle</string>
-    <string name="edit_sources">Düzenle</string>
+    <string name="edit_sources">Kaynakları düzenle</string>
     <string name="source_search">Kaynak ara</string>
     <string name="source_empty">Kaynak bulunamadı.</string>
     <string name="clear_preferences">Temizle</string>
-    <string name="reset_learning_detail">Kaynak seçimlerin ve okuduklarından öğrenilen tercihler silinecek. Kayıtların ve okuma geçmişin korunacak.</string>
+    <string name="reset_learning_detail">Kaydedip uyguladığında kaynak seçimlerin ve öğrenilen tercihlerin silinir. Kayıtların ve okuma geçmişin korunur.</string>
     <string name="world_international">Uluslararası kaynakları da göster</string>
+    <string name="save_apply">Kaydet ve uygula</string>
+    <string name="plans_soon">Yakında Google Play’de. Fiyatlar Türkiye için planlanan tutarlardır.</string>
 </resources>

@@ -127,7 +127,7 @@
     <string name="where_i_am">Where I am</string>
     <string name="digest_times">Times</string>
     <string name="add_time">Add time</string>
-    <string name="digest_title">Top 3 · %1$s</string>
+    <string name="digest_title">Kesit Daily</string>
     <string name="allow_notifications">Allow notifications</string>
     <string name="tracking">Tracked words</string>
     <string name="tracking_empty">See the past week’s stories on topics you follow. If breaking news alerts are on, you’ll also get alerts for matching stories.</string>
@@ -249,7 +249,7 @@
     <string name="set_personal_sub">What Kesit has learned, reset</string>
     <string name="personalize_switch">Personalise recommendations based on what I read</string>
     <string name="you_like">Frequently read sources</string>
-    <string name="reset_learning">Clear learned preferences</string>
+    <string name="reset_learning">Clear learned preferences?</string>
     <string name="ads_blocked">%1$d blocked</string>
     <string name="ad_block">Block website ads</string>
     <string name="single_breaking">Allow alerts from a single outlet</string>
@@ -514,10 +514,12 @@
     <string name="outlet_news">News from %s</string>
     <string name="no_outlet_news">No recent stories from this outlet.</string>
     <string name="edit_categories">Edit categories</string>
-    <string name="edit_sources">Edit</string>
+    <string name="edit_sources">Edit sources</string>
     <string name="source_search">Search sources</string>
     <string name="source_empty">No sources found.</string>
     <string name="clear_preferences">Clear</string>
-    <string name="reset_learning_detail">This clears your preferred sources and learned interests. Saved stories and reading history will be kept.</string>
+    <string name="reset_learning_detail">Saving these changes will clear your source preferences and learned interests. Saved stories and reading history will be kept.</string>
     <string name="world_international">Include international sources</string>
+    <string name="save_apply">Save and apply</string>
+    <string name="plans_soon">Coming soon to Google Play. These are the planned prices for Türkiye.</string>
 </resources>
