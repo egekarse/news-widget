@@ -480,5 +480,78 @@ def main():
         adb("shell", "run-as", PACKAGE, "rm", "-f", "no_backup/emulator-tests", "no_backup/sample-plans")
 
 
+def focused():
+    SHOTS.mkdir(exist_ok=True)
+    adb("install", "-r", "Kesit.apk")
+    time.sleep(80)
+    adb("shell", "settings", "put", "global", "heads_up_notifications_enabled", "0")
+    adb("shell", "dumpsys", "deviceidle", "whitelist", "+" + PACKAGE)
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    adb("shell", "run-as", PACKAGE, "mkdir", "-p", "no_backup")
+    adb("shell", "run-as", PACKAGE, "touch", "no_backup/emulator-tests", "no_backup/smoke-gate")
+    try:
+        launch("--ez", "skip_welcome", "true")
+        time.sleep(14)
+        launch()
+        find("More")
+        find("Search", tap=True)
+        find("News or outlet")
+        find("Back", tap=True)
+        find("Save", control=True, tap=True)
+        find("Remove from saved")
+        screenshot("saved-again")
+        find("Saved", tap=True)
+        find("Remove from saved")
+        screenshot("saved-list")
+        adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--user", "0", "--locales", "tr-TR")
+        time.sleep(3)
+        adb("shell", "wm", "density", "320")
+        adb("shell", "wm", "size", "640x1060")
+        adb("shell", "settings", "put", "system", "font_scale", "1.5")
+        adb("shell", "cmd", "uimode", "night", "yes")
+        time.sleep(4)
+        launch("--es", "screen", "settings")
+        find("Reklamları kaldır")
+        screenshot("compact-settings-dark")
+        find("Reklamları kaldır", tap=True)
+        find("Sadece habere odaklan")
+        screenshot("compact-premium-dark")
+        terms_label = "Abonelik koşulları ve ön bilgilendirme"
+        for _ in range(8):
+            adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
+            if terms_label in adb("exec-out", "cat", "/sdcard/window.xml").decode():
+                break
+            adb("shell", "input", "swipe", "320", "800", "320", "510", "350")
+        find(terms_label, tap=True)
+        x, y, r, b = find("Kapat", control=True)
+        assert b <= 1012 and b-y >= 96 and r <= 640, (x, y, r, b)
+        # At 150% the text occupies many more viewports. Stop at the actual
+        # last clause instead of assuming a fixed number of small flings.
+        for _ in range(14):
+            for _ in range(10):
+                adb("shell", "input", "swipe", "330", "790", "330", "190", "150")
+            time.sleep(.6)
+            find("Kapat", control=True)
+            if "8.2. Kişisel verilerin" in adb("exec-out", "cat", "/sdcard/window.xml").decode():
+                adb("shell", "input", "swipe", "330", "790", "330", "190", "160")
+                time.sleep(.7)
+                break
+        screenshot("compact-terms-end")
+        assert find("Kapat", control=True) == (x, y, r, b)
+        assert "8.2. Kişisel verilerin" in adb("exec-out", "cat", "/sdcard/window.xml").decode()
+
+    except Exception:
+        print(adb("logcat", "-d", "-b", "crash", "-t", "60").decode(errors="replace"))
+        print(adb("shell", "dumpsys", "activity", "exit-info", PACKAGE).decode(errors="replace")[:2000])
+        screenshot("failure")
+        raise
+    finally:
+        adb("shell", "cmd", "uimode", "night", "no")
+        adb("shell", "wm", "size", "reset")
+        adb("shell", "wm", "density", "reset")
+        adb("shell", "settings", "put", "system", "font_scale", "1.0")
+        adb("shell", "run-as", PACKAGE, "rm", "-f", "no_backup/emulator-tests", "no_backup/smoke-gate")
+
+
 if __name__ == "__main__":
-    main()
+    focused()
