@@ -242,7 +242,7 @@ class BriefingService : MediaBrowserService() {
                     val prefs = runCatching {
                         getAppWidgetState(this@BriefingService, PreferencesGlanceStateDefinition, GlanceAppWidgetManager(this@BriefingService).getGlanceIdBy(id))
                     }.getOrNull()
-                    val q = prefs?.widgetSettings()?.regions.orEmpty().flatMap { decode(prefs?.get(Keys.items(it))) }
+                    val q = prefs?.widgetSettings()?.sections.orEmpty().flatMap { decode(prefs?.get(Keys.items(it))) }
                     if (q.isEmpty()) { finish(); return@launch }
                     Briefing.queue = q; Briefing.script = null; Briefing.kind = Briefing.Kind.BRIEFING; Briefing.label = getString(R.string.briefing)
                     begin(0)

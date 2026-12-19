@@ -96,12 +96,18 @@ internal fun LegalDialog(doc: Legal, onClose: () -> Unit, onConsent: (() -> Unit
                     TextButton(onClick = onClose) { Text(stringResource(R.string.done_legal)) }
                 }
                 HorizontalDivider()
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (line in lines.filter { it.isNotBlank() && !it.startsWith("|---") }) {
                         val body = line.trimStart('#', ' ').trim('|').replace("**", "").replace(" | ", "\n")
                         Text(if (body.startsWith("- ")) "• " + body.drop(2) else body,
                             style = if (line.startsWith("#")) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+                    }
+                    if (doc == Legal.PLAN && lines.isNotEmpty()) {
+                        HorizontalDivider(Modifier.padding(top = 12.dp))
+                        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.done_legal))
+                        }
                     }
                     if (onConsent != null && lines.isNotEmpty()) {
                         OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
@@ -131,9 +137,9 @@ private fun PlanIntro(subscribed: Boolean) {
     )) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Image(painterResource(R.drawable.kesit_wordmark_dark), null, Modifier.size(96.dp, 30.dp))
-            Text(stringResource(if (subscribed) R.string.ad_free_active else R.string.plan_title),
+            Text(stringResource(if (subscribed) R.string.ad_free_active else R.string.remove_ads),
                 style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = ivory)
-            Text(stringResource(R.string.ad_free_hint), style = MaterialTheme.typography.bodyMedium,
+            Text(stringResource(R.string.plan_title), style = MaterialTheme.typography.bodyMedium,
                 color = ivory.copy(alpha = .88f))
         }
     }

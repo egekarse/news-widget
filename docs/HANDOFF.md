@@ -24,7 +24,9 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 
 - Oynatıcı: uygulama genelinde görünen çubuk, arka planda çalma, hız, ±15 sn, önceki/sonraki, uyku zamanlayıcı, kapatma (X).
 - Ses: yazgı female-04 telefonda çalışıyor (yaklaşık 150 MB, Wi-Fi ile iner); EMA ve telefonun sesi yedek.
-- Gündem (yalnızca önemli haberler, boş haberler eleniyor), Bana özel (menünün en üstünde, tamamen kişisel), ülke sekmeleri (varsayılan Türkiye + Dünya, "+" ile 10 ülke).
+- Gündem (yalnızca önemli haberler, boş haberler eleniyor), Bana özel (menünün en üstünde, tamamen kişisel), ülke sekmeleri (başlangıçta Türkiye, “+” ile 11 ülke veya bölge daha).
+- Dünya sol menüde bir kategori. Başlangıçta 9 Türkçe dış haber akışı var. Dünya ekranındaki anahtar 13 uluslararası yayını da ekliyor. [Kategoriler ve kaynaklar](KAYNAKLAR.md)
+- Sol menüdeki kalem Ayarlar → Kategoriler ve kişiselleştirme sayfasını açar. “Çok okuduğun kaynaklar” bölümünde bir yayını kaldırmak o yayının öneri puanını siler. Haberlerini gizlemek için Ülkeler ve kaynaklar kullanılır.
 - Yabancı haberler yeni kurulumlarda orijinal dilinde açılır. Ayarlar → Genel → Yabancı haberleri otomatik çevir seçeneği, ML Kit ile cihazda Türkçeye çeviriyi açar. Kayıtlı tercih korunur. Okuyucuda tek haber için çeviri yapılabilir.
 - Ayarlar → Ülkeler ve kaynaklar bölümünde ülkeye dokununca yayınlar açılır. Düzenle ile ana ülke ve sekme sırası değişir.
 - Ayarlar → Görünüm → Yazı boyutu tercihi cihazda saklanır. Okuyucunun Aa ayarları görselli ve metin görünümlerinde çalışır. Widget boyutu ayrı kalır.

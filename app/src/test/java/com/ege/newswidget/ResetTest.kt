@@ -8,6 +8,58 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ResetTest {
+    @Test fun legacyWorldMovesOnceAndDoesNotReturnAfterDeselection() {
+        val prefs = mutablePreferencesOf(
+            stringPreferencesKey("home") to "WORLD",
+            stringPreferencesKey("regions") to "WORLD,FRANCE",
+            stringPreferencesKey("topics") to "TOP",
+            stringPreferencesKey("breaking_regions") to "WORLD,GERMANY",
+            stringPreferencesKey("digest_region") to "WORLD",
+        )
+        val s = prefs.appSettings()
+        assertEquals(Region.FRANCE, s.home)
+        assertEquals(listOf(Region.FRANCE), s.tabs())
+        assertEquals(listOf("TOP", WORLD_TOPIC), s.topics)
+        assertEquals(listOf(Region.GERMANY), s.breakingRegions)
+        assertEquals(Region.FRANCE, s.digestRegion)
+        assertFalse(s.international)
+        assertFalse(Region.WORLD in COUNTRIES)
+        prefs[stringPreferencesKey("home")] = "FRANCE"
+        prefs[stringPreferencesKey("regions")] = "FRANCE"
+        assertEquals(listOf("TOP"), prefs.appSettings().topics)
+        prefs[stringPreferencesKey("regions")] = "WORLD"
+        assertEquals(listOf(WORLD_TOPIC), prefs.widgetSettings().topics)
+        assertEquals(listOf(Region.TURKIYE), prefs.widgetSettings().regions)
+    }
+
+    @Test fun widgetShowsOneWorldSectionAndKeepsOtherTopics() {
+        val prefs = mutablePreferencesOf(
+            stringPreferencesKey("regions") to "TURKIYE,WORLD,FRANCE",
+            stringPreferencesKey("topics") to "TOP\nHEALTH",
+        )
+        val s = prefs.widgetSettings()
+        assertEquals(listOf(Region.TURKIYE, Region.FRANCE, Region.WORLD), s.sections)
+        assertEquals(listOf("TOP", "HEALTH"), s.topicsFor(Region.FRANCE))
+        assertEquals(listOf(WORLD_TOPIC), s.topicsFor(Region.WORLD))
+        prefs[stringPreferencesKey("regions")] = "WORLD"
+        assertEquals(listOf(WORLD_TOPIC, "HEALTH"), prefs.widgetSettings().topics)
+        assertEquals(listOf(Region.WORLD), s.copy(topics = listOf(WORLD_TOPIC)).sections)
+        prefs.put(s.copy(topics = listOf("TOP")))
+        assertFalse(Region.WORLD in prefs.widgetSettings().sections)
+    }
+
+    @Test fun worldOnlyIncludesForeignOutletsWhenAsked() {
+        val s = AppSettings()
+        assertTrue(WORLD_TOPIC in s.topics)
+        assertEquals(listOf(Region.TURKIYE), s.tabs())
+        assertEquals(TRADE_FEEDS.getValue(WORLD_TOPIC), Feeds.worldPublishers(false))
+        assertTrue(Feeds.worldPublishers(true).containsAll(PUBLISHERS.getValue(Region.WORLD)))
+        val mixed = s.copy(international = true)
+        assertNotEquals(worldKey(s), worldKey(mixed))
+        assertNotEquals(personalKey(s), personalKey(mixed))
+        assertTrue(worldKey(mixed.copy(translate = true)).endsWith("|tr"))
+    }
+
     @Test fun autoTranslationStartsOffAndKeepsTheSavedChoice() {
         val prefs = mutablePreferencesOf()
         assertFalse(prefs.appSettings().translate)
@@ -37,7 +89,7 @@ class ResetTest {
 
     @Test fun homeIsFirstAndNeverDuplicated() {
         val s = AppSettings(home = Region.USA, regions = listOf(Region.WORLD, Region.USA, Region.WORLD))
-        assertEquals(listOf(Region.USA, Region.WORLD), s.tabs())
+        assertEquals(listOf(Region.USA), s.tabs())
     }
 
     @Test fun setupIsLocalAndResetPreservesPrivateChoices() {

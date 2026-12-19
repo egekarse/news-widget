@@ -86,12 +86,39 @@ object Feeds {
             parseSlots.withPermit { parse(xml, google) }
         }
 
-    suspend fun fetchTopic(r: Region, t: Topic, preview: ((List<Article>) -> Unit)? = null): List<Article> =
+    suspend fun fetchTopic(r: Region, t: Topic, international: Boolean = false,
+                           preview: ((List<Article>) -> Unit)? = null): List<Article> =
         when {
+            t.id == WORLD_TOPIC -> world(international, preview)
             t.id == LATEST -> fetchLatest(r, preview)
             r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t, preview)
             else -> withContext(Dispatchers.IO) { rss(googleUrl(r, t), google = true) }
         }
+
+    internal fun worldPublishers(international: Boolean): List<Publisher> =
+        TRADE_FEEDS.getValue(WORLD_TOPIC) + if (international) outlets(Region.WORLD) else emptyList()
+
+    // Fetch only the requested language pool. One slow or unavailable outlet must not hold up first paint.
+    private suspend fun world(international: Boolean, preview: ((List<Article>) -> Unit)?): List<Article> = coroutineScope {
+        val now = System.currentTimeMillis()
+        val feeds = worldPublishers(international).map { source ->
+            async(Dispatchers.IO) {
+                try {
+                    publisher(source).asSequence()
+                        .filter { it.time == 0L || it.time in (now - 48 * 3600_000L)..(now + 900000L) }
+                        .filterNot { Gundem.filler(it.title) }.take(12)
+                        .map { it.copy(content = "") }.toList()
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { emptyList() }
+            }
+        }.withPreview(preview)
+        check(feeds.any { it.isNotEmpty() }) { "No world feeds available" }
+        withContext(Dispatchers.Default) {
+            val pool = feeds.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+            val top = Gundem.rank(emptyList(), pool, now)
+            (top + pool).distinctBy { it.link }
+        }
+    }
 
     private val football = Regex("futbol|süper lig|gol |UEFA|FIFA|şampiyonlar ligi|trabzonspor|galatasaray|fenerbahçe|beşiktaş", RegexOption.IGNORE_CASE)
     private val tradeSlots = kotlinx.coroutines.sync.Semaphore(5)
@@ -192,9 +219,9 @@ object Feeds {
     }
 
     /** Takes articles from each topic in turn, skipping repeats. */
-    suspend fun fetchMix(r: Region, topicIds: List<String>, count: Int, keep: (Article) -> Boolean = { true }): List<Article> {
+    suspend fun fetchMix(r: Region, topicIds: List<String>, count: Int, international: Boolean = false, keep: (Article) -> Boolean = { true }): List<Article> {
         val lists = topicIds.mapNotNull { topicOf(it) }.map { t ->
-            fresh(runCatching { fetchTopic(r, t) }.getOrDefault(emptyList()), keep = count)
+            fresh(runCatching { fetchTopic(r, t, international) }.getOrDefault(emptyList()), keep = count)
         }
         check(lists.any { it.isNotEmpty() }) { "No news for ${r.name}" }
         val out = LinkedHashMap<String, Article>()

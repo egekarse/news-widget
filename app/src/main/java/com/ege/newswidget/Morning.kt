@@ -125,7 +125,7 @@ object Morning {
             }
             topicIds.forEach { id ->
                 val t = topicOf(id) ?: return@forEach
-                jobs += async { runCatching { Feeds.fetchTopic(r, t) }.getOrDefault(emptyList()).take(6).mapIndexed { i, a -> Pick(a, 4f - i * 0.3f, "topic", t.label(ctx)) } }
+                jobs += async { runCatching { Feeds.fetchTopic(r, t, s.international) }.getOrDefault(emptyList()).take(6).mapIndexed { i, a -> Pick(a, 4f - i * 0.3f, "topic", t.label(ctx)) } }
             }
             if (custom.isNotEmpty()) jobs += async {
                 runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()).filter { it.source in custom }.take(8).map { Pick(it, 4f, "outlet", it.source) }

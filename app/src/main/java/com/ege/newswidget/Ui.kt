@@ -222,15 +222,9 @@ internal fun AddRegionButton(selected: List<Region>, onChange: (List<Region>) ->
     if (adding) AddCountryDialog(selected, onDismiss = { adding = false }) { r -> adding = false; onChange(selected + r) }
 }
 
-/** Countries Pulse has good free sources for, offered as extra tabs. */
-val OFFERED_REGIONS = listOf(
-    Region.GERMANY, Region.NETHERLANDS, Region.FRANCE, Region.AUSTRIA, Region.BELGIUM, Region.UK, Region.SWEDEN,
-    Region.KKTC, Region.USA, Region.SPAIN,
-)
-
 @Composable
 fun AddCountryDialog(selected: List<Region>, onDismiss: () -> Unit, onAdd: (Region) -> Unit) {
-    val left = (listOf(Region.TURKIYE, Region.WORLD) + OFFERED_REGIONS).filter { it !in selected }
+    val left = COUNTRIES.filter { it !in selected }
     AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add_country)) },

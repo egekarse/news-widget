@@ -44,6 +44,9 @@ data class Topic(
 private fun q(en: String, tr: String, es: String, de: String, fr: String, it: String) =
     mapOf("en" to en, "tr" to tr, "es" to es, "de" to de, "fr" to fr, "it" to it)
 
+// WORLD remains a feed namespace and a legacy preference value, never a country choice.
+val COUNTRIES = Region.entries.filterNot { it == Region.WORLD }
+const val WORLD_TOPIC = "WORLD"
 const val LATEST = "LATEST"
 
 val PRESET_TOPICS = listOf(
@@ -163,7 +166,7 @@ val COUNT_OPTIONS = listOf(1, 2, 3, 5, 7, 10, 15, 20)
 
 data class WidgetSettings(
     val topics: List<String> = listOf("TOP"),
-    val regions: List<Region> = listOf(Region.TURKIYE, Region.WORLD),
+    val regions: List<Region> = listOf(Region.TURKIYE),
     val count: Int = 5,
     val layout: WidgetLayout = WidgetLayout.LIST,
     val theme: WidgetTheme = WidgetTheme.WALLPAPER,
@@ -175,7 +178,16 @@ data class WidgetSettings(
     val showSectionNames: Boolean = true,
     val showThumbs: Boolean = true,
     val title: String = "",
-)
+) {
+    // The world edition is shared across countries. Fetch and display it just once.
+    val sections: List<Region> get() = when {
+        WORLD_TOPIC !in topics -> regions
+        topics.all { it == WORLD_TOPIC } -> listOf(Region.WORLD)
+        else -> regions + Region.WORLD
+    }
+
+    fun topicsFor(section: Region) = if (section == Region.WORLD) listOf(WORLD_TOPIC) else topics - WORLD_TOPIC
+}
 
 object Keys {
     val topics = stringPreferencesKey("topics")
@@ -193,14 +205,20 @@ object Keys {
     val title = stringPreferencesKey("title")
     val updatedAt = longPreferencesKey("updated_at")
     val error = stringPreferencesKey("error")
-    fun items(r: Region) = stringPreferencesKey("items_${r.name}")
+    fun items(r: Region) = stringPreferencesKey(if (r == Region.WORLD) "items_world_category" else "items_${r.name}")
 }
 
 fun Preferences.widgetSettings(): WidgetSettings {
     val d = WidgetSettings()
+    val previous = regionsOf(this[Keys.regions]) ?: d.regions
+    val topics = topicsOf(this[Keys.topics]) ?: d.topics
     return WidgetSettings(
-        topics = topicsOf(this[Keys.topics]) ?: d.topics,
-        regions = regionsOf(this[Keys.regions]) ?: d.regions,
+        topics = when {
+            previous == listOf(Region.WORLD) -> (listOf(WORLD_TOPIC) + (topics - "TOP")).distinct()
+            Region.WORLD in previous && WORLD_TOPIC !in topics -> topics + WORLD_TOPIC
+            else -> topics
+        },
+        regions = previous.filterNot { it == Region.WORLD }.ifEmpty { d.regions },
         count = this[Keys.count] ?: d.count,
         layout = enumOr(this[Keys.layout], d.layout),
         theme = enumOr(this[Keys.theme], d.theme),

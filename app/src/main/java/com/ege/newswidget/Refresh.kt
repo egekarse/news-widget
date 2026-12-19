@@ -17,6 +17,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
@@ -53,10 +54,13 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         val mgr = GlanceAppWidgetManager(ctx)
         val only = inputData.getInt(KEY_ID, INVALID)
         val ids = if (only != INVALID) listOf(mgr.getGlanceIdBy(only)) else mgr.getGlanceIds(NewsWidget::class.java)
+        val app = ctx.appStore.data.first().appSettings()
         for (id in ids) {
             val s = getAppWidgetState(ctx, PreferencesGlanceStateDefinition, id).widgetSettings()
-            val results = s.regions.associateWith { r ->
-                runCatching { Feeds.fetchMix(r, s.topics, s.count) { !Classify.hidden(it, s.topics) } }
+            val results = s.sections.associateWith { r ->
+                runCatching { Feeds.fetchMix(r, s.topicsFor(r), s.count, app.international) {
+                    it.source !in app.muted && !Classify.hidden(it, s.topics)
+                } }
             }
             updateAppWidgetState(ctx, id) { p ->
                 results.forEach { (r, res) -> res.getOrNull()?.let { p[Keys.items(r)] = encode(it) } }

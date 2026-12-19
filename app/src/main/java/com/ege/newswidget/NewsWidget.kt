@@ -124,8 +124,8 @@ private fun WidgetContent(appWidgetId: Int) {
     fun sz(v: Float): TextUnit = (v * s.textSize.scale).sp
 
     val lines = buildList {
-        val showNames = s.showSectionNames && s.regions.size > 1
-        for (r in s.regions) {
+        val showNames = s.showSectionNames && s.sections.size > 1
+        for (r in s.sections) {
             if (showNames) add(Header(context.getString(r.labelRes).uppercase()))
             val list = decode(prefs[Keys.items(r)])
             if (list.isEmpty()) add(Note(if (error != null) context.getString(R.string.couldnt_load_region, context.getString(r.labelRes)) else context.getString(R.string.loading)))

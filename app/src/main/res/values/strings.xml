@@ -67,8 +67,8 @@
     <string name="active_sources">%1$d/%2$d sources</string>
     <string name="countries">Countries</string>
     <string name="widget_countries_hint">Each country gets its own section in the widget.</string>
-    <string name="topics">Topics</string>
-    <string name="widget_topics_hint">With several topics, they take turns filling each section.</string>
+    <string name="topics">Categories</string>
+    <string name="widget_topics_hint">Stories from the selected categories appear in turn.</string>
     <string name="headlines_per_country">Headlines per country</string>
     <string name="layout">Layout</string>
     <string name="theme">Theme</string>
@@ -220,8 +220,8 @@
     <string name="ok">OK</string>
     <string name="set_outlets">Countries and outlets</string>
     <string name="set_outlets_sub">Home country, tabs, outlets, add your own</string>
-    <string name="set_topics">Topics and personalisation</string>
-    <string name="set_topics_sub">Categories in the menu, muted words</string>
+    <string name="set_topics">Categories and personalisation</string>
+    <string name="set_topics_sub">Categories and muted words</string>
     <string name="set_reading">Appearance</string>
     <string name="set_reading_sub">How stories open, pictures, reading mode</string>
     <string name="set_audio">Listening</string>
@@ -247,11 +247,9 @@
     <string name="thanks">Got it</string>
     <string name="set_personal">Learning what you like</string>
     <string name="set_personal_sub">What Kesit has learned, reset</string>
-    <string name="personalize_switch">Learn from what I read</string>
-    <string name="personalize_hint">When off, Kesit stops collecting and using interest scores.</string>
-    <string name="you_like">You read more of</string>
-    <string name="you_skip">You usually skip</string>
-    <string name="reset_learning">Forget what it learned</string>
+    <string name="personalize_switch">Personalise recommendations based on what I read</string>
+    <string name="you_like">Frequently read sources</string>
+    <string name="reset_learning">Clear learned preferences</string>
     <string name="ads_blocked">%1$d blocked</string>
     <string name="ad_block">Block website ads</string>
     <string name="single_breaking">Allow alerts from a single outlet</string>
@@ -379,7 +377,6 @@
     <string name="translate_hint">Translations may contain errors.</string>
     <string name="ad_label">Ad</string>
     <string name="ad_free_title">Ad-free Kesit</string>
-    <string name="ad_free_hint">Remove Kesit ads from your feed and reader.</string>
     <string name="ad_free_active">Your ad-free plan is active</string>
     <string name="ad_free_unavailable">New subscriptions are currently unavailable.</string>
     <string name="ad_free_monthly">Monthly</string>
@@ -460,7 +457,7 @@
     <string name="pick_style_hint">Compact hides story photos.</string>
     <string name="quick_tour">A quick tour</string>
     <string name="tour_tabs">Tap + to explore countries. Add one if you like.</string>
-    <string name="tour_sources">Open the menu to explore topics. Pick one or close the menu.</string>
+    <string name="tour_sources">Open the menu to explore categories. Pick one or close the menu.</string>
     <string name="tour_save">Tap the bookmark to save this story. Already saved stories stay saved.</string>
     <string name="tour_follow">Tap the three dots to see how to follow a topic.</string>
     <string name="follow_story">Follow topic</string>
@@ -516,4 +513,11 @@
     <string name="release_refresh">Release to refresh</string>
     <string name="outlet_news">News from %s</string>
     <string name="no_outlet_news">No recent stories from this outlet.</string>
+    <string name="edit_categories">Edit categories</string>
+    <string name="edit_sources">Edit</string>
+    <string name="source_search">Search sources</string>
+    <string name="source_empty">No sources found.</string>
+    <string name="clear_preferences">Clear</string>
+    <string name="reset_learning_detail">This clears your preferred sources and learned interests. Saved stories and reading history will be kept.</string>
+    <string name="world_international">Include international sources</string>
 </resources>

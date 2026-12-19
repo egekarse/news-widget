@@ -68,7 +68,7 @@ enum class ReaderTheme(val labelRes: Int, val bg: Long?, val fg: Long?) {
 
 data class AppSettings(
     val home: Region = Region.TURKIYE,
-    val regions: List<Region> = listOf(Region.TURKIYE, Region.WORLD),
+    val regions: List<Region> = listOf(Region.TURKIYE),
     val topics: List<String> = listOf(
         "TOP", LATEST, "WORLD", "s:economy", "BUSINESS", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS", "ENTERTAINMENT",
     ),
@@ -140,10 +140,11 @@ data class AppSettings(
     val voice: VoiceEngine = VoiceEngine.YAZGI,
     /** Translate stories from other countries into Turkish. */
     val translate: Boolean = false,
+    val international: Boolean = false,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */
-    fun tabs(): List<Region> = (listOf(home) + regions).distinct()
+    fun tabs(): List<Region> = (listOf(home) + regions).filterNot { it == Region.WORLD }.distinct().ifEmpty { listOf(Region.TURKIYE) }
 
     /** Hides stories from muted sources or with muted words. */
     private val blockedTerms by lazy { mutedWords.map(Breaking::norm) }
@@ -210,6 +211,7 @@ private object AK {
     val morningTime = intPreferencesKey("morning_time")
     val morningMinutes = intPreferencesKey("morning_minutes")
     val voice = stringPreferencesKey("voice")
+    val international = booleanPreferencesKey("world_international")
     val translate = booleanPreferencesKey("translate")
     val digestSeen = stringPreferencesKey("digest_seen")
 }
@@ -220,11 +222,18 @@ internal fun Preferences.appTextSize(): TextSize = enumOr(this[AK.appTextSize], 
 
 fun Preferences.appSettings(): AppSettings {
     val d = AppSettings()
+    val previousHome = enumOr(this[AK.home], d.home)
+    val previous = regionsOf(this[AK.regions]) ?: if (this[AK.onboarded] == true)
+        listOf(Region.TURKIYE, Region.WORLD, Region.SPAIN) else d.regions
+    val countries = previous.filterNot { it == Region.WORLD }
+    val home = previousHome.takeUnless { it == Region.WORLD } ?: countries.firstOrNull() ?: d.home
+    val topics = topicsOf(this[AK.topics]) ?: d.topics
+    val hadWorld = Region.WORLD in previous || previousHome == Region.WORLD
     return AppSettings(
-        home = enumOr(this[AK.home], d.home),
-        // People from before the country list was trimmed keep the Spain tab they had.
-        regions = regionsOf(this[AK.regions]) ?: if (this[AK.onboarded] == true) listOf(Region.TURKIYE, Region.WORLD, Region.SPAIN) else d.regions,
-        topics = topicsOf(this[AK.topics]) ?: d.topics,
+        home = home,
+        regions = countries.ifEmpty { listOf(home) },
+        topics = if (hadWorld && WORLD_TOPIC !in topics) topics + WORLD_TOPIC else topics,
+        international = this[AK.international] ?: false,
         theme = enumOr(this[AK.theme], d.theme),
         appTextSize = appTextSize(),
         // Stories now open on the outlet's site by default; earlier installs move over once.
@@ -247,7 +256,8 @@ fun Preferences.appSettings(): AppSettings {
         readerSpacing = enumOr(this[AK.readerSpacing], d.readerSpacing),
         readerTheme = enumOr(this[AK.readerTheme], d.readerTheme),
         breaking = this[AK.breaking] ?: d.breaking,
-        breakingRegions = regionsOf(this[AK.breakingRegions]) ?: d.breakingRegions,
+        breakingRegions = regionsOf(this[AK.breakingRegions])?.filterNot { it == Region.WORLD }
+            ?.ifEmpty { listOf(home) } ?: d.breakingRegions,
         alertWords = lines(this[AK.alertWords]),
         sensitivity = enumOr(this[AK.sensitivity], d.sensitivity),
         muted = lines(this[AK.muted]),
@@ -261,7 +271,7 @@ fun Preferences.appSettings(): AppSettings {
         askedNotif = this[AK.askedNotif] ?: false,
         digest = this[AK.digest] ?: d.digest,
         digestTimes = this[AK.digestTimes]?.split(',')?.mapNotNull { it.toIntOrNull()?.takeIf { time -> time in 0..1439 } }?.distinct()?.sorted() ?: d.digestTimes,
-        digestRegion = Region.entries.find { it.name == this[AK.digestRegion] },
+        digestRegion = if (this[AK.digestRegion] == Region.WORLD.name) home else COUNTRIES.find { it.name == this[AK.digestRegion] },
         lastDigestAt = this[AK.lastDigestAt] ?: 0L,
         lastSeen = this[AK.lastSeen] ?: 0L,
         batteryAskedAt = this[AK.batteryAskedAt] ?: 0L,
@@ -332,6 +342,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.morningTime] = s.morningTime
     this[AK.morningMinutes] = s.morningMinutes
     this[AK.voice] = s.voice.name
+    this[AK.international] = s.international
     this[AK.translate] = s.translate
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
 }
@@ -356,7 +367,7 @@ internal fun AppSettings.resetSetup(): AppSettings {
         onboarded = false, home = defaults.home, regions = defaults.regions,
         breakingRegions = defaults.breakingRegions, topics = defaults.topics,
         muted = defaults.muted, density = defaults.density, readingDefault = defaults.readingDefault,
-        openMode = defaults.openMode,
+        openMode = defaults.openMode, international = defaults.international,
     )
 }
 
