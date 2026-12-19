@@ -189,8 +189,9 @@ internal fun AdFreeSection() {
     val livePlans by Premium.plans.collectAsState()
     val liveStatus by Premium.status.collectAsState()
     val liveLoading by Premium.loadingPlans.collectAsState()
-    // Only the debug emulator can display the test fixture. It can never launch checkout.
+    // Only debug tests can exercise the checkout UI without an actual Play offer.
     val fixture = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "sample-plans").isFile }
+    var restoring by remember { mutableStateOf(false) }
     val plans = if (fixture) plannedPrices else livePlans
     val billingStatus = if (fixture) 0 else liveStatus
     val loadingPlans = !fixture && liveLoading
@@ -215,7 +216,8 @@ internal fun AdFreeSection() {
             PlanPicker(plannedPrices, selected) { selected = it }
             Text(stringResource(R.string.plans_soon), style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
-        } else if (!subscribed && (!canBuy || status != 0)) {
+        }
+        if (!subscribed && (!upcoming || restoring && status != 0) && (!canBuy || status != 0)) {
             Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerLow) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -245,7 +247,7 @@ internal fun AdFreeSection() {
         }
         if (subscribed) SubscriptionManagement()
         else if (!pending) {
-            TextButton(onClick = { if (!fixture) Premium.restore(ctx) }, modifier = Modifier.fillMaxWidth(),
+            TextButton(onClick = { if (!fixture) { restoring = true; Premium.restore(ctx) } }, modifier = Modifier.fillMaxWidth(),
                 enabled = status != R.string.plan_loading) { Text(stringResource(R.string.restore_plan)) }
         }
         if (!canBuy) DocumentList(Legal.PLAN)

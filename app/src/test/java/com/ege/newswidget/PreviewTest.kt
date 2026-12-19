@@ -5,6 +5,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PreviewTest {
+    @Test fun overlappingPullUsesTheResponseAlreadyInFlight() = runBlocking {
+        val cache = FeedRequests()
+        val result = listOf(Article("Yeni haber", "https://example.org/yeni", "A", 1L))
+        val release = CompletableDeferred<Unit>()
+        val original = async(start = CoroutineStart.UNDISPATCHED) {
+            cache.load("latest") { release.await(); result }
+        }
+        val manual = async(ManualRefresh, start = CoroutineStart.UNDISPATCHED) {
+            cache.load("latest") { error("Duplicate download") }
+        }
+        release.complete(Unit)
+        assertEquals(result, original.await())
+        assertEquals(result, manual.await())
+    }
+
     @Test fun aDelayedPublisherDoesNotHoldBackTheCombinedList() = runBlocking {
         val slow = CompletableDeferred<List<Int>>()
         val jobs = listOf(CompletableDeferred(listOf(1)), slow, CompletableDeferred(listOf(3)))
@@ -34,7 +49,10 @@ class PreviewTest {
     @Test fun digestHasOneCompactBulletPerDistinctStory() {
         val text = digestBody(listOf(" Başlık\n bir ", "• İkinci   haber", "", "Başlık bir", "Üçüncü haber"))
         assertEquals("• Başlık bir\n• İkinci haber\n• Üçüncü haber", text)
-        assertEquals("• Başlık bir", text.substringBefore('\n'))
+        assertEquals("• Başlık bir...", collapsedDigest(text))
+        assertEquals("• Başlık bir...", collapsedDigest("• Başlık bir."))
+        assertEquals("• Başlık bir...", collapsedDigest("• Başlık bir…"))
+        assertEquals("• Başlık bir...", collapsedDigest("• Başlık bir..."))
     }
 
     @Test fun plannedPricesHaveNoPurchaseTokens() {

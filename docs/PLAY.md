@@ -2,7 +2,7 @@
 
 ## Fiyat ve ölçüm
 
-Türkiye için önerilen liste fiyatı aylık 19,90 TL, yıllık 199 TL. Yıllık plan 12 ayrı aylık ödemeye göre 39,80 TL daha ucuz. Google Play Console'da `pulse_ad_free` aboneliğinin `monthly` ve `yearly` temel planlarına girilir. Satın alma ekranında Play'in döndürdüğü yerel fiyat geçerlidir. Google Play fiyatı alınamadığında satın alma başlatılmaz.
+Türkiye için önerilen liste fiyatı aylık 19,90 TL, yıllık 199 TL. Yıllık plan 12 ayrı aylık ödemeye göre 39,80 TL daha ucuz. Google Play Console'da `pulse_ad_free` aboneliğinin `monthly` ve `yearly` temel planlarına girilir. Satın alma ekranında Play'in döndürdüğü yerel fiyat geçerlidir. Google Play fiyatı alınamadığında satın alma başlatılmaz. Bu durumda GitHub sürümünde Türkiye için planlanan fiyatlar “Yakında” bilgisiyle gösterilir. Mağaza sürümünde yalnızca Play teklifleri gösterilir.
 
 Gerçek reklam geliri henüz ölçülmedi. Örnek ayda 15 gün × 2 oturum × (akışta 2 reklam + haber sonunda 1 reklam) × %75 gösterim oranı = 67,5 gösterim. Bin gösterim başına 30 TL varsayımıyla gelir yaklaşık 2,03 TL olur. 10–70 TL aralığında 0,68–4,73 TL eder. Bunlar piyasa verisi değil, duyarlılık hesabıdır. Fiyat seçimi reklam kaybını, yoğun okurların daha çok reklam görmesini, vergi ve mağaza kesintilerini hesaba katacak pay bırakır. Talep garantisi yoktur. İlk tam ay sonunda gerçekleşen gösterim gelirini, abonelik dönüşümünü ve iptalleri birlikte değerlendir.
 

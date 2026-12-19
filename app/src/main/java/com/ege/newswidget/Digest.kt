@@ -105,7 +105,7 @@ object Digest {
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.digest_title))
-                .setContentText(body.substringBefore('\n'))
+                .setContentText(collapsedDigest(body))
                 .setStyle(Notification.BigTextStyle().bigText(body))
                 .setContentIntent(
                     PendingIntent.getActivity(
@@ -118,6 +118,10 @@ object Digest {
         )
     }
 }
+
+// The three dots signal that the card expands. Never truncate the actual headline.
+internal fun collapsedDigest(body: String): String =
+    body.substringBefore('\n').trimEnd('.', '…', '!', '?', ' ') + "..."
 
 internal fun digestBody(lines: List<String>): String =
     lines.map { it.replace(Regex("""[\s\u00a0]+"""), " ").trim().removePrefix("•").trimStart() }

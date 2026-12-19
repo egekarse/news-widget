@@ -115,6 +115,7 @@ def main():
         find("More", tap=True)
         find("Follow topic", tap=True)
         find("Cancel", tap=True)
+        find("Tap the bookmark to save this story. Already saved stories stay saved.")
         find("Save")
         screenshot("save-tour")
         find("Save", tap=True)

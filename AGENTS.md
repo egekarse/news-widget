@@ -44,7 +44,7 @@ Strings: `res/values/strings.xml` (EN) and `res/values-tr/strings.xml` (TR). Eve
 
 - **No paywall bypass.** The reader shows full text only where the outlet gives it freely; paywalled stories show the summary and an "open site" button.
 - **Notifications never cut sentences.** Use whole source sentences or headlines. The digest uses ranked Gündem stories and shares alert history with breaking news.
-- **Top 3 digest twice a day, 12:00 and 21:00** (intended). One notification, bulleted paragraphs with hanging indent, justified, Turkish soft hyphens (`hyphenate()` in `Digest.kt`), custom expanded view `res/layout/digest_big.xml`.
+- **Top 3 digest twice a day, 12:00 and 21:00** (intended). Use native BigTextStyle. The collapsed Günün Kesiti card shows the first complete headline with three trailing dots. Expanded headlines use one plain bullet per story, without forced hyphenation or justification.
 - **Sports filter:** if Sports is off, sports stories stay out everywhere (feed, widget, alerts, digest), including stories about clubs or players filed under other sections. `Classify.kt` matches club names with Turkish endings (Fenerbahçeli) and roles (futbolcu, kaleci, antrenör), but not districts or schools (Beşiktaş Belediyesi, Galatasaray Lisesi).
 - **Gündem** = only the day's important stories; filler (dizi, magazin, KPSS guides, fragman, product tips) is filtered out. **Bana özel** sits at the top of the left menu and is purely personal.
 - Country tabs default to Türkiye. Use COUNTRIES for every country picker. Dünya is a category with Turkish world news by default and an opt-in international switch. Keep the list in docs/KAYNAKLAR.md current when editing Publishers.kt.

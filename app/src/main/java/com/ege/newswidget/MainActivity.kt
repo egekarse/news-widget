@@ -1517,7 +1517,11 @@ private fun ArticleList(
             }
         }
     }
-    val (stories, quiet) = split ?: return
+    val current = split ?: return
+    // A later ranking can move the keyed first story below the viewport.
+    // Keep the same target for both the menu and bookmark tutorial steps.
+    val guiding = LocalTour.current?.step.let { it == 2 || it == 3 }
+    val (stories, quiet) = if (guiding) remember(feed) { current } else current
     val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
     val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|") ||
         (feed.startsWith("search|") && Region.entries.any { it.lang != "tr" && feed.startsWith("search|${it.name}|") }))
@@ -1529,8 +1533,8 @@ private fun ArticleList(
     val listActions = remember(actions, stories, quiet, feed) { actions.withQueue(stories + quiet, feed) }
     val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
     var lastSort by remember { mutableStateOf(sort) }
-    LaunchedEffect(sort) {
-        if (lastSort != sort) scroll.scrollToItem(0)
+    LaunchedEffect(sort, guiding) {
+        if (guiding || lastSort != sort) scroll.scrollToItem(0)
         lastSort = sort
     }
     LazyColumn(Modifier.fillMaxSize(), state = scroll) {
