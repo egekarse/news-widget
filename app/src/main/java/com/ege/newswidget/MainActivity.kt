@@ -693,7 +693,7 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
         var proof by remember(u) { mutableStateOf<Account.DeletionProof?>(null) }
         var error by remember(u) { mutableStateOf(false) }
         var playError by remember(u) { mutableStateOf(false) }
-        androidx.compose.material3.AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { if (!busy) confirmDelete = false },
             title = { Text(stringResource(if (proof == null) R.string.verify_owner else R.string.delete_account)) },
             text = {
@@ -780,7 +780,7 @@ private fun BatteryPrompt(s: AppSettings) {
         dismissed = true
         scope.launch { context.editApp { it.copy(batteryAskedAt = System.currentTimeMillis()) } }
     }
-    androidx.compose.material3.AlertDialog(
+    AppAlertDialog(
         onDismissRequest = { later() },
         title = { Text(stringResource(R.string.battery_prompt_title)) },
         text = { Text(stringResource(R.string.battery_prompt_text), Modifier.verticalScroll(rememberScrollState())) },
@@ -886,7 +886,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var showPlans by rememberSaveable { mutableStateOf(false) }
     val openPlans = remember { { showPlans = true } }
     if (showPlans && opened == null) {
-        androidx.compose.material3.ModalBottomSheet(
+        AppSheet(
             onDismissRequest = { showPlans = false },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
@@ -2180,7 +2180,7 @@ private fun AppSettingsScreen(
                     }
                     var confirmReset by rememberSaveable { mutableStateOf(false) }
                     OutlinedButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.reset_setup)) }
-                    if (confirmReset) androidx.compose.material3.AlertDialog(
+                    if (confirmReset) AppAlertDialog(
                         onDismissRequest = { confirmReset = false },
                         title = { Text(stringResource(R.string.reset_setup)) },
                         text = { Text(stringResource(R.string.reset_setup_detail), Modifier.verticalScroll(rememberScrollState())) },
@@ -2248,7 +2248,7 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     TextButton(enabled = !busy, onClick = { choosing = true }) {
         Text("${region.flag} ${regionName(region)}  ▾")
     }
-    if (choosing) androidx.compose.material3.AlertDialog(
+    if (choosing) AppAlertDialog(
         onDismissRequest = { choosing = false },
         title = { Text(stringResource(R.string.home_country)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {

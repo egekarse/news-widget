@@ -21,8 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 
 /** Open-source parts in Kesit, with their licences; the voice models' full texts come from the app's assets. */
 private val LICENSES = listOf(
@@ -41,7 +39,7 @@ private val LICENSES = listOf(
 fun LicensesDialog(onClose: () -> Unit) {
     val context = LocalContext.current
     var open by remember { mutableStateOf<List<String>?>(null) }
-    Dialog(onDismissRequest = { if (open != null) open = null else onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    AppFullScreenDialog(onDismissRequest = { if (open != null) open = null else onClose() }) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(16.dp)) {
                 TextButton(onClick = { if (open != null) open = null else onClose() }) { Text("← " + stringResource(R.string.back)) }

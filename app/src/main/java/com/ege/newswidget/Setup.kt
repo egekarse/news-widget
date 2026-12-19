@@ -56,7 +56,7 @@ internal fun AppTextSizePicker(s: AppSettings, change: (TextSize) -> Unit) {
         Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (open) {
-        ModalBottomSheet(onDismissRequest = { open = false },
+        AppSheet(onDismissRequest = { open = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
                 .padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -131,7 +131,7 @@ internal fun FollowDialog(a: Article, close: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var word by rememberSaveable(a.link) { mutableStateOf("") }
-    AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.follow_story)) },
+    AppAlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.follow_story)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(a.title, style = MaterialTheme.typography.titleSmall)

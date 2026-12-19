@@ -78,6 +78,48 @@ fun AppTheme(
     }
 }
 
+// A dialog gets a separate Compose root with Android's density. Carry the host's
+// density into it once, including when the user is resizing the preview itself.
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun AppSheet(
+    onDismissRequest: () -> Unit,
+    sheetState: androidx.compose.material3.SheetState,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    val density = LocalDensity.current
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState) {
+        CompositionLocalProvider(LocalDensity provides density) { content() }
+    }
+}
+
+@Composable
+internal fun AppFullScreenDialog(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) { CompositionLocalProvider(LocalDensity provides density, content = content) }
+}
+
+@Composable
+internal fun AppAlertDialog(
+    onDismissRequest: () -> Unit,
+    title: @Composable () -> Unit,
+    text: @Composable () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: @Composable () -> Unit = {},
+) {
+    val density = LocalDensity.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { CompositionLocalProvider(LocalDensity provides density, content = title) },
+        text = { CompositionLocalProvider(LocalDensity provides density, content = text) },
+        confirmButton = { CompositionLocalProvider(LocalDensity provides density, content = confirmButton) },
+        dismissButton = { CompositionLocalProvider(LocalDensity provides density, content = dismissButton) },
+    )
+}
+
 @Composable
 fun regionName(r: Region) = stringResource(r.labelRes)
 
@@ -182,7 +224,7 @@ val OFFERED_REGIONS = listOf(
 @Composable
 fun AddCountryDialog(selected: List<Region>, onDismiss: () -> Unit, onAdd: (Region) -> Unit) {
     val left = (listOf(Region.TURKIYE, Region.WORLD) + OFFERED_REGIONS).filter { it !in selected }
-    androidx.compose.material3.AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add_country)) },
         text = {
