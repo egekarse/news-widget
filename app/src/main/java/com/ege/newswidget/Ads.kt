@@ -109,7 +109,7 @@ fun NativeAdSlot(modifier: Modifier = Modifier) {
             .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
             .build()
             .loadAd(AdRequest.Builder().apply {
-                if (!personalised || BuildConfig.DEBUG) {
+                if (!personalised || testDistribution) {
                     val options = android.os.Bundle().apply { putString("npa", "1") }
                     addNetworkExtrasBundle(com.google.ads.mediation.admob.AdMobAdapter::class.java, options)
                 }
