@@ -25,9 +25,11 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 - Oynatıcı: uygulama genelinde görünen çubuk, arka planda çalma, hız, ±15 sn, önceki/sonraki, uyku zamanlayıcı, kapatma (X).
 - Ses: yazgı female-04 telefonda çalışıyor (yaklaşık 150 MB, Wi-Fi ile iner); EMA ve telefonun sesi yedek.
 - Gündem (yalnızca önemli haberler, boş haberler eleniyor), Bana özel (menünün en üstünde, tamamen kişisel), ülke sekmeleri (varsayılan Türkiye + Dünya, "+" ile 10 ülke).
-- Yabancı haberlerin Türkçe çevirisi (ML Kit, telefonda). Ayarlarda "Çevirme, orijinal dilde göster" seçeneği, okuyucuda "Orijinali göster".
+- Yabancı haberler yeni kurulumlarda orijinal dilinde açılır. Ayarlar → Genel → Yabancı haberleri otomatik çevir seçeneği, ML Kit ile cihazda Türkçeye çeviriyi açar. Kayıtlı tercih korunur. Okuyucuda tek haber için çeviri yapılabilir.
+- Ayarlar → Ülkeler ve kaynaklar bölümünde ülkeye dokununca yayınlar açılır. Düzenle ile ana ülke ve sekme sırası değişir.
+- Ayarlar → Görünüm → Yazı boyutu tercihi cihazda saklanır. Okuyucunun Aa ayarları görselli ve metin görünümlerinde çalışır. Widget boyutu ayrı kalır.
 - Sabah sesli gündemi rafa kaldırıldı: menüden ve ayarlardan gizli, kodu duruyor (`Morning.SHOWN = false`). Bir kullanıcı kitlesi oluşursa yeniden düşünülecek. Gemini ile 1.000 kullanıcıya sesli özet maliyeti hesaplandı: kişiye özel yaklaşık 3.000 $/ay, haber başına ortak ses yaklaşık 250 $/ay, telefonda yazgı 0 $.
-- İlk 3 bildirimi (12:00 ve 21:00): spor filtresi "Fenerbahçeli" gibi ekli kelimeleri de yakalıyor; görünüm düzenlendi (girintili maddeler, iki yana yaslı metin, uzun kelimeler hecesinden bölünüyor).
+- İlk 3 bildirimi 12.00 ve 21.00’de Gündem sıralamasını ve son dakika bildirim geçmişini kullanır. Başlıklar veya kaynaktaki tam cümleler gösterilir. Üç uygun haber yoksa daha az gönderilir, hiç yoksa bildirim gönderilmez.
 - Reklamlar (AdMob, Google test kimlikleri): akışta yaklaşık her 7 haberde bir ve okuyucunun sonunda, "Reklam" etiketli kart. Geçiş reklamı yok; widget, bildirim ve oynatıcıda reklam yok. Reklamdan önce Google onay penceresi (UMP), ayarlarda reklam gizlilik seçenekleri.
 - Reklamsız abonelik (Google Play Faturalandırma): ürün `pulse_ad_free`, temel planlar `monthly` ve `yearly`. Play'den kurulmadıkça "kullanılamıyor" yazar.
 - Reklam engelleyici kontrolü: Google Play yalnızca başka uygulamaların reklamlarını engellemeyi yasaklıyor; Kesit'in kendi tarayıcısında site reklamlarını engellemek serbest.

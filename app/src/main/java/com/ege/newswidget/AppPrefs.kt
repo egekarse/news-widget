@@ -139,7 +139,7 @@ data class AppSettings(
     /** The voice for everything read aloud; Turkish only for the natural voices. */
     val voice: VoiceEngine = VoiceEngine.YAZGI,
     /** Translate stories from other countries into Turkish. */
-    val translate: Boolean = true,
+    val translate: Boolean = false,
     val digestSeen: List<String> = emptyList(),
 ) {
     /** Home country first, then the others in list order. */

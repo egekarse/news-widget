@@ -181,16 +181,17 @@ fun <T> ChoiceChips(
     }
 }
 
-/** Countries, kept in the order they're listed. Never lets the list go empty. */
-/** The country tabs in order: move up or down, remove, or add one of the offered countries. */
+/** The first tab stays pinned when a home-country selector is present. */
 @Composable
-fun RegionPicker(selected: List<Region>, pinFirst: Boolean = false, onChange: (List<Region>) -> Unit) {
+fun RegionPicker(selected: List<Region>, changeHome: (() -> Unit)? = null, onChange: (List<Region>) -> Unit) {
+    val pinFirst = changeHome != null
     selected.forEachIndexed { i, r ->
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${r.flag}  ${regionName(r)}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 12.dp))
-            if (pinFirst && i == 0) {
-                Text(stringResource(R.string.home_country), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary, modifier = Modifier.weight(0.6f))
+            if (changeHome != null && i == 0) {
+                TextButton(onClick = changeHome) {
+                    Text(stringResource(R.string.home_country) + "  ▾", color = MaterialTheme.colorScheme.secondary)
+                }
             } else {
                 val name = regionName(r)
                 @Composable
@@ -200,16 +201,22 @@ fun RegionPicker(selected: List<Region>, pinFirst: Boolean = false, onChange: (L
                         Text(symbol, Modifier.clearAndSetSemantics { contentDescription = description })
                     }
                 }
-                action("↑", R.string.move_region_up, i > (if (pinFirst) 1 else 0)) {
+                val canReorder = selected.size > (if (pinFirst) 2 else 1)
+                if (canReorder) action("↑", R.string.move_region_up, i > (if (pinFirst) 1 else 0)) {
                     onChange(selected.toMutableList().apply { add(i - 1, removeAt(i)) })
                 }
-                action("↓", R.string.move_region_down, i < selected.lastIndex) {
+                if (canReorder) action("↓", R.string.move_region_down, i < selected.lastIndex) {
                     onChange(selected.toMutableList().apply { add(i + 1, removeAt(i)) })
                 }
                 action("✕", R.string.remove_region, selected.size > 1) { onChange(selected - r) }
             }
         }
     }
+    AddRegionButton(selected, onChange)
+}
+
+@Composable
+internal fun AddRegionButton(selected: List<Region>, onChange: (List<Region>) -> Unit) {
     var adding by remember { mutableStateOf(false) }
     TextButton(onClick = { adding = true }) { Text("+  " + stringResource(R.string.add_country)) }
     if (adding) AddCountryDialog(selected, onDismiss = { adding = false }) { r -> adding = false; onChange(selected + r) }

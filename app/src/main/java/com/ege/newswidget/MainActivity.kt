@@ -1979,26 +1979,8 @@ private fun AppSettingsScreen(
                 }
                 if (page == "PREMIUM") AdFreeSection()
                 if (showsPage(page, "OUTLETS")) {
-                    SectionTitle(stringResource(R.string.home_country))
-                    ChoiceChips(Region.entries, s.home, { "${it.flag} ${regionName(it)}" }, { r -> edit { it.copy(home = r) } })
-
-                    SectionTitle(stringResource(R.string.countries))
-                    RegionPicker(s.tabs(), pinFirst = true) { l -> edit { it.copy(regions = l) } }
-
-                    SectionTitle(stringResource(R.string.translate_title))
-                    ChoiceChips(listOf(true, false), s.translate, { stringResource(if (it) R.string.translate_tr else R.string.translate_off) }, { v -> edit { it.copy(translate = v) } })
-                    Hint(stringResource(R.string.translate_hint))
-
-                    SectionTitle(stringResource(R.string.sources))
-                    Hint(stringResource(R.string.sources_hint))
+                    CountrySettings(s) { edit(it) }
                     SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
-                    s.tabs().forEach { r ->
-                        val outlets = Feeds.outlets(r)
-                        if (outlets.isNotEmpty()) {
-                            SectionTitle("${r.flag} ${regionName(r)}")
-                            OutletChoices(s, outlets) { name -> edit { it.toggleOutlet(name) } }
-                        }
-                    }
                     AddOutlet(s) { line -> edit { it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line, regions = (it.regions + Region.valueOf(line.substringBefore('\t'))).distinct()) } }
                     if (s.customOutlets.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.your_outlets))
@@ -2140,6 +2122,9 @@ private fun AppSettingsScreen(
                         )
                     }
 
+                    SwitchRow(stringResource(R.string.translate_title), s.translate) { v -> edit { it.copy(translate = v) } }
+                    Hint(stringResource(R.string.translate_hint))
+
                     SectionTitle(stringResource(R.string.theme))
                     ChoiceChips(AppThemeMode.entries, s.theme, { stringResource(it.labelRes) }, { v -> edit { it.copy(theme = v) } })
                 }
@@ -2229,7 +2214,11 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     var note by remember { mutableStateOf<String?>(null) }
     val added = stringResource(R.string.outlet_added)
     val none = stringResource(R.string.outlet_not_found)
-    SectionTitle(stringResource(R.string.add_outlet))
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { expanded = !expanded }, enabled = !busy) {
+        Text((if (expanded) "−  " else "+  ") + stringResource(R.string.add_outlet))
+    }
+    if (!expanded) return
     var choosing by remember { mutableStateOf(false) }
     TextButton(enabled = !busy, onClick = { choosing = true }) {
         Text("${region.flag} ${regionName(region)}  ▾")

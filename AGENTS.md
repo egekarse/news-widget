@@ -21,7 +21,7 @@ Kesit is a public Android news app with a home screen widget, meant as a better 
 | Ranking and filters | `Gundem.kt` (Gündem = only major stories, filler regex, rank by outlet coverage), `ForYou.kt` (Bana özel, purely personal), `Interests.kt`, `Classify.kt` (sports and showbiz detection) |
 | Reader and browser | `Reader.kt`, `OpenArticle.kt`, `BrowserActivity.kt`, `AdBlock.kt`, `Offline.kt`, `Thumbs.kt` |
 | Notifications | `Breaking.kt` (breaking alerts, sentence picking), `Digest.kt` (Top 3 at 12:00 and 21:00), `Refresh.kt` |
-| AI | `AiSummary.kt` (Gemini one-liners and bullet summaries, shared Firestore cache) |
+| AI | `AiSummary.kt` (Gemini sentence selection and bullet summaries, shared Firestore cache) |
 | Translation | `Translate.kt` (ML Kit language-id + on-device translate to Turkish) |
 | Voice | `Speech.kt` (engine choice yazgı → EMA → phone TTS), `YazgiVoice.kt`, `YazgiFiles.kt`, `EmaVoice.kt`, `Voice.kt`, `TurkishText.kt`, `Briefing.kt` (media service, player), `PlayerUi.kt`, `Morning.kt` (shelved) |
 | Money | `Ads.kt` (AdMob native + UMP consent), `Premium.kt` (Play Billing subscription) |
@@ -43,12 +43,12 @@ Strings: `res/values/strings.xml` (EN) and `res/values-tr/strings.xml` (TR). Eve
 ## Product rules (decided with Ege, keep them)
 
 - **No paywall bypass.** The reader shows full text only where the outlet gives it freely; paywalled stories show the summary and an "open site" button.
-- **Notifications never cut sentences.** Lines are whole sentences, short enough to fit; never truncate with "…".
+- **Notifications never cut sentences.** Use whole source sentences or headlines. The digest uses ranked Gündem stories and shares alert history with breaking news.
 - **Top 3 digest twice a day, 12:00 and 21:00** (intended). One notification, bulleted paragraphs with hanging indent, justified, Turkish soft hyphens (`hyphenate()` in `Digest.kt`), custom expanded view `res/layout/digest_big.xml`.
 - **Sports filter:** if Sports is off, sports stories stay out everywhere (feed, widget, alerts, digest), including stories about clubs or players filed under other sections. `Classify.kt` matches club names with Turkish endings (Fenerbahçeli) and roles (futbolcu, kaleci, antrenör), but not districts or schools (Beşiktaş Belediyesi, Galatasaray Lisesi).
 - **Gündem** = only the day's important stories; filler (dizi, magazin, KPSS guides, fragman, product tips) is filtered out. **Bana özel** sits at the top of the left menu and is purely personal.
 - Country tabs: default Türkiye + Dünya; "+" adds Germany, Netherlands, France, Austria, Belgium, UK, Sweden, KKTC, US, Spain.
-- **Translation:** foreign stories are translated to Turkish on the phone with ML Kit (default); setting "Çevirme, orijinal dilde göster" turns it off; reader has "Orijinali göster".
+- **Translation** uses on-device ML Kit. Automatic translation to Turkish defaults to off for new installs. Keep saved choices and the per-article control. The switch is in Ayarlar → Genel.
 - **Voice:** yazgı-tts-1 female-04 on the phone for all speech (Apache-2.0, attribution in Licenses), EMA and the phone's voice as fallbacks. **No paid TTS.** Non-commercial voice models (e.g. XTTS-v2) never go into the app.
 - **Morning audio briefing is shelved** (Dec 17): `Morning.SHOWN = false` hides it from menu and settings. **Keep its code; don't delete it.** The player bar (app-wide, background play, speed, ±15 s, sleep timer, close) and single-article listening stay.
 - **AI:** only Gemini Flash-Lite on the free tier, only public article text goes to it. Don't add firebase-analytics.

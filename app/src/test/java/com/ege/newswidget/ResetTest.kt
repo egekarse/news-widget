@@ -1,5 +1,6 @@
 package com.ege.newswidget
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -7,6 +8,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ResetTest {
+    @Test fun autoTranslationStartsOffAndKeepsTheSavedChoice() {
+        val prefs = mutablePreferencesOf()
+        assertFalse(prefs.appSettings().translate)
+        val key = booleanPreferencesKey("translate")
+        prefs[key] = true
+        assertTrue(prefs.appSettings().translate)
+        prefs[key] = false
+        assertFalse(prefs.appSettings().translate)
+    }
+
     @Test fun appTypeIsLocalAndIndependentOfReaderAndWidget() {
         val key = stringPreferencesKey("app_text_size")
         val prefs = mutablePreferencesOf(intPreferencesKey("reader_scale") to 120, stringPreferencesKey("text_size") to "HUGE")

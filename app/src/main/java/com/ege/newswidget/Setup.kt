@@ -98,6 +98,66 @@ internal fun AppSettings.toggleOutlet(name: String) =
     copy(muted = if (name in muted) muted - name else muted + name)
 
 @Composable
+internal fun CountrySettings(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit) {
+    val tabs = s.tabs()
+    var editing by rememberSaveable { mutableStateOf(false) }
+    var choosingHome by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf<Region?>(null) }
+    fun change(regions: List<Region>) = edit { it.copy(regions = regions) }
+
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.countries), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        TextButton(onClick = { editing = !editing; expanded = null }) {
+            Text(stringResource(if (editing) R.string.ok else R.string.edit_countries), color = MaterialTheme.colorScheme.secondary)
+        }
+    }
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
+            if (editing) {
+                RegionPicker(tabs, changeHome = { choosingHome = true }, onChange = ::change)
+            } else {
+                tabs.forEachIndexed { index, r ->
+                    val outlets = Feeds.outlets(r).distinctBy { it.name }
+                    val open = expanded == r
+                    if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 10.dp), thickness = 0.5.dp)
+                    Row(Modifier.fillMaxWidth().clickable(enabled = outlets.isNotEmpty()) {
+                        expanded = if (open) null else r
+                    }.heightIn(min = 52.dp).padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(r.flag)
+                        Column(Modifier.weight(1f)) {
+                            Text(regionName(r), style = MaterialTheme.typography.bodyLarge)
+                            if (r == s.home) Text(stringResource(R.string.home_country),
+                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                        }
+                        if (outlets.isNotEmpty()) {
+                            val active = outlets.count { it.name !in s.muted }
+                            Text(stringResource(R.string.active_sources, active, outlets.size),
+                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(if (open) "▴" else "▾")
+                        }
+                    }
+                    if (open) OutletChoices(s, outlets) { name -> edit { it.toggleOutlet(name) } }
+                }
+                AddRegionButton(tabs, ::change)
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    if (choosingHome) AppAlertDialog(
+        onDismissRequest = { choosingHome = false },
+        title = { Text(stringResource(R.string.home_country)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            ChoiceChips(Region.entries, s.home, { "${it.flag} ${regionName(it)}" }, { r ->
+                edit { it.copy(home = r, regions = it.tabs()) }
+                choosingHome = false
+            })
+        } },
+        confirmButton = { TextButton(onClick = { choosingHome = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
 internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) -> Unit) {
     if (Region.TURKIYE !in s.tabs()) return
     val ctx = LocalContext.current
