@@ -70,7 +70,7 @@ object Digest {
             val headline = group.mapNotNull { a ->
                 val line = Breaking.cleanTitle(a.title)
                 if (line.length in 12..95 && Breaking.usableLine(line)) Entry(a, line, group) else null
-            }.minByOrNull { if (it.line.length <= 70) 0 else 1 }
+            }.minByOrNull { if (Gundem.publicOutcome(it.line)) 0 else if (it.line.length <= 70) 1 else 2 }
             headline ?: group.firstNotNullOfOrNull { a ->
                 val line = Breaking.bestSentence(a, a.summary)
                 if (line.isBlank() || !s.shows(a.copy(title = line))) null else Entry(a, line, group)
@@ -78,8 +78,8 @@ object Digest {
         }
         return entries.filterNot { Breaking.norm(it.line) in seen }.map { entry ->
             val fresh = entry.related.any { it.time > since }
-            val coverage = entry.related.size.coerceAtMost(6) // Gündem already collapsed publisher aliases.
-            val variants = entry.related.distinctBy { Breaking.norm(Breaking.cleanTitle(it.title)) }.size.coerceAtMost(3)
+            val coverage = Gundem.sourceCount(entry.related).coerceAtMost(6)
+            val variants = entry.related.distinctBy { Breaking.norm(Breaking.cleanTitle(it.title)) }.size.coerceAtMost(minOf(3, coverage))
             val relevance = when {
                 coverage > 1 && Gundem.publicOutcome(entry.line) -> 5
                 Gundem.highImpact(entry.line) -> 1

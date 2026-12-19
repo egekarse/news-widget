@@ -43,6 +43,6 @@ class AlertAndSetupTest {
     @Test fun offlineIndexIsLocalAndSpecialistPreferencesPersist() {
         assertFalse(Account.canSync("downloaded_daily"))
         assertTrue(s.toggleOutlet("Webrazzi").copy(topics = listOf("TECHNOLOGY")).muted.contains("Webrazzi"))
-        assertEquals("TURKIYE|s:gaming|tr", feedKey("s:gaming", Region.TURKIYE, s.tabs(), true))
+        assertEquals("TURKIYE|s:gaming", feedKey("s:gaming", Region.TURKIYE, s.tabs(), true))
     }
 }

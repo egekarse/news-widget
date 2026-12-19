@@ -12,7 +12,7 @@
     <string name="region_italy">Italy</string>
 
     <string name="topic_top">Top stories</string>
-    <string name="topic_world">World</string>
+    <string name="topic_world">Global</string>
     <string name="topic_nation">National</string>
     <string name="topic_business">Business</string>
     <string name="topic_technology">Technology</string>
@@ -23,14 +23,13 @@
     <string name="topic_politics">Politics</string>
     <string name="topic_economy">Economy</string>
     <string name="topic_football">Football</string>
-    <string name="topic_aviation">Aviation</string>
+    <string name="topic_aviation">Aviation and Space</string>
     <string name="topic_ai">AI</string>
     <string name="topic_crypto">Crypto</string>
     <string name="topic_climate">Climate</string>
     <string name="topic_travel">Travel</string>
     <string name="topic_gaming">Gaming</string>
     <string name="topic_cars">Cars</string>
-    <string name="topic_space">Space</string>
     <string name="topic_culture">Culture</string>
 
     <string name="layout_list">List</string>
@@ -434,7 +433,6 @@
     <string name="topic_startups">Startups</string>
     <string name="topic_energy">Energy</string>
     <string name="topic_defense">Defence industry</string>
-    <string name="topic_agriculture">Agriculture</string>
     <string name="topic_logistics">Logistics</string>
     <string name="topic_marketing">Marketing</string>
     <string name="density">Feed layout</string>

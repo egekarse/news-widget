@@ -82,16 +82,20 @@ object Feeds {
 
     private suspend fun rss(url: String, google: Boolean) =
         requests.load("$google|$url") {
-            val xml = if (google) get(url, fast = true) else outletSlots.withPermit { get(url, fast = true) }
-            parseSlots.withPermit { parse(xml, google) }
+            val priority = google && !url.contains("q=site%3A", ignoreCase = true)
+            val xml = FeedWarmup.request {
+                if (priority) get(url, fast = true) else outletSlots.withPermit { get(url, fast = true) }
+            }
+            parseSlots.withPermit { parse(xml, google, limit = if (google) 100 else 60) }
         }
 
-    suspend fun fetchTopic(r: Region, t: Topic, international: Boolean = false,
+    internal suspend fun fetchTopic(r: Region, t: Topic, international: Boolean = false,
+                           sample: TopicSample? = null,
                            preview: ((List<Article>) -> Unit)? = null): List<Article> =
         when {
-            t.id == WORLD_TOPIC -> world(international, preview)
+            t.id == WORLD_TOPIC -> world(international, sample, preview)
             t.id == LATEST -> fetchLatest(r, preview)
-            r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t, preview)
+            r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t, sample, preview)
             else -> withContext(Dispatchers.IO) { rss(googleUrl(r, t), google = true) }
         }
 
@@ -99,9 +103,15 @@ object Feeds {
         TRADE_FEEDS.getValue(WORLD_TOPIC) + if (international) outlets(Region.WORLD) else emptyList()
 
     // Fetch only the requested language pool. One slow or unavailable outlet must not hold up first paint.
-    private suspend fun world(international: Boolean, preview: ((List<Article>) -> Unit)?): List<Article> = coroutineScope {
+    private suspend fun world(international: Boolean, sample: TopicSample?, preview: ((List<Article>) -> Unit)?): List<Article> = coroutineScope {
         val now = System.currentTimeMillis()
-        val feeds = worldPublishers(international).map { source ->
+        val local = worldPublishers(false)
+        val publishers = when {
+            sample == null -> worldPublishers(international)
+            international -> sample.select(local) + sample.select(outlets(Region.WORLD))
+            else -> sample.select(local)
+        }
+        val feeds = publishers.map { source ->
             async(Dispatchers.IO) {
                 try {
                     publisher(source).asSequence()
@@ -126,17 +136,19 @@ object Feeds {
     private val football = Regex("futbol|süper lig|gol |UEFA|FIFA|şampiyonlar ligi|trabzonspor|galatasaray|fenerbahçe|beşiktaş", RegexOption.IGNORE_CASE)
     private val tradeSlots = kotlinx.coroutines.sync.Semaphore(5)
 
-    private suspend fun sector(r: Region, t: Topic, preview: ((List<Article>) -> Unit)?) = coroutineScope {
-        val publishers = TRADE_FEEDS.getValue(t.id)
-        val google = async(Dispatchers.IO) { runCatching { rss(googleUrl(r, t), true) }.getOrDefault(emptyList()) }
+    private suspend fun sector(r: Region, t: Topic, sample: TopicSample?, preview: ((List<Article>) -> Unit)?) = coroutineScope {
+        val all = TRADE_FEEDS.getValue(t.id)
+        val publishers = sample?.select(all) ?: all
+        val google = async(Dispatchers.IO) { runCatching { rss(googleUrl(r, t), true).filter { localHeadline(t.id, it) } }.getOrDefault(emptyList()) }
         val now = System.currentTimeMillis()
         val direct = publishers.map { p ->
             async(Dispatchers.IO) {
                 tradeSlots.withPermit {
-                    runCatching { rss(p.url, false) }.getOrDefault(emptyList())
+                    runCatching { publisher(p) }.getOrDefault(emptyList()).asSequence()
+                        .filter { localHeadline(t.id, it) }
                         .filter { it.time in (now - 72 * 3600000L)..(now + 900000L) }
                         .filter { t.id != "s:football" || football.containsMatchIn(it.title) }
-                        .take(6).map { it.copy(source = p.name, content = "") }
+                        .take(6).map { it.copy(content = "") }.toList()
                 }
             }
         }
@@ -152,11 +164,19 @@ object Feeds {
     /** Google News search, optionally limited to a time window like "1h". */
     suspend fun search(r: Region, q: String, window: String? = null): List<Article> = withContext(Dispatchers.IO) {
         val term = if (window != null) "$q when:$window" else q
-        parse(get("https://news.google.com/rss/search?q=" + URLEncoder.encode(term, "UTF-8") + "&" + loc(r)), google = true)
+        FeedWarmup.request {
+            parse(get("https://news.google.com/rss/search?q=" + URLEncoder.encode(term, "UTF-8") + "&" + loc(r)), google = true)
+        }
     }
 
-    internal suspend fun publisher(p: Publisher): List<Article> =
-        rss(p.url, google = p.url.startsWith("https://news.google.com/")).map { it.copy(source = p.name) }
+    internal suspend fun publisher(p: Publisher): List<Article> {
+        val scope = p.siteScope()
+        val stories = rss(p.url, google = p.url.startsWith("https://news.google.com/"))
+        return stories.asSequence().filter { scope == null || it.fromSite(scope) }
+            .filterNot { it.title.startsWith("Mobile-Video Haber Detay") }
+            .map { it.copy(source = p.name) }
+            .filter { p.name != "Defence Turkey" || localHeadline("s:defense", it) }.toList()
+    }
 
     /** Every outlet of the country at once; one that fails is skipped. */
     suspend fun fetchLatest(r: Region, preview: ((List<Article>) -> Unit)? = null): List<Article> = coroutineScope {
@@ -164,9 +184,9 @@ object Feeds {
             async(Dispatchers.IO) {
                 runCatching {
                     val now = System.currentTimeMillis()
-                    rss(p.url, google = p.url.contains("news.google.com")).asSequence()
+                    publisher(p).asSequence()
                         .filter { it.time == 0L || it.time in (now - 72 * 3600000L)..(now + 900000L) }
-                        .take(50).map { it.copy(source = p.name) }.toList()
+                        .take(50).toList()
                 }.getOrDefault(emptyList())
             }
         }.withPreview(preview = preview, checkpoint = preview.checkpoint { batches ->
@@ -195,10 +215,10 @@ object Feeds {
             val partial = mutableListOf<Article>()
             var received = 0
             val preview: ((List<Article>) -> Unit)? = if (showEarly == null) null else { batch ->
-                if (!shown.get() && partial.size < 100) {
-                    partial += batch.take(25)
+                if (!shown.get() && received < 8) {
+                    partial += batch.take(18)
                     received++
-                    if (received in listOf(2, 4, 8) || partial.size >= 100) {
+                    if (received == 2 || received == 4 || received == 8) {
                         val snapshot = partial.toList()
                         launch {
                             val ranked = withContext(Dispatchers.Default) { Gundem.rank(emptyList(), snapshot) }
@@ -322,11 +342,11 @@ object Feeds {
         }.distinctBy { it.link }.toList()
     }
 
-    internal fun parse(xml: String, google: Boolean): List<Article> {
+    internal fun parse(xml: String, google: Boolean, limit: Int = Int.MAX_VALUE): List<Article> {
         if (!google && atomRoot.containsMatchIn(xml.take(4096))) return atom(xml)
         val formats = mutableMapOf<String, SimpleDateFormat>()
         val p = Xml.newPullParser()
-        p.setInput(StringReader(xml.trimStart()))
+        p.setInput(StringReader(normalizeFeedXml(xml.trimStart())))
         val out = mutableListOf<Article>()
         var inItem = false
         var title = ""; var link = ""; var source = ""; var date = ""; var desc = ""; var body = ""; var image = ""; var site = ""
@@ -356,6 +376,7 @@ object Feeds {
                     val summary = if (google) "" else plain(desc).take(1200)
                     if (image.isEmpty() && !google) image = IMG.find(desc + body)?.groupValues?.get(1).orEmpty()
                     out += Article(if (google) cleanTitle(t, src) else t, link.trim(), src, parseDate(date, formats), summary, body, image, site)
+                    if (out.size >= limit) break
                 }
             }
             ev = p.next()

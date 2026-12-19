@@ -30,7 +30,7 @@ internal data class Outlet(val name: String, val host: String, val region: Regio
         // Google News sometimes supplies a different spelling for the same publisher.
         if (host.isEmpty() || host == "news.google.com") return emptyList()
         val sameHost = (byRegion[region].orEmpty() + byRegion.values.flatten() + TRADE_FEEDS.values.flatten())
-            .filter { outletHost(it.url) == host }.distinctBy { it.url }
+            .filter { (it.siteScope() ?: outletHost(it.url)) == host }.distinctBy { it.url }
         return sameHost.takeIf { rows -> rows.map { it.name }.distinct().size == 1 }.orEmpty()
     }
 

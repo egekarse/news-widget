@@ -24,7 +24,14 @@ def inspect_feed(url):
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android) Pulse"})
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
-            doc = ET.fromstring(response.read(6_000_000).strip())
+            payload = response.read(6_000_000).strip()
+        # Match the narrow fixes in normalizeFeedXml before checking the feed.
+        media = b'xmlns:media="http://search.yahoo.com/mrss/"'
+        if media + b" " + media in payload[:1024]:
+            payload = payload.replace(media + b" " + media, media, 1)
+        elif b"Fast Company T&uuml;rkiye" in payload[:1024]:
+            payload = payload.replace(b"&uuml;", "ü".encode()).replace(b"&nbsp;", b" ")
+        doc = ET.fromstring(payload)
         items = doc.findall(".//{*}item") or doc.findall(".//{*}entry")
         dates = []
         count = 0

@@ -23,14 +23,13 @@
     <string name="topic_politics">Siyaset</string>
     <string name="topic_economy">Ekonomi</string>
     <string name="topic_football">Futbol</string>
-    <string name="topic_aviation">Havacılık</string>
+    <string name="topic_aviation">Havacılık ve Uzay</string>
     <string name="topic_ai">Yapay zeka</string>
     <string name="topic_crypto">Kripto</string>
     <string name="topic_climate">İklim</string>
     <string name="topic_travel">Seyahat</string>
     <string name="topic_gaming">Oyun</string>
     <string name="topic_cars">Otomobil</string>
-    <string name="topic_space">Uzay</string>
     <string name="topic_culture">Kültür sanat</string>
 
     <string name="layout_list">Liste</string>
@@ -434,7 +433,6 @@
     <string name="topic_startups">Girişimler</string>
     <string name="topic_energy">Enerji</string>
     <string name="topic_defense">Savunma sanayii</string>
-    <string name="topic_agriculture">Tarım</string>
     <string name="topic_logistics">Lojistik</string>
     <string name="topic_marketing">Pazarlama</string>
     <string name="density">Haber görünümü</string>

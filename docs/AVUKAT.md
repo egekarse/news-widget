@@ -38,7 +38,7 @@ Standart sözleşme kullanılacaksa resmî metni değiştirmeden uygun seçimler
 1. Yayıncının gerçek veya tüzel kişi statüsünü, adresini, e-posta ve telefonunu, uygulanıyorsa KEP, vergi ve sicil bilgilerini doğrulayın. Web, başvuru ve hesap silme adreslerini test edin.
 2. Okuma geçmişi cihazda kalır. Hesapla eşitlenen ilgi puanlarından hassas çıkarımlar yapılabilmesi riskini ve kişiselleştirmeyi kapatma etkisini inceleyin. Reklam tercihi kaydı cihazda değiştirilebilir ve silinebilir. İspat için ek kayıt gerekiyorsa veri minimizasyonunu ve saklama süresini ayrıca belirleyin.
 3. Anonim kimlik, etkin olmayan hesap, yedek ve günlükler için metinlerdeki imha sürelerini gerçek sunucu yapılandırmasıyla eşleştirin. Otomatik imhaya ilişkin çalıştırma kanıtını isteyin.
-4. Reklamsız Kesit için planlanan bedeller aylık 19,90 TL ve yıllık 199 TL. Nihai tutar ve dönem Google Play ödeme ekranında görünür. Otomatik yenileme, cayma hakkı, anında ifa, fesih, iade ve kalıcı veri saklayıcısı gerekliliklerini inceleyin. Hesap silme aboneliği sonlandırmaz.
+4. Reklamsız Kesit için planlanan bedeller aylık 29,99 TL ve yıllık 299,90 TL. Nihai tutar ve dönem Google Play ödeme ekranında görünür. Otomatik yenileme, cayma hakkı, anında ifa, fesih, iade ve kalıcı veri saklayıcısı gerekliliklerini inceleyin. Hesap silme aboneliği sonlandırmaz.
 5. Haber kaynaklarının kullanım şartları, başlık ve görsel hakları, çevrimdışı kopyalar, seslendirme ve yapay zekâ özetleri için izin ve kaldırma süreçlerini kontrol edin. Yaş sınırını mağaza beyanıyla eşleştirin.
 
 ## Birincil kaynaklar

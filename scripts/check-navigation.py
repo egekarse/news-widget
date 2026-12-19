@@ -153,7 +153,7 @@ def main():
         find("Menu", tap=True)
         find("Edit categories")
         screenshot("categories")
-        find("World", tap=True)
+        find("Global", tap=True)
         international = "Include international sources"
         find(international, control=True)
         find("More")
@@ -332,7 +332,7 @@ def main():
         time.sleep(.5)
         screenshot("premium-yearly")
         adb("shell", "input", "swipe", "510", "1710", "510", "840", "500")
-        find("Abone ol · Yıllık ₺199,00")
+        find("Abone ol · Yıllık ₺299,90")
         screenshot("premium-price")
         find("Abonelik koşulları ve ön bilgilendirme", tap=True)
         find("Kapat")

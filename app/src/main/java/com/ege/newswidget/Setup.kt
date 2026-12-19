@@ -28,7 +28,7 @@ internal fun suggestedRegion(input: String): Region? {
         .substringBefore(':').removePrefix("www.").trimEnd('.')
     val domain = host(input)
     if ('.' !in domain || '@' in domain) return null
-    val matches = PUBLISHERS.filterValues { list -> list.any { host(it.url) == domain } }.keys
+    val matches = PUBLISHERS.filterValues { list -> list.any { (it.siteScope() ?: host(it.url)) == domain } }.keys
     if (matches.size == 1 && matches.first() != Region.WORLD) return matches.first()
     if (domain.endsWith(".ct.tr")) return Region.KKTC
     val suffix = domain.substringAfterLast('.')

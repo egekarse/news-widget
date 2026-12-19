@@ -162,8 +162,8 @@ data class PlanPrice(val token: String, val label: String, val micros: Long, val
 
 // Indicative Turkish pricing for the sideloaded edition only. Never passed to BillingClient.
 internal val plannedPrices = mapOf(
-    Premium.MONTHLY to PlanPrice("", "₺19,90", 19_900_000L, "TRY"),
-    Premium.YEARLY to PlanPrice("", "₺199,00", 199_000_000L, "TRY"),
+    Premium.MONTHLY to PlanPrice("", "₺29,99", 29_990_000L, "TRY"),
+    Premium.YEARLY to PlanPrice("", "₺299,90", 299_900_000L, "TRY"),
 )
 
 internal fun tenMonthPrice(plans: Map<String, PlanPrice>): Boolean {

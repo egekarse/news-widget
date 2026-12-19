@@ -133,6 +133,7 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -1202,8 +1203,8 @@ private fun NewsScreen(
                 }
                 val edition = worldKey(s)
                 key(edition) {
-                    FeedView(edition, s, actions) { show ->
-                        Feeds.fetchTopic(Region.TURKIYE, topic, s.international, show)
+                    FeedView(edition, s, actions, warmFrom = s.home) { show ->
+                        Feeds.fetchTopic(Region.TURKIYE, topic, s.international, preview = show)
                     }
                 }
                 return@Column
@@ -1231,14 +1232,15 @@ private fun NewsScreen(
                 }
             }
             if (topic.id == ForYou.ID) {
-                FeedView(personalKey(s), s, actions) { show ->
+                FeedView(personalKey(s), s, actions, warmFrom = s.home) { show ->
                     ForYou.build(context, s, show)
                 }
                 return@Column
             }
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
-                FeedView(feedKey(topic.id, r, tabs, s.translate), s, actions) { show ->
+                FeedView(feedKey(topic.id, r, tabs, s.translate), s, actions,
+                    warmFrom = r.takeIf { page == pager.currentPage && !pager.isScrollInProgress }) { show ->
                     if (topic.id == "TOP") Feeds.topWithOutlets(r, show) else Feeds.fetchTopic(r, topic, preview = show)
                 }
             }
@@ -1257,7 +1259,9 @@ private object NewsCache {
     private fun persistent(key: String) = !key.startsWith("search|") && !key.startsWith("track|")
 
     private fun file(context: Context, key: String) =
-        java.io.File(context.cacheDir, "feeds").apply { mkdirs() }.resolve("source-" + key.hashCode() + ".txt")
+        java.io.File(context.cacheDir, "feeds").apply { mkdirs() }.resolve(
+            (if (key.startsWith("TURKIYE|s:")) "category-v2-" else "source-") + key.hashCode() + ".txt"
+        )
 
     fun expirePersonal(context: Context, settings: AppSettings) {
         val key = personalKey(settings)
@@ -1265,6 +1269,30 @@ private object NewsCache {
         val cacheFile = file(context, key)
         kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
             runCatching { cacheFile.setLastModified(0L) }
+        }
+    }
+
+    fun fresh(at: Long) = System.currentTimeMillis() - at in 0L until 180_000L
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val preloadDispatcher = Dispatchers.Default.limitedParallelism(1)
+
+    suspend fun warm(context: Context, settings: AppSettings, visible: String, current: Region) {
+        val queue = upcomingFeeds(settings, visible, current)
+        // The memory LRU is main-thread confined. Check disk timestamps without decoding
+        // entire lists, and don't evict a screen the reader might be returning to.
+        warmSequentially(queue, fresh = { key ->
+            val at = map[key]?.first ?: withContext(Dispatchers.IO) { file(context, key).lastModified() }
+            fresh(at)
+        }) { feed ->
+            val list = withContext(preloadDispatcher) {
+                feed.fetch(context, settings).map { if (it.content.isEmpty()) it else it.copy(content = "") }
+            }
+            kotlin.coroutines.coroutineContext.ensureActive()
+            if (list.isNotEmpty()) {
+                save(context, feed.key, list, background = true)
+                if (BuildConfig.DEBUG) android.util.Log.i("PulseTest", "preloaded count=" + list.size)
+            }
         }
     }
 
@@ -1280,8 +1308,8 @@ private object NewsCache {
         return map[key] ?: disk?.also { map[key] = it }
     }
 
-    suspend fun save(context: Context, key: String, list: List<Article>) {
-        map[key] = System.currentTimeMillis() to list
+    suspend fun save(context: Context, key: String, list: List<Article>, background: Boolean = false) {
+        if (!background || key in map || map.size < 16) map[key] = System.currentTimeMillis() to list
         if (!persistent(key)) return
         withContext(Dispatchers.IO) {
             runCatching {
@@ -1300,6 +1328,7 @@ private object NewsCache {
 private fun FeedView(
     key: String, s: AppSettings, actions: ArticleActions,
     sort: SortMode = s.sort,
+    warmFrom: Region? = null,
     /** Loads the list; may show a first part early through its argument. */
     fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
 ) {
@@ -1330,7 +1359,7 @@ private fun FeedView(
     LaunchedEffect(key, reload) {
         val cached = NewsCache.load(context, key)
         if (articles == null && cached != null) articles = cached.second
-        if (!force && cached != null && System.currentTimeMillis() - cached.first < 3 * 60_000) {
+        if (!force && cached != null && NewsCache.fresh(cached.first)) {
             loading = false
             failed = false
             return@LaunchedEffect
@@ -1387,6 +1416,16 @@ private fun FeedView(
         }
     }
     val list = filtered
+    // Only the visible news screen may schedule preloading. A new selection, manual
+    // refresh or pause cancels the queue. Searches and outlet pages never start one.
+    if (warmFrom != null && !force && (list?.isNotEmpty() == true || failed || (list != null && !loading))) {
+        LaunchedEffect(owner, key, warmFrom, personalKey(s), reload) {
+            owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                delay(450)
+                NewsCache.warm(context, s, key, warmFrom)
+            }
+        }
+    }
     val pull = rememberPullToRefreshState()
     var status by remember(key) { mutableStateOf(false) }
     val dragHint by remember(pull) {
@@ -1776,7 +1815,7 @@ private fun OutletScreen(outlet: Outlet, s: AppSettings, actions: ArticleActions
     val icon = remember(outlet) {
         Article("", "", outlet.name, 0, site = outlet.host.takeIf { it.isNotBlank() }?.let { "https://$it" }.orEmpty())
     }
-    val translate = s.translate && (outlet.region.lang != "tr" || outlet.name in setOf("NASA", "Space.com", "TechCrunch", "PC Gamer", "GamesRadar+"))
+    val translate = s.translate && outlet.region.lang != "tr"
     val feed = listOf("outlet", outlet.region.name, outlet.host, outlet.name).joinToString("|") + if (translate) "|tr" else ""
     // Explicit browsing of a saved source does not change the user's mute preferences.
     val prefs = remember(s, outlet) { if (outlet.name in s.muted) s.copy(muted = s.muted - outlet.name) else s }

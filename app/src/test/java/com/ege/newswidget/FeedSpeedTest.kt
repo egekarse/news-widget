@@ -18,7 +18,7 @@ class FeedSpeedTest {
             assertTrue(list.all { it.name.isNotBlank() && it.url.startsWith("https://") })
         }
         val tr = Region.TURKIYE
-        assertTrue(feedKey("s:ai", tr, listOf(tr), true).endsWith("|tr"))
+        assertFalse(feedKey("s:ai", tr, listOf(tr), true).endsWith("|tr"))
         assertFalse(feedKey("s:ai", tr, listOf(tr), false).endsWith("|tr"))
     }
 
