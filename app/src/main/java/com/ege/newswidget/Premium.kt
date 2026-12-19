@@ -31,7 +31,7 @@ object Premium {
     val adFree = MutableStateFlow(false)
     val loadingPlans = MutableStateFlow(false)
     /** The two plans as Play offers them, with their local prices; empty when Play has no such product. */
-    val plans = MutableStateFlow<Map<String, Pair<String, String>>>(emptyMap())   // base plan -> (offer token, price)
+    val plans = MutableStateFlow<Map<String, PlanPrice>>(emptyMap())
     private var details: ProductDetails? = null
     private var client: BillingClient? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -119,16 +119,17 @@ object Premium {
                 val phase = offer.pricingPhases.pricingPhaseList.singleOrNull() ?: return@mapNotNull null
                 if (phase.recurrenceMode != ProductDetails.RecurrenceMode.INFINITE_RECURRING ||
                     !matchesPlan(offer.basePlanId, phase.billingPeriod, phase.formattedPrice)) return@mapNotNull null
-                offer.basePlanId to (offer.offerToken to phase.formattedPrice)
+                offer.basePlanId to PlanPrice(offer.offerToken, phase.formattedPrice,
+                    phase.priceAmountMicros, phase.priceCurrencyCode)
             }.toMap()
             loadingPlans.value = false
         }
     }
 
-    fun buy(activity: Activity, basePlan: String, displayedOffer: Pair<String, String>) {
+    fun buy(activity: Activity, basePlan: String, displayedOffer: PlanPrice) {
         if (adFree.value || loadingPlans.value || status.value !in listOf(0, R.string.plan_none)) return
         val d = details ?: return
-        val token = plans.value[basePlan]?.takeIf { it == displayedOffer }?.first ?: return
+        val token = plans.value[basePlan]?.takeIf { it == displayedOffer }?.token ?: return
         val result = client?.launchBillingFlow(
             activity,
             BillingFlowParams.newBuilder().setProductDetailsParamsList(
@@ -155,4 +156,13 @@ internal fun matchesPlan(id: String, period: String, price: String) = price.isNo
     Premium.MONTHLY -> period == "P1M"
     Premium.YEARLY -> period == "P1Y" || period == "P12M"
     else -> false
+}
+
+data class PlanPrice(val token: String, val label: String, val micros: Long, val currency: String)
+
+internal fun tenMonthPrice(plans: Map<String, PlanPrice>): Boolean {
+    val month = plans[Premium.MONTHLY] ?: return false
+    val year = plans[Premium.YEARLY] ?: return false
+    return month.currency.isNotBlank() && month.currency == year.currency &&
+        month.micros in 1L..(Long.MAX_VALUE / 10) && year.micros == 10L * month.micros
 }

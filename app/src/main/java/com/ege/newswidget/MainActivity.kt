@@ -422,7 +422,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING, ACCOUNT }
+private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING, ACCOUNT, OUTLET }
 
 /** Keeps the alert and digest schedules in step with the settings, and asks once for notifications. */
 @Composable
@@ -785,10 +785,15 @@ private fun BatteryPrompt(s: AppSettings) {
 private class ArticleActions(
     val context: Context, val scope: CoroutineScope, val mode: OpenMode,
     val onRead: (Article, List<Article>, List<List<Article>>) -> Unit,
+    val onOutlet: ((Article, String) -> Unit)?,
     /** The stories of the list this was opened from, so the reader can offer the next one. */
     val queue: List<List<Article>> = emptyList(),
+    val feed: String = "",
 ) {
-    fun withQueue(q: List<List<Article>>) = ArticleActions(context, scope, mode, onRead, q)
+    fun withQueue(q: List<List<Article>>, origin: String = "") =
+        ArticleActions(context, scope, mode, onRead, onOutlet, q, origin)
+    fun canBrowse(a: Article) = !feed.startsWith("outlet|") && onOutlet != null && a.source.isNotBlank()
+    fun browse(a: Article) { onOutlet?.invoke(a, feed) }
 
     /** [others] are the same story from other outlets, for the reader's free version. */
     fun open(a: Article, others: List<Article> = emptyList()) {
@@ -907,11 +912,18 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     val since = s.lastSeen
     newSince = since
     var backTo by rememberSaveable { mutableStateOf(Screen.NEWS) }
-    val actions = remember(s.openMode) {
+    var outlet by rememberSaveable { mutableStateOf<Outlet?>(null) }
+    var outletBack by rememberSaveable { mutableStateOf(Screen.NEWS) }
+    fun leaveOutlet() { screen = outletBack }
+    val actions = remember(s.openMode, s.home) {
         ArticleActions(context, scope, s.openMode, onRead = { a, others, queue ->
             reading = a; readingOthers = others; readingQueue = queue
             if (screen != Screen.READER) backTo = screen
             screen = Screen.READER
+        }, onOutlet = { article, feed ->
+            outlet = article.outlet(feed, s.home)
+            outletBack = screen
+            screen = Screen.OUTLET
         })
     }
 
@@ -936,7 +948,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
-        screen = if (screen == Screen.READER) backTo else Screen.NEWS
+        screen = when (screen) { Screen.READER -> backTo; Screen.OUTLET -> outletBack; else -> Screen.NEWS }
     }
 
     fun go(to: Screen) { screen = to; scope.launch { drawer.close() } }
@@ -1034,6 +1046,11 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         )
                         Screen.TRACKING -> TrackingScreen(s, actions) { screen = Screen.NEWS }
                         Screen.ACCOUNT -> AccountScreen { screen = Screen.NEWS }
+                        Screen.OUTLET -> {
+                            val target = outlet
+                            if (target == null) LaunchedEffect(Unit) { screen = Screen.NEWS }
+                            else OutletScreen(target, s, actions, ::leaveOutlet)
+                        }
                         Screen.READER -> {
                             val a = reading
                             if (a == null) screen = Screen.NEWS
@@ -1386,6 +1403,7 @@ private fun FeedView(
                         failed -> R.string.load_failed
                         key.startsWith("search|") -> R.string.search_empty
                         key.startsWith("track|") -> R.string.no_matches
+                        key.startsWith("outlet|") -> R.string.no_outlet_news
                         key.startsWith(ForYou.ID + "|") -> R.string.no_personal
                         else -> R.string.no_news
                     }
@@ -1414,13 +1432,15 @@ private fun ArticleList(
     // One card per story: the same story from several outlets is folded under the first.
     // Grouping runs off the main thread so long lists scroll smoothly.
     val context = LocalContext.current
-    val learn = s.personalize && featureFirst && sort == SortMode.TOP && !feed.startsWith("search|")
+    val singleOutlet = feed.startsWith("outlet|")
+    val learn = !singleOutlet && s.personalize && featureFirst && sort == SortMode.TOP && !feed.startsWith("search|")
     val learned = if (learn) Interests.version.collectAsState().value else 0
     // Group once per batch. A bookmark, a preference score or a new sort order
     // must not tokenize and cluster hundreds of headlines again.
-    val grouped by produceState<List<List<Article>>?>(null, list) {
+    val grouped by produceState<List<List<Article>>?>(null, list, singleOutlet) {
         value = withContext(Dispatchers.Default) {
-            Breaking.cluster(list.distinctBy { it.link }, keepAll = true)
+            val unique = list.distinctBy { it.link }
+            if (singleOutlet) unique.map { listOf(it) } else Breaking.cluster(unique, keepAll = true)
         }
     }
     val groups = grouped
@@ -1446,7 +1466,7 @@ private fun ArticleList(
     }
     val highlights = if (agenda) minOf(5, stories.size) else 0
     var showQuiet by remember(list) { mutableStateOf(false) }
-    val listActions = remember(actions, stories, quiet) { actions.withQueue(stories + quiet) }
+    val listActions = remember(actions, stories, quiet, feed) { actions.withQueue(stories + quiet, feed) }
     val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
     var lastSort by remember { mutableStateOf(sort) }
     LaunchedEffect(sort) {
@@ -1581,10 +1601,18 @@ private fun ArticleRow(
                     Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp))
                         .background(Color(0xFFEB4E2D)))
                 }
-                OutletLogo(a, showImages)
+                val browse = actions.canBrowse(a)
                 val credit = if (selected != null && !original && allowHeadline) stringResource(R.string.selected_credit, meta) else meta
-                Text(credit, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    fontSize = 11.sp, lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Box(Modifier.weight(1f)) {
+                    Row(Modifier.then(if (browse) Modifier.clickable(
+                        onClickLabel = stringResource(R.string.outlet_news, a.source)
+                    ) { actions.browse(a) } else Modifier).heightIn(min = if (compact) 34.dp else 38.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        OutletLogo(a, showImages)
+                        Text(credit, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            fontSize = 11.sp, lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 if (sources.isNotEmpty()) {
                     Text(
                         androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, sources.size, sources.size) + "  " + if (expanded) "▲" else "▼",
@@ -1600,7 +1628,9 @@ private fun ArticleRow(
                             Modifier.fillMaxWidth().clickable { actions.open(o, listOf(a) + others - o) }
                                 .padding(top = 8.dp),
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(if (actions.canBrowse(o)) Modifier.clickable(
+                                onClickLabel = stringResource(R.string.outlet_news, o.source)
+                            ) { actions.browse(o) }.heightIn(min = 36.dp) else Modifier, verticalAlignment = Alignment.CenterVertically) {
                                 OutletLogo(o, showImages)
                                 Text(o.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             }
@@ -1638,10 +1668,14 @@ private fun ArticleRow(
                     text = { Text(stringResource(R.string.follow_story)) },
                     onClick = { menu = false; follow = true },
                 )
+                if (actions.canBrowse(a)) DropdownMenuItem(
+                    text = { Text(stringResource(R.string.outlet_news, a.source)) },
+                    onClick = { finishMenu(); actions.browse(a) },
+                )
                 DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
                 if (Interests.enabled) DropdownMenuItem(text = { Text(stringResource(R.string.more_like_this)) }, onClick = { menu = false; actions.like(a) })
                 if (Interests.enabled) DropdownMenuItem(text = { Text(stringResource(R.string.less_like_this)) }, onClick = { menu = false; actions.dislike(a) })
-                if (a.source.isNotBlank()) {
+                if (actions.canBrowse(a)) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.hide_source, a.source)) },
                         onClick = { menu = false; actions.mute(a.source) },
@@ -1660,6 +1694,30 @@ private fun ArticleRow(
             }
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OutletScreen(outlet: Outlet, s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
+    val icon = remember(outlet) {
+        Article("", "", outlet.name, 0, site = outlet.host.takeIf { it.isNotBlank() }?.let { "https://$it" }.orEmpty())
+    }
+    val translate = s.translate && (outlet.region.lang != "tr" || outlet.name in setOf("NASA", "Space.com", "TechCrunch", "PC Gamer", "GamesRadar+"))
+    val feed = listOf("outlet", outlet.region.name, outlet.host, outlet.name).joinToString("|") + if (translate) "|tr" else ""
+    // Explicit browsing of a saved source does not change the user's mute preferences.
+    val prefs = remember(s, outlet) { if (outlet.name in s.muted) s.copy(muted = s.muted - outlet.name) else s }
+    Scaffold(topBar = {
+        TopAppBar(navigationIcon = { BackButton(onBack) }, title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutletLogo(icon, s.showImages)
+                Text(outlet.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        })
+    }) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            FeedView(feed, prefs, actions, sort = SortMode.RECENT) { outlet.latest() }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1800,7 +1858,7 @@ private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> U
             if (list.isEmpty()) EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
             else {
                 Text(stringResource(R.string.saved_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
-                ArticleList(list, s, remember(actions) { ArticleActions(actions.context, actions.scope, OpenMode.READER, actions.onRead) }, featureFirst = false, sort = SortMode.TOP)
+                ArticleList(list, s, remember(actions) { ArticleActions(actions.context, actions.scope, OpenMode.READER, actions.onRead, actions.onOutlet) }, featureFirst = false, sort = SortMode.TOP)
             }
         }
     }
