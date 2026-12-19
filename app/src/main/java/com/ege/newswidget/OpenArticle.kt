@@ -4,6 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 
+internal fun Uri.isNewsPage(): Boolean =
+    (scheme.equals("https", true) || scheme.equals("http", true)) &&
+        !host.isNullOrBlank() && userInfo == null
+
 /** Opens a story in the app's own viewer, from the widget or a notification. */
 object OpenArticle {
     private const val ACTION = "com.ege.newswidget.OPEN_ARTICLE"
@@ -27,7 +31,7 @@ object OpenArticle {
     /** The story an intent asks to open, if any. */
     fun read(intent: Intent?): Article? {
         if (intent?.action != ACTION) return null
-        val link = intent.data?.takeIf { it.scheme in setOf("https", "http") && !it.host.isNullOrBlank() }?.toString() ?: return null
+        val link = intent.data?.takeIf { it.isNewsPage() }?.toString() ?: return null
         return Article(
             title = intent.getStringExtra("title").orEmpty(), link = link,
             source = intent.getStringExtra("source").orEmpty(), time = intent.getLongExtra("time", 0L),

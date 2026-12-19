@@ -1,6 +1,19 @@
 package com.ege.newswidget
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
@@ -187,7 +200,7 @@ class MainActivity : ComponentActivity() {
                 AiSummary.enabled = s.aiSummary
                 Interests.enabled = s.personalize
                 AppTheme(s.theme) {
-                    EntryGate {
+                    EntryGate(onboarded = s.onboarded) {
                         if (s.onboarded) Background(s)
                         var firstTour by rememberSaveable { mutableStateOf(!s.onboarded) }
                         if (!s.onboarded) {
@@ -232,7 +245,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         Distribution.open(this, intent)
-        if (intent?.getBooleanExtra("morning", false) == true) { Morning.clearNote(this); playMorning() }
+        if (Morning.SHOWN && intent?.getBooleanExtra("morning", false) == true) { Morning.clearNote(this); playMorning() }
         // Test extras require a private marker placed by the emulator runner on a debug build.
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 ||
             !java.io.File(noBackupFilesDir, "emulator-tests").isFile) return
@@ -457,7 +470,7 @@ private fun Background(s: AppSettings) {
     LaunchedEffect(user, s, learned) {
         if (user?.verified != true) return@LaunchedEffect
         kotlinx.coroutines.delay(8_000)
-        runCatching { Account.upload(context) }
+        runCatching { Account.sync(context) }
     }
 }
 
@@ -614,7 +627,10 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
                 creating -> R.string.send_link
                 else -> R.string.sign_in
             })) }
-            if (waiting) Hint(stringResource(R.string.wait_seconds, ((waitUntil - now) / 1000).toInt() + 1))
+            if (waiting) {
+                val seconds = ((waitUntil - now + 999) / 1000).toInt()
+                Hint(androidx.compose.ui.res.pluralStringResource(R.plurals.wait_seconds, seconds, seconds))
+            }
             if (!creating) TextButton(enabled = validEmail && !busy && !waiting, onClick = {
                 cooled { Account.resetPassword(email); note = context.getString(R.string.reset_sent, email.trim()) }
             }) { Text(stringResource(R.string.forgot_password)) }
@@ -786,11 +802,12 @@ private class ArticleActions(
 
     fun openSite(a: Article) {
         val uri = Uri.parse(a.link)
+        if (!uri.isNewsPage()) return feedback(R.string.link_unavailable)
         runCatching {
             if (mode == OpenMode.BROWSER) context.startActivity(Intent(Intent.ACTION_VIEW, uri))
             // Pulse's own browser (blocking ads when that's on), with a button for reading mode.
             else BrowserActivity.open(context, a.link, a)
-        }
+        }.onFailure { feedback(R.string.link_unavailable) }
     }
 
     fun share(a: Article) {
@@ -1040,6 +1057,11 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             if (spot != null) FeedGuide(spot, drawer.isOpen, ::moveTour)
             NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
             if (bottom) {
+                // Keep all four destination names readable at narrow widths and large font scales.
+                val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+                val navSize = with(androidx.compose.ui.platform.LocalDensity.current) {
+                    minOf(12.sp.toDp(), ((width / 4f - 16f) / 4.15f).coerceAtLeast(13f).dp).toSp()
+                }
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     listOf(
                         Triple(Screen.NEWS, R.drawable.ic_feed, R.string.nav_news),
@@ -1055,7 +1077,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                                 screen = target
                             },
                             icon = { Icon(painterResource(icon), null) },
-                            label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            label = { Text(stringResource(label), fontSize = navSize, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         )
                     }
                 }
@@ -1068,6 +1090,29 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
 @Composable
 private fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
+}
+
+@Composable
+private fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (SortMode) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort),
+                tint = if (current == SortMode.TOP) androidx.compose.material3.LocalContentColor.current else MaterialTheme.colorScheme.secondary)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            SortMode.entries.forEach { mode ->
+                DropdownMenuItem(
+                    leadingIcon = { Text(if (mode == current) "✓" else "", color = MaterialTheme.colorScheme.secondary) },
+                    text = {
+                        val label = if (search && mode == SortMode.TOP) R.string.sort_relevant else mode.labelRes
+                        Text(stringResource(label))
+                    },
+                    onClick = { open = false; onSelect(mode) },
+                )
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -1088,10 +1133,12 @@ private fun NewsScreen(
                 title = {
                     Column(Modifier.clickable(onClick = onMenu)) {
                         Text(topicName(topic))
-                        val today = remember {
-                            java.time.LocalDate.now().format(
+                        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+                        val date = java.time.LocalDate.now()
+                        val today = remember(locale, date) {
+                            date.format(
                                 java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL)
-                                    .withLocale(java.util.Locale.getDefault()),
+                                    .withLocale(locale),
                             )
                         }
                         Text(today, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1101,20 +1148,8 @@ private fun NewsScreen(
                     IconButton(modifier = Modifier.tourFocus(0), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },
                 actions = {
-                    Box {
-                        var sortMenu by remember { mutableStateOf(false) }
-                        IconButton(onClick = { sortMenu = true }) { Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort)) }
-                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
-                            SortMode.entries.forEach { m ->
-                                DropdownMenuItem(
-                                    text = { Text((if (m == s.sort) "✓  " else "     ") + stringResource(m.labelRes)) },
-                                    onClick = {
-                                        sortMenu = false
-                                        scope.launch { context.editApp { it.copy(sort = m) } }
-                                    },
-                                )
-                            }
-                        }
+                    SortMenu(s.sort) { mode ->
+                        scope.launch { context.editApp { it.copy(sort = mode) } }
                     }
                 },
             )
@@ -1162,13 +1197,20 @@ private fun NewsScreen(
 
 /** Last loaded lists, in memory and on disk so the app opens with news even offline. */
 private object NewsCache {
-    val map = mutableMapOf<String, Pair<Long, List<Article>>>()
+    // Only the latest tabs stay resident. Search and tracking results never go to disk.
+    val map: MutableMap<String, Pair<Long, List<Article>>> =
+        object : LinkedHashMap<String, Pair<Long, List<Article>>>(16, .75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, List<Article>>>) = size > 16
+        }
+
+    private fun persistent(key: String) = !key.startsWith("search|") && !key.startsWith("track|")
 
     private fun file(context: Context, key: String) =
         java.io.File(context.cacheDir, "feeds").apply { mkdirs() }.resolve("source-" + key.hashCode() + ".txt")
 
     suspend fun load(context: Context, key: String): Pair<Long, List<Article>>? {
         map[key]?.let { return it }
+        if (!persistent(key)) return null
         val disk = withContext(Dispatchers.IO) {
             runCatching {
                 val f = file(context, key)
@@ -1180,8 +1222,14 @@ private object NewsCache {
 
     suspend fun save(context: Context, key: String, list: List<Article>) {
         map[key] = System.currentTimeMillis() to list
+        if (!persistent(key)) return
         withContext(Dispatchers.IO) {
-            runCatching { file(context, key).writeText(encode(list)) }
+            runCatching {
+                val target = file(context, key)
+                target.writeText(encode(list))
+                target.parentFile?.listFiles()?.filter { it.isFile && it.extension == "txt" }
+                    ?.sortedByDescending { it.lastModified() }?.drop(32)?.forEach { it.delete() }
+            }
         }
     }
 }
@@ -1191,6 +1239,7 @@ private object NewsCache {
 @Composable
 private fun FeedView(
     key: String, s: AppSettings, actions: ArticleActions,
+    sort: SortMode = s.sort,
     /** Loads the list; may show a first part early through its argument. */
     fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
 ) {
@@ -1228,8 +1277,10 @@ private fun FeedView(
         val manual = force
         force = false
         loading = true; failed = false
+        var needsPreview = articles?.any(s::shows) != true
         val preview: (List<Article>) -> Unit = { early ->
-            if (articles?.any(s::shows) != true && early.any(s::shows)) {
+            if (needsPreview && early.any(s::shows)) {
+                needsPreview = false
                 articles = early
                 NewsCache.map[key] = 0L to early
             }
@@ -1248,26 +1299,80 @@ private fun FeedView(
         loading = false
     }
 
-    val list = remember(articles, s.topics, s.muted, s.mutedWords) { articles?.filter(s::shows) }
+    // Keep the current results visible while classifying new headlines off the UI thread.
+    val snapshot = articles
+    val filtered by androidx.compose.runtime.key(key, s.topics, s.muted, s.mutedWords) {
+        produceState<List<Article>?>(null, snapshot) {
+            value = snapshot?.let { withContext(Dispatchers.Default) { it.filter(s::shows) } }
+        }
+    }
+    val list = filtered
+    val pull = rememberPullToRefreshState()
     var status by remember(key) { mutableStateOf(false) }
-    LaunchedEffect(key, loading) {
-        if (loading) delay(300)
+    val dragHint by remember(pull) {
+        derivedStateOf {
+            when {
+                pull.isAnimating || pull.distanceFraction <= 0.08f -> null
+                pull.distanceFraction >= 1f -> R.string.release_refresh
+                else -> R.string.pull_refresh
+            }
+        }
+    }
+    // Even a cache hit can finish in one frame. Always retire a manual indicator.
+    LaunchedEffect(key, loading, force, reload) {
+        if (force) return@LaunchedEffect
+        if (loading && !status) delay(240)
+        if (!loading && status) delay(100)
         status = loading
     }
-    Column(Modifier.fillMaxSize()) {
-        if (loading && status) {
-            Text(
-                stringResource(if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-            )
-        }
+    val hint = when {
+        status -> if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news
+        loading -> null
+        else -> dragHint
+    }
+    // Only move the rendered layer. The list keeps its constraints and scroll position.
+    val space by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (hint != null && !list.isNullOrEmpty()) 1f else 0f,
+        animationSpec = tween(if (hint != null) 170 else 210),
+        label = "refreshSpace",
+    )
+    Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
+            state = pull,
             isRefreshing = loading,
-            indicator = {},
-            onRefresh = { if (!loading) { force = true; reload++ } },
+            indicator = {
+                AnimatedVisibility(
+                    visible = hint != null,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp),
+                    enter = fadeIn(tween(140)) + slideInVertically(tween(180)) { -it / 2 },
+                    exit = fadeOut(tween(130)) + slideOutVertically(tween(150)) { -it / 2 },
+                ) {
+                    // Keep the last label and ring until the fade-out is complete.
+                    var lastHint by remember { mutableIntStateOf(hint ?: R.string.pull_refresh) }
+                    if (hint != null) androidx.compose.runtime.SideEffect { lastHint = hint }
+                    val label = hint ?: lastHint
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shadowElevation = 2.dp,
+                    ) {
+                        Row(Modifier.animateContentSize(tween(160)).padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val ring = Modifier.size(15.dp)
+                            val accent = MaterialTheme.colorScheme.secondary
+                            if (label == R.string.loading || label == R.string.refreshing_news) {
+                                CircularProgressIndicator(modifier = ring, strokeWidth = 2.dp, color = accent)
+                            } else {
+                                CircularProgressIndicator(progress = { pull.distanceFraction.coerceIn(0f, 1f) },
+                                    modifier = ring, strokeWidth = 2.dp, color = accent)
+                            }
+                            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            },
+            onRefresh = { if (!loading) { status = true; force = true; reload++ } },
             modifier = Modifier.fillMaxSize(),
         ) {
             when {
@@ -1282,11 +1387,13 @@ private fun FeedView(
                     }
                     EmptyFeed(message, R.string.try_again) { force = true; reload++ }
                 }
-                else -> Column {
+                else -> Column(Modifier.graphicsLayer {
+                    translationY = (24.dp.toPx() + 16.sp.toPx()) * space
+                }) {
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
                     }
-                    ArticleList(list, s, actions, feed = key, settled = !loading && !failed)
+                    ArticleList(list, s, actions, feed = key, sort = sort)
                 }
             }
         }
@@ -1296,7 +1403,7 @@ private fun FeedView(
 @Composable
 private fun ArticleList(
     list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true,
-    sort: SortMode = s.sort, feed: String = "", settled: Boolean = true,
+    sort: SortMode = s.sort, feed: String = "",
 ) {
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
@@ -1304,21 +1411,14 @@ private fun ArticleList(
     // Grouping runs off the main thread so long lists scroll smoothly.
     val context = LocalContext.current
     val learned by Interests.version.collectAsState()
-    val learn = s.personalize && featureFirst
+    val learn = s.personalize && featureFirst && sort == SortMode.TOP && !feed.startsWith("search|")
     // Main list in the chosen order, and the stories the user tends to skip, kept in the background.
-    val split by produceState(initialValue = list.map { listOf(it) } to emptyList<List<Article>>(), list, sort, learned, learn) {
+    val initial = remember(list) { list.map { listOf(it) } to emptyList<List<Article>>() }
+    val split by produceState(initialValue = initial, list, sort, learned, learn) {
         value = withContext(Dispatchers.Default) {
             Interests.load(context)
             val c = Breaking.cluster(list, keepAll = true)
-            val sorted = when (sort) {
-                SortMode.TOP -> c
-                // Most covered first: the more outlets run a story, the bigger it is.
-                SortMode.POPULAR -> c.sortedWith(
-                    compareByDescending<List<Article>> { st -> st.map { it.source }.distinct().size }
-                        .thenByDescending { st -> st.maxOf { it.time } },
-                )
-                SortMode.RECENT -> c.sortedByDescending { st -> st.maxOf { it.time } }
-            }
+            val sorted = sort.orderStories(c)
             if (!learn) sorted to emptyList()
             // Widely covered stories (4+ outlets) never go to the background.
             else sorted.partition { st -> Interests.score(st.first()) > -2.5f || st.map { it.source }.distinct().size >= 4 }
@@ -1326,15 +1426,22 @@ private fun ArticleList(
     }
     val (stories, quiet) = split
     val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
-    val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|"))
+    val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|") ||
+        (feed.startsWith("search|") && Region.entries.any { it.lang != "tr" && feed.startsWith("search|${it.name}|") }))
     val updates = remember(stories, newSince) {
         if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
     }
-    val highlights = if (agenda && settled) minOf(5, stories.size) else 0
+    val highlights = if (agenda) minOf(5, stories.size) else 0
     var showQuiet by remember(list) { mutableStateOf(false) }
     val listActions = remember(actions, stories, quiet) { actions.withQueue(stories + quiet) }
-    LazyColumn(Modifier.fillMaxSize()) {
-        if (agenda && updates > 0 && settled) item {
+    val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
+    var lastSort by remember { mutableStateOf(sort) }
+    LaunchedEffect(sort) {
+        if (lastSort != sort) scroll.scrollToItem(0)
+        lastSort = sort
+    }
+    LazyColumn(Modifier.fillMaxSize(), state = scroll) {
+        if (agenda && updates > 0) item {
             Text(stringResource(R.string.since_visit, updates), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
         }
@@ -1342,7 +1449,7 @@ private fun ArticleList(
             val a = story.first()
             ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions,
                 story.drop(1), s.showImages, s.density,
-                translate = translateTitles, guide = i == 0, allowHeadline = settled && s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
+                translate = translateTitles, guide = i == 0, allowHeadline = s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
             if (i + 1 == highlights && stories.size > highlights) {
                 Text(stringResource(R.string.more_today), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.fillMaxWidth().padding(16.dp))
@@ -1460,7 +1567,7 @@ private fun ArticleRow(
                 OutletLogo(a, showImages)
                 val credit = if (selected != null && !original && allowHeadline) stringResource(R.string.selected_credit, meta) else meta
                 Text(credit, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    fontSize = 11.sp, lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (sources.isNotEmpty()) {
                     Text(
                         androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, sources.size, sources.size) + "  " + if (expanded) "▲" else "▼",
@@ -1545,13 +1652,28 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
     var submitted by rememberSaveable { mutableStateOf("") }
     var region by rememberSaveable { mutableStateOf(s.home) }
     var window by rememberSaveable { mutableStateOf("") }
+    var searchSort by rememberSaveable { mutableStateOf(SortMode.TOP) }
+    val focusManager = LocalFocusManager.current
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    fun submit() {
+        submitted = query.trim()
+        if (submitted.isNotEmpty()) {
+            keyboard?.hide()
+            focusManager.clearFocus(force = true)
+        }
+    }
     LaunchedEffect(Unit) { if (submitted.isBlank()) focus.requestFocus() }
     Scaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
+                actions = {
+                    SortMenu(searchSort, search = true) { mode ->
+                        searchSort = mode
+                        if (submitted.isNotEmpty()) focusManager.clearFocus()
+                    }
+                },
                 title = {
                     TextField(
                         value = query,
@@ -1572,15 +1694,18 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                         placeholder = { Text(stringResource(R.string.search_news)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = {
-                            submitted = query.trim()
-                            if (submitted.isNotEmpty()) keyboard?.hide()
-                        }),
+                        keyboardActions = KeyboardActions(onSearch = { submit() }),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                         ),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                        modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
+                            if (event.key != Key.Enter && event.key != Key.NumPadEnter) false
+                            else {
+                                if (event.type == KeyEventType.KeyUp) submit()
+                                true
+                            }
+                        },
                     )
                 },
             )
@@ -1607,7 +1732,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                 val q = submitted
                 val r = region
                 val w = window
-                FeedView("search|${r.name}|$w|$q", s, actions) { Feeds.search(r, q, w.ifEmpty { null }) }
+                FeedView("search|${r.name}|$w|$q", s, actions, sort = searchSort) { Feeds.search(r, q, w.ifEmpty { null }) }
             }
         }
     }
@@ -1710,7 +1835,10 @@ private fun AppSettingsScreen(
         ) {
             run {
                 if (page == null) { Distribution.Prompt(s); SettingsMenu { onPageChange(it) } }
-                if (page == "ACCOUNT") AccountPage(onBack)
+                if (page == "ACCOUNT") {
+                    SubscriptionManagement()
+                    AccountPage(onBack)
+                }
                 if (page == "PREMIUM") AdFreeSection()
                 if (showsPage(page, "OUTLETS")) {
                     SectionTitle(stringResource(R.string.home_country))
@@ -2014,7 +2142,6 @@ private val settingsGroups = listOf(
     ),
     R.string.group_account to listOf(
         "ACCOUNT" to R.string.set_account,
-        "PREMIUM" to R.string.ad_free_title,
         "ABOUT" to R.string.set_about,
     ),
 )
@@ -2024,7 +2151,7 @@ private val aboutRows = listOf(
     "LEGAL" to R.string.legal_title,
     "LICENSES" to R.string.licenses,
 )
-private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows).toMap()
+private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + ("PREMIUM" to R.string.ad_free_title)).toMap()
 
 private fun showsPage(page: String?, part: String) = when (part) {
     "PERSONAL" -> page == "TOPICS"
@@ -2034,7 +2161,7 @@ private fun showsPage(page: String?, part: String) = when (part) {
 
 /** Animate only the incoming surface so outgoing screens cannot keep collecting or handling back. */
 @Composable
-private fun Modifier.pageEntrance(route: Any?): Modifier {
+internal fun Modifier.pageEntrance(route: Any?): Modifier {
     val progress = remember(route) { Animatable(0f) }
     LaunchedEffect(progress) { progress.animateTo(1f, tween(190)) }
     return graphicsLayer {
@@ -2045,8 +2172,26 @@ private fun Modifier.pageEntrance(route: Any?): Modifier {
 
 @Composable
 private fun SettingsMenu(onOpen: (String) -> Unit) {
+    val subscribed by Premium.adFree.collectAsState()
+    if (!subscribed) {
+        Surface(
+            onClick = { onOpen("PREMIUM") },
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(R.drawable.ic_focus), null, Modifier.size(24.dp))
+                Text(stringResource(R.string.ad_free_title), Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("›", style = MaterialTheme.typography.titleLarge)
+            }
+        }
+    }
     settingsGroups.forEach { (group, pages) ->
-        Text(stringResource(group), Modifier.padding(start = 6.dp, top = 14.dp, bottom = 6.dp),
+        Text(stringResource(group), Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp),
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
         SettingsRows(pages, onOpen)
     }
@@ -2054,20 +2199,27 @@ private fun SettingsMenu(onOpen: (String) -> Unit) {
 
 @Composable
 private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Unit) {
-    Column(Modifier.clip(RoundedCornerShape(18.dp)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        pages.forEach { (id, title) ->
-            Row(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .clickable { onOpen(id) }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-                    if (id == "GENERAL" || id == "ABOUT") {
-                        Text(stringResource(if (id == "GENERAL") R.string.set_general_sub else R.string.set_about_sub),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+    Column(Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+        pages.forEachIndexed { index, (id, title) ->
+            val icon = when (id) {
+                "TOPICS" -> R.drawable.ic_feed
+                "OUTLETS" -> R.drawable.ic_globe
+                "NOTIFICATIONS" -> R.drawable.ic_bell
+                "READING" -> R.drawable.ic_layout
+                "AUDIO" -> R.drawable.ic_listen
+                "GENERAL" -> R.drawable.ic_settings
+                "ACCOUNT" -> R.drawable.ic_person
+                "ABOUT" -> R.drawable.ic_info
+                else -> null
+            }
+            if (index > 0) HorizontalDivider(Modifier.padding(start = if (icon == null) 16.dp else 50.dp, end = 16.dp),
+                thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            Row(Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = 50.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

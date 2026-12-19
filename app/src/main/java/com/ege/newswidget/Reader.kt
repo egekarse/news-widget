@@ -1,6 +1,8 @@
 package com.ege.newswidget
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +45,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Modifier
@@ -309,10 +313,10 @@ fun ReaderScreen(
         }
     }
     /** Read aloud in the background: it goes on after leaving the article, with the player bar at the bottom. */
-    fun speak(paras: List<String>) {
+    fun speak(title: String, paras: List<String>) {
         if (speaking) { Briefing.command(context, BriefingService.STOP); return }
         Interests.record(context, article, Interests.Signal.LISTEN)
-        Briefing.readArticle(context, shown.copy(link = article.link), paras)
+        Briefing.readArticle(context, shown.copy(title = title, link = article.link), paras)
     }
 
     // Foreign articles in Turkish (ML Kit, on the phone), with a switch back to the original.
@@ -320,23 +324,39 @@ fun ReaderScreen(
     var turkish by remember(article.link) { mutableStateOf(s.translate) }
     var tr by remember(article.link) { mutableStateOf<Pair<String, ReadResult.Text>?>(null) }
     var translating by remember(article.link) { mutableStateOf(false) }
+    var translationError by remember(article.link) { mutableStateOf<Int?>(null) }
+    var partial by remember(article.link) { mutableStateOf(false) }
+    var retry by remember(article.link) { mutableStateOf(0) }
     LaunchedEffect(result) {
         val r = result as? ReadResult.Text ?: return@LaunchedEffect
         lang = Translate.language(r.paragraphs.take(3).joinToString(" ").take(600))
     }
-    LaunchedEffect(result, turkish, lang) {
+    LaunchedEffect(result, turkish, lang, retry) {
         val r = result as? ReadResult.Text ?: return@LaunchedEffect
         val l = lang ?: return@LaunchedEffect
-        if (!turkish || l == "tr" || tr != null) return@LaunchedEffect
+        if (!turkish || !Translate.supports(l) || tr != null) return@LaunchedEffect
+        translationError = null
         translating = true
         try {
+            if (!Translate.prepare(l, retry > 0)) {
+                translationError = R.string.translation_pack
+                return@LaunchedEffect
+            }
             val blocks = r.blocks.map { b -> if (b is Block.Para) Block.Para(Translate.toTurkish(b.text, l)) else b }
-            tr = Translate.headline(shown) to ReadResult.Text(blocks)
+            if (blocks == r.blocks) translationError = R.string.translation_failed
+            else {
+                val title = Translate.headline(shown, l)
+                partial = (title == shown.title && title.length >= 35) || blocks.indices.any { i ->
+                    val b = blocks[i]
+                    b is Block.Para && b.text.length >= 60 && b == r.blocks[i]
+                }
+                tr = title to ReadResult.Text(blocks)
+            }
         } finally {
             translating = false
         }
     }
-    val foreign = lang != null && lang != "tr"
+    val foreign = lang?.let(Translate::supports) == true
     val showResult = if (foreign && turkish) tr?.second ?: result else result
     val showTitle = if (foreign && turkish) tr?.first ?: shown.title else shown.title
 
@@ -347,7 +367,8 @@ fun ReaderScreen(
     val size = 18f * s.readerScale / 100f
     val spacing = if (readingMode) s.readerSpacing.factor else ReaderSpacing.NORMAL.factor
     val body = TextStyle(fontSize = size.sp, lineHeight = (size * spacing).sp, fontFamily = family, color = fg)
-    val siteName = shown.source.ifBlank { stringResource(R.string.reader_site) }
+    val openSite = if (shown.source.isBlank()) stringResource(R.string.reader_site)
+        else stringResource(R.string.reader_open_site, shown.source)
 
     Scaffold(
         containerColor = bg,
@@ -365,7 +386,7 @@ fun ReaderScreen(
                     TextButton(onClick = { readingMode = !readingMode }) {
                         Text(stringResource(if (readingMode) R.string.article_view else R.string.reading_mode), color = fg)
                     }
-                    IconButton(onClick = { speak(paras) }) {
+                    IconButton(onClick = { speak(showTitle, paras) }) {
                         Icon(
                             painterResource(if (speaking) R.drawable.ic_stop else R.drawable.ic_listen),
                             stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
@@ -375,7 +396,11 @@ fun ReaderScreen(
                         Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), stringResource(if (saved) R.string.unsave_article else R.string.save_article))
                     }
                     IconButton(onClick = { onShare(shown) }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
-                    IconButton(onClick = { sheet = true }) { Text("Aa", color = fg, fontWeight = FontWeight.Bold) }
+                    IconButton(onClick = { sheet = true }) {
+                        val label = stringResource(R.string.reader_settings)
+                        Text("Aa", color = fg, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clearAndSetSemantics { contentDescription = label })
+                    }
                 },
             )
         },
@@ -385,7 +410,7 @@ fun ReaderScreen(
             contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (result is ReadResult.Text && shown.link != article.link) {
+            if (result is ReadResult.Text && shown.link != article.link && shown.source.isNotBlank()) {
                 item {
                     Text(
                         stringResource(R.string.reader_free_version, shown.source),
@@ -398,7 +423,7 @@ fun ReaderScreen(
                 val meta = listOfNotNull(
                     shown.source, timeAgo(shown.time), minutes?.let { stringResource(R.string.minutes_read, it) },
                 ).filter { it.isNotBlank() }.joinToString(" · ")
-                if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = 0.78f))
                 Spacer(Modifier.height(8.dp))
                 Text(
                     showTitle,
@@ -406,13 +431,22 @@ fun ReaderScreen(
                 )
             }
             if (foreign) item(key = "translate") {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(if (translating) R.string.translating else if (turkish) R.string.translated else R.string.original_language),
-                        style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = 0.7f), modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = { turkish = !turkish }) {
-                        Text(stringResource(if (turkish) R.string.show_original else R.string.translate_to_turkish))
+                val error = translationError.takeIf { turkish }
+                Row(Modifier.animateContentSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(when {
+                        error != null -> error
+                        turkish && partial -> R.string.translation_partial
+                        turkish && tr != null -> R.string.translated
+                        turkish && translating -> R.string.translating
+                        else -> R.string.original_language
+                    }), style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = 0.78f),
+                        modifier = Modifier.weight(1f))
+                    TextButton(onClick = { if (error != null) retry++ else turkish = !turkish }) {
+                        Text(stringResource(when {
+                            error != null -> R.string.try_again
+                            turkish -> R.string.show_original
+                            else -> R.string.translate_to_turkish
+                        }), color = fg)
                     }
                 }
             }
@@ -457,7 +491,7 @@ fun ReaderScreen(
                 null -> item { Box(Modifier.fillMaxSize().padding(48.dp), Alignment.Center) { CircularProgressIndicator() } }
                 is ReadResult.Text -> items(if (readingMode) r.blocks.filterIsInstance<Block.Para>() else r.blocks) { b ->
                     when (b) {
-                        is Block.Para -> Text(b.text, style = body)
+                        is Block.Para -> SelectionContainer { Text(b.text, style = body) }
                         is Block.Img -> {
                             // Small or square pictures are logos, icons or head shots, not the story's photos.
                             var keep by remember(b.url) { mutableStateOf(true) }
@@ -486,7 +520,7 @@ fun ReaderScreen(
             item(key = "ad") { NativeAdSlot() }
             item {
                 OutlinedButton(onClick = { onOpenSite(shown) }, modifier = Modifier.padding(top = 16.dp)) {
-                    Text(stringResource(R.string.reader_open_site, siteName))
+                    Text(openSite)
                 }
                 if (result != null && result !is ReadResult.Text) {
                     OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {
@@ -576,4 +610,8 @@ private fun StreamingSummary(text: String, style: TextStyle, modifier: Modifier 
     Text(shown, style = style, modifier = modifier)
 }
 
-fun speedLabel(p: Int): String = "×" + (if (p % 100 == 0) "${p / 100}" else "%.2f".format(java.util.Locale.US, p / 100f).trimEnd('0'))
+@Composable
+fun speedLabel(p: Int): String {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    return remember(p, locale) { java.text.NumberFormat.getNumberInstance(locale).format(p / 100.0) + "×" }
+}

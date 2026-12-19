@@ -144,7 +144,8 @@ class BriefingService : MediaBrowserService() {
     }
 
     private var tts: TextToSpeech? = null
-    private var ttsReady = false
+    private val ttsReady = kotlinx.coroutines.CompletableDeferred<Boolean>()
+    private var utterance = 0L
     private var settings = AppSettings()
     private var index = 0
     private var paused = false
@@ -273,21 +274,27 @@ class BriefingService : MediaBrowserService() {
     }
 
     private fun initTts() {
-        tts = TextToSpeech(this) { status ->
-            ttsReady = status == TextToSpeech.SUCCESS
-            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(id: String?) {}
-                override fun onError(id: String?) { scope.launch { ttsDone(id) } }
-                override fun onDone(id: String?) { scope.launch { ttsDone(id) } }
-            })
-            // A story that waited for the phone's voice starts now.
-            if (ttsReady && waitingForTts) scope.launch { waitingForTts = false; go(index) }
-        }
+        tts = runCatching {
+            TextToSpeech(this) { status -> ttsReady.complete(status == TextToSpeech.SUCCESS) }
+        }.getOrNull()
+        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) {}
+            override fun onError(id: String?) {
+                scope.launch {
+                    if (id?.startsWith("$utterance/") == true && !paused) playbackFailed()
+                }
+            }
+            override fun onDone(id: String?) {
+                scope.launch {
+                    if (id == "$utterance/end" && !paused) finishedStory()
+                }
+            }
+        })
     }
-    private var waitingForTts = false
 
-    private fun ttsDone(id: String?) {
-        if (id == "story$index" && !paused && natural == null) finishedStory()
+    private fun playbackFailed() {
+        android.widget.Toast.makeText(this, R.string.playback_failed, android.widget.Toast.LENGTH_LONG).show()
+        finish()
     }
 
     private fun finishedStory() {
@@ -305,6 +312,7 @@ class BriefingService : MediaBrowserService() {
         index = i.coerceAtLeast(0)
         paused = false
         playJob?.cancel()
+        utterance++
         tts?.stop()
         natural = null; pos = 0; seekBy = 0
         if (Briefing.kind == Briefing.Kind.MORNING) Morning.savePos(this, index)
@@ -320,13 +328,21 @@ class BriefingService : MediaBrowserService() {
             val pcm = make(at, text)
             if (pcm == null) {
                 stopTrack()
-                val engine = tts
-                if (engine == null || !ttsReady) { waitingForTts = true; return@launch }
-                say(engine, text)
+                say(text)
                 return@launch
             }
             natural = pcm
-            val finished = play(at, pcm)
+            val finished = try {
+                play(at, pcm)
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: IllegalStateException) {
+                playbackFailed()
+                return@launch
+            } catch (_: IllegalArgumentException) {
+                playbackFailed()
+                return@launch
+            }
             if (finished && index == at && !paused) finishedStory()
         }
     }
@@ -337,6 +353,8 @@ class BriefingService : MediaBrowserService() {
     /** What story [i] says; for news lists, by the briefing-length setting. */
     private suspend fun textOf(i: Int): String? {
         val raw = rawTextOf(i) ?: return null
+        // Reader already handed us the language and title the user chose.
+        if (Briefing.kind == Briefing.Kind.ARTICLE) return raw
         // A foreign story is read in Turkish when translation is on.
         return if (settings.translate && !Speech.turkish(raw)) Translate.toTurkish(raw) else raw
     }
@@ -348,12 +366,16 @@ class BriefingService : MediaBrowserService() {
         return when (settings.briefingLength) {
             BriefingLength.HEADLINES -> "$head."
             BriefingLength.SHORT -> {
-                val more = a.summary.ifBlank { TextCache.get(this, a)?.second?.paragraphs?.take(2)?.joinToString(" ").orEmpty() }.take(700)
+                val more = a.summary.ifBlank {
+                    withContext(Dispatchers.IO) {
+                        TextCache.get(this@BriefingService, a)?.second?.paragraphs?.take(2)?.joinToString(" ").orEmpty()
+                    }
+                }.take(700)
                 listOf(head, more).filter { it.isNotBlank() }.joinToString(". ")
             }
             BriefingLength.FULL -> {
-                val paras = TextCache.get(this, a)?.second?.paragraphs ?: withContext(Dispatchers.IO) {
-                    runCatching {
+                val paras = withContext(Dispatchers.IO) {
+                    TextCache.get(this@BriefingService, a)?.second?.paragraphs ?: runCatching {
                         val (shown, r) = ArticleText.loadBest(a, emptyList(), settings.home)
                         if (r is ReadResult.Text) { TextCache.put(this@BriefingService, a, shown, r); r.paragraphs } else null
                     }.getOrNull()
@@ -465,7 +487,7 @@ class BriefingService : MediaBrowserService() {
             pos = (base + t.playbackHeadPosition - head0).coerceIn(0L, n.toLong())
             if (at < n) {
                 val w = t.write(d, at, minOf(pcm.rate / 10, n - at), AudioTrack.WRITE_NON_BLOCKING)
-                if (w < 0) return false
+                if (w < 0) { playbackFailed(); return false }
                 if (w == 0) delay(15) else at += w
             } else if (pcm.done) {
                 if (pcm.failed && n == 0) {
@@ -473,8 +495,7 @@ class BriefingService : MediaBrowserService() {
                     natural = null
                     stopTrack()
                     val txt = textOf(i)
-                    val engine = tts
-                    if (txt != null && engine != null && ttsReady) { say(engine, txt); return false }
+                    if (txt != null) { say(txt); return false }
                     return true
                 }
                 // Played out when the head reaches the end or stops moving.
@@ -632,12 +653,17 @@ class BriefingService : MediaBrowserService() {
     }
 
     /** Speaks a story in the phone's voice; its last piece moves the briefing on when it ends. */
-    private fun say(engine: TextToSpeech, text: String) {
-        val chunks = text.chunked(3500).ifEmpty { listOf(" ") }
+    private suspend fun say(text: String) {
+        val engine = tts
+        val ready = engine != null && kotlinx.coroutines.withTimeoutOrNull(10_000L) { ttsReady.await() } == true
+        if (paused) return
+        if (engine == null || !ready) return playbackFailed()
+        val chunks = Speech.pieces(text, max = 3500).ifEmpty { listOf(" ") }
         Voice.prepare(engine, text.take(2000), settings.speechRate)
         chunks.forEachIndexed { i, c ->
-            val id = if (i == chunks.lastIndex) "story$index" else "part$index-$i"
-            engine.speak(c, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, id)
+            val id = if (i == chunks.lastIndex) "$utterance/end" else "$utterance/$i"
+            val queue = if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+            if (engine.speak(c, queue, null, id) == TextToSpeech.ERROR) return playbackFailed()
         }
         publish()
     }
@@ -685,6 +711,7 @@ class BriefingService : MediaBrowserService() {
     }
 
     private fun finish() {
+        utterance++
         playJob?.cancel()
         sleepJob?.cancel()
         sleepAt = 0; sleepEnd = false

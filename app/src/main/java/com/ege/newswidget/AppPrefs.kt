@@ -31,6 +31,17 @@ enum class SortMode(val labelRes: Int) {
     TOP(R.string.sort_top), POPULAR(R.string.sort_popular), RECENT(R.string.sort_recent),
 }
 
+/** Keep each card's visible date in sync with its position when sorting by time. */
+internal fun SortMode.orderStories(stories: List<List<Article>>): List<List<Article>> = when (this) {
+    SortMode.TOP -> stories
+    SortMode.POPULAR -> stories.sortedWith(
+        compareByDescending<List<Article>> { group -> group.map { it.source }.filter(String::isNotBlank).distinct().size }
+            .thenByDescending { group -> group.maxOf { it.time } },
+    )
+    SortMode.RECENT -> stories.map { group -> group.sortedByDescending { it.time } }
+        .sortedByDescending { it.first().time }
+}
+
 /** How much of each story the audio briefing reads. */
 enum class BriefingLength(val labelRes: Int) {
     HEADLINES(R.string.length_headlines), SHORT(R.string.length_short), FULL(R.string.length_full),
@@ -208,8 +219,8 @@ fun Preferences.appSettings(): AppSettings {
         // Stories now open on the outlet's site by default; earlier installs move over once.
         openMode = if (this[AK.openModeV2] == true) enumOr(this[AK.openMode], d.openMode) else d.openMode,
         mutedWords = lines(this[AK.mutedWords]),
-        readerScale = this[AK.readerScale] ?: d.readerScale,
-        speechRate = this[AK.speechRate] ?: d.speechRate,
+        readerScale = (this[AK.readerScale] ?: d.readerScale).coerceIn(70, 180),
+        speechRate = (this[AK.speechRate] ?: d.speechRate).coerceIn(50, 300),
         briefingLength = enumOr(this[AK.briefingLength], d.briefingLength),
         sort = enumOr(this[AK.sort], d.sort),
         customOutlets = lines(this[AK.customOutlets]),
@@ -234,11 +245,11 @@ fun Preferences.appSettings(): AppSettings {
         alertsFrom = this[AK.alertsFrom] ?: 0L,
         notified = lines(this[AK.notified]),
         singleBreaking = this[AK.singleBreaking] ?: d.singleBreaking,
-        alertsPerHour = this[AK.alertsPerHour] ?: d.alertsPerHour,
+        alertsPerHour = (this[AK.alertsPerHour] ?: d.alertsPerHour).coerceIn(1, 10),
         alertTimes = lines(this[AK.alertTimes]).mapNotNull { it.toLongOrNull() },
         askedNotif = this[AK.askedNotif] ?: false,
         digest = this[AK.digest] ?: d.digest,
-        digestTimes = this[AK.digestTimes]?.split(',')?.mapNotNull { it.toIntOrNull() }?.sorted() ?: d.digestTimes,
+        digestTimes = this[AK.digestTimes]?.split(',')?.mapNotNull { it.toIntOrNull()?.takeIf { time -> time in 0..1439 } }?.distinct()?.sorted() ?: d.digestTimes,
         digestRegion = Region.entries.find { it.name == this[AK.digestRegion] },
         lastDigestAt = this[AK.lastDigestAt] ?: 0L,
         lastSeen = this[AK.lastSeen] ?: 0L,
@@ -333,5 +344,20 @@ internal fun AppSettings.resetSetup(): AppSettings {
         onboarded = false, home = defaults.home, regions = defaults.regions,
         breakingRegions = defaults.breakingRegions, topics = defaults.topics,
         muted = defaults.muted, density = defaults.density, readingDefault = defaults.readingDefault,
+        openMode = defaults.openMode,
     )
+}
+
+// Derive the accepted wire types from the same keys that DataStore writes.
+internal val settingTypes by lazy {
+    androidx.datastore.preferences.core.mutablePreferencesOf().apply { putApp(AppSettings()) }
+        .asMap().entries.associate { (key, value) ->
+            key.name to when (value) {
+                is Boolean -> "b"
+                is Int -> "i"
+                is Long -> "l"
+                is String -> "s"
+                else -> error("Unsupported setting: ${key.name}")
+            }
+        }
 }

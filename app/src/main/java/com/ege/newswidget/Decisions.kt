@@ -80,7 +80,7 @@ internal fun AdPreferences() {
 
 /** Preview acknowledgements never count as a Play agreement or ad consent. */
 @Composable
-internal fun EntryGate(content: @Composable () -> Unit) {
+internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val activity = androidx.activity.compose.LocalActivity.current
     val subscribed by Premium.adFree.collectAsState()
@@ -90,6 +90,10 @@ internal fun EntryGate(content: @Composable () -> Unit) {
     var ads by remember { mutableStateOf(smoke || Decisions.value(ctx, adKey) != null) }
     val user by Account.user.collectAsState()
     var account by rememberSaveable { mutableStateOf(false) }
+    val registrationLink by Account.registrationLink.collectAsState()
+    LaunchedEffect(registrationLink) {
+        if (!onboarded && registrationLink != null) account = true
+    }
     if (terms && (ads || subscribed)) {
         if (account) {
             androidx.activity.compose.BackHandler { account = false }

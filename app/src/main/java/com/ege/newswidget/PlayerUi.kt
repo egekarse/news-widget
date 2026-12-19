@@ -58,8 +58,6 @@ private fun clock(ms: Long): String {
     return "%d:%02d".format(s / 60, s % 60)
 }
 
-private fun speedText(v: Int) = (if (v % 100 == 0) "${v / 100}" else "%.2f".format(v / 100f).trimEnd('0')) + "×"
-
 /** The small player at the bottom of every screen while something is read aloud; a tap opens the full player. */
 @Composable
 fun NowPlayingBar(modifier: Modifier = Modifier) {
@@ -81,11 +79,11 @@ fun NowPlayingBar(modifier: Modifier = Modifier) {
                     TextButton(
                         onClick = { speeds = true },
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
-                    ) { Text(speedText(b.speed)) }
+                    ) { Text(speedLabel(b.speed)) }
                     androidx.compose.material3.DropdownMenu(expanded = speeds, onDismissRequest = { speeds = false }) {
                         Voice.SPEEDS.forEach { rate ->
                             androidx.compose.material3.DropdownMenuItem(
-                                text = { Text(speedText(rate)) },
+                                text = { Text(speedLabel(rate)) },
                                 onClick = { speeds = false; Briefing.command(context, BriefingService.SPEED, rate) },
                             )
                         }
@@ -195,7 +193,7 @@ private fun PlayerSheet(onClose: () -> Unit) {
             Text(stringResource(R.string.player_speed), style = MaterialTheme.typography.titleSmall)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Voice.SPEEDS.forEach { v ->
-                    FilterChip(selected = b.speed == v, onClick = { Briefing.command(context, BriefingService.SPEED, v) }, label = { Text(speedText(v)) })
+                    FilterChip(selected = b.speed == v, onClick = { Briefing.command(context, BriefingService.SPEED, v) }, label = { Text(speedLabel(v)) })
                 }
             }
             Spacer(Modifier.height(12.dp))

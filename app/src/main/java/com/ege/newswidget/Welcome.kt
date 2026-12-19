@@ -56,7 +56,7 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
         Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 620.dp).fillMaxSize()) {
                 key(step) { Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState())
+                    Modifier.weight(1f).pageEntrance(step).verticalScroll(rememberScrollState())
                         .padding(horizontal = 22.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -92,6 +92,9 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     ) {
                         cards.forEach { topic ->
                             val selected = topic.id in s.topics
+                            val tint = androidx.compose.animation.animateColorAsState(
+                                if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+                            )
                             Surface(
                                 selected = selected,
                                 onClick = { edit { old ->
@@ -99,7 +102,8 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                                     if (ids.isEmpty()) old else old.copy(topics = ids)
                                 } },
                                 shape = RoundedCornerShape(14.dp),
-                                color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                color = tint.value,
+                                contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                             ) {
                                 Row(
                                     Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),

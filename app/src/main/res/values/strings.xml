@@ -54,7 +54,7 @@
     <string name="size_large">Large</string>
     <string name="size_huge">Huge</string>
 
-    <string name="loading">Loading…</string>
+    <string name="loading">Loading</string>
     <string name="updated_at">Updated %1$s</string>
     <string name="offline">offline</string>
     <string name="couldnt_load_region">Couldn\'t load %1$s. Tap refresh to retry.</string>
@@ -140,13 +140,14 @@
     <string name="background">Background</string>
     <string name="battery_button">Open battery settings</string>
     <string name="open_with">Open articles in</string>
+    <string name="link_unavailable">Could not open this link.</string>
     <string name="open_reader">Kesit reader</string>
     <string name="open_in_app_browser">In-app browser</string>
     <string name="open_browser">External browser</string>
     <string name="reader_listen">Listen</string>
     <string name="reader_stop">Stop</string>
     <string name="reader_open_site">Open on %1$s</string>
-    <string name="reader_site">the website</string>
+    <string name="reader_site">Open website</string>
     <string name="reader_paywall">This article is for subscribers, so only the summary shows here.</string>
     <string name="reader_unavailable">The full text isn\'t available here.</string>
     <string name="reader_settings">Reading settings</string>
@@ -159,7 +160,7 @@
     <string name="spacing_wide">Wide</string>
     <string name="reader_theme">Reader colors</string>
     <string name="rtheme_app">App</string>
-    <string name="reader_free_version">Showing the free version from %1$s.</string>
+    <string name="reader_free_version">Reading a free version from %1$s.</string>
     <string name="open_pressreader">Open PressReader</string>
     <string name="show_images">Pictures in lists</string>
     <string name="show_thumbs">Pictures (or the outlet\'s icon)</string>
@@ -170,7 +171,7 @@
     <string name="later">Later</string>
     <string name="update">Update</string>
     <string name="about">About</string>
-    <string name="version">Version: build %1$d</string>
+    <string name="version">Version %1$s</string>
     <string name="check_updates">Check for updates</string>
     <string name="up_to_date">You have the latest version.</string>
     <string name="briefing">Audio briefing</string>
@@ -194,6 +195,7 @@
     <string name="length_short">Short summary</string>
     <string name="length_full">Whole articles</string>
     <string name="sort">Sort</string>
+    <string name="sort_relevant">Most relevant</string>
     <string name="sort_top">Top picks</string>
     <string name="sort_popular">Most talked about</string>
     <string name="sort_recent">Newest first</string>
@@ -234,8 +236,8 @@
     <string name="update_check_failed">Couldn\'t check for updates. Check your connection and try again.</string>
     <string name="update_available">Update available: you have build %1$d, the latest is build %2$d.</string>
     <string name="update_latest">You\'re on the latest version (build %1$d).</string>
-    <string name="less_relevant_show">Show %1$d stories you usually skip</string>
-    <string name="less_relevant_hide">Hide the %1$d stories you usually skip</string>
+    <string name="less_relevant_show">Show more stories (%1$d)</string>
+    <string name="less_relevant_hide">Hide extra stories (%1$d)</string>
     <string name="more_like_this">More like this</string>
     <string name="less_like_this">Less like this</string>
     <string name="thanks">Got it</string>
@@ -248,8 +250,8 @@
     <string name="reset_learning">Forget what it learned</string>
     <string name="ads_blocked">%1$d blocked</string>
     <string name="ad_block">Block website ads</string>
-    <string name="single_breaking">Allow single-source alerts</string>
-    <string name="alerts_per_hour">Most breaking alerts in an hour</string>
+    <string name="single_breaking">Allow alerts from a single outlet</string>
+    <string name="alerts_per_hour">Hourly alert limit</string>
     <string name="trending">Trending</string>
     <string name="set_account">Account</string>
     <string name="set_account_sub">Sign-in, sync and account deletion</string>
@@ -288,7 +290,14 @@
     <string name="err_too_many">Too many tries. Wait a few minutes and try again.</string>
     <string name="no_account">No account? Create one</string>
     <string name="have_account">Have an account? Sign in</string>
-    <string name="wait_seconds">You can try again in %1$d seconds.</string>
+    <plurals name="wait_seconds">
+        <item quantity="one">Try again in %1$d second.</item>
+        <item quantity="other">Try again in %1$d seconds.</item>
+    </plurals>
+    <string name="translation_failed">Translation failed. Showing the original.</string>
+    <string name="translation_pack">Connect to Wi-Fi to download the language pack.</string>
+    <string name="translation_partial">Partially translated into Turkish</string>
+    <string name="playback_failed">Playback failed. Try another voice in Settings.</string>
     <string name="verify_sent">We sent a new link to %1$s.</string>
     <string name="verify_needed">Confirm your email</string>
     <string name="verify_done">I confirmed it</string>
@@ -358,19 +367,19 @@
     <string name="topic_foryou">For you</string>
     <string name="foryou_hint">For you starts from what you pick here and learns from what you read.</string>
     <string name="translating">Translating into Turkish…</string>
-    <string name="translated">Translated into Turkish on your phone</string>
+    <string name="translated">Translated into Turkish</string>
     <string name="original_language">In its original language</string>
     <string name="show_original">Show original</string>
     <string name="translate_to_turkish">Translate into Turkish</string>
     <string name="translate_title">Translate foreign news</string>
     <string name="translate_tr">Turkish</string>
     <string name="translate_off">Original language</string>
-    <string name="translate_hint">Each language downloads about 30 MB over Wi-Fi.</string>
+    <string name="translate_hint">Translation runs on your device. Each language needs a one-time download of about 30 MB over Wi-Fi.</string>
     <string name="ad_label">Ad</string>
     <string name="ad_free_title">Ad-free Kesit</string>
-    <string name="ad_free_hint">Removes Kesit ads in your feed and below stories. Publishers may still show their own ads.</string>
+    <string name="ad_free_hint">Read your feed and stories without Kesit ads. Publishers may still show ads on their sites.</string>
     <string name="ad_free_active">Your ad-free plan is active</string>
-    <string name="ad_free_unavailable">Purchases are currently unavailable. If you already subscribed, restore your purchase below.</string>
+    <string name="ad_free_unavailable">New subscriptions are currently unavailable.</string>
     <string name="ad_free_monthly">Monthly · %s</string>
     <string name="ad_free_yearly">Yearly · %s</string>
     <string name="ad_privacy">Ad privacy choices</string>
@@ -439,7 +448,7 @@
     <string name="daily_tab">Daily downloads</string>
     <string name="saved_hint">We download available article text for offline reading.</string>
     <string name="background_toggle">Allow background activity</string>
-    <string name="update_short">Kesit %1$d is ready</string>
+    <string name="update_short">Kesit 1.%1$d is ready</string>
     <string name="update_later">Later</string>
     <string name="pick_sources">Which outlets do you follow?</string>
     <string name="pick_sources_hint">Specialist outlets are added based on your topics.</string>
@@ -467,12 +476,12 @@
     <string name="remove_region">Remove %1$s</string>
     <string name="google_no_account">No Google account available on this phone. You can sign in with email.</string>
     <string name="remove_ads">Remove ads</string>
-    <string name="refreshing_news">Refreshing…</string>
+    <string name="refreshing_news">Refreshing</string>
     <string name="full_title">Show full headline</string>
     <string name="shorten_title">Collapse headline</string>
     <string name="group_feed">Your feed</string>
     <string name="group_app">App</string>
-    <string name="group_account">Account and membership</string>
+    <string name="group_account">Account and more</string>
     <string name="selected_credit">AI · %1$s</string>
     <string name="verify_owner">Verify identity</string>
     <string name="delete_google_info">Select this Google account again to verify your identity. You will confirm deletion separately.</string>
@@ -499,4 +508,6 @@
     <string name="complete_registration">Finish signing up</string>
     <string name="cancel_subscription">Cancel my subscription</string>
     <string name="link_expired">The link is invalid or has expired. Request a new link.</string>
+    <string name="pull_refresh">Pull to refresh</string>
+    <string name="release_refresh">Release to refresh</string>
 </resources>

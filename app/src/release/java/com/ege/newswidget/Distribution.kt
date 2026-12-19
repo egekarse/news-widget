@@ -14,5 +14,5 @@ internal object Distribution {
     fun test(activity: MainActivity) = Unit
     @Composable fun Startup(s: AppSettings, canShow: Boolean) = Unit
     @Composable fun Prompt(s: AppSettings) = Unit
-    @Composable fun Version() = Hint(stringResource(R.string.version, BuildConfig.VERSION_CODE))
+    @Composable fun Version() = Hint(stringResource(R.string.version, BuildConfig.VERSION_NAME))
 }

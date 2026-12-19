@@ -7,7 +7,6 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -21,7 +20,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
-import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Optional sign-in with Google. Pulse works fully without it; signed in, the user's settings,
@@ -36,7 +36,7 @@ object Account {
 
     /** Settings that belong to this phone only, so they don't travel. */
     private val LOCAL_ONLY = setOf("speaker", "alerts_from", "onboarded", "downloaded_daily", "read", "notified", "alert_times", "battery_asked_at", "update_asked_for", "update_asked_at", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
-    internal fun canSync(key: String) = key !in LOCAL_ONLY
+    internal fun canSync(key: String) = key !in LOCAL_ONLY && key in settingTypes
 
     private fun auth() = FirebaseAuth.getInstance()
     private fun doc(uid: String) = FirebaseFirestore.getInstance().collection("users").document(uid)
@@ -66,7 +66,7 @@ object Account {
         auth().signInWithCredential(googleCredential(activity)).await()
         refresh()
         // A new phone gets its settings back; a first sign-in saves this phone's.
-        if (!restore(activity)) upload(activity)
+        sync(activity, signingIn = true)
     }
 
     /** A password must be 8+ characters with both letters and numbers. */
@@ -76,7 +76,7 @@ object Account {
     suspend fun signInEmail(ctx: Context, email: String, password: String) {
         auth().signInWithEmailAndPassword(email.trim(), password).await()
         refresh()
-        if (user.value?.verified == true && !restore(ctx)) upload(ctx)
+        if (user.value?.verified == true) sync(ctx, signingIn = true)
     }
 
     // A request stores only the address and send time locally. Never persist passwords or link credentials.
@@ -148,14 +148,14 @@ object Account {
             leaveRegistration(ctx)
             refresh()
         }
-        if (!restore(ctx)) upload(ctx)
+        sync(ctx, signingIn = true)
     }
 
     /** After the user opened the link: checks again and starts syncing. */
     suspend fun checkVerified(ctx: Context): Boolean {
         auth().currentUser?.reload()?.await()
         refresh()
-        if (user.value?.verified == true) { if (!restore(ctx)) upload(ctx); return true }
+        if (user.value?.verified == true) { sync(ctx, signingIn = true); return true }
         return false
     }
 
@@ -212,51 +212,72 @@ object Account {
         }
     }
 
-    /** Saves this phone's settings to the user's record. */
-    suspend fun upload(ctx: Context) = writes.withLock {
-        val u = auth().currentUser ?: return@withLock
-        if (u.isAnonymous || !u.isEmailVerified && !usesGoogle(u)) return@withLock
+    /** An interrupted first restore must retry before a delayed save can overwrite cloud settings. */
+    suspend fun sync(ctx: Context, signingIn: Boolean = false) {
+        val u = auth().currentUser ?: return
+        if (u.isAnonymous || !u.isEmailVerified && !usesGoogle(u)) return
+        val state = ctx.getSharedPreferences("account_sync", Context.MODE_PRIVATE)
+        if (signingIn) state.edit().putBoolean("restore_first", true).apply()
+        writes.withLock {
+            check(auth().currentUser?.uid == u.uid)
+            if (state.getBoolean("restore_first", false)) {
+                val restored = withContext(Dispatchers.IO) {
+                    val found = restore(ctx, u.uid)
+                    check(auth().currentUser?.uid == u.uid)
+                    state.edit().remove("restore_first").apply()
+                    found
+                }
+                if (restored) return@withLock
+            }
+            withContext(Dispatchers.IO) { upload(ctx, u.uid) }
+        }
+    }
+
+    private suspend fun upload(ctx: Context, uid: String) {
         val prefs = ctx.appStore.data.first().asMap()
         val settings = JSONObject()
         prefs.forEach { (k, v) ->
             if (!canSync(k.name)) return@forEach
-            val tag = when (v) { is Boolean -> "b"; is Int -> "i"; is Long -> "l"; is Float -> "f"; else -> "s" }
+            val tag = settingTypes.getValue(k.name)
             settings.put(k.name, JSONObject().put("t", tag).put("v", v.toString()))
         }
-        val learned = runCatching { File(ctx.filesDir, "interests.json").readText() }.getOrDefault("")
+        val learned = Interests.snapshot(ctx)
         val now = System.currentTimeMillis()
-        doc(u.uid).set(
+        check(auth().currentUser?.uid == uid)
+        doc(uid).set(
             mapOf("settings" to settings.toString(), "interests" to learned, "updatedAt" to now),
             SetOptions.merge(),
         ).await()
-        lastSync.value = now
+        if (auth().currentUser?.uid == uid) lastSync.value = now
     }
 
     /** Puts the user's saved settings on this phone. False if there's nothing saved yet. */
-    suspend fun restore(ctx: Context): Boolean {
-        val u = auth().currentUser ?: return false
-        val snap = doc(u.uid).get().await()
+    private suspend fun restore(ctx: Context, uid: String): Boolean {
+        val snap = doc(uid).get(com.google.firebase.firestore.Source.SERVER).await()
+        check(auth().currentUser?.uid == uid)
         val raw = snap.getString("settings") ?: return false
         val settings = JSONObject(raw)
         ctx.appStore.edit { p ->
+            check(auth().currentUser?.uid == uid)
             settings.keys().forEach { k ->
                 if (!canSync(k)) return@forEach
-                val o = settings.getJSONObject(k)
+                val o = settings.optJSONObject(k) ?: return@forEach
+                if (o.optString("t") != settingTypes[k] || o.isNull("v")) return@forEach
                 val v = o.getString("v")
                 runCatching {
                     when (o.getString("t")) {
-                        "b" -> p[booleanPreferencesKey(k)] = v.toBoolean()
+                        "b" -> p[booleanPreferencesKey(k)] = v.toBooleanStrict()
                         "i" -> p[intPreferencesKey(k)] = v.toInt()
                         "l" -> p[longPreferencesKey(k)] = v.toLong()
-                        "f" -> p[floatPreferencesKey(k)] = v.toFloat()
-                        else -> p[stringPreferencesKey(k)] = v
+                        "s" -> p[stringPreferencesKey(k)] = v
+                        else -> Unit
                     }
                 }
             }
         }
         snap.getString("interests")?.takeIf { it.isNotBlank() }?.let {
-            File(ctx.filesDir, "interests.json").writeText(it)
-            Interests.reload(ctx)
+            check(auth().currentUser?.uid == uid)
+            Interests.restore(ctx, it)
         }
         lastSync.value = snap.getLong("updatedAt") ?: System.currentTimeMillis()
         return true
