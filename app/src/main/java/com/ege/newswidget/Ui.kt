@@ -98,6 +98,7 @@ internal fun AppSheet(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AppFullScreenDialog(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
     val density = LocalDensity.current
