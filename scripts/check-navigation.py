@@ -164,6 +164,9 @@ def main():
         find("More")
         screenshot("world-mixed")
         find(international, tap=True)
+        for line in adb("logcat", "-d", "-s", "PulseTest:I").decode(errors="replace").splitlines():
+            if "afterMs=" in line:
+                print(line, flush=True)
         find("Menu", tap=True)
         find("Edit categories", tap=True)
         find("Categories and personalisation")
@@ -449,13 +452,21 @@ def main():
         find(terms_label, tap=True)
         x, y, r, b = find("Kapat", control=True)
         assert b <= 1012 and b-y >= 96 and r <= 640, (x, y, r, b)
-        for _ in range(24):
-            adb("shell", "input", "swipe", "330", "760", "330", "260", "130")
-        time.sleep(1)
+        # At 150% the text occupies many more viewports. Stop at the actual
+        # last clause instead of assuming a fixed number of small flings.
+        for _ in range(14):
+            for _ in range(10):
+                adb("shell", "input", "swipe", "330", "790", "330", "190", "150")
+            time.sleep(.6)
+            find("Kapat", control=True)
+            if "8.2. Kişisel verilerin" in adb("exec-out", "cat", "/sdcard/window.xml").decode():
+                adb("shell", "input", "swipe", "330", "790", "330", "190", "160")
+                time.sleep(.7)
+                break
         screenshot("compact-terms-end")
         assert find("Kapat", control=True) == (x, y, r, b)
         assert "8.2. Kişisel verilerin" in adb("exec-out", "cat", "/sdcard/window.xml").decode()
-        print(adb("logcat", "-d", "-s", "PulseTest:I").decode(errors="replace").split("feed first")[-1][-1200:])
+
     except Exception:
         print(adb("logcat", "-d", "-b", "crash", "-t", "60").decode(errors="replace"))
         print(adb("shell", "dumpsys", "activity", "exit-info", PACKAGE).decode(errors="replace")[:2000])
