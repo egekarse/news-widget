@@ -1,6 +1,12 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -34,6 +40,38 @@ internal fun ArticleOpeningPicker(s: AppSettings, edit: ((AppSettings) -> AppSet
     if (s.openMode == OpenMode.READER) {
         SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { value ->
             edit { it.copy(readingDefault = value) }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AppTextSizePicker(s: AppSettings, change: (TextSize) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.text_size)
+    Row(Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = 52.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(s.appTextSize.labelRes), color = MaterialTheme.colorScheme.primary)
+        Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (open) {
+        AppSheet(onDismissRequest = { open = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
+                .padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                val compact = s.density == 2
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.text_size_example), fontWeight = FontWeight.SemiBold,
+                            fontSize = (if (compact) 15 else 17).sp, lineHeight = (if (compact) 20 else 23).sp)
+                        Text(stringResource(R.string.app_name), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                ChoiceChips(TextSize.entries, s.appTextSize, { stringResource(it.labelRes) }, change)
+                Button(onClick = { open = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ok)) }
+            }
         }
     }
 }
@@ -93,7 +131,7 @@ internal fun FollowDialog(a: Article, close: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var word by rememberSaveable(a.link) { mutableStateOf("") }
-    AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.follow_story)) },
+    AppAlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.follow_story)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(a.title, style = MaterialTheme.typography.titleSmall)

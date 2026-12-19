@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -139,8 +138,8 @@ private fun PlayerSheet(onClose: () -> Unit) {
     val context = LocalContext.current
     val st by Briefing.state.collectAsState()
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet) {
-        val b = st ?: run { LaunchedEffect(Unit) { onClose() }; return@ModalBottomSheet }
+    AppSheet(onDismissRequest = onClose, sheetState = sheet) {
+        val b = st ?: run { LaunchedEffect(Unit) { onClose() }; return@AppSheet }
         val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(horizontal = if (compact) 12.dp else 24.dp).padding(bottom = 24.dp)) {

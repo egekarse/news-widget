@@ -29,6 +29,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,14 +50,74 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun AppTheme(mode: AppThemeMode = AppThemeMode.WALLPAPER, content: @Composable () -> Unit) {
+private fun storedTextSize(): TextSize {
+    val context = LocalContext.current
+    val sizes = remember(context) { context.appStore.data.map { it.appTextSize() }.distinctUntilChanged() }
+    return sizes.collectAsState(initial = TextSize.NORMAL).value
+}
+
+@Composable
+fun AppTheme(
+    mode: AppThemeMode = AppThemeMode.WALLPAPER,
+    textSize: TextSize = storedTextSize(),
+    content: @Composable () -> Unit,
+) {
     val dark = when (mode) {
         AppThemeMode.WALLPAPER -> isSystemInDarkTheme()
         AppThemeMode.LIGHT -> false
         AppThemeMode.DARK, AppThemeMode.BLACK -> true
     }
     val scheme = kesitColors(dark, mode == AppThemeMode.BLACK)
-    MaterialTheme(colorScheme = scheme, content = content)
+    // Keep Android's text preference and the original dp scale for layout and touch targets.
+    val system = LocalDensity.current
+    val adjusted = remember(system, textSize) {
+        if (textSize == TextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
+    }
+    CompositionLocalProvider(LocalDensity provides adjusted) {
+        MaterialTheme(colorScheme = scheme, content = content)
+    }
+}
+
+// A dialog gets a separate Compose root with Android's density. Carry the host's
+// density into it once, including when the user is resizing the preview itself.
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun AppSheet(
+    onDismissRequest: () -> Unit,
+    sheetState: androidx.compose.material3.SheetState,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    val density = LocalDensity.current
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState) {
+        CompositionLocalProvider(LocalDensity provides density) { content() }
+    }
+}
+
+@Composable
+internal fun AppFullScreenDialog(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) { CompositionLocalProvider(LocalDensity provides density, content = content) }
+}
+
+@Composable
+internal fun AppAlertDialog(
+    onDismissRequest: () -> Unit,
+    title: @Composable () -> Unit,
+    text: @Composable () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: @Composable () -> Unit = {},
+) {
+    val density = LocalDensity.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { CompositionLocalProvider(LocalDensity provides density, content = title) },
+        text = { CompositionLocalProvider(LocalDensity provides density, content = text) },
+        confirmButton = { CompositionLocalProvider(LocalDensity provides density, content = confirmButton) },
+        dismissButton = { CompositionLocalProvider(LocalDensity provides density, content = dismissButton) },
+    )
 }
 
 @Composable
@@ -157,7 +224,7 @@ val OFFERED_REGIONS = listOf(
 @Composable
 fun AddCountryDialog(selected: List<Region>, onDismiss: () -> Unit, onAdd: (Region) -> Unit) {
     val left = (listOf(Region.TURKIYE, Region.WORLD) + OFFERED_REGIONS).filter { it !in selected }
-    androidx.compose.material3.AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add_country)) },
         text = {

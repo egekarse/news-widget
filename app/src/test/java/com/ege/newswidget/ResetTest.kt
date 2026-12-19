@@ -1,9 +1,29 @@
 package com.ege.newswidget
 
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
 import org.junit.Assert.*
 import org.junit.Test
 
 class ResetTest {
+    @Test fun appTypeIsLocalAndIndependentOfReaderAndWidget() {
+        val key = stringPreferencesKey("app_text_size")
+        val prefs = mutablePreferencesOf(intPreferencesKey("reader_scale") to 120, stringPreferencesKey("text_size") to "HUGE")
+        assertEquals(TextSize.NORMAL, prefs.appSettings().appTextSize)
+        prefs[key] = "INVALID"
+        assertEquals(TextSize.NORMAL, prefs.appSettings().appTextSize)
+        for (size in TextSize.entries) {
+            prefs[key] = size.name
+            val s = prefs.appSettings()
+            assertEquals(size, s.appTextSize)
+            assertEquals(120, s.readerScale)
+            assertEquals(TextSize.HUGE, prefs.widgetSettings().textSize)
+        }
+        assertEquals("s", settingTypes["app_text_size"])
+        assertFalse(Account.canSync("app_text_size"))
+    }
+
     @Test fun homeIsFirstAndNeverDuplicated() {
         val s = AppSettings(home = Region.USA, regions = listOf(Region.WORLD, Region.USA, Region.WORLD))
         assertEquals(listOf(Region.USA, Region.WORLD), s.tabs())

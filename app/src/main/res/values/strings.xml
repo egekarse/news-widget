@@ -71,6 +71,7 @@
     <string name="layout">Layout</string>
     <string name="theme">Theme</string>
     <string name="opacity">Background opacity: %1$d%%</string>
+    <string name="text_size_example">Five walks to try this weekend</string>
     <string name="text_size">Text size</string>
     <string name="show">Show</string>
     <string name="show_header">Header with title and buttons</string>
@@ -139,6 +140,7 @@
     <string name="past_week">Past week</string>
     <string name="background">Background</string>
     <string name="battery_button">Open battery settings</string>
+    <string name="next_open_with">Open future articles in</string>
     <string name="open_with">Open articles in</string>
     <string name="link_unavailable">Could not open this link.</string>
     <string name="open_reader">Kesit reader</string>

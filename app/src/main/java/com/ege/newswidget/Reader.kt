@@ -30,7 +30,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -283,6 +282,24 @@ private fun openPressReader(context: android.content.Context) {
     runCatching { context.startActivity(launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
+/** Keep the byline, summary, buttons and Aa controls legible even when the app uses the opposite theme. */
+@Composable
+internal fun ReaderAppearance(theme: ReaderTheme, content: @Composable () -> Unit) {
+    val app = MaterialTheme.colorScheme
+    val scheme = remember(app, theme) {
+        val bg = theme.bg
+        val fg = theme.fg
+        if (bg == null || fg == null) app else {
+            val colors = kesitColors(dark = theme != ReaderTheme.PAPER, black = theme == ReaderTheme.BLACK)
+            colors.copy(
+                background = Color(bg), onBackground = Color(fg), surface = Color(bg), onSurface = Color(fg),
+                surfaceContainerLow = androidx.compose.ui.graphics.lerp(Color(bg), Color(fg), .07f),
+            )
+        }
+    }
+    MaterialTheme(colorScheme = scheme, content = content)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderScreen(
@@ -298,7 +315,7 @@ fun ReaderScreen(
         Briefing.state.map { it?.link == article.link && Briefing.kind == Briefing.Kind.ARTICLE }.distinctUntilChanged()
     }.collectAsState(initial = Briefing.isReading(article.link))
     var sheet by remember { mutableStateOf(false) }
-    var readingMode by remember(article.link) { mutableStateOf(s.readingDefault) }
+    var readingMode by androidx.compose.runtime.saveable.rememberSaveable(article.link, s.readingDefault) { mutableStateOf(s.readingDefault) }
     LaunchedEffect(article.link) {
         // A deterministic slow page for the emulator's loading-state screenshot only.
         if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) delay(9_000)
@@ -369,12 +386,12 @@ fun ReaderScreen(
     val showResult = if (foreign && turkish) tr?.second ?: result else result
     val showTitle = if (foreign && turkish) tr?.first ?: shown.title else shown.title
 
-    // Article view: app colors with pictures. Reading mode: the reader settings, text only.
-    val bg = (if (readingMode) s.readerTheme.bg?.let { Color(it) } else null) ?: MaterialTheme.colorScheme.background
-    val fg = (if (readingMode) s.readerTheme.fg?.let { Color(it) } else null) ?: MaterialTheme.colorScheme.onBackground
-    val family = if (readingMode && s.readerFont == ReaderFont.SERIF) FontFamily.Serif else FontFamily.SansSerif
+    // The article/reading toggle controls images only. Aa applies in both modes.
+    val bg = MaterialTheme.colorScheme.background
+    val fg = MaterialTheme.colorScheme.onBackground
+    val family = if (s.readerFont == ReaderFont.SERIF) FontFamily.Serif else FontFamily.SansSerif
     val size = 18f * s.readerScale / 100f
-    val spacing = if (readingMode) s.readerSpacing.factor else ReaderSpacing.NORMAL.factor
+    val spacing = s.readerSpacing.factor
     val body = TextStyle(fontSize = size.sp, lineHeight = (size * spacing).sp, fontFamily = family, color = fg)
     val openSite = if (shown.source.isBlank()) stringResource(R.string.reader_site)
         else stringResource(R.string.reader_open_site, shown.source)
@@ -455,7 +472,7 @@ fun ReaderScreen(
                 }
                 Text(
                     showTitle,
-                    style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * 1.85f).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),
+                    style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * (spacing + .30f)).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),
                 )
             }
             if (foreign) item(key = "translate") {
@@ -512,7 +529,7 @@ fun ReaderScreen(
                                 color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 4.dp),
                             )
                             if (open && sum == null && !failed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                            if (open && sum != null) StreamingSummary(sum, size = (size * .84f).coerceAtLeast(14f), family = family)
+                            if (open && sum != null) StreamingSummary(sum, size = (size * .84f).coerceAtLeast(14f), family = family, spacing = spacing - .13f)
                         }
                     }
                 }
@@ -583,7 +600,8 @@ fun ReaderScreen(
     }
 
     if (sheet) {
-        ModalBottomSheet(onDismissRequest = { sheet = false }) {
+        AppSheet(onDismissRequest = { sheet = false },
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
                 Text(stringResource(R.string.reader_settings), style = MaterialTheme.typography.titleMedium)
@@ -603,9 +621,12 @@ fun ReaderScreen(
                     swatch = { t -> t.bg?.let { Color(it) } },
                 )
                 SectionTitle(stringResource(R.string.listen_speed))
-                ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
+                ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v ->
+                    if (speaking) Briefing.command(context, BriefingService.SPEED, v)
+                    else edit { it.copy(speechRate = v) }
+                })
                 SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
-                SectionTitle(stringResource(R.string.open_with))
+                SectionTitle(stringResource(R.string.next_open_with))
                 ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
             }
         }
@@ -664,7 +685,7 @@ private fun ReaderFeedback(article: Article) {
 
 @Composable
 internal fun StreamingSummary(
-    text: String, modifier: Modifier = Modifier, size: Float = 15f, family: FontFamily? = null,
+    text: String, modifier: Modifier = Modifier, size: Float = 15f, family: FontFamily? = null, spacing: Float = 1.42f,
 ) {
     // Normalise only when a chunk arrives. A new bullet never shifts earlier lines to the right.
     val points = remember(text) { AiSummary.points(text).take(5) }
@@ -684,7 +705,7 @@ internal fun StreamingSummary(
         }
     }
     val style = MaterialTheme.typography.bodyMedium.copy(
-        fontSize = size.sp, lineHeight = (size * 1.42f).sp, fontFamily = family,
+        fontSize = size.sp, lineHeight = (size * spacing).sp, fontFamily = family,
         color = MaterialTheme.colorScheme.onSurface,
     )
     Column(modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {

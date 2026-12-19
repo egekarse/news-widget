@@ -201,7 +201,7 @@ class MainActivity : ComponentActivity() {
                 AdBlock.enabled = s.adBlock
                 AiSummary.enabled = s.aiSummary
                 Interests.enabled = s.personalize
-                AppTheme(s.theme) {
+                AppTheme(s.theme, s.appTextSize) {
                     EntryGate(onboarded = s.onboarded) {
                         if (s.onboarded) Background(s)
                         var firstTour by rememberSaveable { mutableStateOf(!s.onboarded) }
@@ -693,7 +693,7 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
         var proof by remember(u) { mutableStateOf<Account.DeletionProof?>(null) }
         var error by remember(u) { mutableStateOf(false) }
         var playError by remember(u) { mutableStateOf(false) }
-        androidx.compose.material3.AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { if (!busy) confirmDelete = false },
             title = { Text(stringResource(if (proof == null) R.string.verify_owner else R.string.delete_account)) },
             text = {
@@ -780,7 +780,7 @@ private fun BatteryPrompt(s: AppSettings) {
         dismissed = true
         scope.launch { context.editApp { it.copy(batteryAskedAt = System.currentTimeMillis()) } }
     }
-    androidx.compose.material3.AlertDialog(
+    AppAlertDialog(
         onDismissRequest = { later() },
         title = { Text(stringResource(R.string.battery_prompt_title)) },
         text = { Text(stringResource(R.string.battery_prompt_text), Modifier.verticalScroll(rememberScrollState())) },
@@ -886,7 +886,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var showPlans by rememberSaveable { mutableStateOf(false) }
     val openPlans = remember { { showPlans = true } }
     if (showPlans && opened == null) {
-        androidx.compose.material3.ModalBottomSheet(
+        AppSheet(
             onDismissRequest = { showPlans = false },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
@@ -1083,13 +1083,15 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                                 val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
                                 val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
                                     ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
-                                ReaderScreen(
-                                    a, readingOthers, s, saved = s.saved.any { it.link == a.link },
-                                    onBack = { screen = backTo }, onOpenSite = actions::openSite,
-                                    onShare = actions::share, onSave = { actions.toggleSave(it) },
-                                    next = next?.first(),
-                                    onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
-                                )
+                                ReaderAppearance(s.readerTheme) {
+                                    ReaderScreen(
+                                        a, readingOthers, s, saved = s.saved.any { it.link == a.link },
+                                        onBack = { screen = backTo }, onOpenSite = actions::openSite,
+                                        onShare = actions::share, onSave = { actions.toggleSave(it) },
+                                        next = next?.first(),
+                                        onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
+                                    )
+                                }
                             }
                         }
                     }
@@ -1610,8 +1612,8 @@ private fun ArticleRow(
                 newSince > 0 && a.time in 1..newSince
             val updateText = if (updated) stringResource(R.string.coverage_update) else ""
             val browse = actions.canBrowse(a)
-            val meta = remember(a.source, browse, a.time, updateText, System.currentTimeMillis() / 60_000, androidx.compose.ui.platform.LocalConfiguration.current.locales) {
-                listOf(if (browse) a.source + " ›" else a.source, timeAgo(a.time), updateText).filter { it.isNotBlank() }.joinToString(" · ")
+            val meta = remember(a.source, a.time, updateText, System.currentTimeMillis() / 60_000, androidx.compose.ui.platform.LocalConfiguration.current.locales) {
+                listOf(a.source, timeAgo(a.time), updateText).filter { it.isNotBlank() }.joinToString(" · ")
             }
             val sources = remember(others, a.source) {
                 others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
@@ -1630,12 +1632,13 @@ private fun ArticleRow(
                         verticalAlignment = Alignment.CenterVertically) {
                         OutletLogo(a, showImages)
                         val accent = MaterialTheme.colorScheme.secondary
-                        val byline = remember(credit, browse, accent) {
+                        val byline = remember(credit, a.source, browse, accent) {
                             androidx.compose.ui.text.buildAnnotatedString {
                                 append(credit)
-                                val end = credit.indexOf(" ›")
-                                if (browse && end >= 0) addStyle(androidx.compose.ui.text.SpanStyle(
-                                    fontWeight = FontWeight.Medium, color = accent), 0, end + 2)
+                                val start = credit.indexOf(meta)
+                                if (browse && start >= 0) addStyle(androidx.compose.ui.text.SpanStyle(
+                                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                    fontWeight = FontWeight.Medium, color = accent), start, start + a.source.length)
                             }
                         }
                         Text(byline, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -1661,7 +1664,8 @@ private fun ArticleRow(
                                 onClickLabel = stringResource(R.string.outlet_news, o.source)
                             ) { actions.browse(o) }.heightIn(min = 36.dp) else Modifier, verticalAlignment = Alignment.CenterVertically) {
                                 OutletLogo(o, showImages)
-                                Text(if (actions.canBrowse(o)) o.source + " ›" else o.source,
+                                Text(o.source,
+                                    textDecoration = if (actions.canBrowse(o)) androidx.compose.ui.text.style.TextDecoration.Underline else null,
                                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                             }
                             Text(o.title, style = MaterialTheme.typography.bodyMedium)
@@ -2047,6 +2051,7 @@ private fun AppSettingsScreen(
                     )
                 }
                 if (showsPage(page, "READING")) {
+                    AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } }
                     DensityPicker(s) { v -> edit { it.copy(density = v) } }
                     if (s.density == 1) SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
                     ArticleOpeningPicker(s) { edit(it) }
@@ -2175,7 +2180,7 @@ private fun AppSettingsScreen(
                     }
                     var confirmReset by rememberSaveable { mutableStateOf(false) }
                     OutlinedButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.reset_setup)) }
-                    if (confirmReset) androidx.compose.material3.AlertDialog(
+                    if (confirmReset) AppAlertDialog(
                         onDismissRequest = { confirmReset = false },
                         title = { Text(stringResource(R.string.reset_setup)) },
                         text = { Text(stringResource(R.string.reset_setup_detail), Modifier.verticalScroll(rememberScrollState())) },
@@ -2243,7 +2248,7 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     TextButton(enabled = !busy, onClick = { choosing = true }) {
         Text("${region.flag} ${regionName(region)}  ▾")
     }
-    if (choosing) androidx.compose.material3.AlertDialog(
+    if (choosing) AppAlertDialog(
         onDismissRequest = { choosing = false },
         title = { Text(stringResource(R.string.home_country)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
