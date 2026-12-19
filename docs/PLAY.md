@@ -16,7 +16,7 @@ Gerçek reklam geliri henüz ölçülmedi. Örnek ayda 15 gün × 2 oturum × (a
 ## Yayın sırası
 
 1. Avukat onayından sonra kimlik ve iletişim alanlarını, aktarım dayanaklarını, silme sürelerini ve web bağlantılarını iki dilde tamamla. Gizlilik ve hesap silme sayfalarını herkese açık HTTPS adreslerinde doğrula. Metin değişikliğinde Decisions.version içinde ilgili kararın sürümünü güncelle.
-2. Üretim AdMob uygulama ve birim kimliklerini yapılandır. Testleri test kimlikleriyle yap. UMP, rızanın geri alınması ve reklamsız abonede reklam isteği oluşmamasını doğrula.
+2. AdMob uygulama ve yerel reklam birimi kimliklerini aynı yayıncıdan al. Mağaza derlemesi için ikisini birlikte Gradle özellikleri olarak tanımla (`admobAppId` ve `admobNativeUnitId`). GitHub ve debug paketleri her zaman Google test kimliklerini kullanır. Özellikler verilmediyse Play de test kimlikleriyle derlenir. Üretime çıkmadan önce son pakette gerçek kimlikleri doğrula. Testleri test kimlikleriyle yap. UMP, rızanın geri alınması ve reklamsız abonede reklam isteği oluşmamasını doğrula.
 3. Play App Signing ve ayrı yükleme anahtarı kullan. GitHub APK'sının debug sertifikasını kullanma. Play sertifikasını Firebase ve App Check'e kaydet. Üretim Firestore kurallarını ve veri silme işlemlerini doğrula.
 4. Artan sürüm koduyla bundleRelease çalıştır. API 36, 16 KB sayfa uyumu, cihaz raporu, veri güvenliği, hedef kitle, haber uygulaması beyanı ve içerik haklarını kontrol et.
 5. Dahili testte satın alma, bekleyen ödeme, iade, sona erme, geri yükleme ve çevrimdışı erişimi dene. Yetkiyi sunucuda doğrula. Abonelik şartlarını ve sipariş teyidini kalıcı veri saklayıcısıyla iletme sürecini denetle.

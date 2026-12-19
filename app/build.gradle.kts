@@ -9,6 +9,16 @@ plugins {
 
 val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
+val sampleAppId = "ca-app-pub-3940256099942544~3347511713"
+val sampleNativeId = "ca-app-pub-3940256099942544/2247696110"
+val playAppId = providers.gradleProperty("admobAppId").getOrElse(sampleAppId)
+val playNativeId = providers.gradleProperty("admobNativeUnitId").getOrElse(sampleNativeId)
+require(playAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) &&
+    playNativeId.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}")) &&
+    playAppId.substringBefore('~') == playNativeId.substringBefore('/')) {
+    "Provide a matching AdMob app and native unit pair for Play."
+}
+
 android {
     namespace = "com.ege.newswidget"
     compileSdk = 36
@@ -19,6 +29,8 @@ android {
         targetSdk = 36
         versionCode = buildNumber
         versionName = "1.$buildNumber"
+        manifestPlaceholders["admobAppId"] = sampleAppId
+        buildConfigField("String", "ADMOB_NATIVE_UNIT", "\"$sampleNativeId\"")
         // Phones (arm64) and the test emulator only, to keep the voice engine's native code small.
         if (!providers.gradleProperty("githubApks").isPresent) ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
@@ -40,6 +52,29 @@ android {
             val ks = file("signing.keystore")
             if (ks.exists()) storeFile = ks
         }
+    }
+
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // GitHub has release-mode rendering but keeps the updater and test ads.
+        create("github") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+            matchingFallbacks += "release"
+        }
+        getByName("release") {
+            manifestPlaceholders["admobAppId"] = playAppId
+            buildConfigField("String", "ADMOB_NATIVE_UNIT", "\"$playNativeId\"")
+        }
+    }
+    sourceSets.getByName("github") {
+        java.srcDir("src/debug/java")
+        manifest.srcFile("src/debug/AndroidManifest.xml")
     }
 
     compileOptions {

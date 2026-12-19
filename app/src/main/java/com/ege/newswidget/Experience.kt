@@ -174,7 +174,7 @@ internal fun AdFreeSection() {
                 }
             }
         }
-        if (canBuy) {
+        if (canBuy && plan != null && activity != null && offer != null) {
             LegalLink(Legal.PLAN, asRow = true)
             Row(Modifier.fillMaxWidth().toggleable(agreed, role = Role.Checkbox) { agreed = it }.heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically) {
@@ -182,10 +182,11 @@ internal fun AdFreeSection() {
                 Text(stringResource(R.string.accept_plan), style = MaterialTheme.typography.bodySmall)
             }
             Button(onClick = {
-                if (plan != null && activity != null && offer != null) Premium.buy(activity, plan, offer.first)
+                Premium.buy(activity, plan, offer)
             }, enabled = agreed && !loadingPlans && status != R.string.plan_loading,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(stringResource(R.string.plan_continue))
+                val label = if (plan == Premium.MONTHLY) R.string.subscribe_monthly else R.string.subscribe_yearly
+                Text(stringResource(label, offer.second), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
         if (subscribed) SubscriptionManagement()

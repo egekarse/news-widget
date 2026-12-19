@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,11 +55,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  * of an article. None in the widget, notifications or the player, and no full-screen ads. Google's consent form comes
  * first where the law asks for it; without consent the ads aren't personalised. Ad-free subscribers see none.
  *
- * Google's test ad units until Pulse has its own AdMob account: swap [NATIVE_UNIT] and the APPLICATION_ID in the
- * manifest then.
+ * Debug and GitHub always use Google's test IDs. Play IDs are supplied at build time.
  */
 object Ads {
-    const val NATIVE_UNIT = "ca-app-pub-3940256099942544/2247696110"
+    const val NATIVE_UNIT = BuildConfig.ADMOB_NATIVE_UNIT
     /** Lists show an ad after every this many stories. */
     const val EVERY = 7
 
@@ -101,20 +101,26 @@ fun NativeAdSlot(modifier: Modifier = Modifier) {
     if (!ready || adFree) return
     val personalised by Ads.personalised.collectAsState()
     var ad by remember(personalised) { mutableStateOf<NativeAd?>(null) }
+    val scope = rememberCoroutineScope()
     DisposableEffect(personalised) {
         var alive = true
-        AdLoader.Builder(context, Ads.NATIVE_UNIT)
-            .forNativeAd { n -> if (alive) ad = n else n.destroy() }
-            .withAdListener(object : AdListener() { override fun onAdFailedToLoad(e: LoadAdError) {} })
-            .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
-            .build()
-            .loadAd(AdRequest.Builder().apply {
-                if (!personalised || BuildConfig.DEBUG) {
-                    val options = android.os.Bundle().apply { putString("npa", "1") }
-                    addNetworkExtrasBundle(com.google.ads.mediation.admob.AdMobAdapter::class.java, options)
-                }
-            }.build())
-        onDispose { alive = false; ad?.destroy() }
+        // Don't initialise a native view for every slot passed during a fling.
+        val load = scope.launch {
+            kotlinx.coroutines.delay(350)
+            if (!Ads.shows() || Ads.personalised.value != personalised) return@launch
+            AdLoader.Builder(context, Ads.NATIVE_UNIT)
+                .forNativeAd { n -> if (alive) ad = n else n.destroy() }
+                .withAdListener(object : AdListener() { override fun onAdFailedToLoad(e: LoadAdError) {} })
+                .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
+                .build()
+                .loadAd(AdRequest.Builder().apply {
+                    if (!personalised || testDistribution) {
+                        val options = android.os.Bundle().apply { putString("npa", "1") }
+                        addNetworkExtrasBundle(com.google.ads.mediation.admob.AdMobAdapter::class.java, options)
+                    }
+                }.build())
+        }
+        onDispose { alive = false; load.cancel(); ad?.destroy() }
     }
     val n = ad ?: return
     val fg = MaterialTheme.colorScheme.onSurface.toArgb()

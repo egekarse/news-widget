@@ -21,7 +21,7 @@ internal class FeedRequests(private val now: () -> Long = { System.nanoTime() / 
     private val slots = LinkedHashMap<String, Slot>(64, .75f, true)
     private var used = 0L
 
-    suspend fun load(key: String, fetch: () -> List<Article>): List<Article> {
+    suspend fun load(key: String, fetch: suspend () -> List<Article>): List<Article> {
         val slot = synchronized(slots) {
             slots.getOrPut(key) { Slot() }.also { trim() }
         }

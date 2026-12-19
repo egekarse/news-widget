@@ -50,29 +50,26 @@ object Breaking {
 
     fun norm(s: String) = s.replace('İ', 'i').lowercase(Locale.ROOT)
 
-    /**
-     * Whether a headline carries a breaking label, like "SON DAKİKA | ..." or "... - Son dakika",
-     * and not words like "son dakikada" (at the last minute) inside the sentence.
-     */
-    fun isMarked(title: String): Boolean {
-        val t = norm(title).trim()
-        return MARKERS.any { m ->
-            val q = Regex.escape(m)
-            Regex("^(\\W*)$q(\\s*(haber(i|leri)?))?(\\s*[:|!\\-–—.]|\\s*$)").containsMatchIn(t) ||
-                Regex("[:|\\-–—]\\s*$q\\s*$").containsMatchIn(t) ||
-                Regex("[\\[(]$q[\\])]").containsMatchIn(t)
-        }
+    private val markerRegex by lazy {
+        val label = MARKERS.joinToString("|", "(?:", ")") { Regex.escape(it) }
+        Regex("""^\W*$label(?:\s*haber(?:i|leri)?)?(?:\s*[:|!\-–—.]|\s*$)|[:|\-–—]\s*$label\s*$|[\[(]$label[\])]""")
     }
+    private val wordSeparator = Regex("""[^\p{L}\p{N}]+""")
+
+    /** A breaking label, not "son dakikada" in the middle of a sentence. */
+    fun isMarked(title: String) = markerRegex.containsMatchIn(norm(title).trim())
 
     /** Main words of a headline, cut to 6 letters so "Erdoğan'ın" and "Erdoğan" match. */
-    fun words(title: String) = norm(title).split(Regex("[^\\p{L}\\p{N}]+"))
+    fun words(title: String) = norm(title).split(wordSeparator)
         .filter { it.length >= 4 && it !in STOP }.map { it.take(6) }.toSet()
 
     /** Whether two headlines look like the same story. */
     fun sameStory(a: Article, b: Article): Boolean {
-        val wa = words(a.title); val wb = words(b.title)
-        return wa.size >= 2 && wb.size >= 2 && similar(wa, wb)
+        return sameStory(words(a.title), words(b.title))
     }
+
+    internal fun sameStory(wa: Set<String>, wb: Set<String>) =
+        wa.size >= 2 && wb.size >= 2 && similar(wa, wb)
 
     // Procedural phrases frequently recur across unrelated cases on the same day.
     private val boilerplate = setOf("yasa", "dışı", "bahis", "operas", "gözalt", "soruşt", "tutukl",
@@ -285,16 +282,18 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val quiet = s.quietNights && (hour >= 23 || hour < 7)
         val fresh = mutableListOf<List<Article>>()
         // Stories already alerted, so the same story from another outlet doesn't alert again.
-        val recent = s.notified.filterNot { it.startsWith("url:") }.takeLast(80).map { Article(it, "", "", 0) }
+        val recent = s.notified.filterNot { it.startsWith("url:") }.takeLast(80)
+            .map { Breaking.words(Breaking.cleanTitle(it)) }.toMutableList()
         val groups = coroutineScope {
             s.breakingRegions.distinct().map { r -> async { Breaking.find(r, s, now) } }.awaitAll()
         }
         for (region in groups) {
             for (story in region) {
                 val keys = story.flatMap(Breaking::alertKeys)
-                val again = keys.any { it in seen } ||
-                    story.any { a -> (recent + fresh.flatten()).any { Breaking.sameStory(Article(Breaking.norm(Breaking.cleanTitle(a.title)), "", "", 0), Article(Breaking.norm(Breaking.cleanTitle(it.title)), "", "", 0)) } }
-                if (!again) {
+                if (keys.any { it in seen }) continue
+                val terms = story.map { Breaking.words(Breaking.cleanTitle(it.title)) }
+                if (terms.none { words -> recent.any { Breaking.sameStory(words, it) } }) {
+                    recent.addAll(terms)
                     fresh += story
                     seen += keys
                 }

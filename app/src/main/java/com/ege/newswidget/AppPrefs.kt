@@ -145,9 +145,15 @@ data class AppSettings(
     fun tabs(): List<Region> = (listOf(home) + regions).distinct()
 
     /** Hides stories from muted sources or with muted words. */
-    fun shows(a: Article) = a.source !in muted &&
-        mutedWords.none { w -> Breaking.norm(a.title).contains(Breaking.norm(w)) } &&
-        !Classify.hidden(a, topics)
+    private val blockedTerms by lazy { mutedWords.map(Breaking::norm) }
+    fun shows(a: Article): Boolean {
+        if (a.source in muted) return false
+        if (mutedWords.isNotEmpty()) {
+            val title = Breaking.norm(a.title)
+            if (blockedTerms.any { title.contains(it) }) return false
+        }
+        return !Classify.hidden(a, topics)
+    }
 }
 
 private object AK {

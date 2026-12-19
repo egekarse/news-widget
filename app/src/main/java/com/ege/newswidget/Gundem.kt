@@ -43,7 +43,8 @@ object Gundem {
             val headline = group.minBy { (if (vague(it.title)) 10 else 0) +
                 (if (it.summary.isBlank()) 1 else 0) + (if (it.time == 0L) 1 else 0) + (if (Breaking.cleanTitle(it.title) != it.title) 2 else 0) }
             val publicInterest = impact.containsMatchIn(headline.title)
-            if (Classify.of(headline) != null && sources < 4) return@mapNotNull null
+            val nicheStory = Classify.of(headline) != null
+            if (nicheStory && sources < 4) return@mapNotNull null
             if (pos == Int.MAX_VALUE && sources < (if (publicInterest) 2 else 3)) return@mapNotNull null
             if (pos >= 12 && sources < 2 || sources < 2 && vague(headline.title)) return@mapNotNull null
             val newest = group.maxOf { it.time }
@@ -52,7 +53,7 @@ object Gundem {
             val variants = group.distinctBy { Breaking.norm(Breaking.cleanTitle(it.title)) }.size
             val coverage = sources.coerceAtMost(5) * 0.7f + minOf(variants, sources, 5) * 0.5f
             val prominence = (12 - pos).coerceAtLeast(0) * 0.18f
-            val niche = if (Classify.of(headline) != null) 3f else 0f
+            val niche = if (nicheStory) 3f else 0f
             val score = coverage + prominence - age * 0.14f - niche +
                 (if (publicInterest) 1.7f else 0f) - (if (vague(headline.title)) 3f else 0f)
             score to (listOf(headline) + group.sortedByDescending { it.time }).distinctBy(::source)

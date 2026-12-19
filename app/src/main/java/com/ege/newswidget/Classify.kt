@@ -44,24 +44,21 @@ object Classify {
         return when {
             SPORTS_SITES.any { it in where } || SPORTS_PATH.containsMatchIn(a.link) -> "SPORTS"
             SHOWBIZ_SITES.any { it in where } || SHOWBIZ_PATH.containsMatchIn(a.link) -> "ENTERTAINMENT"
-            hits(title, SPORTS_WORDS) >= 1 && !title.contains("ekonomi") -> "SPORTS"
+            sportsPattern.containsMatchIn(title) && !title.contains("ekonomi") -> "SPORTS"
             SPORTS_STEMS.containsMatchIn(title) && !NOT_CLUB.containsMatchIn(title) -> "SPORTS"
-            hits(title, SHOWBIZ_WORDS) >= 1 -> "ENTERTAINMENT"
+            showbizPattern.containsMatchIn(title) -> "ENTERTAINMENT"
             else -> null
         }
     }
 
-    // One compiled pattern per word list, built once, instead of a new regex per word per story.
-    private val wordRx = HashMap<List<String>, Regex>()
-    private fun hits(text: String, words: List<String>): Int {
-        val rx = synchronized(wordRx) {
-            wordRx.getOrPut(words) { Regex("(^|\\W)(" + words.joinToString("|") { Regex.escape(it) } + ")(\\W|$)") }
-        }
-        return if (rx.containsMatchIn(text)) 1 else 0
-    }
+    private fun pattern(words: List<String>) =
+        Regex("(^|\\W)(" + words.joinToString("|") { Regex.escape(it) } + ")(\\W|$)")
+    private val sportsPattern by lazy { pattern(SPORTS_WORDS) }
+    private val showbizPattern by lazy { pattern(SHOWBIZ_WORDS) }
 
     /** Whether a story's category is one the user turned off. Only the two that are easy to tell apart count. */
     fun hidden(a: Article, topics: List<String>): Boolean {
+        if ("ENTERTAINMENT" in topics && ("SPORTS" in topics || "s:football" in topics)) return false
         val c = of(a) ?: return false
         if (c in topics) return false
         // A story about one of the user's own keywords stays.

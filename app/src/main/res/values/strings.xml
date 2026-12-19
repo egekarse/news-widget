@@ -414,7 +414,8 @@
     <string name="done_legal">Close</string>
     <string name="renewal_note">Your plan renews each period until cancelled. Cancel anytime through Google Play.</string>
     <string name="accept_plan">I have read the terms and withdrawal information and request immediate access.</string>
-    <string name="plan_continue">Continue with Google Play</string>
+    <string name="subscribe_monthly">Subscribe · %s/month</string>
+    <string name="subscribe_yearly">Subscribe · %s/year</string>
     <string name="restore_plan">Restore subscription</string>
     <string name="manage_plan">Manage subscription</string>
     <string name="manage_failed">Open Payments and subscriptions in the Play Store.</string>

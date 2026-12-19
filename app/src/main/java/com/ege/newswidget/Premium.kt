@@ -113,17 +113,22 @@ object Premium {
             val d = result.productDetailsList.firstOrNull { it.productId == PRODUCT }
                 ?.takeIf { r.responseCode == BillingClient.BillingResponseCode.OK }
             details = d
-            plans.value = d?.subscriptionOfferDetails.orEmpty()
-                .filter { it.offerId == null && it.basePlanId in setOf(MONTHLY, YEARLY) && !it.pricingPhases.pricingPhaseList.lastOrNull()?.formattedPrice.isNullOrBlank() }      // the base plans themselves
-                .associate { o -> o.basePlanId to (o.offerToken to (o.pricingPhases.pricingPhaseList.lastOrNull()?.formattedPrice ?: "")) }
+            plans.value = d?.subscriptionOfferDetails.orEmpty().mapNotNull { offer ->
+                // The button describes one regular payment, never a trial or an instalment.
+                if (offer.offerId != null || offer.installmentPlanDetails != null) return@mapNotNull null
+                val phase = offer.pricingPhases.pricingPhaseList.singleOrNull() ?: return@mapNotNull null
+                if (phase.recurrenceMode != ProductDetails.RecurrenceMode.INFINITE_RECURRING ||
+                    !matchesPlan(offer.basePlanId, phase.billingPeriod, phase.formattedPrice)) return@mapNotNull null
+                offer.basePlanId to (offer.offerToken to phase.formattedPrice)
+            }.toMap()
             loadingPlans.value = false
         }
     }
 
-    fun buy(activity: Activity, basePlan: String, displayedToken: String) {
+    fun buy(activity: Activity, basePlan: String, displayedOffer: Pair<String, String>) {
         if (adFree.value || loadingPlans.value || status.value !in listOf(0, R.string.plan_none)) return
         val d = details ?: return
-        val token = plans.value[basePlan]?.first?.takeIf { it == displayedToken } ?: return
+        val token = plans.value[basePlan]?.takeIf { it == displayedOffer }?.first ?: return
         val result = client?.launchBillingFlow(
             activity,
             BillingFlowParams.newBuilder().setProductDetailsParamsList(
@@ -144,4 +149,10 @@ object Premium {
             context.getSharedPreferences("premium", Context.MODE_PRIVATE).edit().putBoolean("ad_free", now).apply()
         }
     }
+}
+
+internal fun matchesPlan(id: String, period: String, price: String) = price.isNotBlank() && when (id) {
+    Premium.MONTHLY -> period == "P1M"
+    Premium.YEARLY -> period == "P1Y" || period == "P12M"
+    else -> false
 }

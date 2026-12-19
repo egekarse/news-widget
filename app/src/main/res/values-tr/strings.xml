@@ -414,7 +414,8 @@
     <string name="done_legal">Kapat</string>
     <string name="renewal_note">İptal etmediğin sürece seçtiğin plan her dönem yenilenir. Google Play üzerinden istediğin zaman iptal edebilirsin.</string>
     <string name="accept_plan">Abonelik koşullarını ve cayma hakkıyla ilgili açıklamayı okudum. Hizmetin hemen başlamasını istiyorum.</string>
-    <string name="plan_continue">Google Play ile devam et</string>
+    <string name="subscribe_monthly">Abone ol · Aylık %s</string>
+    <string name="subscribe_yearly">Abone ol · Yıllık %s</string>
     <string name="restore_plan">Aboneliği geri yükle</string>
     <string name="manage_plan">Aboneliği yönet</string>
     <string name="manage_failed">Google Play’i açamadık. Play Store’da Ödemeler ve abonelikler bölümüne git.</string>

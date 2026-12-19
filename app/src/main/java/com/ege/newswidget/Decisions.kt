@@ -40,7 +40,8 @@ internal object Decisions {
     }
 }
 
-private val adKey get() = if (BuildConfig.DEBUG) "preview_ads" else "ads"
+internal val testDistribution get() = BuildConfig.BUILD_TYPE != "release"
+private val adKey get() = if (testDistribution) "preview_ads" else "ads"
 
 @Composable
 private fun AdChoice(allowed: Boolean, change: (Boolean) -> Unit) {
@@ -70,7 +71,7 @@ internal fun AdPreferences() {
     var picked by remember { mutableStateOf(Decisions.value(context, adKey) == true) }
     AdChoice(picked) { choice ->
         Decisions.record(context, adKey, choice)
-        Ads.personalised.value = !BuildConfig.DEBUG && choice
+        Ads.personalised.value = !testDistribution && choice
         picked = choice
     }
     if (activity != null && Ads.privacyOptionsRequired()) {
@@ -85,7 +86,7 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
     val activity = androidx.activity.compose.LocalActivity.current
     val subscribed by Premium.adFree.collectAsState()
     val smoke = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "smoke-gate").isFile }
-    val key = if (BuildConfig.DEBUG) "preview_v3" else "terms"
+    val key = if (testDistribution) "preview_v3" else "terms"
     var terms by remember { mutableStateOf(smoke || Decisions.value(ctx, key) == true) }
     var ads by remember { mutableStateOf(smoke || Decisions.value(ctx, adKey) != null) }
     val user by Account.user.collectAsState()
@@ -101,7 +102,7 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
             return
         }
         LaunchedEffect(activity, subscribed) {
-            Ads.personalised.value = !BuildConfig.DEBUG && Decisions.value(ctx, adKey) == true
+            Ads.personalised.value = !testDistribution && Decisions.value(ctx, adKey) == true
             if (!subscribed && activity != null) Ads.start(activity)
         }
         content()
