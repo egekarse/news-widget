@@ -32,9 +32,9 @@ Strings: `res/values/strings.xml` (EN) and `res/values-tr/strings.xml` (TR). Eve
 
 ## Build, test, release
 
-- Every push to `main` runs `.github/workflows/build.yml`: **build** (signed debug APK `Kesit.apk`) → **test** (emulator API 34, `scripts/emulator-test.sh`, about 30 min; skippable, see rules) → **release** (GitHub Release `build-N`, asset `Kesit.apk`). Pushing again cancels a running build (cancel-in-progress), so don't push while a test you need is running.
+- Every push to `main` runs `.github/workflows/build.yml`: **build** (signed, R8-optimized `github` APK `Kesit.apk` and separate debug test APK) → **test** (emulator API 34, `scripts/emulator-test.sh`, about 30 min; skippable, see rules) → **release** (GitHub Release `build-N`, asset `Kesit.apk`). Pushing again cancels a running build (cancel-in-progress), so don't push while a test you need is running.
 - Signing: CI writes `app/signing.keystore` from the `SIGNING_KEYSTORE_B64` secret. **Never commit a keystore, key, password or token.** The same key must keep signing, or updates won't install over the old app.
-- The test pushes screenshots, `logcat.txt` and audio samples to the orphan `screenshots` branch. Read them to check UI changes (e.g. `19-digest.png`, `07e-feed-ad.png`). A test fails on `FATAL EXCEPTION` in logcat.
+- The emulator runs hooks on debug, then installs the optimized APK over it for a launch check. The test pushes screenshots, `logcat.txt` and audio samples to the orphan `screenshots` branch. Read them to check UI changes (e.g. `19-digest.png`, `07e-feed-ad.png`). A test fails on `FATAL EXCEPTION` in logcat.
 - Test hooks: `MainActivity` intent extras such as `test_digest`, `test_breaking`, `test_gundem`, `test_yazgi`, `pin_widget`, `skip_welcome`. Log lines use tag `PulseTest`.
 - Runner-only workflows `tts-*.yml` (paths-ignored) and `tools/*.py` are for voice-model export and probes. `news.google.com` and `huggingface.co` may be blocked from your sandbox but are reachable from GitHub runners: run probes there.
 - Large files: the yazgı ONNX model lives on the `models` branch (`models/yazgi/`, about 150 MB, int8) and is downloaded on Wi-Fi with SHA-256 checks. Keep files under 100 MB per file in git.

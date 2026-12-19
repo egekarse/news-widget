@@ -191,6 +191,17 @@ for site in reuters.com bbc.com sozcu.com.tr; do
   timeout 45 adb shell am start -n $PKG/.MainActivity --es test_outlet $site >/dev/null
   sleep 15
 done
+# Exercise the actual non-debuggable GitHub APK over the debug install too.
+timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate || exit 1
+trap - EXIT
+if [ -f Kesit_x86_64.apk ]; then
+  adb shell am force-stop "$PKG"
+  timeout 120 adb install -r Kesit_x86_64.apk || exit 1
+  timeout 90 adb shell am start -W -n "$PKG/.MainActivity" || exit 1
+  sleep 12
+  shot 23-optimized
+  timeout 10 adb shell pidof "$PKG" || exit 1
+fi
 STATUS=0
 # An emulator that dropped out tested nothing: no release.
 require_device
@@ -207,7 +218,5 @@ if grep -q "FATAL EXCEPTION" shots/logcat.txt /tmp/kesit-emulator-crashes.txt; t
   STATUS=1
 fi
 # Shut the emulator down here: the runner's own shutdown sometimes hangs.
-timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate || true
-trap - EXIT
 adb emu kill || true
 exit $STATUS

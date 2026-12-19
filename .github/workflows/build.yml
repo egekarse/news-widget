@@ -27,11 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check feeds
         continue-on-error: true
-        run: |
-          grep -o 'https://[^"]*' app/src/main/java/com/ege/newswidget/Publishers.kt | while read -r u; do
-            n=$(curl -sL -m 20 -A "Mozilla/5.0 (Linux; Android) Pulse" "$u" | grep -oE '<([[:alnum:]_.-]+:)?(entry|item)([[:space:]]|>)' | wc -l)
-            if [ "$n" -gt 0 ]; then echo "FEED OK $n $u"; else echo "FEED FAIL $u"; fi
-          done
+        run: python3 scripts/check-feeds.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -40,15 +36,18 @@ jobs:
       - name: Write signing key
         env:
           SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
-        # Without the secret, the build falls back to a one-off debug key.
         run: |
-          if [ -n "$SIGNING_KEYSTORE_B64" ]; then
-            echo "$SIGNING_KEYSTORE_B64" | base64 -d > app/signing.keystore
-          fi
-      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug -PgithubApks
+          test -n "$SIGNING_KEYSTORE_B64" || { echo 'Missing signing key'; exit 1; }
+          echo "$SIGNING_KEYSTORE_B64" | base64 -d > app/signing.keystore
+      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleGithub -PgithubApks
       - run: |
-          cp app/build/outputs/apk/debug/app-arm64-v8a-debug.apk Kesit.apk
-          cp app/build/outputs/apk/debug/app-x86_64-debug.apk Kesit_x86_64.apk
+          cp app/build/outputs/apk/github/app-arm64-v8a-github.apk Kesit.apk
+          cp app/build/outputs/apk/github/app-x86_64-github.apk Kesit_x86_64.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emulator-apk
+          path: app/build/outputs/apk/debug/app-x86_64-debug.apk
+          retention-days: 1
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -68,7 +67,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: apk
-      - run: mv -f Kesit_x86_64.apk Kesit.apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: emulator-apk
+      - run: mv -f app-x86_64-debug.apk Kesit.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

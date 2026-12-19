@@ -83,7 +83,8 @@ fun topicOf(id: String): Topic? =
         ?: id.removePrefix("k:").takeIf { id.startsWith("k:") && it.isNotBlank() }
             ?.let { Topic(id, keyword = it) }
 
-fun keywordTopicId(word: String) = "k:" + word.trim().replace(Regex("\\s+"), " ")
+private val spaces = Regex("\\s+")
+fun keywordTopicId(word: String) = "k:" + word.trim().replace(spaces, " ")
 
 data class Article(
     val title: String, val link: String, val source: String, val time: Long,
@@ -111,7 +112,7 @@ private fun field(text: String) = text.replace(fieldBreak, " ")
 
 fun encode(list: List<Article>) = list.joinToString("\n") {
     "${field(it.title)}\t${field(it.link)}\t${field(it.source)}\t${it.time}\t" +
-        it.summary.replace(Regex("\\s+"), " ").take(600) + "\t" + field(it.image) + "\t" + field(it.site)
+        it.summary.replace(spaces, " ").take(600) + "\t" + field(it.image) + "\t" + field(it.site)
 }
 
 fun decode(s: String?): List<Article> = s.orEmpty().lines().mapNotNull { l ->
