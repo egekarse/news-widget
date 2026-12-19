@@ -18,6 +18,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -153,7 +157,7 @@ class BrowserActivity : ComponentActivity() {
                         }
                         aiSrc?.let { src ->
                             androidx.compose.material3.Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 modifier = Modifier.fillMaxWidth().clickable {
                                     aiOpen = !aiOpen
                                     if (aiOpen && aiText == null && !aiBusy) {
@@ -171,15 +175,17 @@ class BrowserActivity : ComponentActivity() {
                                     Text(
                                         stringResource(R.string.ai_summary) + if (aiOpen) "  ▲" else "  ▼",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                                        color = MaterialTheme.colorScheme.secondary,
                                     )
                                     if (aiOpen && aiText == null && aiFailed) Text(
                                         stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp),
+                                        color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 4.dp),
                                     )
                                     if (aiOpen && aiText == null && aiDraft == null && !aiFailed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                                     val t = aiText ?: aiDraft
-                                    if (aiOpen && t != null) Text(t, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(top = 4.dp))
+                                    if (aiOpen && t != null) StreamingSummary(t,
+                                        Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * .42f).dp)
+                                            .verticalScroll(rememberScrollState()))
                                 }
                             }
                         }

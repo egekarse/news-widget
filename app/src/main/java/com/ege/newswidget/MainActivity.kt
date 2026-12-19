@@ -251,6 +251,22 @@ class MainActivity : ComponentActivity() {
         // Test extras require a private marker placed by the emulator runner on a debug build.
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 ||
             !java.io.File(noBackupFilesDir, "emulator-tests").isFile) return
+        if (BuildConfig.DEBUG && intent?.getBooleanExtra("test_summary", false) == true) {
+            val link = "https://example.org/summary"
+            val points = listOf(
+                "Polis, “Huzur İstanbul” denetimlerinde 1.160 kişiyi gözaltına aldı.",
+                "Gözaltına alınanların 733’ü aranıyordu.",
+                "Polis aramalarda 13 ruhsatsız tabanca, 2 tüfek ve uyuşturucu ele geçirdi.",
+                "Dört iş yerine toplam 204 bin lira ceza kesildi.",
+            )
+            AiSummary.sample(link, points.joinToString(" "))
+            val details = "İstanbul’da iki aşamada yapılan denetimlerde 316 bin 860 kişinin kimliği kontrol edildi. " +
+                "Polis ekipleri 463 iş yerini denetledi. Trafik ekipleri 38 bin 928 araç ve 2 bin 129 motosikleti kontrol etti."
+            openedReader.value = true
+            opened.value = Article("İstanbul’da asayiş denetimi", link, "Örnek", System.currentTimeMillis(),
+                content = (points + details).joinToString("") { "<p>$it</p>" })
+            return
+        }
         // Tests download the EMA voice, time it on this device and save a sample.
         if (intent?.getBooleanExtra("test_ema", false) == true) {
             lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -1720,6 +1736,20 @@ private fun OutletScreen(outlet: Outlet, s: AppSettings, actions: ArticleActions
     }
 }
 
+@Composable
+private fun PublisherRow(publisher: Publisher, showImages: Boolean, open: (Article) -> Unit) {
+    val logo = remember(publisher) { Article("", publisher.url, publisher.name, 0) }
+    Row(Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.outlet_news, publisher.name)) {
+        open(logo)
+    }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutletLogo(logo, showImages)
+        Text(publisher.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Text("›", Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
@@ -1738,7 +1768,21 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
             focusManager.clearFocus(force = true)
         }
     }
-    LaunchedEffect(Unit) { if (submitted.isBlank()) focus.requestFocus() }
+    val directory = remember(region, s.customOutlets) { outletDirectory(region, s.customMap()) }
+    val term = remember(query) { outletQuery(query) }
+    val matches = remember(directory, term) {
+        if (term.isEmpty()) directory else directory.filter { term in outletQuery(it.name) }
+    }
+    fun openSource(article: Article) {
+        focusManager.clearFocus(force = true)
+        keyboard?.hide()
+        actions.onOutlet?.invoke(article, region.name)
+    }
+    var firstFocus by rememberSaveable { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        if (firstFocus && submitted.isBlank()) focus.requestFocus()
+        firstFocus = false
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -1754,7 +1798,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                         value = query,
                         onValueChange = {
                             query = it
-                            if (it.isBlank()) submitted = ""
+                            if (it.trim() != submitted) submitted = ""
                         },
                         trailingIcon = {
                             if (query.isNotEmpty()) IconButton(onClick = {
@@ -1795,7 +1839,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                     FilterChip(selected = r == region, onClick = { region = r }, label = { Text("${r.flag} ${regionName(r)}") })
                 }
             }
-            LazyRow(
+            if (submitted.isNotEmpty() || window.isNotEmpty()) LazyRow(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -1803,7 +1847,22 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                     FilterChip(selected = w == window, onClick = { window = w }, label = { Text(stringResource(label)) })
                 }
             }
+            if (submitted.isBlank() && matches.isNotEmpty()) {
+                Text(stringResource(R.string.sources), style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                key(region, term) {
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        items(matches, key = { it.name }) { publisher ->
+                            PublisherRow(publisher, s.showImages, ::openSource)
+                        }
+                    }
+                }
+            }
             if (submitted.isNotBlank()) {
+                matches.firstOrNull { term.isNotBlank() && outletQuery(it.name) == term }?.let {
+                    PublisherRow(it, s.showImages, ::openSource)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
                 val q = submitted
                 val r = region
                 val w = window

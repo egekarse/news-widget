@@ -471,21 +471,21 @@ fun ReaderScreen(
                     }
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { open = !open },
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             Text(
                                 stringResource(R.string.ai_summary) + if (open) "  ▲" else "  ▼", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                                color = MaterialTheme.colorScheme.secondary,
                             )
                             val sum = summary ?: draft
                             if (open && sum == null && failed) Text(
                                 stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp),
+                                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 4.dp),
                             )
                             if (open && sum == null && !failed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                            if (open && sum != null) StreamingSummary(sum, body.copy(color = MaterialTheme.colorScheme.onSecondaryContainer), Modifier.padding(top = 4.dp))
+                            if (open && sum != null) StreamingSummary(sum, size = (size * .84f).coerceAtLeast(14f), family = family)
                         }
                     }
                 }
@@ -599,18 +599,35 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun StreamingSummary(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+internal fun StreamingSummary(
+    text: String, modifier: Modifier = Modifier, size: Float = 15f, family: FontFamily? = null,
+) {
+    // Normalise only when a chunk arrives. A new bullet never shifts earlier lines to the right.
+    val points = remember(text) { AiSummary.points(text).take(5) }
+    val target = remember(points) { points.joinToString("\n") }
     var shown by remember { mutableStateOf("") }
-    LaunchedEffect(text) {
-        if (!text.startsWith(shown)) shown = shown.commonPrefixWith(text)
+    LaunchedEffect(target) {
+        if (!target.startsWith(shown)) shown = shown.commonPrefixWith(target)
         var position = shown.length
-        while (position < text.length) {
-            position = Character.offsetByCodePoints(text, position, 1)
-            shown = text.take(position)
-            delay(10)
+        while (position < target.length) {
+            position = Character.offsetByCodePoints(target, position, 1)
+            shown = target.take(position)
+            delay(14)
         }
     }
-    Text(shown, style = style, modifier = modifier)
+    val style = MaterialTheme.typography.bodyMedium.copy(
+        fontSize = size.sp, lineHeight = (size * 1.42f).sp, fontFamily = family,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    Column(modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        shown.split('\n').forEachIndexed { i, point ->
+            if (point.isNotBlank()) Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("•", Modifier.clearAndSetSemantics { }, style = style,
+                    color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+                Text(point, style = style, fontWeight = if (i == 0) FontWeight.Medium else FontWeight.Normal)
+            }
+        }
+    }
 }
 
 @Composable

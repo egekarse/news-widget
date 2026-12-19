@@ -85,7 +85,7 @@
 
     <string name="menu">Menü</string>
     <string name="search">Ara</string>
-    <string name="search_news">Haberlerde ara</string>
+    <string name="search_news">Haber veya kaynak ara</string>
     <string name="back">Geri</string>
     <string name="more">Diğer</string>
     <string name="saved">Kaydedilenler</string>

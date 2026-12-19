@@ -69,3 +69,22 @@ internal fun Article.outlet(feed: String, home: Region): Outlet {
     val region = Region.entries.find { it.name == scope } ?: suggestedRegion(site.ifBlank { link }) ?: home
     return Outlet(source.trim(), outletHost(), region)
 }
+
+/** Search publisher names locally as the user types, including Turkish names on an ASCII keyboard. */
+internal fun outletQuery(text: String) = buildString {
+    for (letter in Breaking.norm(text)) when (letter) {
+        'ç' -> append('c')
+        'ğ' -> append('g')
+        'ı' -> append('i')
+        'ö' -> append('o')
+        'ş' -> append('s')
+        'ü' -> append('u')
+        else -> if (letter.isLetterOrDigit()) append(letter)
+    }
+}
+
+internal fun outletDirectory(region: Region, custom: Map<Region, List<Publisher>>): List<Publisher> {
+    val sections = if (region == Region.TURKIYE) TRADE_FEEDS.values.flatten() else emptyList()
+    return (custom[region].orEmpty() + PUBLISHERS[region].orEmpty() + sections)
+        .distinctBy { it.name }.sortedBy { outletQuery(it.name) }
+}

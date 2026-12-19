@@ -4,6 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OutletTest {
+    @Test fun directoryContainsTradeAndCustomOutletsOnlyOnce() {
+        val local = Publisher("Test", "https://example.org/feed")
+        val tr = outletDirectory(Region.TURKIYE, mapOf(Region.TURKIYE to listOf(local)))
+        assertTrue(tr.contains(local))
+        assertTrue(tr.any { it.name == "TRT Haber" })
+        assertTrue(tr.any { it.name == "AirportHaber" })
+        assertEquals(tr.size, tr.distinctBy { it.name }.size)
+        assertEquals("sozcu", outletQuery("Sözcü"))
+        assertEquals("isbankasi", outletQuery("İş Bankası"))
+        assertFalse(outletDirectory(Region.UK, emptyMap()).contains(local))
+    }
+
     @Test fun findTheSelectedEditionAndItsSections() {
         val news = Article("Item", "https://news.google.com/rss/articles/01", "TRT Haber", 0, site = "https://www.trthaber.com")
         val source = news.outlet("search|TURKIYE|1d|item", Region.USA)
