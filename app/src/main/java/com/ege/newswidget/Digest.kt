@@ -76,12 +76,18 @@ object Digest {
                 if (line.isBlank() || !s.shows(a.copy(title = line))) null else Entry(a, line, group)
             }
         }
-        return entries.sortedByDescending { entry ->
+        return entries.filterNot { Breaking.norm(it.line) in seen }.map { entry ->
             val fresh = entry.related.any { it.time > since }
-            val major = entry.related.any { Gundem.highImpact(it.title) }
-            val multiple = entry.related.size > 1 // Gündem already collapsed publisher aliases.
-            (if (fresh) 4 else 0) + (if (multiple) 2 else 0) + (if (major) 1 else 0)
-        }.filterNot { Breaking.norm(it.line) in seen }.distinctBy { Breaking.norm(it.line) }.take(3)
+            val coverage = entry.related.size.coerceAtMost(6) // Gündem already collapsed publisher aliases.
+            val variants = entry.related.distinctBy { Breaking.norm(Breaking.cleanTitle(it.title)) }.size.coerceAtMost(3)
+            val relevance = when {
+                coverage > 1 && Gundem.publicOutcome(entry.line) -> 5
+                Gundem.highImpact(entry.line) -> 1
+                else -> 0
+            }
+            val score = (if (fresh) 6 else 0) + coverage + variants + relevance
+            score to entry
+        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.take(3)
     }
 
     internal fun post(context: Context, region: Region, entries: List<Entry>) {

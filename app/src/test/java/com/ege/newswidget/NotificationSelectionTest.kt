@@ -48,6 +48,20 @@ class NotificationSelectionTest {
         assertFalse(Breaking.usableLine("No article text provided."))
     }
 
+    @Test fun broadConsequencesBeatAnecdotesAndMeetingRecaps() {
+        val anecdote = "Küçük çocuk zirvede gördü, Cumhurbaşkanı Erdoğan'dan istedi"
+        val meeting = "Belediye başkanı dün yaptığı toplantının detaylarını paylaştı"
+        val closure = "İran, Hürmüz Boğazı’nı gemi trafiğine kapattı"
+        val rule = "Ticari araçlarda kamera zorunluluğu ertelendi"
+        val arrest = "Lider Camgöz Arjantin'de yakalandı"
+        fun copies(title: String, n: Int) = List(n) { story(title, "$title-$it") }
+        val ranked = copies(anecdote, 3) + copies(meeting, 3) + copies(arrest, 6) +
+            copies(closure, 3) + copies(rule, 5)
+        assertFalse(Breaking.usableLine(anecdote))
+        assertFalse(Breaking.usableLine(meeting))
+        assertEquals(listOf(rule, closure, arrest), Digest.choose(ranked, AppSettings(), now).map { it.line })
+    }
+
     @Test fun fullSourceSentenceMayReplaceTeaserAndMustRespectUserFilters() {
         val fact = "MHP kongresi 7 Şubat tarihinde yapılacak."
         val item = vague.copy(summary = fact)
