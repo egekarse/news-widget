@@ -20,8 +20,8 @@ jobs:
         env:
           PERFORMANCE: ${{ contains(github.event.head_commit.message, '[performance]') }}
           GH_TOKEN: ${{ github.token }}
-          GITHUB_RUN_NUMBER: 2000000000
         run: |
+          export GITHUB_RUN_NUMBER=2000000000
           if [ "$PERFORMANCE" = true ]; then
             ./gradlew --no-daemon testDebugUnitTest assembleGithub -PgithubApks
             cp app/build/outputs/apk/github/app-x86_64-github.apk Kesit.apk

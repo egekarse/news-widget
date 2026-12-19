@@ -137,6 +137,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
@@ -191,11 +193,11 @@ class MainActivity : ComponentActivity() {
             openedReader.value = OpenArticle.wantsReader(intent)
             handleExtras(intent)
         }
-        val flow = applicationContext.appStore.data.map { it.appSettings() }
+        val flow = applicationContext.appStore.data.map { it.appSettings() }.flowOn(Dispatchers.Default)
         setContent {
             val settings by flow.collectAsState(initial = null)
             settings?.let { s ->
-                Feeds.custom = s.customMap()
+                Feeds.custom = remember(s.customOutlets) { s.customMap() }
                 AdBlock.enabled = s.adBlock
                 AiSummary.enabled = s.aiSummary
                 Interests.enabled = s.personalize
@@ -998,7 +1000,9 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         },
     ) {
         val openMenu = { scope.launch { drawer.open() }; Unit }
-        val playing by Briefing.state.collectAsState()
+        val playing by remember {
+            Briefing.state.map { it != null }.distinctUntilChanged()
+        }.collectAsState(initial = Briefing.state.value != null)
         val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS
         fun moveTour(next: Int) {
             tour = if (next == 1 && topic.id == ForYou.ID) (if (tour == 0) 2 else 0) else next
@@ -1018,7 +1022,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         androidx.compose.runtime.CompositionLocalProvider(LocalTour provides spot, LocalShowPlans provides openPlans) {
         Column(Modifier.fillMaxSize().imePadding().spotlight(spot)) {
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-            Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing != null || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+            Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 destinations.SaveableStateProvider(screen.name) {
                     when (screen) {
                         Screen.NEWS -> NewsScreen(s, topic, actions, openMenu)
@@ -1410,21 +1414,30 @@ private fun ArticleList(
     // One card per story: the same story from several outlets is folded under the first.
     // Grouping runs off the main thread so long lists scroll smoothly.
     val context = LocalContext.current
-    val learned by Interests.version.collectAsState()
     val learn = s.personalize && featureFirst && sort == SortMode.TOP && !feed.startsWith("search|")
-    // Main list in the chosen order, and the stories the user tends to skip, kept in the background.
-    val initial = remember(list) { list.map { listOf(it) } to emptyList<List<Article>>() }
-    val split by produceState(initialValue = initial, list, sort, learned, learn) {
+    val learned = if (learn) Interests.version.collectAsState().value else 0
+    // Group once per batch. A bookmark, a preference score or a new sort order
+    // must not tokenize and cluster hundreds of headlines again.
+    val grouped by produceState<List<List<Article>>?>(null, list) {
         value = withContext(Dispatchers.Default) {
-            Interests.load(context)
-            val c = Breaking.cluster(list, keepAll = true)
-            val sorted = sort.orderStories(c)
-            if (!learn) sorted to emptyList()
-            // Widely covered stories (4+ outlets) never go to the background.
-            else sorted.partition { st -> Interests.score(st.first()) > -2.5f || st.map { it.source }.distinct().size >= 4 }
+            Breaking.cluster(list.distinctBy { it.link }, keepAll = true)
         }
     }
-    val (stories, quiet) = split
+    val groups = grouped
+    val split by produceState<Pair<List<List<Article>>, List<List<Article>>>?>(
+        null, groups, sort, learned, learn,
+    ) {
+        if (groups != null) value = withContext(Dispatchers.Default) {
+            val sorted = sort.orderStories(groups)
+            if (!learn) sorted to emptyList()
+            else {
+                Interests.load(context)
+                sorted.partition { st -> Interests.score(st.first()) > -2.5f ||
+                    (st.size >= 4 && st.map { it.source }.distinct().size >= 4) }
+            }
+        }
+    }
+    val (stories, quiet) = split ?: return
     val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
     val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|") ||
         (feed.startsWith("search|") && Region.entries.any { it.lang != "tr" && feed.startsWith("search|${it.name}|") }))
@@ -1445,10 +1458,11 @@ private fun ArticleList(
             Text(stringResource(R.string.since_visit, updates), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
         }
-        itemsIndexed(stories) { i, story ->
+        itemsIndexed(stories, key = { _, group -> group.first().link },
+            contentType = { index, _ -> if ((index + 1) % Ads.EVERY == 0) "withAd" else "story" }) { i, story ->
             val a = story.first()
             ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions,
-                story.drop(1), s.showImages, s.density,
+                remember(story) { story.drop(1) }, s.showImages, s.density,
                 translate = translateTitles, guide = i == 0, allowHeadline = s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
             if (i + 1 == highlights && stories.size > highlights) {
                 Text(stringResource(R.string.more_today), style = MaterialTheme.typography.titleLarge,
@@ -1464,10 +1478,10 @@ private fun ArticleList(
                     modifier = Modifier.fillMaxWidth().clickable { showQuiet = !showQuiet }.padding(16.dp),
                 )
             }
-            if (showQuiet) itemsIndexed(quiet) { _, story ->
+            if (showQuiet) itemsIndexed(quiet, key = { _, group -> group.first().link }) { _, story ->
                 val a = story.first()
                 Box(Modifier.alpha(0.7f)) {
-                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, story.drop(1), s.showImages, s.density, translate = translateTitles)
+                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, remember(story) { story.drop(1) }, s.showImages, s.density, translate = translateTitles)
                 }
             }
         }
@@ -1509,23 +1523,22 @@ private fun ArticleRow(
     var expanded by remember(a.link) { mutableStateOf(false) }
     var original by remember(a.link, a.title) { mutableStateOf(false) }
     val context = LocalContext.current
-    var translated by remember(a.link, a.title, translate) { mutableStateOf<String?>(null) }
-    LaunchedEffect(a.link, a.title, translate) {
-        if (translate) translated = Translate.headline(a).takeIf { it != a.title }
-    }
-    val selected by produceState<String?>(null, a.link, a.title, allowHeadline) {
-        value = null
-        if (allowHeadline && Gundem.vague(a.title)) {
-            kotlinx.coroutines.delay(900)
+    val translated = if (translate) produceState<String?>(null, a.link, a.title) {
+        value = Translate.headline(a).takeIf { it != a.title }
+    }.value else null
+    val selected = if (allowHeadline && remember(a.title) { Gundem.vague(a.title) }) {
+        produceState<String?>(null, a.link, a.title) {
+            delay(900)
             value = try { Editorial.headline(context, a) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (_: Exception) { null }
-        }
-    }
+        }.value
+    } else null
     val compact = densityMode == 2
     var fullTitle by remember(a.link) { mutableStateOf(false) }
     var clipped by remember(a.link) { mutableStateOf(false) }
-    val image = if (showImages && !compact) (listOf(a) + others).firstOrNull { it.image.isNotBlank() }?.image else null
+    val image = if (showImages && !compact)
+        a.image.takeIf { it.isNotBlank() } ?: others.firstOrNull { it.image.isNotBlank() }?.image else null
     Box(
         Modifier.fillMaxWidth().clickable { actions.open(a, others) }
             .padding(start = 16.dp).padding(vertical = if (compact) 6.dp else 10.dp),
@@ -1555,9 +1568,13 @@ private fun ArticleRow(
             }
             val updated = others.any { it.time > newSince && it.time > a.time && it.source != a.source } &&
                 newSince > 0 && a.time in 1..newSince
-            val meta = listOf(a.source, timeAgo(a.time), if (updated) stringResource(R.string.coverage_update) else "")
-                .filter { it.isNotBlank() }.joinToString(" · ")
-            val sources = others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
+            val updateText = if (updated) stringResource(R.string.coverage_update) else ""
+            val meta = remember(a.source, a.time, updateText, System.currentTimeMillis() / 60_000, androidx.compose.ui.platform.LocalConfiguration.current.locales) {
+                listOf(a.source, timeAgo(a.time), updateText).filter { it.isNotBlank() }.joinToString(" · ")
+            }
+            val sources = remember(others, a.source) {
+                others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
+            }
             Row(Modifier.fillMaxWidth().heightIn(min = if (compact) 34.dp else 38.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (!read && newSince > 0 && a.time > newSince) {
@@ -2184,7 +2201,7 @@ private fun SettingsMenu(onOpen: (String) -> Unit) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(painterResource(R.drawable.ic_focus), null, Modifier.size(24.dp))
-                Text(stringResource(R.string.ad_free_title), Modifier.weight(1f),
+                Text(stringResource(R.string.remove_ads), Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("›", style = MaterialTheme.typography.titleLarge)
             }

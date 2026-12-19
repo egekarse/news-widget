@@ -41,8 +41,12 @@ def install_and_measure(apk, name):
     screenshot(name + "-start")
     measure(name)
     find("Settings", tap=True)
-    find("Account")
+    label = "Remove ads" if name == "candidate" else "Ad-free Kesit"
+    find(label)
     screenshot(name + "-settings")
+    find(label, tap=True)
+    find("Focus on the story")
+    screenshot(name + "-plans")
 
 
 if __name__ == "__main__":

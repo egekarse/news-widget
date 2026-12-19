@@ -74,8 +74,17 @@ object Feeds {
     /** All articles of one topic. "Latest" merges the country's own outlets, newest first. */
     private val requests = FeedRequests()
 
+    // Keep HTTP requests concurrent but bound CPU and memory pressure during the first refresh.
+    private val parseSlots = kotlinx.coroutines.sync.Semaphore(
+        (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
+    )
+    private val outletSlots = kotlinx.coroutines.sync.Semaphore(8)
+
     private suspend fun rss(url: String, google: Boolean) =
-        requests.load("$google|$url") { parse(get(url, fast = true), google) }
+        requests.load("$google|$url") {
+            val xml = if (google) get(url, fast = true) else outletSlots.withPermit { get(url, fast = true) }
+            parseSlots.withPermit { parse(xml, google) }
+        }
 
     suspend fun fetchTopic(r: Region, t: Topic, preview: ((List<Article>) -> Unit)? = null): List<Article> =
         when {
@@ -119,12 +128,17 @@ object Feeds {
         val lists = outlets(r).map { p ->
             async(Dispatchers.IO) {
                 runCatching {
-                    rss(p.url, google = p.url.contains("news.google.com")).map { it.copy(source = p.name) }
+                    val now = System.currentTimeMillis()
+                    rss(p.url, google = p.url.contains("news.google.com")).asSequence()
+                        .filter { it.time == 0L || it.time in (now - 72 * 3600000L)..(now + 900000L) }
+                        .take(50).map { it.copy(source = p.name) }.toList()
                 }.getOrDefault(emptyList())
             }
         }.withPreview(preview)
         check(lists.any { it.isNotEmpty() }) { "No outlets answered for ${r.name}" }
-        lists.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+        withContext(Dispatchers.Default) {
+            lists.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+        }
     }
 
     /**
@@ -270,7 +284,7 @@ object Feeds {
             } else if (ev == XmlPullParser.START_TAG && inItem && p.name in IMAGE_TAGS) {
                 val url = p.getAttributeValue(null, "url").orEmpty()
                 val type = p.getAttributeValue(null, "type").orEmpty() + p.getAttributeValue(null, "medium").orEmpty()
-                val isImage = type.isEmpty() || type.contains("image") || url.contains(Regex("\\.(jpe?g|png|webp)", RegexOption.IGNORE_CASE))
+                val isImage = type.isEmpty() || type.contains("image") || IMAGE_SUFFIX.containsMatchIn(url)
                 if (image.isEmpty() && url.startsWith("https://") && isImage) image = url
             } else if (ev == XmlPullParser.START_TAG && inItem) {
                 when (p.name) {
@@ -299,10 +313,13 @@ object Feeds {
     private val IMAGE_TAGS = setOf("media:content", "media:thumbnail", "enclosure")
     private val IMG = Regex("<img[^>]+src=[\"'](https://[^\"']+)[\"']", RegexOption.IGNORE_CASE)
 
-    private fun flat(s: String) = s.replace(Regex("\\s+"), " ").trim()
+    private val IMAGE_SUFFIX = Regex("\\.(jpe?g|png|webp)", RegexOption.IGNORE_CASE)
+    private val spaces = Regex("\\s+")
+    private fun flat(s: String) = s.replace(spaces, " ").trim()
 
     fun plain(html: String): String =
-        if (html.isBlank()) "" else flat(Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString().replace('\uFFFC', ' '))
+        if ('<' !in html && '&' !in html) flat(html)
+        else flat(Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString().replace('\uFFFC', ' '))
 
     /** Google adds " - Source" to every title. */
     private fun cleanTitle(t: String, source: String): String {

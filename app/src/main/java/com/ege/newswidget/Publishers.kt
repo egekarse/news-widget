@@ -16,7 +16,8 @@ val PUBLISHERS: Map<Region, List<Publisher>> = mapOf(
         Publisher("The New York Times", "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"),
         Publisher("The Washington Post", "https://feeds.washingtonpost.com/rss/world"),
         Publisher("CNBC", "https://www.cnbc.com/id/100727362/device/rss/rss.html"),
-        Publisher("The Wall Street Journal", "https://feeds.a.dj.com/rss/RSSWorldNews.xml"),
+        Publisher("The Wall Street Journal", "https://feeds.content.dowjones.io/public/rss/RSSWorldNews"),
+        Publisher("The Guardian", "https://www.theguardian.com/world/rss"),
     ),
     Region.TURKIYE to listOf(
         Publisher("Hürriyet", "https://www.hurriyet.com.tr/rss/anasayfa"),
@@ -35,6 +36,9 @@ val PUBLISHERS: Map<Region, List<Publisher>> = mapOf(
         Publisher("Karar", "https://www.karar.com/service/rss.php"),
         Publisher("A Haber", "https://www.ahaber.com.tr/rss/gundem.xml"),
         Publisher("Bloomberg HT", "https://www.bloomberght.com/rss"),
+        Publisher("NTV", "https://www.ntv.com.tr/gundem.rss"),
+        Publisher("BirGün", "https://www.birgun.net/rss/home"),
+        Publisher("bianet", "https://www.bianet.org/bianet.rss"),
     ),
     Region.SPAIN to listOf(
         Publisher("El País", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"),
@@ -42,11 +46,10 @@ val PUBLISHERS: Map<Region, List<Publisher>> = mapOf(
         Publisher("La Vanguardia", "https://www.lavanguardia.com/rss/home.xml"),
         Publisher("20minutos", "https://www.20minutos.es/rss/"),
         Publisher("ABC", "https://www.abc.es/rss/2.0/portada/"),
-        Publisher("RTVE", "https://api2.rtve.es/rss/temas_noticias.xml"),
+        Publisher("infoLibre", "https://www.infolibre.es/rss/"),
         Publisher("elDiario.es", "https://www.eldiario.es/rss/"),
         Publisher("Europa Press", "https://www.europapress.es/rss/rss.aspx"),
         Publisher("El Español", "https://www.elespanol.com/rss/"),
-        Publisher("Expansión", "https://e00-expansion.uecdn.es/rss/portada.xml"),
     ),
     Region.UK to listOf(
         Publisher("BBC News", "https://feeds.bbci.co.uk/news/uk/rss.xml"),
@@ -93,7 +96,7 @@ val PUBLISHERS: Map<Region, List<Publisher>> = mapOf(
     ),
     Region.ITALY to listOf(
         Publisher("ANSA", "https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml"),
-        Publisher("Corriere della Sera", "https://xml2.corriereobjects.it/rss/homepage.xml"),
+        Publisher("Fanpage.it", "https://www.fanpage.it/feed/"),
         Publisher("la Repubblica", "https://www.repubblica.it/rss/homepage/rss2.0.xml"),
         Publisher("Il Sole 24 Ore", "https://www.ilsole24ore.com/rss/italia.xml"),
         Publisher("La Stampa", "https://www.lastampa.it/rss/copertina.xml"),
@@ -166,10 +169,11 @@ val TRADE_FEEDS = mapOf(
         Publisher("Sağlık Aktüel", "https://www.saglikaktuel.com/service/rss.php"),
     ),
     "s:aviation" to listOf(
-        Publisher("AirTürkHaber", "https://www.airturkhaber.com/feed/"),
         Publisher("HavaHaber", "https://havahaber.com/feed/"),
         Publisher("Haber Aero", "https://www.haber.aero/feed/"),
         Publisher("Aeroportist", "https://www.aeroportist.com/feed/"),
+        Publisher("AirportHaber", "https://www.airporthaber.com/rss"),
+        Publisher("Bağımsız Havacılar", "https://www.bagimsizhavacilar.com/feed/"),
     ),
     "s:travel" to listOf(
         Publisher("Turizm Ajansı", "https://www.turizmajansi.com/rss"),
@@ -188,6 +192,8 @@ val TRADE_FEEDS = mapOf(
     ),
     "s:energy" to listOf(
         Publisher("Enerji Günlüğü", "https://www.enerjigunlugu.net/service/rss.php"),
+        Publisher("Petrotürk", "https://www.petroturk.com/feed"),
+        Publisher("Enerji Ekonomisi", "https://www.enerjiekonomisi.com/rss.xml"),
     ),
     "s:agriculture" to listOf(
         Publisher("Tarım Dünyası", "https://www.tarimdunyasi.net/feed/"),
@@ -219,10 +225,12 @@ val TRADE_FEEDS = mapOf(
         Publisher("Anadolu Ajansı", "https://www.aa.com.tr/tr/rss/default?cat=spor"),
         Publisher("TRT Haber", "https://www.trthaber.com/spor_articles.rss"),
         Publisher("Sözcü", "https://www.sozcu.com.tr/feeds-rss-category-spor"),
+        Publisher("Eurohoops", "https://www.eurohoops.net/tr/feed/"),
+        Publisher("Basket Dergisi", "https://basketdergisi.com/feed/"),
     ),
     "ENTERTAINMENT" to listOf(
-        Publisher("TRT Haber", "https://www.trthaber.com/kultur_sanat_articles.rss"),
-        Publisher("Sanatatak", "https://sanatatak.com/feed/"),
+        Publisher("Habertürk", "https://www.haberturk.com/rss/magazin.xml"),
+        Publisher("Sözcü", "https://www.sozcu.com.tr/feeds-rss-category-magazin"),
     ),
     "s:politics" to listOf(
         Publisher("YetkinReport", "https://yetkinreport.com/feed/"),
@@ -232,13 +240,16 @@ val TRADE_FEEDS = mapOf(
         Publisher("Bloomberg HT", "https://www.bloomberght.com/rss"),
         Publisher("Ekonomim", "https://www.ekonomim.com/rss"),
         Publisher("Dünya", "https://www.dunya.com/rss"),
+        Publisher("Anadolu Ajansı", "https://www.aa.com.tr/tr/rss/default?cat=ekonomi"),
     ),
     "s:football" to listOf(
         Publisher("Sözcü", "https://www.sozcu.com.tr/feeds-rss-category-spor"),
         Publisher("TRT Haber", "https://www.trthaber.com/spor_articles.rss"),
+        Publisher("NTV Spor", "https://www.ntvspor.net/rss/kategori/futbol"),
     ),
     "s:ai" to listOf(
         Publisher("Türkiye Yapay Zekâ İnisiyatifi", "https://turkiye.ai/feed/"),
+        Publisher("TechCrunch", "https://techcrunch.com/category/artificial-intelligence/feed/"),
     ),
     "s:crypto" to listOf(
         Publisher("Koin Bülteni", "https://koinbulteni.com/feed/"),
@@ -261,6 +272,7 @@ val TRADE_FEEDS = mapOf(
         Publisher("Sanatatak", "https://sanatatak.com/feed/"),
         Publisher("Edebiyat Haber", "https://www.edebiyathaber.net/feed/"),
         Publisher("Arkeofili", "https://arkeofili.com/feed/"),
+        Publisher("TRT Haber", "https://www.trthaber.com/kultur_sanat_articles.rss"),
     ),
     "s:gaming" to listOf(
         Publisher("PC Gamer", "https://www.pcgamer.com/rss/"),

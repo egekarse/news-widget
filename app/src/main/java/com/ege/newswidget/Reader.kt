@@ -60,6 +60,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -288,8 +290,9 @@ fun ReaderScreen(
     val scope = rememberCoroutineScope()
     var shown by remember(article.link) { mutableStateOf(article) }
     var result by remember(article.link) { mutableStateOf<ReadResult?>(null) }
-    val playing by Briefing.state.collectAsState()
-    val speaking = playing?.link == article.link && Briefing.kind == Briefing.Kind.ARTICLE
+    val speaking by remember(article.link) {
+        Briefing.state.map { it?.link == article.link && Briefing.kind == Briefing.Kind.ARTICLE }.distinctUntilChanged()
+    }.collectAsState(initial = Briefing.isReading(article.link))
     var sheet by remember { mutableStateOf(false) }
     var readingMode by remember(article.link) { mutableStateOf(s.readingDefault) }
     LaunchedEffect(article.link) {

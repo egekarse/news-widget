@@ -7,6 +7,29 @@ import org.junit.Test
 class FeedSpeedTest {
     private val story = Article("Made in EU görüşmeleri askıya alındı", "https://example.org/a", "A", 100000L)
 
+    @Test fun catalogCoversRegionsAndTopicsWithoutRepeats() {
+        val topics = PRESET_TOPICS.map { it.id }.toSet() - setOf(ForYou.ID, "TOP", LATEST)
+        assertEquals(topics, TRADE_FEEDS.keys)
+        assertEquals(Region.entries.toSet(), PUBLISHERS.keys)
+        for (list in PUBLISHERS.values + TRADE_FEEDS.values) {
+            assertTrue(list.size >= 2)
+            assertEquals(list.size, list.distinctBy { it.url }.size)
+            assertEquals(list.size, list.distinctBy { it.name }.size)
+            assertTrue(list.all { it.name.isNotBlank() && it.url.startsWith("https://") })
+        }
+        val tr = Region.TURKIYE
+        assertTrue(feedKey("s:ai", tr, listOf(tr), true).endsWith("|tr"))
+        assertFalse(feedKey("s:ai", tr, listOf(tr), false).endsWith("|tr"))
+    }
+
+    @Test fun markerPatternsStillDistinguishLabelsFromNewsText() {
+        assertTrue(Breaking.isMarked("SON DAKİKA HABERİ | Yeni karar açıklandı"))
+        assertTrue(Breaking.isMarked("New decision [Breaking]"))
+        assertTrue(Breaking.isMarked("Aviso - Última hora"))
+        assertFalse(Breaking.isMarked("Maçın son dakikasında gol geldi"))
+        assertFalse(Breaking.isMarked("Breaking the cycle"))
+    }
+
     @Test fun newestSortShowsTheNewestVersionOfEachStory() {
         val update = story.copy(time = 300000L, source = "B")
         val other = story.copy(time = 200000L, title = "Other", link = "https://example.org/b")
