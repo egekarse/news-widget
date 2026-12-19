@@ -31,6 +31,17 @@ enum class SortMode(val labelRes: Int) {
     TOP(R.string.sort_top), POPULAR(R.string.sort_popular), RECENT(R.string.sort_recent),
 }
 
+/** Keep each card's visible date in sync with its position when sorting by time. */
+internal fun SortMode.orderStories(stories: List<List<Article>>): List<List<Article>> = when (this) {
+    SortMode.TOP -> stories
+    SortMode.POPULAR -> stories.sortedWith(
+        compareByDescending<List<Article>> { group -> group.map { it.source }.filter(String::isNotBlank).distinct().size }
+            .thenByDescending { group -> group.maxOf { it.time } },
+    )
+    SortMode.RECENT -> stories.map { group -> group.sortedByDescending { it.time } }
+        .sortedByDescending { it.first().time }
+}
+
 /** How much of each story the audio briefing reads. */
 enum class BriefingLength(val labelRes: Int) {
     HEADLINES(R.string.length_headlines), SHORT(R.string.length_short), FULL(R.string.length_full),

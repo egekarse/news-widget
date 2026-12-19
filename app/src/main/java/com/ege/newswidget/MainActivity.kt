@@ -1056,6 +1056,11 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             if (spot != null) FeedGuide(spot, drawer.isOpen, ::moveTour)
             NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
             if (bottom) {
+                // Keep all four destination names readable at narrow widths and large font scales.
+                val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+                val navSize = with(androidx.compose.ui.platform.LocalDensity.current) {
+                    minOf(12.sp.toDp(), ((width / 4f - 16f) / 4.15f).coerceAtLeast(13f).dp).toSp()
+                }
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     listOf(
                         Triple(Screen.NEWS, R.drawable.ic_feed, R.string.nav_news),
@@ -1071,7 +1076,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                                 screen = target
                             },
                             icon = { Icon(painterResource(icon), null) },
-                            label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            label = { Text(stringResource(label), fontSize = navSize, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         )
                     }
                 }
@@ -1087,17 +1092,21 @@ private fun BackButton(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SortMenu(current: SortMode, onSelect: (SortMode) -> Unit) {
+private fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (SortMode) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort))
+            Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort),
+                tint = if (current == SortMode.TOP) androidx.compose.material3.LocalContentColor.current else MaterialTheme.colorScheme.secondary)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             SortMode.entries.forEach { mode ->
                 DropdownMenuItem(
                     leadingIcon = { Text(if (mode == current) "✓" else "", color = MaterialTheme.colorScheme.secondary) },
-                    text = { Text(stringResource(mode.labelRes)) },
+                    text = {
+                        val label = if (search && mode == SortMode.TOP) R.string.sort_relevant else mode.labelRes
+                        Text(stringResource(label))
+                    },
                     onClick = { open = false; onSelect(mode) },
                 )
             }
@@ -1320,6 +1329,12 @@ private fun FeedView(
         loading -> null
         else -> dragHint
     }
+    // Only move the rendered layer. The list keeps its constraints and scroll position.
+    val space by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (hint != null && !list.isNullOrEmpty()) 1f else 0f,
+        animationSpec = tween(if (hint != null) 170 else 210),
+        label = "refreshSpace",
+    )
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
             state = pull,
@@ -1371,7 +1386,9 @@ private fun FeedView(
                     }
                     EmptyFeed(message, R.string.try_again) { force = true; reload++ }
                 }
-                else -> Column {
+                else -> Column(Modifier.graphicsLayer {
+                    translationY = (24.dp.toPx() + 16.sp.toPx()) * space
+                }) {
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
                     }
@@ -1400,15 +1417,7 @@ private fun ArticleList(
         value = withContext(Dispatchers.Default) {
             Interests.load(context)
             val c = Breaking.cluster(list, keepAll = true)
-            val sorted = when (sort) {
-                SortMode.TOP -> c
-                // Most covered first: the more outlets run a story, the bigger it is.
-                SortMode.POPULAR -> c.sortedWith(
-                    compareByDescending<List<Article>> { st -> st.map { it.source }.distinct().size }
-                        .thenByDescending { st -> st.maxOf { it.time } },
-                )
-                SortMode.RECENT -> c.sortedByDescending { st -> st.maxOf { it.time } }
-            }
+            val sorted = sort.orderStories(c)
             if (!learn) sorted to emptyList()
             // Widely covered stories (4+ outlets) never go to the background.
             else sorted.partition { st -> Interests.score(st.first()) > -2.5f || st.map { it.source }.distinct().size >= 4 }
@@ -1659,7 +1668,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
                 actions = {
-                    SortMenu(searchSort) { mode ->
+                    SortMenu(searchSort, search = true) { mode ->
                         searchSort = mode
                         if (submitted.isNotEmpty()) focusManager.clearFocus()
                     }

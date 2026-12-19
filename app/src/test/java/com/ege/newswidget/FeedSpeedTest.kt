@@ -7,6 +7,15 @@ import org.junit.Test
 class FeedSpeedTest {
     private val story = Article("Made in EU görüşmeleri askıya alındı", "https://example.org/a", "A", 100000L)
 
+    @Test fun newestSortShowsTheNewestVersionOfEachStory() {
+        val update = story.copy(time = 300000L, source = "B")
+        val other = story.copy(time = 200000L, title = "Other", link = "https://example.org/b")
+        val groups = listOf(listOf(other), listOf(story, update))
+        assertEquals(listOf(update, other), SortMode.RECENT.orderStories(groups).map { it.first() })
+        assertEquals(listOf(story, update), SortMode.POPULAR.orderStories(groups).first())
+        assertEquals(other, SortMode.TOP.orderStories(groups).first().first())
+    }
+
     @Test fun manualRefreshAndExpiryBypassSharedCache() = runBlocking {
         var clock = 1L
         val cache = FeedRequests { clock }

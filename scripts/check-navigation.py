@@ -131,6 +131,8 @@ def main():
             screenshot("pull")
             assert swipe.wait(timeout=10) == 0
         screenshot("refresh")
+        time.sleep(0.55)
+        screenshot("refresh-active")
         find("More")
         time.sleep(4)
         screenshot("after-refresh")
@@ -158,6 +160,7 @@ def main():
         assert fields, "Search field disappeared"
         assert all(n.get("focused") != "true" for n in fields), "Search kept focus"
         find("Sort", tap=True)
+        find("Most relevant")
         find("Newest first")
         screenshot("sort-search")
         find("Newest first", tap=True)

@@ -146,9 +146,9 @@
     <string name="reader_listen">Dinle</string>
     <string name="reader_stop">Durdur</string>
     <string name="reader_open_site">%1$s sitesinde aç</string>
-    <string name="reader_site">web sitesi</string>
-    <string name="reader_paywall">Bu haber abonelere özel, bu yüzden burada sadece özeti görünüyor.</string>
-    <string name="reader_unavailable">Haberin tam metni burada alınamadı.</string>
+    <string name="reader_site">Haber sitesinde aç</string>
+    <string name="reader_paywall">Haberin tamamı abonelere özel.</string>
+    <string name="reader_unavailable">Haberin tamamı yüklenemedi.</string>
     <string name="reader_settings">Okuma ayarları</string>
     <string name="font">Yazı tipi</string>
     <string name="font_sans">Düz</string>
@@ -159,7 +159,7 @@
     <string name="spacing_wide">Geniş</string>
     <string name="reader_theme">Okuyucu renkleri</string>
     <string name="rtheme_app">Uygulama</string>
-    <string name="reader_free_version">%1$s kaynağından ücretsiz sürüm gösteriliyor.</string>
+    <string name="reader_free_version">Bu haberi ücretsiz yayımlayan %1$s üzerinden okuyorsun.</string>
     <string name="open_pressreader">PressReader\'ı aç</string>
     <string name="show_images">Listelerde görseller</string>
     <string name="show_thumbs">Görseller (yoksa kaynağın simgesi)</string>
@@ -194,6 +194,7 @@
     <string name="length_short">Kısa özet</string>
     <string name="length_full">Haberin tamamı</string>
     <string name="sort">Sırala</string>
+    <string name="sort_relevant">En ilgili sonuçlar</string>
     <string name="sort_top">Öne çıkanlar</string>
     <string name="sort_popular">Çok konuşulanlar</string>
     <string name="sort_recent">Önce en yeniler</string>
@@ -292,7 +293,7 @@
         <item quantity="one">%1$d saniye sonra tekrar dene.</item>
         <item quantity="other">%1$d saniye sonra tekrar dene.</item>
     </plurals>
-    <string name="translation_failed">Çeviri yapılamadı. Özgün metni görüyorsun.</string>
+    <string name="translation_failed">Çeviri yapılamadı. Orijinal metin gösteriliyor.</string>
     <string name="translation_pack">Dil paketini indirmek için Wi-Fi ağına bağlan.</string>
     <string name="translation_partial">Bazı bölümler çevrilemedi.</string>
     <string name="playback_failed">Seslendirme başlatılamadı. Ayarlar’dan başka bir ses seçebilirsin.</string>
@@ -349,7 +350,7 @@
     <string name="voice_phone">Sistem</string>
     <string name="voice_title">Ses</string>
     <string name="voice_ready">Bu telefonda hazır</string>
-    <string name="voice_waiting">Wi-Fi\'de inecek</string>
+    <string name="voice_waiting">Wi-Fi ağına bağlanınca indirilecek</string>
     <string name="morning_next4">Bir başka habere geçelim.</string>
     <string name="morning_next5">Bir de şu var.</string>
     <string name="morning_followed">Önce takip ettiklerinle başlayalım.</string>
@@ -375,7 +376,7 @@
     <string name="translate_hint">Çeviri cihazında yapılır. Her dil için Wi-Fi üzerinden yaklaşık 30 MB indirilir.</string>
     <string name="ad_label">Reklam</string>
     <string name="ad_free_title">Reklamsız Kesit</string>
-    <string name="ad_free_hint">Akışta ve haberlerin sonunda Kesit reklamı görmezsin. Haber sitelerinin kendi reklamları görünebilir.</string>
+    <string name="ad_free_hint">Akış ve okuyucu reklamsız olur. Haber sitelerinin kendi reklamları kalır.</string>
     <string name="ad_free_active">Reklamsız Kesit aboneliğin aktif</string>
     <string name="ad_free_unavailable">Şu anda yeni abonelik başlatılamıyor.</string>
     <string name="ad_free_monthly">Aylık · %s</string>
@@ -446,7 +447,7 @@
     <string name="daily_tab">İndirilen gündem</string>
     <string name="saved_hint">Tam metnine erişebildiğimiz haberleri çevrimdışı okuyabilmen için kaydediyoruz.</string>
     <string name="background_toggle">Arka planda çalışmaya izin ver</string>
-    <string name="update_short">Kesit %1$d hazır</string>
+    <string name="update_short">Kesit 1.%1$d hazır</string>
     <string name="update_later">Daha sonra</string>
     <string name="pick_sources">Hangi yayınları takip ediyorsun?</string>
     <string name="pick_sources_hint">Seçtiğin konulara göre sektör yayınları da eklenir.</string>

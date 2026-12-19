@@ -367,7 +367,8 @@ fun ReaderScreen(
     val size = 18f * s.readerScale / 100f
     val spacing = if (readingMode) s.readerSpacing.factor else ReaderSpacing.NORMAL.factor
     val body = TextStyle(fontSize = size.sp, lineHeight = (size * spacing).sp, fontFamily = family, color = fg)
-    val siteName = shown.source.ifBlank { stringResource(R.string.reader_site) }
+    val openSite = if (shown.source.isBlank()) stringResource(R.string.reader_site)
+        else stringResource(R.string.reader_open_site, shown.source)
 
     Scaffold(
         containerColor = bg,
@@ -409,7 +410,7 @@ fun ReaderScreen(
             contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (result is ReadResult.Text && shown.link != article.link) {
+            if (result is ReadResult.Text && shown.link != article.link && shown.source.isNotBlank()) {
                 item {
                     Text(
                         stringResource(R.string.reader_free_version, shown.source),
@@ -519,7 +520,7 @@ fun ReaderScreen(
             item(key = "ad") { NativeAdSlot() }
             item {
                 OutlinedButton(onClick = { onOpenSite(shown) }, modifier = Modifier.padding(top = 16.dp)) {
-                    Text(stringResource(R.string.reader_open_site, siteName))
+                    Text(openSite)
                 }
                 if (result != null && result !is ReadResult.Text) {
                     OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {

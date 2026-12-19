@@ -146,7 +146,7 @@
     <string name="reader_listen">Listen</string>
     <string name="reader_stop">Stop</string>
     <string name="reader_open_site">Open on %1$s</string>
-    <string name="reader_site">the website</string>
+    <string name="reader_site">Open website</string>
     <string name="reader_paywall">This article is for subscribers, so only the summary shows here.</string>
     <string name="reader_unavailable">The full text isn\'t available here.</string>
     <string name="reader_settings">Reading settings</string>
@@ -159,7 +159,7 @@
     <string name="spacing_wide">Wide</string>
     <string name="reader_theme">Reader colors</string>
     <string name="rtheme_app">App</string>
-    <string name="reader_free_version">Showing the free version from %1$s.</string>
+    <string name="reader_free_version">Reading a free version from %1$s.</string>
     <string name="open_pressreader">Open PressReader</string>
     <string name="show_images">Pictures in lists</string>
     <string name="show_thumbs">Pictures (or the outlet\'s icon)</string>
@@ -194,6 +194,7 @@
     <string name="length_short">Short summary</string>
     <string name="length_full">Whole articles</string>
     <string name="sort">Sort</string>
+    <string name="sort_relevant">Most relevant</string>
     <string name="sort_top">Top picks</string>
     <string name="sort_popular">Most talked about</string>
     <string name="sort_recent">Newest first</string>
@@ -446,7 +447,7 @@
     <string name="daily_tab">Daily downloads</string>
     <string name="saved_hint">We download available article text for offline reading.</string>
     <string name="background_toggle">Allow background activity</string>
-    <string name="update_short">Kesit %1$d is ready</string>
+    <string name="update_short">Kesit 1.%1$d is ready</string>
     <string name="update_later">Later</string>
     <string name="pick_sources">Which outlets do you follow?</string>
     <string name="pick_sources_hint">Specialist outlets are added based on your topics.</string>

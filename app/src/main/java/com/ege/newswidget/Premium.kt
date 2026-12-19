@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Ad-free Pulse: one Google Play subscription with two base plans, monthly and yearly (the yearly priced as ten
- * months). Prices are set in Play Console. Works only when Pulse is installed from Google Play.
+ * Ad-free Kesit: one Google Play subscription with two base plans, monthly and yearly (the yearly priced as ten
+ * months). Prices are set in Play Console. Works only when Kesit is installed from Google Play.
  */
 object Premium {
     const val PRODUCT = "pulse_ad_free"
@@ -29,6 +29,7 @@ object Premium {
 
     val status = MutableStateFlow(0)
     val adFree = MutableStateFlow(false)
+    val loadingPlans = MutableStateFlow(false)
     /** The two plans as Play offers them, with their local prices; empty when Play has no such product. */
     val plans = MutableStateFlow<Map<String, Pair<String, String>>>(emptyMap())   // base plan -> (offer token, price)
     private var details: ProductDetails? = null
@@ -45,7 +46,7 @@ object Premium {
             .setListener { result, purchases ->
                 when (result.responseCode) {
                     BillingClient.BillingResponseCode.OK -> {
-                        status.value = if (purchases.orEmpty().any { it.purchaseState == Purchase.PurchaseState.PENDING })
+                        status.value = if (purchases.orEmpty().any { PRODUCT in it.products && it.purchaseState == Purchase.PurchaseState.PENDING })
                             R.string.plan_pending else 0
                         handle(context, purchases.orEmpty())
                     }
@@ -63,11 +64,13 @@ object Premium {
                     client = null
                     return
                 }
-                status.value = 0
-                refresh(context)
                 loadPlans()
+                refresh(context)
             }
             override fun onBillingServiceDisconnected() {
+                if (client !== c) return
+                loadingPlans.value = false
+                details = null
                 plans.value = emptyMap()
                 client = null
                 status.value = R.string.plan_error
@@ -84,16 +87,18 @@ object Premium {
     }
 
     fun refresh(context: Context, report: Boolean = false) {
-        if (client?.isReady != true) return
-        client?.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()) { r, list ->
+        val connection = client?.takeIf { it.isReady } ?: return
+        connection.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()) { r, list ->
+            if (connection !== client) return@queryPurchasesAsync
             if (r.responseCode == BillingClient.BillingResponseCode.OK) {
                 handle(context.applicationContext, list, replace = true)
-                if (report) status.value = when {
+                status.value = when {
                     list.any { PRODUCT in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED } -> 0
                     list.any { PRODUCT in it.products && it.purchaseState == Purchase.PurchaseState.PENDING } -> R.string.plan_pending
-                    else -> R.string.plan_none
+                    report -> R.string.plan_none
+                    else -> 0
                 }
-            } else if (report) status.value = R.string.plan_error
+            } else if (status.value != R.string.plan_pending) status.value = R.string.plan_error
         }
     }
 
@@ -101,19 +106,24 @@ object Premium {
         val params = QueryProductDetailsParams.newBuilder().setProductList(
             listOf(QueryProductDetailsParams.Product.newBuilder().setProductId(PRODUCT).setProductType(BillingClient.ProductType.SUBS).build()),
         ).build()
-        client?.queryProductDetailsAsync(params) { r, result ->
-            if (r.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
-            val d = result.productDetailsList.firstOrNull() ?: return@queryProductDetailsAsync
+        val connection = client ?: return
+        loadingPlans.value = true
+        connection.queryProductDetailsAsync(params) { r, result ->
+            if (connection !== client) return@queryProductDetailsAsync
+            val d = result.productDetailsList.firstOrNull { it.productId == PRODUCT }
+                ?.takeIf { r.responseCode == BillingClient.BillingResponseCode.OK }
             details = d
-            plans.value = d.subscriptionOfferDetails.orEmpty()
+            plans.value = d?.subscriptionOfferDetails.orEmpty()
                 .filter { it.offerId == null && it.basePlanId in setOf(MONTHLY, YEARLY) && !it.pricingPhases.pricingPhaseList.lastOrNull()?.formattedPrice.isNullOrBlank() }      // the base plans themselves
                 .associate { o -> o.basePlanId to (o.offerToken to (o.pricingPhases.pricingPhaseList.lastOrNull()?.formattedPrice ?: "")) }
+            loadingPlans.value = false
         }
     }
 
-    fun buy(activity: Activity, basePlan: String) {
+    fun buy(activity: Activity, basePlan: String, displayedToken: String) {
+        if (adFree.value || loadingPlans.value || status.value !in listOf(0, R.string.plan_none)) return
         val d = details ?: return
-        val token = plans.value[basePlan]?.first ?: return
+        val token = plans.value[basePlan]?.first?.takeIf { it == displayedToken } ?: return
         val result = client?.launchBillingFlow(
             activity,
             BillingFlowParams.newBuilder().setProductDetailsParamsList(

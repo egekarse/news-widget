@@ -123,12 +123,15 @@ internal fun AdFreeSection() {
     val activity = LocalActivity.current
     val subscribed by Premium.adFree.collectAsState()
     val plans by Premium.plans.collectAsState()
-    val status by Premium.status.collectAsState()
+    val billingStatus by Premium.status.collectAsState()
+    val loadingPlans by Premium.loadingPlans.collectAsState()
+    val status = if (loadingPlans && billingStatus == 0) R.string.plan_loading else billingStatus
     var selected by rememberSaveable { mutableStateOf(Premium.MONTHLY) }
     val plan = if (selected in plans) selected else plans.keys.firstOrNull()
     val pending = status == R.string.plan_pending
-    val canBuy = !subscribed && !pending && plan != null && activity != null
-    var agreed by rememberSaveable(plan, plan?.let { plans[it]?.second }) { mutableStateOf(false) }
+    val canBuy = !subscribed && !pending && plan != null && activity != null && status != R.string.plan_error
+    val offer = plan?.let { plans[it] }
+    var agreed by remember(plan, offer) { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().animateContentSize().padding(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -178,8 +181,9 @@ internal fun AdFreeSection() {
                 Checkbox(checked = agreed, onCheckedChange = null, modifier = Modifier.size(44.dp))
                 Text(stringResource(R.string.accept_plan), style = MaterialTheme.typography.bodySmall)
             }
-            Button(onClick = { Premium.buy(requireNotNull(activity), requireNotNull(plan)) },
-                enabled = agreed && status != R.string.plan_loading,
+            Button(onClick = {
+                if (plan != null && activity != null && offer != null) Premium.buy(activity, plan, offer.first)
+            }, enabled = agreed && !loadingPlans && status != R.string.plan_loading,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.plan_continue))
             }
