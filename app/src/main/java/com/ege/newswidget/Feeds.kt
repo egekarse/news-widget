@@ -78,15 +78,24 @@ object Feeds {
     private val parseSlots = kotlinx.coroutines.sync.Semaphore(
         (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
     )
+    // A cold start can queue dozens of publisher XML documents before the
+    // country headlines arrive. Never put the first page behind that backlog.
+    private val headlineSlot = kotlinx.coroutines.sync.Semaphore(1)
     private val outletSlots = kotlinx.coroutines.sync.Semaphore(8)
 
     private suspend fun rss(url: String, google: Boolean) =
         requests.load("$google|$url") {
             val priority = google && !url.contains("q=site%3A", ignoreCase = true)
-            val xml = FeedWarmup.request {
-                if (priority) get(url, fast = true) else outletSlots.withPermit { get(url, fast = true) }
+            if (priority) {
+                val xml = FeedWarmup.request { get(url, fast = true) }
+                val slots = if (url.startsWith("https://news.google.com/rss?")) headlineSlot else parseSlots
+                slots.withPermit { parse(xml, google = true, limit = 100) }
+            } else FeedWarmup.request {
+                outletSlots.withPermit {
+                    val xml = get(url, fast = true)
+                    parseSlots.withPermit { parse(xml, google, limit = if (google) 100 else 60) }
+                }
             }
-            parseSlots.withPermit { parse(xml, google, limit = if (google) 100 else 60) }
         }
 
     internal suspend fun fetchTopic(r: Region, t: Topic, international: Boolean = false,
@@ -237,13 +246,15 @@ object Feeds {
             } else preview
             runCatching { fetchLatest(r, progress) }.getOrDefault(emptyList())
         }
-        val t = fresh(runCatching { fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())).filterNot { Gundem.filler(it.title) }
+        val front = runCatching { fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList())
+        val t = withContext(Dispatchers.Default) { fresh(front).filterNot { Gundem.filler(it.title) } }
         top = t
         if (showEarly != null && !shown.get() && t.isNotEmpty()) {
             val first = withContext(Dispatchers.Default) { Gundem.light(t) }
             if (first.isNotEmpty() && shown.compareAndSet(false, true)) showEarly(first)
         }
-        val o = local.await().filterNot { Gundem.filler(it.title) }
+        // rank filters the outlet list on Default. Do not repeat that work on the UI thread.
+        val o = local.await()
         withContext(Dispatchers.Default) { Gundem.rank(t, o) }.ifEmpty { error("No news for ${r.name}") }
     }
 

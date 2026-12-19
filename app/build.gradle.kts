@@ -9,6 +9,11 @@ plugins {
 
 val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
+// A public deployment identifier, never a mailbox or credentials.
+val feedbackDeployment = providers.gradleProperty("feedbackDeployment")
+    .orElse(providers.environmentVariable("KESIT_FEEDBACK_DEPLOYMENT")).getOrElse("")
+require(feedbackDeployment.isEmpty() || feedbackDeployment.matches(Regex("[A-Za-z0-9_-]{32,180}")))
+
 val sampleAppId = "ca-app-pub-3940256099942544~3347511713"
 val sampleNativeId = "ca-app-pub-3940256099942544/2247696110"
 val playAppId = providers.gradleProperty("admobAppId").getOrElse(sampleAppId)
@@ -29,6 +34,7 @@ android {
         targetSdk = 36
         versionCode = buildNumber
         versionName = "1.$buildNumber"
+        buildConfigField("String", "FEEDBACK_DEPLOYMENT", "\"$feedbackDeployment\"")
         manifestPlaceholders["admobAppId"] = sampleAppId
         buildConfigField("String", "ADMOB_NATIVE_UNIT", "\"$sampleNativeId\"")
         // Phones (arm64) and the test emulator only, to keep the voice engine's native code small.

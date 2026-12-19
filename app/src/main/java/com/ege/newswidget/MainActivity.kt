@@ -2276,6 +2276,7 @@ private fun AppSettingsScreen(
                 }
                 if (page == "AD_PREFS") AdPreferences()
                 if (page == "LEGAL") LegalSection()
+                if (page == "FEEDBACK") FeedbackPage()
             }
             Spacer(Modifier.height(32.dp))
         }
@@ -2350,6 +2351,7 @@ private val settingsGroups = listOf(
     R.string.group_account to listOf(
         "ACCOUNT" to R.string.set_account,
         "ABOUT" to R.string.set_about,
+        "FEEDBACK" to R.string.feedback_title,
     ),
 )
 private val aboutRows = listOf(
@@ -2402,7 +2404,9 @@ private fun SettingsMenu(onOpen: (String) -> Unit) {
     settingsGroups.forEach { (group, pages) ->
         Text(stringResource(group), Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp),
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
-        SettingsRows(pages, onOpen)
+        val available = if (testDistribution || BuildConfig.FEEDBACK_DEPLOYMENT.isNotBlank()) pages
+            else pages.filterNot { it.first == "FEEDBACK" }
+        SettingsRows(available, onOpen)
     }
 }
 
@@ -2419,6 +2423,7 @@ private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Uni
                 "GENERAL" -> R.drawable.ic_settings
                 "ACCOUNT" -> R.drawable.ic_person
                 "ABOUT" -> R.drawable.ic_info
+                "FEEDBACK" -> R.drawable.ic_feedback
                 else -> null
             }
             if (index > 0) HorizontalDivider(Modifier.padding(start = if (icon == null) 16.dp else 50.dp, end = 16.dp),

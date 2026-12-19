@@ -590,7 +590,7 @@ def compact_documents():
         find("Reklamları kaldır")
         show("Hakkında")
         show("Hukuki metinler")
-        for name, file in [("Gizlilik politikası","gizlilik-politikasi"),("Kullanım koşulları","kullanim-kosullari"),
+        for name, file in [("Kullanım koşulları","kullanim-kosullari"),("Gizlilik politikası","gizlilik-politikasi"),
             ("KVKK aydınlatma metni","kvkk-aydinlatma-metni"),("Reklamlar için açık rıza metni","acik-riza-kisisellestirilmis-reklam"),
             ("Abonelik koşulları ve ön bilgilendirme","abonelik-kosullari"),("Hesabını ve verilerini silme","hesap-silme"),
             ("KVKK başvuru formu","kvkk-basvuru-formu"),("Künye ve iletişim","kunye")]:
@@ -600,8 +600,8 @@ def compact_documents():
             x,y,r,b=bounds
             assert b<=1012 and b-y>=96 and r<=640,bounds
             end = (Path("docs/legal/tr")/(file+".md")).read_text().strip().splitlines()[-1].replace("**","")[:26]
-            for i in range(22):
-                adb("shell","for i in 1 2 3 4 5 6 7 8; do input swipe 310 770 310 225 100; done")
+            for i in range(3):
+                adb("shell","input","swipe","310","710","310","350","300")
                 time.sleep(.6)
                 last=next((n for n in frame().iter('node') if n.get('text','').startswith(end)),None)
                 if last is not None and int(re.findall(r"\d+",last.get("bounds"))[-1])<=y-36:break
@@ -611,6 +611,23 @@ def compact_documents():
             assert int(re.findall(r"\d+",last.get("bounds"))[-1])<=y-36
             assert find("Kapat",control=True,tap=True)==bounds
             time.sleep(.7)
+        launch("--es","screen","settings")
+        find("Reklamları kaldır")
+        show("Öneri veya sorun bildir")
+        find("Sorun",tap=True)
+        time.sleep(.5)
+        screenshot("feedback-small")
+        field=next(n for n in frame().iter("node") if n.get("class")=="android.widget.EditText")
+        l,t,r,b=map(int,re.findall(r"\d+",field.get("bounds")))
+        adb("shell","input","tap",str((l+r)//2),str((t+b)//2))
+        time.sleep(.7)
+        adb("shell","input","text","KesitTest")
+        time.sleep(.5)
+        adb("shell","input","keyevent","BACK")
+        time.sleep(.8)
+        show("Taslağı kaydet")
+        show("Taslağı sil")
+        find("Ne yaparken sorun yaşadın?")
     except Exception:
         screenshot("failure")
         raise

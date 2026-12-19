@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -97,7 +98,15 @@ internal fun LegalDialog(doc: Legal, onClose: () -> Unit, onConsent: (() -> Unit
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 HorizontalDivider()
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 28.dp),
+                // Isolated emulator branch: start a short swipe from the end of each long document.
+                val scroll = rememberScrollState()
+                LaunchedEffect(lines) {
+                    if (lines.isNotEmpty()) {
+                        snapshotFlow { scroll.maxValue }.first { it in 1 until Int.MAX_VALUE }
+                        scroll.scrollTo((scroll.maxValue - 160).coerceAtLeast(0))
+                    }
+                }
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(top = 12.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (line in lines.filter { it.isNotBlank() && !it.startsWith("|---") }) {
                         val body = line.trimStart('#', ' ').trim('|').replace("**", "").replace(" | ", "\n")

@@ -83,6 +83,7 @@ object Gundem {
         return Breaking.cluster(pool, keepAll = true).mapNotNull { group ->
             val sources = sourceCount(group)
             val pos = group.minOf { order[it.link] ?: Int.MAX_VALUE }
+            if (pos >= 12 && sources < 2) return@mapNotNull null
             val headline = group.minBy { (if (vague(it.title)) 10 else 0) +
                 (if (publicOutcome(it.title)) -4 else 0) +
                 (if (it.summary.isBlank()) 1 else 0) + (if (it.time == 0L) 1 else 0) + (if (Breaking.cleanTitle(it.title) != it.title) 2 else 0) }
@@ -90,7 +91,7 @@ object Gundem {
             val nicheStory = Classify.of(headline) != null
             if (nicheStory && sources < 4) return@mapNotNull null
             if (pos == Int.MAX_VALUE && sources < (if (publicInterest) 2 else 3)) return@mapNotNull null
-            if (pos >= 12 && sources < 2 || sources < 2 && vague(headline.title)) return@mapNotNull null
+            if (sources < 2 && vague(headline.title)) return@mapNotNull null
             val newest = group.maxOf { it.time }
             val age = if (newest == 0L) 15f else (now - newest).coerceAtLeast(0L) / 3600000f
             // Reprints still appear as alternatives, with a smaller contribution to rank.
