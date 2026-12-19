@@ -568,7 +568,15 @@ fun ReaderScreen(
                     }
                 }
             }
-            item(key = "ad") { NativeAdSlot() }
+            item(key = "ad") {
+                // Exercise the footer without a live ad or a click on a creative in the emulator.
+                if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) {
+                    AdCard {
+                        Text(stringResource(R.string.ad_label), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.labelMedium)
+                    }
+                } else NativeAdSlot()
+            }
             if (showResult !is ReadResult.Text) item {
                 OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {
                     Text(stringResource(R.string.open_pressreader))

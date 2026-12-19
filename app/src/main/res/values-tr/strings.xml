@@ -380,7 +380,7 @@
     <string name="translate_hint">Çeviri cihazında yapılır. Her dil için Wi-Fi üzerinden yaklaşık 30 MB indirilir.</string>
     <string name="ad_label">Reklam</string>
     <string name="ad_free_title">Reklamsız Kesit</string>
-    <string name="ad_free_hint">Akışta ve okuyucuda Kesit reklamlarını kaldır. Yayıncıların kendi sitelerindeki reklamlar kalır.</string>
+    <string name="ad_free_hint">Akışta ve okuyucuda Kesit reklamlarını kaldır.</string>
     <string name="ad_free_active">Reklamsız Kesit aboneliğin aktif</string>
     <string name="ad_free_unavailable">Şu anda yeni abonelik başlatılamıyor.</string>
     <string name="ad_free_monthly">Aylık</string>

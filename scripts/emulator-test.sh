@@ -214,6 +214,10 @@ adb shell input keyevent BACK
 sleep 2
 adb shell input swipe 490 1850 490 490 640
 sleep 2; shot 22e-paper-feedback
+tap_text "Remove ads"
+sleep 3; shot 22f-remove-ads
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 &&
+  adb exec-out cat /sdcard/ui.xml | grep -q 'Ad-free Kesit' || { echo "Ad footer did not open plans"; exit 1; }
 adb shell cmd uimode night no
 sleep 2
 # Exercise the actual non-debuggable GitHub APK over the debug install too.

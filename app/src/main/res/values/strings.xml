@@ -380,7 +380,7 @@
     <string name="translate_hint">Translation runs on your device. Each language needs a one-time download of about 30 MB over Wi-Fi.</string>
     <string name="ad_label">Ad</string>
     <string name="ad_free_title">Ad-free Kesit</string>
-    <string name="ad_free_hint">Remove Kesit ads from your feed and reader. Publishers may still show ads on their own sites.</string>
+    <string name="ad_free_hint">Remove Kesit ads from your feed and reader.</string>
     <string name="ad_free_active">Your ad-free plan is active</string>
     <string name="ad_free_unavailable">New subscriptions are currently unavailable.</string>
     <string name="ad_free_monthly">Monthly</string>

@@ -11,7 +11,10 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
@@ -127,34 +130,42 @@ fun NativeAdSlot(modifier: Modifier = Modifier) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
     val accent = MaterialTheme.colorScheme.primary.toArgb()
     val onAccent = MaterialTheme.colorScheme.onPrimary.toArgb()
-    val card = MaterialTheme.colorScheme.surfaceContainerLow.toArgb()
     val label = context.getString(R.string.ad_label)
-    val showPlans = LocalShowPlans.current
-    Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+    AdCard(modifier) {
         // AndroidView's factory runs only once. Rebuild the view, not the ad request,
         // when Aa switches between a light page and a dark one.
-        androidx.compose.runtime.key(fg, muted, accent, onAccent, card, label) {
+        androidx.compose.runtime.key(fg, muted, accent, onAccent, label) {
             AndroidView(
                 modifier = Modifier.fillMaxWidth(),
-                factory = { ctx -> adView(ctx, fg, muted, accent, onAccent, card, label) },
+                factory = { ctx -> adView(ctx, fg, muted, accent, onAccent, label) },
                 update = { v -> bind(v, n) },
             )
         }
-        // Keep publisher controls outside NativeAdView and its click tracking.
-        TextButton(onClick = showPlans, modifier = Modifier.align(Alignment.End).padding(top = 4.dp)) {
-            Text(stringResource(R.string.remove_ads), style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+/** One visual card. Only the creative belongs to AdMob; the footer opens Kesit's own plans. */
+@Composable
+internal fun AdCard(modifier: Modifier = Modifier, creative: @Composable () -> Unit) {
+    val showPlans = LocalShowPlans.current
+    val colors = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+        .background(colors.surfaceContainerLow, RoundedCornerShape(16.dp))) {
+        creative()
+        HorizontalDivider(Modifier.padding(horizontal = 14.dp), thickness = 0.5.dp, color = colors.outlineVariant)
+        TextButton(onClick = showPlans, modifier = Modifier.align(Alignment.End).padding(end = 6.dp)) {
+            Text(stringResource(R.string.remove_ads), style = MaterialTheme.typography.labelLarge, color = colors.secondary)
         }
     }
 }
 
 private fun Context.dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
-private fun adView(ctx: Context, fg: Int, muted: Int, accent: Int, onAccent: Int, card: Int, label: String): NativeAdView {
+private fun adView(ctx: Context, fg: Int, muted: Int, accent: Int, onAccent: Int, label: String): NativeAdView {
     val root = NativeAdView(ctx)
     val col = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(ctx.dp(14), ctx.dp(12), ctx.dp(14), ctx.dp(12))
-        background = GradientDrawable().apply { setColor(card); cornerRadius = ctx.dp(16).toFloat() }
     }
     val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     val icon = ImageView(ctx).apply { layoutParams = LinearLayout.LayoutParams(ctx.dp(22), ctx.dp(22)).apply { marginEnd = ctx.dp(8) }; clipToOutline = true }
