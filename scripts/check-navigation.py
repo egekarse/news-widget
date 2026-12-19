@@ -153,7 +153,7 @@ def main():
         find("Menu", tap=True)
         find("Edit categories")
         screenshot("categories")
-        find("World", tap=True)
+        find("Global", tap=True)
         international = "Include international sources"
         find(international, control=True)
         find("More")
@@ -332,7 +332,7 @@ def main():
         time.sleep(.5)
         screenshot("premium-yearly")
         adb("shell", "input", "swipe", "510", "1710", "510", "840", "500")
-        find("Abone ol · Yıllık ₺199,00")
+        find("Abone ol · Yıllık ₺299,90")
         screenshot("premium-price")
         find("Abonelik koşulları ve ön bilgilendirme", tap=True)
         find("Kapat")
@@ -553,5 +553,71 @@ def focused():
         adb("shell", "run-as", PACKAGE, "rm", "-f", "no_backup/emulator-tests", "no_backup/smoke-gate")
 
 
-if __name__ == "__main__":
-    focused()
+def compact_documents():
+    SHOTS.mkdir(exist_ok=True)
+    adb("install", "-r", "Kesit.apk")
+    time.sleep(80)
+    adb("shell", "settings", "put", "global", "heads_up_notifications_enabled", "0")
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    adb("shell", "run-as", PACKAGE, "mkdir", "-p", "no_backup")
+    adb("shell", "run-as", PACKAGE, "touch", "no_backup/emulator-tests", "no_backup/smoke-gate")
+    def frame():
+        adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
+        return ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
+    def show(label):
+        for step in range(10):
+            root = frame()
+            for n in root.iter("node"):
+                if n.get("text") == label:
+                    l,t,r,b=map(int,re.findall(r"\d+",n.get("bounds")))
+                    if b <= 865 and b-t>20:
+                        adb("shell","input","tap",str((l+r)//2),str((b+t)//2))
+                        return
+            adb("shell","input","swipe","300","798","300","560","400")
+            time.sleep(.45)
+        raise RuntimeError(label)
+    try:
+        launch("--ez", "skip_welcome", "true")
+        time.sleep(12)
+        adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--user", "0", "--locales", "tr-TR")
+        time.sleep(3)
+        adb("shell", "wm", "density", "320")
+        adb("shell", "wm", "size", "640x1060")
+        adb("shell", "settings", "put", "system", "font_scale", "1.5")
+        adb("shell", "cmd", "uimode", "night", "yes")
+        time.sleep(4)
+        launch("--es", "screen", "settings")
+        find("Reklamları kaldır")
+        show("Hakkında")
+        show("Hukuki metinler")
+        for name, file in [("Gizlilik politikası","gizlilik-politikasi"),("Kullanım koşulları","kullanim-kosullari"),
+            ("KVKK aydınlatma metni","kvkk-aydinlatma-metni"),("Reklamlar için açık rıza metni","acik-riza-kisisellestirilmis-reklam"),
+            ("Abonelik koşulları ve ön bilgilendirme","abonelik-kosullari"),("Hesabını ve verilerini silme","hesap-silme"),
+            ("KVKK başvuru formu","kvkk-basvuru-formu"),("Künye ve iletişim","kunye")]:
+            print("Opening", name,flush=True)
+            show(name)
+            bounds = find("Kapat",control=True)
+            x,y,r,b=bounds
+            assert b<=1012 and b-y>=96 and r<=640,bounds
+            end = (Path("docs/legal/tr")/(file+".md")).read_text().strip().splitlines()[-1].replace("**","")[:26]
+            for i in range(22):
+                adb("shell","for i in 1 2 3 4 5 6 7 8; do input swipe 310 770 310 225 100; done")
+                time.sleep(.6)
+                last=next((n for n in frame().iter('node') if n.get('text','').startswith(end)),None)
+                if last is not None and int(re.findall(r"\d+",last.get("bounds"))[-1])<=y-36:break
+            screenshot("end-"+file)
+            assert last is not None, end
+            print("Last paragraph",last.get("bounds"),flush=True)
+            assert int(re.findall(r"\d+",last.get("bounds"))[-1])<=y-36
+            assert find("Kapat",control=True,tap=True)==bounds
+            time.sleep(.7)
+    except Exception:
+        screenshot("failure")
+        raise
+    finally:
+        adb("shell", "wm", "size", "reset")
+        adb("shell", "wm", "density", "reset")
+        adb("shell", "settings", "put", "system", "font_scale", "1.0")
+
+if __name__=="__main__":
+    compact_documents()

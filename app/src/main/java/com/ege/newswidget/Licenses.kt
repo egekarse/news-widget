@@ -2,7 +2,7 @@ package com.ege.newswidget
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,10 +41,10 @@ fun LicensesDialog(onClose: () -> Unit) {
     var open by remember { mutableStateOf<List<String>?>(null) }
     AppFullScreenDialog(onDismissRequest = { if (open != null) open = null else onClose() }) {
         Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding().padding(16.dp)) {
+            Column(Modifier.fillMaxSize().padding(16.dp)) {
                 TextButton(onClick = { if (open != null) open = null else onClose() }) { Text("← " + stringResource(R.string.back)) }
                 val files = open
-                if (files == null) LazyColumn {
+                if (files == null) LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
                     items(LICENSES) { (name, licence, f) ->
                         Column(Modifier.fillMaxWidth().clickable(enabled = f.isNotEmpty()) { open = f }.padding(vertical = 10.dp)) {
                             Text(name, style = MaterialTheme.typography.titleSmall)
@@ -55,7 +55,9 @@ fun LicensesDialog(onClose: () -> Unit) {
                     val lines = remember(files) {
                         files.flatMap { f -> listOf("── ${f.substringAfterLast('/')} ──") + runCatching { context.assets.open(f).bufferedReader().readLines() }.getOrDefault(emptyList()) + "" }
                     }
-                    LazyColumn { items(lines) { Text(it, style = MaterialTheme.typography.bodySmall) } }
+                    LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
+                        items(lines) { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    }
                 }
             }
         }

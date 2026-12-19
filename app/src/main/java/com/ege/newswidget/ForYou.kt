@@ -42,12 +42,17 @@ object ForYou {
         keywords.forEach { k ->
             jobs += async { runCatching { Feeds.search(home, k, "2d") }.getOrDefault(emptyList()).take(8).map { Cand(it, 6f, "k") } }
         }
+        val favourites = if (s.personalize) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            Interests.load(ctx)
+            Interests.preferredSources()
+        } else emptyList()
+        val sample = TopicSample(s.muted, favourites, now)
         followed.forEach { id ->
             val t = topicOf(id) ?: return@forEach
             jobs += async {
                 fun candidates(list: List<Article>) = list.take(12).map { Cand(it, 2.5f, "t:$id") }
                 val list = runCatching {
-                    Feeds.fetchTopic(home, t, s.international) { offer(candidates(it)) }
+                    Feeds.fetchTopic(home, t, s.international, sample) { offer(candidates(it)) }
                 }.getOrDefault(emptyList())
                 candidates(list)
             }
@@ -90,7 +95,7 @@ object ForYou {
         val ranked = groups.mapNotNull { stories ->
             // Reading one version also covers alternate headlines for this event.
             if (stories.any { it.link in read }) return@mapNotNull null
-            val coverage = (stories.distinctBy { it.source }.size - 1).coerceAtMost(4) * 0.2f
+            val coverage = (Gundem.sourceCount(stories) - 1).coerceAtMost(4) * 0.2f
             val scored = stories.map { a ->
                 val c = byLink.getValue(a.link)
                 val hours = if (a.time == 0L) 12f else (now - a.time).coerceAtLeast(0L) / 3_600_000f

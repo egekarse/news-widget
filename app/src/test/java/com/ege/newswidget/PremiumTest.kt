@@ -6,7 +6,7 @@ import org.junit.Test
 
 class PremiumTest {
     @Test fun savingsRequireMatchingCurrenciesAndAnExactPriceRatio() {
-        val price = PlanPrice("token", "₺19,90", 19_900_000, "TRY")
+        val price = PlanPrice("token", "₺29,99", 29_990_000, "TRY")
         val annual = price.copy(micros = price.micros * 10)
         fun saving(year: PlanPrice) = tenMonthPrice(mapOf("monthly" to price, "yearly" to year))
         assertTrue(saving(annual))
@@ -16,12 +16,12 @@ class PremiumTest {
     }
 
     @Test fun displayOnlyPricesMatchingTheActualPlayBillingPeriod() {
-        assertTrue(matchesPlan(Premium.MONTHLY, "P1M", "₺19,90"))
+        assertTrue(matchesPlan(Premium.MONTHLY, "P1M", "₺29,99"))
         assertTrue(matchesPlan(Premium.YEARLY, "P1Y", "€9.99"))
-        assertTrue(matchesPlan(Premium.YEARLY, "P12M", "199 TL"))
-        assertFalse(matchesPlan(Premium.YEARLY, "P1M", "₺19,90"))
-        assertFalse(matchesPlan(Premium.MONTHLY, "P1Y", "199 TL"))
+        assertTrue(matchesPlan(Premium.YEARLY, "P12M", "299,90 TL"))
+        assertFalse(matchesPlan(Premium.YEARLY, "P1M", "₺29,99"))
+        assertFalse(matchesPlan(Premium.MONTHLY, "P1Y", "299,90 TL"))
         assertFalse(matchesPlan(Premium.MONTHLY, "P1M", " "))
-        assertFalse(matchesPlan("unknown", "P1M", "₺19,90"))
+        assertFalse(matchesPlan("unknown", "P1M", "₺29,99"))
     }
 }

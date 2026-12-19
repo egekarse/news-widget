@@ -7,6 +7,12 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 - Duru, Yazgı female-04 sesidir. Ekin, EMA Lightning kullanır. Sistem seçeneği Android sesidir. Kısa MP3 örnekleri 109 sürümünün emülatör kayıtlarında ilk iki cümlenin ardından gelen sessizlikte kesildi.
 - E-posta kaydı Firebase e-posta bağlantısına geçti. Dağıtımdan önce [yapılandırma ve test adımlarını](PLAY.md) tamamla. İlk açılışta yaş ve koşullar her iki sürümde de gösterilir. GitHub test sürümünün karar kayıtları ayrıdır.
 
+## 19 Aralık güncellemesi
+
+- İlk içerik göründükten sonra seçili akışlar sırayla hazırlanır. Öncelik Gündem, Son haberler, Bana Özel ve Dünya’dadır. Ekran değişince sıra yeniden kurulur. Güncel listeler üç dakika boyunca tekrar indirilmez.
+- Kategorilerde Türkçe yayınlar var. Dünya’da uluslararası yayınlar isteğe bağlı. Havacılık ve Uzay birleşti. [Güncel yayın listesi](KAYNAKLAR.md) doğrudan yayın adreslerini ve yayıncıyla sınırlandırılmış Google Haberler aramalarını içerir.
+- Reklamsız Kesit için aylık 29,99 TL ve yıllık 299,90 TL planlandı. Gerçek fiyatları Play Console’da tanımlamak gerekiyor.
+
 ## 18 Aralık güncellemesi
 
 - Güncel APK için [son GitHub sürümünü](https://github.com/egekarse/news-widget/releases/latest) kontrol et. Alt menü, abonelik, otomatik eşitleme ve kişisel akış yenilendi.
@@ -25,7 +31,7 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 - Oynatıcı: uygulama genelinde görünen çubuk, arka planda çalma, hız, ±15 sn, önceki/sonraki, uyku zamanlayıcı, kapatma (X).
 - Ses: yazgı female-04 telefonda çalışıyor (yaklaşık 150 MB, Wi-Fi ile iner); EMA ve telefonun sesi yedek.
 - Gündem (yalnızca önemli haberler, boş haberler eleniyor), Bana özel (menünün en üstünde, tamamen kişisel), ülke sekmeleri (başlangıçta Türkiye, “+” ile 11 ülke veya bölge daha).
-- Dünya sol menüde bir kategori. Başlangıçta 9 Türkçe dış haber akışı var. Dünya ekranındaki anahtar 13 uluslararası yayını da ekliyor. [Kategoriler ve kaynaklar](KAYNAKLAR.md)
+- Dünya sol menüde bir kategori. Başlangıçta 15 Türkçe dış haber akışı var. Dünya ekranındaki anahtar 18 uluslararası yayını da ekliyor. [Kategoriler ve kaynaklar](KAYNAKLAR.md)
 - Sol menüdeki kalem Ayarlar → Kategoriler ve kişiselleştirme sayfasını açar. “Çok okuduğun kaynaklar” bölümünde bir yayını kaldırmak o yayının öneri puanını siler. Temizleme dahil değişiklikler “Kaydet ve uygula” ile geçerli olur. Haberlerini gizlemek için Ülkeler ve kaynaklar kullanılır.
 - Yabancı haberler yeni kurulumlarda orijinal dilinde açılır. Ayarlar → Genel → Yabancı haberleri otomatik çevir seçeneği, ML Kit ile cihazda Türkçeye çeviriyi açar. Kayıtlı tercih korunur. Okuyucuda tek haber için çeviri yapılabilir.
 - Ayarlar → Ülkeler ve kaynaklar bölümünde ülkeye dokununca yayınlar açılır. Düzenle ile ana ülke ve sekme sırası değişir.
@@ -33,7 +39,7 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 - Sabah sesli gündemi rafa kaldırıldı: menüden ve ayarlardan gizli, kodu duruyor (`Morning.SHOWN = false`). Bir kullanıcı kitlesi oluşursa yeniden düşünülecek. Gemini ile 1.000 kullanıcıya sesli özet maliyeti hesaplandı: kişiye özel yaklaşık 3.000 $/ay, haber başına ortak ses yaklaşık 250 $/ay, telefonda yazgı 0 $.
 - Günün Kesiti bildirimi kapalıyken ilk başlığı üç noktayla, genişletilince haberleri madde madde gösterir. Varsayılan olarak 12.00 ve 21.00’de Gündem sıralamasını ve son dakika bildirim geçmişini kullanır. Başlıklar veya kaynaktaki tam cümleler gösterilir. Üç uygun haber yoksa daha az gönderilir, hiç yoksa bildirim gönderilmez.
 - Reklamlar (AdMob, Google test kimlikleri): akışta yaklaşık her 7 haberde bir ve okuyucunun sonunda, "Reklam" etiketli kart. Geçiş reklamı yok; widget, bildirim ve oynatıcıda reklam yok. Reklamdan önce Google onay penceresi (UMP), ayarlarda reklam gizlilik seçenekleri.
-- Reklamsız abonelik (Google Play Faturalandırma): ürün `pulse_ad_free`, temel planlar `monthly` ve `yearly`. Play'den kurulmadıkça "kullanılamıyor" yazar.
+- Reklamsız abonelik (Google Play Faturalandırma): ürün `pulse_ad_free`, temel planlar `monthly` ve `yearly`. Planlanan ücretler aylık 29,99 TL ve yıllık 299,90 TL. Play dışında yalnızca fiyatlar gösterilir, satın alma kapalıdır.
 - Reklam engelleyici kontrolü: Google Play yalnızca başka uygulamaların reklamlarını engellemeyi yasaklıyor; Kesit'in kendi tarayıcısında site reklamlarını engellemek serbest.
 - Hukuki metinler (TR + EN, 8 metin) hazır: `docs/legal/`. Avukat notlarının tamamı Ege'nin proje klasöründe (`AVUKAT-NOTLARI.md`); yayından önceki işler aşağıda.
 
@@ -49,7 +55,7 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 ## Sıradaki işler (öncelik sırasıyla)
 
 1. Ege telefonda test reklamını görürse: bir sonraki iş yok, görmezse reklam yüklemesini telefonda incele.
-2. Ege AdMob kimliklerini verince: `AndroidManifest.xml` içindeki `APPLICATION_ID` ve `Ads.kt` içindeki `NATIVE_UNIT` değerlerini değiştir (test kimlikleri yerine).
+2. AdMob uygulama ve yerel reklam kimliklerini yalnızca Play derlemesinde Gradle özellikleriyle tanımla. [Play hazırlığı](PLAY.md) güncel adımları içerir.
 3. Play'e hazırlık: imzalı AAB derlemesi (aynı imza anahtarı), sürüm notları, Play sayfası metinleri (mağaza başlığı fikri: "Kesit: Haber Özeti").
 4. Yayından hemen önce hukuki metinleri uygulamaya bağla (aşağıdaki liste). Ege: "en son ekleriz yayınlamadan önce".
 5. İsteğe bağlı: Ege kendi sesiyle yazgı eğitmek isterse RTX 5080 deneme adımları `tools/yazgi_finetune_smoke.py` içinde.

@@ -173,10 +173,11 @@ object Breaking {
                 (it.link in followed || !Gundem.filler(cleanTitle(it.title)))
         }
         return cluster(eligible, keepAll = true).mapNotNull { group ->
-            val n = group.map { norm(it.source).filter(Char::isLetterOrDigit).removeSuffix("comtr").removeSuffix("com") }
-                .filter { it.isNotBlank() }.distinct().size
+            val n = Gundem.sourceCount(group)
             val marked = group.any { isMarked(it.title) }
-            val prominent = group.any { it.link in front } && group.any { Gundem.highImpact(it.title) }
+            val outcome = group.any { Gundem.publicOutcome(it.title) && usableLine(cleanTitle(it.title)) }
+            val prominent = outcome || (group.any { it.link in front } && group.any { Gundem.highImpact(it.title) } &&
+                group.distinctBy { norm(cleanTitle(it.title)) }.size > 1)
             val important = n >= s.sensitivity.outlets || n >= 2 && (marked || (prominent && s.sensitivity != Sensitivity.LOW))
             val single = s.singleBreaking && marked && group.any { isMarked(it.title) && now - it.time <= 40 * 60000L }
             if (important || single || group.any { it.link in followed }) group.sortedByDescending { it.time } else null
@@ -212,10 +213,14 @@ object Breaking {
         (!headline || !Gundem.vague(line))
 
     suspend fun alertLine(story: List<Article>, home: Region): Pair<Article, String>? {
+        var first: Pair<Article, String>? = null
         for (a in story) {
             val title = cleanTitle(a.title)
-            if (usableLine(title)) return a to title
+            if (!usableLine(title)) continue
+            if (Gundem.publicOutcome(title)) return a to title
+            if (first == null) first = a to title
         }
+        first?.let { return it }
         // Keep the notification link and attribution tied to the selected sentence.
         for (a in story) {
             val line = bestSentence(a, a.summary, 165)
@@ -273,7 +278,7 @@ object Breaking {
             context, a.link.hashCode(), OpenArticle.intent(context, a, reader = true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val outlets = story.map { it.source }.filter { it.isNotBlank() }.distinct().size
+        val outlets = Gundem.sourceCount(story)
         val n = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             // Like Bundle: one line that is the news itself; the outlet is the small label on top.
@@ -330,8 +335,9 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val room = (s.alertsPerHour - sentLastHour).coerceAtLeast(0)
         val send = if (quiet) emptyList() else fresh
             .sortedWith(compareByDescending<List<Article>> { st ->
-                st.any { a -> Gundem.highImpact(a.title) || s.alertWords.any { Breaking.norm(a.title).contains(Breaking.norm(it)) } }
-            }.thenByDescending { st -> st.map { it.source }.distinct().size.coerceAtMost(4) }
+                st.any { a -> Gundem.publicOutcome(a.title) || s.alertWords.any { Breaking.norm(a.title).contains(Breaking.norm(it)) } }
+            }.thenByDescending { st -> st.any { Gundem.highImpact(it.title) } }
+                .thenByDescending { st -> Gundem.sourceCount(st).coerceAtMost(4) }
                 .thenByDescending { st -> st.maxOf { it.time } })
             .take(room)
         val prepared = coroutineScope {
