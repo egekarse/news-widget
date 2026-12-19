@@ -140,6 +140,7 @@
     <string name="background">Arka plan</string>
     <string name="battery_button">Pil ayarlarını aç</string>
     <string name="open_with">Haberler nerede açılsın?</string>
+    <string name="link_unavailable">Bağlantı açılamadı.</string>
     <string name="open_reader">Kesit okuyucusu</string>
     <string name="open_in_app_browser">Uygulama içi tarayıcı</string>
     <string name="open_browser">Harici tarayıcı</string>

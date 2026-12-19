@@ -47,13 +47,32 @@ object Translate {
         }
         if (lang in ready) return t
         if (System.currentTimeMillis() - (failedAt[lang] ?: 0L) < 10 * 60_000L) return null
-        val ok = runCatching { t.downloadModelIfNeeded(DownloadConditions.Builder().requireWifi().build()).await() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.isSuccess
+        val ok = runCatching {
+            kotlinx.coroutines.withTimeoutOrNull(45_000L) {
+                t.downloadModelIfNeeded(DownloadConditions.Builder().requireWifi().build()).await()
+                true
+            } == true
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(false)
         if (ok) ready.add(lang) else failedAt[lang] = System.currentTimeMillis()
         if (ok) t else null
     }
 
+    // Permit decimal and thousands separators to change with the language. Do not
+    // turn e.g. 2.5% into 25% or silently discard a percent sign.
     private val numbers = Regex("""\d+(?:[.,]\d+)*""")
-    private fun figures(text: String) = numbers.findAll(text).map { it.value.filter(Char::isDigit) }.sorted().toList()
+    private fun figures(text: String) = numbers.findAll(text).map { match ->
+        val n = match.value
+        val mark = n.indexOfLast { it == '.' || it == ',' }
+        val scale = if (mark >= 0) n.length - mark - 1 else 0
+        n.filter(Char::isDigit) to scale
+    }.sortedWith(compareBy({ it.first }, { it.second })).toList()
+    private val brandedName = Regex("""(?<![\p{L}\p{N}])[A-Z]?[a-z]+[A-Z][A-Za-z]+(?![\p{L}\p{N}])""")
+
+    internal fun preservesDetails(original: String, candidate: String): Boolean {
+        if (candidate.isBlank() || figures(candidate) != figures(original)) return false
+        if (original.count { it == '%' } != candidate.count { it == '%' }) return false
+        return brandedName.findAll(original).all { candidate.contains(it.value, ignoreCase = true) }
+    }
 
     suspend fun headline(a: Article, articleLanguage: String? = null): String {
         val titleLanguage = language(a.title)
@@ -77,7 +96,7 @@ object Translate {
         } catch (_: Exception) {
             return@withContext text
         }
-        if (translated.isEmpty() || figures(translated) != figures(text)) return@withContext text
+        if (!preservesDetails(text, translated)) return@withContext text
         synchronized(cache) { cache[key] = translated }
         translated
     }

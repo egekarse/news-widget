@@ -6,6 +6,15 @@ import org.junit.Test
 class NewsRegressionTest {
     private val tabs = listOf(Region.TURKIYE, Region.WORLD)
 
+    @Test fun translationPreservesNamesAndFigures() {
+        val source = "UnitedHealthcare raises costs by 2.5% in 2026"
+        assertTrue(Translate.preservesDetails(source, "2026 yılında UnitedHealthcare fiyatları %2,5 artırıyor"))
+        assertFalse(Translate.preservesDetails(source, "2026 yılında BirleşikSağlık fiyatları %2,5 artırıyor"))
+        assertFalse(Translate.preservesDetails(source, "UnitedHealthcare 2026 yılında fiyatları %25 artırıyor"))
+        assertFalse(Translate.preservesDetails(source, "UnitedHealthcare 2026 yılında fiyatları 2,5 artırıyor"))
+        assertTrue(Translate.preservesDetails("OpenAI: 1,200", "OpenAI 1.200"))
+    }
+
     @Test fun translatedBriefingUsesTranslatedArticles() {
         assertEquals("WORLD|TOP|tr", feedKey("TOP", Region.WORLD, tabs, true))
         assertEquals("WORLD|TOP", feedKey("TOP", Region.WORLD, tabs, false))

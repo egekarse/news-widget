@@ -802,11 +802,12 @@ private class ArticleActions(
 
     fun openSite(a: Article) {
         val uri = Uri.parse(a.link)
+        if (!uri.isNewsPage()) return feedback(R.string.link_unavailable)
         runCatching {
             if (mode == OpenMode.BROWSER) context.startActivity(Intent(Intent.ACTION_VIEW, uri))
             // Pulse's own browser (blocking ads when that's on), with a button for reading mode.
             else BrowserActivity.open(context, a.link, a)
-        }
+        }.onFailure { feedback(R.string.link_unavailable) }
     }
 
     fun share(a: Article) {

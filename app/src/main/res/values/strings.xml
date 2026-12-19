@@ -140,6 +140,7 @@
     <string name="background">Background</string>
     <string name="battery_button">Open battery settings</string>
     <string name="open_with">Open articles in</string>
+    <string name="link_unavailable">Could not open this link.</string>
     <string name="open_reader">Kesit reader</string>
     <string name="open_in_app_browser">In-app browser</string>
     <string name="open_browser">External browser</string>

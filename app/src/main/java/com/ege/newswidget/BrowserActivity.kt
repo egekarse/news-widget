@@ -16,6 +16,10 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,7 +68,7 @@ class BrowserActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val start = intent?.dataString ?: return finish()
+        val start = intent?.data?.takeIf { it.isNewsPage() }?.toString() ?: return finish()
         val ctx = applicationContext
         val ready = mutableStateOf(false)
         lifecycleScope.launch {
@@ -96,7 +100,9 @@ class BrowserActivity : ComponentActivity() {
                     topBar = {
                         TopAppBar(
                             navigationIcon = {
-                                IconButton(onClick = { finish() }) { Text("✕", style = MaterialTheme.typography.titleLarge) }
+                                IconButton(onClick = { finish() }) {
+                                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.done_legal))
+                                }
                             },
                             title = {
                                 Column {
@@ -110,7 +116,11 @@ class BrowserActivity : ComponentActivity() {
                                 // Reading mode: the same story in Pulse's clean reader.
                                 IconButton(onClick = {
                                     val ex = intent
-                                    val a = Article(
+                                    val current = web?.url ?: url
+                                    if (!Uri.parse(current).isNewsPage()) return@IconButton
+                                    val a = if (current != start) {
+                                        Article(title, current, Uri.parse(current).host.orEmpty().removePrefix("www."), 0L)
+                                    } else Article(
                                         title = ex.getStringExtra("title") ?: title, link = ex.getStringExtra("link") ?: url,
                                         source = ex.getStringExtra("source") ?: Uri.parse(url).host.orEmpty().removePrefix("www."),
                                         time = ex.getLongExtra("time", 0L), summary = ex.getStringExtra("summary").orEmpty(),
@@ -118,21 +128,29 @@ class BrowserActivity : ComponentActivity() {
                                     )
                                     startActivity(OpenArticle.intent(this@BrowserActivity, a, reader = true))
                                     finish()
-                                }) { Text("Aa", style = MaterialTheme.typography.titleMedium) }
+                                }) {
+                                    val label = stringResource(R.string.open_reader)
+                                    Text("Aa", Modifier.clearAndSetSemantics { contentDescription = label },
+                                        style = MaterialTheme.typography.titleMedium)
+                                }
                                 IconButton(onClick = { web?.reload() }) { Icon(painterResource(R.drawable.ic_refresh), stringResource(R.string.refresh)) }
                                 IconButton(onClick = {
                                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
                                     startActivity(Intent.createChooser(send, null))
                                 }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
                                 IconButton(onClick = {
-                                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                    val page = Uri.parse(url)
+                                    if (page.isNewsPage()) runCatching { startActivity(Intent(Intent.ACTION_VIEW, page)) }
+                                        .onFailure { android.widget.Toast.makeText(ctx, R.string.link_unavailable, android.widget.Toast.LENGTH_SHORT).show() }
                                 }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.open_browser)) }
                             },
                         )
                     },
                 ) { padding ->
                     Column(Modifier.padding(padding).fillMaxSize()) {
-                        if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
+                        Box(Modifier.fillMaxWidth().height(2.dp)) {
+                            if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxSize())
+                        }
                         aiSrc?.let { src ->
                             androidx.compose.material3.Surface(
                                 color = MaterialTheme.colorScheme.secondaryContainer,
@@ -201,15 +219,21 @@ class BrowserActivity : ComponentActivity() {
                                         }
 
                                         override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
-                                            val s = req.url.scheme
-                                            if (s == "http" || s == "https") return false
-                                            // Links to apps (mail, phone, store) open outside.
-                                            runCatching { startActivity(Intent(Intent.ACTION_VIEW, req.url)) }
+                                            if (req.url.isNewsPage()) return false
+                                            // Only a tap in the main page can hand off to a phone app.
+                                            if (req.isForMainFrame && req.hasGesture() &&
+                                                req.url.scheme in setOf("mailto", "tel", "sms", "market", "geo")) {
+                                                runCatching {
+                                                    startActivity(Intent(Intent.ACTION_VIEW, req.url).addCategory(Intent.CATEGORY_BROWSABLE))
+                                                }.onFailure {
+                                                    android.widget.Toast.makeText(ctx, R.string.link_unavailable, android.widget.Toast.LENGTH_SHORT).show()
+                                                }
+                                            }
                                             return true
                                         }
 
                                         override fun onPageStarted(view: WebView, u: String, favicon: Bitmap?) {
-                                            pageHost = Uri.parse(u).host; url = u; blocked = 0
+                                            pageHost = Uri.parse(u).host; url = u; title = ""; blocked = 0
                                             aiJob?.cancel(); aiDraft = null
                                             aiFor = ""; aiSrc = null; aiText = null
                                             aiOpen = false; aiBusy = false; aiFailed = false
