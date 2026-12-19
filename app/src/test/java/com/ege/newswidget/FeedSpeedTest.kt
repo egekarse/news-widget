@@ -28,6 +28,31 @@ class FeedSpeedTest {
         assertEquals(story, stories.last())
     }
 
+    @Test fun atomFeedsChooseNewsLinksAndKeepPublicationDates() {
+        val articles = Feeds.parse("""
+            <?xml version="1.0"?>
+            <feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://example.org/">
+              <entry><title>Example news</title>
+                <link rel="self" href="https://example.org/feed"/>
+                <link rel="enclosure" type="image/png" href="https://example.org/pic.png"/>
+                <link rel="alternate" href="https://example.org/story"/>
+                <published>2026-12-18T05:47:05.000Z</published>
+                <updated>2026-12-18T23:09:49.000Z</updated>
+              </entry>
+              <entry><title>More news</title><link href="/news"/>
+                <summary type="html">&lt;p&gt;A short summary.&lt;/p&gt;</summary>
+                <updated>2026-12-19T03:43:00+01:00</updated>
+              </entry>
+              <entry><title>No article</title><link rel="enclosure" href="/file.mp3"/></entry>
+            </feed>
+        """.trimIndent(), google = false)
+        assertEquals(listOf("https://example.org/story", "https://example.org/news"), articles.map { it.link })
+        assertEquals("https://example.org/pic.png", articles.first().image)
+        assertEquals(java.time.Instant.parse("2026-12-18T05:47:05Z").toEpochMilli(), articles.first().time)
+        assertEquals("A short summary.", articles.last().summary)
+        assertEquals(java.time.Instant.parse("2026-12-19T02:43:00Z").toEpochMilli(), articles.last().time)
+    }
+
     @Test fun manualRefreshAndExpiryBypassSharedCache() = runBlocking {
         var clock = 1L
         val cache = FeedRequests { clock }

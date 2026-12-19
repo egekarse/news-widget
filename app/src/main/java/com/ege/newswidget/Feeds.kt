@@ -45,7 +45,7 @@ object Feeds {
             }.isSuccess
             if (ok) break
         }
-        if (found.isEmpty()) found += listOf("/feed", "/rss", "/rss.xml", "/feed.xml", "/index.xml").map { "https://$host$it" }
+        if (found.isEmpty()) found += listOf("/feed", "/rss", "/rss.xml", "/feed.xml", "/index.xml", "/atom.xml").map { "https://$host$it" }
         for (u in found.distinct().take(6)) {
             if (runCatching { parse(get(u), google = false).isNotEmpty() }.getOrDefault(false)) return@withContext Publisher(name, u)
         }
@@ -221,7 +221,42 @@ object Feeds {
         return 0L
     }
 
-    private fun parse(xml: String, google: Boolean): List<Article> {
+    private val atomRoot = Regex("""<(?:[\w.-]+:)?feed(?:\s|>)""")
+
+    // Atom uses links in href attributes and may include separate links for the
+    // feed itself, the article and its media. Only alternate HTML links are news.
+    private fun atom(xml: String): List<Article> {
+        val doc = org.jsoup.Jsoup.parse(xml, "", org.jsoup.parser.Parser.xmlParser())
+        val root = doc.children().firstOrNull { it.tagName().substringAfter(':') == "feed" } ?: return emptyList()
+        val formats = mutableMapOf<String, SimpleDateFormat>()
+        return root.children().asSequence().filter { it.tagName().substringAfter(':') == "entry" }.mapNotNull { item ->
+            val fields = item.children().groupBy { it.tagName().substringAfter(':') }
+            fun value(key: String): String = fields[key]?.firstOrNull()?.text().orEmpty()
+            val title = flat(value("title"))
+            if (title.isBlank()) return@mapNotNull null
+            val links = fields["link"].orEmpty()
+            val base = item.attr("xml:base").ifBlank { root.attr("xml:base") }
+            val link = links.asSequence().filter {
+                it.attr("rel") in setOf("", "alternate") &&
+                    it.attr("type").substringBefore(';') in setOf("", "text/html", "application/xhtml+xml")
+            }.mapNotNull linkNode@{ node ->
+                val href = node.attr("href").trim().takeIf { it.isNotBlank() } ?: return@linkNode null
+                runCatching { java.net.URI(base).resolve(href) }.getOrNull()
+                    ?.takeIf { it.scheme in setOf("https", "http") && !it.host.isNullOrBlank() && it.userInfo == null }
+            }.firstOrNull() ?: return@mapNotNull null
+            val body = value("content")
+            val desc = value("summary").ifBlank { body }
+            val picture = links.firstOrNull {
+                it.attr("rel") == "enclosure" && it.attr("type").startsWith("image/") && it.attr("href").startsWith("https://")
+            }?.attr("href") ?: IMG.find(body + desc)?.groupValues?.get(1).orEmpty()
+            val date = value("published").ifBlank { value("updated") }
+            Article(title, link.toString(), "", parseDate(date, formats),
+                org.jsoup.Jsoup.parseBodyFragment(desc).text().take(1200), body, picture)
+        }.distinctBy { it.link }.toList()
+    }
+
+    internal fun parse(xml: String, google: Boolean): List<Article> {
+        if (!google && atomRoot.containsMatchIn(xml.take(4096))) return atom(xml)
         val formats = mutableMapOf<String, SimpleDateFormat>()
         val p = Xml.newPullParser()
         p.setInput(StringReader(xml.trimStart()))
