@@ -1,7 +1,13 @@
 package com.ege.newswidget
 
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.io.File
 
@@ -15,6 +21,8 @@ object Interests {
     @Volatile var enabled = false
     val version = MutableStateFlow(0)
     private val scores = HashMap<String, Float>()
+    private val writer = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val disk = Mutex()
     private var lastDecay = 0L
     private var loaded = false
     private const val DAY = 24 * 3_600_000L
@@ -28,12 +36,22 @@ object Interests {
     fun load(ctx: Context) {
         if (loaded) return
         loaded = true
-        runCatching {
-            val j = JSONObject(file(ctx).readText())
-            lastDecay = j.optLong("_decay", 0L)
-            j.keys().forEach { k -> if (!k.startsWith("_")) scores[k] = j.getDouble(k).toFloat() }
-        }
+        runCatching { read(file(ctx).readText()) }
         decay()
+    }
+
+    private fun read(raw: String) {
+        val j = JSONObject(raw)
+        val fresh = mutableMapOf<String, Float>()
+        j.keys().forEach { k ->
+            if (k.startsWith("src:") || k.startsWith("kind:") || k.startsWith("w:")) {
+                val value = j.optDouble(k).toFloat()
+                if (value.isFinite()) fresh[k] = value.coerceIn(-20f, 20f)
+            }
+        }
+        scores.clear()
+        scores.putAll(fresh)
+        lastDecay = j.optLong("_decay", 0L).coerceIn(0L, System.currentTimeMillis())
     }
 
     private fun decay() {
@@ -47,11 +65,36 @@ object Interests {
         lastDecay += days * DAY
     }
 
-    private fun save(ctx: Context) {
+    /** Copy under the lock. JSON and disk work run outside it, off the UI thread. */
+    fun snapshot(ctx: Context): String {
+        val (entries, timestamp) = synchronized(this) {
+            load(ctx)
+            scores.toMap() to lastDecay
+        }
         val j = JSONObject()
-        scores.forEach { (k, v) -> j.put(k, v.toDouble()) }
-        j.put("_decay", lastDecay)
-        runCatching { file(ctx).writeText(j.toString()) }
+        entries.forEach { (k, v) -> j.put(k, v.toDouble()) }
+        return j.put("_decay", timestamp).toString()
+    }
+
+    private fun changed(ctx: Context) {
+        val app = ctx.applicationContext
+        val revision = version.value + 1
+        version.value = revision
+        writer.launch {
+            disk.withLock {
+                if (revision != version.value) return@withLock
+                val target = file(app)
+                val temp = File(app.filesDir, "interests.json.part")
+                try {
+                    temp.writeText(snapshot(app))
+                    java.nio.file.Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+                } catch (_: java.io.IOException) {
+                    // Keep the last complete file. The next signal retries the entire snapshot.
+                } finally {
+                    temp.delete()
+                }
+            }
+        }
     }
 
     private fun features(a: Article): List<Pair<String, Float>> =
@@ -67,27 +110,27 @@ object Interests {
         features(a).forEach { (k, w) ->
             scores[k] = ((scores[k] ?: 0f) + signal.weight * w).coerceIn(-20f, 20f)
         }
-        save(ctx)
-        version.value++
+        changed(ctx)
     }
 
     /** Above about 2: the user likes stories like this. Below about -2: they'd rather not see them. */
     @Synchronized
     fun score(a: Article): Float = if (!enabled) 0f else features(a).sumOf { (k, w) -> ((scores[k] ?: 0f) * w).toDouble() }.toFloat()
 
-    /** Reads the scores again, e.g. after they came back from the user's account. */
     @Synchronized
-    fun reload(ctx: Context) {
-        scores.clear(); loaded = false
-        load(ctx)
-        version.value++
+    fun restore(ctx: Context, raw: String) {
+        read(raw)
+        loaded = true
+        decay()
+        changed(ctx)
     }
 
     @Synchronized
     fun reset(ctx: Context) {
         scores.clear()
-        save(ctx)
-        version.value++
+        loaded = true
+        lastDecay = System.currentTimeMillis()
+        changed(ctx)
     }
 
     /** What it learned, strongest first: liked outlets and words, then disliked ones. */

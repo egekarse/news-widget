@@ -105,8 +105,13 @@ data class Article(
         }
 }
 
+// A feed may contain formatting whitespace. One story must always occupy exactly one line.
+private val fieldBreak = Regex("[\\r\\n\\t]+")
+private fun field(text: String) = text.replace(fieldBreak, " ")
+
 fun encode(list: List<Article>) = list.joinToString("\n") {
-    "${it.title}\t${it.link}\t${it.source}\t${it.time}\t" + it.summary.replace(Regex("\\s+"), " ").take(600) + "\t" + it.image + "\t" + it.site
+    "${field(it.title)}\t${field(it.link)}\t${field(it.source)}\t${it.time}\t" +
+        it.summary.replace(Regex("\\s+"), " ").take(600) + "\t" + field(it.image) + "\t" + field(it.site)
 }
 
 fun decode(s: String?): List<Article> = s.orEmpty().lines().mapNotNull { l ->

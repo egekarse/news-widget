@@ -470,7 +470,7 @@ private fun Background(s: AppSettings) {
     LaunchedEffect(user, s, learned) {
         if (user?.verified != true) return@LaunchedEffect
         kotlinx.coroutines.delay(8_000)
-        runCatching { Account.upload(context) }
+        runCatching { Account.sync(context) }
     }
 }
 

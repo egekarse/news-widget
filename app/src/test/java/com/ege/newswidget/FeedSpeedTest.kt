@@ -16,6 +16,18 @@ class FeedSpeedTest {
         assertEquals(other, SortMode.TOP.orderStories(groups).first().first())
     }
 
+    @Test fun feedFormattingCannotSplitStoredStoriesOrShiftFields() {
+        val formatted = story.copy(title = "Bugün\r\nhava", source = "Haber\tAjansı", summary = "Bir\nhaber")
+        val stories = decode(encode(listOf(formatted, story)))
+        assertEquals(2, stories.size)
+        assertEquals("Bugün hava", stories.first().title)
+        assertEquals("Haber Ajansı", stories.first().source)
+        assertEquals("Bir haber", stories.first().summary)
+        assertEquals(story.link, stories.first().link)
+        assertEquals(story.time, stories.first().time)
+        assertEquals(story, stories.last())
+    }
+
     @Test fun manualRefreshAndExpiryBypassSharedCache() = runBlocking {
         var clock = 1L
         val cache = FeedRequests { clock }
