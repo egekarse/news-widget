@@ -29,6 +29,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,14 +50,32 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun AppTheme(mode: AppThemeMode = AppThemeMode.WALLPAPER, content: @Composable () -> Unit) {
+private fun storedTextSize(): TextSize {
+    val context = LocalContext.current
+    val sizes = remember(context) { context.appStore.data.map { it.appTextSize() }.distinctUntilChanged() }
+    return sizes.collectAsState(initial = TextSize.NORMAL).value
+}
+
+@Composable
+fun AppTheme(
+    mode: AppThemeMode = AppThemeMode.WALLPAPER,
+    textSize: TextSize = storedTextSize(),
+    content: @Composable () -> Unit,
+) {
     val dark = when (mode) {
         AppThemeMode.WALLPAPER -> isSystemInDarkTheme()
         AppThemeMode.LIGHT -> false
         AppThemeMode.DARK, AppThemeMode.BLACK -> true
     }
     val scheme = kesitColors(dark, mode == AppThemeMode.BLACK)
-    MaterialTheme(colorScheme = scheme, content = content)
+    // Keep Android's text preference and the original dp scale for layout and touch targets.
+    val system = LocalDensity.current
+    val adjusted = remember(system, textSize) {
+        if (textSize == TextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
+    }
+    CompositionLocalProvider(LocalDensity provides adjusted) {
+        MaterialTheme(colorScheme = scheme, content = content)
+    }
 }
 
 @Composable

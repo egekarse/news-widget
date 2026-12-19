@@ -71,6 +71,7 @@
     <string name="layout">Düzen</string>
     <string name="theme">Tema</string>
     <string name="opacity">Arka plan opaklığı: %%%1$d</string>
+    <string name="text_size_example">Hafta sonu için beş yürüyüş rotası</string>
     <string name="text_size">Yazı boyutu</string>
     <string name="show">Göster</string>
     <string name="show_header">Başlık ve düğmeler</string>
@@ -139,6 +140,7 @@
     <string name="past_week">Son 7 gün</string>
     <string name="background">Arka plan</string>
     <string name="battery_button">Pil ayarlarını aç</string>
+    <string name="next_open_with">Sonraki haberler nerede açılsın?</string>
     <string name="open_with">Haberler nerede açılsın?</string>
     <string name="link_unavailable">Bağlantı açılamadı.</string>
     <string name="open_reader">Kesit okuyucusu</string>

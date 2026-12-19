@@ -73,6 +73,7 @@ data class AppSettings(
         "TOP", LATEST, "WORLD", "s:economy", "BUSINESS", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS", "ENTERTAINMENT",
     ),
     val theme: AppThemeMode = AppThemeMode.WALLPAPER,
+    val appTextSize: TextSize = TextSize.NORMAL,
     val openMode: OpenMode = OpenMode.IN_APP,
     val mutedWords: List<String> = emptyList(),
     val readerScale: Int = 100,
@@ -161,6 +162,7 @@ private object AK {
     val regions = stringPreferencesKey("regions")
     val topics = stringPreferencesKey("topics")
     val theme = stringPreferencesKey("theme")
+    val appTextSize = stringPreferencesKey("app_text_size")
     val openMode = stringPreferencesKey("open_mode")
     val openModeV2 = booleanPreferencesKey("open_mode_v2")
     val mutedWords = stringPreferencesKey("muted_words")
@@ -214,6 +216,8 @@ private object AK {
 
 private fun lines(s: String?) = s?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
 
+internal fun Preferences.appTextSize(): TextSize = enumOr(this[AK.appTextSize], TextSize.NORMAL)
+
 fun Preferences.appSettings(): AppSettings {
     val d = AppSettings()
     return AppSettings(
@@ -222,6 +226,7 @@ fun Preferences.appSettings(): AppSettings {
         regions = regionsOf(this[AK.regions]) ?: if (this[AK.onboarded] == true) listOf(Region.TURKIYE, Region.WORLD, Region.SPAIN) else d.regions,
         topics = topicsOf(this[AK.topics]) ?: d.topics,
         theme = enumOr(this[AK.theme], d.theme),
+        appTextSize = appTextSize(),
         // Stories now open on the outlet's site by default; earlier installs move over once.
         openMode = if (this[AK.openModeV2] == true) enumOr(this[AK.openMode], d.openMode) else d.openMode,
         mutedWords = lines(this[AK.mutedWords]),
@@ -279,6 +284,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.regions] = s.regions.joinToString(",") { it.name }
     this[AK.topics] = s.topics.joinToString("\n")
     this[AK.theme] = s.theme.name
+    this[AK.appTextSize] = s.appTextSize.name
     this[AK.openMode] = s.openMode.name
     this[AK.openModeV2] = true
     this[AK.mutedWords] = s.mutedWords.joinToString("\n")
