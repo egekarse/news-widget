@@ -139,7 +139,7 @@ private fun PlayerSheet(onClose: () -> Unit) {
     val st by Briefing.state.collectAsState()
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     AppSheet(onDismissRequest = onClose, sheetState = sheet) {
-        val b = st ?: run { LaunchedEffect(Unit) { onClose() }; return@ModalBottomSheet }
+        val b = st ?: run { LaunchedEffect(Unit) { onClose() }; return@AppSheet }
         val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(horizontal = if (compact) 12.dp else 24.dp).padding(bottom = 24.dp)) {
