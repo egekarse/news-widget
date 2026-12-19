@@ -293,6 +293,7 @@ internal fun ReaderAppearance(theme: ReaderTheme, content: @Composable () -> Uni
             val colors = kesitColors(dark = theme != ReaderTheme.PAPER, black = theme == ReaderTheme.BLACK)
             colors.copy(
                 background = Color(bg), onBackground = Color(fg), surface = Color(bg), onSurface = Color(fg),
+                primary = Color(fg), onPrimary = Color(bg),
                 surfaceContainerLow = androidx.compose.ui.graphics.lerp(Color(bg), Color(fg), .07f),
             )
         }

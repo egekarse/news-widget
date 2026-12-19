@@ -200,6 +200,22 @@ tap_text "AI summary.*"
 sleep 7; shot 22b-reader-points
 adb shell input swipe 490 1850 490 490 640
 sleep 2; shot 22c-reader-feedback
+# Contrast when the device is dark and the page uses light paper. Keep Aa and the footer visible in separate shots.
+adb shell cmd uimode night yes
+sleep 3
+adb shell am force-stop "$PKG"
+timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --ez test_summary true || exit 1
+sleep 12
+tap_text "Reading settings"
+sleep 2
+tap_text "Paper"
+sleep 2; shot 22d-paper-controls
+adb shell input keyevent BACK
+sleep 2
+adb shell input swipe 490 1850 490 490 640
+sleep 2; shot 22e-paper-feedback
+adb shell cmd uimode night no
+sleep 2
 # Exercise the actual non-debuggable GitHub APK over the debug install too.
 timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate || exit 1
 trap - EXIT

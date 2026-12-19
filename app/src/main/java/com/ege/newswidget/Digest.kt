@@ -5,8 +5,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.telephony.TelephonyManager
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -16,6 +14,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
@@ -23,7 +22,6 @@ import java.util.concurrent.TimeUnit
 object Digest {
     private const val WORK = "digest"
     private const val CHANNEL = "digest"
-    private const val GROUP = "digest"
 
     /** The country the phone is in, from the mobile network; the home country if unknown. */
     fun regionNow(context: Context, s: AppSettings): Region {
@@ -53,58 +51,72 @@ object Digest {
         wm.enqueueUniqueWork(WORK, if (afterCurrent) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE, req)
     }
 
-    /** One notification, a line for each story that says the news itself. Posts up to three of [stories] and returns the ones it used. */
-    suspend fun post(context: Context, region: Region, stories: List<Article>, home: Region = region): List<Article> {
+    internal data class Entry(val article: Article, val line: String, val related: List<Article>)
+
+    /** Keep Gündem order within each tier. Use source text only, never a generated status or placeholder. */
+    internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis()): List<Entry> {
+        val seen = (s.digestSeen + s.notified).toHashSet()
+        val recent = Breaking.recentStories(s)
+        val since = maxOf(now - 12 * 3600_000L, s.lastDigestAt - 30 * 60_000L)
+        val groups = Breaking.cluster(ranked.filter { a ->
+            a.link.isNotBlank() && a.time in (now - 24 * 3600_000L)..(now + 15 * 60_000L) && s.shows(a)
+        }, keepAll = true)
+        val entries = groups.mapNotNull { group ->
+            if (group.any { a -> Breaking.alertKeys(a).any { it in seen } }) return@mapNotNull null
+            if (group.any { a ->
+                val words = Breaking.words(Breaking.cleanTitle(a.title))
+                recent.any { Breaking.sameStory(words, it) }
+            }) return@mapNotNull null
+            val headline = group.mapNotNull { a ->
+                val line = Breaking.cleanTitle(a.title)
+                if (line.length in 12..95 && Breaking.usableLine(line)) Entry(a, line, group) else null
+            }.minByOrNull { if (it.line.length <= 70) 0 else 1 }
+            headline ?: group.firstNotNullOfOrNull { a ->
+                val line = Breaking.bestSentence(a, a.summary)
+                if (line.isBlank() || !s.shows(a.copy(title = line))) null else Entry(a, line, group)
+            }
+        }
+        return entries.sortedByDescending { entry ->
+            val fresh = entry.related.any { it.time > since }
+            val major = entry.related.any { Gundem.highImpact(it.title) }
+            val multiple = entry.related.size > 1 // Gündem already collapsed publisher aliases.
+            (if (fresh) 4 else 0) + (if (multiple) 2 else 0) + (if (major) 1 else 0)
+        }.filterNot { Breaking.norm(it.line) in seen }.distinctBy { Breaking.norm(it.line) }.take(3)
+    }
+
+    internal fun post(context: Context, region: Region, entries: List<Entry>) {
+        if (entries.isEmpty()) return
+        val lines = entries.map { it.line }
+        val first = entries.first().article
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.digest), NotificationManager.IMPORTANCE_DEFAULT)
         )
-        // Older versions posted each story on its own; clear those.
         (2001..2003).forEach { nm.cancel(it) }
-        // All the digest's gists in one request to Gemini; stories already summarised come from the shared store.
-        // Each line is a short whole sentence, so the three read tidily and nothing is cut.
-        val texts = stories.map { Breaking.gistText(it, home) }
-        val ai = AiSummary.oneLines(stories.mapIndexed { i, a -> AiSummary.Item(a.link, Breaking.cleanTitle(a.title), texts[i]) }, short = true)
-        val max = AiSummary.SHORT_MAX
-        val short = stories.indices.map { i ->
-            val title = Breaking.cleanTitle(stories[i].title)
-            ai[i] ?: Breaking.bestSentence(stories[i], texts[i], max).ifBlank { title.takeIf { it.length <= max }.orEmpty() }
+        val turkish = region == Region.TURKIYE || region == Region.KKTC
+        val body = bulleted(if (turkish) lines.map(::hyphenate) else lines)
+        val big = android.widget.RemoteViews(context.packageName, R.layout.digest_big).apply {
+            setTextViewText(R.id.digest_text, body)
         }
-        // Stories with a short line come first; only if too few have one does a longer line fill in.
-        val order = stories.indices.sortedBy { if (short[it].isBlank()) 1 else 0 }.take(3).sorted()
-        val lines = order.map { i ->
-            short[i].ifBlank { Breaking.cleanTitle(stories[i].title) }
-        }
-        postLines(context, region, lines, order.firstOrNull()?.let { stories[it] })
-        return order.map { stories[it] }
+        nm.notify(
+            2000,
+            Notification.Builder(context, "digest")
+                .setSmallIcon(R.drawable.ic_notification)
+                .setSubText(if (lines.size == 3) context.getString(R.string.digest_title, context.getString(region.labelRes))
+                        else context.getString(R.string.digest))
+                .setContentText(lines.first())
+                .setStyle(Notification.DecoratedCustomViewStyle())
+                .setCustomBigContentView(big)
+                .setContentIntent(
+                    PendingIntent.getActivity(
+                        context, 2000, OpenArticle.intent(context, first, reader = true),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                    ),
+                )
+                .setAutoCancel(true)
+                .build(),
+        )
     }
-}
-
-/** Posts the digest's [lines] as one notification. */
-fun Digest.postLines(context: Context, region: Region, lines: List<String>, first: Article? = null) {
-    val nm = context.getSystemService(NotificationManager::class.java)
-    val turkish = region == Region.TURKIYE || region == Region.KKTC
-    val body = bulleted(if (turkish) lines.map(::hyphenate) else lines)
-    val big = android.widget.RemoteViews(context.packageName, R.layout.digest_big).apply {
-        setTextViewText(R.id.digest_text, body)
-    }
-    nm.notify(
-        2000,
-        Notification.Builder(context, "digest")
-            .setSmallIcon(R.drawable.ic_notification)
-            .setSubText(context.getString(R.string.digest_title, context.getString(region.labelRes)))
-            .setContentText(lines.first())
-            .setStyle(Notification.DecoratedCustomViewStyle())
-            .setCustomBigContentView(big)
-            .setContentIntent(
-                PendingIntent.getActivity(
-                    context, 2000, first?.let { OpenArticle.intent(context, it, reader = true) } ?: Intent(context, MainActivity::class.java),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                ),
-            )
-            .setAutoCancel(true)
-            .build(),
-    )
 }
 
 /**
@@ -149,21 +161,27 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
-        AiSummary.enabled = s.aiSummary
-        if (!s.digest) return Result.success()
+        if (!s.digest || !s.onboarded) return Result.success()
         try {
             val region = Digest.regionNow(ctx, s)
-            val top = Feeds.fetchTopic(region, topicOf("TOP")!!)
-            val seen = (s.digestSeen + s.notified).toHashSet()
-            val unseen = top.filter { s.shows(it) && Breaking.alertKeys(it).none(seen::contains) }
-            // Prefer stories that broke since the last digest, then fill from the rest of the top list.
-            val since = s.lastDigestAt - 30 * 60_000L
-            val pick = (unseen.filter { s.lastDigestAt == 0L || it.time == 0L || it.time > since } + unseen)
-                .distinctBy { it.link }.take(5)
-            val shown = if (pick.isNotEmpty() && Breaking.canNotify(ctx)) Digest.post(ctx, region, pick, s.home) else emptyList()
-            ctx.editApp {
-                it.copy(lastDigestAt = System.currentTimeMillis(), digestSeen = it.digestSeen + shown.flatMap(Breaking::alertKeys))
+            Feeds.custom = s.customMap()
+            val ranked = Feeds.topWithOutlets(region)
+            // A breaking scan may finish while the feeds are downloading. Check the latest history
+            // under the same lock, without holding up a breaking alert for network work here.
+            Breaking.checking.withLock {
+                val latest = ctx.appStore.data.first().appSettings()
+                if (!latest.digest || !latest.onboarded || !Breaking.canNotify(ctx) ||
+                    Digest.regionNow(ctx, latest) != region) return@withLock
+                val entries = Digest.choose(ranked, latest)
+                if (entries.isNotEmpty()) {
+                    val keys = entries.flatMap { it.related }.flatMap(Breaking::alertKeys) +
+                        entries.map { Breaking.norm(it.line) }
+                    ctx.editApp { it.copy(lastDigestAt = System.currentTimeMillis(), digestSeen = it.digestSeen + keys.distinct()) }
+                    Digest.post(ctx, region, entries)
+                }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (runAttemptCount < 3) return Result.retry()
         }

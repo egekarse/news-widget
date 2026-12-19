@@ -16,7 +16,6 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import java.security.MessageDigest
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Short summaries written by Gemini through Pulse's own Firebase project, on the no-cost plan.
@@ -30,7 +29,6 @@ import java.util.concurrent.ConcurrentHashMap
 object AiSummary {
     private const val MODEL = "gemini-3.5-flash-lite"
     private val model by lazy { Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(MODEL) }
-    private val cache = ConcurrentHashMap<String, String>()
     private val summaries = SharedSummaries(::readArticle, ::publishArticle)
     internal fun sample(link: String, points: String) {
         if (BuildConfig.DEBUG && link == "https://example.org/summary") {
@@ -100,32 +98,6 @@ object AiSummary {
         } catch (_: Exception) { null }
     }
 
-    private suspend fun shared(id: String): String? = withTimeoutOrNull(4_000) {
-        runCatching { store().document(id).get().await().getString("t") }.getOrNull()
-    }
-
-    /** Saves a new summary for everyone. Needs a (silent, anonymous) sign-in; skipped if that isn't on. */
-    private suspend fun share(id: String, text: String) {
-        withTimeoutOrNull(6_000) {
-            val auth = FirebaseAuth.getInstance()
-            val data = mapOf("t" to text.take(1200), "at" to FieldValue.serverTimestamp())
-            val first = runCatching {
-                if (auth.currentUser == null) auth.signInAnonymously().await()
-                store().document(id).set(data).await()
-            }
-            // The project deletes anonymous accounts after 30 days; then this phone just gets a new one.
-            // Nothing is kept on an anonymous account, so nothing is lost.
-            if (first.isFailure && auth.currentUser?.isAnonymous == true) runCatching {
-                val alive = runCatching { auth.currentUser?.reload()?.await() }.isSuccess
-                if (!alive) {
-                    auth.signOut()
-                    auth.signInAnonymously().await()
-                    store().document(id).set(data).await()
-                }
-            }
-        }
-    }
-
     // The model only chooses an index. Never render model-generated prose as a headline.
     internal suspend fun selectHeadline(body: String, options: List<String>): String? {
         if (!enabled || options.isEmpty()) return null
@@ -150,21 +122,6 @@ object AiSummary {
     }
 
     private fun clean(s: String?) = s?.trim()?.removeSurrounding("\"")?.trim()?.takeIf { it.length >= 20 }
-    /** A notification line has to fit, so a longer answer is not used. */
-    private fun fits(s: String?, max: Int = 95) = s?.takeIf { it.length <= max }
-
-    private suspend fun askLine(id: String, prompt: String, max: Int = 95): String? =
-        fits(ask(id, prompt) { fits(it, max) }, max)
-
-    private suspend fun ask(id: String, prompt: String, ok: (String?) -> String? = { it }): String? {
-        if (!enabled) return null
-        cache[id]?.let { return it }
-        shared(id)?.let { cache[id] = it; return it }
-        val out = ok(clean(generate(prompt))) ?: return null
-        cache[id] = out
-        share(id, out)
-        return out
-    }
 
     private val marker = Regex("""^\s*(?:[•*–-]|\d{1,2}[.)])\s+""")
     private val separator = Regex("""\s*•\s*|[\r\n]+""")
@@ -299,58 +256,5 @@ object AiSummary {
         return ids.map { (lookups[it] as? SummaryLookup.Hit)?.text ?: answers[it] }
     }
 
-    private fun oneLinePrompt(lang: String, chars: Int = 75) =
-        "one sentence in $lang, at most $chars characters, that tells the news with its key detail (the number, name, " +
-            "place, decision or what was said), so a reader learns the actual news without opening it. If a minister or official made a statement, state the substance of what they said, not merely that they commented. " +
-            "Avoid vague teasers like 'açıklaması', 'işte detaylar' or 'neler söyledi'. No clickbait, question, quotation marks or source name. Use only facts from the article."
-
-    /**
-     * One sentence that is the news itself with its key detail, for a notification: "2027 için asgari
-     * ücret 38.000 lira oldu", not "Asgari ücret açıklandı".
-     */
-    suspend fun oneLine(link: String, title: String, text: String, short: Boolean = false): String? {
-        val l = lang(title + " " + text)
-        val body = "\n\nHeadline: $title\n\nText:\n${text.take(3000)}"
-        val (chars, max, tag) = if (short) Triple(SHORT, SHORT_MAX, "s") else Triple(75, 95, "o")
-        // Too long for a notification: ask once more for a shorter whole sentence instead of cutting it.
-        return askLine(key(tag, link), "Write " + oneLinePrompt(l, chars) + body, max)
-            ?: askLine(key(tag, link), "Write " + oneLinePrompt(l, chars * 4 / 5) + " Keep it a short complete sentence." + body, max)
-    }
-
-    /** The digest's lines: short whole sentences, so three of them read tidily in one notification. */
-    const val SHORT = 60
-    const val SHORT_MAX = 70
-
     data class Item(val link: String, val title: String, val text: String)
-
-    /** One-line gists for several stories with a single request (the digest), reusing any already made. */
-    suspend fun oneLines(items: List<Item>, short: Boolean = false): List<String?> {
-        if (!enabled || items.isEmpty()) return items.map { null }
-        val (chars, max, tag) = if (short) Triple(SHORT, SHORT_MAX, "s") else Triple(75, 95, "o")
-        val ids = items.map { key(tag, it.link) }
-        val out = ids.map { id -> cache[id] ?: shared(id)?.also { cache[id] = it } }.toMutableList()
-        val missing = items.indices.filter { out[it] == null }
-        if (missing.isEmpty()) return out
-        if (missing.size == 1) {
-            val i = missing[0]
-            out[i] = oneLine(items[i].link, items[i].title, items[i].text, short)
-            return out
-        }
-        val prompt = buildString {
-            append("For each numbered news story below, write " + oneLinePrompt("the story's own language", chars) + "\n")
-            append("Answer with only a JSON array of ${missing.size} strings, in the same order.\n")
-            missing.forEachIndexed { n, i ->
-                append("\n${n + 1}. Headline: ${items[i].title}\nText:\n${items[i].text.take(2000)}\n")
-            }
-        }
-        val raw = generate(prompt) ?: return out
-        val arr = runCatching { JSONArray(raw.substring(raw.indexOf('['), raw.lastIndexOf(']') + 1)) }.getOrNull() ?: return out
-        missing.forEachIndexed { n, i ->
-            val s = fits(clean(arr.optString(n, "")), max) ?: return@forEachIndexed
-            out[i] = s; cache[ids[i]] = s; share(ids[i], s)
-        }
-        // Any that came back too long get their own, shorter request.
-        missing.filter { out[it] == null }.forEach { i -> out[i] = oneLine(items[i].link, items[i].title, items[i].text, short) }
-        return out
-    }
 }

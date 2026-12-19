@@ -131,11 +131,15 @@ fun NativeAdSlot(modifier: Modifier = Modifier) {
     val label = context.getString(R.string.ad_label)
     val showPlans = LocalShowPlans.current
     Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
-        AndroidView(
-            modifier = Modifier.fillMaxWidth(),
-            factory = { ctx -> adView(ctx, fg, muted, accent, onAccent, card, label) },
-            update = { v -> bind(v, n) },
-        )
+        // AndroidView's factory runs only once. Rebuild the view, not the ad request,
+        // when Aa switches between a light page and a dark one.
+        androidx.compose.runtime.key(fg, muted, accent, onAccent, card, label) {
+            AndroidView(
+                modifier = Modifier.fillMaxWidth(),
+                factory = { ctx -> adView(ctx, fg, muted, accent, onAccent, card, label) },
+                update = { v -> bind(v, n) },
+            )
+        }
         // Keep publisher controls outside NativeAdView and its click tracking.
         TextButton(onClick = showPlans, modifier = Modifier.align(Alignment.End).padding(top = 4.dp)) {
             Text(stringResource(R.string.remove_ads), style = MaterialTheme.typography.labelMedium)

@@ -394,31 +394,19 @@ class MainActivity : ComponentActivity() {
                 val s0 = applicationContext.appStore.data.first().appSettings()
                 val found = runCatching { Breaking.find(Region.TURKIYE, s0, System.currentTimeMillis()) }.getOrDefault(emptyList())
                 val story = found.firstOrNull() ?: runCatching { Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!) }.getOrDefault(emptyList()).take(1)
-                val a = story.firstOrNull() ?: return@launch
-                val g = Breaking.gist(a, Region.TURKIYE)
+                val (a, g) = Breaking.alertLine(story, Region.TURKIYE) ?: return@launch
                 android.util.Log.i("PulseTest", "breaking found ${found.size}; title: ${Breaking.cleanTitle(a.title)} | gist: $g")
-                Breaking.notify(this@MainActivity, story, g)
+                Breaking.notify(this@MainActivity, listOf(a) + story.filter { it.link != a.link }, g)
             }
         }
         // Tests post the 12:00 summary: one notification, one line of news per story.
         if (intent?.getBooleanExtra("test_digest", false) == true) {
             lifecycleScope.launch {
-                val top = runCatching { Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!) }.getOrDefault(emptyList()).take(3)
-                if (top.isNotEmpty()) Digest.post(this@MainActivity, Region.TURKIYE, top, Region.TURKIYE)
-                // The lines from Ege's phone on Dec 17, where a long name used to leave a gap.
-                delay(5_000)
-                // Alone in the shade, so it shows expanded for the screenshot.
+                val ranked = runCatching { Feeds.topWithOutlets(Region.TURKIYE) }.getOrDefault(emptyList())
                 getSystemService(android.app.NotificationManager::class.java).cancelAll()
-                Digest.postLines(
-                    this@MainActivity, Region.TURKIYE,
-                    listOf(
-                        "AP, Made in Europe kuralları için üye devletlerle müzakere yetkisini onayladı.",
-                        "Fenerbahçeli futbolcu Oosterwolde'nin vergi borcu 18,4 milyon lira oldu.",
-                        "MSB, F-35 tedariki ve CAATSA yaptırımları için ABD ile temasların sürdüğünü açıkladı.",
-                    ),
-                )
-                val ai = top.firstOrNull()?.let { AiSummary.oneLine(it.link + "#t", it.title, it.title) }
-                android.util.Log.i("LahzaTest".replace("Lahza", "Pulse"), "digest posted ${top.size}; ai ${if (ai == null) "unavailable" else "ok: $ai"}")
+                val entries = Digest.choose(ranked, AppSettings())
+                Digest.post(this@MainActivity, Region.TURKIYE, entries)
+                android.util.Log.i("PulseTest", "digest posted " + entries.joinToString { it.line })
             }
         }
         // Tests show the battery prompt again.
@@ -1637,7 +1625,6 @@ private fun ArticleRow(
                                 append(credit)
                                 val start = credit.indexOf(meta)
                                 if (browse && start >= 0) addStyle(androidx.compose.ui.text.SpanStyle(
-                                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                                     fontWeight = FontWeight.Medium, color = accent), start, start + a.source.length)
                             }
                         }
@@ -1665,7 +1652,6 @@ private fun ArticleRow(
                             ) { actions.browse(o) }.heightIn(min = 36.dp) else Modifier, verticalAlignment = Alignment.CenterVertically) {
                                 OutletLogo(o, showImages)
                                 Text(o.source,
-                                    textDecoration = if (actions.canBrowse(o)) androidx.compose.ui.text.style.TextDecoration.Underline else null,
                                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                             }
                             Text(o.title, style = MaterialTheme.typography.bodyMedium)

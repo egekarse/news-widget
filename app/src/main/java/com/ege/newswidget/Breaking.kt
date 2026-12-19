@@ -59,9 +59,24 @@ object Breaking {
     /** A breaking label, not "son dakikada" in the middle of a sentence. */
     fun isMarked(title: String) = markerRegex.containsMatchIn(norm(title).trim())
 
-    /** Main words of a headline, cut to 6 letters so "Erdoğan'ın" and "Erdoğan" match. */
-    fun words(title: String) = norm(title).split(wordSeparator)
-        .filter { it.length >= 4 && it !in STOP }.map { it.take(6) }.toSet()
+    private val parties = setOf("mhp", "chp", "dem", "akp", "bbp", "ysp", "hdp")
+    private val shortNames = parties + setOf("tff", "abd", "bm", "ysk", "msb")
+    private val changes = setOf("ertele", "iptal", "değişt", "seçild", "sonuçl")
+    private val calendarDate = Regex("""\b\d{1,2}\s+(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\b""")
+
+    /** Keep short organisation names as anchors, even when the rest of the title is rephrased. */
+    fun words(title: String): Set<String> {
+        val text = norm(title)
+        val words = wordSeparator.split(text).asSequence()
+            .filter { (it.length >= 4 || it in shortNames) && it !in STOP }
+            .map { if (it.startsWith("kurultay")) "kongre" else it.take(6) }.toMutableSet()
+        if ("kongre" in words) {
+            val date = calendarDate.find(text)?.value
+            if ("tarihi" in words || date != null) words += "kongre-date"
+            if (date != null) words += "date:$date"
+        }
+        return words
+    }
 
     /** Whether two headlines look like the same story. */
     fun sameStory(a: Article, b: Article): Boolean {
@@ -74,10 +89,23 @@ object Breaking {
     // Procedural phrases frequently recur across unrelated cases on the same day.
     private val boilerplate = setOf("yasa", "dışı", "bahis", "operas", "gözalt", "soruşt", "tutukl",
         "şüphel", "merkez", "açıkla", "dakika", "kararı", "resmi", "gazete", "yayıml", "gelişm",
-        "bugün", "hakkın", "yöneti", "kredi", "yakala", "saldır", "ilinde", "ilçesi", "meydan")
+        "bugün", "hakkın", "yöneti", "kredi", "yakala", "saldır", "ilinde", "ilçesi", "meydan",
+        "tarihi", "belli", "kongre-date", "yapıla", "olağan")
     private fun similar(a: Set<String>, b: Set<String>): Boolean {
         if (a == b) return true
         val common = a.intersect(b)
+        // A date announcement can appear as "MHP'de kurultay tarihi" or "MHP kongresi 7 Şubat'ta".
+        // Don't conflate a different organiser, a postponement or the actual election with that announcement.
+        if ("kongre" in common) {
+            val organisers = a.intersect(parties)
+            val other = b.intersect(parties)
+            if (organisers.isNotEmpty() && other.isNotEmpty() && organisers != other) return false
+            if (a.intersect(changes) != b.intersect(changes)) return false
+            val firstDate = a.firstOrNull { it.startsWith("date:") }
+            val secondDate = b.firstOrNull { it.startsWith("date:") }
+            if (firstDate != null && secondDate != null && firstDate != secondDate) return false
+            if ("kongre-date" in common && organisers.isNotEmpty() && organisers == other) return true
+        }
         if (common.count { it !in boilerplate } < 2) return false
         val ratio = common.size.toDouble() / (a.size + b.size - common.size)
         return common.size >= 4 || (common.size >= 3 && ratio >= 0.2) || ratio >= 0.33
@@ -131,6 +159,11 @@ object Breaking {
     internal fun alertKeys(a: Article): List<String> =
         listOf(norm(a.title).trim(), "url:" + AiSummary.key("alert", a.link))
 
+    internal fun recentStories(s: AppSettings): List<Set<String>> =
+        (s.notified.filterNot { it.startsWith("url:") }.takeLast(80) +
+            s.digestSeen.filterNot { it.startsWith("url:") }.takeLast(12))
+            .map { words(cleanTitle(it)) }
+
     internal fun candidates(top: List<Article>, outlets: List<Article>, tracked: List<Article>,
                             s: AppSettings, now: Long): List<List<Article>> {
         val followed = tracked.map { it.link }.toSet()
@@ -167,35 +200,28 @@ object Breaking {
     /** The headline without its "SON DAKİKA |" label. */
     fun cleanTitle(t: String): String = t.replace(PREFIX, "").trim().ifBlank { t }
 
-    /** The feed's summary and the start of the article, for writing a gist. */
-    suspend fun gistText(a: Article, home: Region): String {
-        val r = kotlinx.coroutines.withTimeoutOrNull(10_000) {
-            runCatching { ArticleText.loadBest(a, emptyList(), home).second }.getOrNull()
-        }
-        val paras = (r as? ReadResult.Text)?.paragraphs?.take(5).orEmpty()
-        return (listOf(a.summary) + paras).filter { it.isNotBlank() }.joinToString("\n")
-    }
+    private val BAIT = Regex("""\b(işte detaylar|merak edilen|haberimizde|bakın ne|neler söyledi|ne dedi|you won't|here's why)\b|(?:tarihi belli oldu|tarihi açıklandı|açıklaması|açıklama yaptı|açıklamalarda bulundu|detaylar)[.!…]*$|…$|\.{2,}$|\?""", RegexOption.IGNORE_CASE)
 
-    /** One sentence with the gist: written by Gemini (shared with everyone), else the most telling sentence. */
-    suspend fun gist(a: Article, home: Region): String {
-        val text = gistText(a, home)
-        AiSummary.oneLine(a.link, cleanTitle(a.title), text)?.let { return it }
-        return bestSentence(a, text)
-    }
+    private val unavailable = Regex(
+        """(?:metin|içerik|haber) (?:bulunamad|bulunmad|yok|sağlanmad|oluşturulam)|(?:no|missing) (?:article )?(?:text|content)|unable to summar|cannot summari|access denied|404 not found""",
+        RegexOption.IGNORE_CASE,
+    )
 
-    private val BAIT = Regex("""\b(işte detaylar|merak edilen|haberimizde|bakın ne|neler söyledi|ne dedi|you won't|here's why)\b|(?:açıklaması|açıklama yaptı|açıklamalarda bulundu|detaylar)[.!…]*$|…$|\.{2,}$|\?""", RegexOption.IGNORE_CASE)
+    internal fun usableLine(line: String, headline: Boolean = true) = line.isNotBlank() &&
+        !BAIT.containsMatchIn(line) && !unavailable.containsMatchIn(line) && !Gundem.filler(line) &&
+        (!headline || !Gundem.vague(line))
 
     suspend fun alertLine(story: List<Article>, home: Region): Pair<Article, String>? {
         for (a in story) {
             val title = cleanTitle(a.title)
-            if (title.isNotBlank() && !BAIT.containsMatchIn(title) && !Gundem.vague(title)) return a to title
+            if (usableLine(title)) return a to title
         }
         // Keep the notification link and attribution tied to the selected sentence.
         for (a in story) {
             val line = bestSentence(a, a.summary, 165)
             if (line.isNotBlank()) return a to line
         }
-        val a = story.first()
+        val a = story.firstOrNull() ?: return null
         return kotlinx.coroutines.withTimeoutOrNull(3500L) {
             val (source, result) = ArticleText.loadBest(a, emptyList(), home)
             val body = (result as? ReadResult.Text)?.paragraphs?.take(5) ?: return@withTimeoutOrNull null
@@ -210,9 +236,9 @@ object Breaking {
     fun bestSentence(a: Article, text: String, max: Int = 95): String {
         val title = norm(cleanTitle(a.title))
         val clean = text.replace(PREFIX, "").replace(Regex("\\s+"), " ").trim()
-        return Regex("(?<=[.!?])\\s+").split(clean).map { it.trim() }
+        return Regex("(?<=[.!?])(?<!\\d\\.)\\s+").split(clean).map { it.trim() }
             // Only whole sentences short enough for a notification line; nothing is cut.
-            .filter { it.length in 25..max && !title.contains(norm(it)) && it.last() in ".!”" && !BAIT.containsMatchIn(it) }
+            .filter { it.length in 25..max && !title.contains(norm(it)) && it.last() in ".!”" && usableLine(it, headline = false) }
             .maxByOrNull { s ->
                 val digits = Regex("\\d+").findAll(s).count()
                 val names = s.split(' ').drop(1).count { w -> w.firstOrNull()?.isUpperCase() == true }
@@ -282,8 +308,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val quiet = s.quietNights && (hour >= 23 || hour < 7)
         val fresh = mutableListOf<List<Article>>()
         // Stories already alerted, so the same story from another outlet doesn't alert again.
-        val recent = s.notified.filterNot { it.startsWith("url:") }.takeLast(80)
-            .map { Breaking.words(Breaking.cleanTitle(it)) }.toMutableList()
+        val recent = Breaking.recentStories(s).toMutableList()
         val groups = coroutineScope {
             s.breakingRegions.distinct().map { r -> async { Breaking.find(r, s, now) } }.awaitAll()
         }
@@ -321,14 +346,19 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         }
         val latest = ctx.appStore.data.first().appSettings()
         if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !Breaking.canNotify(ctx)) return Result.success()
-        val eligible = prepared.filter { latest.shows(it.first.first()) }
+        val seenLines = (latest.notified + latest.digestSeen).toMutableSet()
+        val eligible = prepared.filter { (story, line) ->
+            val source = story.first()
+            latest.shows(source) && latest.shows(source.copy(title = line)) && seenLines.add(Breaking.norm(line))
+        }
         val posted = eligible.map { it.first }
         // Rate-limited stories remain eligible until they expire.
         val handled = if (quiet) fresh else posted
         if (handled.isNotEmpty()) {
             ctx.editApp {
                 it.copy(
-                    notified = it.notified + handled.flatten().flatMap(Breaking::alertKeys),
+                    notified = it.notified + handled.flatten().flatMap(Breaking::alertKeys) +
+                        eligible.map { (_, line) -> Breaking.norm(line) }.filterNot { it in seen },
                     alertTimes = (it.alertTimes + posted.map { now }).filter { t -> now - t < 6 * 3_600_000L },
                 )
             }
