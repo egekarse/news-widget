@@ -23,6 +23,11 @@ shot() {
   require_device
   timeout 10 adb shell cmd statusbar collapse
   sleep 1
+  # Only close a stalled Pixel Launcher dialog. Never dismiss a Kesit error.
+  if timeout 12 adb shell dumpsys window windows | grep -Ei 'mCurrentFocus=.*not responding.*(nexuslauncher|Pixel Launcher)'; then
+    tap_text "Close app"
+    sleep 4
+  fi
   capture_screen "$1"
 }
 tap_text() {
@@ -43,6 +48,8 @@ for m in re.finditer(r'<node [^>]*>', xml):
 PY
 }
 timeout 120 adb install -r Kesit.apk || exit 1
+# Allow the fresh system image to finish launcher provisioning before testing pinning.
+sleep 85
 adb shell run-as "$PKG" mkdir -p no_backup || exit 1
 adb shell run-as "$PKG" touch no_backup/emulator-tests no_backup/smoke-gate || exit 1
 trap 'timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate' EXIT
@@ -191,6 +198,10 @@ timeout 30 adb logcat -d > shots/logcat.txt || exit 1
 test -s shots/logcat.txt || exit 1
 grep "PulseTest" shots/logcat.txt || true
 kill "$crash_log_pid" 2>/dev/null || true
+if grep -Fq "ANR in $PKG" shots/logcat.txt; then
+  echo "Kesit stopped responding" >&2
+  STATUS=1
+fi
 if grep -q "FATAL EXCEPTION" shots/logcat.txt /tmp/kesit-emulator-crashes.txt; then
   grep -A 30 "FATAL EXCEPTION" shots/logcat.txt /tmp/kesit-emulator-crashes.txt
   STATUS=1
