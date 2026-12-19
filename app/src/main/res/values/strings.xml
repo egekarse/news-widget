@@ -147,6 +147,7 @@
     <string name="reader_listen">Listen</string>
     <string name="reader_stop">Stop</string>
     <string name="reader_open_site">Open on %1$s</string>
+    <string name="reader_site_short">Open site</string>
     <string name="reader_site">Open website</string>
     <string name="reader_paywall">This article is for subscribers, so only the summary shows here.</string>
     <string name="reader_unavailable">The full text isn\'t available here.</string>

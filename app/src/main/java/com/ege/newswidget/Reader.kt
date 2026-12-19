@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Surface
@@ -421,7 +424,7 @@ fun ReaderScreen(
             contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (result is ReadResult.Text && shown.link != article.link && shown.source.isNotBlank()) {
+            if (result is ReadResult.Text && shown.source != article.source && shown.source.isNotBlank()) {
                 item {
                     Text(
                         stringResource(R.string.reader_free_version, shown.source),
@@ -434,8 +437,22 @@ fun ReaderScreen(
                 val meta = listOfNotNull(
                     shown.source, timeAgo(shown.time), minutes?.let { stringResource(R.string.minutes_read, it) },
                 ).filter { it.isNotBlank() }.joinToString(" · ")
-                if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = 0.78f))
-                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(meta, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium,
+                        color = fg.copy(alpha = .78f))
+                    val compact = LocalConfiguration.current.screenWidthDp < 355 || LocalDensity.current.fontScale > 1.2f
+                    val linkColor = fg.copy(alpha = .85f)
+                    Row(Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
+                        .clickable(role = Role.Button) { onOpenSite(shown) },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End)) {
+                        if (!compact) Text(stringResource(R.string.reader_site_short),
+                            modifier = Modifier.clearAndSetSemantics { },
+                            style = MaterialTheme.typography.labelMedium, color = linkColor)
+                        Icon(painterResource(R.drawable.ic_external), openSite, tint = linkColor)
+                    }
+                }
                 Text(
                     showTitle,
                     style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * 1.85f).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),
@@ -534,14 +551,9 @@ fun ReaderScreen(
                 }
             }
             item(key = "ad") { NativeAdSlot() }
-            item {
-                OutlinedButton(onClick = { onOpenSite(shown) }, modifier = Modifier.padding(top = 16.dp)) {
-                    Text(openSite)
-                }
-                if (result != null && result !is ReadResult.Text) {
-                    OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {
-                        Text(stringResource(R.string.open_pressreader))
-                    }
+            if (showResult !is ReadResult.Text) item {
+                OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {
+                    Text(stringResource(R.string.open_pressreader))
                 }
             }
             if (s.personalize) item(key = "feedback") {

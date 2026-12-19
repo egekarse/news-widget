@@ -147,6 +147,7 @@
     <string name="reader_listen">Dinle</string>
     <string name="reader_stop">Durdur</string>
     <string name="reader_open_site">%1$s sitesinde aç</string>
+    <string name="reader_site_short">Sitede aç</string>
     <string name="reader_site">Haber sitesinde aç</string>
     <string name="reader_paywall">Haberin tamamı abonelere özel.</string>
     <string name="reader_unavailable">Haberin tamamı yüklenemedi.</string>
