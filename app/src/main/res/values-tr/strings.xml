@@ -520,4 +520,18 @@
     <string name="world_international">Uluslararası kaynakları da göster</string>
     <string name="save_apply">Kaydet ve uygula</string>
     <string name="plans_soon">Yakında Google Play’de. Fiyatlar Türkiye için planlanan tutarlardır.</string>
+    <string name="feedback_title">Öneri veya sorun bildir</string>
+    <string name="feedback_idea">Öneri</string>
+    <string name="feedback_bug">Sorun</string>
+    <string name="feedback_idea_prompt">Kesit’te neyi geliştirebiliriz?</string>
+    <string name="feedback_bug_prompt">Ne yaparken sorun yaşadın?</string>
+    <string name="feedback_privacy">Lütfen kişisel bilgi paylaşma.</string>
+    <string name="feedback_unavailable">Gönderim henüz açık değil. Mesajını bu cihazda taslak olarak saklayabilirsin.</string>
+    <string name="feedback_failed">Gönderim doğrulanamadı. Lütfen daha sonra tekrar dene.</string>
+    <string name="feedback_sent">Teşekkürler, mesajın iletildi.</string>
+    <string name="feedback_send">Gönder</string>
+    <string name="feedback_sending">Gönderiliyor…</string>
+    <string name="feedback_save">Taslağı kaydet</string>
+    <string name="feedback_saved">Taslak bu cihaza kaydedildi.</string>
+    <string name="feedback_clear">Taslağı sil</string>
 </resources>

@@ -13,6 +13,10 @@ Gerçek reklam geliri henüz ölçülmedi. Örnek ayda 15 gün × 2 oturum × (a
 - Ayrı bir test adresinde bağlantı istemenin tek başına yeni bir e-posta hesabı oluşturmadığını, misafir seçiminin bekleyen adresi temizlediğini ve süresi dolan bağlantının üyelik oluşturmadığını doğrula. Yeni bağlantıyla kayıt, şifreyle tekrar giriş, eski hesabın şifresinin korunması ve iptal bağlantısının doğru ürünü açması da kontrol edilmeli.
 - [Firebase Android e-posta bağlantısı belgeleri](https://firebase.google.com/docs/auth/android/email-link-auth)
 
+## Geri bildirim
+
+[Ayarlar’daki formun kurulumu](../tools/feedback/README.md) tamamlanmadan GitHub paketinde yalnızca cihazda taslak kaydedilebilir. Dağıtım adresi yoksa mağaza sürümünde form görünmez. Adres tanımlandığında önce bir test mesajıyla alıcıyı, gizlilik metnini, saklama süresini ve başarısız gönderimde yeniden denemeyi doğrula.
+
 ## Yayın sırası
 
 1. Avukat onayından sonra kimlik ve iletişim alanlarını, aktarım dayanaklarını, silme sürelerini ve web bağlantılarını iki dilde tamamla. Gizlilik ve hesap silme sayfalarını herkese açık HTTPS adreslerinde doğrula. Metin değişikliğinde Decisions.version içinde ilgili kararın sürümünü güncelle.

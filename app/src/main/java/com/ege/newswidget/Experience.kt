@@ -95,7 +95,6 @@ internal fun LegalDialog(doc: Legal, onClose: () -> Unit, onConsent: (() -> Unit
                     Text(stringResource(doc.title), Modifier.weight(1f).padding(vertical = 8.dp),
                         style = MaterialTheme.typography.titleMedium, maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    if (doc != Legal.PLAN) TextButton(onClick = onClose) { Text(stringResource(R.string.done_legal)) }
                 }
                 HorizontalDivider()
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 28.dp),
@@ -106,20 +105,17 @@ internal fun LegalDialog(doc: Legal, onClose: () -> Unit, onConsent: (() -> Unit
                             style = if (line.startsWith("#")) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
                     }
                     if (onConsent != null && lines.isNotEmpty()) {
-                        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.cancel))
-                        }
-                        Button(onClick = onConsent, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = onConsent, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.allow_personal))
                         }
                     }
                 }
-                if (doc == Legal.PLAN) {
-                    HorizontalDivider()
-                    OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()
-                        .padding(top = 10.dp, bottom = 16.dp).heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.done_legal))
-                    }
+                // AppFullScreenDialog reserves the host and dialog system bars. The
+                // footer is measured separately, so no last line scrolls under it.
+                HorizontalDivider()
+                OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()
+                    .padding(top = 10.dp, bottom = 16.dp).heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.done_legal))
                 }
             }
         }
