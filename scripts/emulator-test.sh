@@ -24,7 +24,7 @@ shot() {
   timeout 10 adb shell cmd statusbar collapse
   sleep 1
   # Only close a stalled Pixel Launcher dialog. Never dismiss a Kesit error.
-  if timeout 12 adb shell dumpsys window windows | grep -Ei 'mCurrentFocus=.*not responding.*(nexuslauncher|Pixel Launcher)'; then
+  if timeout 12 adb shell dumpsys window | grep -Ei 'mCurrentFocus=.*(not responding|ANR).*([.]nexuslauncher|Pixel Launcher)'; then
     tap_text "Close app"
     sleep 4
   fi
@@ -100,6 +100,7 @@ sleep 3
 adb shell am force-stop "$PKG"
 timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --es screen settings
 sleep 7
+shot 07-settings-dark
 adb shell input swipe 500 1600 500 400 300
 sleep 2
 tap_text "Send feedback"
@@ -111,6 +112,13 @@ sleep 1; shot 07h-feedback-problem
 adb shell am force-stop $PKG
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 15; shot 07b-news-dark
+tap_text "Like story"
+sleep 1; shot 07i-heart
+tap_text "Unlike story"
+sleep 1; shot 07j-undo-heart
+tap_text "More"
+sleep 1; shot 07k-menu
+adb shell input keyevent BACK
 # Further down the feed: the test ad card after the 7th story.
 adb shell input swipe 540 1900 540 500 400; sleep 2; adb shell input swipe 540 1900 540 500 400; sleep 4; shot 07e-feed-ad
 adb shell cmd uimode night no

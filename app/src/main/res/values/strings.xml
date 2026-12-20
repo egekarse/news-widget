@@ -241,7 +241,8 @@
     <string name="update_latest">You\'re on the latest version (build %1$d).</string>
     <string name="less_relevant_show">Show more stories (%1$d)</string>
     <string name="less_relevant_hide">Hide extra stories (%1$d)</string>
-    <string name="more_like_this">More like this</string>
+    <string name="like_story">Like story</string>
+    <string name="unlike_story">Unlike story</string>
     <string name="less_like_this">Less like this</string>
     <string name="thanks">Got it</string>
     <string name="set_personal">Learning what you like</string>
@@ -392,7 +393,6 @@
     <string name="saved_notice">Story saved</string>
     <string name="removed_notice">Removed from saved stories</string>
     <string name="muted_notice">Source hidden. You can undo this in Settings.</string>
-    <string name="more_notice">You’ll see more stories like this.</string>
     <string name="less_notice">You’ll see fewer stories like this.</string>
     <string name="search_empty">No matches. Try fewer words or a wider date range.</string>
     <string name="no_matches">No stories matched your keywords this week.</string>

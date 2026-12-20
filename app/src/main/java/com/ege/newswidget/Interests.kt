@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -20,6 +21,9 @@ object Interests {
     /** Changes whenever the scores change, so lists can update. */
     @Volatile var enabled = false
     val version = MutableStateFlow(0)
+    private val hearts = StoryLikes()
+    private val likedIds = MutableStateFlow<Set<String>>(emptySet())
+    val liked = likedIds.asStateFlow()
     private val scores = HashMap<String, Float>()
     private val writer = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val disk = Mutex()
@@ -37,12 +41,16 @@ object Interests {
     fun load(ctx: Context) {
         if (loaded) return
         loaded = true
-        runCatching { read(file(ctx).readText()) }
+        runCatching {
+            val local = JSONObject(file(ctx).readText())
+            read(local)
+            hearts.restore(local.optString("_hearts"))
+            likedIds.value = hearts.ids()
+        }
         decay()
     }
 
-    private fun read(raw: String) {
-        val j = JSONObject(raw)
+    private fun read(j: JSONObject) {
         val fresh = mutableMapOf<String, Float>()
         j.keys().forEach { k ->
             if (k.startsWith("src:") || k.startsWith("kind:") || k.startsWith("w:") || k.startsWith("avoid:")) {
@@ -69,12 +77,15 @@ object Interests {
     }
 
     /** Copy under the lock. JSON and disk work run outside it, off the UI thread. */
-    fun snapshot(ctx: Context): String {
-        val (entries, timestamp) = synchronized(this) {
+    fun snapshot(ctx: Context): String = snapshot(ctx, local = false)
+
+    private fun snapshot(ctx: Context, local: Boolean): String {
+        val (entries, timestamp, likes) = synchronized(this) {
             load(ctx)
-            scores.toMap() to lastDecay
+            Triple(scores.toMap(), lastDecay, if (local) hearts.encode() else null)
         }
         val j = JSONObject()
+        if (likes != null) j.put("_hearts", likes)
         entries.forEach { (k, v) -> j.put(k, v.toDouble()) }
         return j.put("_decay", timestamp).toString()
     }
@@ -89,7 +100,7 @@ object Interests {
                 val target = file(app)
                 val temp = File(app.filesDir, "interests.json.part")
                 try {
-                    temp.writeText(snapshot(app))
+                    temp.writeText(snapshot(app, local = true))
                     java.nio.file.Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
                 } catch (_: java.io.IOException) {
                     // Keep the last complete file. The next signal retries the entire snapshot.
@@ -110,6 +121,7 @@ object Interests {
     fun record(ctx: Context, a: Article, signal: Signal) {
         if (!enabled) return
         load(ctx)
+        if (signal == Signal.DISLIKE && hearts.set(a, false)) likedIds.value = hearts.ids()
         if (signal.weight < 0f) {
             reduceSimilarContent(scores, a.title, signal.weight)
             hasPenalties = true
@@ -121,17 +133,28 @@ object Interests {
         changed(ctx)
     }
 
+    @Synchronized
+    fun setLiked(ctx: Context, article: Article, value: Boolean) {
+        if (!enabled) return
+        load(ctx)
+        if (!hearts.set(article, value)) return
+        likedIds.value = hearts.ids()
+        changed(ctx)
+    }
+
     /** Above about 2: the user likes stories like this. Below about -2: they'd rather not see them. */
     @Synchronized
     fun score(a: Article): Float {
         if (!enabled) return 0f
         val positive = features(a).sumOf { (k, w) -> ((scores[k] ?: 0f) * w).toDouble() }.toFloat()
-        return if (hasPenalties) positive + contentPenalty(scores, a.title) else positive
+        val penalty = if (hasPenalties) contentPenalty(scores, a.title) else 0f
+        return positive + penalty + hearts.bonus(a.title)
     }
 
     @Synchronized
     fun restore(ctx: Context, raw: String) {
-        read(raw)
+        load(ctx)
+        read(JSONObject(raw))
         loaded = true
         decay()
         changed(ctx)
@@ -151,6 +174,8 @@ object Interests {
             writer.launch {
                 try { app.clearNotificationVotes() } catch (_: java.io.IOException) { /* Storage unavailable. */ }
             }
+            hearts.restore("")
+            likedIds.value = emptySet()
             scores.clear()
             hasPenalties = false
             lastDecay = System.currentTimeMillis()
@@ -176,8 +201,10 @@ internal fun contentTerms(title: String) = Breaking.words(Breaking.cleanTitle(ti
 
 // Match two terms from the same downvoted story, even with a different publisher or word order.
 // Never deduct from a publisher, a whole category or a single shared word.
-private inline fun contentPairs(title: String, visit: (String) -> Unit) {
-    val words = contentTerms(title).take(7).sorted()
+private inline fun contentPairs(title: String, visit: (String) -> Unit) =
+    termPairs(contentTerms(title).take(7).sorted(), visit)
+
+private inline fun termPairs(words: List<String>, visit: (String) -> Unit) {
     for (i in words.indices) for (j in i + 1 until words.size) visit("avoid:${words[i]}|${words[j]}")
 }
 
@@ -191,4 +218,60 @@ internal fun contentPenalty(scores: Map<String, Float>, title: String): Float {
     var penalty = 0f
     contentPairs(title) { key -> penalty = minOf(penalty, scores[key] ?: 0f) }
     return penalty
+}
+
+// Local only. Keep the original terms so undoing a heart works even after a headline changes.
+// The bonus is independent of reading scores and never changes an outlet's standing.
+internal fun heartId(link: String): String = java.util.Base64.getUrlEncoder().withoutPadding()
+    .encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(link.toByteArray()))
+
+internal class StoryLikes {
+    private val stories = linkedMapOf<String, List<String>>()
+    private val matches = mutableMapOf<String, Int>()
+    private val limit = 500
+
+    fun ids() = stories.keys.toSet()
+
+    fun set(article: Article, value: Boolean): Boolean {
+        val id = heartId(article.link)
+        if (stories.containsKey(id) == value) return false
+        if (value) {
+            if (stories.size == limit) remove(stories.keys.first())
+            add(id, contentTerms(article.title).take(7).sorted())
+        } else remove(id)
+        return true
+    }
+
+    private fun add(id: String, words: List<String>) {
+        stories[id] = words
+        termPairs(words) { matches[it] = (matches[it] ?: 0) + 1 }
+    }
+
+    private fun remove(id: String) {
+        val words = stories.remove(id) ?: return
+        termPairs(words) {
+            val count = matches.getValue(it)
+            if (count == 1) matches.remove(it) else matches[it] = count - 1
+        }
+    }
+
+    fun bonus(title: String): Float {
+        if (matches.isEmpty()) return 0f
+        var best = 0
+        contentPairs(title) { best = maxOf(best, matches[it] ?: 0) }
+        return minOf(best, 2) * 2f
+    }
+
+    fun encode() = stories.entries.joinToString("\n") { (id, words) -> id + " " + words.joinToString(" ") }
+
+    fun restore(raw: String) {
+        stories.clear()
+        matches.clear()
+        raw.lineSequence().take(limit).forEach { line ->
+            val id = line.substringBefore(' ')
+            if (id.length == 43 && id !in stories) {
+                add(id, line.substringAfter(' ', "").split(' ').filter { it.isNotBlank() }.take(7))
+            }
+        }
+    }
 }

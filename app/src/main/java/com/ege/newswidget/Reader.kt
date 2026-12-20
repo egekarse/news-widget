@@ -11,7 +11,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -663,31 +662,16 @@ private fun ArticleSkeleton(ink: Color, size: Float) {
 @Composable
 private fun ReaderFeedback(article: Article) {
     val context = LocalContext.current
-    var said by remember(article.link) { mutableStateOf(0) }
-    @Composable fun Choice(more: Boolean, modifier: Modifier) {
-        val signal = if (more) 1 else -1
-        val label = if (said == signal) R.string.thanks else if (more) R.string.more_like_this else R.string.less_like_this
-        OutlinedButton(modifier = modifier, enabled = said == 0,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-            onClick = {
-                said = signal
-                Interests.record(context, article, if (more) Interests.Signal.LIKE else Interests.Signal.DISLIKE)
-            }) {
-            Text((if (more) "👍 " else "👎 ") + stringResource(label),
+    var said by remember(article.link) { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ArticleHeart(article)
+        OutlinedButton(modifier = Modifier.weight(1f), enabled = !said, onClick = {
+            said = true
+            Interests.record(context, article, Interests.Signal.DISLIKE)
+        }) {
+            Text(stringResource(if (said) R.string.thanks else R.string.less_like_this),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        }
-    }
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        if (maxWidth < 364.dp || LocalDensity.current.fontScale > 1.1f) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Choice(true, Modifier.fillMaxWidth())
-                Choice(false, Modifier.fillMaxWidth())
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Choice(true, Modifier.weight(1f))
-                Choice(false, Modifier.weight(1f))
-            }
         }
     }
 }

@@ -241,7 +241,8 @@
     <string name="update_latest">Kesit güncel (sürüm %1$d).</string>
     <string name="less_relevant_show">Diğer haberleri göster (%1$d)</string>
     <string name="less_relevant_hide">Diğer haberleri gizle (%1$d)</string>
-    <string name="more_like_this">Buna benzer haberler göster</string>
+    <string name="like_story">Haberi beğen</string>
+    <string name="unlike_story">Beğeniyi geri al</string>
     <string name="less_like_this">Bu tür haberleri azalt</string>
     <string name="thanks">Anlaşıldı</string>
     <string name="set_personal">Kişiselleştirme</string>
@@ -392,7 +393,6 @@
     <string name="saved_notice">Haber kaydedildi</string>
     <string name="removed_notice">Haber kayıtlardan çıkarıldı</string>
     <string name="muted_notice">Kaynak gizlendi. Ayarlardan geri alabilirsin.</string>
-    <string name="more_notice">Benzer haberlere daha sık yer vereceğiz.</string>
     <string name="less_notice">Benzer haberleri daha az göreceksin.</string>
     <string name="search_empty">Haber bulunamadı. Farklı kelimelerle ara veya tarih aralığını genişlet.</string>
     <string name="no_matches">Takip ettiğin kelimelerle ilgili bu hafta yeni haber yok.</string>

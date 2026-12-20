@@ -202,6 +202,9 @@ class MainActivity : ComponentActivity() {
                 AdBlock.enabled = s.adBlock
                 AiSummary.enabled = s.aiSummary
                 Interests.enabled = s.personalize
+                LaunchedEffect(s.personalize) {
+                    if (s.personalize) withContext(Dispatchers.IO) { Interests.load(applicationContext) }
+                }
                 AppTheme(s.theme, s.appTextSize) {
                     EntryGate(onboarded = s.onboarded) {
                         if (s.onboarded) Background(s)
@@ -849,10 +852,6 @@ private class ArticleActions(
         feedback(R.string.muted_notice)
     }
 
-    fun like(a: Article) {
-        Interests.record(context, a, Interests.Signal.LIKE)
-        feedback(R.string.more_notice)
-    }
     fun dislike(a: Article) {
         Interests.record(context, a, Interests.Signal.DISLIKE)
         feedback(R.string.less_notice)
@@ -1591,7 +1590,7 @@ private fun ArticleList(
         itemsIndexed(stories, key = { _, group -> group.first().link },
             contentType = { index, _ -> if ((index + 1) % Ads.EVERY == 0) "withAd" else "story" }) { i, story ->
             val a = story.first()
-            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions,
+            ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, s.personalize,
                 remember(story) { story.drop(1) }, s.showImages, s.density,
                 translate = translateTitles, guide = i == 0, allowHeadline = s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
             if (i + 1 == highlights && stories.size > highlights) {
@@ -1611,7 +1610,7 @@ private fun ArticleList(
             if (showQuiet) itemsIndexed(quiet, key = { _, group -> group.first().link }) { _, story ->
                 val a = story.first()
                 Box(Modifier.alpha(0.7f)) {
-                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, remember(story) { story.drop(1) }, s.showImages, s.density, translate = translateTitles)
+                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, s.personalize, remember(story) { story.drop(1) }, s.showImages, s.density, translate = translateTitles)
                 }
             }
         }
@@ -1642,7 +1641,7 @@ private fun OutletLogo(article: Article, showImages: Boolean) {
 
 @Composable
 private fun ArticleRow(
-    a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions,
+    a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions, personalize: Boolean,
     others: List<Article> = emptyList(),
     showImages: Boolean = true,
     densityMode: Int = 1,
@@ -1673,7 +1672,7 @@ private fun ArticleRow(
         Modifier.fillMaxWidth().clickable { actions.open(a, others) }
             .padding(start = 16.dp).padding(vertical = if (compact) 6.dp else 10.dp),
     ) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(end = 48.dp)) {
+        Column(Modifier.fillMaxWidth().heightIn(min = if (personalize) 144.dp else 96.dp).padding(end = 48.dp)) {
             val title = if (original) a.title else translated ?: selected?.takeIf { allowHeadline } ?: a.title
             val line = if (compact) 20 else 23
             val titleHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (4 * line).sp.toDp() }
@@ -1788,13 +1787,8 @@ private fun ArticleRow(
                     text = { Text(stringResource(R.string.follow_story)) },
                     onClick = { menu = false; follow = true },
                 )
-                if (actions.canBrowse(a)) DropdownMenuItem(
-                    text = { Text(stringResource(R.string.outlet_news, a.source)) },
-                    onClick = { finishMenu(); actions.browse(a) },
-                )
                 DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
-                if (Interests.enabled) DropdownMenuItem(text = { Text(stringResource(R.string.more_like_this)) }, onClick = { menu = false; actions.like(a) })
-                if (Interests.enabled) DropdownMenuItem(text = { Text(stringResource(R.string.less_like_this)) }, onClick = { menu = false; actions.dislike(a) })
+                if (personalize) DropdownMenuItem(text = { Text(stringResource(R.string.less_like_this)) }, onClick = { menu = false; actions.dislike(a) })
                 if (actions.canBrowse(a)) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.hide_source, a.source)) },
@@ -1803,7 +1797,9 @@ private fun ArticleRow(
                 }
             }
         }
-            IconButton(modifier = Modifier.align(Alignment.BottomEnd).tourFocus(if (guide) 3 else -1), onClick = {
+        Column(Modifier.align(Alignment.BottomEnd)) {
+            if (personalize) ArticleHeart(a)
+            IconButton(modifier = Modifier.tourFocus(if (guide) 3 else -1), onClick = {
                 if (articleTour?.step == 3) {
                     if (!saved) actions.toggleSave(a)
                     articleTour.advance()
@@ -1812,6 +1808,7 @@ private fun ArticleRow(
                 Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
                     stringResource(if (saved) R.string.unsave_article else R.string.save_article))
             }
+        }
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
