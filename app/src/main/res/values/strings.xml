@@ -270,8 +270,7 @@
     <string name="privacy">Privacy</string>
     <string name="privacy_note">Reading history stays on this device. When you sign in, your profile, settings, saved stories and interest scores may sync with Firebase. You can delete your account here. Ads and AI services may process data even when signed out. Data may be processed outside Türkiye. AI summaries can contain errors. Check the original story.</string>
     <string name="ai_summary">AI summary</string>
-    <string name="ai_summary_switch">AI summaries and headlines</string>
-    <string name="ai_summary_hint">When enabled, public article text is sent to Google Gemini.</string>
+    <string name="ai_summary_switch">AI summaries</string>
     <string name="sign_in_menu">Sign in</string>
     <string name="or_email">Or with email</string>
     <string name="email">Email</string>

@@ -270,8 +270,7 @@
     <string name="privacy">Gizlilik</string>
     <string name="privacy_note">Okuma geçmişin bu cihazda kalır. Hesabınla giriş yaptığında profil bilgilerin, ayarların, kaydettiğin haberler ve ilgi puanların Firebase ile eşitlenebilir. Hesabını buradan silebilirsin. Reklam ve yapay zekâ hizmetleri giriş yapmadan da veri işleyebilir. Veriler Türkiye dışında işlenebilir. Yapay zekâ özetlerinde hata olabilir, asıl haberi kontrol et.</string>
     <string name="ai_summary">Yapay zekâ özeti</string>
-    <string name="ai_summary_switch">Yapay zekâ ile özet ve başlıklar</string>
-    <string name="ai_summary_hint">Bu özellik açıkken herkese açık haber metinleri Google Gemini’ye gönderilir.</string>
+    <string name="ai_summary_switch">Yapay zeka özetleri</string>
     <string name="sign_in_menu">Giriş yap</string>
     <string name="or_email">Ya da e-postayla</string>
     <string name="email">E-posta</string>

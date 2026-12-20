@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -155,16 +156,22 @@ fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/** Only scale the Material track and thumb. Input and semantics belong to the full-size parent. */
+@Composable
+internal fun KesitSwitch(checked: Boolean) {
+    Switch(checked = checked, onCheckedChange = null, modifier = Modifier.scale(.78f))
+}
+
 @Composable
 fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        Modifier.fillMaxWidth().heightIn(min = 52.dp)
             .toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
-            .padding(vertical = 6.dp),
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = null)
+        Text(label, Modifier.weight(1f).padding(end = 6.dp), style = MaterialTheme.typography.bodyLarge)
+        KesitSwitch(checked)
     }
 }
 

@@ -2182,7 +2182,6 @@ private fun AppSettingsScreen(
                         SwitchRow(stringResource(R.string.ad_block), s.adBlock) { v -> edit { it.copy(adBlock = v) } }
                     }
                     SwitchRow(stringResource(R.string.ai_summary_switch), s.aiSummary) { v -> edit { it.copy(aiSummary = v) } }
-                    Hint(stringResource(R.string.ai_summary_hint))
                 }
                 if (showsPage(page, "AUDIO")) {
                     if (Morning.SHOWN) {

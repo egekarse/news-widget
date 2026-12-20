@@ -52,8 +52,11 @@ private fun AdChoice(allowed: Boolean, change: (Boolean) -> Unit) {
             Text(label, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.secondary,
                 textDecoration = TextDecoration.Underline)
         }
-        Switch(checked = allowed, modifier = Modifier.semantics { contentDescription = label },
-            onCheckedChange = { if (it) showDetails = true else change(false) })
+        Box(Modifier.heightIn(min = 48.dp).semantics { contentDescription = label }
+            .toggleable(allowed, role = Role.Switch) { if (it) showDetails = true else change(false) },
+            contentAlignment = Alignment.Center) {
+            KesitSwitch(allowed)
+        }
     }
     if (showDetails) {
         LegalDialog(Legal.ADS, onClose = { showDetails = false },

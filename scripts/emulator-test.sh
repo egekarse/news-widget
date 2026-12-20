@@ -82,6 +82,14 @@ sleep 2; shot 05-reader-scrolled
 adb shell am force-stop $PKG
 timeout 90 adb shell am start -W -n $PKG/.MainActivity --es screen settings
 sleep 6; shot 06-settings
+tap_text "Appearance"
+sleep 3; shot 06a-appearance
+tap_text "Compact"
+sleep 2; shot 06b-appearance-compact
+tap_text "Balanced"
+sleep 1
+adb shell input keyevent 4
+sleep 2
 tap_text "countries and outlets"
 sleep 3; shot 07-settings-outlets
 adb shell input swipe 500 1600 500 300 300
