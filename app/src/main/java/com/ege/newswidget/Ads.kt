@@ -24,12 +24,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +64,7 @@ object Ads {
 
     val personalised = MutableStateFlow(false)
     val ready = MutableStateFlow(false)
+    internal val consentRevision = MutableStateFlow(0)
     private val started = AtomicBoolean(false)
     private var consent: ConsentInformation? = null
 
@@ -90,42 +88,77 @@ object Ads {
     fun privacyOptionsRequired() =
         consent?.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
 
-    fun showPrivacyOptions(activity: Activity) = UserMessagingPlatform.showPrivacyOptionsForm(activity) { }
+    fun showPrivacyOptions(activity: Activity) = UserMessagingPlatform.showPrivacyOptionsForm(activity) { consentRevision.value++ }
 
-    fun shows(): Boolean = ready.value && !Premium.adFree.value
+    fun shows(): Boolean = ready.value && !Premium.adFree.value && consent?.canRequestAds() == true
 }
 
-/** One native ad in Pulse's card style; shows nothing when there's no ad or the user is ad-free. */
+private val LocalAdBuffer = androidx.compose.runtime.compositionLocalOf<AdBuffer<NativeAd>?> { null }
+
+private fun loadNextAd(context: Context, personalised: Boolean, done: (NativeAd?) -> Unit) {
+    if (!Ads.shows() || Ads.personalised.value != personalised) return done(null)
+    AdLoader.Builder(context, Ads.NATIVE_UNIT)
+        .forNativeAd { ad ->
+            if (Ads.shows() && Ads.personalised.value == personalised) done(ad)
+            else { ad.destroy(); done(null) }
+        }
+        .withAdListener(object : AdListener() { override fun onAdFailedToLoad(e: LoadAdError) = done(null) })
+        .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
+        .build()
+        .loadAd(AdRequest.Builder().apply {
+            if (!personalised || testDistribution) {
+                val options = android.os.Bundle().apply { putString("npa", "1") }
+                addNetworkExtrasBundle(com.google.ads.mediation.admob.AdMobAdapter::class.java, options)
+            }
+        }.build())
+}
+
+/** Share one spare across pager tabs, feeds and reader. Never wait for an ad to render the news. */
 @Composable
-fun NativeAdSlot(modifier: Modifier = Modifier) {
+internal fun provideNativeAds(active: Boolean): androidx.compose.runtime.ProvidedValue<AdBuffer<NativeAd>?> {
     val context = LocalContext.current
     val ready by Ads.ready.collectAsState()
     val adFree by Premium.adFree.collectAsState()
-    if (!ready || adFree) return
     val personalised by Ads.personalised.collectAsState()
-    var ad by remember(personalised) { mutableStateOf<NativeAd?>(null) }
-    val scope = rememberCoroutineScope()
-    DisposableEffect(personalised) {
-        var alive = true
-        // Don't initialise a native view for every slot passed during a fling.
-        val load = scope.launch {
-            kotlinx.coroutines.delay(350)
-            if (!Ads.shows() || Ads.personalised.value != personalised) return@launch
-            AdLoader.Builder(context, Ads.NATIVE_UNIT)
-                .forNativeAd { n -> if (alive) ad = n else n.destroy() }
-                .withAdListener(object : AdListener() { override fun onAdFailedToLoad(e: LoadAdError) {} })
-                .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
-                .build()
-                .loadAd(AdRequest.Builder().apply {
-                    if (!personalised || testDistribution) {
-                        val options = android.os.Bundle().apply { putString("npa", "1") }
-                        addNetworkExtrasBundle(com.google.ads.mediation.admob.AdMobAdapter::class.java, options)
-                    }
-                }.build())
-        }
-        onDispose { alive = false; load.cancel(); ad?.destroy() }
+    val revision by Ads.consentRevision.collectAsState()
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val buffer = remember(context, ready, adFree, personalised, revision) {
+        if (!ready || adFree) null else AdBuffer(
+            now = android.os.SystemClock::elapsedRealtime, destroy = NativeAd::destroy,
+            request = { done -> loadNextAd(context, personalised, done) },
+        )
     }
-    val n = ad ?: return
+    DisposableEffect(buffer) { onDispose { buffer?.close() } }
+    DisposableEffect(buffer, active, owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (active && event == androidx.lifecycle.Lifecycle.Event.ON_START) buffer?.warm()
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    return LocalAdBuffer provides buffer
+}
+
+// Binding is synchronous and final for the lifetime of this row. A late ad goes to the next row.
+private class AdPlacement(val owner: AdBuffer<NativeAd>?) : androidx.compose.runtime.RememberObserver {
+    val ad = owner?.take()
+    override fun onRemembered() = Unit
+    override fun onForgotten() { ad?.destroy() }
+    override fun onAbandoned() { ad?.destroy() }
+}
+
+@Composable
+fun NativeAdSlot(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val buffer = LocalAdBuffer.current
+    val placement = remember { AdPlacement(buffer) }
+    androidx.compose.runtime.LaunchedEffect(buffer) {
+        // Skip transient precompositions during a fling and refill off the binding frame.
+        androidx.compose.runtime.withFrameNanos { }
+        buffer?.warm()
+    }
+    if (placement.owner !== buffer || !Ads.shows()) return
+    val n = placement.ad ?: return
     val fg = MaterialTheme.colorScheme.onSurface.toArgb()
     val muted = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
     val accent = MaterialTheme.colorScheme.primary.toArgb()
@@ -139,6 +172,7 @@ fun NativeAdSlot(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth(),
                 factory = { ctx -> adView(ctx, fg, muted, accent, onAccent, label) },
                 update = { v -> bind(v, n) },
+                onRelease = { it.destroy() },
             )
         }
     }
@@ -153,7 +187,7 @@ internal fun AdCard(modifier: Modifier = Modifier, creative: @Composable () -> U
         .background(colors.surfaceContainerLow, RoundedCornerShape(16.dp))) {
         creative()
         HorizontalDivider(Modifier.padding(horizontal = 14.dp), thickness = 0.5.dp, color = colors.outlineVariant)
-        TextButton(onClick = showPlans, modifier = Modifier.align(Alignment.End).padding(end = 6.dp)) {
+        TextButton(onClick = showPlans, modifier = Modifier.align(Alignment.Start).padding(start = 6.dp)) {
             Text(stringResource(R.string.remove_ads), style = MaterialTheme.typography.labelLarge, color = colors.secondary)
         }
     }

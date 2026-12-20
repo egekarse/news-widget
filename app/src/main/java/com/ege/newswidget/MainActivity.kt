@@ -1043,7 +1043,10 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                 if (tour == 0) moveTour(1)
             }
         }
-        androidx.compose.runtime.CompositionLocalProvider(LocalTour provides spot, LocalShowPlans provides openPlans) {
+        val adScreen = screen != Screen.SETTINGS && screen != Screen.ACCOUNT && screen != Screen.INBOX
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalTour provides spot, LocalShowPlans provides openPlans, provideNativeAds(active = adScreen),
+        ) {
         Column(Modifier.fillMaxSize().imePadding().spotlight(spot)) {
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
