@@ -42,6 +42,8 @@ Strings: `res/values/strings.xml` (EN) and `res/values-tr/strings.xml` (TR). Eve
 
 ## Product rules (decided with Ege, keep them)
 
+- **UI defaults for every feature:** Use Kesit’s theme, typography, spacing and original vector icons from the first implementation. Do not use emoji for controls, labels or app-authored notifications. Preserve publisher and user text. Check dark and light contrast, narrow layouts, system insets, touch targets and both languages.
+- **Notification inbox:** Günün Kesiti opens the matching bulletin in the inbox on both cold and warm starts. Individual alerts open the article. Each story has its own reversible feedback.
 - **No paywall bypass.** The reader shows full text only where the outlet gives it freely; paywalled stories show the summary and an "open site" button.
 - **Notifications never cut sentences.** Use whole source sentences or headlines. The digest uses ranked Gündem stories and shares alert history with breaking news.
 - **Top 3 digest twice a day, 12:00 and 21:00** (intended). Use native BigTextStyle. The collapsed Günün Kesiti card shows the first complete headline with three trailing dots. Expanded headlines use one plain bullet per story, without forced hyphenation or justification.

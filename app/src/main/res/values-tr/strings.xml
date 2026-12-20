@@ -534,7 +534,9 @@
     <string name="feedback_save">Taslağı kaydet</string>
     <string name="feedback_saved">Taslak kaydedildi</string>
     <string name="feedback_clear">Taslağı sil</string>
+    <string name="inbox_today">Bugün</string>
+    <string name="inbox_yesterday">Dün</string>
     <string name="inbox_empty">Henüz bildirim yok</string>
-    <string name="notification_more">👍🏻 Daha fazla</string>
-    <string name="notification_less">👎🏻 Daha az</string>
+    <string name="notification_more">Daha fazla</string>
+    <string name="notification_less">Daha az</string>
 </resources>

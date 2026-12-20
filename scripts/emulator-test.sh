@@ -187,8 +187,15 @@ timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_digest true >/dev/
 sleep 50
 adb shell cmd statusbar expand-notifications
 sleep 3; capture_screen 19-digest
-adb shell cmd statusbar collapse
-sleep 1
+# Tap the actual system notification while MainActivity is running.
+tap_text "Kesit Daily"
+sleep 4; shot 19a-digest-open
+# Exercise the same intent on a cold start with a missing history ID.
+adb shell am force-stop "$PKG"
+timeout 90 adb shell am start -W -n "$PKG/.MainActivity" -a "$PKG.OPEN_DIGEST" --el digest_time 1 || exit 1
+sleep 8; shot 19a-digest-cold
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 &&
+  adb exec-out cat /sdcard/ui.xml | grep -q 'text="Notifications"' || { echo "Daily digest did not open the inbox"; exit 1; }
 # Reopen from a cold start so the bell exercises persisted alerts, not the system shade.
 adb shell am force-stop "$PKG"
 timeout 90 adb shell am start -W -n "$PKG/.MainActivity" || exit 1
@@ -199,6 +206,10 @@ tap_text ".*Less like this"
 sleep 2; shot 19c-vote
 tap_text ".*Less like this"
 sleep 2; shot 19d-undo
+adb shell cmd uimode night yes
+sleep 4; shot 19e-inbox-dark
+adb shell cmd uimode night no
+sleep 3
 adb shell input keyevent 4
 sleep 2
 # The EMA voice on the device: download, timing, and a sample.

@@ -534,7 +534,9 @@
     <string name="feedback_save">Save draft</string>
     <string name="feedback_saved">Draft saved</string>
     <string name="feedback_clear">Delete draft</string>
+    <string name="inbox_today">Today</string>
+    <string name="inbox_yesterday">Yesterday</string>
     <string name="inbox_empty">No notifications yet</string>
-    <string name="notification_more">👍🏻 More like this</string>
-    <string name="notification_less">👎🏻 Less like this</string>
+    <string name="notification_more">More like this</string>
+    <string name="notification_less">Less like this</string>
 </resources>

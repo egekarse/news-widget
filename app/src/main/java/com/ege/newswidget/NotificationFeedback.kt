@@ -44,13 +44,19 @@ internal class NotificationPreferences(notices: List<Notice>) {
     }
 }
 
+internal fun voteIcon(value: Int, selected: Boolean): Int = when {
+    value > 0 -> if (selected) R.drawable.ic_more_like_filled else R.drawable.ic_more_like
+    else -> if (selected) R.drawable.ic_less_filled else R.drawable.ic_less
+}
+
 internal fun Notification.Builder.addFeedbackActions(context: Context, sentAt: Long, id: Int) {
     for (vote in listOf(1, -1)) {
         val intent = Intent(context, NotificationVoteReceiver::class.java)
             .setData(Uri.parse("kesit://vote/$sentAt/$id/$vote"))
         val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
         val title = context.getString(if (vote == 1) R.string.notification_more else R.string.notification_less)
-        val action = Notification.Action.Builder(null, title, pending)
+        val icon = android.graphics.drawable.Icon.createWithResource(context, voteIcon(vote, false))
+        val action = Notification.Action.Builder(icon, title, pending)
         if (Build.VERSION.SDK_INT >= 28) action.setSemanticAction(
             if (vote == 1) Notification.Action.SEMANTIC_ACTION_THUMBS_UP else Notification.Action.SEMANTIC_ACTION_THUMBS_DOWN
         )

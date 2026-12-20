@@ -35,6 +35,15 @@ class LocaleResourcesTest {
         return result
     }
 
+    @Test fun appLabelsAndControlsUseIconsInsteadOfEmoji() {
+        val emoji = Regex("""[\x{1F000}-\x{1FAFF}\x{FE0F}\x{20E3}]""")
+        File("src/main").walkTopDown().filter {
+            it.extension == "kt" || it.name == "strings.xml"
+        }.forEach { file ->
+            assertTrue("Use a vector icon in $file", !emoji.containsMatchIn(file.readText()))
+        }
+    }
+
     @Test fun englishAndTurkishProvideMatchingStringsAndArguments() {
         val en = signatures("values")
         val tr = signatures("values-tr")

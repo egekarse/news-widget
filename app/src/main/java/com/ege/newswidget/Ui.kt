@@ -173,6 +173,7 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
 fun <T> ChoiceChips(
     options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit,
     swatch: ((T) -> Color?)? = null,
+    marker: (@Composable (T) -> Unit)? = null,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { o ->
@@ -181,7 +182,7 @@ fun <T> ChoiceChips(
                 selected = o == selected,
                 onClick = { onSelect(o) },
                 label = { Text(label(o)) },
-                leadingIcon = if (swatch == null) null else {
+                leadingIcon = if (marker != null) { { marker(o) } } else if (swatch == null) null else {
                     {
                         Box(
                             Modifier.size(14.dp).clip(CircleShape)
@@ -201,7 +202,8 @@ fun RegionPicker(selected: List<Region>, changeHome: (() -> Unit)? = null, onCha
     val pinFirst = changeHome != null
     selected.forEachIndexed { i, r ->
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("${r.flag}  ${regionName(r)}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 12.dp))
+            CountryMark(r)
+            Text(regionName(r), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 10.dp))
             if (changeHome != null && i == 0) {
                 TextButton(onClick = changeHome) {
                     Text(stringResource(R.string.home_country) + "  ▾", color = MaterialTheme.colorScheme.secondary)
@@ -246,11 +248,11 @@ fun AddCountryDialog(selected: List<Region>, onDismiss: () -> Unit, onAdd: (Regi
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (left.isEmpty()) Text(stringResource(R.string.add_country_none))
                 left.forEach { r ->
-                    Text(
-                        "${r.flag}  ${regionName(r)}",
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.fillMaxWidth().clickable { onAdd(r) }.padding(vertical = 12.dp),
-                    )
+                    Row(Modifier.fillMaxWidth().clickable { onAdd(r) }.heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CountryMark(r)
+                        Text(regionName(r), style = MaterialTheme.typography.bodyLarge)
+                    }
                 }
             }
         },

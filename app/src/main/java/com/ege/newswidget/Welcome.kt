@@ -76,13 +76,13 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     WelcomeChoice(
-                        stringResource(R.string.home_country), "${s.home.flag} ${regionName(s.home)}",
+                        stringResource(R.string.home_country), regionName(s.home),
                         section == "country", { section = if (section == "country") "" else "country" },
                     ) {
-                        ChoiceChips(COUNTRIES, s.home, { "${it.flag} ${regionName(it)}" }, { r ->
+                        ChoiceChips(COUNTRIES, s.home, { regionName(it) }, { r ->
                             edit { it.copy(home = r, breakingRegions = listOf(r)) }
                             section = ""
-                        })
+                        }, marker = { CountryMark(it) })
                     }
                     Text(stringResource(R.string.selected_count, s.topics.size), style = MaterialTheme.typography.labelLarge)
                     val cards = PRESET_TOPICS.filter { it.id != ForYou.ID }

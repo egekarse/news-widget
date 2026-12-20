@@ -12,6 +12,20 @@ class InboxAndPriorityTest {
     private fun alerts(news: List<Article>, settings: AppSettings = AppSettings()) =
         Breaking.candidates(news.take(1), news, emptyList(), settings, now)
 
+    @Test fun tappingADigestFindsItsOwnGroupEvenAfterOtherAlertsArrive() {
+        val article = reports(quake, 1).first()
+        val first = Notice(now, NoticeKind.DAILY, listOf(article to quake))
+        val entries = listOf(first.copy(sentAt = now + 10), first.copy(kind = NoticeKind.BREAKING), first)
+        assertEquals(2, digestPosition(decodeNotices(encodeNotices(entries)), now))
+        assertEquals(0, digestPosition(entries, now - 1))
+    }
+
+    @Test fun eachDirectionAndSelectionHasItsOwnDrawable() {
+        val icons = listOf(1, -1).flatMap { listOf(voteIcon(it, true), voteIcon(it, false)) }
+        assertEquals(4, icons.distinct().size)
+        assertTrue(icons.none { it == 0 })
+    }
+
     @Test fun labelsAndWireVolumeAloneDoNotInterruptEvenOnHigh() {
         val preferences = AppSettings(singleBreaking = true, sensitivity = Sensitivity.HIGH)
         for (headline in listOf(

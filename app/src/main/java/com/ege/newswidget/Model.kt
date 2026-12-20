@@ -10,23 +10,23 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
 enum class Region(
-    val labelRes: Int, val flag: String,
+    val labelRes: Int,
     val hl: String, val gl: String, val ceid: String, val lang: String,
 ) {
-    WORLD(R.string.region_world, "🌍", "en-US", "US", "US:en", "en"),
-    TURKIYE(R.string.region_turkiye, "🇹🇷", "tr", "TR", "TR:tr", "tr"),
-    SPAIN(R.string.region_spain, "🇪🇸", "es", "ES", "ES:es", "es"),
-    UK(R.string.region_uk, "🇬🇧", "en-GB", "GB", "GB:en", "en"),
-    USA(R.string.region_usa, "🇺🇸", "en-US", "US", "US:en", "en"),
-    GERMANY(R.string.region_germany, "🇩🇪", "de", "DE", "DE:de", "de"),
-    FRANCE(R.string.region_france, "🇫🇷", "fr", "FR", "FR:fr", "fr"),
-    ITALY(R.string.region_italy, "🇮🇹", "it", "IT", "IT:it", "it"),
-    NETHERLANDS(R.string.region_netherlands, "🇳🇱", "nl", "NL", "NL:nl", "nl"),
-    AUSTRIA(R.string.region_austria, "🇦🇹", "de", "AT", "AT:de", "de"),
-    BELGIUM(R.string.region_belgium, "🇧🇪", "nl", "BE", "BE:nl", "nl"),
-    SWEDEN(R.string.region_sweden, "🇸🇪", "sv", "SE", "SE:sv", "sv"),
+    WORLD(R.string.region_world, "en-US", "US", "US:en", "en"),
+    TURKIYE(R.string.region_turkiye, "tr", "TR", "TR:tr", "tr"),
+    SPAIN(R.string.region_spain, "es", "ES", "ES:es", "es"),
+    UK(R.string.region_uk, "en-GB", "GB", "GB:en", "en"),
+    USA(R.string.region_usa, "en-US", "US", "US:en", "en"),
+    GERMANY(R.string.region_germany, "de", "DE", "DE:de", "de"),
+    FRANCE(R.string.region_france, "fr", "FR", "FR:fr", "fr"),
+    ITALY(R.string.region_italy, "it", "IT", "IT:it", "it"),
+    NETHERLANDS(R.string.region_netherlands, "nl", "NL", "NL:nl", "nl"),
+    AUSTRIA(R.string.region_austria, "de", "AT", "AT:de", "de"),
+    BELGIUM(R.string.region_belgium, "nl", "BE", "BE:nl", "nl"),
+    SWEDEN(R.string.region_sweden, "sv", "SE", "SE:sv", "sv"),
     /** Google News has no edition for Northern Cyprus: Turkish-language news about it, and its own papers. */
-    KKTC(R.string.region_kktc, "🇨🇾", "tr", "TR", "TR:tr", "tr"),
+    KKTC(R.string.region_kktc, "tr", "TR", "TR:tr", "tr"),
 }
 
 /** A news section: a Google News topic, a search preset, or the user's own keyword. */

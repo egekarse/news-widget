@@ -4,10 +4,25 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.text.format.DateUtils
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.unit.sp
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -105,9 +120,9 @@ internal suspend fun Context.clearNotificationVotes() {
 
 internal suspend fun Context.postNotice(
     id: Int, builder: Notification.Builder, kind: NoticeKind, stories: List<Pair<Article, String>>, feedback: Boolean = false,
+    sentAt: Long = System.currentTimeMillis(),
 ) {
     val manager = getSystemService(NotificationManager::class.java)
-    val sentAt = System.currentTimeMillis()
     if (feedback) builder.addFeedbackActions(this, sentAt, id)
     val posted = builder.build()
     if (!manager.areNotificationsEnabled() ||
@@ -125,66 +140,136 @@ internal suspend fun Context.postNotice(
     }
 }
 
+internal fun digestPosition(entries: List<Notice>, sentAt: Long): Int {
+    val match = entries.indexOfFirst { it.kind == NoticeKind.DAILY && it.sentAt == sentAt }
+    return if (match >= 0) match else 0
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun NotificationInbox(personalize: Boolean, onOpen: (Article) -> Unit, onBack: () -> Unit) {
+internal fun NotificationInbox(
+    personalize: Boolean, showImages: Boolean, focus: Long?, onFocused: () -> Unit,
+    onOpen: (Article) -> Unit, onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val notices by remember(context) {
-        context.inbox.data.map { decodeNotices(it[history]) }.catch {
+        context.inbox.data.map { decodeNotices(it[history]) }.flowOn(Dispatchers.Default).catch {
             if (it !is IOException) throw it
             emit(emptyList())
         }
     }.collectAsState(initial = null)
+    val list = rememberLazyListState()
     Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.notifications)) }, navigationIcon = { BackButton(onBack) })
+        TopAppBar(title = { Text(stringResource(R.string.notifications), fontWeight = FontWeight.SemiBold) },
+            navigationIcon = { BackButton(onBack) })
     }) { padding ->
         val entries = notices ?: return@Scaffold
+        LaunchedEffect(focus, entries) {
+            if (focus != null && entries.isNotEmpty()) {
+                list.scrollToItem(digestPosition(entries, focus))
+                onFocused()
+            }
+        }
         if (entries.isEmpty()) {
-            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(Modifier.padding(padding).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
+                Box(Modifier.size(56.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.ic_bell), null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.secondary)
+                }
                 Text(stringResource(R.string.inbox_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        } else LazyColumn(
-            Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp),
+            return@Scaffold
+        }
+        val zone = ZoneId.systemDefault()
+        val days = remember(entries, zone) { entries.map { Instant.ofEpochMilli(it.sentAt).atZone(zone).toLocalDate() } }
+        val today = LocalDate.now(zone)
+        LazyColumn(
+            Modifier.padding(padding).fillMaxSize(), state = list,
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(entries) { item ->
-                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
-                    Column {
-                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(item.kind.label), Modifier.weight(1f),
-                                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                            Text(DateUtils.formatDateTime(context, item.sentAt,
-                                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME),
-                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            itemsIndexed(entries, key = { _, n -> "${n.sentAt}:${n.kind}:${n.stories.first().first.link}" }) { index, item ->
+                Column {
+                    if (days.getOrNull(index - 1) != days[index]) {
+                        val label = when (days[index]) {
+                            today -> stringResource(R.string.inbox_today)
+                            today.minusDays(1) -> stringResource(R.string.inbox_yesterday)
+                            else -> DateUtils.formatDateTime(context, item.sentAt, DateUtils.FORMAT_SHOW_DATE)
                         }
-                        item.stories.forEachIndexed { index, (article, line) ->
-                            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                            Column(Modifier.fillMaxWidth().clickable { onOpen(article) }.padding(16.dp, 12.dp)) {
-                                Text(line, style = MaterialTheme.typography.titleMedium)
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(article.source, Modifier.weight(1f).padding(top = 4.dp),
-                                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    if (personalize) for (value in listOf(1, -1)) {
-                                        val selected = item.votes[article.link] == value
-                                        val label = stringResource(if (value == 1) R.string.notification_more else R.string.notification_less)
-                                        IconToggleButton(checked = selected, onCheckedChange = { checked ->
-                                            scope.launch {
-                                                context.voteOnNotice(item.sentAt, if (checked) value else 0, article.link)
-                                            }
-                                        }, modifier = Modifier.semantics { contentDescription = label },
-                                            colors = IconButtonDefaults.iconToggleButtonColors(
-                                                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                                            Text(label.substringBefore(' '))
-                                        }
-                                    }
-                                }
-                            }
+                        Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 10.dp).semantics { heading() })
+                    }
+                    NoticeCard(item, personalize, showImages, onOpen) { link, vote ->
+                        scope.launch { context.voteOnNotice(item.sentAt, vote, link) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoticeCard(
+    notice: Notice, personalize: Boolean, showImages: Boolean, onOpen: (Article) -> Unit,
+    onVote: (String, Int) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val daily = notice.kind == NoticeKind.DAILY
+    val icon = when (notice.kind) {
+        NoticeKind.DAILY -> R.drawable.ic_feed
+        NoticeKind.FOLLOWING -> R.drawable.ic_focus
+        NoticeKind.BREAKING -> R.drawable.ic_bell
+    }
+    Surface(shape = RoundedCornerShape(20.dp), color = colors.surfaceContainerLow) {
+        Column {
+            Row(Modifier.fillMaxWidth()
+                .background(if (daily) colors.secondaryContainer else colors.surfaceContainerLow)
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = if (daily) 12.dp else 0.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(icon), null, tint = colors.secondary, modifier = Modifier.size(18.dp))
+                Text(stringResource(notice.kind.label), Modifier.weight(1f), color = colors.secondary,
+                    fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+                Text(DateUtils.formatDateTime(LocalContext.current, notice.sentAt, DateUtils.FORMAT_SHOW_TIME),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (daily) colors.onSecondaryContainer else colors.onSurfaceVariant)
+            }
+            notice.stories.forEachIndexed { index, (article, line) ->
+                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp),
+                    color = colors.outlineVariant.copy(alpha = .55f), thickness = .5.dp)
+                Column(Modifier.fillMaxWidth().clickable { onOpen(article) }
+                    .padding(start = 16.dp, end = 10.dp, top = 12.dp, bottom = 4.dp)) {
+                    Text(line, Modifier.padding(end = 6.dp), style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
+                    Row(Modifier.fillMaxWidth().heightIn(min = if (personalize) 48.dp else 36.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        OutletLogo(article, showImages)
+                        Text(article.source, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, color = colors.onSurfaceVariant)
+                        if (personalize) {
+                            val vote = notice.votes[article.link]
+                            VoteButton(1, vote == 1) { onVote(article.link, it) }
+                            VoteButton(-1, vote == -1) { onVote(article.link, it) }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun VoteButton(value: Int, selected: Boolean, onVote: (Int) -> Unit) {
+    val label = stringResource(if (value == 1) R.string.notification_more else R.string.notification_less)
+    val colors = MaterialTheme.colorScheme
+    val background by animateColorAsState(colors.secondaryContainer.copy(alpha = if (selected) 1f else 0f),
+        label = "vote")
+    IconToggleButton(checked = selected, onCheckedChange = { onVote(if (it) value else 0) },
+        modifier = Modifier.size(48.dp).semantics { contentDescription = label }) {
+        Box(Modifier.size(36.dp).background(background, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(painterResource(voteIcon(value, selected)), null, Modifier.size(20.dp),
+                tint = if (selected) colors.secondary else colors.onSurfaceVariant)
         }
     }
 }

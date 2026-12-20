@@ -129,7 +129,7 @@ internal fun CountrySettings(s: AppSettings, edit: ((AppSettings) -> AppSettings
                         expanded = if (open) null else r
                     }.heightIn(min = 52.dp).padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(r.flag)
+                        CountryMark(r)
                         Column(Modifier.weight(1f)) {
                             Text(regionName(r), style = MaterialTheme.typography.bodyLarge)
                             if (r == s.home) Text(stringResource(R.string.home_country),
@@ -153,10 +153,10 @@ internal fun CountrySettings(s: AppSettings, edit: ((AppSettings) -> AppSettings
         onDismissRequest = { choosingHome = false },
         title = { Text(stringResource(R.string.home_country)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            ChoiceChips(COUNTRIES, s.home, { "${it.flag} ${regionName(it)}" }, { r ->
+            ChoiceChips(COUNTRIES, s.home, { regionName(it) }, { r ->
                 edit { it.copy(home = r, regions = it.tabs()) }
                 choosingHome = false
-            })
+            }, marker = { CountryMark(it) })
         } },
         confirmButton = { TextButton(onClick = { choosingHome = false }) { Text(stringResource(R.string.cancel)) } },
     )

@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.telephony.TelephonyManager
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -20,6 +21,16 @@ import java.util.concurrent.TimeUnit
 
 /** The top 3 stories at set times of day, e.g. 12:00 and 21:00. */
 object Digest {
+    private const val OPEN_DIGEST = "com.ege.newswidget.OPEN_DIGEST"
+
+    internal fun inboxIntent(context: Context, sentAt: Long): Intent =
+        Intent(context, MainActivity::class.java).setAction(OPEN_DIGEST)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .putExtra("digest_time", sentAt)
+
+    internal fun inboxTarget(intent: Intent): Long? =
+        if (intent.action == OPEN_DIGEST) intent.getLongExtra("digest_time", 0L) else null
+
     private const val WORK = "digest"
     private const val CHANNEL = "digest"
 
@@ -95,7 +106,7 @@ object Digest {
     internal suspend fun post(context: Context, entries: List<Entry>) {
         if (entries.isEmpty()) return
         val lines = entries.map { it.line }
-        val first = entries.first().article
+        val sentAt = System.currentTimeMillis()
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.digest), NotificationManager.IMPORTANCE_DEFAULT)
@@ -111,12 +122,12 @@ object Digest {
                 .setStyle(Notification.BigTextStyle().bigText(body))
                 .setContentIntent(
                     PendingIntent.getActivity(
-                        context, 2000, OpenArticle.intent(context, first, reader = true),
+                        context, 2000, inboxIntent(context, sentAt),
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                     ),
                 )
                 .setAutoCancel(true),
-            NoticeKind.DAILY, entries.map { it.article to it.line },
+            NoticeKind.DAILY, entries.map { it.article to it.line }, sentAt = sentAt,
         )
     }
 }

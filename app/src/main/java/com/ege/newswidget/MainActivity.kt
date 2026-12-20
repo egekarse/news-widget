@@ -159,6 +159,16 @@ class MainActivity : ComponentActivity() {
     /** A story from the widget or a notification, waiting to be shown. */
     private val opened = mutableStateOf<Article?>(null)
     private val openedReader = mutableStateOf(false)
+    private val pendingDigest = mutableStateOf<Long?>(null)
+
+    private fun receiveDestination(intent: Intent) {
+        val digest = Digest.inboxTarget(intent)
+        val article = OpenArticle.read(intent)
+        if (digest == null && article == null) return
+        pendingDigest.value = digest
+        opened.value = article
+        openedReader.value = article != null && OpenArticle.wantsReader(intent)
+    }
 
     override fun onPause() {
         super.onPause()
@@ -190,8 +200,7 @@ class MainActivity : ComponentActivity() {
         Account.loadRegistration(this)
         if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let { Account.receiveRegistration(it) }
         if (savedInstanceState == null) {
-            opened.value = OpenArticle.read(intent)
-            openedReader.value = OpenArticle.wantsReader(intent)
+            receiveDestination(intent)
             handleExtras(intent)
         }
         val flow = applicationContext.appStore.data.map { it.appSettings() }.flowOn(Dispatchers.Default)
@@ -213,7 +222,11 @@ class MainActivity : ComponentActivity() {
                             LaunchedEffect(Unit) { firstTour = true }
                             WelcomeScreen(s)
                         }
-                        else App(s, opened.value, openedReader.value, firstTour) { opened.value = null; openedReader.value = false }
+                        else App(s, opened.value, openedReader.value, firstTour, pendingDigest.value) {
+                            opened.value = null
+                            openedReader.value = false
+                            pendingDigest.value = null
+                        }
                     }
                 }
             }
@@ -224,7 +237,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let { Account.receiveRegistration(it) }
-        OpenArticle.read(intent)?.let { openedReader.value = OpenArticle.wantsReader(intent); opened.value = it }
+        receiveDestination(intent)
         handleExtras(intent)
     }
 
@@ -862,18 +875,20 @@ internal val LocalShowPlans = androidx.compose.runtime.staticCompositionLocalOf<
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, firstTour: Boolean, onOpened: () -> Unit) {
+private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, firstTour: Boolean, digestTarget: Long?, onOpened: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val activity = androidx.activity.compose.LocalActivity.current
     // "screen" lets a link or a test open a page directly, e.g. settings.
     var screen by rememberSaveable {
-        mutableStateOf(Screen.entries.find { it.name.equals(activity?.intent?.getStringExtra("screen"), true) } ?: Screen.NEWS)
+        mutableStateOf(if (digestTarget != null) Screen.INBOX else
+            Screen.entries.find { it.name.equals(activity?.intent?.getStringExtra("screen"), true) } ?: Screen.NEWS)
     }
+    var inboxFocus by rememberSaveable { mutableStateOf<Long?>(null) }
     var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
     var showPlans by rememberSaveable { mutableStateOf(false) }
     val openPlans = remember { { showPlans = true } }
-    if (showPlans && opened == null) {
+    if (showPlans && opened == null && digestTarget == null) {
         AppSheet(
             onDismissRequest = { showPlans = false },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -891,7 +906,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     LaunchedEffect(screen, opened) { if (screen != Screen.NEWS || opened != null) tour = -1 }
     var topicId by rememberSaveable { mutableStateOf(s.topics.firstOrNull() ?: "TOP") }
     var replay by rememberSaveable { mutableStateOf(false) }
-    if (replay && opened == null) {
+    if (replay && opened == null && digestTarget == null) {
         BackHandler { replay = false }
         WelcomeScreen(s) {
             topicId = s.topics.firstOrNull() ?: "TOP"
@@ -935,8 +950,15 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         })
     }
 
-    LaunchedEffect(opened, forceReader) {
-        if (opened != null) { showPlans = false; replay = false; drawer.snapTo(DrawerValue.Closed) }
+    LaunchedEffect(opened, forceReader, digestTarget) {
+        if (opened != null || digestTarget != null) { showPlans = false; replay = false; drawer.snapTo(DrawerValue.Closed) }
+        if (digestTarget != null) {
+            tour = -1
+            inboxFocus = digestTarget
+            screen = Screen.INBOX
+            onOpened()
+            return@LaunchedEffect
+        }
         val first = opened
         if (first != null && !forceReader && s.openMode != OpenMode.READER) {
             // From the widget or an alert, the story opens the way the user chose.
@@ -952,7 +974,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         }
     }
 
-    Distribution.Startup(s, screen == Screen.NEWS && opened == null && tour < 0 && !showPlans && drawer.isClosed)
+    Distribution.Startup(s, screen == Screen.NEWS && opened == null && digestTarget == null && tour < 0 && !showPlans && drawer.isClosed)
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
@@ -1052,7 +1074,10 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                 destinations.SaveableStateProvider(screen.name) {
                     when (screen) {
                         Screen.NEWS -> NewsScreen(s, topic, actions, openMenu, onInbox = { screen = Screen.INBOX })
-                        Screen.INBOX -> NotificationInbox(s.personalize, { actions.open(it) }) { screen = Screen.NEWS }
+                        Screen.INBOX -> NotificationInbox(
+                            personalize = s.personalize, showImages = s.showImages, focus = inboxFocus,
+                            onFocused = { inboxFocus = null }, onOpen = { actions.open(it) }, onBack = { screen = Screen.NEWS },
+                        )
                         Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SETTINGS -> AppSettingsScreen(
@@ -1223,7 +1248,7 @@ private fun NewsScreen(
                         LaunchedEffect(current) { if (i == current) bring.bringIntoView() }
                         FilterChip(selected = i == current, onClick = { scope.launch { pager.animateScrollToPage(i) } },
                             modifier = Modifier.padding(horizontal = 3.dp).bringIntoViewRequester(bring),
-                            label = { Text("${r.flag} ${regionName(r)}") })
+                            leadingIcon = { CountryMark(r) }, label = { Text(regionName(r)) })
                     }
                     val countryTour = LocalTour.current?.takeIf { it.step == 1 }
                     var adding by remember { mutableStateOf(false) }
@@ -1621,7 +1646,7 @@ private fun ArticleList(
 private var newSince = 0L
 
 @Composable
-private fun OutletLogo(article: Article, showImages: Boolean) {
+internal fun OutletLogo(article: Article, showImages: Boolean) {
     if (article.source.isBlank()) return
     val icon = remember(article.site, article.link, showImages) {
         if (showImages) article.icon else ""
@@ -1942,7 +1967,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(s.tabs()) { r ->
-                    FilterChip(selected = r == region, onClick = { region = r }, label = { Text("${r.flag} ${regionName(r)}") })
+                    FilterChip(selected = r == region, onClick = { region = r }, leadingIcon = { CountryMark(r) }, label = { Text(regionName(r)) })
                 }
             }
             if (submitted.isNotEmpty() || window.isNotEmpty()) LazyRow(
@@ -2092,7 +2117,9 @@ private fun AppSettingsScreen(
                                     FilterChip(
                                         selected = true,
                                         onClick = { edit { it.copy(customOutlets = it.customOutlets - customLine(r, p)) } },
-                                        label = { Text("${r.flag} ${p.name}  ✕") },
+                                        leadingIcon = { CountryMark(r) },
+                                        label = { Text(p.name) },
+                                        trailingIcon = { Icon(painterResource(R.drawable.ic_close), null, Modifier.size(16.dp)) },
                                     )
                                 }
                             }
@@ -2192,8 +2219,12 @@ private fun AppSettingsScreen(
                         Text(stringResource(R.string.digest_country), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         ChoiceChips(
                             listOf<Region?>(null) + COUNTRIES, s.digestRegion,
-                            { if (it == null) "📍 " + stringResource(R.string.where_i_am) else "${it.flag} ${regionName(it)}" },
+                            { if (it == null) stringResource(R.string.where_i_am) else regionName(it) },
                             { r -> edit { it.copy(digestRegion = r) } },
+                            marker = { r ->
+                                if (r == null) Icon(painterResource(R.drawable.ic_location), null)
+                                else CountryMark(r)
+                            },
                         )
                         Text(stringResource(R.string.digest_times), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2310,13 +2341,14 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     if (!expanded) return
     var choosing by remember { mutableStateOf(false) }
     TextButton(enabled = !busy, onClick = { choosing = true }) {
-        Text("${region.flag} ${regionName(region)}  ▾")
+        CountryMark(region)
+        Text("  ${regionName(region)}  ▾")
     }
     if (choosing) AppAlertDialog(
         onDismissRequest = { choosing = false },
         title = { Text(stringResource(R.string.home_country)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            ChoiceChips(COUNTRIES, region, { "${it.flag} ${regionName(it)}" }, { region = it; choosing = false })
+            ChoiceChips(COUNTRIES, region, { regionName(it) }, { region = it; choosing = false }, marker = { CountryMark(it) })
         } },
         confirmButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.cancel)) } },
     )
