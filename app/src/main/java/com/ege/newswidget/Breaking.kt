@@ -67,12 +67,15 @@ object Breaking {
     private val magnitude = Regex("""(?<![\d.:,])([3-9][.,]\d)(?:['’]l[ıi]k|\s+büyüklüğünde(?:ki)?|\s+şiddetinde)\s+(?:bir\s+)?deprem""")
     private val locationSuffix = Regex("""['’](?:da|de|ta|te|ın|in|un|ün)(?:ki)?\b""")
 
+    // Phrases between a city and the magnitude are not place names.
+    private val quakeConnectors = Regex("""\b(?:meydana\s+gelen|yaşanan|kaydedilen|gerçekleşen|hissedilen)\b""")
+
     // Short places such as Van disappear from the general four-letter word index.
     // Keep both place and magnitude so a longer update can match without merging two different quakes.
     private fun quakeTerms(text: String): Set<String> {
         if ("deprem" !in text) return emptySet()
         val match = magnitude.find(text) ?: return emptySet()
-        val prefix = text.take(match.range.first).replace(locationSuffix, " ")
+        val prefix = text.take(match.range.first).replace(locationSuffix, " ").replace(quakeConnectors, " ")
         val places = wordSeparator.split(prefix).filter {
             it.length >= 3 && it !in STOP && it !in setOf("son", "dakika", "canlı", "afad", "ilçesinde", "açıklarında", "merkezli", "körfezi")
         }.takeLast(2)

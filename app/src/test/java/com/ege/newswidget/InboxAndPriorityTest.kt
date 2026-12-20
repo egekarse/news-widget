@@ -75,6 +75,18 @@ class InboxAndPriorityTest {
         assertFalse(Breaking.sameStory(initial, initial.copy(title = "Van'da 6,1 büyüklüğünde deprem")))
     }
 
+    @Test fun theDailyDigestKeepsThePlaceWhenAHeadlineAddsAnEarthquakeFollowUp() {
+        val stories = reports(quake, 3)
+        val first = stories[0].copy(title = "Van'da 5,7 büyüklüğündeki deprem sonrası görüntüler")
+        val followUp = stories[1].copy(title = "Van'da meydana gelen 5,7 büyüklüğündeki depremde son durum")
+        val other = stories[2].copy(title = "İzmir’de meydana gelen 5,7 büyüklüğündeki depremde son durum")
+        assertTrue(Breaking.sameStory(first, followUp))
+        assertFalse(Breaking.sameStory(followUp, other))
+        val entries = Digest.choose(listOf(first, followUp, other), AppSettings(), now)
+        assertEquals(2, entries.size)
+        assertTrue(entries.any { it.related.containsAll(listOf(first, followUp)) })
+    }
+
     @Test fun shortTrackedTermsNeverMatchInsideUnrelatedWords() {
         assertFalse(Breaking.follows("Son dakika haberi", "AB"))
         assertTrue(Breaking.follows("AB'nin yeni kararı", "ab"))
