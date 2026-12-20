@@ -1,36 +1,36 @@
-# Kesit Gizlilik Politikası
+# Gözet Gizlilik Politikası
 
 Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.3 · Son güncelleme: 20 Aralık 2026
 
 ## 1. Veri sorumlusu
 
-Kesit kapsamında işlenen kişisel verilerin veri sorumlusu, Kesit'i geliştiren ve işleten [AD SOYAD]'dır ("Geliştirici").
+Gözet kapsamında işlenen kişisel verilerin veri sorumlusu, Gözet'i geliştiren ve işleten [AD SOYAD]'dır ("Geliştirici").
 
 - Adres: [ADRES]
 - E-posta: [E-POSTA ADRESİ]
 - Kayıtlı elektronik posta (KEP): [KEP ADRESİ]
 - İnternet sitesi: [WEB ADRESİ]
 
-Geliştirici bir gerçek kişidir ve Kesit'i bir şirket aracılığıyla değil, kendi adına sunar.
+Geliştirici bir gerçek kişidir ve Gözet'i bir şirket aracılığıyla değil, kendi adına sunar.
 
 ## 2. Bu Politikanın amacı ve kapsamı
 
-2.1. Bu Politika, Kesit kapsamında kişisel verilerin 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuata uygun olarak nasıl işlendiğini açıklar.
+2.1. Bu Politika, Gözet kapsamında kişisel verilerin 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuata uygun olarak nasıl işlendiğini açıklar.
 
-2.2. Bu Politika; Kesit'i kullanan herkesi, Kesit Hesabı açanları ve Geliştiriciyle iletişime geçen veya hak sahibi bildirimi yapan kişileri kapsar.
+2.2. Bu Politika; Gözet'i kullanan herkesi, Gözet Hesabı açanları ve Geliştiriciyle iletişime geçen veya hak sahibi bildirimi yapan kişileri kapsar.
 
-2.3. Kesit'te açılan Kaynak siteleri, Google Play ve Google hesabı, kendi gizlilik politikalarına tabidir; bu Politika onların veri işleme faaliyetlerini kapsamaz.
+2.3. Gözet'te açılan Kaynak siteleri, Google Play ve Google hesabı, kendi gizlilik politikalarına tabidir; bu Politika onların veri işleme faaliyetlerini kapsamaz.
 
 ## 3. Tanımlar
 
-Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel veri", "kişisel verilerin işlenmesi", "veri işleyen" ve "veri sorumlusu" terimleri KVKK'nın 3. maddesindeki anlamlarıyla kullanılır. "Kesit", "Hesap", "Senkronize Veriler", "Kaynak", "Yapay Zekâ Özeti" ve "Uygulama İçi Tarayıcı" terimleri Kesit Kullanıcı Sözleşmesi ve Kullanım Koşullarındaki anlamlarıyla kullanılır.
+Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel veri", "kişisel verilerin işlenmesi", "veri işleyen" ve "veri sorumlusu" terimleri KVKK'nın 3. maddesindeki anlamlarıyla kullanılır. "Gözet", "Hesap", "Senkronize Veriler", "Kaynak", "Yapay Zekâ Özeti" ve "Uygulama İçi Tarayıcı" terimleri Gözet Kullanıcı Sözleşmesi ve Kullanım Koşullarındaki anlamlarıyla kullanılır.
 
 ## 4. Kısaca
 
-- Kesit'i Hesap açmadan kullanabilirsiniz. Bu durumda ayarlarınız, kaydettiğiniz haberler, okuma geçmişiniz ve ilgi alanlarınız yalnızca cihazınızda kalır; Geliştirici bunlara erişemez.
+- Gözet'i Hesap açmadan kullanabilirsiniz. Bu durumda ayarlarınız, kaydettiğiniz haberler, okuma geçmişiniz ve ilgi alanlarınız yalnızca cihazınızda kalır; Geliştirici bunlara erişemez.
 - Hesap açarsanız adınız, e-posta adresiniz ve Senkronize Verileriniz, cihaz değiştirdiğinizde geri yüklenebilmesi için Google'ın Firebase hizmetinde saklanır.
-- Kesit reklam göstermez ve ödeme bilgisi toplamaz.
-- Kesit analitik veya hata izleme aracı kullanmaz ve kişisel verilerinizi satmaz.
+- Gözet reklam göstermez ve ödeme bilgisi toplamaz.
+- Gözet analitik veya hata izleme aracı kullanmaz ve kişisel verilerinizi satmaz.
 
 ## 5. İşlenen kişisel veriler
 
@@ -40,17 +40,17 @@ Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel 
 |---|---|---|
 | Kimlik | Ad soyad | Hesap sahipleri; başvuru ve bildirim yapanlar |
 | İletişim | E-posta adresi | Hesap sahipleri; başvuru ve bildirim yapanlar |
-| Müşteri işlem | Senkronize Veriler: Kesit ayarları (seçilen ülke ve konular, eklenen Kaynaklar, sessize alınan kelime ve Kaynaklar, bildirim için belirlenen anahtar kelimeler, bildirim, görünüm ve okuma tercihleri), kaydedilen haberler, Kesit'in cihazda oluşturduğu ilgi alanı puanları; Hesabın oluşturulma ve son giriş tarihleri, e-posta doğrulama durumu | Hesap sahipleri |
-| İşlem güvenliği | Firebase kullanıcı kimliği, giriş yöntemi, Google hesabı kimliği ve profil fotoğrafı bağlantısı (Google ile girişte); Hesabı olmayanlar için Kesit'in oluşturduğu anonim kimlik; cihaz ve uygulama bütünlüğü doğrulama sonucu | Tüm Kullanıcılar |
+| Müşteri işlem | Senkronize Veriler: Gözet ayarları (seçilen ülke ve konular, eklenen Kaynaklar, sessize alınan kelime ve Kaynaklar, bildirim için belirlenen anahtar kelimeler, bildirim, görünüm ve okuma tercihleri), kaydedilen haberler, Gözet'in cihazda oluşturduğu ilgi alanı puanları; Hesabın oluşturulma ve son giriş tarihleri, e-posta doğrulama durumu | Hesap sahipleri |
+| İşlem güvenliği | Firebase kullanıcı kimliği, giriş yöntemi, Google hesabı kimliği ve profil fotoğrafı bağlantısı (Google ile girişte); Hesabı olmayanlar için Gözet'in oluşturduğu anonim kimlik; cihaz ve uygulama bütünlüğü doğrulama sonucu | Tüm Kullanıcılar |
 | Talep / şikâyet yönetimi | Başvuru ve yazışma içerikleri; KVKK başvurularında başvuru sahibinin kimliğini doğrulamak için gereken bilgiler | Başvuru ve bildirim yapanlar |
 
 Şifreniz Google'ın Firebase Authentication hizmetinde şifrelenmiş (karma) olarak saklanır; Geliştirici şifrenizi göremez. Geliştirici kart veya ödeme bilgilerinizi görmez.
 
-Kesit, özel nitelikli kişisel veri işlemez. Takip ettiğiniz konular ve bildirim için belirlediğiniz kelimeler, yalnızca sizin seçtiğiniz haberleri göstermek amacıyla kullanılır; bunlardan siyasi düşünce, inanç veya sağlık gibi özel nitelikli bir sonuç çıkarılmaz.
+Gözet, özel nitelikli kişisel veri işlemez. Takip ettiğiniz konular ve bildirim için belirlediğiniz kelimeler, yalnızca sizin seçtiğiniz haberleri göstermek amacıyla kullanılır; bunlardan siyasi düşünce, inanç veya sağlık gibi özel nitelikli bir sonuç çıkarılmaz.
 
 ### 5.2. Yalnızca cihazınızda kalan veriler
 
-Aşağıdaki veriler cihazınızda oluşturulur ve saklanır; Hesabınız yoksa hiçbiri Geliştiriciye veya üçüncü kişilere iletilmez: Kesit ayarları, kaydedilen haberler, okuma geçmişi, son 50 haber bildirimi ve benzer bildirimleri sıralamak için bu haberlere verdiğiniz oylar, Kesit'in açtığınız, okuduğunuz, kaydettiğiniz ve beğendiğiniz haberlerden cihazda hesapladığı ilgi alanı puanları, çevrimdışı okuma için indirilen haberler, ses ve çeviri modelleri. Hesabınız varsa bunlardan yalnızca 5.1. maddesinde sayılan Senkronize Veriler Hesabınıza kaydedilir; okuma geçmişiniz, haber bildirimleriniz ve bunlara verdiğiniz oylar cihazınızda kalır. Bu veriler, Kesit'i cihazınızdan kaldırdığınızda veya cihaz ayarlarından Kesit'in verilerini temizlediğinizde silinir.
+Aşağıdaki veriler cihazınızda oluşturulur ve saklanır; Hesabınız yoksa hiçbiri Geliştiriciye veya üçüncü kişilere iletilmez: Gözet ayarları, kaydedilen haberler, okuma geçmişi, son 50 haber bildirimi ve benzer bildirimleri sıralamak için bu haberlere verdiğiniz oylar, Gözet'in açtığınız, okuduğunuz, kaydettiğiniz ve beğendiğiniz haberlerden cihazda hesapladığı ilgi alanı puanları, çevrimdışı okuma için indirilen haberler, ses ve çeviri modelleri. Hesabınız varsa bunlardan yalnızca 5.1. maddesinde sayılan Senkronize Veriler Hesabınıza kaydedilir; okuma geçmişiniz, haber bildirimleriniz ve bunlara verdiğiniz oylar cihazınızda kalır. Bu veriler, Gözet'i cihazınızdan kaldırdığınızda veya cihaz ayarlarından Gözet'in verilerini temizlediğinizde silinir.
 
 ## 6. İşleme amaçları ve hukuki sebepler
 
@@ -59,7 +59,7 @@ Aşağıdaki veriler cihazınızda oluşturulur ve saklanır; Hesabınız yoksa 
 | Hesap açılması, girişin sağlanması, e-posta adresinin doğrulanması, şifre sıfırlama | Kimlik, iletişim, işlem güvenliği | (c) Sözleşmenin kurulması veya ifası |
 | Senkronize Verilerin saklanması ve yeni cihazda geri yüklenmesi | Müşteri işlem | (c) Sözleşmenin kurulması veya ifası |
 | Yapay Zekâ Özetlerine erişimin sağlanması ve ücretsiz kullanım kotasının kötüye kullanılmasının önlenmesi | İşlem güvenliği | (c) Sözleşmenin ifası; (f) Meşru menfaat |
-| Kesit'in ve sunucu hizmetlerinin güvenliğinin sağlanması, değiştirilmiş veya yetkisiz uygulama sürümlerinin engellenmesi | İşlem güvenliği | (f) Meşru menfaat |
+| Gözet'in ve sunucu hizmetlerinin güvenliğinin sağlanması, değiştirilmiş veya yetkisiz uygulama sürümlerinin engellenmesi | İşlem güvenliği | (f) Meşru menfaat |
 | Başvuru, şikâyet, destek ve hak sahibi bildirimlerinin yanıtlanması | Kimlik, iletişim, talep/şikâyet yönetimi | (ç) Hukuki yükümlülük (KVKK md. 13, 5651 sayılı Kanun, 6502 sayılı Kanun); (c) Sözleşmenin ifası |
 | Uyuşmazlıklarda hakların kullanılması ve korunması | İlgili tüm kategoriler | (e) Bir hakkın tesisi, kullanılması veya korunması |
 | Yetkili kamu kurumlarının ve yargı mercilerinin kanuni taleplerinin karşılanması | İlgili tüm kategoriler | (a) Kanunlarda açıkça öngörülmesi; (ç) Hukuki yükümlülük |
@@ -68,7 +68,7 @@ Meşru menfaate dayanan işlemelerde Geliştirici, yalnızca güvenlik ve hizmet
 
 ## 7. Toplama yöntemi
 
-Kişisel verileriniz; Kesit'e girdiğiniz bilgilerden, Kesit'i kullanırken cihazınızda otomatik olarak oluşan kayıtlardan, giriş için seçtiğiniz Google hesabından (ad, e-posta adresi ve profil fotoğrafı bağlantısı) ve Geliştiriciye gönderdiğiniz e-posta ve başvurulardan; elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanır.
+Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken cihazınızda otomatik olarak oluşan kayıtlardan, giriş için seçtiğiniz Google hesabından (ad, e-posta adresi ve profil fotoğrafı bağlantısı) ve Geliştiriciye gönderdiğiniz e-posta ve başvurulardan; elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanır.
 
 ## 8. Kişisel verilerin aktarılması
 
@@ -89,12 +89,12 @@ Google’a yurt dışına veri aktarımı için KVKK’nın 9. maddesi kapsamın
 
 ### 8.3. Cihazınızın doğrudan bağlandığı hizmetler
 
-Kesit, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğrudan cihazınızdan ilgili hizmete bağlanarak alır. Bu bağlantılarda IP adresiniz ve cihazınızın standart bağlantı bilgileri ilgili hizmete ulaşır ve bu hizmetler kendi gizlilik politikalarına tabidir:
+Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğrudan cihazınızdan ilgili hizmete bağlanarak alır. Bu bağlantılarda IP adresiniz ve cihazınızın standart bağlantı bilgileri ilgili hizmete ulaşır ve bu hizmetler kendi gizlilik politikalarına tabidir:
 
 - Yayın logoları için Google’a (Google LLC) yayının alan adı iletilir. Bu istek haber bağlantısını veya başlığını içermez. Google bağlantı sırasında IP adresinizi görebilir.
 - Google Haberler (Google LLC): haber listeleri alınırken. Takip ettiğiniz konular ve bildirim için belirlediğiniz anahtar kelimeler, ilgili haberlerin bulunması için arama terimi olarak Google Haberlere iletilir.
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri alınırken ve bir haber Uygulama İçi Tarayıcıda açıldığında.
-- GitHub (GitHub, Inc.): Kesit'in cihazda çalışan seslendirme modelleri indirilirken.
+- GitHub (GitHub, Inc.): Gözet'in cihazda çalışan seslendirme modelleri indirilirken.
 - Google ML Kit (Google LLC): çeviri dil paketleri indirilirken. Çeviri ve dil tanıma işlemi tamamen cihazınızda yapılır; çevrilen metin Google'a gönderilmez.
 
 ## 9. Saklama süreleri
@@ -104,9 +104,9 @@ Kesit, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğr
 | Hesap verileri ve Senkronize Veriler | Hesap silinene kadar. Hesabı sildiğinizde hemen silinir. 24 ay boyunca giriş yapılmayan Hesaplar ilk periyodik silme işleminde silinir. |
 | Bekleyen kayıt | E-posta adresi ve gönderim zamanı cihazda tutulur. Kayıt tamamlandığında, hesapsız devam edildiğinde veya 24 saat geçtikten sonraki ilk uygulama açılışında silinir. |
 | Önceki sürümlerde oluşturulan doğrulanmamış e-posta Hesapları | Açılıştan sonra 30 gün içinde doğrulanmazsa ilk periyodik silme işleminde silinir. |
-| Anonim kimlik | Oluşturulmasından itibaren 30 gün sonra ilk periyodik silme işleminde silinir. Kesit gerektiğinde yeni bir anonim kimlik oluşturur. |
+| Anonim kimlik | Oluşturulmasından itibaren 30 gün sonra ilk periyodik silme işleminde silinir. Gözet gerektiğinde yeni bir anonim kimlik oluşturur. |
 | Başvuru, destek ve hak sahibi bildirimi yazışmaları | Talebin sonuçlandığı tarihten itibaren 3 yıl. |
-| Yalnızca cihazınızda kalan veriler | Kesit cihazdan kaldırılana veya verileri siz silene kadar. |
+| Yalnızca cihazınızda kalan veriler | Gözet cihazdan kaldırılana veya verileri siz silene kadar. |
 
 Saklama süresi dolan veriler, üç ayda bir yapılan periyodik silme işleminde, Kişisel Verilerin Silinmesi, Yok Edilmesi veya Anonim Hale Getirilmesi Hakkında Yönetmelik uyarınca silinir. Silinen veriler Google'ın yedekleme sistemlerinden, Google ile yapılan veri işleme sözleşmesinde öngörülen süre içinde kalıcı olarak silinir.
 
@@ -114,12 +114,12 @@ Saklama süresi dolan veriler, üç ayda bir yapılan periyodik silme işleminde
 
 Geliştirici, KVKK md. 12 uyarınca kişisel verilerin güvenliği için şu teknik ve idari tedbirleri uygular:
 
-- Kesit ile Google sunucuları arasındaki tüm veri iletimi şifreli bağlantı (TLS) üzerinden yapılır.
+- Gözet ile Google sunucuları arasındaki tüm veri iletimi şifreli bağlantı (TLS) üzerinden yapılır.
 - Her Hesabın Senkronize Verilerine erişim, veritabanı güvenlik kurallarıyla yalnızca o Hesabın sahibiyle sınırlıdır.
-- Sunucu hizmetlerine yalnızca Google Play'den indirilmiş, değiştirilmemiş Kesit uygulaması erişebilir (Firebase App Check ve Play Integrity).
+- Sunucu hizmetlerine yalnızca Google Play'den indirilmiş, değiştirilmemiş Gözet uygulaması erişebilir (Firebase App Check ve Play Integrity).
 - Şifreler Geliştirici tarafından görülemeyecek şekilde karma değer olarak saklanır.
 - Google hizmetlerinin yönetim paneline yalnızca Geliştirici, iki adımlı doğrulama ile erişir.
-- Kesit analitik, hata izleme veya cihazlar arası takip aracı içermez; Geliştirici, IP adresi kaydı tutmaz.
+- Gözet analitik, hata izleme veya cihazlar arası takip aracı içermez; Geliştirici, IP adresi kaydı tutmaz.
 - Veri minimizasyonu ilkesi gereği okuma geçmişi ve ilgi alanlarının hesaplanması cihazda yapılır.
 
 Kişisel verilerinizin hukuka aykırı olarak üçüncü kişilerce elde edilmesi hâlinde Geliştirici, durumu en kısa sürede, en geç 72 saat içinde Kişisel Verileri Koruma Kuruluna ve makul en kısa sürede size bildirir.
@@ -130,19 +130,19 @@ Geliştirici, çalışanı bulunmayan, yıllık mali bilanço toplamı Kişisel 
 
 ## 12. Otomatik işleme ve profil oluşturma
 
-12.1. Kesit, haber akışınızı ilgi alanı puanlarına göre sıralayabilir. Bu sıralama cihazınızda yapılır ve Ayarlar > Kişiselleştirme bölümünden kapatılabilir.
+12.1. Gözet, haber akışınızı ilgi alanı puanlarına göre sıralayabilir. Bu sıralama cihazınızda yapılır ve Ayarlar > Kişiselleştirme bölümünden kapatılabilir.
 
 12.2. Bu işlemler sizin hakkınızda hukuki sonuç doğuran bir karar içermez. İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonuç ortaya çıktığını düşünüyorsanız buna itiraz edebilirsiniz.
 
 ## 13. Çerezler ve benzeri teknolojiler
 
-13.1. Kesit'in kendisi çerez kullanmaz.
+13.1. Gözet'in kendisi çerez kullanmaz.
 
 13.2. Uygulama İçi Tarayıcıda açılan Kaynak siteleri, kendi çerezlerini ve izleme teknolojilerini cihazınıza yerleştirebilir. Bu çerezler ilgili Kaynağın sorumluluğundadır. Uygulama İçi Tarayıcıdaki reklam ve izleme engelleyici, Ayarlardan açılıp kapatılabilir.
 
 ## 14. Çocuklar
 
-Kesit 18 yaşından küçüklere yönelik değildir ve 18 yaşından küçüklerin kullanımına açık değildir. 18 yaşından küçük bir kişinin Hesap açtığının öğrenilmesi hâlinde Hesap ve Senkronize Veriler silinir.
+Gözet 18 yaşından küçüklere yönelik değildir ve 18 yaşından küçüklerin kullanımına açık değildir. 18 yaşından küçük bir kişinin Hesap açtığının öğrenilmesi hâlinde Hesap ve Senkronize Veriler silinir.
 
 ## 15. Haklarınız
 
@@ -165,7 +165,7 @@ haklarına sahipsiniz.
 
 - [ADRES] adresine kimliğinizi tespit edici belgelerle birlikte ıslak imzalı dilekçeyle bizzat veya noter aracılığıyla,
 - [KEP ADRESİ] adresine kayıtlı elektronik posta yoluyla, güvenli elektronik imza veya mobil imza ile,
-- Kesit Hesabınıza kayıtlı ya da daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden [E-POSTA ADRESİ] adresine e-posta göndererek
+- Gözet Hesabınıza kayıtlı ya da daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden [E-POSTA ADRESİ] adresine e-posta göndererek
 
 iletebilirsiniz. Başvuru formu [WEB ADRESİ]/kvkk-basvuru adresindedir.
 
@@ -175,8 +175,8 @@ iletebilirsiniz. Başvuru formu [WEB ADRESİ]/kvkk-basvuru adresindedir.
 
 16.4. Başvurunuzun reddedilmesi, verilen cevabın yetersiz bulunması veya süresinde cevap verilmemesi hâlinde; cevabı öğrendiğiniz tarihten itibaren 30 gün ve her hâlde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz.
 
-16.5. Hesabınızı ve Senkronize Verilerinizi başvuru yapmadan Kesit'te Ayarlar > Hesap > Hesabımı sil yoluyla kendiniz silebilirsiniz.
+16.5. Hesabınızı ve Senkronize Verilerinizi başvuru yapmadan Gözet'te Ayarlar > Hesap > Hesabımı sil yoluyla kendiniz silebilirsiniz.
 
 ## 17. Yürürlük ve güncelleme
 
-Bu Politika [WEB ADRESİ]/gizlilik adresinde ve Kesit'in Ayarlar > Hakkında > Hukuki metinler bölümünde yayımlandığı tarihte yürürlüğe girer. Politikada yapılan esaslı değişiklikler, yürürlüğe girmeden önce Kesit içinde bildirilir. Önceki sürümler [WEB ADRESİ]/gizlilik/arsiv adresinde saklanır.
+Bu Politika [WEB ADRESİ]/gizlilik adresinde ve Gözet'in Ayarlar > Hakkında > Hukuki metinler bölümünde yayımlandığı tarihte yürürlüğe girer. Politikada yapılan esaslı değişiklikler, yürürlüğe girmeden önce Gözet içinde bildirilir. Önceki sürümler [WEB ADRESİ]/gizlilik/arsiv adresinde saklanır.

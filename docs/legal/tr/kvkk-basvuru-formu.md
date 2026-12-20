@@ -1,4 +1,4 @@
-# Kesit KVKK İlgili Kişi Başvuru Formu
+# Gözet KVKK İlgili Kişi Başvuru Formu
 
 Bu form, 6698 sayılı Kişisel Verilerin Korunması Kanunu md. 11 kapsamındaki haklarınızı kullanmak için Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ uyarınca hazırlanmıştır.
 
@@ -8,7 +8,7 @@ Bu form, 6698 sayılı Kişisel Verilerin Korunması Kanunu md. 11 kapsamındaki
 
 - Bu formu ıslak imzalı olarak, kimliğinizi gösteren bir belgeyle birlikte [ADRES] adresine bizzat veya noter aracılığıyla teslim edebilirsiniz.
 - Formu güvenli elektronik imza veya mobil imza ile imzalayarak [KEP ADRESİ] adresine kayıtlı elektronik posta yoluyla gönderebilirsiniz.
-- Formu, Kesit Hesabınıza kayıtlı veya daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden [E-POSTA ADRESİ] adresine gönderebilirsiniz.
+- Formu, Gözet Hesabınıza kayıtlı veya daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden [E-POSTA ADRESİ] adresine gönderebilirsiniz.
 
 Yalnızca başvurunuz için gerekli bilgileri paylaşın. Şifre, doğrulama kodu, tam kart bilgisi veya taleple ilgisiz kimlik belgesi göndermeyin. Ek doğrulama gerekirse hangi bilginin hangi amaçla istendiğini açıklayacağız.
 
@@ -21,12 +21,12 @@ Yalnızca başvurunuz için gerekli bilgileri paylaşın. Şifre, doğrulama kod
 | Tebligata esas yerleşim yeri veya iş yeri adresi | |
 | Bildirime esas e-posta adresi | |
 | Telefon numarası | |
-| Kesit Hesabına kayıtlı e-posta adresi (varsa) | |
+| Gözet Hesabına kayıtlı e-posta adresi (varsa) | |
 
-## 2. Kesit ile ilişkiniz
+## 2. Gözet ile ilişkiniz
 
-- [ ] Kesit Hesabı sahibiyim
-- [ ] Kesit'i Hesap açmadan kullanıyorum
+- [ ] Gözet Hesabı sahibiyim
+- [ ] Gözet'i Hesap açmadan kullanıyorum
 - [ ] Geliştiriciyle yazıştım veya bildirimde bulundum
 - [ ] Diğer: ............................................
 

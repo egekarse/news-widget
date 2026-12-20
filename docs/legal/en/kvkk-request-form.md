@@ -1,4 +1,4 @@
-# Kesit KVKK Data Subject Application Form
+# Gözet KVKK Data Subject Application Form
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -10,7 +10,7 @@ This form has been prepared pursuant to the Communiqué on the Procedures and Pr
 
 - You can deliver this form, bearing a wet-ink signature and together with a document showing your identity, to the address [ADDRESS] in person or through a notary public.
 - You can sign the form with a secure electronic signature or mobile signature and send it by registered electronic mail to [KEP (REGISTERED EMAIL) ADDRESS].
-- You can send the form to [EMAIL ADDRESS] from the email address registered to your Kesit Account or previously notified to the Developer.
+- You can send the form to [EMAIL ADDRESS] from the email address registered to your Gözet Account or previously notified to the Developer.
 
 Provide only information necessary for your request. Do not include passwords, verification codes, full payment card details or unrelated identity documents. If additional verification is needed, we will explain what is required and why.
 
@@ -23,12 +23,12 @@ Provide only information necessary for your request. Do not include passwords, v
 | Residential or business address for service of notifications | |
 | Email address for notifications | |
 | Telephone number | |
-| Email address registered to the Kesit Account (if any) | |
+| Email address registered to the Gözet Account (if any) | |
 
-## 2. Your relationship with Kesit
+## 2. Your relationship with Gözet
 
-- [ ] I am a Kesit Account holder
-- [ ] I use Kesit without opening an Account
+- [ ] I am a Gözet Account holder
+- [ ] I use Gözet without opening an Account
 - [ ] I have corresponded with or submitted a notification to the Developer
 - [ ] Other: ............................................
 
