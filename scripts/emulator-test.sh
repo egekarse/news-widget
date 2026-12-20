@@ -112,6 +112,13 @@ sleep 1; shot 07h-feedback-problem
 adb shell am force-stop $PKG
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 15; shot 07b-news-dark
+timeout 45 adb shell am start -W -n "$PKG/.MainActivity" --ei test_feed_density 2
+sleep 3; shot 07b-compact
+tap_text "Like story"
+sleep 1; shot 07b-compact-heart
+tap_text "Unlike story"
+timeout 45 adb shell am start -W -n "$PKG/.MainActivity" --ei test_feed_density 1
+sleep 3
 tap_text "Like story"
 sleep 1; shot 07i-heart
 tap_text "Unlike story"

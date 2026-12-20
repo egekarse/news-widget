@@ -268,6 +268,9 @@ class MainActivity : ComponentActivity() {
         // Test extras require a private marker placed by the emulator runner on a debug build.
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 ||
             !java.io.File(noBackupFilesDir, "emulator-tests").isFile) return
+        intent?.getIntExtra("test_feed_density", 0)?.takeIf { it in 1..2 }?.let { density ->
+            lifecycleScope.launch { editApp { it.copy(density = density) } }
+        }
         if (BuildConfig.DEBUG && intent?.getBooleanExtra("test_summary", false) == true) {
             val link = "https://example.org/summary"
             val points = listOf(
@@ -1710,9 +1713,10 @@ private fun ArticleRow(
         a.image.takeIf { it.isNotBlank() } ?: others.firstOrNull { it.image.isNotBlank() }?.image else null
     Box(
         Modifier.fillMaxWidth().clickable { actions.open(a, others) }
-            .padding(start = 16.dp).padding(vertical = if (compact) 6.dp else 10.dp),
+            .padding(start = 16.dp),
     ) {
-        Column(Modifier.fillMaxWidth().heightIn(min = if (personalize) 144.dp else 96.dp).padding(end = 48.dp)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 6.dp else 10.dp)
+            .heightIn(min = 96.dp).padding(end = 48.dp)) {
             val title = if (original) a.title else translated ?: selected?.takeIf { allowHeadline } ?: a.title
             val line = if (compact) 20 else 23
             val titleHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (4 * line).sp.toDp() }
@@ -1800,59 +1804,66 @@ private fun ArticleRow(
             }
         }
         val articleTour = LocalTour.current?.takeIf { guide }
-        Box(Modifier.align(Alignment.TopEnd)) {
-            var menu by remember(a.link) { mutableStateOf(false) }
-            var follow by remember(a.link) { mutableStateOf(false) }
-            fun finishMenu() {
-                menu = false
-                follow = false
-                if (articleTour?.step == 2) articleTour.advance()
-            }
-            if (follow) FollowDialog(a, ::finishMenu)
-            IconButton(modifier = Modifier.tourFocus(if (guide) 2 else -1), onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
-            DropdownMenu(expanded = menu, onDismissRequest = ::finishMenu) {
-                if (clipped || fullTitle) DropdownMenuItem(
-                    text = { Text(stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) },
-                    onClick = { menu = false; fullTitle = !fullTitle },
-                )
-                if (translated != null) DropdownMenuItem(
-                    text = { Text(stringResource(if (original) R.string.translate_to_turkish else R.string.show_original)) },
-                    onClick = { menu = false; original = !original; fullTitle = true },
-                )
-                else if (selected != null && allowHeadline) DropdownMenuItem(
-                    text = { Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai)) },
-                    onClick = { menu = false; original = !original; fullTitle = true },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.follow_story)) },
-                    onClick = { menu = false; follow = true },
-                )
-                DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
-                if (personalize) {
-                    val reduced by Interests.less.collectAsState()
-                    val undo = remember(a.link) { heartId(a.link) } in reduced
-                    DropdownMenuItem(text = { Text(stringResource(if (undo) R.string.undo_less else R.string.less_like_this)) },
-                        onClick = { menu = false; actions.dislike(a, undo) })
+        // Only the article determines height. Share its full height (including the outer
+        // padding) between the actions, even at small font scales or in compact mode.
+        val iconSize = if (compact) 20.dp else 22.dp
+        Column(Modifier.matchParentSize(), horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.SpaceBetween) {
+            val slot = Modifier.weight(1f, fill = false)
+            Box(slot) {
+                var menu by remember(a.link) { mutableStateOf(false) }
+                var follow by remember(a.link) { mutableStateOf(false) }
+                fun finishMenu() {
+                    menu = false
+                    follow = false
+                    if (articleTour?.step == 2) articleTour.advance()
                 }
-                if (actions.canBrowse(a)) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.hide_source, a.source)) },
-                        onClick = { menu = false; actions.mute(a.source) },
+                if (follow) FollowDialog(a, ::finishMenu)
+                IconButton(modifier = Modifier.tourFocus(if (guide) 2 else -1), onClick = { menu = true }) {
+                    Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more), Modifier.size(iconSize))
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = ::finishMenu) {
+                    if (clipped || fullTitle) DropdownMenuItem(
+                        text = { Text(stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) },
+                        onClick = { menu = false; fullTitle = !fullTitle },
                     )
+                    if (translated != null) DropdownMenuItem(
+                        text = { Text(stringResource(if (original) R.string.translate_to_turkish else R.string.show_original)) },
+                        onClick = { menu = false; original = !original; fullTitle = true },
+                    )
+                    else if (selected != null && allowHeadline) DropdownMenuItem(
+                        text = { Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai)) },
+                        onClick = { menu = false; original = !original; fullTitle = true },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.follow_story)) },
+                        onClick = { menu = false; follow = true },
+                    )
+                    DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
+                    if (personalize) {
+                        val reduced by Interests.less.collectAsState()
+                        val undo = remember(a.link) { heartId(a.link) } in reduced
+                        DropdownMenuItem(text = { Text(stringResource(if (undo) R.string.undo_less else R.string.less_like_this)) },
+                            onClick = { menu = false; actions.dislike(a, undo) })
+                    }
+                    if (actions.canBrowse(a)) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.hide_source, a.source)) },
+                            onClick = { menu = false; actions.mute(a.source) },
+                        )
+                    }
                 }
             }
-        }
-        Column(Modifier.align(Alignment.BottomEnd)) {
-            IconButton(modifier = Modifier.tourFocus(if (guide) 3 else -1), onClick = {
+            IconButton(modifier = slot.tourFocus(if (guide) 3 else -1), onClick = {
                 if (articleTour?.step == 3) {
                     if (!saved) actions.toggleSave(a)
                     articleTour.advance()
                 } else actions.toggleSave(a)
             }) {
                 Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
-                    stringResource(if (saved) R.string.unsave_article else R.string.save_article))
+                    stringResource(if (saved) R.string.unsave_article else R.string.save_article), Modifier.size(iconSize))
             }
-            if (personalize) ArticleHeart(a)
+            if (personalize) ArticleHeart(a, slot, iconSize)
         }
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))

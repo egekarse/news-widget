@@ -19,10 +19,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun ArticleHeart(article: Article, modifier: Modifier = Modifier) {
+internal fun ArticleHeart(article: Article, modifier: Modifier = Modifier, iconSize: Dp = 24.dp) {
     val context = LocalContext.current
     val id = remember(article.link) { heartId(article.link) }
     val hearts by Interests.liked.collectAsState()
@@ -33,7 +34,7 @@ internal fun ArticleHeart(article: Article, modifier: Modifier = Modifier) {
     val progress = animateFloatAsState(if (liked) 1f else 0f, tween(270), label = "heart")
     IconToggleButton(checked = liked, onCheckedChange = { Interests.rate(context, article, if (it) Interests.Signal.LIKE else null) },
         modifier = modifier.semantics { contentDescription = label }) {
-        androidx.compose.foundation.layout.Spacer(Modifier.size(24.dp).drawWithCache {
+        androidx.compose.foundation.layout.Spacer(Modifier.size(iconSize).drawWithCache {
             val unit = size.width / 24f
             val heart = Path().apply {
                 moveTo(12 * unit, 21 * unit)
