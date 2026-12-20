@@ -1190,9 +1190,16 @@ private fun NewsScreen(
     val tabCount = androidx.compose.runtime.rememberUpdatedState(tabs.size)
     val pager = rememberPagerState(pageCount = { tabCount.value })
     val scope = rememberCoroutineScope()
+    val personal = topic.id == ForYou.ID
+    @Composable fun FeedSort() {
+        SortMenu(s.sort) { mode ->
+            scope.launch { context.editApp { it.copy(sort = mode) } }
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
+                expandedHeight = if (personal) 96.dp else 64.dp,
                 title = {
                     Column(Modifier.clickable(onClick = onMenu)) {
                         Text(topicName(topic))
@@ -1211,11 +1218,12 @@ private fun NewsScreen(
                     IconButton(modifier = Modifier.tourFocus(0), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },
                 actions = {
-                    IconButton(onClick = onInbox) {
-                        Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications))
-                    }
-                    SortMenu(s.sort) { mode ->
-                        scope.launch { context.editApp { it.copy(sort = mode) } }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        IconButton(onClick = onInbox) {
+                            Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications))
+                        }
+                        // Personal has no country row. Keep both actions in the header.
+                        if (personal) FeedSort()
                     }
                 },
             )
@@ -1223,15 +1231,44 @@ private fun NewsScreen(
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             banner()
-            if (topic.id == WORLD_TOPIC) {
-                Box(Modifier.padding(horizontal = 16.dp)) {
-                    SwitchRow(stringResource(R.string.world_international), s.international) { selected ->
-                        scope.launch {
-                            context.editApp { it.copy(international = selected) }
-                            Refresh.now(context)
+            if (!personal) {
+                // Match the trailing inset of TopAppBar. Only the country chips scroll.
+                Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (topic.id == WORLD_TOPIC) {
+                        Box(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp)) {
+                            SwitchRow(stringResource(R.string.world_international), s.international) { selected ->
+                                scope.launch {
+                                    context.editApp { it.copy(international = selected) }
+                                    Refresh.now(context)
+                                }
+                            }
+                        }
+                    } else {
+                        val current = pager.currentPage.coerceIn(0, tabs.lastIndex)
+                        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            tabs.forEachIndexed { i, r ->
+                                val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+                                LaunchedEffect(current) { if (i == current) bring.bringIntoView() }
+                                FilterChip(selected = i == current, onClick = { scope.launch { pager.animateScrollToPage(i) } },
+                                    modifier = Modifier.padding(horizontal = 3.dp).bringIntoViewRequester(bring),
+                                    leadingIcon = { CountryMark(r) }, label = { Text(regionName(r)) })
+                            }
+                            val countryTour = LocalTour.current?.takeIf { it.step == 1 }
+                            var adding by remember { mutableStateOf(false) }
+                            fun closeCountries() { adding = false; countryTour?.advance?.invoke() }
+                            IconButton(modifier = Modifier.tourFocus(1), onClick = { adding = true }) {
+                                Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
+                            }
+                            if (adding) AddCountryDialog(s.tabs(), onDismiss = ::closeCountries) { r ->
+                                closeCountries()
+                                scope.launch { context.editApp { it.copy(regions = it.regions + r) } }
+                            }
                         }
                     }
+                    FeedSort()
                 }
+            }
+            if (topic.id == WORLD_TOPIC) {
                 val edition = worldKey(s)
                 key(edition) {
                     FeedView(edition, s, actions, warmFrom = s.home) { show ->
@@ -1240,29 +1277,7 @@ private fun NewsScreen(
                 }
                 return@Column
             }
-            if (topic.id != ForYou.ID) {
-                val current = pager.currentPage.coerceIn(0, tabs.lastIndex)
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    tabs.forEachIndexed { i, r ->
-                        val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-                        LaunchedEffect(current) { if (i == current) bring.bringIntoView() }
-                        FilterChip(selected = i == current, onClick = { scope.launch { pager.animateScrollToPage(i) } },
-                            modifier = Modifier.padding(horizontal = 3.dp).bringIntoViewRequester(bring),
-                            leadingIcon = { CountryMark(r) }, label = { Text(regionName(r)) })
-                    }
-                    val countryTour = LocalTour.current?.takeIf { it.step == 1 }
-                    var adding by remember { mutableStateOf(false) }
-                    fun closeCountries() { adding = false; countryTour?.advance?.invoke() }
-                    IconButton(modifier = Modifier.tourFocus(1), onClick = { adding = true }) {
-                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
-                    }
-                    if (adding) AddCountryDialog(s.tabs(), onDismiss = ::closeCountries) { r ->
-                        closeCountries()
-                        scope.launch { context.editApp { it.copy(regions = it.regions + r) } }
-                    }
-                }
-            }
-            if (topic.id == ForYou.ID) {
+            if (personal) {
                 FeedView(personalKey(s), s, actions, warmFrom = s.home) { show ->
                     ForYou.build(context, s, show)
                 }

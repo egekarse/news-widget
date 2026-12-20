@@ -56,6 +56,13 @@ def find(label, tap=False, control=False):
     raise RuntimeError(f"Missing UI element: {label}")
 
 
+def check_feed_actions():
+    bell = find("Bildirimler", control=True)
+    sort = find("Sırala", control=True)
+    assert bell[3] <= sort[1], (bell, sort)
+    assert abs((bell[0] + bell[2]) - (sort[0] + sort[2])) <= 4, (bell, sort)
+
+
 def launch(*extras):
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity", *extras)
@@ -360,7 +367,7 @@ def main():
         assert huge[3] - huge[1] > small[3] - small[1], (small, huge)
         find("Tamam", tap=True)
         find("Akış", tap=True)
-        find("Sırala")
+        check_feed_actions()
         time.sleep(4)
         screenshot("feed-huge")
         find("Ayarlar", tap=True)
@@ -380,7 +387,7 @@ def main():
             find(label, tap=True)
             time.sleep(1)
             find("Akış", tap=True)
-            find("Sırala")
+            check_feed_actions()
             time.sleep(10)
             screenshot("feed-" + name)
             find("Ayarlar", tap=True)
@@ -434,7 +441,7 @@ def main():
         find("Atla")
         screenshot("compact-tour")
         find("Atla", tap=True)
-        find("Sırala")
+        check_feed_actions()
         adb("shell", "cmd", "uimode", "night", "yes")
         time.sleep(4)
         find("Ayarlar", tap=True)
