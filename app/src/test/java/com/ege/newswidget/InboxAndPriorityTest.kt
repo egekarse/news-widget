@@ -24,6 +24,8 @@ class InboxAndPriorityTest {
             "Son dakika: Merkez Bankası rezervlerini artırdı",
             "Son dakika: Ateşkes ilan edildi iddiası yalanlandı",
             "Son dakika: İstanbul'da deprem tatbikatı 15.30'da başladı",
+            "Van'da 5,7 büyüklüğünde deprem: Dondurucu soğukta arama kurtarma çalışmaları sürüyor",
+            "Son dakika: Van'da 5,7 büyüklüğünde deprem anı kamerada",
             "Son dakika: Van'da 4,9 büyüklüğünde deprem",
             "Son dakika: MHP'de kurultay tarihi belli oldu"
         )) {

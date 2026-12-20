@@ -5,6 +5,8 @@ internal object AlertPriority {
     private val indirect = Regex(
         """iddia|tahmin|beklenti|bekleniyor|olabilir|olasılı|tatbikat|senaryo|yıl dönümü|yıldönümü|""" +
             """geçen (?:yıl|hafta)|geçtiğimiz|anı kamerada|görüntüleri|kameraya yansıdı|uzman|yalanladı|asılsız|ihtimali|yorumladı|""" +
+            """(?:arama kurtarma|kurtarma çalışmaları|hasar tespit).{0,32}(?:sürüyor|devam ediyor|tamamlandı)|""" +
+            """deprem(?:i|in)? (?:anı|bilançosu|ile ilgili|hakkında)|deprem.{0,38}(?:ilk açıklama|geçmiş olsun|son durum)|""" +
             """(?:deprem|saldırı|patlama)(?:in|nın|nin)? (?:ardından|sonrası|üzerinden)|""" +
             """\b(?:could|may|expected|rumou?r|drill|anniversary|forecast|after)\b"""
     )
