@@ -1211,11 +1211,11 @@ private fun NewsScreen(
                     IconButton(modifier = Modifier.tourFocus(0), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },
                 actions = {
-                    SortMenu(s.sort) { mode ->
-                        scope.launch { context.editApp { it.copy(sort = mode) } }
-                    }
                     IconButton(onClick = onInbox) {
                         Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications))
+                    }
+                    SortMenu(s.sort) { mode ->
+                        scope.launch { context.editApp { it.copy(sort = mode) } }
                     }
                 },
             )
