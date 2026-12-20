@@ -160,7 +160,7 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Wordmark() {
+internal fun Wordmark() {
     Image(painterResource(if (MaterialTheme.colorScheme.surface.luminance() < 0.5f)
         R.drawable.kesit_wordmark_dark else R.drawable.kesit_wordmark_light),
         stringResource(R.string.app_name), Modifier.size(130.dp, 40.dp))

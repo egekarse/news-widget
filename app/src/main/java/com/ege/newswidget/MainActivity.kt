@@ -125,6 +125,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.draw.clip
@@ -576,18 +578,29 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
         var emailOpen by rememberSaveable(finishing) { mutableStateOf(finishing) }
         var creating by rememberSaveable(finishing) { mutableStateOf(finishing) }
         if (!emailOpen) {
-            Spacer(Modifier.height(12.dp))
-            Button(enabled = !busy, onClick = { run { Account.signIn(context) } },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(stringResource(R.string.sign_in_google))
+            PreferenceGroup {
+                Column(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Wordmark()
+                    Spacer(Modifier.height(24.dp))
+                    Button(enabled = !busy, onClick = { run { Account.signIn(context) } },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                        Text(stringResource(R.string.sign_in_google))
+                    }
+                    OutlinedButton(enabled = !busy, onClick = { creating = false; emailOpen = true; note = null },
+                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 52.dp)) {
+                        Icon(painterResource(R.drawable.ic_mail_verify), null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.email_login))
+                    }
+                    TextButton(enabled = !busy, onClick = { creating = true; emailOpen = true; note = null },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.create_account), color = MaterialTheme.colorScheme.secondary)
+                    }
+                }
             }
-            OutlinedButton(enabled = !busy, onClick = { creating = false; emailOpen = true; note = null },
-                modifier = Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(stringResource(R.string.email_login))
-            }
-            TextButton(enabled = !busy, onClick = { creating = true; emailOpen = true; note = null },
-                modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.create_account), color = MaterialTheme.colorScheme.secondary)
+            if (firstEntry) TextButton(onClick = { guest() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.entry_guest), style = MaterialTheme.typography.labelLarge)
             }
         }
         var name by remember { mutableStateOf("") }
@@ -605,31 +618,34 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
             if (!finishing) TextButton(enabled = !busy, onClick = { emailOpen = false; note = null; password = ""; again = "" }) {
                 Text(stringResource(R.string.account_methods))
             }
-            Text(stringResource(if (creating) R.string.create_account else R.string.email_login),
-                style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 10.dp))
-            val emailKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email)
-            val pwKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password)
-            val hidden = androidx.compose.ui.text.input.PasswordVisualTransformation()
-            if (finishing) {
-                OutlinedTextField(value = name, onValueChange = { name = it.take(60) }, singleLine = true,
-                    label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth())
-            }
-            OutlinedTextField(value = email, readOnly = finishing, onValueChange = { email = it.take(120) }, singleLine = true,
-                label = { Text(stringResource(R.string.email)) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), keyboardOptions = emailKb)
-            if (!creating || finishing) OutlinedTextField(value = password, onValueChange = { password = it.take(128) }, singleLine = true,
-                label = { Text(stringResource(if (creating) R.string.password_new else R.string.password)) },
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb)
-            if (finishing) {
-                OutlinedTextField(value = again, onValueChange = { again = it.take(128) }, singleLine = true,
-                    label = { Text(stringResource(R.string.password_again)) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb,
-                    isError = again.isNotEmpty() && again != password)
-                val problem = when {
-                    password.isNotEmpty() && !Account.strong(password) -> stringResource(R.string.err_weak_password)
-                    again.isNotEmpty() && again != password -> stringResource(R.string.err_mismatch)
-                    else -> null
+            PreferenceGroup {
+                Text(stringResource(if (creating) R.string.create_account else R.string.email_login),
+                    style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 10.dp))
+                val emailKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email)
+                val pwKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password)
+                val hidden = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                if (finishing) {
+                    OutlinedTextField(shape = RoundedCornerShape(14.dp), value = name, onValueChange = { name = it.take(60) }, singleLine = true,
+                        label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth())
                 }
-                problem?.let { Hint(it) }
+                OutlinedTextField(shape = RoundedCornerShape(14.dp), value = email, readOnly = finishing, onValueChange = { email = it.take(120) }, singleLine = true,
+                    label = { Text(stringResource(R.string.email)) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), keyboardOptions = emailKb)
+                if (!creating || finishing) OutlinedTextField(shape = RoundedCornerShape(14.dp), value = password, onValueChange = { password = it.take(128) }, singleLine = true,
+                    label = { Text(stringResource(if (creating) R.string.password_new else R.string.password)) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb)
+                if (finishing) {
+                    OutlinedTextField(shape = RoundedCornerShape(14.dp), value = again, onValueChange = { again = it.take(128) }, singleLine = true,
+                        label = { Text(stringResource(R.string.password_again)) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp), visualTransformation = hidden, keyboardOptions = pwKb,
+                        isError = again.isNotEmpty() && again != password)
+                    val problem = when {
+                        password.isNotEmpty() && !Account.strong(password) -> stringResource(R.string.err_weak_password)
+                        again.isNotEmpty() && again != password -> stringResource(R.string.err_mismatch)
+                        else -> null
+                    }
+                    problem?.let { Hint(it) }
+                }
+                Spacer(Modifier.height(14.dp))
             }
             val validEmail = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$").matches(email.trim())
             val ready = !busy && !waiting && validEmail && when {
@@ -661,12 +677,12 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
                 val seconds = ((waitUntil - now + 999) / 1000).toInt()
                 Hint(androidx.compose.ui.res.pluralStringResource(R.plurals.wait_seconds, seconds, seconds))
             }
-            if (!creating) TextButton(enabled = validEmail && !busy && !waiting, onClick = {
+            if (!creating) TextButton(modifier = Modifier.fillMaxWidth(), enabled = validEmail && !busy && !waiting, onClick = {
                 cooled { Account.resetPassword(email); note = context.getString(R.string.reset_sent, email.trim()) }
             }) { Text(stringResource(R.string.forgot_password)) }
             if (finishing) TextButton(enabled = !busy, onClick = { guest() }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.guest_continue))
-            } else TextButton(enabled = !busy, onClick = { creating = !creating; note = null; password = ""; again = "" }) {
+            } else TextButton(modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = { creating = !creating; note = null; password = ""; again = "" }) {
                 Text(stringResource(if (creating) R.string.have_account else R.string.no_account))
             }
         }
@@ -677,23 +693,34 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
             DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
         }
     } else {
-        SectionTitle(stringResource(R.string.signed_in_as, u.name.ifBlank { u.email }))
-        if (synced > 0) {
-            val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(synced))
-            Hint(stringResource(R.string.last_synced, time))
+        PreferenceGroup {
+            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Icon(painterResource(R.drawable.ic_person), null, Modifier.padding(12.dp).size(24.dp),
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(u.name.ifBlank { u.email }, style = MaterialTheme.typography.titleMedium)
+                    if (u.name.isNotBlank() && u.name != u.email) Text(u.email, style = MaterialTheme.typography.bodyMedium)
+                    if (synced > 0) {
+                        val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(synced))
+                        Hint(stringResource(R.string.last_synced, time))
+                    }
+                }
+            }
+            PreferenceDivider()
+            TextButton(enabled = !busy, onClick = { Account.signOut() }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.sign_out))
+            }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-            OutlinedButton(enabled = !busy, onClick = { Account.signOut() }) { Text(stringResource(R.string.sign_out)) }
-        }
-        TextButton(enabled = !busy, onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 8.dp)) {
-            Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error)
-        }
-    }
-    if (u != null) {
         if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
         note?.let { Hint(it) }
-        SectionTitle(stringResource(R.string.privacy))
-        DocumentList(Legal.NOTICE, Legal.PRIVACY)
+        Spacer(Modifier.height(12.dp))
+        DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
+        TextButton(enabled = !busy, onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+            Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error)
+        }
     }
     if (confirmDelete && u != null) {
         val needsPassword = remember(u) { Account.needsPassword() }
@@ -1808,7 +1835,7 @@ private fun ArticleRow(
         // padding) between the actions, even at small font scales or in compact mode.
         val iconSize = if (compact) 20.dp else 22.dp
         Column(Modifier.matchParentSize(), horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.SpaceBetween) {
+            verticalArrangement = if (expanded || fullTitle) Arrangement.Top else Arrangement.Center) {
             val slot = Modifier.weight(1f, fill = false)
             Box(slot) {
                 var menu by remember(a.link) { mutableStateOf(false) }
@@ -1820,7 +1847,7 @@ private fun ArticleRow(
                 }
                 if (follow) FollowDialog(a, ::finishMenu)
                 IconButton(modifier = Modifier.tourFocus(if (guide) 2 else -1), onClick = { menu = true }) {
-                    Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more), Modifier.size(iconSize))
+                    Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more), Modifier.offset(y = 5.dp).size(iconSize + 2.dp))
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = ::finishMenu) {
                     if (clipped || fullTitle) DropdownMenuItem(
@@ -1861,9 +1888,9 @@ private fun ArticleRow(
                 } else actions.toggleSave(a)
             }) {
                 Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
-                    stringResource(if (saved) R.string.unsave_article else R.string.save_article), Modifier.size(iconSize))
+                    stringResource(if (saved) R.string.unsave_article else R.string.save_article), Modifier.size(iconSize + 5.dp))
             }
-            if (personalize) ArticleHeart(a, slot, iconSize)
+            if (personalize) ArticleHeart(a, slot, iconSize, iconOffset = (-5).dp)
         }
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -2090,7 +2117,7 @@ private fun setAppLanguage(context: Context, tag: String) {
     }
 }
 
-private fun timeLabel(min: Int) = "%02d:%02d".format(min / 60, min % 60)
+internal fun timeLabel(min: Int) = "%02d:%02d".format(min / 60, min % 60)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -2101,8 +2128,6 @@ private fun AppSettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
-    var canNotify by remember { mutableStateOf(Breaking.canNotify(context)) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canNotify = it }
     fun goBack() {
         when (page) {
             "AD_PREFS", "LEGAL" -> onPageChange("ABOUT")
@@ -2117,11 +2142,12 @@ private fun AppSettingsScreen(
             TopAppBar(
                 title = { Text(settingsTitles[page]?.let { stringResource(it) } ?: stringResource(R.string.settings)) },
                 navigationIcon = { BackButton { goBack() } },
+                actions = { if (page == null) SettingsSearch(settingsTitles, onPageChange) },
             )
         },
     ) { padding ->
         Column(
-            Modifier.padding(padding).fillMaxSize().pageEntrance(page)
+            Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize().pageEntrance(page)
                 .verticalScroll(key(page) { rememberScrollState() }).padding(horizontal = 16.dp)
         ) {
             run {
@@ -2131,10 +2157,23 @@ private fun AppSettingsScreen(
                     AccountPage(onBack)
                 }
                 if (page == "PREMIUM") AdFreeSection()
-                if (showsPage(page, "OUTLETS")) {
+                if (page == "OUTLETS") {
                     CountrySettings(s) { edit(it) }
-                    SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
-                    AddOutlet(s) { line -> edit { it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line, regions = (it.regions + Region.valueOf(line.substringBefore('\t'))).distinct()) } }
+                    PreferenceGroup {
+                        SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
+                        PreferenceDivider()
+                        SwitchRow(stringResource(R.string.international_sources), s.international) { v ->
+                            scope.launch {
+                                context.editApp { it.copy(international = v) }
+                                Refresh.now(context)
+                            }
+                        }
+                        PreferenceDivider()
+                        AddOutlet(s) { line -> edit {
+                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line,
+                                regions = (it.regions + Region.valueOf(line.substringBefore('\t'))).distinct())
+                        } }
+                    }
                     if (s.customOutlets.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.your_outlets))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2162,28 +2201,46 @@ private fun AppSettingsScreen(
                         }
                     }
                 }
-                if (showsPage(page, "TOPICS")) {
-                    SectionTitle(stringResource(R.string.topics))
-                    TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
-
-                    SectionTitle(stringResource(R.string.muted_words))
-                    WordEditor(
-                        s.mutedWords,
-                        onRemove = { w -> edit { it.copy(mutedWords = it.mutedWords - w) } },
-                        onAdd = { w -> edit { if (w in it.mutedWords) it else it.copy(mutedWords = it.mutedWords + w) } },
-                    )
-                }
-                if (showsPage(page, "READING")) {
-                    AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } }
-                    DensityPicker(s) { v -> edit { it.copy(density = v) } }
-                    if (s.density == 1) SwitchRow(stringResource(R.string.show_images), s.showImages) { v -> edit { it.copy(showImages = v) } }
-                    ArticleOpeningPicker(s) { edit(it) }
-                    if (s.openMode == OpenMode.IN_APP) {
-                        SwitchRow(stringResource(R.string.ad_block), s.adBlock) { v -> edit { it.copy(adBlock = v) } }
+                if (page == "TOPICS") {
+                    PreferenceGroup {
+                        PreferenceEditor(stringResource(R.string.feed_topics),
+                            stringResource(R.string.selected_count, s.topics.size)) {
+                            TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
+                        }
+                        PreferenceDivider()
+                        PreferenceEditor(stringResource(R.string.hidden_keywords), selectionSummary(s.mutedWords)) {
+                            WordEditor(s.mutedWords,
+                                onRemove = { w -> edit { it.copy(mutedWords = it.mutedWords - w) } },
+                                onAdd = { w -> edit { it.copy(mutedWords = (it.mutedWords + w).distinct()) } })
+                        }
                     }
-                    SwitchRow(stringResource(R.string.ai_summary_switch), s.aiSummary) { v -> edit { it.copy(aiSummary = v) } }
+                    PersonalisationSettings(s,
+                        onToggle = { enabled -> edit { it.copy(personalize = enabled) } },
+                        onSourcesChanged = { NewsCache.expirePersonal(context, s) })
                 }
-                if (showsPage(page, "AUDIO")) {
+                if (page == "READING") {
+                    PreferenceGroup {
+                        AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } }
+                        PreferenceDivider()
+                        DensityPicker(s) { v -> edit { it.copy(density = v) } }
+                        if (s.density == 1) SwitchRow(stringResource(R.string.show_images), s.showImages) { v ->
+                            edit { it.copy(showImages = v) }
+                        }
+                    }
+                    PreferenceGroup {
+                        PreferenceChoice(stringResource(R.string.open_with), OpenMode.entries, s.openMode,
+                            { stringResource(it.labelRes) }) { v -> edit { it.copy(openMode = v) } }
+                        if (s.openMode != OpenMode.BROWSER) PreferenceDivider()
+                        if (s.openMode == OpenMode.READER) {
+                            SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
+                        } else if (s.openMode == OpenMode.IN_APP) {
+                            SwitchRow(stringResource(R.string.ad_block), s.adBlock) { v -> edit { it.copy(adBlock = v) } }
+                        }
+                        PreferenceDivider()
+                        SwitchRow(stringResource(R.string.ai_summary_switch), s.aiSummary) { v -> edit { it.copy(aiSummary = v) } }
+                    }
+                }
+                if (page == "AUDIO") {
                     if (Morning.SHOWN) {
                     SectionTitle(stringResource(R.string.morning))
                     SwitchRow(stringResource(R.string.morning_switch), s.morning) { v -> edit { it.copy(morning = v) } }
@@ -2196,103 +2253,42 @@ private fun AppSettingsScreen(
                         Text(stringResource(R.string.morning_length), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         ChoiceChips(listOf(5, 10, 15), s.morningMinutes, { stringResource(R.string.minutes_n, it) }, { v -> edit { it.copy(morningMinutes = v) } })
                     }
-                    SectionTitle(stringResource(R.string.voice_title))
-                    Hint(stringResource(R.string.voice_download_hint))
-                    VoiceChoices(s.voice) { voice ->
-                        scope.launch {
-                            context.editApp { it.copy(voice = voice) }
-                            if (voice != VoiceEngine.PHONE) Speech.scheduleDownload(context)
+                    PreferenceGroup {
+                        SectionTitle(stringResource(R.string.voice_title))
+                        VoiceChoices(s.voice) { voice ->
+                            scope.launch {
+                                context.editApp { it.copy(voice = voice) }
+                                if (voice != VoiceEngine.PHONE) Speech.scheduleDownload(context)
+                            }
                         }
+                        Spacer(Modifier.height(8.dp))
+                        Hint(stringResource(R.string.voice_download_hint))
+                        Spacer(Modifier.height(10.dp))
                     }
-                    SectionTitle(stringResource(R.string.listen_speed))
-                    ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v -> edit { it.copy(speechRate = v) } })
-                    SectionTitle(stringResource(R.string.briefing_length))
-                    ChoiceChips(BriefingLength.entries, s.briefingLength, { stringResource(it.labelRes) }, { v -> edit { it.copy(briefingLength = v) } })
+                    PreferenceGroup {
+                        PreferenceChoice(stringResource(R.string.listen_speed), Voice.SPEEDS, s.speechRate,
+                            { speedLabel(it) }) { v -> edit { it.copy(speechRate = v) } }
+                        PreferenceDivider()
+                        PreferenceChoice(stringResource(R.string.briefing_length), BriefingLength.entries, s.briefingLength,
+                            { stringResource(it.labelRes) }) { v -> edit { it.copy(briefingLength = v) } }
+                    }
                 }
-                if (showsPage(page, "NOTIFICATIONS")) {
-                    if ((s.breaking || s.digest) && !canNotify) {
-                        Spacer(Modifier.height(16.dp))
-                        Hint(stringResource(R.string.notifications_off))
+                if (page == "NOTIFICATIONS") NotificationSettings(s) { edit(it) }
+                if (page == "GENERAL") {
+                    PreferenceGroup {
                         if (Build.VERSION.SDK_INT >= 33) {
-                            OutlinedButton(onClick = { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
-                                Text(stringResource(R.string.allow_notifications))
-                            }
+                            val lang = appLanguage(context).take(2)
+                            PreferenceChoice(stringResource(R.string.language), listOf("", "en", "tr"), lang,
+                                { if (it.isEmpty()) stringResource(R.string.lang_phone) else if (it == "en") "English" else "Türkçe" }
+                            ) { setAppLanguage(context, it) }
+                            PreferenceDivider()
                         }
+                        PreferenceChoice(stringResource(R.string.theme), AppThemeMode.entries, s.theme,
+                            { stringResource(it.labelRes) }) { v -> edit { it.copy(theme = v) } }
+                        PreferenceDivider()
+                        PreferenceToggle(stringResource(R.string.translate_title), s.translate,
+                            detail = stringResource(R.string.translate_hint)) { v -> edit { it.copy(translate = v) } }
                     }
-
-                    SwitchRow(stringResource(R.string.breaking_alerts), s.breaking) { v -> edit { it.copy(breaking = v) } }
-                    if (s.breaking) {
-                        SwitchRow(stringResource(R.string.quiet_nights), s.quietNights) { v -> edit { it.copy(quietNights = v) } }
-                        Text(stringResource(R.string.breaking_countries), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                        RegionPicker(s.breakingRegions) { l -> edit { it.copy(breakingRegions = l) } }
-                        Text(stringResource(R.string.alert_sensitivity), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
-                        ChoiceChips(Sensitivity.entries, s.sensitivity, { stringResource(it.labelRes) }, { v -> edit { it.copy(sensitivity = v) } })
-                        SwitchRow(stringResource(R.string.single_breaking), s.singleBreaking) { v -> edit { it.copy(singleBreaking = v) } }
-                        SectionTitle(stringResource(R.string.alerts_per_hour))
-                        ChoiceChips(listOf(1, 2, 3, 5, 10), s.alertsPerHour, { "$it" }, { v -> edit { it.copy(alertsPerHour = v) } })
-                        Text(stringResource(R.string.alert_words), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                        WordEditor(
-                            s.alertWords,
-                            onRemove = { w -> edit { it.copy(alertWords = it.alertWords - w) } },
-                            onAdd = { w -> edit { if (w in it.alertWords) it else it.copy(alertWords = it.alertWords + w) } },
-                        )
-                    }
-
-                    HorizontalDivider(Modifier.padding(vertical = 12.dp))
-                    SwitchRow(stringResource(R.string.digest_switch), s.digest) { v -> edit { it.copy(digest = v) } }
-                    if (s.digest) {
-                        Text(stringResource(R.string.digest_country), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
-                        ChoiceChips(
-                            listOf<Region?>(null) + COUNTRIES, s.digestRegion,
-                            { if (it == null) stringResource(R.string.where_i_am) else regionName(it) },
-                            { r -> edit { it.copy(digestRegion = r) } },
-                            marker = { r ->
-                                if (r == null) Icon(painterResource(R.drawable.ic_location), null)
-                                else CountryMark(r)
-                            },
-                        )
-                        Text(stringResource(R.string.digest_times), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            s.digestTimes.forEach { t ->
-                                FilterChip(
-                                    selected = true,
-                                    onClick = { edit { it.copy(digestTimes = it.digestTimes - t) } },
-                                    label = { Text(timeLabel(t) + "  ✕") },
-                                )
-                            }
-                            OutlinedButton(onClick = {
-                                TimePickerDialog(context, { _, h, m ->
-                                    val v = h * 60 + m
-                                    edit { if (v in it.digestTimes) it else it.copy(digestTimes = (it.digestTimes + v).sorted()) }
-                                }, 9, 0, true).show()
-                            }) { Text(stringResource(R.string.add_time)) }
-                        }
-                    }
-                }
-                if (showsPage(page, "LOOK")) {
-                    if (Build.VERSION.SDK_INT >= 33) {
-                        SectionTitle(stringResource(R.string.language))
-                        var lang by remember { mutableStateOf(appLanguage(context).take(2)) }
-                        ChoiceChips(
-                            listOf("", "en", "tr"), lang,
-                            { if (it.isEmpty()) stringResource(R.string.lang_phone) else if (it == "en") "English" else "Türkçe" },
-                            { lang = it; setAppLanguage(context, it) },
-                        )
-                    }
-
-                    SwitchRow(stringResource(R.string.translate_title), s.translate) { v -> edit { it.copy(translate = v) } }
-                    Hint(stringResource(R.string.translate_hint))
-
-                    SectionTitle(stringResource(R.string.theme))
-                    ChoiceChips(AppThemeMode.entries, s.theme, { stringResource(it.labelRes) }, { v -> edit { it.copy(theme = v) } })
-                }
-                if (showsPage(page, "OFFLINE")) {
-                    SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v -> edit { it.copy(offlineAuto = v, downloaded = if (v) it.downloaded else emptyList()) } }
-                    if (s.offlineAuto) OutlinedButton(onClick = {
-                        TimePickerDialog(context, { _, h, min -> edit { it.copy(offlineTime = h * 60 + min) } },
-                            s.offlineTime / 60, s.offlineTime % 60, true).show()
-                    }) { Text(timeLabel(s.offlineTime)) }
-
                     val power = remember { context.getSystemService(PowerManager::class.java) }
                     var unlimited by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
                     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -2303,12 +2299,22 @@ private fun AppSettingsScreen(
                         owner.lifecycle.addObserver(obs)
                         onDispose { owner.lifecycle.removeObserver(obs) }
                     }
-                    SwitchRow(stringResource(R.string.background_toggle), unlimited) { enable ->
-                        if (enable) edit { it.copy(batteryAskedAt = 0L) }
-                        else runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                    PreferenceGroup {
+                        SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v ->
+                            edit { it.copy(offlineAuto = v, downloaded = if (v) it.downloaded else emptyList()) }
+                        }
+                        if (s.offlineAuto) PreferenceLink(stringResource(R.string.download_time), timeLabel(s.offlineTime)) {
+                            TimePickerDialog(context, { _, h, min -> edit { it.copy(offlineTime = h * 60 + min) } },
+                                s.offlineTime / 60, s.offlineTime % 60, true).show()
+                        }
+                        PreferenceDivider()
+                        SwitchRow(stringResource(R.string.background_toggle), unlimited) { enable ->
+                            if (enable) edit { it.copy(batteryAskedAt = 0L) }
+                            else runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                        }
                     }
                     var confirmReset by rememberSaveable { mutableStateOf(false) }
-                    OutlinedButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.reset_setup)) }
+                    TextButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.reset_setup)) }
                     if (confirmReset) AppAlertDialog(
                         onDismissRequest = { confirmReset = false },
                         title = { Text(stringResource(R.string.reset_setup)) },
@@ -2321,11 +2327,6 @@ private fun AppSettingsScreen(
                             }) { Text(stringResource(R.string.reset_confirm)) }
                         },
                     )
-                }
-                if (showsPage(page, "PERSONAL")) {
-                    PersonalisationSettings(s,
-                        onToggle = { enabled -> edit { it.copy(personalize = enabled) } },
-                        onSourcesChanged = { NewsCache.expirePersonal(context, s) })
                 }
                 if (page == "ABOUT") {
                     AboutBrand()
@@ -2360,8 +2361,11 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     val added = stringResource(R.string.outlet_added)
     val none = stringResource(R.string.outlet_not_found)
     var expanded by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { expanded = !expanded }, enabled = !busy) {
-        Text((if (expanded) "−  " else "+  ") + stringResource(R.string.add_outlet))
+    Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { expanded = !expanded }.heightIn(min = 52.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(painterResource(if (expanded) R.drawable.ic_close else R.drawable.ic_add), null,
+            Modifier.size(20.dp), tint = MaterialTheme.colorScheme.secondary)
+        Text(stringResource(R.string.add_outlet), color = MaterialTheme.colorScheme.secondary)
     }
     if (!expanded) return
     var choosing by remember { mutableStateOf(false) }
@@ -2427,12 +2431,6 @@ private val aboutRows = listOf(
     "LICENSES" to R.string.licenses,
 )
 private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + ("PREMIUM" to R.string.ad_free_title)).toMap()
-
-private fun showsPage(page: String?, part: String) = when (part) {
-    "PERSONAL" -> page == "TOPICS"
-    "LOOK", "OFFLINE" -> page == "GENERAL"
-    else -> page == part
-}
 
 /** Animate only the incoming surface so outgoing screens cannot keep collecting or handling back. */
 @Composable
@@ -2513,7 +2511,7 @@ internal fun AccountScreen(firstEntry: Boolean = false, onBack: () -> Unit) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.set_account)) }, navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Column(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             AccountPage(onBack, firstEntry)
             Spacer(Modifier.height(32.dp))
         }

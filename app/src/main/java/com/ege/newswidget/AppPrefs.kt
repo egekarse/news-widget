@@ -384,3 +384,9 @@ internal val settingTypes by lazy {
             }
         }
 }
+
+/** A new slot uses -1. Editing into an occupied slot must not silently remove the old reminder. */
+internal fun AppSettings.withDigestTime(original: Int, minute: Int): AppSettings {
+    if (minute !in 0..1439 || minute in digestTimes || (original != -1 && original !in digestTimes)) return this
+    return copy(digestTimes = (digestTimes - original + minute).sorted())
+}

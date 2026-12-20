@@ -45,6 +45,8 @@ for m in re.finditer(r'<node [^>]*>', xml):
         x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
         subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)])
         print('tapped', t); break
+else:
+    sys.exit(1)
 PY
 }
 timeout 120 adb install -r Kesit.apk || exit 1
@@ -98,10 +100,26 @@ adb shell input keyevent 4
 sleep 2
 tap_text "notifications"
 sleep 3; shot 07c-settings-notifications
+if tap_text "Alert frequency"; then
+  sleep 1; shot 07c-frequency
+  adb shell input keyevent BACK; sleep 2
+fi
+if tap_text "Times"; then
+  sleep 1; shot 07c-times
+  adb shell input keyevent BACK; sleep 2
+fi
 adb shell input keyevent 4
 sleep 2
 tap_text "account"
 sleep 3; shot 07d-settings-account
+if tap_text "Sign in with email"; then
+  sleep 1; shot 07d-login
+  adb shell input keyevent BACK; sleep 2
+fi
+if tap_text "Create account"; then
+  sleep 1; shot 07d-create
+  adb shell input keyevent BACK; sleep 2
+fi
 adb shell cmd uimode night yes
 sleep 3
 # Feedback starts on Suggestion. Check the dropdown and switch to Problem without submitting.
@@ -109,6 +127,19 @@ adb shell am force-stop "$PKG"
 timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --es screen settings
 sleep 7
 shot 07-settings-dark
+for label in "Listening" "Categories and personalisation" "Notifications"; do
+  if tap_text "$label"; then
+    sleep 2; shot "07-settings-${label%% *}"
+    adb shell input keyevent BACK; sleep 2
+  fi
+done
+if tap_text "Search settings"; then
+  sleep 2; adb shell input text "translation"
+  sleep 1; shot 07-search-translation
+  tap_text "Translation"
+  sleep 2; shot 07-general
+  adb shell input keyevent BACK; sleep 2
+fi
 adb shell input swipe 500 1600 500 400 300
 sleep 2
 tap_text "Send feedback"
@@ -124,6 +155,10 @@ timeout 45 adb shell am start -W -n "$PKG/.MainActivity" --ei test_feed_density 
 sleep 3; shot 07b-compact
 tap_text "Like story"
 sleep 1; shot 07b-compact-heart
+if tap_text "Save"; then
+  sleep 1; shot 07b-compact-saved
+  tap_text "Remove from saved"
+fi
 tap_text "Unlike story"
 timeout 45 adb shell am start -W -n "$PKG/.MainActivity" --ei test_feed_density 1
 sleep 3

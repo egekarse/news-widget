@@ -54,12 +54,7 @@ internal fun ArticleOpeningPicker(s: AppSettings, edit: ((AppSettings) -> AppSet
 internal fun AppTextSizePicker(s: AppSettings, change: (TextSize) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.text_size)
-    Row(Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = 52.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(s.appTextSize.labelRes), color = MaterialTheme.colorScheme.primary)
-        Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    PreferenceLink(title, stringResource(s.appTextSize.labelRes)) { open = true }
     if (open) {
         AppSheet(onDismissRequest = { open = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -174,6 +169,24 @@ internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) 
     fun outlets(id: String) = if (id == WORLD_TOPIC) Feeds.worldPublishers(s.international) else TRADE_FEEDS.getValue(id)
     val active = topics.filter { it.id in s.topics }.flatMap { outlets(it.id) }
         .map { it.name }.distinct().count { it !in s.muted }
+    if (!selectedOnly) {
+        PreferenceEditor(stringResource(R.string.specialists), stringResource(R.string.outlets_count, active)) {
+            topics.forEachIndexed { index, topic ->
+                val list = outlets(topic.id)
+                val chosen = open == topic.id
+                if (index > 0) PreferenceDivider()
+                Row(Modifier.fillMaxWidth().clickable { open = if (chosen) "" else topic.id }.heightIn(min = 52.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(topic.label(ctx), Modifier.weight(1f))
+                    Text(stringResource(R.string.active_sources, list.count { it.name !in s.muted }, list.size),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (chosen) "▴" else "▾")
+                }
+                if (chosen) OutletChoices(s, list, toggle)
+            }
+        }
+        return
+    }
     OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.specialists) + " · $active " + if (expanded) "▴" else "▾")
     }
@@ -204,7 +217,7 @@ internal fun PersonalisationSettings(s: AppSettings, onToggle: (Boolean) -> Unit
     }
     var editing by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    Surface(Modifier.padding(vertical = 20.dp), shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow) {
+    Surface(Modifier.padding(vertical = 6.dp), shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
             SwitchRow(stringResource(R.string.personalize_switch), s.personalize, onToggle)
             HorizontalDivider(Modifier.padding(top = 4.dp), thickness = .5.dp)

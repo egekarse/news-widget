@@ -3,6 +3,7 @@ package com.ege.newswidget
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun ArticleHeart(article: Article, modifier: Modifier = Modifier, iconSize: Dp = 24.dp) {
+internal fun ArticleHeart(article: Article, modifier: Modifier = Modifier, iconSize: Dp = 24.dp, iconOffset: Dp = 0.dp) {
     val context = LocalContext.current
     val id = remember(article.link) { heartId(article.link) }
     val hearts by Interests.liked.collectAsState()
@@ -34,7 +35,7 @@ internal fun ArticleHeart(article: Article, modifier: Modifier = Modifier, iconS
     val progress = animateFloatAsState(if (liked) 1f else 0f, tween(270), label = "heart")
     IconToggleButton(checked = liked, onCheckedChange = { Interests.rate(context, article, if (it) Interests.Signal.LIKE else null) },
         modifier = modifier.semantics { contentDescription = label }) {
-        androidx.compose.foundation.layout.Spacer(Modifier.size(iconSize).drawWithCache {
+        androidx.compose.foundation.layout.Spacer(Modifier.offset(y = iconOffset).size(iconSize).drawWithCache {
             val unit = size.width / 24f
             val heart = Path().apply {
                 moveTo(12 * unit, 21 * unit)

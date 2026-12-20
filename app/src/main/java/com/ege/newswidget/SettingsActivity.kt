@@ -6,7 +6,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -108,53 +114,58 @@ private fun WidgetSettingsScreen(appWidgetId: Int, onGone: () -> Unit, onSaved: 
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
         ) {
-            SectionTitle(stringResource(R.string.countries))
-            Hint(stringResource(R.string.widget_countries_hint))
-            RegionPicker(s.regions) { s = s.copy(regions = it) }
-
-            SectionTitle(stringResource(R.string.topics))
-            Hint(stringResource(R.string.widget_topics_hint))
-            TopicPicker(s.topics) { s = s.copy(topics = it) }
-
-            SectionTitle(stringResource(R.string.headlines_per_country))
-            ChoiceChips(COUNT_OPTIONS, s.count, { "$it" }, { s = s.copy(count = it) })
-
-            SectionTitle(stringResource(R.string.layout))
-            ChoiceChips(WidgetLayout.entries, s.layout, { stringResource(it.labelRes) }, { s = s.copy(layout = it) })
-
-            SectionTitle(stringResource(R.string.theme))
-            ChoiceChips(
-                WidgetTheme.entries, s.theme, { stringResource(it.labelRes) }, { s = s.copy(theme = it) },
-                swatch = { t -> t.swatch?.let { Color(it) } },
-            )
-
-            SectionTitle(stringResource(R.string.opacity, s.opacity))
-            Slider(
-                value = s.opacity.toFloat(),
-                onValueChange = { s = s.copy(opacity = (it / 10).toInt() * 10) },
-                valueRange = 0f..100f,
-                steps = 9,
-            )
-
-            SectionTitle(stringResource(R.string.text_size))
-            ChoiceChips(TextSize.entries, s.textSize, { stringResource(it.labelRes) }, { s = s.copy(textSize = it) })
-
-            SectionTitle(stringResource(R.string.show))
-            SwitchRow(stringResource(R.string.show_header), s.showHeader) { s = s.copy(showHeader = it) }
-            if (!s.showHeader) Hint(stringResource(R.string.header_hint))
-            SwitchRow(stringResource(R.string.show_country_names), s.showSectionNames) { s = s.copy(showSectionNames = it) }
-            SwitchRow(stringResource(R.string.show_thumbs), s.showThumbs) { s = s.copy(showThumbs = it) }
-            SwitchRow(stringResource(R.string.show_source), s.showSource) { s = s.copy(showSource = it) }
-            SwitchRow(stringResource(R.string.show_time), s.showTime) { s = s.copy(showTime = it) }
-
-            SectionTitle(stringResource(R.string.title))
-            OutlinedTextField(
-                value = s.title,
-                onValueChange = { s = s.copy(title = it.take(30)) },
-                singleLine = true,
-                placeholder = { Text(stringResource(R.string.app_name)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            PreferenceGroup {
+                PreferenceEditor(stringResource(R.string.countries), selectionSummary(s.regions.map { regionName(it) })) {
+                    Hint(stringResource(R.string.widget_countries_hint))
+                    RegionPicker(s.regions) { s = s.copy(regions = it) }
+                }
+                PreferenceDivider()
+                PreferenceEditor(stringResource(R.string.topics),
+                    stringResource(R.string.selected_count, s.topics.size)) {
+                    Hint(stringResource(R.string.widget_topics_hint))
+                    TopicPicker(s.topics) { s = s.copy(topics = it) }
+                }
+                PreferenceDivider()
+                PreferenceChoice(stringResource(R.string.headlines_per_country), COUNT_OPTIONS, s.count,
+                    { "$it" }) { s = s.copy(count = it) }
+            }
+            PreferenceGroup {
+                PreferenceChoice(stringResource(R.string.layout), WidgetLayout.entries, s.layout,
+                    { stringResource(it.labelRes) }) { s = s.copy(layout = it) }
+                PreferenceDivider()
+                PreferenceChoice(stringResource(R.string.text_size), TextSize.entries, s.textSize,
+                    { stringResource(it.labelRes) }) { s = s.copy(textSize = it) }
+                PreferenceDivider()
+                PreferenceChoice(stringResource(R.string.theme), WidgetTheme.entries, s.theme,
+                    { stringResource(it.labelRes) }, marker = { theme ->
+                        theme.swatch?.let { tone ->
+                            Box(Modifier.size(20.dp).background(Color(tone), CircleShape)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape))
+                        }
+                    }) { s = s.copy(theme = it) }
+                PreferenceDivider()
+                Text(stringResource(R.string.opacity, s.opacity), Modifier.padding(top = 12.dp))
+                Slider(
+                    value = s.opacity.toFloat(),
+                    onValueChange = { s = s.copy(opacity = (it / 10).toInt() * 10) },
+                    valueRange = 0f..100f, steps = 9,
+                )
+            }
+            PreferenceGroup {
+                SwitchRow(stringResource(R.string.show_header), s.showHeader) { s = s.copy(showHeader = it) }
+                if (s.showHeader) {
+                    OutlinedTextField(
+                        value = s.title, onValueChange = { s = s.copy(title = it.take(30)) }, singleLine = true,
+                        label = { Text(stringResource(R.string.title)) }, shape = MaterialTheme.shapes.medium,
+                        placeholder = { Text(stringResource(R.string.app_name)) },
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    )
+                } else Hint(stringResource(R.string.header_hint))
+                SwitchRow(stringResource(R.string.show_country_names), s.showSectionNames) { s = s.copy(showSectionNames = it) }
+                SwitchRow(stringResource(R.string.show_thumbs), s.showThumbs) { s = s.copy(showThumbs = it) }
+                SwitchRow(stringResource(R.string.show_source), s.showSource) { s = s.copy(showSource = it) }
+                SwitchRow(stringResource(R.string.show_time), s.showTime) { s = s.copy(showTime = it) }
+            }
             Spacer(Modifier.height(24.dp))
         }
     }

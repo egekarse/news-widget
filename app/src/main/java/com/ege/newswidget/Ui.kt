@@ -277,17 +277,28 @@ fun WordEditor(words: List<String>, onRemove: (String) -> Unit, onAdd: (String) 
         }
     }
     var word by remember { mutableStateOf("") }
+    fun submit() {
+        if (word.isBlank()) return
+        onAdd(word.trim().replace(Regex("\\s+"), " "))
+        word = ""
+    }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             value = word,
             onValueChange = { word = it.take(60) },
             label = { Text(stringResource(R.string.add_keyword)) },
+            shape = MaterialTheme.shapes.medium,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = {
+                submit()
+                defaultKeyboardAction(androidx.compose.ui.text.input.ImeAction.Done)
+            }),
             singleLine = true,
             modifier = Modifier.weight(1f),
         )
         TextButton(
             enabled = word.isNotBlank(),
-            onClick = { onAdd(word.trim().replace(Regex("\\s+"), " ")); word = "" },
+            onClick = ::submit,
         ) { Text(stringResource(R.string.add)) }
     }
 }

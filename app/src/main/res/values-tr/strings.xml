@@ -537,4 +537,19 @@
     <string name="inbox_empty">Henüz bildirim yok</string>
     <string name="notification_more">Daha fazla</string>
     <string name="notification_less">Daha az</string>
+    <string name="selection_summary">%1$s +%2$d</string>
+    <string name="frequency_summary">%1$s · en fazla %2$d/saat</string>
+    <string name="quiet_label">Gece sessize al</string>
+    <string name="quiet_hours">23.00–07.00</string>
+    <string name="daily_description">Günün öne çıkan 3 haberi</string>
+    <string name="remove_time">%1$s saatini kaldır</string>
+    <string name="notifications_disabled">Sistem bildirimleri kapalı</string>
+    <string name="search_settings">Ayarlarda ara</string>
+    <string name="no_settings">Bu aramayla eşleşen ayar yok.</string>
+    <string name="download_time">İndirme saati</string>
+    <string name="hidden_keywords">Gizlenen kelimeler</string>
+    <string name="feed_topics">Takip ettiğin kategoriler</string>
+    <string name="international_sources">Dünya haberlerine yabancı kaynakları ekle</string>
+    <string name="translation_setting">Çeviri</string>
+    <string name="keyword_setting">Anahtar kelimeler</string>
 </resources>

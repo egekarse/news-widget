@@ -537,4 +537,19 @@
     <string name="inbox_empty">No notifications yet</string>
     <string name="notification_more">More like this</string>
     <string name="notification_less">Less like this</string>
+    <string name="selection_summary">%1$s +%2$d</string>
+    <string name="frequency_summary">%1$s · max %2$d/hour</string>
+    <string name="quiet_label">Mute at night</string>
+    <string name="quiet_hours">23:00–07:00</string>
+    <string name="daily_description">Top 3 stories of the day</string>
+    <string name="remove_time">Remove %1$s</string>
+    <string name="notifications_disabled">System notifications are off</string>
+    <string name="search_settings">Search settings</string>
+    <string name="no_settings">No matching settings.</string>
+    <string name="download_time">Download time</string>
+    <string name="hidden_keywords">Muted words</string>
+    <string name="feed_topics">Followed categories</string>
+    <string name="international_sources">Include international outlets in World</string>
+    <string name="translation_setting">Translation</string>
+    <string name="keyword_setting">Keywords</string>
 </resources>
