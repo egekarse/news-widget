@@ -96,6 +96,18 @@ tap_text "account"
 sleep 3; shot 07d-settings-account
 adb shell cmd uimode night yes
 sleep 3
+# Feedback starts on Suggestion. Check the dropdown and switch to Problem without submitting.
+adb shell am force-stop "$PKG"
+timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --es screen settings
+sleep 7
+adb shell input swipe 500 1600 500 400 300
+sleep 2
+tap_text "Send feedback"
+sleep 2; shot 07f-feedback
+tap_text "Suggestion"
+sleep 1; shot 07g-feedback-dropdown
+tap_text "Problem"
+sleep 1; shot 07h-feedback-problem
 adb shell am force-stop $PKG
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 15; shot 07b-news-dark
@@ -157,6 +169,9 @@ timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_breaking true >/de
 sleep 35
 adb shell cmd statusbar expand-notifications
 sleep 3; capture_screen 18-breaking-alert
+# Exercise the system action if Android expanded the alert.
+tap_text ".*More like this"
+sleep 2
 adb shell cmd statusbar collapse
 sleep 1
 # The 12:00 summary as one notification.
@@ -172,6 +187,10 @@ timeout 90 adb shell am start -W -n "$PKG/.MainActivity" || exit 1
 sleep 9
 tap_text "Notifications"
 sleep 3; shot 19b-inbox
+tap_text ".*Less like this"
+sleep 2; shot 19c-vote
+tap_text ".*Less like this"
+sleep 2; shot 19d-undo
 adb shell input keyevent 4
 sleep 2
 # The EMA voice on the device: download, timing, and a sample.

@@ -397,7 +397,7 @@ class MainActivity : ComponentActivity() {
                 val story = found.firstOrNull() ?: runCatching { Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!) }.getOrDefault(emptyList()).take(1)
                 val (a, g) = Breaking.alertLine(story, Region.TURKIYE) ?: return@launch
                 android.util.Log.i("PulseTest", "breaking found ${found.size}; title: ${Breaking.cleanTitle(a.title)} | gist: $g")
-                Breaking.notify(this@MainActivity, listOf(a) + story.filter { it.link != a.link }, g)
+                Breaking.notify(this@MainActivity, listOf(a) + story.filter { it.link != a.link }, g, feedback = s0.personalize)
             }
         }
         // Tests post the 12:00 summary: one notification, one line of news per story.
@@ -1050,7 +1050,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                 destinations.SaveableStateProvider(screen.name) {
                     when (screen) {
                         Screen.NEWS -> NewsScreen(s, topic, actions, openMenu, onInbox = { screen = Screen.INBOX })
-                        Screen.INBOX -> NotificationInbox({ actions.open(it) }) { screen = Screen.NEWS }
+                        Screen.INBOX -> NotificationInbox(s.personalize, { actions.open(it) }) { screen = Screen.NEWS }
                         Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SETTINGS -> AppSettingsScreen(

@@ -38,6 +38,10 @@ internal object AlertPriority {
             (Gundem.largeQuake.containsMatchIn(text) || emergency.containsMatchIn(text) || decision.containsMatchIn(text))
     }
 
+    private val danger = Regex("saldırı|patlama|tahliye|deprem|can kaybı|hayatını kaybetti|kişi öldü|uçağı düştü|helikopter düştü|strike|crash|earthquake|evacuation")
+
+    fun isCritical(title: String) = decisive(title) || danger.containsMatchIn(Breaking.norm(title))
+
     fun select(group: List<Article>, front: Set<String>, settings: AppSettings, now: Long, language: String): List<Article> {
         if (group.size == 1 && (!settings.singleBreaking || !Breaking.isMarked(group.first().title))) return emptyList()
         val reports = group.filter {

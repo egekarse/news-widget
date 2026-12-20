@@ -523,16 +523,17 @@
     <string name="feedback_title">Send feedback</string>
     <string name="feedback_idea">Suggestion</string>
     <string name="feedback_bug">Problem</string>
-    <string name="feedback_idea_prompt">What could we improve in Kesit?</string>
-    <string name="feedback_bug_prompt">What happened? What were you trying to do?</string>
-    <string name="feedback_privacy">Please leave out personal information.</string>
-    <string name="feedback_unavailable">Sending is not available yet. You can save a draft on this device.</string>
+    <string name="feedback_idea_prompt">Share your suggestion…</string>
+    <string name="feedback_bug_prompt">Describe the problem…</string>
+    <string name="feedback_privacy">Please avoid sharing personal information.</string>
     <string name="feedback_failed">We could not confirm delivery. Please try again later.</string>
-    <string name="feedback_sent">Thanks for your feedback.</string>
+    <string name="feedback_sent">Message sent</string>
     <string name="feedback_send">Send</string>
     <string name="feedback_sending">Sending…</string>
     <string name="feedback_save">Save draft</string>
-    <string name="feedback_saved">Draft saved on this device.</string>
+    <string name="feedback_saved">Draft saved</string>
     <string name="feedback_clear">Delete draft</string>
     <string name="inbox_empty">No notifications yet</string>
+    <string name="notification_more">👍🏻 More like this</string>
+    <string name="notification_less">👎🏻 Less like this</string>
 </resources>

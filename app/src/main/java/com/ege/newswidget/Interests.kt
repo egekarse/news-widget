@@ -25,6 +25,7 @@ object Interests {
     private val disk = Mutex()
     private var lastDecay = 0L
     private var loaded = false
+    private var hasPenalties = false
     private const val DAY = 24 * 3_600_000L
 
     /** How strongly each thing the user does counts. */
@@ -44,13 +45,15 @@ object Interests {
         val j = JSONObject(raw)
         val fresh = mutableMapOf<String, Float>()
         j.keys().forEach { k ->
-            if (k.startsWith("src:") || k.startsWith("kind:") || k.startsWith("w:")) {
+            if (k.startsWith("src:") || k.startsWith("kind:") || k.startsWith("w:") || k.startsWith("avoid:")) {
                 val value = j.optDouble(k).toFloat()
-                if (value.isFinite()) fresh[k] = value.coerceIn(-20f, 20f)
+                // Legacy downvotes mixed publisher, category and single-word penalties.
+                if (value.isFinite() && (value >= 0 || k.startsWith("avoid:"))) fresh[k] = value.coerceIn(-20f, 20f)
             }
         }
         scores.clear()
         scores.putAll(fresh)
+        hasPenalties = fresh.keys.any { it.startsWith("avoid:") }
         lastDecay = j.optLong("_decay", 0L).coerceIn(0L, System.currentTimeMillis())
     }
 
@@ -107,15 +110,24 @@ object Interests {
     fun record(ctx: Context, a: Article, signal: Signal) {
         if (!enabled) return
         load(ctx)
-        features(a).forEach { (k, w) ->
-            scores[k] = ((scores[k] ?: 0f) + signal.weight * w).coerceIn(-20f, 20f)
+        if (signal.weight < 0f) {
+            reduceSimilarContent(scores, a.title, signal.weight)
+            hasPenalties = true
+        } else {
+            features(a).forEach { (k, w) ->
+                scores[k] = ((scores[k] ?: 0f) + signal.weight * w).coerceIn(-20f, 20f)
+            }
         }
         changed(ctx)
     }
 
     /** Above about 2: the user likes stories like this. Below about -2: they'd rather not see them. */
     @Synchronized
-    fun score(a: Article): Float = if (!enabled) 0f else features(a).sumOf { (k, w) -> ((scores[k] ?: 0f) * w).toDouble() }.toFloat()
+    fun score(a: Article): Float {
+        if (!enabled) return 0f
+        val positive = features(a).sumOf { (k, w) -> ((scores[k] ?: 0f) * w).toDouble() }.toFloat()
+        return if (hasPenalties) positive + contentPenalty(scores, a.title) else positive
+    }
 
     @Synchronized
     fun restore(ctx: Context, raw: String) {
@@ -135,7 +147,12 @@ object Interests {
     fun applySources(ctx: Context, before: List<String>, after: List<String>, clear: Boolean) {
         load(ctx)
         if (clear) {
+            val app = ctx.applicationContext
+            writer.launch {
+                try { app.clearNotificationVotes() } catch (_: java.io.IOException) { /* Storage unavailable. */ }
+            }
             scores.clear()
+            hasPenalties = false
             lastDecay = System.currentTimeMillis()
         }
         updateSourceScores(scores, if (clear) emptyList() else before, after)
@@ -148,4 +165,30 @@ internal fun updateSourceScores(scores: MutableMap<String, Float>, before: List<
     val added = after.toSet() - before.toSet()
     removed.forEach { scores.remove("src:$it") }
     added.filter { it.isNotBlank() }.forEach { scores["src:$it"] = Interests.Signal.LIKE.weight }
+}
+
+private val genericTerms = setOf("dakika", "resmi", "açıkla", "gelişm", "haberi", "sonucu", "bugün",
+            "hakkın", "kararı", "belli", "yapıld", "sonuçl", "geliyo", "geldi", "yayıml", "başlad", "edildi")
+
+internal fun contentTerms(title: String) = Breaking.words(Breaking.cleanTitle(title)).filterTo(mutableSetOf()) {
+    it !in genericTerms && it.none(Char::isDigit)
+}
+
+// Match two terms from the same downvoted story, even with a different publisher or word order.
+// Never deduct from a publisher, a whole category or a single shared word.
+private inline fun contentPairs(title: String, visit: (String) -> Unit) {
+    val words = contentTerms(title).take(7).sorted()
+    for (i in words.indices) for (j in i + 1 until words.size) visit("avoid:${words[i]}|${words[j]}")
+}
+
+internal fun reduceSimilarContent(scores: MutableMap<String, Float>, title: String, weight: Float) {
+    contentPairs(title) { key -> scores[key] = ((scores[key] ?: 0f) + weight).coerceIn(-6f, 0f) }
+    val negatives = scores.keys.filter { it.startsWith("avoid:") }
+    if (negatives.size > 768) negatives.sortedByDescending { scores[it] }.take(negatives.size - 768).forEach(scores::remove)
+}
+
+internal fun contentPenalty(scores: Map<String, Float>, title: String): Float {
+    var penalty = 0f
+    contentPairs(title) { key -> penalty = minOf(penalty, scores[key] ?: 0f) }
+    return penalty
 }

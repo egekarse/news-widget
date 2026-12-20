@@ -8,6 +8,10 @@ Aynı anda çalışan iki kontrolün aynı uyarıyı göndermemesi için denetim
 
 Akıştaki zil, Android’e gönderilen son 50 haber bildirimini cihazda tutar. Takip edilen kelimeler, son dakika ve Günün Kesiti ayrı etiketlenir. Her satır özgün haberi açar. Geçmiş, hesapla eşitlenmez. Sessiz saatlerde atlanan veya gönderimi engellenen haberler geçmişe yazılmaz. Android’in bildirimi kullanıcıya gösterdiği ya da kullanıcının okuduğu bilgisi tutulmaz.
 
+Kişiselleştirme açıksa tek haberlik bildirimde ya da geçmişteki her haberin yanında geri bildirim verilebilir. Son 50 bildirimin tercihleri cihazda kalır. Aynı habere tekrar oy vermek puanı biriktirmez. Geçmişten oy değiştirilebilir veya kaldırılabilir. Öğrenilen tercihleri temizlemek oyları da sıfırlar.
+
+En az iki ayırt edici başlık sözcüğünün eşleşmesi, Günün Kesiti sıralamasını en fazla iki puan etkiler. Olumlu oylar son dakika eşiğini düşürmez. Olumsuz oylar benzer, acil olmayan olaylarda daha fazla yayın aranmasına yol açar. Kritik olaylar ve açıkça takip edilen kelimeler bu ek elemeden muaftır.
+
 Son dakika bildirimi özgün başlıktan hazırlanır. Gemini ve haber sayfasının yüklenmesi beklenmez. Günlük özetler farklı bir işte hazırlanır. Sessiz saatler, bildirim izni, saatlik sınır, takip edilen ülkeler ve engellenen içerik önemlidir. Saatlik sınır yüzünden gönderilemeyen haber tekrar değerlendirilebilir. Bir saatten eski kayıtlar için geriye dönük toplu uyarı yapılmaz.
 
 ## Önerilen sunucu mimarisi

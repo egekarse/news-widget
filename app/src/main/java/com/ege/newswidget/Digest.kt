@@ -54,7 +54,8 @@ object Digest {
     internal data class Entry(val article: Article, val line: String, val related: List<Article>)
 
     /** Keep Gündem order within each tier. Use source text only, never a generated status or placeholder. */
-    internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis()): List<Entry> {
+    internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
+                        preferences: NotificationPreferences = NotificationPreferences.NONE): List<Entry> {
         val seen = (s.digestSeen + s.notified).toHashSet()
         val recent = Breaking.recentStories(s)
         val since = maxOf(now - 12 * 3600_000L, s.lastDigestAt - 30 * 60_000L)
@@ -85,7 +86,8 @@ object Digest {
                 Gundem.highImpact(entry.line) -> 1
                 else -> 0
             }
-            val score = (if (fresh) 6 else 0) + coverage + variants + relevance
+            val preference = if (s.personalize) preferences.score(entry.line) else 0
+            val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference
             score to entry
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.take(3)
     }
@@ -113,8 +115,7 @@ object Digest {
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                     ),
                 )
-                .setAutoCancel(true)
-                .build(),
+                .setAutoCancel(true),
             NoticeKind.DAILY, entries.map { it.article to it.line },
         )
     }
@@ -143,7 +144,7 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 val latest = ctx.appStore.data.first().appSettings()
                 if (!latest.digest || !latest.onboarded || !Breaking.canNotify(ctx) ||
                     Digest.regionNow(ctx, latest) != region) return@withLock
-                val entries = Digest.choose(ranked, latest)
+                val entries = Digest.choose(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize))
                 if (entries.isNotEmpty()) {
                     val keys = entries.flatMap { it.related }.flatMap(Breaking::alertKeys) +
                         entries.map { Breaking.norm(it.line) }

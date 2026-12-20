@@ -68,6 +68,7 @@
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
+        <receiver android:name=".NotificationVoteReceiver" android:exported="false" />
         <receiver
             android:name=".NewsWidgetReceiver"
             android:exported="true"

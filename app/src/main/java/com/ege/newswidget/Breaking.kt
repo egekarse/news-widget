@@ -296,7 +296,7 @@ object Breaking {
     fun canNotify(context: Context) = Build.VERSION.SDK_INT < 33 ||
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    internal suspend fun notify(context: Context, story: List<Article>, gist: String = "", following: Boolean = false) {
+    internal suspend fun notify(context: Context, story: List<Article>, gist: String = "", following: Boolean = false, feedback: Boolean = false) {
         val a = story.first()
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
@@ -323,9 +323,8 @@ object Breaking {
                     a.source.takeIf { it.isNotBlank() } ?: context.getString(R.string.breaking_news),
                     if (outlets > 1) context.getString(R.string.outlets_count, outlets) else null).filterNotNull().joinToString(" · "),
             )
-            .build()
         context.postNotice(a.link.hashCode(), n, if (following) NoticeKind.FOLLOWING else NoticeKind.BREAKING,
-            listOf(a to line))
+            listOf(a to line), feedback)
     }
 }
 
@@ -364,10 +363,13 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         // At night stories are only marked as seen, so the morning doesn't start with old alerts.
         val sentLastHour = s.alertTimes.count { now - it < 3_600_000L }
         val room = (s.alertsPerHour - sentLastHour).coerceAtLeast(0)
-        val send = if (quiet) emptyList() else fresh
+        val preferences = ctx.notificationPreferences(s.personalize && !quiet && room > 0 && fresh.isNotEmpty())
+        val send = if (quiet) emptyList() else fresh.filter { preferences.allows(it, s) }
             .sortedWith(compareByDescending<List<Article>> { st ->
                 st.any { a -> AlertPriority.decisive(a.title) }
-            }.thenByDescending { st -> st.any { Gundem.highImpact(it.title) } }
+            }.thenByDescending { st -> st.any { AlertPriority.isCritical(it.title) } }
+                .thenByDescending { st -> preferences.score(st.first().title) }
+                .thenByDescending { st -> st.any { Gundem.highImpact(it.title) } }
                 .thenByDescending { st -> Gundem.sourceCount(st).coerceAtMost(4) }
                 .thenByDescending { st -> st.maxOf { it.time } })
             .take(room)
@@ -384,7 +386,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val latest = ctx.appStore.data.first().appSettings()
         if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !Breaking.canNotify(ctx) ||
             latest.alertWords != s.alertWords || latest.singleBreaking != s.singleBreaking ||
-            latest.sensitivity != s.sensitivity || latest.breakingRegions != s.breakingRegions) return Result.success()
+            latest.personalize != s.personalize || latest.sensitivity != s.sensitivity || latest.breakingRegions != s.breakingRegions) return Result.success()
         val seenLines = (latest.notified + latest.digestSeen).toMutableSet()
         val eligible = prepared.filter { (story, line) ->
             val source = story.first()
@@ -405,7 +407,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         // Persist first: a worker stopped immediately after notify must not replay the alert.
         for ((story, line) in eligible) {
             val following = story.any { a -> latest.alertWords.any { Breaking.follows(a.title, it) } }
-            Breaking.notify(ctx, story, line, following)
+            Breaking.notify(ctx, story, line, following, latest.personalize)
         }
         return Result.success()
     }

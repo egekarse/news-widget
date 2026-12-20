@@ -52,7 +52,7 @@ Kesit, özel nitelikli kişisel veri işlemez. Takip ettiğiniz konular ve bildi
 
 ### 5.2. Yalnızca cihazınızda kalan veriler
 
-Aşağıdaki veriler cihazınızda oluşturulur ve saklanır; Hesabınız yoksa hiçbiri Geliştiriciye veya üçüncü kişilere iletilmez: Kesit ayarları, kaydedilen haberler, okuma geçmişi, cihazda tutulan son 50 haber bildirimi, Kesit'in açtığınız, okuduğunuz, kaydettiğiniz ve beğendiğiniz haberlerden cihazda hesapladığı ilgi alanı puanları, çevrimdışı okuma için indirilen haberler, ses ve çeviri modelleri. Hesabınız varsa bunlardan yalnızca 5.1. maddesinde sayılan Senkronize Veriler Hesabınıza kaydedilir; okuma geçmişiniz cihazınızda kalır. Bu veriler, Kesit'i cihazınızdan kaldırdığınızda veya cihaz ayarlarından Kesit'in verilerini temizlediğinizde silinir.
+Aşağıdaki veriler cihazınızda oluşturulur ve saklanır; Hesabınız yoksa hiçbiri Geliştiriciye veya üçüncü kişilere iletilmez: Kesit ayarları, kaydedilen haberler, okuma geçmişi, son 50 haber bildirimi ve benzer bildirimleri sıralamak için bu haberlere verdiğiniz oylar, Kesit'in açtığınız, okuduğunuz, kaydettiğiniz ve beğendiğiniz haberlerden cihazda hesapladığı ilgi alanı puanları, çevrimdışı okuma için indirilen haberler, ses ve çeviri modelleri. Hesabınız varsa bunlardan yalnızca 5.1. maddesinde sayılan Senkronize Veriler Hesabınıza kaydedilir; okuma geçmişiniz, haber bildirimleriniz ve bunlara verdiğiniz oylar cihazınızda kalır. Bu veriler, Kesit'i cihazınızdan kaldırdığınızda veya cihaz ayarlarından Kesit'in verilerini temizlediğinizde silinir.
 
 ### 5.3. Google'ın Reklam ve satın alma kapsamında topladığı veriler
 

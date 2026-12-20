@@ -15,6 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -26,7 +30,15 @@ internal enum class NoticeKind(val label: Int) {
     BREAKING(R.string.breaking_news), FOLLOWING(R.string.tracking), DAILY(R.string.digest_title)
 }
 
-internal data class Notice(val sentAt: Long, val kind: NoticeKind, val stories: List<Pair<Article, String>>)
+internal data class Notice(
+    val sentAt: Long, val kind: NoticeKind, val stories: List<Pair<Article, String>>,
+    val votes: Map<String, Int> = emptyMap(),
+) {
+    fun rate(link: String, value: Int): Notice {
+        if (value !in -1..1 || stories.none { it.first.link == link }) return this
+        return copy(votes = if (value == 0) votes - link else votes + (link to value))
+    }
+}
 
 // Keep the actual displayed lines separate from the original articles opened in the reader.
 // This store stays on the device, outside account sync and the worker's suppression history.
@@ -38,31 +50,74 @@ internal fun encodeNotices(items: List<Notice>) = items.take(LIMIT).joinToString
     val lines = item.stories.joinToString("\n") { (article, line) ->
         line.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ') + "\t" + encode(listOf(article))
     }
-    "${item.sentAt}\t${item.kind.name}\n$lines"
+    val votes = item.stories.joinToString(",") { (item.votes[it.first.link] ?: 0).toString() }
+    "${item.sentAt}\t${item.kind.name}\t$votes\n$lines"
 }
 
 internal fun decodeNotices(raw: String?): List<Notice> = raw.orEmpty().split("\n\n").mapNotNull { block ->
     val header = block.substringBefore('\n')
     val sentAt = header.substringBefore('\t').toLongOrNull() ?: return@mapNotNull null
-    val kind = NoticeKind.entries.find { it.name == header.substringAfter('\t') } ?: return@mapNotNull null
+    val fields = header.split('\t')
+    val kind = NoticeKind.entries.find { it.name == fields.getOrNull(1) } ?: return@mapNotNull null
     val stories = block.lineSequence().drop(1).mapNotNull { row ->
         val line = row.substringBefore('\t')
         val article = decode(row.substringAfter('\t', "")).singleOrNull()
         if (line.isBlank() || article == null || article.link.isBlank()) null else article to line
     }.toList()
-    if (stories.isEmpty()) null else Notice(sentAt, kind, stories)
+    // Version 125 stored just the timestamp and kind, with no ratings.
+    val values = fields.getOrNull(2)?.split(',').orEmpty()
+    val votes = stories.mapIndexedNotNull { index, (article, _) ->
+        values.getOrNull(index)?.toIntOrNull()?.takeIf { it == 1 || it == -1 }?.let { article.link to it }
+    }.toMap()
+    if (stories.isEmpty()) null else Notice(sentAt, kind, stories, votes)
 }.take(LIMIT)
 
-internal suspend fun Context.postNotice(id: Int, notification: Notification, kind: NoticeKind, stories: List<Pair<Article, String>>) {
-    val manager = getSystemService(NotificationManager::class.java)
-    if (!manager.areNotificationsEnabled() ||
-        manager.getNotificationChannel(notification.channelId)?.importance == NotificationManager.IMPORTANCE_NONE) return
+internal suspend fun Context.notificationPreferences(enabled: Boolean): NotificationPreferences {
+    if (!enabled) return NotificationPreferences.NONE
+    return try {
+        NotificationPreferences(decodeNotices(inbox.data.first()[history]))
+    } catch (_: IOException) { NotificationPreferences.NONE }
+}
+
+internal suspend fun Context.voteOnNotice(sentAt: Long, value: Int, link: String? = null, notificationId: Int? = null): Boolean {
+    var found = false
     try {
-        manager.notify(id, notification)
+        inbox.edit { prefs ->
+            val updated = decodeNotices(prefs[history]).map { item ->
+                if (item.sentAt != sentAt) return@map item
+                val target = link ?: item.stories.singleOrNull()?.first?.link?.takeIf {
+                    item.kind != NoticeKind.DAILY && it.hashCode() == notificationId
+                } ?: return@map item
+                found = true
+                item.rate(target, value)
+            }
+            if (found) prefs[history] = encodeNotices(updated)
+        }
+    } catch (_: IOException) { return false }
+    return found
+}
+
+internal suspend fun Context.clearNotificationVotes() {
+    inbox.edit { prefs ->
+        prefs[history] = encodeNotices(decodeNotices(prefs[history]).map { it.copy(votes = emptyMap()) })
+    }
+}
+
+internal suspend fun Context.postNotice(
+    id: Int, builder: Notification.Builder, kind: NoticeKind, stories: List<Pair<Article, String>>, feedback: Boolean = false,
+) {
+    val manager = getSystemService(NotificationManager::class.java)
+    val sentAt = System.currentTimeMillis()
+    if (feedback) builder.addFeedbackActions(this, sentAt, id)
+    val posted = builder.build()
+    if (!manager.areNotificationsEnabled() ||
+        manager.getNotificationChannel(posted.channelId)?.importance == NotificationManager.IMPORTANCE_NONE) return
+    try {
+        manager.notify(id, posted)
     } catch (_: SecurityException) {
         return // Permission was revoked during the check.
     }
-    val item = Notice(System.currentTimeMillis(), kind, stories)
+    val item = Notice(sentAt, kind, stories)
     try {
         inbox.edit { prefs -> prefs[history] = encodeNotices(listOf(item) + decodeNotices(prefs[history])) }
     } catch (_: IOException) {
@@ -72,8 +127,9 @@ internal suspend fun Context.postNotice(id: Int, notification: Notification, kin
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun NotificationInbox(onOpen: (Article) -> Unit, onBack: () -> Unit) {
+internal fun NotificationInbox(personalize: Boolean, onOpen: (Article) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val notices by remember(context) {
         context.inbox.data.map { decodeNotices(it[history]) }.catch {
             if (it !is IOException) throw it
@@ -107,8 +163,23 @@ internal fun NotificationInbox(onOpen: (Article) -> Unit, onBack: () -> Unit) {
                             if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                             Column(Modifier.fillMaxWidth().clickable { onOpen(article) }.padding(16.dp, 12.dp)) {
                                 Text(line, style = MaterialTheme.typography.titleMedium)
-                                if (article.source.isNotBlank()) Text(article.source, Modifier.padding(top = 4.dp),
-                                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(article.source, Modifier.weight(1f).padding(top = 4.dp),
+                                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    if (personalize) for (value in listOf(1, -1)) {
+                                        val selected = item.votes[article.link] == value
+                                        val label = stringResource(if (value == 1) R.string.notification_more else R.string.notification_less)
+                                        IconToggleButton(checked = selected, onCheckedChange = { checked ->
+                                            scope.launch {
+                                                context.voteOnNotice(item.sentAt, if (checked) value else 0, article.link)
+                                            }
+                                        }, modifier = Modifier.semantics { contentDescription = label },
+                                            colors = IconButtonDefaults.iconToggleButtonColors(
+                                                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                                            Text(label.substringBefore(' '))
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
