@@ -2,6 +2,10 @@
 
 Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Codex ile çalışabilmesi için yazıldı. Teknik kurallar `AGENTS.md`'de; bu belge nerede kaldığımızı ve sırada ne olduğunu anlatır.
 
+## 20 Aralık kararı
+
+İlk sürüm ücretsiz ve reklamsız. AdMob, UMP, abonelikler ve reklam izni kapalı. Aşağıdaki eski reklam ve abonelik notları yalnızca ileride açılacak seçenekler için geçerli. [Play hazırlığı](PLAY.md) güncel adımları içerir.
+
 ## Sonraki sürüm için yerel değişiklikler
 
 - Duru, Yazgı female-04 sesidir. Ekin, EMA Lightning kullanır. Sistem seçeneği Android sesidir. Kısa MP3 örnekleri 109 sürümünün emülatör kayıtlarında ilk iki cümlenin ardından gelen sessizlikte kesildi.
@@ -54,10 +58,10 @@ Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Co
 
 ## Sıradaki işler (öncelik sırasıyla)
 
-1. Ege telefonda test reklamını görürse: bir sonraki iş yok, görmezse reklam yüklemesini telefonda incele.
-2. AdMob uygulama ve yerel reklam kimliklerini yalnızca Play derlemesinde Gradle özellikleriyle tanımla. [Play hazırlığı](PLAY.md) güncel adımları içerir.
+1. İlk kurulumdaki kategori seçimini, kart önizlemelerini, bildirim iznini ve turu doğrula.
+2. Reklam kartı, boşluk, abonelik teklifi veya reklam izni görünmediğini doğrula.
 3. Play'e hazırlık: imzalı AAB derlemesi (aynı imza anahtarı), sürüm notları, Play sayfası metinleri (mağaza başlığı fikri: "Kesit: Haber Özeti").
-4. Yayından hemen önce hukuki metinleri uygulamaya bağla (aşağıdaki liste). Ege: "en son ekleriz yayınlamadan önce".
+4. Uygulamadaki hukuki taslakları iki dilde tamamla ve incelet.
 5. İsteğe bağlı: Ege kendi sesiyle yazgı eğitmek isterse RTX 5080 deneme adımları `tools/yazgi_finetune_smoke.py` içinde.
 
 ## Yayından önce uygulamada yapılacaklar (avukat notları, bölüm 4)

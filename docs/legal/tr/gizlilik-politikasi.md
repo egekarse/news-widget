@@ -1,6 +1,6 @@
 # Kesit Gizlilik Politikası
 
-Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.2 · Son güncelleme: 18 Aralık 2026
+Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.3 · Son güncelleme: 20 Aralık 2026
 
 ## 1. Veri sorumlusu
 
@@ -17,19 +17,19 @@ Geliştirici bir gerçek kişidir ve Kesit'i bir şirket aracılığıyla değil
 
 2.1. Bu Politika, Kesit kapsamında kişisel verilerin 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuata uygun olarak nasıl işlendiğini açıklar.
 
-2.2. Bu Politika; Kesit'i kullanan herkesi, Kesit Hesabı açanları, Reklamsız Kesit satın alanları ve Geliştiriciyle iletişime geçen veya hak sahibi bildirimi yapan kişileri kapsar.
+2.2. Bu Politika; Kesit'i kullanan herkesi, Kesit Hesabı açanları ve Geliştiriciyle iletişime geçen veya hak sahibi bildirimi yapan kişileri kapsar.
 
 2.3. Kesit'te açılan Kaynak siteleri, Google Play ve Google hesabı, kendi gizlilik politikalarına tabidir; bu Politika onların veri işleme faaliyetlerini kapsamaz.
 
 ## 3. Tanımlar
 
-Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel veri", "kişisel verilerin işlenmesi", "veri işleyen" ve "veri sorumlusu" terimleri KVKK'nın 3. maddesindeki anlamlarıyla kullanılır. "Kesit", "Hesap", "Senkronize Veriler", "Kaynak", "Yapay Zekâ Özeti", "Uygulama İçi Tarayıcı", "Reklam" ve "Reklamsız Kesit" terimleri Kesit Kullanıcı Sözleşmesi ve Kullanım Koşullarındaki anlamlarıyla kullanılır.
+Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel veri", "kişisel verilerin işlenmesi", "veri işleyen" ve "veri sorumlusu" terimleri KVKK'nın 3. maddesindeki anlamlarıyla kullanılır. "Kesit", "Hesap", "Senkronize Veriler", "Kaynak", "Yapay Zekâ Özeti" ve "Uygulama İçi Tarayıcı" terimleri Kesit Kullanıcı Sözleşmesi ve Kullanım Koşullarındaki anlamlarıyla kullanılır.
 
 ## 4. Kısaca
 
 - Kesit'i Hesap açmadan kullanabilirsiniz. Bu durumda ayarlarınız, kaydettiğiniz haberler, okuma geçmişiniz ve ilgi alanlarınız yalnızca cihazınızda kalır; Geliştirici bunlara erişemez.
 - Hesap açarsanız adınız, e-posta adresiniz ve Senkronize Verileriniz, cihaz değiştirdiğinizde geri yüklenebilmesi için Google'ın Firebase hizmetinde saklanır.
-- Kesit'in ücretsiz sürümünde Google AdMob Reklamları gösterilir. Kişiselleştirilmiş Reklam yalnızca açık rıza verirseniz gösterilir; rızanızı Ayarlardan her zaman geri alabilirsiniz.
+- Kesit reklam göstermez ve ödeme bilgisi toplamaz.
 - Kesit analitik veya hata izleme aracı kullanmaz ve kişisel verilerinizi satmaz.
 
 ## 5. İşlenen kişisel veriler
@@ -41,9 +41,7 @@ Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel 
 | Kimlik | Ad soyad | Hesap sahipleri; başvuru ve bildirim yapanlar |
 | İletişim | E-posta adresi | Hesap sahipleri; başvuru ve bildirim yapanlar |
 | Müşteri işlem | Senkronize Veriler: Kesit ayarları (seçilen ülke ve konular, eklenen Kaynaklar, sessize alınan kelime ve Kaynaklar, bildirim için belirlenen anahtar kelimeler, bildirim, görünüm ve okuma tercihleri), kaydedilen haberler, Kesit'in cihazda oluşturduğu ilgi alanı puanları; Hesabın oluşturulma ve son giriş tarihleri, e-posta doğrulama durumu | Hesap sahipleri |
-| Müşteri işlem | Reklamsız Kesit satın alma bilgileri: Google Play'in Geliştiriciye ilettiği sipariş numarası, satın alma doğrulama kodu, ürün, tutar, tarih, ülke ve abonelik durumu | Reklamsız Kesit satın alanlar |
 | İşlem güvenliği | Firebase kullanıcı kimliği, giriş yöntemi, Google hesabı kimliği ve profil fotoğrafı bağlantısı (Google ile girişte); Hesabı olmayanlar için Kesit'in oluşturduğu anonim kimlik; cihaz ve uygulama bütünlüğü doğrulama sonucu | Tüm Kullanıcılar |
-| Pazarlama | Kişiselleştirilmiş reklam tercihi kaydı: rastgele oluşturulan rıza kimliği, verilen veya geri alınan rıza, onaylanan metin sürümü ve tarihi | Tüm Kullanıcılar |
 | Talep / şikâyet yönetimi | Başvuru ve yazışma içerikleri; KVKK başvurularında başvuru sahibinin kimliğini doğrulamak için gereken bilgiler | Başvuru ve bildirim yapanlar |
 
 Şifreniz Google'ın Firebase Authentication hizmetinde şifrelenmiş (karma) olarak saklanır; Geliştirici şifrenizi göremez. Geliştirici kart veya ödeme bilgilerinizi görmez.
@@ -54,10 +52,6 @@ Kesit, özel nitelikli kişisel veri işlemez. Takip ettiğiniz konular ve bildi
 
 Aşağıdaki veriler cihazınızda oluşturulur ve saklanır; Hesabınız yoksa hiçbiri Geliştiriciye veya üçüncü kişilere iletilmez: Kesit ayarları, kaydedilen haberler, okuma geçmişi, son 50 haber bildirimi ve benzer bildirimleri sıralamak için bu haberlere verdiğiniz oylar, Kesit'in açtığınız, okuduğunuz, kaydettiğiniz ve beğendiğiniz haberlerden cihazda hesapladığı ilgi alanı puanları, çevrimdışı okuma için indirilen haberler, ses ve çeviri modelleri. Hesabınız varsa bunlardan yalnızca 5.1. maddesinde sayılan Senkronize Veriler Hesabınıza kaydedilir; okuma geçmişiniz, haber bildirimleriniz ve bunlara verdiğiniz oylar cihazınızda kalır. Bu veriler, Kesit'i cihazınızdan kaldırdığınızda veya cihaz ayarlarından Kesit'in verilerini temizlediğinizde silinir.
 
-### 5.3. Google'ın Reklam ve satın alma kapsamında topladığı veriler
-
-Kesit'in ücretsiz sürümünde Reklam gösterilirken Google AdMob, cihazınızın reklam kimliğini, IP adresinizi ve bundan çıkarılan yaklaşık konumunuzu (ülke ve şehir düzeyinde), cihaz ve işletim sistemi bilgilerini ve Reklamlarla etkileşimlerinizi (gösterim ve tıklama) toplar. Kişiselleştirilmiş Reklam için açık rıza vermişseniz Google bu verileri ilgi alanlarınıza göre Reklam seçmek için de kullanır. Reklamsız Kesit satın alırken ödeme bilgileriniz Google Play tarafından işlenir. Google bu faaliyetler bakımından kendi gizlilik politikasına (policies.google.com/privacy) tabi olarak bağımsız veri sorumlusu sıfatıyla hareket eder.
-
 ## 6. İşleme amaçları ve hukuki sebepler
 
 | Amaç | Veri kategorileri | Hukuki sebep (KVKK md. 5/2) |
@@ -66,11 +60,6 @@ Kesit'in ücretsiz sürümünde Reklam gösterilirken Google AdMob, cihazınız�
 | Senkronize Verilerin saklanması ve yeni cihazda geri yüklenmesi | Müşteri işlem | (c) Sözleşmenin kurulması veya ifası |
 | Yapay Zekâ Özetlerine erişimin sağlanması ve ücretsiz kullanım kotasının kötüye kullanılmasının önlenmesi | İşlem güvenliği | (c) Sözleşmenin ifası; (f) Meşru menfaat |
 | Kesit'in ve sunucu hizmetlerinin güvenliğinin sağlanması, değiştirilmiş veya yetkisiz uygulama sürümlerinin engellenmesi | İşlem güvenliği | (f) Meşru menfaat |
-| Kişiselleştirilmemiş Reklam gösterilmesi ve Reklam gelirinin hesaplanması | İşlem güvenliği (Google tarafından) | (c) Sözleşmenin ifası (ücretsiz hizmetin Reklamlarla finanse edilmesi); (f) Meşru menfaat |
-| Kişiselleştirilmiş Reklam gösterilmesi | Pazarlama, işlem güvenliği (Google tarafından) | KVKK md. 5/1: Açık rıza |
-| Reklam tercihinizin kaydedilmesi ve uygulanması, rızanın ispatı | Pazarlama | (ç) Hukuki yükümlülük; (e) Bir hakkın tesisi, kullanılması veya korunması |
-| Reklamsız Kesit satışının yapılması, satın almanın doğrulanması, geri yüklenmesi ve aboneliğin yönetilmesi | Müşteri işlem | (c) Sözleşmenin kurulması veya ifası |
-| Satış kayıtlarının vergi mevzuatı uyarınca saklanması | Müşteri işlem | (ç) Hukuki yükümlülük |
 | Başvuru, şikâyet, destek ve hak sahibi bildirimlerinin yanıtlanması | Kimlik, iletişim, talep/şikâyet yönetimi | (ç) Hukuki yükümlülük (KVKK md. 13, 5651 sayılı Kanun, 6502 sayılı Kanun); (c) Sözleşmenin ifası |
 | Uyuşmazlıklarda hakların kullanılması ve korunması | İlgili tüm kategoriler | (e) Bir hakkın tesisi, kullanılması veya korunması |
 | Yetkili kamu kurumlarının ve yargı mercilerinin kanuni taleplerinin karşılanması | İlgili tüm kategoriler | (a) Kanunlarda açıkça öngörülmesi; (ç) Hukuki yükümlülük |
@@ -79,7 +68,7 @@ Meşru menfaate dayanan işlemelerde Geliştirici, yalnızca güvenlik ve hizmet
 
 ## 7. Toplama yöntemi
 
-Kişisel verileriniz; Kesit'e girdiğiniz bilgilerden, Kesit'i kullanırken cihazınızda otomatik olarak oluşan kayıtlardan, giriş için seçtiğiniz Google hesabından (ad, e-posta adresi ve profil fotoğrafı bağlantısı), Google Play'den (satın alma bilgileri) ve Geliştiriciye gönderdiğiniz e-posta ve başvurulardan; elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanır.
+Kişisel verileriniz; Kesit'e girdiğiniz bilgilerden, Kesit'i kullanırken cihazınızda otomatik olarak oluşan kayıtlardan, giriş için seçtiğiniz Google hesabından (ad, e-posta adresi ve profil fotoğrafı bağlantısı) ve Geliştiriciye gönderdiğiniz e-posta ve başvurulardan; elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanır.
 
 ## 8. Kişisel verilerin aktarılması
 
@@ -88,8 +77,6 @@ Kişisel verileriniz; Kesit'e girdiğiniz bilgilerden, Kesit'i kullanırken ciha
 | Alıcı | Aktarılan veriler | Amaç | Konum |
 |---|---|---|---|
 | Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), veri işleyen sıfatıyla | Kimlik, iletişim, müşteri işlem, işlem güvenliği | Barındırma, kimlik doğrulama, Senkronize Verilerin saklanması, güvenlik, Yapay Zekâ Özetlerinin oluşturulması | ABD; Senkronize Veriler Avrupa Birliğinde (Belçika ve Hollanda) |
-| Google LLC (Google AdMob), bağımsız veri sorumlusu sıfatıyla | 5.3. maddesindeki reklam verileri | Reklam gösterimi, ölçümü ve sahtecilik önleme; açık rıza varsa kişiselleştirilmiş Reklam | ABD |
-| Google Play (Google LLC ve bağlı şirketleri), bağımsız veri sorumlusu sıfatıyla | Satın alma ve abonelik bilgileri | Ödemenin alınması, satın almanın doğrulanması | ABD ve İrlanda |
 | E-posta hizmet sağlayıcısı, veri işleyen sıfatıyla | Kimlik, iletişim, talep/şikâyet yönetimi | Destek ve başvuru yazışmalarının yürütülmesi | [E-POSTA HİZMET SAĞLAYICISININ ÜLKESİ] |
 | Yetkili kamu kurum ve kuruluşları ile yargı mercileri | Talebin gerektirdiği veriler | Kanuni yükümlülüklerin yerine getirilmesi | Türkiye |
 | Hukuk ve mali müşavirler | Uyuşmazlığın veya işin gerektirdiği veriler | Hukuki ve mali danışmanlık, vergi yükümlülükleri | Türkiye |
@@ -118,8 +105,6 @@ Kesit, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğr
 | Bekleyen kayıt | E-posta adresi ve gönderim zamanı cihazda tutulur. Kayıt tamamlandığında, hesapsız devam edildiğinde veya 24 saat geçtikten sonraki ilk uygulama açılışında silinir. |
 | Önceki sürümlerde oluşturulan doğrulanmamış e-posta Hesapları | Açılıştan sonra 30 gün içinde doğrulanmazsa ilk periyodik silme işleminde silinir. |
 | Anonim kimlik | Oluşturulmasından itibaren 30 gün sonra ilk periyodik silme işleminde silinir. Kesit gerektiğinde yeni bir anonim kimlik oluşturur. |
-| Reklam tercihi kaydı | Son reklam tercihiniz, rastgele bir kimlik, metin sürümü ve tarihle birlikte yalnızca cihazınızda tutulur. Yeni tercih eskisinin yerini alır. Uygulama verilerini temizlediğinizde veya Kesit’i kaldırdığınızda kayıt silinir. |
-| Reklamsız Kesit satın alma kayıtları | Google Play satın alma geçmişinizi kendi saklama politikasına göre tutar. Geliştirici, düzenlemekle yükümlü olduğu mali belgeleri ilgili mevzuatta öngörülen süre boyunca saklar. |
 | Başvuru, destek ve hak sahibi bildirimi yazışmaları | Talebin sonuçlandığı tarihten itibaren 3 yıl. |
 | Yalnızca cihazınızda kalan veriler | Kesit cihazdan kaldırılana veya verileri siz silene kadar. |
 
@@ -147,17 +132,13 @@ Geliştirici, çalışanı bulunmayan, yıllık mali bilanço toplamı Kişisel 
 
 12.1. Kesit, haber akışınızı ilgi alanı puanlarına göre sıralayabilir. Bu sıralama cihazınızda yapılır ve Ayarlar > Kişiselleştirme bölümünden kapatılabilir.
 
-12.2. Kişiselleştirilmiş Reklama açık rıza vermişseniz Google, Reklamları ilgi alanlarınıza göre seçer.
+12.2. Bu işlemler sizin hakkınızda hukuki sonuç doğuran bir karar içermez. İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonuç ortaya çıktığını düşünüyorsanız buna itiraz edebilirsiniz.
 
-12.3. Bu işlemler sizin hakkınızda hukuki sonuç doğuran bir karar içermez. İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonuç ortaya çıktığını düşünüyorsanız buna itiraz edebilirsiniz.
-
-## 13. Çerezler, reklam kimliği ve benzeri teknolojiler
+## 13. Çerezler ve benzeri teknolojiler
 
 13.1. Kesit'in kendisi çerez kullanmaz.
 
 13.2. Uygulama İçi Tarayıcıda açılan Kaynak siteleri, kendi çerezlerini ve izleme teknolojilerini cihazınıza yerleştirebilir. Bu çerezler ilgili Kaynağın sorumluluğundadır. Uygulama İçi Tarayıcıdaki reklam ve izleme engelleyici, Ayarlardan açılıp kapatılabilir.
-
-13.3. Google AdMob, Reklam gösterimi için cihazınızın Android reklam kimliğini kullanır. Reklam kimliğini cihazınızın Ayarlar > Gizlilik > Reklamlar bölümünden sıfırlayabilir veya silebilirsiniz. Kişiselleştirilmiş Reklam tercihinizi Kesit'te Ayarlar > Hakkında > Reklam tercihleri bölümünden değiştirebilirsiniz.
 
 ## 14. Çocuklar
 
@@ -177,8 +158,6 @@ KVKK md. 11 uyarınca Geliştiriciye başvurarak;
 - g) kişisel verilerinizin kanuna aykırı olarak işlenmesi sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme
 
 haklarına sahipsiniz.
-
-Açık rızaya dayanan işlemeler için verdiğiniz rızayı dilediğiniz zaman, Kesit'te Ayarlar > Hakkında > Reklam tercihleri bölümünden geri alabilirsiniz. Rızanın geri alınması, geri alma tarihinden önceki işlemelerin hukuka uygunluğunu etkilemez.
 
 ## 16. Başvuru yöntemi
 

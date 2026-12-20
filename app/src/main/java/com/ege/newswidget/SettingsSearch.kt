@@ -37,7 +37,8 @@ private fun settingsLabels(page: String, subscribed: Boolean, signedIn: Boolean)
         else listOf(R.string.email_login, R.string.sign_in_google, R.string.create_account, R.string.forgot_password)) +
         listOfNotNull(R.string.manage_plan.takeIf { subscribed })
     "ABOUT" -> listOf(R.string.licenses, R.string.revisit_setup)
-    "LEGAL" -> listOf(R.string.legal_notice, R.string.legal_terms, R.string.legal_privacy, R.string.legal_plan, R.string.legal_delete)
+    "LEGAL" -> listOf(R.string.legal_notice, R.string.legal_terms, R.string.legal_privacy, R.string.legal_delete) +
+        listOfNotNull(R.string.legal_plan.takeIf { monetization != null })
     "AD_PREFS" -> listOf(R.string.ad_personal)
     "PREMIUM" -> listOf(R.string.remove_ads, R.string.restore_plan, R.string.ad_free_monthly, R.string.ad_free_yearly)
     else -> emptyList()
@@ -51,7 +52,7 @@ internal fun SettingsSearch(pages: Map<String, Int>, onOpen: (String) -> Unit) {
         Icon(painterResource(R.drawable.ic_search), label)
     }
     if (!open) return
-    val subscribed by Premium.adFree.collectAsState()
+    val subscribed = isSubscribed()
     val user by Account.user.collectAsState()
     PreferenceSheet(label, { open = false }) {
         var query by rememberSaveable { mutableStateOf("") }

@@ -1,6 +1,7 @@
 package com.ege.newswidget
 
 import android.app.TimePickerDialog
+import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
@@ -20,15 +21,26 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
+internal fun AppSettings.wantsAlerts() = breaking || (digest && digestTimes.isNotEmpty())
+
+internal fun notificationsAllowed(context: Context) =
+    Breaking.canNotify(context) && NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+internal fun openNotificationSettings(context: Context) {
+    runCatching {
+        context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+    }.onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) } }
+}
+
 @Composable
 internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    fun allowed() = Breaking.canNotify(context) && NotificationManagerCompat.from(context).areNotificationsEnabled()
-    var enabled by remember { mutableStateOf(allowed()) }
+    var enabled by remember { mutableStateOf(notificationsAllowed(context)) }
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) enabled = allowed()
+            if (event == Lifecycle.Event.ON_RESUME) enabled = notificationsAllowed(context)
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
@@ -38,12 +50,7 @@ internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSet
     if (!enabled && (s.breaking || daily)) {
         PreferenceGroup {
             PreferenceLink(stringResource(R.string.notifications_disabled), stringResource(R.string.settings)) {
-                runCatching {
-                    context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-                }.onFailure {
-                    runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
-                }
+                openNotificationSettings(context)
             }
         }
     }

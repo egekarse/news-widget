@@ -1,25 +1,22 @@
 package com.ege.newswidget
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
@@ -43,14 +40,46 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /** First run: pick a home country, topics and alerts, then start reading. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
-    var section by rememberSaveable { mutableStateOf("") }
     var step by rememberSaveable { mutableStateOf(0) }
+    var requesting by rememberSaveable { mutableStateOf(false) }
+    var blocked by rememberSaveable { mutableStateOf(false) }
+    fun finish() {
+        if (onComplete != null) onComplete() else edit { it.completeWelcome(System.currentTimeMillis()) }
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        requesting = false
+        if (granted && s.onboarded && s.breaking) Breaking.checkNow(context)
+        // After repeated denials Android can return immediately without showing a dialog.
+        if (!granted && s.askedNotif) blocked = true else finish()
+    }
+    fun startReading() {
+        when {
+            !s.wantsAlerts() || notificationsAllowed(context) -> finish()
+            Build.VERSION.SDK_INT >= 33 && !Breaking.canNotify(context) -> {
+                requesting = true
+                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            else -> blocked = true
+        }
+    }
+    if (blocked) AppAlertDialog(
+        onDismissRequest = { blocked = false; finish() },
+        title = { Text(stringResource(R.string.notifications_disabled)) },
+        text = { Text(stringResource(R.string.notifications_off)) },
+        confirmButton = {
+            TextButton(onClick = { blocked = false; openNotificationSettings(context); finish() }) {
+                Text(stringResource(R.string.settings))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { blocked = false; finish() }) { Text(stringResource(R.string.later)) }
+        },
+    )
     androidx.activity.compose.BackHandler(step > 0) { step-- }
     Surface(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
@@ -60,62 +89,28 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                         .padding(horizontal = 22.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-                    Image(
-                        painterResource(if (darkSurface) R.drawable.kesit_wordmark_dark else R.drawable.kesit_wordmark_light),
-                        contentDescription = stringResource(R.string.app_name),
-                        modifier = Modifier.size(156.dp, 48.dp),
-                    )
-                    Text("${step + 1} / 3", color = MaterialTheme.colorScheme.primary)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Wordmark()
+                        Text("${step + 1} / 3", style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     val titles = listOf(R.string.welcome_title, R.string.pick_sources, R.string.pick_style)
                     Text(stringResource(titles[step]), style = MaterialTheme.typography.headlineSmall)
                     when (step) {
                     0 -> {
-                    Text(
-                        stringResource(R.string.welcome_text), style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    WelcomeChoice(
-                        stringResource(R.string.home_country), regionName(s.home),
-                        section == "country", { section = if (section == "country") "" else "country" },
-                    ) {
-                        ChoiceChips(COUNTRIES, s.home, { regionName(it) }, { r ->
-                            edit { it.copy(home = r, breakingRegions = listOf(r)) }
-                            section = ""
-                        }, marker = { CountryMark(it) })
-                    }
-                    Text(stringResource(R.string.selected_count, s.topics.size), style = MaterialTheme.typography.labelLarge)
-                    val cards = PRESET_TOPICS.filter { it.id != ForYou.ID }
-                    androidx.compose.foundation.layout.FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        cards.forEach { topic ->
-                            val selected = topic.id in s.topics
-                            val tint = androidx.compose.animation.animateColorAsState(
-                                if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
-                            )
-                            Surface(
-                                selected = selected,
-                                onClick = { edit { old ->
-                                    val ids = if (topic.id in old.topics) old.topics - topic.id else old.topics + topic.id
-                                    if (ids.isEmpty()) old else old.copy(topics = ids)
-                                } },
-                                shape = RoundedCornerShape(14.dp),
-                                color = tint.value,
-                                contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                            ) {
-                                Row(
-                                    Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(if (selected) "✓" else "＋", Modifier.widthIn(min = 18.dp).clearAndSetSemantics {}, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelMedium)
-                                    Text(topicName(topic), style = MaterialTheme.typography.labelLarge)
-                                }
+                        PreferenceGroup {
+                            PreferenceChoice(stringResource(R.string.home_country), COUNTRIES, s.home,
+                                { regionName(it) }, marker = { CountryMark(it) }) { r ->
+                                edit { it.copy(home = r, breakingRegions = listOf(r)) }
                             }
                         }
-                    }
+                        WelcomeTopics(s.topics) { id ->
+                            edit { old ->
+                                val ids = if (id in old.topics) old.topics - id else old.topics + id
+                                if (ids.isEmpty()) old else old.copy(topics = ids)
+                            }
+                        }
                     }
                     1 -> {
                         Hint(stringResource(R.string.pick_sources_hint))
@@ -123,12 +118,29 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                         SectorMenu(s, true) { name -> edit { it.toggleOutlet(name) } }
                     }
                     2 -> {
-                        Hint(stringResource(R.string.pick_style_hint))
-                        DensityPicker(s) { v -> edit { it.copy(density = v) } }
-                        ArticleOpeningPicker(s) { edit(it) }
-                        SectionTitle(stringResource(R.string.notifications))
-                        SwitchRow(stringResource(R.string.breaking_alerts), s.breaking) { v -> edit { it.copy(breaking = v) } }
-                        SwitchRow(stringResource(R.string.digest_switch), s.digest) { v -> edit { it.copy(digest = v) } }
+                        PreferenceGroup {
+                            DensityPicker(s) { v -> edit { it.copy(density = v) } }
+                            LayoutPreview(s)
+                            androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = 10.dp))
+                            PreferenceChoice(stringResource(R.string.open_with), OpenMode.entries, s.openMode,
+                                { stringResource(it.labelRes) }) { v -> edit { it.copy(openMode = v) } }
+                            if (s.openMode == OpenMode.READER) {
+                                PreferenceDivider()
+                                SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v ->
+                                    edit { it.copy(readingDefault = v) }
+                                }
+                            }
+                        }
+                        PreferenceGroup {
+                            PreferenceToggle(stringResource(R.string.breaking_alerts), s.breaking, R.drawable.ic_bell) { v ->
+                                edit { it.copy(breaking = v) }
+                            }
+                            PreferenceDivider()
+                            PreferenceToggle(stringResource(R.string.digest_title), s.digest && s.digestTimes.isNotEmpty(),
+                                R.drawable.ic_feed, stringResource(R.string.daily_description)) { v ->
+                                edit { it.copy(digest = v, digestTimes = it.digestTimes.ifEmpty { AppSettings().digestTimes }) }
+                            }
+                        }
                     }
                     }
                 } }
@@ -136,10 +148,8 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) TextButton(onClick = { step-- }) { Text(stringResource(R.string.back)) }
-                    Button(onClick = {
-                        if (step < 2) step++ else if (onComplete != null) onComplete() else edit {
-                            it.copy(onboarded = true, alertsFrom = System.currentTimeMillis())
-                        }
+                    Button(enabled = !requesting, onClick = {
+                        if (step < 2) step++ else startReading()
                     }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                         Text(stringResource(if (step == 2) R.string.start_reading else R.string.next))
                     }
@@ -149,47 +159,29 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
     }
 }
 
-@Composable
-private fun WelcomeChoice(title: String, summary: String, expanded: Boolean, toggle: () -> Unit, content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column {
-            Surface(onClick = toggle, color = Color.Transparent) {
-                Row(
-                    Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.titleMedium)
-                        Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Text(stringResource(if (expanded) R.string.collapse_choice else R.string.edit_choice),
-                        color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
-                }
-            }
-            AnimatedVisibility(expanded) {
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { content() }
-            }
-        }
-    }
-}
-
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun FeedGuide(spot: TourSpotlight, menuOpen: Boolean, change: (Int) -> Unit) {
+internal fun FeedGuide(spot: TourSpotlight, menuOpen: Boolean, change: (TourStep?) -> Unit) {
     val step = spot.step
-    val hints = listOf(R.string.tour_sources, R.string.tour_tabs, R.string.tour_follow, R.string.tour_save, R.string.tour_library)
-    androidx.activity.compose.BackHandler(!menuOpen) { change(-1) }
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).onGloballyPositioned { spot.guide = it.boundsInRoot() }, shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.4f).dp)
-            .verticalScroll(key(step) { rememberScrollState() }).padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text("${step + 1} / ${hints.size}   " + stringResource(R.string.quick_tour), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
-            Text(stringResource(hints[step]), style = MaterialTheme.typography.bodyMedium)
+    val index = spot.steps.indexOf(step)
+    androidx.activity.compose.BackHandler(!menuOpen) { change(null) }
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).onGloballyPositioned { spot.guide = it.boundsInRoot() },
+        shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * .42f).dp)
+            .verticalScroll(key(step) { rememberScrollState() }).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(step.title), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary)
+                Text("${index + 1} / ${spot.steps.size}", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(stringResource(step.hint), style = MaterialTheme.typography.bodyMedium)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { change(-1) }) { Text(stringResource(R.string.skip_tour)) }
-                if (step > 0) TextButton(onClick = { change(step - 1) }) { Text(stringResource(R.string.back)) }
-                val last = step == hints.lastIndex
-                Button(onClick = { change(if (last) -1 else step + 1) }) {
+                val last = index == spot.steps.lastIndex
+                if (!last) TextButton(onClick = { change(null) }) { Text(stringResource(R.string.skip_tour)) }
+                if (index > 0) TextButton(onClick = { change(spot.steps[index - 1]) }) { Text(stringResource(R.string.back)) }
+                Button(onClick = spot.advance) {
                     Text(stringResource(if (last) R.string.start_reading else R.string.next))
                 }
             }

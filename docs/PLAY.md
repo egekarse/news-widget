@@ -1,6 +1,15 @@
 # Kesit için mağaza hazırlığı
 
-## Fiyat ve ölçüm
+İlk sürüm ücretsiz ve reklamsızdır. AdMob, UMP ve Play Billing bu pakete eklenmez. Uygulama içi tarayıcının yayıncı siteleri için sunduğu reklam engelleme seçeneği bağımsızdır.
+
+## İleride reklam ve abonelik açılırsa
+
+Önce iki dildeki sözleşmeleri ve mağaza beyanlarını güncelle. Deneme derlemelerinde `-PkesitMonetized=true` seçeneğini yalnızca bu aşamada kullan.
+
+- AdMob uygulama ve yerel reklam birimi kimliklerini aynı yayıncıdan al. Mağaza derlemesi için ikisini birlikte Gradle özellikleri olarak tanımla (`admobAppId` ve `admobNativeUnitId`). GitHub ve debug paketleri her zaman Google test kimliklerini kullanır. Özellikler verilmediyse Play de test kimlikleriyle derlenir. Üretime çıkmadan önce son pakette gerçek kimlikleri doğrula. Testleri test kimlikleriyle yap. UMP, rızanın geri alınması ve reklamsız abonede reklam isteği oluşmamasını doğrula.
+- Dahili testte satın alma, bekleyen ödeme, iade, sona erme, geri yükleme ve çevrimdışı erişimi dene. Yetkiyi sunucuda doğrula. Abonelik şartlarını ve sipariş teyidini kalıcı veri saklayıcısıyla iletme sürecini denetle.
+
+### Fiyat ve ölçüm
 
 Türkiye için önerilen liste fiyatı aylık 29,99 TL, yıllık 299,90 TL. Yıllık plan 12 ayrı aylık ödemeye göre 59,98 TL daha ucuz. Google Play Console'da `pulse_ad_free` aboneliğinin `monthly` ve `yearly` temel planlarına girilir. Satın alma ekranında Play'in döndürdüğü yerel fiyat geçerlidir. Google Play fiyatı alınamadığında satın alma başlatılmaz. Bu durumda GitHub sürümünde Türkiye için planlanan fiyatlar “Yakında” bilgisiyle gösterilir. Mağaza sürümünde yalnızca Play teklifleri gösterilir.
 
@@ -20,10 +29,10 @@ Gerçek reklam geliri henüz ölçülmedi. Örnek ayda 15 gün × 2 oturum × (a
 ## Yayın sırası
 
 1. Avukat onayından sonra kimlik ve iletişim alanlarını, aktarım dayanaklarını, silme sürelerini ve web bağlantılarını iki dilde tamamla. Gizlilik ve hesap silme sayfalarını herkese açık HTTPS adreslerinde doğrula. Metin değişikliğinde Decisions.version içinde ilgili kararın sürümünü güncelle.
-2. AdMob uygulama ve yerel reklam birimi kimliklerini aynı yayıncıdan al. Mağaza derlemesi için ikisini birlikte Gradle özellikleri olarak tanımla (`admobAppId` ve `admobNativeUnitId`). GitHub ve debug paketleri her zaman Google test kimliklerini kullanır. Özellikler verilmediyse Play de test kimlikleriyle derlenir. Üretime çıkmadan önce son pakette gerçek kimlikleri doğrula. Testleri test kimlikleriyle yap. UMP, rızanın geri alınması ve reklamsız abonede reklam isteği oluşmamasını doğrula.
+2. Son AAB dosyasında reklam ve faturalandırma izinlerinin, AdMob başlangıç bileşenlerinin ve abonelik belgelerinin bulunmadığını doğrula.
 3. Play App Signing ve ayrı yükleme anahtarı kullan. GitHub APK'sının debug sertifikasını kullanma. Play sertifikasını Firebase ve App Check'e kaydet. Üretim Firestore kurallarını ve veri silme işlemlerini doğrula.
 4. Artan sürüm koduyla bundleRelease çalıştır. API 36, 16 KB sayfa uyumu, cihaz raporu, veri güvenliği, hedef kitle, haber uygulaması beyanı ve içerik haklarını kontrol et.
-5. Dahili testte satın alma, bekleyen ödeme, iade, sona erme, geri yükleme ve çevrimdışı erişimi dene. Yetkiyi sunucuda doğrula. Abonelik şartlarını ve sipariş teyidini kalıcı veri saklayıcısıyla iletme sürecini denetle.
+5. Dahili testte ilk kurulumu, izinleri, hesap açma ve silmeyi, akışı ve okuyucuyu kontrol et.
 6. GitHub ve Play imzaları farklıysa geçişte kaldırıp yeniden kurmak gerekir. Yerel verileri önceden koru.
 
 ## Mağaza metni taslağı
@@ -36,7 +45,7 @@ Gündem’de öne çıkan gelişmelere göz at. Aynı haberi farklı kaynaklarda
 
 Vaktin azsa haberleri dinle veya daha sonra okumak için kaydet. Yabancı dildeki haberleri Türkçeye çevirebilir, istediğin zaman orijinaline dönebilirsin. Yapay zekâ özetlerinde hata olabilir. Ayrıntılar için kaynak haberi aç.
 
-Hesap açmadan başlayabilirsin. İsteğe bağlı Reklamsız Kesit aboneliği uygulamanın kendi reklamlarını kaldırır. Yayıncıların sitelerinde reklam görebilirsin.
+Kesit ücretsizdir. Hesap açmadan başlayabilirsin.
 
 ## Haber paylaşımı
 

@@ -54,7 +54,7 @@ timeout 120 adb install -r Kesit.apk || exit 1
 sleep 85
 adb shell run-as "$PKG" mkdir -p no_backup || exit 1
 adb shell run-as "$PKG" touch no_backup/emulator-tests no_backup/smoke-gate || exit 1
-trap 'timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate no_backup/sample-plans' EXIT
+trap 'timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate' EXIT
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 # Preserve crash diagnostics even if the emulator itself disappears.
@@ -62,6 +62,14 @@ adb logcat -b crash -v brief > /tmp/kesit-emulator-crashes.txt &
 crash_log_pid=$!
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 8; shot 00-welcome
+tap_text "Next" || exit 1
+sleep 2; shot 00a-onboarding-outlets
+tap_text "Next" || exit 1
+sleep 2; shot 00b-onboarding-balanced
+tap_text "Compact" || exit 1
+sleep 2; shot 00c-onboarding-compact
+tap_text "Balanced" || exit 1
+sleep 2
 adb shell am force-stop $PKG
 timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 25; shot 01-news
@@ -84,6 +92,10 @@ sleep 2; shot 05-reader-scrolled
 adb shell am force-stop $PKG
 timeout 90 adb shell am start -W -n $PKG/.MainActivity --es screen settings
 sleep 6; shot 06-settings
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || exit 1
+if adb exec-out cat /sdcard/ui.xml | grep -q 'Remove ads'; then
+  echo "Unexpected subscription promotion in launch edition"; exit 1
+fi
 tap_text "Appearance"
 sleep 3; shot 06a-appearance
 tap_text "Compact"
@@ -170,8 +182,8 @@ sleep 1; shot 07j-undo-heart
 tap_text "More"
 sleep 1; shot 07k-menu
 adb shell input keyevent BACK
-# Further down the feed: the test ad card after the 7th story.
-adb shell input swipe 540 1900 540 500 400; sleep 2; adb shell input swipe 540 1900 540 500 400; sleep 4; shot 07e-feed-ad
+# Check the old ad position for a gap or an unexpected upsell.
+adb shell input swipe 540 1900 540 500 400; sleep 2; adb shell input swipe 540 1900 540 500 400; sleep 4; shot 07e-feed
 adb shell cmd uimode night no
 # Add the widget to the home screen through the launcher's own dialog, then look at it.
 adb shell input keyevent 3
@@ -322,32 +334,10 @@ adb shell input keyevent BACK
 sleep 2
 adb shell input swipe 490 1850 490 490 640
 sleep 2; shot 22e-paper-feedback
-tap_text "Remove ads"
-sleep 3; shot 22f-remove-ads
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 &&
-  adb exec-out cat /sdcard/ui.xml | grep -q 'Ad-free Kesit' || { echo "Ad footer did not open plans"; exit 1; }
-# Test the unavailable store and both confirmation screens. Never start a purchase.
-tap_text "Yearly.*" || exit 1
-sleep 1; shot 22g-yearly
-tap_text "Continue .*year" || exit 1
-sleep 3; shot 22h-no-offer
-adb shell am force-stop "$PKG"
-adb shell run-as "$PKG" touch no_backup/sample-plans || exit 1
-timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --es screen settings || exit 1
-sleep 6
-tap_text "Remove ads" || exit 1
-sleep 2
-tap_text "Continue .*month" || exit 1
-sleep 2; shot 22i-monthly-confirm
-adb shell input keyevent BACK; sleep 2
-tap_text "Yearly.*" || exit 1
-sleep 1
-tap_text "Continue .*year" || exit 1
-sleep 2; shot 22j-yearly-confirm
-tap_text "I have read the terms.*" || exit 1
-sleep 1; shot 22k-yearly-ready
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 &&
-  adb exec-out cat /sdcard/ui.xml | grep -q 'Subscribe .*year' || { echo "Missing annual confirmation"; exit 1; }
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || exit 1
+if adb exec-out cat /sdcard/ui.xml | grep -q 'Remove ads'; then
+  echo "Unexpected ad in reader"; exit 1
+fi
 # Verify Turkish labels at the larger font scale, then restore emulator defaults.
 adb shell am force-stop "$PKG"
 adb shell settings put system font_scale 1.3
@@ -359,19 +349,45 @@ if tap_text "Bildirimler"; then
   sleep 2; shot 22l-notifications-tr
   adb shell input keyevent BACK; sleep 2
 fi
-if tap_text "Reklamları kaldır"; then
-  sleep 2; shot 22m-subscribe-tr
-  if tap_text "Devam et .*"; then
-    sleep 2; shot 22n-confirm-tr
-  fi
-fi
+# Reopen setup after a previous notification denial. Accept only the emulator permission prompt.
+adb shell am force-stop "$PKG"
+adb shell settings put system font_scale 1.0
+adb shell pm revoke "$PKG" android.permission.POST_NOTIFICATIONS
+adb shell pm clear-permission-flags "$PKG" android.permission.POST_NOTIFICATIONS user-fixed || exit 1
+adb shell pm set-permission-flags "$PKG" android.permission.POST_NOTIFICATIONS user-set || exit 1
+timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --es screen settings || exit 1
+sleep 6
+adb shell input swipe 480 1650 480 600 430
+sleep 2
+tap_text "Hakkında" || exit 1
+sleep 2; shot 22m-about-tr
+tap_text "İlk kurulumu ve turu yeniden aç" || exit 1
+sleep 2; shot 22n-welcome-tr
+tap_text "Sonraki" || exit 1
+sleep 2
+tap_text "Sonraki" || exit 1
+sleep 2; shot 22o-balanced-tr
+tap_text "Kompakt" || exit 1
+sleep 1; shot 22p-compact-tr
+tap_text "Okumaya başla" || exit 1
+sleep 3; capture_screen 22q-notification-permission
+tap_text "Allow|İzin ver" || exit 1
+sleep 10; shot 22r-tour-menu
+tap_text "Sonraki" || exit 1
+sleep 2; shot 22s-tour-country
+tap_text "Sonraki" || exit 1
+sleep 3; shot 22t-tour-save
+tap_text "Kaydet"
+sleep 2; shot 22u-tour-like
+tap_text "Haberi beğen"
+sleep 2; shot 22v-tour-saved
 adb shell am force-stop "$PKG"
 adb shell settings put system font_scale 1.0
 adb shell cmd locale set-app-locales "$PKG" --user 0 --locales "''"
 adb shell cmd uimode night no
 sleep 2
 # Exercise the actual non-debuggable GitHub APK over the debug install too.
-timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate no_backup/sample-plans || exit 1
+timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate || exit 1
 trap - EXIT
 if [ -f Kesit_x86_64.apk ]; then
   adb shell am force-stop "$PKG"

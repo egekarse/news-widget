@@ -1,6 +1,6 @@
 # Kesit User Agreement and Terms of Use
 
-Version 1.3 · Last updated: 18 December 2026
+Version 1.4 · Last updated: 20 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -22,14 +22,12 @@ In this Agreement and in the other texts relating to Kesit, the following terms 
 - **AI Summary:** a short summary that Kesit automatically generates from the publicly available text of a news item using an artificial intelligence model.
 - **Translation:** a news item in a foreign language as automatically translated into Turkish by a translation model running on the User's device.
 - **In-App Browser:** the browser view within Kesit in which news items are opened on the Source's website.
-- **Ad:** an advertisement displayed in Kesit and served by a third-party advertising network.
-- **Kesit Ad-Free:** the paid option which, when purchased by the User through Google Play as a monthly or annual subscription, ensures that Ads are not displayed in Kesit for the duration of the subscription.
 
 ## 3. Conclusion of the Agreement
 
 3.1. The User concludes this Agreement by confirming, when opening Kesit for the first time, that they have read and accepted it. The current text of the Agreement is accessible at all times in Kesit under Settings > About > Legal information and at [WEBSITE]/en/kosullar, and may be stored and printed by the User.
 
-3.2. Information on the processing of personal data does not form part of this Agreement; it is provided separately in the KVKK Information Notice and the Privacy Policy. The explicit consent requested for personalised Ads is independent of this Agreement and is not a condition for using Kesit.
+3.2. Information on the processing of personal data does not form part of this Agreement; it is provided separately in the KVKK Information Notice and the Privacy Policy.
 
 ## 4. Nature of Kesit
 
@@ -37,7 +35,7 @@ In this Agreement and in the other texts relating to Kesit, the following terms 
 
 4.2. Kesit displays Third-Party Content by stating the name of the Source and providing a link to the Source. The full news item is located on the Source's own website. Kesit does not provide access to content that the Source makes subject to a paid subscription or membership.
 
-4.3. The core features of Kesit are free of charge. Kesit is supported by Ads. Kesit Ad-Free is a paid subscription governed by Article 12 of this Agreement and by the Kesit Ad-Free Subscription Terms and Preliminary Information Form.
+4.3. Kesit is free. It offers no in-app purchases or paid subscriptions.
 
 ## 5. Conditions of use
 
@@ -53,7 +51,7 @@ In this Agreement and in the other texts relating to Kesit, the following terms 
 
 6.3. The User is obliged to keep their Account login details confidential and to notify the Developer upon becoming aware that an action has been taken in their Account without their knowledge. Each Account may be used by one person only.
 
-6.4. The User may delete their Account at any time in Kesit via Settings > Account > Delete my account, or by the method described on the page at [WEBSITE]/en/hesap-silme. After identity verification and successful deletion, Synced Data is removed from active systems. Backup retention and records kept for legal obligations are described in the Privacy Policy and the account deletion notice. Clear app data or uninstall Kesit to remove local copies. Deleting an Account does not cancel a Google Play subscription.
+6.4. The User may delete their Account at any time in Kesit via Settings > Account > Delete my account, or by the method described on the page at [WEBSITE]/en/hesap-silme. After identity verification and successful deletion, Synced Data is removed from active systems. Backup retention and records kept for legal obligations are described in the Privacy Policy and the account deletion notice. Clear app data or uninstall Kesit to remove local copies.
 
 6.5. Accounts that have not been logged into at all for 24 months, and email Accounts that have not been verified within 30 days of being opened, are deleted in the periodic deletion process set out in the Privacy Policy.
 
@@ -86,29 +84,19 @@ In this Agreement and in the other texts relating to Kesit, the following terms 
 The User agrees not to do any of the following when using Kesit:
 
 - query Kesit or the server services used by Kesit with automated tools at an intensity exceeding normal use, or use them in a way that disrupts the operation of the service;
-- attempt to circumvent or disable Kesit's security measures, the display of Ads or the verification of Kesit Ad-Free;
+- attempt to circumvent or disable Kesit's security measures,
 - distribute modified or unauthorised versions of Kesit;
 - decompile, reproduce or modify Kesit's software except in the cases permitted by Law No. 5846 on Intellectual and Artistic Works;
-- generate artificial clicks on or impressions of Ads on their own behalf or on behalf of others;
+
 - use Kesit for any purpose contrary to the legislation in force.
 
-## 11. Ads
+## 11. Advertising
 
-11.1. In the free version of Kesit, Ads are displayed through the Google AdMob advertising network. Ads are displayed with the label "Ad" so that they are clearly distinguishable from the news feed.
+Kesit displays no ads in this version. Source websites manage any ads on their own pages.
 
-11.2. If the User gives explicit consent to personalised advertising, Ads may be selected according to their interests. A User who does not give explicit consent, or who withdraws their consent, is shown non-personalised Ads; this does not restrict any feature of Kesit. Accepting the Agreement does not constitute explicit consent to personalised advertising. This option is off by default. The User may opt in separately on first launch or under Settings > About > Ad privacy choices and withdraw consent there at any time.
+## 12. Paid services
 
-11.3. The content of Ads is the responsibility of the advertisers. Purchases made and relationships entered into on websites reached through Ads are between the User and the relevant advertiser.
-
-## 12. Kesit Ad-Free
-
-12.1. Kesit Ad-Free is offered as a monthly or annual subscription through Google Play's in-app purchase system and, unless cancelled by the User, renews automatically for the same period at the end of each period. The scope and term of the subscription and its price inclusive of taxes are shown on the purchase screen before the purchase.
-
-12.2. Payment is collected by Google Play using the payment method registered in the User's Google account. The Developer does not see or store the User's card or payment details.
-
-12.3. The rights and obligations relating to the subscription, the right of withdrawal, renewal, price changes, cancellation and refund conditions are governed by the Kesit Ad-Free Subscription Terms and Preliminary Information Form. This form is accessible from the purchase screen and at [WEBSITE]/en/abonelik.
-
-12.4. A Kesit Ad-Free subscription is linked to the Google account used for the purchase and can be restored on devices signed in to Google Play with the same Google account. A Kesit Account is not required to use Kesit Ad-Free.
+This version of Kesit does not request payment details or start a recurring service. Any future paid service will require separate information and approval from the User.
 
 ## 13. Intellectual property
 
@@ -120,15 +108,15 @@ The User agrees not to do any of the following when using Kesit:
 
 ## 14. Changes to and interruption of the service
 
-14.1. The Developer may improve, change or remove Kesit's features. A change that narrows the scope of Kesit Ad-Free to the User's detriment does not apply to the subscription period for which the User has paid.
+14.1. The Developer may improve, change or remove Kesit's features.
 
 14.2. The operation of Kesit depends on the services of Sources, Google and other service providers, and on the internet connection. Owing to interruptions, changes or access restrictions affecting these services, some news items or features may become temporarily or permanently unavailable.
 
-14.3. If the Developer decides to discontinue Kesit entirely, the Developer announces this at least 30 days in advance within Kesit and at [WEBSITE]. In that case, subscriptions are not renewed and, for subscriptions that have not expired, the portion of the fee paid that corresponds to the remaining term is refunded.
+14.3. If the Developer decides to discontinue Kesit entirely, the Developer announces this at least 30 days in advance within Kesit and at [WEBSITE].
 
 ## 15. Termination of the Agreement
 
-15.1. The User may terminate the Agreement at any time by uninstalling Kesit from their device and, if they have one, deleting their Account. A Kesit Ad-Free subscription is cancelled through Google Play.
+15.1. The User may terminate the Agreement at any time by uninstalling Kesit from their device and, if they have one, deleting their Account.
 
 15.2. If the User acts in breach of Article 10 of this Agreement, the Developer may suspend or delete the User's Account in proportion to the nature of the breach. If the breach is capable of being remedied, the Developer first notifies the User at the email address in their Account and grants them a reasonable period to remedy the breach.
 
@@ -136,7 +124,7 @@ The User agrees not to do any of the following when using Kesit:
 
 16.1. The Developer shall develop and provide Kesit with due care. It is not guaranteed that Kesit will operate without interruption or error, that any particular news item will appear in Kesit, or that Third-Party Content will be accurate.
 
-16.2. The Developer is not liable for damage arising from Third-Party Content, from decisions made on the basis of AI Summaries or Translations, from Source websites, from the products and services of advertisers, or from problems with the User's device or internet connection, unless such damage results from the Developer's fault.
+16.2. The Developer is not liable for damage arising from Third-Party Content, from decisions made on the basis of AI Summaries or Translations, from Source websites, or from problems with the User's device or internet connection, unless such damage results from the Developer's fault.
 
 16.3. Nothing in this Article limits the Developer's liability arising from intent or gross negligence, the Developer's liabilities that cannot be limited by contract under Turkish Code of Obligations No. 6098 and Law No. 6502 on Consumer Protection, or the User's statutory rights.
 
@@ -148,7 +136,7 @@ The User's personal data is processed in accordance with Law No. 6698 on the Pro
 
 18.1. The Developer may amend this Agreement owing to changes in legislation, changes in Kesit's features or security requirements.
 
-18.2. Amendments that narrow the User's rights or introduce new obligations are notified within Kesit at least 15 days before they enter into force, and the User is asked to approve the new text when they next open Kesit. A User who does not accept the amendment may terminate the Agreement in accordance with Article 15.1; in that case, the fee corresponding to the remaining term of an unexpired Kesit Ad-Free subscription is refunded.
+18.2. Amendments that narrow the User's rights or introduce new obligations are notified within Kesit at least 15 days before they enter into force, and the User is asked to approve the new text when they next open Kesit. A User who does not accept the amendment may terminate the Agreement in accordance with Article 15.1.
 
 18.3. Typographical corrections and amendments that do not affect the User's rights enter into force on the date on which the current text is published.
 

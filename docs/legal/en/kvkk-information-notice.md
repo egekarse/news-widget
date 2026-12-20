@@ -1,6 +1,6 @@
 # Kesit KVKK Information Notice
 
-Version 1.0 · Last updated: 17 December 2026
+Version 1.1 · Last updated: 20 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -16,21 +16,17 @@ This Information Notice has been prepared to inform persons who use Kesit, pursu
 
 **Persons who open an Account:** Full name (identity), email address (contact), Firebase user ID, login method and, for Google sign-in, Google account ID and profile photo link (transaction security), together with Kesit settings, saved news items and interest scores (customer transaction), are processed for the purpose of opening the Account, enabling login and restoring this data on a new device, on the legal ground of conclusion or performance of a contract under KVKK Art. 5(2)(c).
 
-**Kesit Ad-Free subscribers:** The order number, purchase verification token, subscription type, amount, date, country and subscription status transmitted by Google Play (customer transaction) are processed on the legal ground under Art. 5(2)(c) for the purpose of establishing, verifying, restoring and managing the subscription, and on the legal ground of legal obligation under Art. 5(2)(ç) for the purpose of retaining sales records in accordance with tax legislation.
-
-**Users to whom Ads are displayed:** Google AdMob, which serves Ads in the free version of Kesit, processes your device's advertising ID, your IP address and the approximate location derived from it, your device information and your Ad interactions on the legal grounds under KVKK Art. 5(2)(c) and (f) for the purpose of displaying non-personalised Ads, measurement and fraud prevention; and, for the purpose of displaying personalised Ads based on your interests, solely on the basis of the explicit consent you may give under KVKK Art. 5(1). The record of your advertising preference (random consent ID, your preference, text version and date; marketing) is processed on the legal grounds under Art. 5(2)(ç) and (e) for the purpose of applying and proving your preference.
-
 **Persons who apply to the Developer or submit notifications:** Full name, contact details, and the contents of applications and correspondence (identity, contact, request/complaint management) are processed for the purpose of responding to applications, on the legal grounds of legal obligation under Art. 5(2)(ç) and performance of a contract under (c).
 
 All of the data above may also be processed on the legal ground under Art. 5(2)(e) for the purpose of protecting rights in the event of a dispute, and on the legal grounds under Art. 5(2)(a) and (ç) in the event of lawful requests by competent authorities.
 
 ## 3. Method of collection
 
-Your personal data is collected in electronic form, by fully or partly automated means, from the information you enter into Kesit, from records generated automatically on your device while you use Kesit, from the Google account you choose for login, from Google Play and from the correspondence you send to the Developer.
+Your personal data is collected in electronic form, by fully or partly automated means, from the information you enter into Kesit, from records generated automatically on your device while you use Kesit, from the Google account you choose for login and from the correspondence you send to the Developer.
 
 ## 4. Recipients and purposes of transfer
 
-Your personal data may be transferred, limited to the purposes and legal grounds above, to Google LLC (Firebase), which provides hosting, authentication, data storage, security and AI Summary generation services, as data processor; to Google LLC (Google AdMob) for the display of Ads and to Google Play for the management of the subscription, as independent data controllers; to the email service provider for support correspondence; to competent public authorities and institutions and judicial bodies for the fulfilment of legal obligations; and to legal and financial advisers for obtaining legal and financial advice.
+Your personal data may be transferred, limited to the purposes and legal grounds above, to Google LLC (Firebase), which provides hosting, authentication, data storage, security and AI Summary generation services, as data processor; to the email service provider for support correspondence; to competent public authorities and institutions and judicial bodies for the fulfilment of legal obligations; and to legal and financial advisers for obtaining legal and financial advice.
 
 Transfers to Google abroad require a separate legal basis under Article 9 of the KVKK. [BEFORE PUBLICATION: For each service specify the actual recipient, destination, verified transfer mechanism and available safeguards. Confirm execution and notification before relying on a standard contract.]
 

@@ -60,7 +60,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 object Ads {
     const val NATIVE_UNIT = BuildConfig.ADMOB_NATIVE_UNIT
     /** Lists show an ad after every this many stories. */
-    const val EVERY = 7
 
     val personalised = MutableStateFlow(false)
     val ready = MutableStateFlow(false)
@@ -90,7 +89,7 @@ object Ads {
 
     fun showPrivacyOptions(activity: Activity) = UserMessagingPlatform.showPrivacyOptionsForm(activity) { consentRevision.value++ }
 
-    fun shows(): Boolean = ready.value && !Premium.adFree.value && consent?.canRequestAds() == true
+    fun shows(): Boolean = ready.value && !PlayBilling.adFree.value && consent?.canRequestAds() == true
 }
 
 private val LocalAdBuffer = androidx.compose.runtime.compositionLocalOf<AdBuffer<NativeAd>?> { null }
@@ -118,7 +117,7 @@ private fun loadNextAd(context: Context, personalised: Boolean, done: (NativeAd?
 internal fun provideNativeAds(active: Boolean): androidx.compose.runtime.ProvidedValue<AdBuffer<NativeAd>?> {
     val context = LocalContext.current
     val ready by Ads.ready.collectAsState()
-    val adFree by Premium.adFree.collectAsState()
+    val adFree by PlayBilling.adFree.collectAsState()
     val personalised by Ads.personalised.collectAsState()
     val revision by Ads.consentRevision.collectAsState()
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current

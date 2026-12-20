@@ -104,7 +104,7 @@ Seçilen ülkenin yayınları, en yeniden en eskiye.
 
 [Motor1 Türkiye](<https://tr.motor1.com/rss/news/all/>) · [Oto Ajanda](<https://www.otoajanda.com/feed/>) · [Otomobil](<https://www.otomobil.com.tr/feed/>) · [Otomobil Tutkunu](<https://www.otomobiltutkunu.com/feed/>) · [Otohaber](<https://www.otohaber.com.tr/rss/anasayfa.xml>) · [Otomobil Gazetesi](<https://news.google.com/rss/search?q=site%3Aotomobilgazetesi.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr>) · [arabam.com](<https://www.arabam.com/blog/feed/>) · [Dolubatarya](<https://news.google.com/rss/search?q=site%3Adolubatarya.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr>)
 
-### Girişimler
+### Girişimcilik
 
 [egirişim](<https://egirisim.com/feed/>) · [Webrazzi](<https://webrazzi.com/feed/>) · [Girişim Haber](<https://www.girisimhaber.com/syndication.axd>) · [Swipeline](<https://news.google.com/rss/search?q=site%3Aswipeline.co+when%3A14d&hl=tr&gl=TR&ceid=TR:tr>) · [FounderN](<https://foundern.com/feed/>) · [Girişimci Kafası](<https://www.girisimcikafasi.com/feed/>)
 

@@ -27,7 +27,6 @@ Yalnızca başvurunuz için gerekli bilgileri paylaşın. Şifre, doğrulama kod
 
 - [ ] Kesit Hesabı sahibiyim
 - [ ] Kesit'i Hesap açmadan kullanıyorum
-- [ ] Reklamsız Kesit abonesiyim veya abone oldum
 - [ ] Geliştiriciyle yazıştım veya bildirimde bulundum
 - [ ] Diğer: ............................................
 

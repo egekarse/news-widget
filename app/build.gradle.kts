@@ -19,6 +19,8 @@ val articleHost = providers.gradleProperty("articleHost")
     .orElse(providers.environmentVariable("KESIT_ARTICLE_HOST")).getOrElse("")
 require(articleHost.isEmpty() || articleHost.matches(Regex("""[a-z0-9][a-z0-9-]{1,28}[a-z0-9]\.web\.app""")))
 
+// The launch edition ships without advertising, consent or subscription SDKs.
+val monetized = providers.gradleProperty("kesitMonetized").orNull == "true"
 val sampleAppId = "ca-app-pub-3940256099942544~3347511713"
 val sampleNativeId = "ca-app-pub-3940256099942544/2247696110"
 val playAppId = providers.gradleProperty("admobAppId").getOrElse(sampleAppId)
@@ -43,8 +45,8 @@ android {
         buildConfigField("String", "ARTICLE_HOST", "\"$articleHost\"")
         manifestPlaceholders["articleLinksEnabled"] = articleHost.isNotEmpty()
         manifestPlaceholders["articleHost"] = articleHost.ifEmpty { "pulse-9353c.firebaseapp.com" }
-        manifestPlaceholders["admobAppId"] = sampleAppId
-        buildConfigField("String", "ADMOB_NATIVE_UNIT", "\"$sampleNativeId\"")
+        if (monetized) manifestPlaceholders["admobAppId"] = sampleAppId
+        if (monetized) buildConfigField("String", "ADMOB_NATIVE_UNIT", "\"$sampleNativeId\"")
         // Phones (arm64) and the test emulator only, to keep the voice engine's native code small.
         if (!providers.gradleProperty("githubApks").isPresent) ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
@@ -74,7 +76,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        // GitHub has release-mode rendering but keeps the updater and test ads.
+        // GitHub has release-mode rendering but keeps the updater.
         create("github") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
@@ -82,10 +84,11 @@ android {
             matchingFallbacks += "release"
         }
         getByName("release") {
-            manifestPlaceholders["admobAppId"] = playAppId
-            buildConfigField("String", "ADMOB_NATIVE_UNIT", "\"$playNativeId\"")
+            if (monetized) manifestPlaceholders["admobAppId"] = playAppId
+            if (monetized) buildConfigField("String", "ADMOB_NATIVE_UNIT", "\"$playNativeId\"")
         }
     }
+    sourceSets.getByName("main").java.srcDir(if (monetized) "src/monetized/java" else "src/free/java")
     sourceSets.getByName("github") {
         java.srcDir("src/debug/java")
         manifest.srcFile("src/debug/AndroidManifest.xml")
@@ -97,6 +100,14 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     sourceSets.getByName("main").assets.srcDir(rootProject.file("docs/legal"))
+    if (!monetized) androidResources.ignoreAssetsPatterns += listOf(
+        "consent-personalised-ads.md", "acik-riza-kisisellestirilmis-reklam.md",
+        "subscription-terms.md", "abonelik-kosullari.md",
+    )
+}
+
+androidComponents.onVariants { variant ->
+    if (monetized) variant.sources.manifests.addStaticManifestFile("src/monetized/AndroidManifest.xml")
 }
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
@@ -123,10 +134,11 @@ dependencies {
     // Translation of foreign news into Turkish, on the phone (language packs download on Wi-Fi).
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")
-    // Ads (Google test ads until Pulse has its own AdMob account), consent, and the ad-free subscription.
-    implementation("com.google.android.gms:play-services-ads:25.5.0")
-    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
-    implementation("com.android.billingclient:billing-ktx:8.0.0")
+    if (monetized) {
+        implementation("com.google.android.gms:play-services-ads:25.5.0")
+        implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+        implementation("com.android.billingclient:billing-ktx:8.0.0")
+    }
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")

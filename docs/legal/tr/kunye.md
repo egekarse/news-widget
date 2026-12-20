@@ -13,10 +13,8 @@ Bu sayfa, 5651 sayılı İnternet Ortamında Yapılan Yayınların Düzenlenmesi
 ## Hukuki metinler
 
 - Kullanıcı Sözleşmesi ve Kullanım Koşulları: [WEB ADRESİ]/kosullar
-- Reklamsız Kesit Abonelik Koşulları ve Ön Bilgilendirme Formu: [WEB ADRESİ]/abonelik
 - Gizlilik Politikası: [WEB ADRESİ]/gizlilik
 - KVKK Aydınlatma Metni: [WEB ADRESİ]/kvkk
-- Kişiselleştirilmiş Reklam İçin Açık Rıza Metni: [WEB ADRESİ]/reklam-rizasi
 - Hesap ve verilerin silinmesi: [WEB ADRESİ]/hesap-silme
 - KVKK başvuru formu: [WEB ADRESİ]/kvkk-basvuru
 

@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 /** Version the legal decisions separately from app releases and never infer consent from sign-in. */
 internal object Decisions {
     // Keep the existing ad decision when only the account terms change.
-    private fun version(key: String) = if (key == "ads" || key == "preview_ads") "1.2" else "1.3"
+    private fun version(key: String) = if (key == "ads" || key == "preview_ads") "1.2" else "1.4"
     fun prefs(ctx: Context) = ctx.getSharedPreferences("legal", Context.MODE_PRIVATE)
     fun record(ctx: Context, name: String, granted: Boolean) {
         prefs(ctx).edit()
@@ -74,12 +74,10 @@ internal fun AdPreferences() {
     var picked by remember { mutableStateOf(Decisions.value(context, adKey) == true) }
     AdChoice(picked) { choice ->
         Decisions.record(context, adKey, choice)
-        Ads.personalised.value = !testDistribution && choice
+        monetization?.personalise(!testDistribution && choice)
         picked = choice
     }
-    if (activity != null && Ads.privacyOptionsRequired()) {
-        TextButton(onClick = { Ads.showPrivacyOptions(activity) }) { Text(stringResource(R.string.google_privacy)) }
-    }
+    if (activity != null) monetization?.privacyOptions(activity)
 }
 
 /** Preview acknowledgements never count as a Play agreement or ad consent. */
@@ -87,11 +85,11 @@ internal fun AdPreferences() {
 internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val activity = androidx.activity.compose.LocalActivity.current
-    val subscribed by Premium.adFree.collectAsState()
+    val subscribed = isSubscribed()
     val smoke = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "smoke-gate").isFile }
     val key = if (testDistribution) "preview_v3" else "terms"
     var terms by remember { mutableStateOf(smoke || Decisions.value(ctx, key) == true) }
-    var ads by remember { mutableStateOf(smoke || Decisions.value(ctx, adKey) != null) }
+    var ads by remember { mutableStateOf(monetization == null || smoke || Decisions.value(ctx, adKey) != null) }
     val user by Account.user.collectAsState()
     var account by rememberSaveable { mutableStateOf(false) }
     val registrationLink by Account.registrationLink.collectAsState()
@@ -105,8 +103,7 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
             return
         }
         LaunchedEffect(activity, subscribed) {
-            Ads.personalised.value = !testDistribution && Decisions.value(ctx, adKey) == true
-            if (!subscribed && activity != null) Ads.start(activity)
+            if (!subscribed && activity != null) monetization?.startAds(activity, !testDistribution && Decisions.value(ctx, adKey) == true)
         }
         content()
         return

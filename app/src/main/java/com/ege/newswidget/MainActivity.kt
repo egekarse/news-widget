@@ -179,7 +179,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        Premium.refresh(applicationContext)
+        monetization?.refresh(applicationContext)
         Distribution.resume(this)
     }
 
@@ -198,7 +198,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        Premium.start(this)
+        monetization?.start(this)
         Account.loadRegistration(this)
         if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let { Account.receiveRegistration(it) }
         if (savedInstanceState == null) {
@@ -482,8 +482,8 @@ private fun Background(s: AppSettings) {
         requesting = false
         if (it && s.breaking) Breaking.checkNow(context)
     }
-    LaunchedEffect(s.breaking, s.digest) {
-        if (!s.askedNotif && (s.breaking || s.digest)) {
+    LaunchedEffect(s.wantsAlerts()) {
+        if (!s.askedNotif && s.wantsAlerts()) {
             if (Build.VERSION.SDK_INT >= 33 && !Breaking.canNotify(context)) {
                 requesting = true
                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -491,7 +491,7 @@ private fun Background(s: AppSettings) {
             context.editApp { it.copy(askedNotif = true) }
         }
     }
-    if (!requesting && (s.askedNotif || (!s.breaking && !s.digest))) BatteryPrompt(s)
+    if (!requesting && (s.askedNotif || !s.wantsAlerts())) BatteryPrompt(s)
     LaunchedEffect(s.adBlock) {
         if (s.adBlock) AdBlock.schedule(context.applicationContext)
     }
@@ -735,12 +735,12 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(u.email, style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(when {
-                        proof != null -> R.string.delete_account_text
+                        proof != null -> if (monetization == null) R.string.delete_without_plan else R.string.delete_account_text
                         needsPassword -> R.string.delete_password_info
                         else -> R.string.delete_google_info
                     }))
-                    if (proof != null) {
-                        OutlinedButton(enabled = !busy, onClick = { playError = !openSubscriptions(context) },
+                    if (proof != null && monetization != null) {
+                        OutlinedButton(enabled = !busy, onClick = { playError = !monetization.openSubscriptions(context) },
                             modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel_subscription)) }
                         if (playError) Hint(stringResource(R.string.manage_failed))
                     }
@@ -918,7 +918,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
     var showPlans by rememberSaveable { mutableStateOf(false) }
     val openPlans = remember { { showPlans = true } }
-    if (showPlans && opened == null && digestTarget == null) {
+    if (monetization != null && showPlans && opened == null && digestTarget == null) {
         AppSheet(
             onDismissRequest = { showPlans = false },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -928,12 +928,12 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     Text(stringResource(R.string.ad_free_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                     TextButton(onClick = { showPlans = false }) { Text(stringResource(R.string.done_legal)) }
                 }
-                AdFreeSection()
+                monetization.Plans()
             }
         }
     }
-    var tour by rememberSaveable { mutableStateOf(if (firstTour) 0 else -1) }
-    LaunchedEffect(screen, opened) { if (screen != Screen.NEWS || opened != null) tour = -1 }
+    var tour by rememberSaveable { mutableStateOf(if (firstTour) TourStep.MENU else null) }
+    LaunchedEffect(screen, opened) { if (screen != Screen.NEWS || opened != null) tour = null }
     var topicId by rememberSaveable { mutableStateOf(s.topics.firstOrNull() ?: "TOP") }
     var replay by rememberSaveable { mutableStateOf(false) }
     if (replay && opened == null && digestTarget == null) {
@@ -941,7 +941,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         WelcomeScreen(s) {
             topicId = s.topics.firstOrNull() ?: "TOP"
             screen = Screen.NEWS
-            tour = 0
+            tour = TourStep.MENU
             replay = false
         }
         return
@@ -983,7 +983,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     LaunchedEffect(opened, forceReader, digestTarget) {
         if (opened != null || digestTarget != null) { showPlans = false; replay = false; drawer.snapTo(DrawerValue.Closed) }
         if (digestTarget != null) {
-            tour = -1
+            tour = null
             inboxFocus = digestTarget
             screen = Screen.INBOX
             onOpened()
@@ -1004,7 +1004,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         }
     }
 
-    Distribution.Startup(s, screen == Screen.NEWS && opened == null && digestTarget == null && tour < 0 && !showPlans && drawer.isClosed)
+    Distribution.Startup(s, screen == Screen.NEWS && opened == null && digestTarget == null && tour == null && !showPlans && drawer.isClosed)
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
@@ -1079,24 +1079,28 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             Briefing.state.map { it != null }.distinctUntilChanged()
         }.collectAsState(initial = Briefing.state.value != null)
         val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS
-        fun moveTour(next: Int) {
-            tour = if (next == 1 && (topic.id == ForYou.ID || topic.id == WORLD_TOPIC)) (if (tour == 0) 2 else 0) else next
-        }
-        val spot = remember(tour, screen, topic.id) {
-            if (tour < 0 || screen != Screen.NEWS) null
-            else TourSpotlight(tour) { moveTour(tour + 1) }
+        val steps = remember(topic.id, s.personalize) { tourSteps(topic.id, s.personalize) }
+        val spot = remember(tour, screen, steps) {
+            val active = tour
+            if (active == null || screen != Screen.NEWS) null
+            else {
+                // The user can switch to a feed without country tabs or disable personalisation.
+                val step = steps.first { it.ordinal >= active.ordinal }
+                TourSpotlight(step, steps) { tour = steps.getOrNull(steps.indexOf(step) + 1) }
+            }
         }
         var menuTried by remember { mutableStateOf(false) }
         LaunchedEffect(drawer.isOpen, tour) {
-            if (tour == 0 && drawer.isOpen) menuTried = true
+            if (tour == TourStep.MENU && drawer.isOpen) menuTried = true
             if (menuTried && !drawer.isOpen) {
                 menuTried = false
-                if (tour == 0) moveTour(1)
+                if (tour == TourStep.MENU) spot?.advance?.invoke()
             }
         }
         val adScreen = screen != Screen.SETTINGS && screen != Screen.ACCOUNT && screen != Screen.INBOX
         androidx.compose.runtime.CompositionLocalProvider(
-            LocalTour provides spot, LocalShowPlans provides openPlans, provideNativeAds(active = adScreen),
+            *listOfNotNull(LocalTour provides spot, LocalShowPlans provides openPlans,
+                monetization?.provideAds(active = adScreen)).toTypedArray(),
         ) {
         Column(Modifier.fillMaxSize().imePadding().spotlight(spot)) {
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
@@ -1147,7 +1151,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     }
                 }
             }
-            if (spot != null) FeedGuide(spot, drawer.isOpen, ::moveTour)
+            if (spot != null) FeedGuide(spot, drawer.isOpen) { tour = it }
             NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
             if (bottom) {
                 // Keep all four destination names readable at narrow widths and large font scales.
@@ -1163,7 +1167,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         Triple(Screen.SETTINGS, R.drawable.ic_settings, R.string.settings),
                     ).forEach { (target, icon, label) ->
                         NavigationBarItem(
-                            modifier = Modifier.tourFocus(if (target == Screen.SAVED) 4 else -1),
+                            modifier = Modifier.tourFocus(if (target == Screen.SAVED) TourStep.LIBRARY else null),
                             selected = screen == target,
                             onClick = {
                                 if (target == Screen.SETTINGS && screen == target) settingsPage = null
@@ -1245,7 +1249,7 @@ private fun NewsScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(modifier = Modifier.tourFocus(0), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
+                    IconButton(modifier = Modifier.tourFocus(TourStep.MENU), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
                 },
                 actions = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1283,10 +1287,10 @@ private fun NewsScreen(
                                     modifier = Modifier.padding(horizontal = 3.dp).bringIntoViewRequester(bring),
                                     leadingIcon = { CountryMark(r) }, label = { Text(regionName(r)) })
                             }
-                            val countryTour = LocalTour.current?.takeIf { it.step == 1 }
+                            val countryTour = LocalTour.current?.takeIf { it.step == TourStep.COUNTRY }
                             var adding by remember { mutableStateOf(false) }
                             fun closeCountries() { adding = false; countryTour?.advance?.invoke() }
-                            IconButton(modifier = Modifier.tourFocus(1), onClick = { adding = true }) {
+                            IconButton(modifier = Modifier.tourFocus(TourStep.COUNTRY), onClick = { adding = true }) {
                                 Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
                             }
                             if (adding) AddCountryDialog(s.tabs(), onDismiss = ::closeCountries) { r ->
@@ -1634,8 +1638,8 @@ private fun ArticleList(
     }
     val current = split ?: return
     // A later ranking can move the keyed first story below the viewport.
-    // Keep the same target for both the menu and bookmark tutorial steps.
-    val guiding = LocalTour.current?.step.let { it == 2 || it == 3 }
+    // Keep the same target for both the bookmark and heart steps.
+    val guiding = LocalTour.current?.step.let { it == TourStep.SAVE || it == TourStep.LIKE }
     val (stories, quiet) = if (guiding) remember(feed) { current } else current
     val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
     val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|") ||
@@ -1658,7 +1662,7 @@ private fun ArticleList(
                 color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
         }
         itemsIndexed(stories, key = { _, group -> group.first().link },
-            contentType = { index, _ -> if ((index + 1) % Ads.EVERY == 0) "withAd" else "story" }) { i, story ->
+            contentType = { index, _ -> if (hasFeedAd(index)) "withAd" else "story" }) { i, story ->
             val a = story.first()
             ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, s.personalize,
                 remember(story) { story.drop(1) }, s.showImages, s.density,
@@ -1667,7 +1671,7 @@ private fun ArticleList(
                 Text(stringResource(R.string.more_today), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.fillMaxWidth().padding(16.dp))
             }
-            if ((i + 1) % Ads.EVERY == 0) NativeAdSlot(footerAlignment = Alignment.CenterHorizontally)
+            if (hasFeedAd(i)) monetization?.FeedAd()
         }
         if (quiet.isNotEmpty()) {
             item {
@@ -1758,7 +1762,7 @@ private fun ArticleRow(
                     maxLines = if (fullTitle) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
                     onTextLayout = { if (!fullTitle) clipped = it.hasVisualOverflow },
                     color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                if (image != null && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.25f && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) {
+                if (image != null && supportsStoryThumbnail()) {
                     AsyncImage(
                         model = image, contentDescription = null, contentScale = ContentScale.Crop,
                         modifier = Modifier.padding(start = 12.dp).size(width = 78.dp, height = 66.dp)
@@ -1843,10 +1847,9 @@ private fun ArticleRow(
                 fun finishMenu() {
                     menu = false
                     follow = false
-                    if (articleTour?.step == 2) articleTour.advance()
                 }
                 if (follow) FollowDialog(a, ::finishMenu)
-                IconButton(modifier = Modifier.tourFocus(if (guide) 2 else -1), onClick = { menu = true }) {
+                IconButton(onClick = { menu = true }) {
                     Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more), Modifier.offset(y = 5.dp).size(iconSize + 2.dp))
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = ::finishMenu) {
@@ -1881,8 +1884,8 @@ private fun ArticleRow(
                     }
                 }
             }
-            IconButton(modifier = slot.tourFocus(if (guide) 3 else -1), onClick = {
-                if (articleTour?.step == 3) {
+            IconButton(modifier = slot.tourFocus(if (guide) TourStep.SAVE else null), onClick = {
+                if (articleTour?.step == TourStep.SAVE) {
                     if (!saved) actions.toggleSave(a)
                     articleTour.advance()
                 } else actions.toggleSave(a)
@@ -1890,7 +1893,8 @@ private fun ArticleRow(
                 Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
                     stringResource(if (saved) R.string.unsave_article else R.string.save_article), Modifier.size(iconSize + 5.dp))
             }
-            if (personalize) ArticleHeart(a, slot, iconSize, iconOffset = (-5).dp)
+            if (personalize) ArticleHeart(a, slot.tourFocus(if (guide) TourStep.LIKE else null),
+                iconSize, iconOffset = (-5).dp, onGuidedLike = articleTour?.takeIf { it.step == TourStep.LIKE }?.advance)
         }
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -2153,10 +2157,10 @@ private fun AppSettingsScreen(
             run {
                 if (page == null) { Distribution.Prompt(s); SettingsMenu { onPageChange(it) } }
                 if (page == "ACCOUNT") {
-                    SubscriptionManagement()
+                    monetization?.ManagePlan()
                     AccountPage(onBack)
                 }
-                if (page == "PREMIUM") AdFreeSection()
+                if (page == "PREMIUM") monetization?.Plans()
                 if (page == "OUTLETS") {
                     CountrySettings(s) { edit(it) }
                     PreferenceGroup {
@@ -2340,7 +2344,7 @@ private fun AppSettingsScreen(
                     }
                     if (licenses) LicensesDialog { licenses = false }
                 }
-                if (page == "AD_PREFS") AdPreferences()
+                if (monetization != null && page == "AD_PREFS") AdPreferences()
                 if (page == "LEGAL") LegalSection()
                 if (page == "FEEDBACK") FeedbackPage()
             }
@@ -2424,13 +2428,13 @@ private val settingsGroups = listOf(
         "FEEDBACK" to R.string.feedback_title,
     ),
 )
-private val aboutRows = listOf(
+private val aboutRows = listOfNotNull(
     "TOUR" to R.string.revisit_setup,
-    "AD_PREFS" to R.string.ad_privacy,
+    ("AD_PREFS" to R.string.ad_privacy).takeIf { monetization != null },
     "LEGAL" to R.string.legal_title,
     "LICENSES" to R.string.licenses,
 )
-private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + ("PREMIUM" to R.string.ad_free_title)).toMap()
+private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + listOfNotNull(("PREMIUM" to R.string.ad_free_title).takeIf { monetization != null })).toMap()
 
 /** Animate only the incoming surface so outgoing screens cannot keep collecting or handling back. */
 @Composable
@@ -2447,8 +2451,8 @@ internal fun Modifier.pageEntrance(route: Any?): Modifier {
 
 @Composable
 private fun SettingsMenu(onOpen: (String) -> Unit) {
-    val subscribed by Premium.adFree.collectAsState()
-    if (!subscribed) {
+    val subscribed = isSubscribed()
+    if (monetization != null && !subscribed) {
         Surface(
             onClick = { onOpen("PREMIUM") },
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),

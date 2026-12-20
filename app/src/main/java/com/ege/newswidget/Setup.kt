@@ -36,19 +36,6 @@ internal fun suggestedRegion(input: String): Region? {
     return Region.entries.firstOrNull { it != Region.WORLD && it.gl.lowercase() == suffix }
 }
 
-@Composable
-internal fun ArticleOpeningPicker(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit) {
-    SectionTitle(stringResource(R.string.open_with))
-    ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { mode ->
-        edit { it.copy(openMode = mode) }
-    })
-    if (s.openMode == OpenMode.READER) {
-        SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { value ->
-            edit { it.copy(readingDefault = value) }
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppTextSizePicker(s: AppSettings, change: (TextSize) -> Unit) {

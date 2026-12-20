@@ -418,7 +418,7 @@ fun ReaderScreen(
         val blocks = (showResult as? ReadResult.Text)?.blocks.orEmpty()
         if (readingMode) blocks.filterIsInstance<Block.Para>() else blocks
     }
-    val breaks = remember(displayedBlocks) { readerAdBreaks(displayedBlocks) }
+    val breaks = remember(displayedBlocks) { if (monetization == null) emptyList() else readerAdBreaks(displayedBlocks) }
 
     Scaffold(
         containerColor = bg,
@@ -591,7 +591,7 @@ fun ReaderScreen(
                             )
                         }
                     }
-                    if (index in breaks) ReaderAd(article)
+                    if (index in breaks) monetization?.ReaderAd(article)
                 }
                 else -> {
                     if (shown.summary.isNotBlank()) item { Text(shown.summary, style = body) }
@@ -681,17 +681,6 @@ private fun ArticleSkeleton(ink: Color, size: Float) {
             }
         }
     }
-}
-
-@Composable
-private fun ReaderAd(article: Article) {
-    // Exercise the footer without a live ad or a click on a creative in the emulator.
-    if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) {
-        AdCard(footerAlignment = Alignment.End) {
-            Text(stringResource(R.string.ad_label), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.labelMedium)
-        }
-    } else NativeAdSlot(footerAlignment = Alignment.End)
 }
 
 @Composable

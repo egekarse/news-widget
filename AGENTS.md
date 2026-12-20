@@ -24,7 +24,7 @@ Kesit is a public Android news app with a home screen widget, meant as a better 
 | AI | `AiSummary.kt` (Gemini sentence selection and bullet summaries, shared Firestore cache) |
 | Translation | `Translate.kt` (ML Kit language-id + on-device translate to Turkish) |
 | Voice | `Speech.kt` (engine choice yazgı → EMA → phone TTS), `YazgiVoice.kt`, `YazgiFiles.kt`, `EmaVoice.kt`, `Voice.kt`, `TurkishText.kt`, `Briefing.kt` (media service, player), `PlayerUi.kt`, `Morning.kt` (shelved) |
-| Money | `Ads.kt` (AdMob native + UMP consent), `Premium.kt` (Play Billing subscription) |
+| Money | `Monetization.kt` and `src/free` by default. AdMob, UMP and Play Billing implementations live in `src/monetized`. |
 | Account | `Account.kt` (sign-in, Firestore sync; `LOCAL_ONLY` keys never sync) |
 | Other | `Updates.kt` (self-updater from GitHub Releases), `Licenses.kt` (+ `assets/licenses`), `NewsWidget.kt` |
 
@@ -54,9 +54,10 @@ Strings: `res/values/strings.xml` (EN) and `res/values-tr/strings.xml` (TR). Eve
 - **Voice:** yazgı-tts-1 female-04 on the phone for all speech (Apache-2.0, attribution in Licenses), EMA and the phone's voice as fallbacks. **No paid TTS.** Non-commercial voice models (e.g. XTTS-v2) never go into the app.
 - **Morning audio briefing is shelved** (Dec 17): `Morning.SHOWN = false` hides it from menu and settings. **Keep its code; don't delete it.** The player bar (app-wide, background play, speed, ±15 s, sleep timer, close) and single-article listening stay.
 - **AI:** only Gemini Flash-Lite on the free tier, only public article text goes to it. Don't add firebase-analytics.
-- **Ads:** AdMob native ads styled like Kesit's cards and marked "Reklam": about every 7th feed item (`Ads.EVERY`) and one between paragraphs (at the end for short articles). At most two in articles of 7,200+ characters with sufficient spacing. **No interstitials, no ads in the widget, notifications or player.** Google UMP consent before ads; non-personalised if declined. **Google's test IDs** (app `ca-app-pub-3940256099942544~3347511713`, native `ca-app-pub-3940256099942544/2247696110`) until Ege gives real ones. The in-app browser's ad blocker is allowed by Play policy (it only bans blocking other apps' ads).
+- **Launch edition ships free of ads and subscriptions.** Keep `kesitMonetized` off by default. Before enabling it, revisit legal texts and store disclosures in both languages. The next two items apply only to that future edition.
+- **Ads:** AdMob native ads styled like Kesit's cards and marked "Reklam": about every 7th feed item (`AD_INTERVAL`) and one between paragraphs (at the end for short articles). At most two in articles of 7,200+ characters with sufficient spacing. **No interstitials, no ads in the widget, notifications or player.** Google UMP consent before ads; non-personalised if declined. **Google's test IDs** (app `ca-app-pub-3940256099942544~3347511713`, native `ca-app-pub-3940256099942544/2247696110`) until Ege gives real ones. The in-app browser's ad blocker is allowed by Play policy (it only bans blocking other apps' ads).
 - **Ad-free subscription:** product `pulse_ad_free`, base plans `monthly` and `yearly` (yearly = 10× monthly, "2 months free"). No one-time purchase. Prices are set in Play Console.
-- **Legal texts** (`docs/legal/tr`, `docs/legal/en`) are wired into the app **only right before release** (to-do list in `docs/HANDOFF.md`).
+- **Legal texts** (`docs/legal/tr`, `docs/legal/en`) are packaged as assets. Final identity, contact and legal review are pending (to-do list in `docs/HANDOFF.md`).
 
 ## How to work here
 

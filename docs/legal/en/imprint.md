@@ -15,10 +15,8 @@ This page contains the identifying information on Kesit's service provider pursu
 ## Legal texts
 
 - User Agreement and Terms of Use: [WEBSITE]/en/kosullar
-- Kesit Ad-Free Subscription Terms and Preliminary Information Form: [WEBSITE]/en/abonelik
 - Privacy Policy: [WEBSITE]/en/gizlilik
 - KVKK Information Notice: [WEBSITE]/en/kvkk
-- Explicit Consent Text for Personalised Ads: [WEBSITE]/en/reklam-rizasi
 - Deletion of Account and data: [WEBSITE]/en/hesap-silme
 - KVKK application form: [WEBSITE]/en/kvkk-basvuru
 

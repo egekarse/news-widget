@@ -25,7 +25,20 @@ import androidx.compose.ui.unit.dp
 
 internal val LocalTour = compositionLocalOf<TourSpotlight?> { null }
 
-internal class TourSpotlight(val step: Int, val advance: () -> Unit) {
+internal enum class TourStep(val title: Int, val hint: Int) {
+    MENU(R.string.topics, R.string.tour_sources),
+    COUNTRY(R.string.countries, R.string.tour_tabs),
+    SAVE(R.string.save_article, R.string.tour_save),
+    LIKE(R.string.like_story, R.string.tour_like),
+    LIBRARY(R.string.nav_saved, R.string.tour_library),
+}
+
+internal fun tourSteps(topic: String, personalize: Boolean) = TourStep.entries.filterNot {
+    (it == TourStep.COUNTRY && (topic == ForYou.ID || topic == WORLD_TOPIC)) ||
+        (it == TourStep.LIKE && !personalize)
+}
+
+internal class TourSpotlight(val step: TourStep, val steps: List<TourStep>, val advance: () -> Unit) {
     var origin by mutableStateOf(Offset.Zero)
     var target by mutableStateOf(Rect.Zero)
     var guide by mutableStateOf(Rect.Zero)
@@ -34,7 +47,7 @@ internal class TourSpotlight(val step: Int, val advance: () -> Unit) {
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-internal fun Modifier.tourFocus(index: Int): Modifier {
+internal fun Modifier.tourFocus(index: TourStep?): Modifier {
     val spot = LocalTour.current ?: return this
     if (spot.step != index) return this
     val owner = remember(spot) { Any() }

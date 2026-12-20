@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -24,7 +25,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun ArticleHeart(article: Article, modifier: Modifier = Modifier, iconSize: Dp = 24.dp, iconOffset: Dp = 0.dp) {
+internal fun ArticleHeart(
+    article: Article, modifier: Modifier = Modifier, iconSize: Dp = 24.dp, iconOffset: Dp = 0.dp,
+    onGuidedLike: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     val id = remember(article.link) { heartId(article.link) }
     val hearts by Interests.liked.collectAsState()
@@ -33,26 +37,35 @@ internal fun ArticleHeart(article: Article, modifier: Modifier = Modifier, iconS
     val ink = LocalContentColor.current
     val accent = MaterialTheme.colorScheme.secondary
     val progress = animateFloatAsState(if (liked) 1f else 0f, tween(270), label = "heart")
-    IconToggleButton(checked = liked, onCheckedChange = { Interests.rate(context, article, if (it) Interests.Signal.LIKE else null) },
+    IconToggleButton(checked = liked, onCheckedChange = { checked ->
+        // Replaying the tour must never undo an existing like.
+        if (checked || onGuidedLike == null) Interests.rate(context, article, if (checked) Interests.Signal.LIKE else null)
+        onGuidedLike?.invoke()
+    },
         modifier = modifier.semantics { contentDescription = label }) {
-        androidx.compose.foundation.layout.Spacer(Modifier.offset(y = iconOffset).size(iconSize).drawWithCache {
-            val unit = size.width / 24f
-            val heart = Path().apply {
-                moveTo(12 * unit, 21 * unit)
-                cubicTo(10 * unit, 19 * unit, 2 * unit, 14 * unit, 2 * unit, 8.5f * unit)
-                cubicTo(2 * unit, 3 * unit, 8.5f * unit, 1 * unit, 12 * unit, 6 * unit)
-                cubicTo(15.5f * unit, 1 * unit, 22 * unit, 3 * unit, 22 * unit, 8.5f * unit)
-                cubicTo(22 * unit, 14 * unit, 14 * unit, 19 * unit, 12 * unit, 21 * unit)
-                close()
-            }
-            val outline = Stroke(width = 1.9f * unit, join = StrokeJoin.Round)
-            onDrawBehind {
-                val t = progress.value
-                scale(1f + 0.52f * t * (1 - t)) {
-                    clipRect(top = (21 - 18 * t) * unit) { drawPath(heart, accent) }
-                    drawPath(heart, lerp(ink, accent, t), style = outline)
-                }
-            }
-        })
+        HeartGlyph(Modifier.offset(y = iconOffset).size(iconSize), ink, accent) { progress.value }
     }
+}
+
+@Composable
+internal fun HeartGlyph(modifier: Modifier, ink: Color, accent: Color, progress: () -> Float) {
+    androidx.compose.foundation.layout.Spacer(modifier.drawWithCache {
+        val unit = size.width / 24f
+        val heart = Path().apply {
+            moveTo(12 * unit, 21 * unit)
+            cubicTo(10 * unit, 19 * unit, 2 * unit, 14 * unit, 2 * unit, 8.5f * unit)
+            cubicTo(2 * unit, 3 * unit, 8.5f * unit, 1 * unit, 12 * unit, 6 * unit)
+            cubicTo(15.5f * unit, 1 * unit, 22 * unit, 3 * unit, 22 * unit, 8.5f * unit)
+            cubicTo(22 * unit, 14 * unit, 14 * unit, 19 * unit, 12 * unit, 21 * unit)
+            close()
+        }
+        val outline = Stroke(width = 1.9f * unit, join = StrokeJoin.Round)
+        onDrawBehind {
+            val t = progress()
+            scale(1f + 0.52f * t * (1 - t)) {
+                clipRect(top = (21 - 18 * t) * unit) { drawPath(heart, accent) }
+                drawPath(heart, lerp(ink, accent, t), style = outline)
+            }
+        }
+    })
 }

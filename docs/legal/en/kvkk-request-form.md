@@ -29,7 +29,6 @@ Provide only information necessary for your request. Do not include passwords, v
 
 - [ ] I am a Kesit Account holder
 - [ ] I use Kesit without opening an Account
-- [ ] I am or have been a Kesit Ad-Free subscriber
 - [ ] I have corresponded with or submitted a notification to the Developer
 - [ ] Other: ............................................
 

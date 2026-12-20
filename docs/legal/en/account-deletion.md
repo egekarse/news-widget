@@ -28,13 +28,7 @@ This data is permanently deleted from live systems immediately, and from Google'
 
 ## Data that continues to be retained
 
-- **Kesit Ad-Free purchase records:** Google Play retains purchase history under its own policy. The Developer retains any required financial documents for the applicable statutory period.
-- **Advertising preference record:** Your latest advertising choice, a random ID, text version and date are stored only on your device. A new choice replaces the previous one. Clearing app data or uninstalling Kesit removes this record.
 - **Application and support correspondence:** Retained for 3 years from the date on which the request is concluded.
-
-## Deleting your Account does not end your subscription
-
-Your Kesit Ad-Free subscription is linked to your Google account and does not end when your Kesit Account is deleted. After verifying your identity, select **Cancel my subscription** to open Google Play, or go to Payments & subscriptions > Subscriptions in Google Play. Complete the cancellation there.
 
 ## Data on your device
 
