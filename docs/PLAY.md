@@ -24,7 +24,7 @@ Gerçek reklam geliri henüz ölçülmedi. Örnek ayda 15 gün × 2 oturum × (a
 
 ## Geri bildirim
 
-[Ayarlar’daki formun kurulumu](../tools/feedback/README.md) tamamlanmadan GitHub paketinde yalnızca cihazda taslak kaydedilebilir. Dağıtım adresi yoksa mağaza sürümünde form görünmez. Adres tanımlandığında önce bir test mesajıyla alıcıyı, gizlilik metnini, saklama süresini ve başarısız gönderimde yeniden denemeyi doğrula.
+[Ayarlar’daki formun kurulumu](../tools/feedback/README.md) tamamlanmadan GitHub paketinde Gönder düğmesi devre dışıdır. Dağıtım adresi yoksa mağaza sürümünde form görünmez. Adres tanımlandığında önce bir test mesajıyla alıcıyı, gizlilik metnini, saklama süresini ve başarısız gönderimde yeniden denemeyi doğrula.
 
 ## Yayın sırası
 

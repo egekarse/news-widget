@@ -524,8 +524,7 @@
     <string name="feedback_sent">Message sent</string>
     <string name="feedback_send">Send</string>
     <string name="feedback_sending">Sending…</string>
-    <string name="feedback_save">Save draft</string>
-    <string name="feedback_saved">Draft saved</string>
+    <string name="feedback_unavailable">Sending is currently unavailable.</string>
     <string name="feedback_clear">Delete draft</string>
     <string name="inbox_today">Today</string>
     <string name="inbox_yesterday">Yesterday</string>

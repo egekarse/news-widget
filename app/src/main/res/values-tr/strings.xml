@@ -524,8 +524,7 @@
     <string name="feedback_sent">Mesaj gönderildi</string>
     <string name="feedback_send">Gönder</string>
     <string name="feedback_sending">Gönderiliyor…</string>
-    <string name="feedback_save">Taslağı kaydet</string>
-    <string name="feedback_saved">Taslak kaydedildi</string>
+    <string name="feedback_unavailable">Şu anda mesaj gönderilemiyor.</string>
     <string name="feedback_clear">Taslağı sil</string>
     <string name="inbox_today">Bugün</string>
     <string name="inbox_yesterday">Dün</string>

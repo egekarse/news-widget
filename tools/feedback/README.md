@@ -1,6 +1,8 @@
 # Kesit geri bildirim formu
 
-Formun iki çalışma biçimi var. Bir dağıtım kimliği tanımlanmamışsa yalnızca bu cihazda bir taslak kaydedilebilir. Kimlik tanımlanmışsa mesaj ancak kullanıcı Gönder’e dokunduğunda iletilir. Eski taslaklar kendiliğinden gönderilmez. Test için `node tools/feedback/test.cjs` çalıştırılabilir. Bu test e-posta göndermez.
+Mesaj yalnızca Gönder’e dokunulduğunda iletilir. Kullanıcı gönderimi başlattığında metin, tür ve işlem numarası cihazda saklanır. Sunucudan aynı numarayla onay geldiğinde kayıt silinir. Bağlantı koparsa aynı numarayla yeniden denenebilir. Eski taslaklar kendiliğinden gönderilmez. Dağıtım adresi olmayan test paketlerinde gönderim devre dışıdır. Mağaza paketinde adres yoksa form gizlenir.
+
+Yerel testler için `node tools/feedback/test.cjs` ve `./gradlew testDebugUnitTest --tests "*FeedbackTest"` çalıştır. Bu testler gerçek e-posta göndermez.
 
 ## Hesap sahibiyle yapılacaklar
 

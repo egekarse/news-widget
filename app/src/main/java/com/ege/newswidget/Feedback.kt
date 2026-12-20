@@ -1,7 +1,6 @@
 package com.ege.newswidget
 
 import android.content.Context
-import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,30 +19,37 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.util.UUID
 
 private const val LIMIT = 1500
 
-/** The server selects the mailbox. No account, device identifiers or logs are attached. */
-private suspend fun submitFeedback(issue: Boolean, message: String, id: String): Boolean = withContext(Dispatchers.IO) {
-    val deployment = BuildConfig.FEEDBACK_DEPLOYMENT
-    if (deployment.isBlank() || message.isBlank() || message.length > LIMIT) return@withContext false
-    val form = Uri.Builder().appendQueryParameter("kind", if (issue) "issue" else "idea")
-        .appendQueryParameter("message", message).appendQueryParameter("id", id).build().encodedQuery!!
-    val connection = URL("https://script.google.com/macros/s/$deployment/exec").openConnection() as HttpURLConnection
-    try {
-        connection.connectTimeout = 8000
-        connection.readTimeout = 15000
-        connection.instanceFollowRedirects = true
-        connection.requestMethod = "POST"
-        connection.doOutput = true
-        connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-        connection.outputStream.use { it.write(form.toByteArray()) }
-        connection.responseCode == 200 && connection.inputStream.bufferedReader().use { it.readLine() == "OK:$id" }
-    } finally {
-        connection.disconnect()
+/** Never attach account information, device identifiers, logs or a recipient. */
+internal suspend fun submitFeedback(endpoint: URL, issue: Boolean, message: String, id: UUID): Boolean =
+    withContext(Dispatchers.IO) {
+        val body = message.trim()
+        if (body.isEmpty() || body.length > LIMIT) return@withContext false
+        val kind = if (issue) "issue" else "idea"
+        val form = "kind=$kind&message=${URLEncoder.encode(body, "UTF-8")}&id=$id"
+        val connection = endpoint.openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 8000
+            connection.readTimeout = 15000
+            // Apps Script redirects to a one-time URL for the text response.
+            connection.instanceFollowRedirects = true
+            connection.requestMethod = "POST"
+            connection.doOutput = true
+            connection.useCaches = false
+            connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+            connection.outputStream.use { it.write(form.toByteArray()) }
+            val expected = "OK:$id"
+            connection.responseCode == 200 && connection.inputStream.bufferedReader().use { reader ->
+                expected.all { reader.read() == it.code } && reader.read() == -1
+            }
+        } finally {
+            connection.disconnect()
+        }
     }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,15 +95,16 @@ internal fun FeedbackPage() {
     var draft by remember { mutableStateOf(storage.contains("message")) }
     var issue by rememberSaveable { mutableStateOf(draft && storage.getBoolean("issue", false)) }
     var message by rememberSaveable { mutableStateOf(storage.getString("message", "").orEmpty()) }
-    var id by rememberSaveable { mutableStateOf(storage.getString("id", null) ?: UUID.randomUUID().toString()) }
+    var id by rememberSaveable { mutableStateOf(storage.getString("id", null)) }
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableIntStateOf(0) }
     val focus = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
-    val ready = BuildConfig.FEEDBACK_DEPLOYMENT.isNotBlank()
+    val deployment = BuildConfig.FEEDBACK_DEPLOYMENT
+    val ready = deployment.isNotBlank()
     fun changed() {
         notice = 0
-        id = UUID.randomUUID().toString()
+        id = null
     }
     fun clear() {
         storage.edit().clear().apply()
@@ -130,41 +137,48 @@ internal fun FeedbackPage() {
             if (message.length >= LIMIT - 100) Text("${message.length}/$LIMIT", style = MaterialTheme.typography.labelSmall,
                 color = if (message.length == LIMIT) colors.error else colors.onSurfaceVariant)
         }
-        if (notice == R.string.feedback_failed) Text(stringResource(notice),
-            style = MaterialTheme.typography.bodyMedium, color = colors.error)
-        Button(enabled = !busy && message.isNotBlank() && notice != R.string.feedback_saved,
+        if (!ready || notice == R.string.feedback_failed) {
+            Text(stringResource(if (ready) R.string.feedback_failed else R.string.feedback_unavailable),
+                style = MaterialTheme.typography.bodyMedium, color = colors.error)
+        }
+        Button(enabled = ready && !busy && message.isNotBlank(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), onClick = {
+                if (busy) return@Button
                 focus.clearFocus()
-                if (!ready) {
-                    storage.edit().putString("message", message).putBoolean("issue", issue).putString("id", id).apply()
-                    draft = true
-                    notice = R.string.feedback_saved
-                } else {
-                    busy = true
-                    notice = 0
-                    scope.launch {
-                        try {
-                            if (submitFeedback(issue, message.trim(), id)) {
-                                clear()
-                                notice = R.string.feedback_sent
-                            } else notice = R.string.feedback_failed
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            notice = R.string.feedback_failed
-                        } finally {
-                            busy = false
-                        }
+                val requestId = id?.let { runCatching { UUID.fromString(it) }.getOrNull() } ?: UUID.randomUUID()
+                id = requestId.toString()
+                // A timeout can occur after the server has sent the email. Manual retries must
+                // keep the same id, even after leaving this screen. Never send on page load.
+                storage.edit().putString("message", message).putBoolean("issue", issue).putString("id", id).apply()
+                draft = true
+                busy = true
+                notice = 0
+                scope.launch {
+                    try {
+                        val endpoint = URL("https://script.google.com/macros/s/$deployment/exec")
+                        if (submitFeedback(endpoint, issue, message, requestId)) {
+                            clear()
+                            notice = R.string.feedback_sent
+                        } else notice = R.string.feedback_failed
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        notice = R.string.feedback_failed
+                    } finally {
+                        busy = false
                     }
                 }
             }) {
+            if (busy) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
+                Spacer(Modifier.width(8.dp))
+            }
             Text(stringResource(when {
                 busy -> R.string.feedback_sending
-                notice == R.string.feedback_saved || notice == R.string.feedback_sent -> notice
-                ready -> R.string.feedback_send
-                else -> R.string.feedback_save
+                notice == R.string.feedback_sent -> R.string.feedback_sent
+                else -> R.string.feedback_send
             }))
         }
-        if (draft) TextButton(modifier = Modifier.align(Alignment.CenterHorizontally), enabled = !busy, onClick = ::clear) { Text(stringResource(R.string.feedback_clear)) }
+        if (draft && !busy) TextButton(modifier = Modifier.align(Alignment.CenterHorizontally), onClick = ::clear) { Text(stringResource(R.string.feedback_clear)) }
     }
 }
