@@ -38,6 +38,18 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <activity-alias
+            android:name=".SharedArticle"
+            android:enabled="${articleLinksEnabled}"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${articleHost}" android:path="/h" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name=".BrowserActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"

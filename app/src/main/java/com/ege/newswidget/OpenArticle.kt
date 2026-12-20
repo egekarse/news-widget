@@ -26,10 +26,11 @@ object OpenArticle {
         .putExtra("site", a.site)
         .putExtra("reader", reader)
 
-    fun wantsReader(intent: Intent?) = intent?.getBooleanExtra("reader", false) == true
+    fun wantsReader(intent: Intent?) = intent?.action == Intent.ACTION_VIEW || intent?.getBooleanExtra("reader", false) == true
 
     /** The story an intent asks to open, if any. */
     fun read(intent: Intent?): Article? {
+        if (intent?.action == Intent.ACTION_VIEW) return ArticleLinks.parse(intent.dataString.orEmpty())
         if (intent?.action != ACTION) return null
         val link = intent.data?.takeIf { it.isNewsPage() }?.toString() ?: return null
         return Article(

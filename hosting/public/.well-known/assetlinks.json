@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.ege.newswidget",
+    "sha256_cert_fingerprints": [
+      "C8:1A:07:FE:FD:D7:76:8C:5C:70:0C:A8:19:91:96:AE:E4:8B:F3:99:DC:9C:20:21:80:C8:39:CA:14:84:2A:58"
+    ]
+  }
+}]

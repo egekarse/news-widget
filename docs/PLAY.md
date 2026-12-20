@@ -37,3 +37,11 @@ Gündem’de öne çıkan gelişmelere göz at. Aynı haberi farklı kaynaklarda
 Vaktin azsa haberleri dinle veya daha sonra okumak için kaydet. Yabancı dildeki haberleri Türkçeye çevirebilir, istediğin zaman orijinaline dönebilirsin. Yapay zekâ özetlerinde hata olabilir. Ayrıntılar için kaynak haberi aç.
 
 Hesap açmadan başlayabilirsin. İsteğe bağlı Reklamsız Kesit aboneliği uygulamanın kendi reklamlarını kaldırır. Yayıncıların sitelerinde reklam görebilirsin.
+
+## Haber paylaşımı
+
+- Kesit bağlantıları için mevcut projede ayrı bir Firebase Hosting sitesi kullan. Varsayılan sitenin e-posta bağlantılarına dokunma. Yayın izninden sonra, yalnızca seçilen siteyi `hosting/` dizininde `firebase target:apply hosting share SITE_ID --project pulse-9353c` ile eşleştir.
+- `hosting/public/.well-known/assetlinks.json` GitHub APK imzasını içeriyor. Play dağıtımından önce Play Console’daki **uygulama imzalama** sertifikasının SHA-256 değerini de ekle. Yükleme anahtarının imzası farklı olabilir.
+- Mağaza sayfası herkese açılınca `hosting/` içinden `firebase deploy --only hosting:share --project pulse-9353c` ile yalnızca paylaşım sitesini yayınla. `/.well-known/assetlinks.json` adresinin yönlendirmesiz JSON döndürdüğünü ve `/h` yolunun tarayıcıda Kesit’in Google Play sayfasına gittiğini doğrula.
+- GitHub Actions değişkeni `KESIT_ARTICLE_HOST` ve Play derlemesinde `-ParticleHost=SITE_ID.web.app` aynı ana makine adını kullanır. Boşsa mevcut yayıncı bağlantısı paylaşılır. Kullanıcıların eklediği doğrulanmamış siteler de özgün bağlantıyla paylaşılır.
+- İmzalı APK'da `adb shell pm get-app-links com.ege.newswidget` çıktısını kontrol et. Paylaşımı başka telefonda, uygulama açıkken ve kapalıyken dene. Uygulama kurulu değilken yalnızca Google Play açılır. Kurulumdan sonra haberi açmak için bağlantıya yeniden dokunmak gerekir.

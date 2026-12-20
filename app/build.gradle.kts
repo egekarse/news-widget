@@ -14,6 +14,11 @@ val feedbackDeployment = providers.gradleProperty("feedbackDeployment")
     .orElse(providers.environmentVariable("KESIT_FEEDBACK_DEPLOYMENT")).getOrElse("")
 require(feedbackDeployment.isEmpty() || feedbackDeployment.matches(Regex("[A-Za-z0-9_-]{32,180}")))
 
+// Leave sharing on the original URL until both Hosting and the public store listing are live.
+val articleHost = providers.gradleProperty("articleHost")
+    .orElse(providers.environmentVariable("KESIT_ARTICLE_HOST")).getOrElse("")
+require(articleHost.isEmpty() || articleHost.matches(Regex("""[a-z0-9][a-z0-9-]{1,28}[a-z0-9]\.web\.app""")))
+
 val sampleAppId = "ca-app-pub-3940256099942544~3347511713"
 val sampleNativeId = "ca-app-pub-3940256099942544/2247696110"
 val playAppId = providers.gradleProperty("admobAppId").getOrElse(sampleAppId)
@@ -35,6 +40,9 @@ android {
         versionCode = buildNumber
         versionName = "1.$buildNumber"
         buildConfigField("String", "FEEDBACK_DEPLOYMENT", "\"$feedbackDeployment\"")
+        buildConfigField("String", "ARTICLE_HOST", "\"$articleHost\"")
+        manifestPlaceholders["articleLinksEnabled"] = articleHost.isNotEmpty()
+        manifestPlaceholders["articleHost"] = articleHost.ifEmpty { "pulse-9353c.firebaseapp.com" }
         manifestPlaceholders["admobAppId"] = sampleAppId
         buildConfigField("String", "ADMOB_NATIVE_UNIT", "\"$sampleNativeId\"")
         // Phones (arm64) and the test emulator only, to keep the voice engine's native code small.

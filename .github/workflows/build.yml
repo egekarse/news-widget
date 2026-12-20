@@ -41,6 +41,7 @@ jobs:
           echo "$SIGNING_KEYSTORE_B64" | base64 -d > app/signing.keystore
       - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleGithub -PgithubApks
         env:
+          KESIT_ARTICLE_HOST: ${{ vars.KESIT_ARTICLE_HOST }}
           KESIT_FEEDBACK_DEPLOYMENT: ${{ vars.KESIT_FEEDBACK_DEPLOYMENT }}
       - run: |
           cp app/build/outputs/apk/github/app-arm64-v8a-github.apk Kesit.apk

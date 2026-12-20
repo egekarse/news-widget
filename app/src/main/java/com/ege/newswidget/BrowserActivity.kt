@@ -139,7 +139,7 @@ class BrowserActivity : ComponentActivity() {
                                 }
                                 IconButton(onClick = { web?.reload() }) { Icon(painterResource(R.drawable.ic_refresh), stringResource(R.string.refresh)) }
                                 IconButton(onClick = {
-                                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+                                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, ArticleLinks.share(url))
                                     startActivity(Intent.createChooser(send, null))
                                 }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
                                 IconButton(onClick = {

@@ -43,6 +43,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -101,6 +102,16 @@ object ArticleText {
         withContext(Dispatchers.IO) {
             // A Google News story is read from the outlet's own page, once its address is found.
             val direct = if (isGoogle(a)) GoogleLinks.decode(a.link)?.let { a.copy(link = it) } else a
+            // A shared link has no trusted headline. Use the page we already fetched,
+            // without searching for an alternative story or trusting sender-supplied text.
+            if (a.title.isBlank()) {
+                val page = direct ?: return@withContext a.copy(title = a.source) to ReadResult.Unavailable
+                var headline = ""
+                val result = loadOne(page) { headline = it }
+                val source = if (page.link != a.link) page.outletHost().ifBlank { a.source } else a.source
+                return@withContext page.copy(title = headline.ifBlank { source }, source = source,
+                    summary = descriptions[page.link].orEmpty()) to result
+            }
             val first = direct?.let { loadOne(it) }
             if (first is ReadResult.Text) return@withContext direct to first
             val others = alternatives.filter { !isGoogle(it) && it.link != a.link } +
@@ -139,7 +150,7 @@ object ArticleText {
     // Never use the alternate-source fallback when changing a publisher's displayed headline.
     internal fun original(a: Article): ReadResult.Text? = loadOne(a) as? ReadResult.Text
 
-    private fun loadOne(a: Article): ReadResult {
+    private fun loadOne(a: Article, onHeadline: ((String) -> Unit)? = null): ReadResult {
         if (a.content.isNotBlank()) {
             val r = ReadResult.Text(withLead(blocks(Jsoup.parse(a.content)), a.image))
             if (r.length > 300) return r
@@ -147,6 +158,8 @@ object ArticleText {
         val doc = runCatching {
             Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Pulse").timeout(15_000).get()
         }.getOrNull() ?: return ReadResult.Unavailable
+        onHeadline?.invoke(doc.selectFirst("meta[property=og:title]")?.attr("content").orEmpty()
+            .ifBlank { doc.selectFirst("h1")?.text().orEmpty() }.ifBlank { doc.title() }.trim().take(350))
         if (isPaywalled(doc)) return ReadResult.Paywalled
         doc.selectFirst("meta[property=og:description], meta[name=description]")?.attr("content")?.trim()
             ?.takeIf { it.length > 40 }?.let { descriptions[a.link] = it }
@@ -329,19 +342,21 @@ fun ReaderScreen(
         }
     }
 
-    DisposableEffect(Unit) {
+    val original = if (article.title.isEmpty()) article.copy(title = shown.title, source = shown.source) else article
+    val latestArticle by rememberUpdatedState(original)
+    DisposableEffect(article.link) {
         val opened = System.currentTimeMillis()
         onDispose {
             // Time spent tells what the user cares about: a long read counts, a quick return a little against.
             val secs = (System.currentTimeMillis() - opened) / 1000
-            if (secs >= 40) Interests.record(context, article, Interests.Signal.READ)
-            else if (secs < 5) Interests.record(context, article, Interests.Signal.BACK_OUT)
+            if (secs >= 40) Interests.record(context, latestArticle, Interests.Signal.READ)
+            else if (secs < 5) Interests.record(context, latestArticle, Interests.Signal.BACK_OUT)
         }
     }
     /** Read aloud in the background: it goes on after leaving the article, with the player bar at the bottom. */
     fun speak(title: String, paras: List<String>) {
         if (speaking) { Briefing.command(context, BriefingService.STOP); return }
-        Interests.record(context, article, Interests.Signal.LISTEN)
+        Interests.record(context, original, Interests.Signal.LISTEN)
         Briefing.readArticle(context, shown.copy(title = title, link = article.link), paras)
     }
 
@@ -423,7 +438,7 @@ fun ReaderScreen(
                             stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
                         )
                     }
-                    IconButton(onClick = { onSave(article) }) {
+                    IconButton(enabled = original.title.isNotBlank(), onClick = { onSave(original) }) {
                         Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), stringResource(if (saved) R.string.unsave_article else R.string.save_article))
                     }
                     IconButton(onClick = { onShare(shown) }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
@@ -581,8 +596,8 @@ fun ReaderScreen(
                     Text(stringResource(R.string.open_pressreader))
                 }
             }
-            if (s.personalize) item(key = "feedback") {
-                ReaderFeedback(article)
+            if (s.personalize && original.title.isNotBlank()) item(key = "feedback") {
+                ReaderFeedback(original)
             }
             if (next != null) item {
                 Surface(

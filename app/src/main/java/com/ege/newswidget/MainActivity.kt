@@ -831,7 +831,7 @@ private class ArticleActions(
 
     fun share(a: Article) {
         Interests.record(context, a, Interests.Signal.SHARE)
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${a.title}\n${a.link}")
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${a.title}\n${ArticleLinks.share(a.link)}")
         context.startActivity(Intent.createChooser(send, null))
     }
 
