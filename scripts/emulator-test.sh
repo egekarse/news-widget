@@ -54,7 +54,7 @@ timeout 120 adb install -r Kesit.apk || exit 1
 sleep 85
 adb shell run-as "$PKG" mkdir -p no_backup || exit 1
 adb shell run-as "$PKG" touch no_backup/emulator-tests no_backup/smoke-gate || exit 1
-trap 'timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate' EXIT
+trap 'timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate no_backup/sample-plans' EXIT
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 # Preserve crash diagnostics even if the emulator itself disappears.
@@ -136,7 +136,8 @@ done
 if tap_text "Search settings"; then
   sleep 2; adb shell input text "translation"
   sleep 1; shot 07-search-translation
-  tap_text "Translation"
+  # Tap the destination label, not the identical text in the focused search field.
+  tap_text "General"
   sleep 2; shot 07-general
   adb shell input keyevent BACK; sleep 2
 fi
@@ -172,8 +173,6 @@ adb shell input keyevent BACK
 # Further down the feed: the test ad card after the 7th story.
 adb shell input swipe 540 1900 540 500 400; sleep 2; adb shell input swipe 540 1900 540 500 400; sleep 4; shot 07e-feed-ad
 adb shell cmd uimode night no
-timeout 90 adb shell am start -W -n $PKG/.SettingsActivity --ei appWidgetId 7
-sleep 6; shot 08-widget-settings
 # Add the widget to the home screen through the launcher's own dialog, then look at it.
 adb shell input keyevent 3
 sleep 2
@@ -183,6 +182,13 @@ tap_text "add|add automatically|add to home screen"
 sleep 4
 adb shell input keyevent 3
 sleep 45; shot 10-widget-home
+# Only an actual bound widget has Glance state. Launcher item IDs are not appWidgetIds.
+WIDGET_ID=$(adb logcat -d -s AddWorkspaceItemsTask:D | sed -nE '/NewsWidgetReceiver/s/.*appWidgetId=([0-9]+).*/\1/p' | tail -1)
+if [ -n "$WIDGET_ID" ]; then
+  timeout 90 adb shell am start -W -n "$PKG/.SettingsActivity" --ei appWidgetId "$WIDGET_ID"
+  sleep 4; shot 08-widget-settings
+  adb shell input keyevent BACK; sleep 2
+fi
 # Feed toolbar and single-article playback controls.
 timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 12
@@ -320,10 +326,52 @@ tap_text "Remove ads"
 sleep 3; shot 22f-remove-ads
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 &&
   adb exec-out cat /sdcard/ui.xml | grep -q 'Ad-free Kesit' || { echo "Ad footer did not open plans"; exit 1; }
+# Test the unavailable store and both confirmation screens. Never start a purchase.
+tap_text "Yearly.*" || exit 1
+sleep 1; shot 22g-yearly
+tap_text "Continue .*year" || exit 1
+sleep 3; shot 22h-no-offer
+adb shell am force-stop "$PKG"
+adb shell run-as "$PKG" touch no_backup/sample-plans || exit 1
+timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --es screen settings || exit 1
+sleep 6
+tap_text "Remove ads" || exit 1
+sleep 2
+tap_text "Continue .*month" || exit 1
+sleep 2; shot 22i-monthly-confirm
+adb shell input keyevent BACK; sleep 2
+tap_text "Yearly.*" || exit 1
+sleep 1
+tap_text "Continue .*year" || exit 1
+sleep 2; shot 22j-yearly-confirm
+tap_text "I have read the terms.*" || exit 1
+sleep 1; shot 22k-yearly-ready
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 &&
+  adb exec-out cat /sdcard/ui.xml | grep -q 'Subscribe .*year' || { echo "Missing annual confirmation"; exit 1; }
+# Verify Turkish labels at the larger font scale, then restore emulator defaults.
+adb shell am force-stop "$PKG"
+adb shell settings put system font_scale 1.3
+adb shell cmd locale set-app-locales "$PKG" --user 0 --locales tr-TR
+sleep 3
+timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --es screen settings || exit 1
+sleep 6
+if tap_text "Bildirimler"; then
+  sleep 2; shot 22l-notifications-tr
+  adb shell input keyevent BACK; sleep 2
+fi
+if tap_text "Reklamları kaldır"; then
+  sleep 2; shot 22m-subscribe-tr
+  if tap_text "Devam et .*"; then
+    sleep 2; shot 22n-confirm-tr
+  fi
+fi
+adb shell am force-stop "$PKG"
+adb shell settings put system font_scale 1.0
+adb shell cmd locale set-app-locales "$PKG" --user 0 --locales "''"
 adb shell cmd uimode night no
 sleep 2
 # Exercise the actual non-debuggable GitHub APK over the debug install too.
-timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate || exit 1
+timeout 10 adb shell run-as "$PKG" rm -f no_backup/emulator-tests no_backup/smoke-gate no_backup/sample-plans || exit 1
 trap - EXIT
 if [ -f Kesit_x86_64.apk ]; then
   adb shell am force-stop "$PKG"

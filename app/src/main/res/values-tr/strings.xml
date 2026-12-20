@@ -552,4 +552,6 @@
     <string name="international_sources">Dünya haberlerine yabancı kaynakları ekle</string>
     <string name="translation_setting">Çeviri</string>
     <string name="keyword_setting">Anahtar kelimeler</string>
+    <string name="continue_monthly">Devam et · Aylık %s</string>
+    <string name="continue_yearly">Devam et · Yıllık %s</string>
 </resources>

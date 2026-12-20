@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.selection.toggleable
@@ -187,64 +188,102 @@ internal fun AdFreeSection() {
     val liveLoading by Premium.loadingPlans.collectAsState()
     // Only debug tests can exercise the checkout UI without an actual Play offer.
     val fixture = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "sample-plans").isFile }
-    var restoring by remember { mutableStateOf(false) }
     val plans = if (fixture) plannedPrices else livePlans
-    val billingStatus = if (fixture) 0 else liveStatus
-    val loadingPlans = !fixture && liveLoading
-    val status = if (loadingPlans && billingStatus == 0) R.string.plan_loading else billingStatus
-    var selected by rememberSaveable { mutableStateOf(Premium.MONTHLY) }
-    val plan = if (selected in plans) selected else plans.keys.firstOrNull()
+    val status = if (fixture) 0 else liveStatus
+    val loading = !fixture && (liveLoading || status == R.string.plan_loading)
     val pending = status == R.string.plan_pending
-    val upcoming = !subscribed && !pending && plans.isEmpty() && BuildConfig.BUILD_TYPE != "release"
-    val canBuy = !subscribed && !pending && plan != null && activity != null && status != R.string.plan_error
-    val offer = plan?.let { plans[it] }
-    var agreed by remember(plan, offer) { mutableStateOf(false) }
+    val display = if (plans.isEmpty() && testDistribution) plannedPrices else plans
+    var selected by rememberSaveable { mutableStateOf(Premium.MONTHLY) }
+    var reviewing by rememberSaveable { mutableStateOf<String?>(null) }
+    val plan = selected.takeIf { it in display } ?: display.keys.firstOrNull()
     val colors = MaterialTheme.colorScheme
+    LaunchedEffect(subscribed, pending) {
+        if (subscribed || pending) reviewing = null
+    }
     Column(Modifier.fillMaxWidth().animateContentSize().padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PlanIntro(subscribed)
-        if (canBuy && plan != null) {
-            PlanPicker(plans, plan) { selected = it }
-            Text(stringResource(R.string.renewal_note), style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+        if (subscribed) {
+            SubscriptionManagement()
+        } else if (!pending && plan != null) {
+            PlanPicker(display, plan) { selected = it }
+            Button(onClick = {
+                // Keep the chosen period even if Play returns a different set of offers.
+                selected = plan
+                reviewing = plan
+                if (!fixture && !loading && (plans[plan] == null || status == R.string.plan_error)) {
+                    Premium.checkPlans(ctx)
+                }
+            }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(if (plan == Premium.MONTHLY) R.string.continue_monthly else R.string.continue_yearly,
+                    display.getValue(plan).label), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
         }
-        if (upcoming) {
-            PlanPicker(plannedPrices, selected) { selected = it }
+        if (!subscribed && (pending || plan == null || status == R.string.plan_none)) {
+            val message = if (pending) status else if (loading) R.string.plan_loading
+                else if (status != 0) status else R.string.ad_free_unavailable
+            PlanStatus(message)
         }
-        if (!subscribed && (!upcoming || restoring && status != 0) && (!canBuy || status != 0)) {
-            Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerLow) {
-                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    if (status == R.string.plan_loading) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = colors.secondary)
+        if (!subscribed && !pending) {
+            TextButton(onClick = { if (!fixture) Premium.restore(ctx) }, modifier = Modifier.fillMaxWidth(),
+                enabled = !loading) {
+                Text(stringResource(R.string.restore_plan), textDecoration = TextDecoration.Underline)
+            }
+        }
+        DocumentList(Legal.PLAN)
+    }
+    if (!subscribed && !pending) reviewing?.let { id ->
+        val offer = plans[id]
+        val block = when {
+            activity == null -> R.string.ad_free_unavailable
+            fixture && offer != null -> 0
+            else -> checkoutBlock(status, loading, offer)
+        }
+        val title = stringResource(if (id == Premium.MONTHLY) R.string.ad_free_monthly else R.string.ad_free_yearly)
+        PreferenceSheet(title, { reviewing = null }) {
+            if (block != 0 || offer == null || activity == null) {
+                PlanStatus(block)
+                if (block != R.string.plan_loading) {
+                    Button(onClick = { Premium.checkPlans(ctx) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp)) {
+                        Text(stringResource(R.string.try_again))
                     }
-                    Text(stringResource(if (status != 0) status else R.string.ad_free_unavailable),
-                        style = MaterialTheme.typography.bodyMedium)
+                }
+            } else {
+                // Never carry consent across a price change or an interrupted checkout.
+                var agreed by remember(id, offer) { mutableStateOf(false) }
+                Text(offer.label, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.renewal_note), style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant)
+                Spacer(Modifier.height(16.dp))
+                DocumentList(Legal.PLAN)
+                Row(Modifier.fillMaxWidth().toggleable(agreed, role = Role.Checkbox) { agreed = it }
+                    .heightIn(min = 48.dp).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = agreed, onCheckedChange = null, modifier = Modifier.size(44.dp))
+                    Text(stringResource(R.string.accept_plan), style = MaterialTheme.typography.bodySmall)
+                }
+                Button(onClick = {
+                    if (!fixture) Premium.buy(activity, id, offer)
+                }, enabled = agreed, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    val label = if (id == Premium.MONTHLY) R.string.subscribe_monthly else R.string.subscribe_yearly
+                    Text(stringResource(label, offer.label), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
         }
-        if (canBuy && plan != null && activity != null && offer != null) {
-            HorizontalDivider(color = colors.outlineVariant)
-            LegalLink(Legal.PLAN, asRow = true)
-            Row(Modifier.fillMaxWidth().toggleable(agreed, role = Role.Checkbox) { agreed = it }.heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = agreed, onCheckedChange = null, modifier = Modifier.size(44.dp))
-                Text(stringResource(R.string.accept_plan), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun PlanStatus(message: Int) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (message == R.string.plan_loading) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.secondary)
             }
-            Button(onClick = {
-                if (!fixture) Premium.buy(activity, plan, offer)
-            }, enabled = agreed && !loadingPlans && status != R.string.plan_loading,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                val label = if (plan == Premium.MONTHLY) R.string.subscribe_monthly else R.string.subscribe_yearly
-                Text(stringResource(label, offer.label), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            }
+            Text(stringResource(message), style = MaterialTheme.typography.bodyMedium)
         }
-        if (subscribed) SubscriptionManagement()
-        else if (!pending) {
-            TextButton(onClick = { if (!fixture) { restoring = true; Premium.restore(ctx) } }, modifier = Modifier.fillMaxWidth(),
-                enabled = status != R.string.plan_loading) { Text(stringResource(R.string.restore_plan)) }
-        }
-        if (!canBuy) DocumentList(Legal.PLAN)
     }
 }
 

@@ -79,11 +79,15 @@ object Premium {
     }
 
     /** What the user owns now, from Play. */
-    fun restore(context: Context) {
+    fun restore(context: Context) = checkPlans(context, reportOwnership = true)
+
+    /** Checking availability never launches billing or treats a missing purchase as a restore request. */
+    fun checkPlans(context: Context, reportOwnership: Boolean = false) {
         if (client?.isReady != true) { start(context); return }
+        if (loadingPlans.value || status.value == R.string.plan_pending) return
         status.value = R.string.plan_loading
         loadPlans()
-        refresh(context.applicationContext, true)
+        refresh(context.applicationContext, reportOwnership)
     }
 
     fun refresh(context: Context, report: Boolean = false) {
@@ -128,8 +132,12 @@ object Premium {
 
     fun buy(activity: Activity, basePlan: String, displayedOffer: PlanPrice) {
         if (adFree.value || loadingPlans.value || status.value !in listOf(0, R.string.plan_none)) return
-        val d = details ?: return
-        val token = plans.value[basePlan]?.takeIf { it == displayedOffer }?.token?.takeIf { it.isNotBlank() } ?: return
+        val d = details
+        val token = plans.value[basePlan]?.takeIf { it == displayedOffer }?.token?.takeIf { it.isNotBlank() }
+        if (d == null || token == null) {
+            status.value = R.string.plan_error
+            return
+        }
         val result = client?.launchBillingFlow(
             activity,
             BillingFlowParams.newBuilder().setProductDetailsParamsList(
@@ -159,6 +167,15 @@ internal fun matchesPlan(id: String, period: String, price: String) = price.isNo
 }
 
 data class PlanPrice(val token: String, val label: String, val micros: Long, val currency: String)
+
+/** Only a current Play offer for the exact selected period can reach the consent step. */
+internal fun checkoutBlock(status: Int, loading: Boolean, offer: PlanPrice?): Int = when {
+    status == R.string.plan_pending -> R.string.plan_pending
+    loading || status == R.string.plan_loading -> R.string.plan_loading
+    status != 0 && status != R.string.plan_none -> status
+    offer == null || offer.token.isBlank() -> R.string.ad_free_unavailable
+    else -> 0
+}
 
 // Indicative Turkish pricing for the sideloaded edition only. Never passed to BillingClient.
 internal val plannedPrices = mapOf(

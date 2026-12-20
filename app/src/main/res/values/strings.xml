@@ -552,4 +552,6 @@
     <string name="international_sources">Include international outlets in World</string>
     <string name="translation_setting">Translation</string>
     <string name="keyword_setting">Keywords</string>
+    <string name="continue_monthly">Continue · %s/month</string>
+    <string name="continue_yearly">Continue · %s/year</string>
 </resources>
