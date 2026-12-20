@@ -1803,7 +1803,6 @@ private fun ArticleRow(
             }
         }
         Column(Modifier.align(Alignment.BottomEnd)) {
-            if (personalize) ArticleHeart(a)
             IconButton(modifier = Modifier.tourFocus(if (guide) 3 else -1), onClick = {
                 if (articleTour?.step == 3) {
                     if (!saved) actions.toggleSave(a)
@@ -1813,6 +1812,7 @@ private fun ArticleRow(
                 Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
                     stringResource(if (saved) R.string.unsave_article else R.string.save_article))
             }
+            if (personalize) ArticleHeart(a)
         }
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
