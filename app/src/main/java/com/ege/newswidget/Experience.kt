@@ -210,8 +210,6 @@ internal fun AdFreeSection() {
         }
         if (upcoming) {
             PlanPicker(plannedPrices, selected) { selected = it }
-            Text(stringResource(R.string.plans_soon), style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         }
         if (!subscribed && (!upcoming || restoring && status != 0) && (!canBuy || status != 0)) {
             Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerLow) {

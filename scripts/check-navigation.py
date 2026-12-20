@@ -293,7 +293,7 @@ def main():
         find("Reklamları kaldır", tap=True)
         find("Aylık")
         find("Yıllık", tap=True)
-        find("Yakında Google Play’de. Fiyatlar Türkiye için planlanan tutarlardır.")
+        find("Aboneliği geri yükle")
         screenshot("plans-upcoming")
         adb("shell", "run-as", PACKAGE, "touch", "no_backup/sample-plans")
         launch("--es", "screen", "settings")
