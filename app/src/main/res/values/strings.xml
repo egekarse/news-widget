@@ -534,4 +534,5 @@
     <string name="feedback_save">Save draft</string>
     <string name="feedback_saved">Draft saved on this device.</string>
     <string name="feedback_clear">Delete draft</string>
+    <string name="inbox_empty">No notifications yet</string>
 </resources>

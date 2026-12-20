@@ -28,8 +28,8 @@ object Gundem {
     private val bait = Regex("inanamayacaksınız|şoke etti|herkes bunu konuşuyor|bakın (ne|kim)|bunu (yapan|duyan)|işte (o|detaylar)|ortalık karıştı|görenler|ağızları açık|nefesler tutuldu|şok gelişme|yer yerinden|[!?]{2,}", RegexOption.IGNORE_CASE)
     private val impact = Regex("kredi kartı.*(yapılandır|düzenleme)|vergi sistemi|yaptırım paketi|faiz karar|politika faiz|merkez bankası|asgari ücret|ateşkes|sıkıyönetim|seçim sonuç|olağanüstü hal|tahliye kararı|tsunami|meclis.*kabul edildi|salgın ilan", RegexOption.IGNORE_CASE)
 
-    private val largeQuake = Regex(
-        """(?<![\d.:,])[5-9][,.]\d\s*(?:büyüklüğünde|şiddetinde|büyüklüğündeki)\s+deprem|""" +
+    internal val largeQuake = Regex(
+        """(?<![\d.:,])[5-9][,.]\d\s*(?:büyüklüğünde|şiddetinde|büyüklüğündeki)\s+(?:bir\s+)?deprem|""" +
             """deprem(?:in)?\s*[:–-]?\s*(?:büyüklüğü\s*)?[5-9][,.]\d(?![\d.:])""",
         RegexOption.IGNORE_CASE,
     )

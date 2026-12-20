@@ -1,0 +1,77 @@
+package com.ege.newswidget
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class InboxAndPriorityTest {
+    private val now = 50_000_000L
+    private val quake = "Van'da 5,7 büyüklüğünde deprem"
+    private fun reports(title: String, count: Int) = (1..count).map {
+        Article(title, "https://example.org/$it", "Gazete $it", now)
+    }
+    private fun alerts(news: List<Article>, settings: AppSettings = AppSettings()) =
+        Breaking.candidates(news.take(1), news, emptyList(), settings, now)
+
+    @Test fun labelsAndWireVolumeAloneDoNotInterruptEvenOnHigh() {
+        val preferences = AppSettings(singleBreaking = true, sensitivity = Sensitivity.HIGH)
+        for (headline in listOf(
+            "Son dakika: Fenerbahçe yeni transferini duyurdu",
+            "Son dakika: Valilik duyurdu, okullar tatil edildi",
+            "Son dakika: İzmir'deki fabrikada patlama meydana geldi",
+            "Son dakika: Ticari araçlarda kamera zorunluluğu ertelendi",
+            "Son dakika: Başkentte yasa dışı bahis operasyonu düzenlendi",
+            "Son dakika: Merkez Bankası faiz kararını yarın açıklayacak",
+            "Son dakika: Merkez Bankası rezervlerini artırdı",
+            "Son dakika: Ateşkes ilan edildi iddiası yalanlandı",
+            "Son dakika: İstanbul'da deprem tatbikatı 15.30'da başladı",
+            "Son dakika: Van'da 4,9 büyüklüğünde deprem",
+            "Son dakika: MHP'de kurultay tarihi belli oldu"
+        )) {
+            assertTrue(headline, alerts(reports(headline, 1), preferences).isEmpty())
+            assertTrue(headline, alerts(reports(headline, 7), preferences).isEmpty())
+        }
+    }
+
+    @Test fun decisiveReportsCanArriveEarlyButOneHeadlineDoesNotConfirmItself() {
+        val marked = reports("Son dakika: $quake", 1)
+        assertTrue(alerts(marked).isEmpty())
+        assertEquals(1, alerts(marked, AppSettings(singleBreaking = true)).size)
+        assertEquals(1, alerts(reports(quake, 2)).size)
+        assertTrue(alerts(reports(quake, 1) + reports("$quake iddiası yalanlandı", 2).last()).isEmpty())
+        assertTrue(alerts(reports("Son dakika: Van'da 5,7 büyüklüğünde deprem tatbikatı yapıldı", 5)).isEmpty())
+        assertEquals(1, alerts(reports("Gazze'de ateşkes yürürlüğe girdi", 2)).size)
+        assertTrue(alerts(reports("Son dakika: Gazze'de ateşkes görüşmeleri sürüyor", 7)).isEmpty())
+    }
+
+    @Test fun lessCertainEventsNeedProminenceAndDifferentHeadlines() {
+        val same = reports("Başkentte yolcu uçağı düştü", 4)
+        assertTrue(alerts(same).isEmpty())
+        val varied = same.dropLast(1) + same.last().copy(title = "Başkentte yolcu uçağı düştü, ekipler bölgede")
+        assertTrue(Breaking.candidates(emptyList(), varied, emptyList(), AppSettings(), now).isEmpty())
+        assertEquals(1, alerts(varied).size)
+    }
+
+    @Test fun locationAndMagnitudeDistinguishAnUpdateFromAnotherEarthquake() {
+        val initial = reports(quake, 1).first()
+        assertTrue(Breaking.sameStory(initial, initial.copy(title =
+            "Van'ın Muradiye ilçesinde 5.7 büyüklüğünde deprem! AFAD ve İçişleri Bakanı açıklama yaptı")))
+        assertFalse(Breaking.sameStory(initial, initial.copy(title = "İzmir'de 5,7 büyüklüğünde deprem")))
+        assertFalse(Breaking.sameStory(initial, initial.copy(title = "Van'da 6,1 büyüklüğünde deprem")))
+    }
+
+    @Test fun shortTrackedTermsNeverMatchInsideUnrelatedWords() {
+        assertFalse(Breaking.follows("Son dakika haberi", "AB"))
+        assertTrue(Breaking.follows("AB'nin yeni kararı", "ab"))
+        assertFalse(Breaking.follows("Bugün", ""))
+    }
+
+    @Test fun inboxKeepsThePostedTextItsOriginalLinksAndOnlyTheLatestFiftyCards() {
+        val daily = Notice(now, NoticeKind.DAILY, reports(quake, 3).map { it to "Yeni satır: ${it.source}" })
+        val follow = Notice(now + 1, NoticeKind.FOLLOWING, listOf(daily.stories.last()))
+        val entries = listOf(follow, daily)
+        assertEquals(entries, decodeNotices("broken\n\n" + encodeNotices(entries)))
+        val many = (60L downTo 1L).map { follow.copy(sentAt = it) }
+        assertEquals(many.take(50), decodeNotices(encodeNotices(many)))
+        assertTrue(decodeNotices(null).isEmpty())
+    }
+}

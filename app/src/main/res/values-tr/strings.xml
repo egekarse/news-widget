@@ -534,4 +534,5 @@
     <string name="feedback_save">Taslağı kaydet</string>
     <string name="feedback_saved">Taslak bu cihaza kaydedildi.</string>
     <string name="feedback_clear">Taslağı sil</string>
+    <string name="inbox_empty">Henüz bildirim yok</string>
 </resources>

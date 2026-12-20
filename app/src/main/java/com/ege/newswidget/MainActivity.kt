@@ -431,7 +431,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING, ACCOUNT, OUTLET }
+private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING, ACCOUNT, OUTLET, INBOX }
 
 /** Keeps the alert and digest schedules in step with the settings, and asks once for notifications. */
 @Composable
@@ -1049,7 +1049,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 destinations.SaveableStateProvider(screen.name) {
                     when (screen) {
-                        Screen.NEWS -> NewsScreen(s, topic, actions, openMenu)
+                        Screen.NEWS -> NewsScreen(s, topic, actions, openMenu, onInbox = { screen = Screen.INBOX })
+                        Screen.INBOX -> NotificationInbox({ actions.open(it) }) { screen = Screen.NEWS }
                         Screen.SEARCH -> SearchScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SAVED -> SavedScreen(s, actions) { screen = Screen.NEWS }
                         Screen.SETTINGS -> AppSettingsScreen(
@@ -1123,7 +1124,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
 }
 
 @Composable
-private fun BackButton(onBack: () -> Unit) {
+internal fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
 }
 
@@ -1153,7 +1154,7 @@ private fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (Sort
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun NewsScreen(
-    s: AppSettings, topic: Topic, actions: ArticleActions, onMenu: () -> Unit,
+    s: AppSettings, topic: Topic, actions: ArticleActions, onMenu: () -> Unit, onInbox: () -> Unit,
     banner: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -1185,6 +1186,9 @@ private fun NewsScreen(
                 actions = {
                     SortMenu(s.sort) { mode ->
                         scope.launch { context.editApp { it.copy(sort = mode) } }
+                    }
+                    IconButton(onClick = onInbox) {
+                        Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications))
                     }
                 },
             )

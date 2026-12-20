@@ -64,12 +64,29 @@ object Breaking {
     private val changes = setOf("ertele", "iptal", "değişt", "seçild", "sonuçl")
     private val calendarDate = Regex("""\b\d{1,2}\s+(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\b""")
 
+    private val magnitude = Regex("""(?<![\d.:,])([3-9][.,]\d)(?:['’]l[ıi]k|\s+büyüklüğünde(?:ki)?|\s+şiddetinde)\s+(?:bir\s+)?deprem""")
+    private val locationSuffix = Regex("""['’](?:da|de|ta|te|ın|in|un|ün)(?:ki)?\b""")
+
+    // Short places such as Van disappear from the general four-letter word index.
+    // Keep both place and magnitude so a longer update can match without merging two different quakes.
+    private fun quakeTerms(text: String): Set<String> {
+        if ("deprem" !in text) return emptySet()
+        val match = magnitude.find(text) ?: return emptySet()
+        val prefix = text.take(match.range.first).replace(locationSuffix, " ")
+        val places = wordSeparator.split(prefix).filter {
+            it.length >= 3 && it !in STOP && it !in setOf("son", "dakika", "canlı", "afad", "ilçesinde", "açıklarında", "merkezli", "körfezi")
+        }.takeLast(2)
+        if (places.isEmpty()) return emptySet()
+        return places.mapTo(mutableSetOf("mag:" + match.groupValues[1].replace(',', '.'))) { "place:$it" }
+    }
+
     /** Keep short organisation names as anchors, even when the rest of the title is rephrased. */
     fun words(title: String): Set<String> {
         val text = norm(title)
         val words = wordSeparator.split(text).asSequence()
             .filter { (it.length >= 4 || it in shortNames) && it !in STOP }
             .map { if (it.startsWith("kurultay")) "kongre" else it.take(6) }.toMutableSet()
+        words += quakeTerms(text)
         if ("kongre" in words) {
             val date = calendarDate.find(text)?.value
             if ("tarihi" in words || date != null) words += "kongre-date"
@@ -94,6 +111,9 @@ object Breaking {
     private fun similar(a: Set<String>, b: Set<String>): Boolean {
         if (a == b) return true
         val common = a.intersect(b)
+        if (a.any { it.startsWith("mag:") } && b.any { it.startsWith("mag:") }) {
+            return common.any { it.startsWith("mag:") } && common.any { it.startsWith("place:") }
+        }
         // A date announcement can appear as "MHP'de kurultay tarihi" or "MHP kongresi 7 Şubat'ta".
         // Don't conflate a different organiser, a postponement or the actual election with that announcement.
         if ("kongre" in common) {
@@ -138,9 +158,22 @@ object Breaking {
         return groups
     }
 
-    /** Breaking stories in one country: marked as breaking, or run by many outlets within the hour. */
+    // Bound concurrent keyword searches across all followed countries.
     private val keywordSlots = kotlinx.coroutines.sync.Semaphore(3)
     internal val checking = Mutex()
+
+    internal fun follows(title: String, word: String): Boolean {
+        val term = norm(word).trim()
+        if (term.isBlank()) return false
+        val text = norm(title)
+        var start = text.indexOf(term)
+        while (start >= 0) {
+            if (text.getOrNull(start - 1)?.isLetterOrDigit() != true &&
+                text.getOrNull(start + term.length)?.isLetterOrDigit() != true) return true
+            start = text.indexOf(term, start + 1)
+        }
+        return false
+    }
 
     suspend fun find(r: Region, s: AppSettings, now: Long): List<List<Article>> = coroutineScope {
         val top = async { runCatching { Feeds.fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList()) }
@@ -149,11 +182,11 @@ object Breaking {
             async {
                 keywordSlots.withPermit {
                     runCatching { Feeds.search(r, "\"$word\"", "1h") }.getOrDefault(emptyList())
-                        .filter { norm(it.title).contains(norm(word)) }.take(2)
+                        .filter { follows(it.title, word) }.take(2)
                 }
             }
         }
-        candidates(top.await(), outlets.await(), searches.awaitAll().flatten(), s, now)
+        candidates(top.await(), outlets.await(), searches.awaitAll().flatten(), s, now, r.lang)
     }
 
     internal fun alertKeys(a: Article): List<String> =
@@ -165,7 +198,7 @@ object Breaking {
             .map { words(cleanTitle(it)) }
 
     internal fun candidates(top: List<Article>, outlets: List<Article>, tracked: List<Article>,
-                            s: AppSettings, now: Long): List<List<Article>> {
+                            s: AppSettings, now: Long, language: String = "tr"): List<List<Article>> {
         val followed = tracked.map { it.link }.toSet()
         val front = top.take(6).map { it.link }.toSet()
         val eligible = (top + outlets + tracked).distinctBy { it.link }.filter {
@@ -173,14 +206,9 @@ object Breaking {
                 (it.link in followed || !Gundem.filler(cleanTitle(it.title)))
         }
         return cluster(eligible, keepAll = true).mapNotNull { group ->
-            val n = Gundem.sourceCount(group)
-            val marked = group.any { isMarked(it.title) }
-            val outcome = group.any { Gundem.publicOutcome(it.title) && usableLine(cleanTitle(it.title)) }
-            val prominent = outcome || (group.any { it.link in front } && group.any { Gundem.highImpact(it.title) } &&
-                group.distinctBy { norm(cleanTitle(it.title)) }.size > 1)
-            val important = n >= s.sensitivity.outlets || n >= 2 && (marked || (prominent && s.sensitivity != Sensitivity.LOW))
-            val single = s.singleBreaking && marked && group.any { isMarked(it.title) && now - it.time <= 40 * 60000L }
-            if (important || single || group.any { it.link in followed }) group.sortedByDescending { it.time } else null
+            val matches = group.filter { a -> a.link in followed && (s.alertWords.isEmpty() || s.alertWords.any { follows(a.title, it) }) }
+            val selection = matches.ifEmpty { AlertPriority.select(group, front, s, now, language) }
+            selection.takeIf { it.isNotEmpty() }?.sortedByDescending { it.time }
         }
     }
 
@@ -268,7 +296,7 @@ object Breaking {
     fun canNotify(context: Context) = Build.VERSION.SDK_INT < 33 ||
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    fun notify(context: Context, story: List<Article>, gist: String = "") {
+    internal suspend fun notify(context: Context, story: List<Article>, gist: String = "", following: Boolean = false) {
         val a = story.first()
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
@@ -279,22 +307,25 @@ object Breaking {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val outlets = Gundem.sourceCount(story)
+        val line = gist.ifBlank { cleanTitle(a.title) }
         val n = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             // Like Bundle: one line that is the news itself; the outlet is the small label on top.
-            .setContentText(gist.ifBlank { cleanTitle(a.title) })
-            .setStyle(Notification.BigTextStyle().bigText(gist.ifBlank { cleanTitle(a.title) }))
+            .setContentText(line)
+            .setStyle(Notification.BigTextStyle().bigText(line))
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .setWhen(if (a.time > 0) a.time else System.currentTimeMillis())
             .setShowWhen(true)
             .setSubText(
-                listOf(a.source.takeIf { it.isNotBlank() } ?: context.getString(R.string.breaking_news),
+                listOf(if (following) context.getString(R.string.tracking) else null,
+                    a.source.takeIf { it.isNotBlank() } ?: context.getString(R.string.breaking_news),
                     if (outlets > 1) context.getString(R.string.outlets_count, outlets) else null).filterNotNull().joinToString(" · "),
             )
             .build()
-        nm.notify(a.link.hashCode(), n)
+        context.postNotice(a.link.hashCode(), n, if (following) NoticeKind.FOLLOWING else NoticeKind.BREAKING,
+            listOf(a to line))
     }
 }
 
@@ -335,7 +366,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val room = (s.alertsPerHour - sentLastHour).coerceAtLeast(0)
         val send = if (quiet) emptyList() else fresh
             .sortedWith(compareByDescending<List<Article>> { st ->
-                st.any { a -> Gundem.publicOutcome(a.title) || s.alertWords.any { Breaking.norm(a.title).contains(Breaking.norm(it)) } }
+                st.any { a -> AlertPriority.decisive(a.title) }
             }.thenByDescending { st -> st.any { Gundem.highImpact(it.title) } }
                 .thenByDescending { st -> Gundem.sourceCount(st).coerceAtMost(4) }
                 .thenByDescending { st -> st.maxOf { it.time } })
@@ -351,7 +382,9 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             } }.awaitAll().filterNotNull()
         }
         val latest = ctx.appStore.data.first().appSettings()
-        if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !Breaking.canNotify(ctx)) return Result.success()
+        if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !Breaking.canNotify(ctx) ||
+            latest.alertWords != s.alertWords || latest.singleBreaking != s.singleBreaking ||
+            latest.sensitivity != s.sensitivity || latest.breakingRegions != s.breakingRegions) return Result.success()
         val seenLines = (latest.notified + latest.digestSeen).toMutableSet()
         val eligible = prepared.filter { (story, line) ->
             val source = story.first()
@@ -370,7 +403,10 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             }
         }
         // Persist first: a worker stopped immediately after notify must not replay the alert.
-        for ((story, line) in eligible) Breaking.notify(ctx, story, line)
+        for ((story, line) in eligible) {
+            val following = story.any { a -> latest.alertWords.any { Breaking.follows(a.title, it) } }
+            Breaking.notify(ctx, story, line, following)
+        }
         return Result.success()
     }
 }

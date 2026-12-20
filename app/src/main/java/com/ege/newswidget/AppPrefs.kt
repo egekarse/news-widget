@@ -106,7 +106,7 @@ data class AppSettings(
     val alertsFrom: Long = 0L,
     val notified: List<String> = emptyList(),
     /** Also alert for one outlet's own "son dakika" story, not only stories many outlets carry. */
-    val singleBreaking: Boolean = true,
+    val singleBreaking: Boolean = false,
     /** At most this many breaking alerts in any hour. */
     val alertsPerHour: Int = 3,
     /** When recent alerts went out, to keep to that limit. */

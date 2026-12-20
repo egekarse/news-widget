@@ -54,7 +54,7 @@ Kesit does not process special categories of personal data. The topics you follo
 
 ### 5.2. Data that remains only on your device
 
-The following data is generated and stored on your device; if you do not have an Account, none of it is transmitted to the Developer or to third parties: Kesit settings, saved news items, reading history, interest scores calculated by Kesit on the device from the news items you open, read, save and like, news items downloaded for offline reading, and voice and translation models. If you have an Account, only the Synced Data listed in Article 5.1 is saved to your Account; your reading history remains on your device. This data is deleted when you uninstall Kesit from your device or clear Kesit's data in the device settings.
+The following data is generated and stored on your device; if you do not have an Account, none of it is transmitted to the Developer or to third parties: Kesit settings, saved news items, reading history, the last 50 news notifications, interest scores calculated by Kesit on the device from the news items you open, read, save and like, news items downloaded for offline reading, and voice and translation models. If you have an Account, only the Synced Data listed in Article 5.1 is saved to your Account; your reading history remains on your device. This data is deleted when you uninstall Kesit from your device or clear Kesit's data in the device settings.
 
 ### 5.3. Data collected by Google in connection with Ads and purchases
 

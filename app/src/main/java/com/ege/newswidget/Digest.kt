@@ -90,7 +90,7 @@ object Digest {
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.take(3)
     }
 
-    internal fun post(context: Context, entries: List<Entry>) {
+    internal suspend fun post(context: Context, entries: List<Entry>) {
         if (entries.isEmpty()) return
         val lines = entries.map { it.line }
         val first = entries.first().article
@@ -100,7 +100,7 @@ object Digest {
         )
         (2001..2003).forEach { nm.cancel(it) }
         val body = digestBody(lines).ifEmpty { return }
-        nm.notify(
+        context.postNotice(
             2000,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
@@ -115,6 +115,7 @@ object Digest {
                 )
                 .setAutoCancel(true)
                 .build(),
+            NoticeKind.DAILY, entries.map { it.article to it.line },
         )
     }
 }

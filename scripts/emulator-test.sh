@@ -116,8 +116,7 @@ sleep 45; shot 10-widget-home
 # Feed toolbar and single-article playback controls.
 timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 12
-# The sort menu is the only action on the right (Pixel 6 screen, 1080 wide).
-adb shell input tap 1015 210
+tap_text "Sort"
 sleep 2; shot 10b-sort-menu
 adb shell input keyevent 4
 sleep 1
@@ -167,6 +166,14 @@ adb shell cmd statusbar expand-notifications
 sleep 3; capture_screen 19-digest
 adb shell cmd statusbar collapse
 sleep 1
+# Reopen from a cold start so the bell exercises persisted alerts, not the system shade.
+adb shell am force-stop "$PKG"
+timeout 90 adb shell am start -W -n "$PKG/.MainActivity" || exit 1
+sleep 9
+tap_text "Notifications"
+sleep 3; shot 19b-inbox
+adb shell input keyevent 4
+sleep 2
 # The EMA voice on the device: download, timing, and a sample.
 timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_ema true >/dev/null
 sleep 150
