@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Kesit</string>
+    <string name="app_name">Gözet</string>
     <string name="widget_description">Top news from the countries and topics you pick</string>
 
     <string name="region_world">World</string>
@@ -109,7 +109,7 @@
     <string name="breaking_alerts">Breaking news alerts</string>
     <string name="breaking_countries">Countries to watch</string>
     <string name="alert_words">Keywords for alerts</string>
-    <string name="notifications_off">Notifications are off for Kesit. Turn them on in your phone\'s settings to get alerts.</string>
+    <string name="notifications_off">Notifications are off for Gözet. Turn them on in your phone\'s settings to get alerts.</string>
     <string name="hidden_sources">Hidden sources</string>
     <string name="widget">Widget</string>
     <string name="topic_latest">Latest</string>
@@ -125,7 +125,7 @@
     <string name="where_i_am">Where I am</string>
     <string name="digest_times">Times</string>
     <string name="add_time">Add time</string>
-    <string name="digest_title">Kesit Daily</string>
+    <string name="digest_title">Gözet Daily</string>
     <string name="allow_notifications">Allow notifications</string>
     <string name="tracking">Tracked words</string>
     <string name="tracking_empty">See the past week’s stories on topics you follow. If breaking news alerts are on, you’ll also get alerts for matching stories.</string>
@@ -142,7 +142,7 @@
     <string name="next_open_with">Open future articles in</string>
     <string name="open_with">Open articles in</string>
     <string name="link_unavailable">Could not open this link.</string>
-    <string name="open_reader">Kesit reader</string>
+    <string name="open_reader">Gözet reader</string>
     <string name="open_in_app_browser">In-app browser</string>
     <string name="open_browser">External browser</string>
     <string name="reader_listen">Listen</string>
@@ -168,7 +168,7 @@
     <string name="show_thumbs">Pictures (or the outlet\'s icon)</string>
     <string name="reading_mode">Reading mode</string>
     <string name="article_view">Article</string>
-    <string name="reading_default">Text only in Kesit reader</string>
+    <string name="reading_default">Text only in Gözet reader</string>
     <string name="update_ready">Build %1$d is ready to install.</string>
     <string name="later">Later</string>
     <string name="update">Update</string>
@@ -205,12 +205,12 @@
     <string name="outlet_added">Added %1$s.</string>
     <string name="outlet_not_found">No news feed found on that site. Check the address and try again.</string>
     <string name="your_outlets">Added outlets</string>
-    <string name="battery_prompt_title">Keep Kesit up to date?</string>
-    <string name="battery_prompt_text">Battery saving can delay alerts and downloads. You can let Kesit run in the background in your phone’s battery settings.</string>
+    <string name="battery_prompt_title">Keep Gözet up to date?</string>
+    <string name="battery_prompt_text">Battery saving can delay alerts and downloads. You can let Gözet run in the background in your phone’s battery settings.</string>
     <string name="battery_prompt_yes">Open battery settings</string>
     <string name="battery_prompt_no">Not now</string>
-    <string name="update_prompt_title">A new Kesit is ready</string>
-    <string name="update_prompt_text">Update to Kesit 1.%1$d? Your settings and saved stories will be kept.</string>
+    <string name="update_prompt_title">A new Gözet is ready</string>
+    <string name="update_prompt_text">Update to Gözet 1.%1$d? Your settings and saved stories will be kept.</string>
     <string name="update_now">Update now</string>
     <string name="update_downloading">Downloading the update…</string>
     <string name="update_failed">The update couldn\'t be downloaded. Try again from Settings.</string>
@@ -245,7 +245,7 @@
     <string name="less_like_this">Less like this</string>
     <string name="thanks">Got it</string>
     <string name="set_personal">Learning what you like</string>
-    <string name="set_personal_sub">What Kesit has learned, reset</string>
+    <string name="set_personal_sub">What Gözet has learned, reset</string>
     <string name="personalize_switch">Personalise recommendations based on what I read</string>
     <string name="you_like">Frequently read sources</string>
     <string name="reset_learning">Clear learned preferences?</string>
@@ -278,7 +278,7 @@
     <string name="forgot_password">Forgot password?</string>
     <string name="reset_sent">We sent a link to %1$s to set a new password.</string>
     <string name="err_weak_password">Use at least 8 characters with letters and numbers.</string>
-    <string name="err_email_used">This email already has a Kesit account. Sign in instead, or tap Forgot password. If you used Google with this email, tap Sign in with Google.</string>
+    <string name="err_email_used">This email already has a Gözet account. Sign in instead, or tap Forgot password. If you used Google with this email, tap Sign in with Google.</string>
     <string name="err_wrong_login">The email or password is wrong.</string>
     <string name="set_reading_sub2">How stories open, AI summary, ad blocking, listening</string>
     <string name="set_general">General</string>
@@ -329,7 +329,7 @@
     <string name="update_install">Install</string>
     <string name="not_now">Not now</string>
     <string name="updates_channel">Updates</string>
-    <string name="update_downloaded">Your Kesit update is downloaded</string>
+    <string name="update_downloaded">Your Gözet update is downloaded</string>
     <string name="update_tap_install">Tap to install it.</string>
     <string name="update_ready_text">Install it now? Your settings and saved stories stay as they are.</string>
     <string name="update_size">Download size: %1$s</string>
@@ -374,7 +374,7 @@
     <string name="translate_title">Automatically translate foreign news into Turkish</string>
     <string name="translate_hint">Translations may contain errors.</string>
     <string name="ad_label">Ad</string>
-    <string name="ad_free_title">Ad-free Kesit</string>
+    <string name="ad_free_title">Ad-free Gözet</string>
     <string name="ad_free_active">Your ad-free plan is active</string>
     <string name="ad_free_unavailable">New subscriptions are currently unavailable.</string>
     <string name="ad_free_monthly">Monthly</string>
@@ -424,7 +424,7 @@
     <string name="ad_allow">I agree</string>
     <string name="ad_decline">I do not agree</string>
     <string name="google_privacy">Google ad choices</string>
-    <string name="before_start">You must be 18 or older to use Kesit. Review the terms before you begin.</string>
+    <string name="before_start">You must be 18 or older to use Gözet. Review the terms before you begin.</string>
     <string name="accept_terms">I am 18 or older and accept the terms of use.</string>
     <string name="exit_app">Exit app</string>
     <string name="topic_startups">Entrepreneurship</string>
@@ -444,7 +444,7 @@
     <string name="daily_tab">Daily downloads</string>
     <string name="saved_hint">We download available article text for offline reading.</string>
     <string name="background_toggle">Allow background activity</string>
-    <string name="update_short">Kesit 1.%1$d is ready</string>
+    <string name="update_short">Gözet 1.%1$d is ready</string>
     <string name="update_later">Later</string>
     <string name="pick_sources">Which outlets do you follow?</string>
     <string name="pick_sources_hint">Specialist outlets are added based on your topics.</string>

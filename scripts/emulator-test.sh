@@ -262,7 +262,7 @@ sleep 50
 adb shell cmd statusbar expand-notifications
 sleep 3; capture_screen 19-digest
 # Tap the actual system notification while MainActivity is running.
-tap_text "Kesit Daily"
+tap_text "Gözet Daily"
 sleep 4; shot 19a-digest-open
 # Exercise the same intent on a cold start with a missing history ID.
 adb shell am force-stop "$PKG"

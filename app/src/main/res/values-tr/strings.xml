@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Kesit</string>
+    <string name="app_name">Gözet</string>
     <string name="widget_description">Seçtiğin ülke ve kategorilerden öne çıkan haberler</string>
 
     <string name="region_world">Dünya</string>
@@ -109,7 +109,7 @@
     <string name="breaking_alerts">Son dakika bildirimleri</string>
     <string name="breaking_countries">Takip edilen ülkeler</string>
     <string name="alert_words">Bildirim alacağın kelimeler</string>
-    <string name="notifications_off">Kesit için bildirimler kapalı. Uyarı almak için telefon ayarlarından aç.</string>
+    <string name="notifications_off">Gözet için bildirimler kapalı. Uyarı almak için telefon ayarlarından aç.</string>
     <string name="hidden_sources">Gizlenen kaynaklar</string>
     <string name="widget">Widget</string>
     <string name="topic_latest">Son haberler</string>
@@ -125,7 +125,7 @@
     <string name="where_i_am">Bulunduğum yer</string>
     <string name="digest_times">Saatler</string>
     <string name="add_time">Saat ekle</string>
-    <string name="digest_title">Günün Kesiti</string>
+    <string name="digest_title">Günün Özeti</string>
     <string name="allow_notifications">Bildirimlere izin ver</string>
     <string name="tracking">Takip ettiklerim</string>
     <string name="tracking_empty">Takip ettiğin konuların son 7 gündeki haberleri burada görünür. Son dakika bildirimleri açıksa ilgili haberler için uyarı alırsın.</string>
@@ -142,7 +142,7 @@
     <string name="next_open_with">Sonraki haberler nerede açılsın?</string>
     <string name="open_with">Haberler nerede açılsın?</string>
     <string name="link_unavailable">Bağlantı açılamadı.</string>
-    <string name="open_reader">Kesit okuyucusu</string>
+    <string name="open_reader">Gözet okuyucusu</string>
     <string name="open_in_app_browser">Uygulama içi tarayıcı</string>
     <string name="open_browser">Harici tarayıcı</string>
     <string name="reader_listen">Dinle</string>
@@ -205,12 +205,12 @@
     <string name="outlet_added">%1$s eklendi.</string>
     <string name="outlet_not_found">Haber akışını bulamadık. Site adresini kontrol edip tekrar dene.</string>
     <string name="your_outlets">Eklediğin kaynaklar</string>
-    <string name="battery_prompt_title">Kesit güncel kalsın mı?</string>
-    <string name="battery_prompt_text">Pil tasarrufu haber uyarılarını ve indirmeleri geciktirebilir. İstersen telefonunun pil ayarlarından Kesit’e arka planda çalışma izni verebilirsin.</string>
+    <string name="battery_prompt_title">Gözet güncel kalsın mı?</string>
+    <string name="battery_prompt_text">Pil tasarrufu haber uyarılarını ve indirmeleri geciktirebilir. İstersen telefonunun pil ayarlarından Gözet’e arka planda çalışma izni verebilirsin.</string>
     <string name="battery_prompt_yes">Pil ayarlarını aç</string>
     <string name="battery_prompt_no">Şimdi değil</string>
-    <string name="update_prompt_title">Kesit’in yeni sürümü hazır</string>
-    <string name="update_prompt_text">Kesit 1.%1$d sürümüne geçmek ister misin? Ayarların ve kayıtların korunur.</string>
+    <string name="update_prompt_title">Gözet’in yeni sürümü hazır</string>
+    <string name="update_prompt_text">Gözet 1.%1$d sürümüne geçmek ister misin? Ayarların ve kayıtların korunur.</string>
     <string name="update_now">Şimdi güncelle</string>
     <string name="update_downloading">Güncelleme indiriliyor…</string>
     <string name="update_failed">Güncelleme indirilemedi. Ayarlar’dan tekrar deneyebilirsin.</string>
@@ -236,7 +236,7 @@
     <string name="checking">Kontrol ediliyor…</string>
     <string name="update_check_failed">Güncelleme kontrol edilemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="update_available">Kullandığın sürüm %1$d. Yeni sürüm %2$d indirilmeye hazır.</string>
-    <string name="update_latest">Kesit güncel (sürüm %1$d).</string>
+    <string name="update_latest">Gözet güncel (sürüm %1$d).</string>
     <string name="less_relevant_show">Diğer haberleri göster (%1$d)</string>
     <string name="less_relevant_hide">Diğer haberleri gizle (%1$d)</string>
     <string name="like_story">Haberi beğen</string>
@@ -278,7 +278,7 @@
     <string name="forgot_password">Şifremi unuttum</string>
     <string name="reset_sent">Yeni şifre belirlemen için %1$s adresine bir bağlantı gönderdik.</string>
     <string name="err_weak_password">Şifren en az 8 karakter olmalı, harf ve rakam içermeli.</string>
-    <string name="err_email_used">Bu e-postayla zaten bir Kesit hesabı var. Giriş yap ya da Şifremi unuttum\'a dokun. Bu adresle Google ile girdiysen Google ile giriş yap\'ı kullan.</string>
+    <string name="err_email_used">Bu e-postayla zaten bir Gözet hesabı var. Giriş yap ya da Şifremi unuttum\'a dokun. Bu adresle Google ile girdiysen Google ile giriş yap\'ı kullan.</string>
     <string name="err_wrong_login">E-posta ya da şifre yanlış.</string>
     <string name="set_reading_sub2">Okuma modu, ses, çeviri ve yapay zekâ</string>
     <string name="set_general">Genel</string>
@@ -329,7 +329,7 @@
     <string name="update_install">Yükle</string>
     <string name="not_now">Şimdi değil</string>
     <string name="updates_channel">Güncellemeler</string>
-    <string name="update_downloaded">Kesit güncellemesi indirildi</string>
+    <string name="update_downloaded">Gözet güncellemesi indirildi</string>
     <string name="update_tap_install">Yüklemek için dokun.</string>
     <string name="update_ready_text">Şimdi yüklensin mi? Ayarların ve kaydettiklerin olduğu gibi kalır.</string>
     <string name="update_size">İndirme boyutu: %1$s</string>
@@ -374,8 +374,8 @@
     <string name="translate_title">Yabancı haberleri otomatik çevir</string>
     <string name="translate_hint">Türkçe çevirilerde hatalar olabilir.</string>
     <string name="ad_label">Reklam</string>
-    <string name="ad_free_title">Reklamsız Kesit</string>
-    <string name="ad_free_active">Reklamsız Kesit aboneliğin aktif</string>
+    <string name="ad_free_title">Reklamsız Gözet</string>
+    <string name="ad_free_active">Reklamsız Gözet aboneliğin aktif</string>
     <string name="ad_free_unavailable">Şu anda yeni abonelik başlatılamıyor.</string>
     <string name="ad_free_monthly">Aylık</string>
     <string name="ad_free_yearly">Yıllık</string>
@@ -424,7 +424,7 @@
     <string name="ad_allow">Kabul ediyorum</string>
     <string name="ad_decline">Kabul etmiyorum</string>
     <string name="google_privacy">Google reklam seçenekleri</string>
-    <string name="before_start">Kesit’i kullanmak için 18 yaşını doldurmuş olman gerekiyor. Başlamadan önce kullanım koşullarını incele.</string>
+    <string name="before_start">Gözet’i kullanmak için 18 yaşını doldurmuş olman gerekiyor. Başlamadan önce kullanım koşullarını incele.</string>
     <string name="accept_terms">18 yaşımı doldurdum. Kullanım koşullarını kabul ediyorum.</string>
     <string name="exit_app">Uygulamadan çık</string>
     <string name="topic_startups">Girişimcilik</string>
@@ -444,7 +444,7 @@
     <string name="daily_tab">İndirilen gündem</string>
     <string name="saved_hint">Tam metnine erişebildiğimiz haberleri çevrimdışı okuyabilmen için kaydediyoruz.</string>
     <string name="background_toggle">Arka planda çalışmaya izin ver</string>
-    <string name="update_short">Kesit 1.%1$d hazır</string>
+    <string name="update_short">Gözet 1.%1$d hazır</string>
     <string name="update_later">Daha sonra</string>
     <string name="pick_sources">Hangi yayınları takip ediyorsun?</string>
     <string name="pick_sources_hint">Seçtiğin kategorilere göre sektör yayınları da eklenir.</string>

@@ -22,9 +22,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
-/** Open-source parts in Kesit, with their licences; the voice models' full texts come from the app's assets. */
+/** Open-source parts in Gözet, with their licences; the voice models' full texts come from the app's assets. */
 private val LICENSES = listOf(
-    Triple("yazgı-tts-1 (Erkam Kavak)", "Apache License 2.0. Modified: converted to ONNX, int8 weights, sampling moved into Kesit.",
+    Triple("yazgı-tts-1 (Erkam Kavak)", "Apache License 2.0. Modified: converted to ONNX, int8 weights, sampling moved into Gözet.",
         listOf("licenses/yazgi/NOTICE", "licenses/yazgi/MODIFIED", "licenses/yazgi/LICENSE", "licenses/yazgi/ATTRIBUTION.md")),
     Triple("EMA Lightning (Canberk Aslan)", "Apache License 2.0. Modified: converted to ONNX for the phone.", listOf("licenses/ema.txt")),
     Triple("ONNX Runtime (Microsoft)", "MIT License", emptyList()),
