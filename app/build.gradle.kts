@@ -10,8 +10,12 @@ plugins {
 val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
 // A public deployment identifier, never a mailbox or credentials.
+val defaultFeedbackDeployment = "AKfycbxAINPIms-AP09ps142O8kErqFDEZ4nW6tmFoiyhm7RT9WrCd8xZoYpRWDh371WiG4L"
+// An unset GitHub Actions variable comes through as an empty string.
+// -PfeedbackDeployment= explicitly disables delivery for local tests.
 val feedbackDeployment = providers.gradleProperty("feedbackDeployment")
-    .orElse(providers.environmentVariable("KESIT_FEEDBACK_DEPLOYMENT")).getOrElse("")
+    .orElse(providers.environmentVariable("KESIT_FEEDBACK_DEPLOYMENT").map { it.ifBlank { defaultFeedbackDeployment } })
+    .getOrElse(defaultFeedbackDeployment)
 require(feedbackDeployment.isEmpty() || feedbackDeployment.matches(Regex("[A-Za-z0-9_-]{32,180}")))
 
 // Leave sharing on the original URL until both Hosting and the public store listing are live.

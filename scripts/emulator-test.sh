@@ -155,11 +155,17 @@ if tap_text "Search settings"; then
 fi
 adb shell input swipe 500 1600 500 400 300
 sleep 2
-tap_text "Send feedback"
+tap_text "Send feedback" || exit 1
 sleep 2; shot 07f-feedback
-tap_text "Suggestion"
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || exit 1
+adb exec-out cat /sdcard/ui.xml > /tmp/kesit-feedback.xml || exit 1
+grep -q 'text="Send"' /tmp/kesit-feedback.xml || exit 1
+if grep -Eq 'Sending is currently unavailable|Save draft|@gmail.com' /tmp/kesit-feedback.xml; then
+  echo "Feedback is unconfigured or exposing an email address"; exit 1
+fi
+tap_text "Suggestion" || exit 1
 sleep 1; shot 07g-feedback-dropdown
-tap_text "Problem"
+tap_text "Problem" || exit 1
 sleep 1; shot 07h-feedback-problem
 adb shell am force-stop $PKG
 timeout 90 adb shell am start -W -n $PKG/.MainActivity

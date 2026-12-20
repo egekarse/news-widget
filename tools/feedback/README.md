@@ -4,12 +4,16 @@ Mesaj yalnızca Gönder’e dokunulduğunda iletilir. Kullanıcı gönderimi ba�
 
 Yerel testler için `node tools/feedback/test.cjs` ve `./gradlew testDebugUnitTest --tests "*FeedbackTest"` çalıştır. Bu testler gerçek e-posta göndermez.
 
-## Hesap sahibiyle yapılacaklar
+## Dağıtım
+
+Kesit için dağıtım kimliği `app/build.gradle.kts` içindeki `defaultFeedbackDeployment` alanında tanımlı. Adres herkese açık ve yalnızca gönderim içindir. Betiği güncellerken mevcut dağıtımı düzenleyip yeni sürümü seçerek adresi koru. Formu gönderime kapalı sınamak için `-PfeedbackDeployment=` kullan.
+
+## Yeni bir dağıtım gerekirse
 
 1. Destek için seçilen Google hesabında [Apps Script](https://script.google.com/) ile bağımsız bir proje aç. `Feedback.gs` dosyasını ekle. Google’ın izin ekranını ve posta gönderim kotasını gözden geçir. Alıcı, uygulamayı kendi adına çalıştıran hesap sahibidir.
 2. Yasal metinlerde destek mesajlarını, işleme amacını, hizmeti veren tarafı, saklama süresini ve aktarım koşullarını doğrula. Kullanıcının yazdığı metin kişisel bilgi içerebilir. Uygulama ayrıca cihaz bilgisi, e-posta adresi, haber geçmişi veya günlük eklemez. Bir mesaj için tek bir rastgele işlem numarası kullanılır.
 3. Web uygulamasını hesap sahibi olarak çalışacak biçimde dağıt. Oturumsuz kullanıcıların POST isteği gönderebilmesi için herkese erişim seçeneği gerekir. Kodu veya proje düzenleme erişimini paylaşma. Adres dışarıdan erişilebilir. Uç nokta kimliği parola değildir. Kötüye kullanım riskini değerlendirmeden canlıya açma.
-4. URL içindeki `/s/` ile `/exec` arasındaki kimliği Gradle özelliği `feedbackDeployment` veya derleme ortamı değişkeni `KESIT_FEEDBACK_DEPLOYMENT` olarak tanımla. Gmail adresi, parola, erişim anahtarı veya Google oturum bilgisi girme.
+4. URL içindeki `/s/` ile `/exec` arasındaki kimliği varsayılan dağıtım için güncelle. Geçici olarak Gradle özelliği `feedbackDeployment` veya derleme ortamı değişkeni `KESIT_FEEDBACK_DEPLOYMENT` ile farklı bir dağıtım seçebilirsin. Gmail adresi, parola, erişim anahtarı veya Google oturum bilgisi girme.
 5. Kendi test mesajınla Gelen Kutusu’nu doğrula. Aynı kaydı tekrar denemenin ikinci bir mesaj üretmediğini, iletim hatalarında metnin ekranda kaldığını ve Kapat ile hiçbir gönderim yapılmadığını kontrol et. Uygulamanın başarı mesajı sunucunun gönderim yanıtını doğrular. Gelen kutusuna teslim garantisi vermez.
 
 ## Sınırlar
