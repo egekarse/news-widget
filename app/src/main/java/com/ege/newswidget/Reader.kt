@@ -687,11 +687,11 @@ private fun ArticleSkeleton(ink: Color, size: Float) {
 private fun ReaderAd(article: Article) {
     // Exercise the footer without a live ad or a click on a creative in the emulator.
     if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) {
-        AdCard {
+        AdCard(footerAlignment = Alignment.End) {
             Text(stringResource(R.string.ad_label), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.labelMedium)
         }
-    } else NativeAdSlot()
+    } else NativeAdSlot(footerAlignment = Alignment.End)
 }
 
 @Composable

@@ -148,7 +148,7 @@ private class AdPlacement(val owner: AdBuffer<NativeAd>?) : androidx.compose.run
 }
 
 @Composable
-fun NativeAdSlot(modifier: Modifier = Modifier) {
+fun NativeAdSlot(footerAlignment: Alignment.Horizontal, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val buffer = LocalAdBuffer.current
     val placement = remember { AdPlacement(buffer) }
@@ -164,7 +164,7 @@ fun NativeAdSlot(modifier: Modifier = Modifier) {
     val accent = MaterialTheme.colorScheme.primary.toArgb()
     val onAccent = MaterialTheme.colorScheme.onPrimary.toArgb()
     val label = context.getString(R.string.ad_label)
-    AdCard(modifier) {
+    AdCard(footerAlignment, modifier) {
         // AndroidView's factory runs only once. Rebuild the view, not the ad request,
         // when Aa switches between a light page and a dark one.
         androidx.compose.runtime.key(fg, muted, accent, onAccent, label) {
@@ -180,14 +180,18 @@ fun NativeAdSlot(modifier: Modifier = Modifier) {
 
 /** One visual card. Only the creative belongs to AdMob; the footer opens Kesit's own plans. */
 @Composable
-internal fun AdCard(modifier: Modifier = Modifier, creative: @Composable () -> Unit) {
+internal fun AdCard(
+    footerAlignment: Alignment.Horizontal,
+    modifier: Modifier = Modifier,
+    creative: @Composable () -> Unit,
+) {
     val showPlans = LocalShowPlans.current
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
         .background(colors.surfaceContainerLow, RoundedCornerShape(16.dp))) {
         creative()
         HorizontalDivider(Modifier.padding(horizontal = 14.dp), thickness = 0.5.dp, color = colors.outlineVariant)
-        TextButton(onClick = showPlans, modifier = Modifier.align(Alignment.Start).padding(start = 6.dp)) {
+        TextButton(onClick = showPlans, modifier = Modifier.align(footerAlignment).padding(horizontal = 6.dp)) {
             Text(stringResource(R.string.remove_ads), style = MaterialTheme.typography.labelLarge, color = colors.secondary)
         }
     }

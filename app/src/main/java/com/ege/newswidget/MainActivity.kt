@@ -1640,7 +1640,7 @@ private fun ArticleList(
                 Text(stringResource(R.string.more_today), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.fillMaxWidth().padding(16.dp))
             }
-            if ((i + 1) % Ads.EVERY == 0) NativeAdSlot()
+            if ((i + 1) % Ads.EVERY == 0) NativeAdSlot(footerAlignment = Alignment.CenterHorizontally)
         }
         if (quiet.isNotEmpty()) {
             item {
