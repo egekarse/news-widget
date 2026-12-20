@@ -31,7 +31,7 @@ internal fun ArticleHeart(article: Article, modifier: Modifier = Modifier) {
     val ink = LocalContentColor.current
     val accent = MaterialTheme.colorScheme.secondary
     val progress = animateFloatAsState(if (liked) 1f else 0f, tween(270), label = "heart")
-    IconToggleButton(checked = liked, onCheckedChange = { Interests.setLiked(context, article, it) },
+    IconToggleButton(checked = liked, onCheckedChange = { Interests.rate(context, article, if (it) Interests.Signal.LIKE else null) },
         modifier = modifier.semantics { contentDescription = label }) {
         androidx.compose.foundation.layout.Spacer(Modifier.size(24.dp).drawWithCache {
             val unit = size.width / 24f

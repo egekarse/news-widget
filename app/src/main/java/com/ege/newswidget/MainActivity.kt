@@ -852,9 +852,9 @@ private class ArticleActions(
         feedback(R.string.muted_notice)
     }
 
-    fun dislike(a: Article) {
-        Interests.record(context, a, Interests.Signal.DISLIKE)
-        feedback(R.string.less_notice)
+    fun dislike(a: Article, undo: Boolean) {
+        Interests.rate(context, a, if (undo) null else Interests.Signal.DISLIKE)
+        if (!undo) feedback(R.string.less_notice)
     }
 }
 
@@ -1788,7 +1788,12 @@ private fun ArticleRow(
                     onClick = { menu = false; follow = true },
                 )
                 DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
-                if (personalize) DropdownMenuItem(text = { Text(stringResource(R.string.less_like_this)) }, onClick = { menu = false; actions.dislike(a) })
+                if (personalize) {
+                    val reduced by Interests.less.collectAsState()
+                    val undo = remember(a.link) { heartId(a.link) } in reduced
+                    DropdownMenuItem(text = { Text(stringResource(if (undo) R.string.undo_less else R.string.less_like_this)) },
+                        onClick = { menu = false; actions.dislike(a, undo) })
+                }
                 if (actions.canBrowse(a)) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.hide_source, a.source)) },

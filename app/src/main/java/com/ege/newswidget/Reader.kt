@@ -6,6 +6,9 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -22,7 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Surface
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -411,8 +414,29 @@ fun ReaderScreen(
     val openSite = if (shown.source.isBlank()) stringResource(R.string.reader_site)
         else stringResource(R.string.reader_open_site, shown.source)
 
+    val displayedBlocks = remember(showResult, readingMode) {
+        val blocks = (showResult as? ReadResult.Text)?.blocks.orEmpty()
+        if (readingMode) blocks.filterIsInstance<Block.Para>() else blocks
+    }
+    val breaks = remember(displayedBlocks) { readerAdBreaks(displayedBlocks) }
+
     Scaffold(
         containerColor = bg,
+        bottomBar = {
+            Surface(color = bg, contentColor = fg) {
+                Column(Modifier.navigationBarsPadding()) {
+                    HorizontalDivider(color = fg.copy(alpha = .12f))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+                        if (s.personalize && original.title.isNotBlank()) ReaderFeedback(original)
+                        IconButton(enabled = original.title.isNotBlank(), onClick = { onSave(original) }) {
+                            Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), stringResource(if (saved) R.string.unsave_article else R.string.save_article))
+                        }
+                        IconButton(onClick = { onShare(shown) }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
+                    }
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -425,7 +449,7 @@ fun ReaderScreen(
                 actions = {
                     val paras = (showResult as? ReadResult.Text)?.paragraphs ?: listOfNotNull(shown.summary.ifBlank { null })
                     val switchLabel = stringResource(if (readingMode) R.string.article_view else R.string.reading_mode)
-                    if (LocalConfiguration.current.screenWidthDp < 375 || LocalDensity.current.fontScale > 1.15f) {
+                    if (LocalConfiguration.current.screenWidthDp < 320 || LocalDensity.current.fontScale > 1.3f) {
                         IconButton(onClick = { readingMode = !readingMode }) {
                             Icon(painterResource(R.drawable.ic_layout), switchLabel)
                         }
@@ -438,10 +462,6 @@ fun ReaderScreen(
                             stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
                         )
                     }
-                    IconButton(enabled = original.title.isNotBlank(), onClick = { onSave(original) }) {
-                        Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), stringResource(if (saved) R.string.unsave_article else R.string.save_article))
-                    }
-                    IconButton(onClick = { onShare(shown) }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
                     IconButton(onClick = { sheet = true }) {
                         val label = stringResource(R.string.reader_settings)
                         Text("Aa", color = fg, fontWeight = FontWeight.Bold,
@@ -554,7 +574,7 @@ fun ReaderScreen(
                     item(key = "reader-loading") { ArticleSkeleton(fg, size) }
                     return@LazyColumn
                 }
-                is ReadResult.Text -> items(if (readingMode) r.blocks.filterIsInstance<Block.Para>() else r.blocks) { b ->
+                is ReadResult.Text -> itemsIndexed(displayedBlocks) { index, b ->
                     when (b) {
                         is Block.Para -> SelectionContainer { Text(b.text, style = body) }
                         is Block.Img -> {
@@ -571,6 +591,7 @@ fun ReaderScreen(
                             )
                         }
                     }
+                    if (index in breaks) ReaderAd(article)
                 }
                 else -> {
                     if (shown.summary.isNotBlank()) item { Text(shown.summary, style = body) }
@@ -582,22 +603,10 @@ fun ReaderScreen(
                     }
                 }
             }
-            item(key = "ad") {
-                // Exercise the footer without a live ad or a click on a creative in the emulator.
-                if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) {
-                    AdCard {
-                        Text(stringResource(R.string.ad_label), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.labelMedium)
-                    }
-                } else NativeAdSlot()
-            }
             if (showResult !is ReadResult.Text) item {
                 OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {
                     Text(stringResource(R.string.open_pressreader))
                 }
-            }
-            if (s.personalize && original.title.isNotBlank()) item(key = "feedback") {
-                ReaderFeedback(original)
             }
             if (next != null) item {
                 Surface(
@@ -675,19 +684,30 @@ private fun ArticleSkeleton(ink: Color, size: Float) {
 }
 
 @Composable
+private fun ReaderAd(article: Article) {
+    // Exercise the footer without a live ad or a click on a creative in the emulator.
+    if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) {
+        AdCard {
+            Text(stringResource(R.string.ad_label), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.labelMedium)
+        }
+    } else NativeAdSlot()
+}
+
+@Composable
 private fun ReaderFeedback(article: Article) {
     val context = LocalContext.current
-    var said by remember(article.link) { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ArticleHeart(article)
-        OutlinedButton(modifier = Modifier.weight(1f), enabled = !said, onClick = {
-            said = true
-            Interests.record(context, article, Interests.Signal.DISLIKE)
-        }) {
-            Text(stringResource(if (said) R.string.thanks else R.string.less_like_this),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        }
+    val reduced by Interests.less.collectAsState()
+    val selected = remember(article.link) { heartId(article.link) } in reduced
+    ArticleHeart(article)
+    IconToggleButton(checked = selected, onCheckedChange = {
+        Interests.rate(context, article, if (it) Interests.Signal.DISLIKE else null)
+    }) {
+        Icon(
+            painterResource(if (selected) R.drawable.ic_less_filled else R.drawable.ic_less),
+            stringResource(if (selected) R.string.undo_less else R.string.less_like_this),
+            tint = if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onBackground,
+        )
     }
 }
 

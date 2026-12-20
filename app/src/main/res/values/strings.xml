@@ -243,6 +243,7 @@
     <string name="less_relevant_hide">Hide extra stories (%1$d)</string>
     <string name="like_story">Like story</string>
     <string name="unlike_story">Unlike story</string>
+    <string name="undo_less">Undo “Show less”</string>
     <string name="less_like_this">Less like this</string>
     <string name="thanks">Got it</string>
     <string name="set_personal">Learning what you like</string>

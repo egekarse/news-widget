@@ -232,8 +232,15 @@ sleep 2; shot 22a-reader-loading
 sleep 9
 tap_text "AI summary.*"
 sleep 7; shot 22b-reader-points
+# The reader actions stay pinned. Changing the vote must replace the previous one.
+tap_text "Like story"
+sleep 1; shot 22b-reader-like
 adb shell input swipe 490 1850 490 490 640
 sleep 2; shot 22c-reader-feedback
+tap_text "Less like this"
+sleep 1; shot 22c-reader-less
+tap_text "Undo .*Show less.*"
+sleep 1; shot 22c-reader-undo
 # Contrast when the device is dark and the page uses light paper. Keep Aa and the footer visible in separate shots.
 adb shell cmd uimode night yes
 sleep 3

@@ -51,8 +51,8 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Ads: native ads that look like Pulse's own story cards, marked "Reklam", every 7th story in lists and one at the end
- * of an article. None in the widget, notifications or the player, and no full-screen ads. Google's consent form comes
+ * Ads: native ads that look like Pulse's own story cards, marked "Reklam", every 7th story in lists and at most two within the text
+ * of a long article. None in the widget, notifications or the player, and no full-screen ads. Google's consent form comes
  * first where the law asks for it; without consent the ads aren't personalised. Ad-free subscribers see none.
  *
  * Debug and GitHub always use Google's test IDs. Play IDs are supplied at build time.

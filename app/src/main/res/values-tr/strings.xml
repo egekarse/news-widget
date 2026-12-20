@@ -243,6 +243,7 @@
     <string name="less_relevant_hide">Diğer haberleri gizle (%1$d)</string>
     <string name="like_story">Haberi beğen</string>
     <string name="unlike_story">Beğeniyi geri al</string>
+    <string name="undo_less">“Daha az göster” seçimini geri al</string>
     <string name="less_like_this">Bu tür haberleri azalt</string>
     <string name="thanks">Anlaşıldı</string>
     <string name="set_personal">Kişiselleştirme</string>

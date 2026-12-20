@@ -22,6 +22,9 @@ object Interests {
     @Volatile var enabled = false
     val version = MutableStateFlow(0)
     private val hearts = StoryLikes()
+    private val reduced = StoryLikes()
+    private val reducedIds = MutableStateFlow<Set<String>>(emptySet())
+    val less = reducedIds.asStateFlow()
     private val likedIds = MutableStateFlow<Set<String>>(emptySet())
     val liked = likedIds.asStateFlow()
     private val scores = HashMap<String, Float>()
@@ -44,6 +47,8 @@ object Interests {
         runCatching {
             val local = JSONObject(file(ctx).readText())
             read(local)
+            reduced.restore(local.optString("_reduced"))
+            reducedIds.value = reduced.ids()
             hearts.restore(local.optString("_hearts"))
             likedIds.value = hearts.ids()
         }
@@ -82,10 +87,10 @@ object Interests {
     private fun snapshot(ctx: Context, local: Boolean): String {
         val (entries, timestamp, likes) = synchronized(this) {
             load(ctx)
-            Triple(scores.toMap(), lastDecay, if (local) hearts.encode() else null)
+            Triple(scores.toMap(), lastDecay, if (local) hearts.encode() to reduced.encode() else null)
         }
         val j = JSONObject()
-        if (likes != null) j.put("_hearts", likes)
+        if (likes != null) j.put("_hearts", likes.first).put("_reduced", likes.second)
         entries.forEach { (k, v) -> j.put(k, v.toDouble()) }
         return j.put("_decay", timestamp).toString()
     }
@@ -121,7 +126,7 @@ object Interests {
     fun record(ctx: Context, a: Article, signal: Signal) {
         if (!enabled) return
         load(ctx)
-        if (signal == Signal.DISLIKE && hearts.set(a, false)) likedIds.value = hearts.ids()
+        if (signal == Signal.DISLIKE || signal == Signal.LIKE) return rate(ctx, a, signal)
         if (signal.weight < 0f) {
             reduceSimilarContent(scores, a.title, signal.weight)
             hasPenalties = true
@@ -134,11 +139,14 @@ object Interests {
     }
 
     @Synchronized
-    fun setLiked(ctx: Context, article: Article, value: Boolean) {
+    fun rate(ctx: Context, article: Article, signal: Signal?) {
         if (!enabled) return
         load(ctx)
-        if (!hearts.set(article, value)) return
-        likedIds.value = hearts.ids()
+        val changedLike = hearts.set(article, signal == Signal.LIKE)
+        val changedLess = reduced.set(article, signal == Signal.DISLIKE)
+        if (!changedLike && !changedLess) return
+        if (changedLike) likedIds.value = hearts.ids()
+        if (changedLess) reducedIds.value = reduced.ids()
         changed(ctx)
     }
 
@@ -148,7 +156,7 @@ object Interests {
         if (!enabled) return 0f
         val positive = features(a).sumOf { (k, w) -> ((scores[k] ?: 0f) * w).toDouble() }.toFloat()
         val penalty = if (hasPenalties) contentPenalty(scores, a.title) else 0f
-        return positive + penalty + hearts.bonus(a.title)
+        return positive + penalty + hearts.bonus(a.title) - (2f * reduced.bonus(a.title)).coerceAtMost(6f)
     }
 
     @Synchronized
@@ -174,6 +182,8 @@ object Interests {
             writer.launch {
                 try { app.clearNotificationVotes() } catch (_: java.io.IOException) { /* Storage unavailable. */ }
             }
+            reduced.restore("")
+            reducedIds.value = emptySet()
             hearts.restore("")
             likedIds.value = emptySet()
             scores.clear()
