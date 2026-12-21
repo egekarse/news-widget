@@ -2,7 +2,7 @@
 
 ## 141 sonrası geliştirme · 21 Aralık 2026
 
-`77be6fa` ve `3a98e67` yalnızca rebrand/gozet dalında. Bu değişiklikler için yeni bir sürüm yayımlanmadı.
+Bu değişiklikler [Gözet 142](https://github.com/egekarse/news-widget/releases/tag/build-142) ile yayımlandı. Geliştirme artık `main` üzerinde. Eski marka dönüşümü dalı kaldırıldı. Yayın yapmadan çevrimdışı doğrulama için Actions üzerinden `Gözet offline verification` elle çalıştırılabilir.
 
 - İlk kurulumda koşul ve yaş beyanının güncel kaydı en fazla 15 dakika boyunca Google ve e-posta adımlarında yeniden kullanılır. Ayarlardan kayıt ayrı kalır. İspat değerlendirmesi AVUKAT.md içinde.
 - Futbol tercihi Spor’a taşınır. Yeni kurulumda uygulama içi tarayıcı varsayılandır. Görünümde kart örneği ve özet dili bulunur. Aynı haberin özeti hedef dile göre paylaşılır. İlk tercihi okuyucu veya tarayıcıdan kaydetmek mümkün.

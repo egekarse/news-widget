@@ -1,8 +1,6 @@
 name: Gözet offline verification
 on:
-  push:
-    branches: [rebrand/gozet]
-    paths: ["app/**", "build.gradle.kts", "scripts/**", ".github/workflows/gozet-check.yml"]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
