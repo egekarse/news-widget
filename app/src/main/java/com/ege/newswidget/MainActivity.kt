@@ -219,8 +219,11 @@ class MainActivity : ComponentActivity() {
                 AppTheme(s.theme, s.appTextSize) {
                     EntryGate(onboarded = s.onboarded) {
                         var firstTour by rememberSaveable { mutableStateOf(!s.onboarded) }
-                        // Do not cover the first tour with a second system-settings prompt.
-                        if (s.onboarded) Background(s, allowBatteryPrompt = !firstTour)
+                        // Keep direct opens unobstructed after App consumes the incoming intent.
+                        var directOpen by rememberSaveable { mutableStateOf(false) }
+                        val incoming = opened.value != null || pendingDigest.value != null
+                        if (incoming) androidx.compose.runtime.SideEffect { directOpen = true }
+                        if (s.onboarded) Background(s, allowBatteryPrompt = !firstTour && !incoming && !directOpen)
                         if (!s.onboarded) {
                             LaunchedEffect(Unit) { firstTour = true }
                             WelcomeScreen(s)
