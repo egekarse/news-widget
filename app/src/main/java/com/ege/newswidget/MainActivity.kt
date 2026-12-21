@@ -179,12 +179,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!Decisions.current(this)) return
         monetization?.refresh(applicationContext)
         Distribution.resume(this)
     }
 
     override fun onStop() {
         super.onStop()
+        if (!Decisions.current(this)) return
         val now = System.currentTimeMillis()
         lifecycleScope.launch { applicationContext.editApp { it.copy(lastSeen = now) } }
         // Leaving the app brings the home screen widget up to date too.
@@ -198,9 +200,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        monetization?.start(this)
-        Account.loadRegistration(this)
-        if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let { Account.receiveRegistration(it) }
+        if (Decisions.current(this)) loadAccount()
         if (savedInstanceState == null) {
             receiveDestination(intent)
             handleExtras(intent)
@@ -235,10 +235,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    internal fun loadAccount() {
+        monetization?.start(this)
+        Account.loadRegistration(this)
+        Account.refresh()
+        if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let { Account.receiveRegistration(it) }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let { Account.receiveRegistration(it) }
+        if (Decisions.current(this) && intent.action == Intent.ACTION_VIEW) intent.dataString?.let { Account.receiveRegistration(it) }
         receiveDestination(intent)
         handleExtras(intent)
     }
@@ -421,6 +428,15 @@ class MainActivity : ComponentActivity() {
                 Breaking.notify(this@MainActivity, listOf(a) + story.filter { it.link != a.link }, g, feedback = s0.personalize)
             }
         }
+        // Offline UI fixture. Only reachable with the private debug marker above.
+        if (BuildConfig.DEBUG && intent?.getBooleanExtra("sample_digest", false) == true) {
+            lifecycleScope.launch {
+                Digest.post(this@MainActivity, listOf("Örnek haber bir", "Örnek haber iki", "Örnek haber üç").mapIndexed { i, line ->
+                    val article = Article(line, "https://example.org/$i", "Örnek", System.currentTimeMillis())
+                    Digest.Entry(article, line, listOf(article))
+                })
+            }
+        }
         // Tests post the 12:00 summary: one notification, one line of news per story.
         if (intent?.getBooleanExtra("test_digest", false) == true) {
             lifecycleScope.launch {
@@ -577,16 +593,32 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
     if (u == null) {
         var emailOpen by rememberSaveable(finishing) { mutableStateOf(finishing) }
         var creating by rememberSaveable(finishing) { mutableStateOf(finishing) }
+        var google by rememberSaveable(finishing) { mutableStateOf(false) }
+        fun openGoogle() { note = null; google = true }
+        if (google && !finishing) {
+            fun back() { if (!busy) { google = false; note = null } }
+            BackHandler { back() }
+            TextButton(enabled = !busy, onClick = ::back) { Text(stringResource(R.string.account_methods)) }
+            Text(stringResource(R.string.google_continue), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.google_first_signin), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp))
+            AccountConfirmation(busy, canContinue = true, google = true) { agreement ->
+                run { Account.signIn(context, agreement) }
+            }
+            if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+            note?.let { Hint(it) }
+            if (firstEntry) TextButton(onClick = { guest() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.entry_guest))
+            }
+            return
+        }
         if (!emailOpen) {
             PreferenceGroup {
                 Column(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Wordmark()
                     Spacer(Modifier.height(24.dp))
-                    Button(enabled = !busy, onClick = { run { Account.signIn(context) } },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                        Text(stringResource(R.string.sign_in_google))
-                    }
+                    GoogleButton(enabled = !busy, click = ::openGoogle)
                     OutlinedButton(enabled = !busy, onClick = { creating = false; emailOpen = true; note = null },
                         modifier = Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 52.dp)) {
                         Icon(painterResource(R.drawable.ic_mail_verify), null, Modifier.size(20.dp))
@@ -621,6 +653,11 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
             PreferenceGroup {
                 Text(stringResource(if (creating) R.string.create_account else R.string.email_login),
                     style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 10.dp))
+                if (creating && !finishing) {
+                    GoogleButton(enabled = !busy, click = ::openGoogle)
+                    Text(stringResource(R.string.or_email), style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
+                }
                 val emailKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email)
                 val pwKb = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password)
                 val hidden = androidx.compose.ui.text.input.PasswordVisualTransformation()
@@ -653,26 +690,28 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
                 creating -> true
                 else -> password.isNotEmpty()
             }
-            if (creating) {
+            if (finishing) {
                 Spacer(Modifier.height(12.dp))
-                DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
-            }
-            Button(enabled = ready, modifier = Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 52.dp), onClick = {
-                when {
-                    finishing -> run {
-                        try { Account.finishRegistration(context, name, password) }
-                        catch (_: com.google.firebase.auth.FirebaseAuthInvalidCredentialsException) {
-                            note = context.getString(R.string.link_expired)
+                key(pending) {
+                    AccountConfirmation(busy, ready, google = false) { agreement ->
+                        run {
+                            try { Account.finishRegistration(context, name, password, agreement) }
+                            catch (_: com.google.firebase.auth.FirebaseAuthInvalidCredentialsException) {
+                                note = context.getString(R.string.link_expired)
+                            }
                         }
                     }
-                    creating -> cooled { Account.sendRegistration(context, email) }
-                    else -> cooled { Account.signInEmail(context, email, password) }
                 }
-            }) { Text(stringResource(when {
-                finishing -> R.string.complete_registration
-                creating -> R.string.send_link
-                else -> R.string.sign_in
-            })) }
+            } else {
+                if (creating) {
+                    Spacer(Modifier.height(12.dp))
+                    DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
+                }
+                Button(enabled = ready, modifier = Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 52.dp), onClick = {
+                    if (creating) cooled { Account.sendRegistration(context, email) }
+                    else cooled { Account.signInEmail(context, email, password) }
+                }) { Text(stringResource(if (creating) R.string.send_link else R.string.sign_in)) }
+            }
             if (waiting) {
                 val seconds = ((waitUntil - now + 999) / 1000).toInt()
                 Hint(androidx.compose.ui.res.pluralStringResource(R.plurals.wait_seconds, seconds, seconds))
@@ -718,6 +757,7 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
         note?.let { Hint(it) }
         Spacer(Modifier.height(12.dp))
         DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
+        if (Account.deletionPending(context)) Hint(stringResource(R.string.delete_pending))
         TextButton(enabled = !busy, onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
             Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error)
         }
@@ -778,7 +818,7 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
                 } else {
                     TextButton(enabled = !busy, onClick = {
                         run {
-                            try { Account.delete(verified) }
+                            try { Account.delete(context, verified) }
                             finally { confirmDelete = false }
                         }
                     }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
@@ -1223,6 +1263,13 @@ private fun NewsScreen(
     // The page count follows the settings when countries are added or removed.
     val tabCount = androidx.compose.runtime.rememberUpdatedState(tabs.size)
     val pager = rememberPagerState(pageCount = { tabCount.value })
+    var returnToCountry by remember { mutableStateOf<Region?>(null) }
+    LaunchedEffect(tabs) {
+        returnToCountry?.let { region ->
+            pager.scrollToPage(tabs.indexOf(region).coerceAtLeast(0))
+            returnToCountry = null
+        }
+    }
     val scope = rememberCoroutineScope()
     val personal = topic.id == ForYou.ID
     @Composable fun FeedSort() {
@@ -1293,9 +1340,12 @@ private fun NewsScreen(
                             IconButton(modifier = Modifier.tourFocus(TourStep.COUNTRY), onClick = { adding = true }) {
                                 Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
                             }
-                            if (adding) AddCountryDialog(s.tabs(), onDismiss = ::closeCountries) { r ->
+                            if (adding) FeedCountriesDialog(tabs, onDismiss = ::closeCountries) { selected ->
                                 closeCountries()
-                                scope.launch { context.editApp { it.copy(regions = it.regions + r) } }
+                                if (selected != tabs) {
+                                    returnToCountry = tabs[current]
+                                    scope.launch { context.editApp { it.withFeedCountries(selected) } }
+                                }
                             }
                         }
                     }

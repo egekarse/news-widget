@@ -124,7 +124,7 @@ object AdBlock {
     private fun get(u: String): String {
         val c = URL(u).openConnection() as HttpURLConnection
         c.connectTimeout = 15_000; c.readTimeout = 30_000
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pulse")
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Gozet")
         try {
             check(c.responseCode == 200) { "HTTP ${c.responseCode}" }
             return c.inputStream.bufferedReader().use { it.readText() }
@@ -140,5 +140,8 @@ object AdBlock {
 }
 
 class AdBlockWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
-    override suspend fun doWork(): Result = if (AdBlock.update(applicationContext)) Result.success() else Result.retry()
+    override suspend fun doWork(): Result {
+        if (!Decisions.current(applicationContext)) return Result.success()
+        return if (AdBlock.update(applicationContext)) Result.success() else Result.retry()
+    }
 }

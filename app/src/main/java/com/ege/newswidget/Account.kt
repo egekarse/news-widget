@@ -10,7 +10,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
@@ -50,10 +50,9 @@ object Account {
 
     /** Google's own account picker, then Firebase. Needs the activity's context. */
     private suspend fun googleCredential(activity: Context): com.google.firebase.auth.AuthCredential {
-        val option = GetGoogleIdOption.Builder()
-            .setServerClientId(activity.getString(R.string.default_web_client_id))
-            .setFilterByAuthorizedAccounts(false)
-            .build()
+        val option = GetSignInWithGoogleOption.Builder(
+            activity.getString(R.string.default_web_client_id)
+        ).build()
         val result = CredentialManager.create(activity)
             .getCredential(activity, GetCredentialRequest.Builder().addCredentialOption(option).build())
         val c = result.credential
@@ -62,12 +61,24 @@ object Account {
         return GoogleAuthProvider.getCredential(token, null)
     }
 
-    suspend fun signIn(activity: Context) {
-        auth().signInWithCredential(googleCredential(activity)).await()
+    // The Firebase exchange itself creates a user on first sign-in. Both entry points
+    // require the same confirmation before the picker and before this exchange.
+    internal suspend fun signIn(activity: Context, agreement: AccountAgreement) {
+        val result = auth().signInWithCredential(googleCredential(activity)).await()
+        recordRegistration(activity, result, agreement)
         refresh()
         // A new phone gets its settings back; a first sign-in saves this phone's.
         sync(activity, signingIn = true)
     }
+
+    // Local receipt only. Do not add identity fields to shared or synced data.
+    private fun recordRegistration(ctx: Context, result: com.google.firebase.auth.AuthResult, agreement: AccountAgreement) {
+        if (result.additionalUserInfo?.isNewUser != true) return
+        Decisions.prefs(ctx).edit().putString(receipt(checkNotNull(result.user).uid),
+            JSONObject(agreement.fields()).toString()).apply()
+    }
+
+    private fun receipt(uid: String) = (if (testDistribution) "test_registration_" else "registration_") + uid
 
     /** A password must be 8+ characters with both letters and numbers. */
     fun strong(p: String) = p.length >= 8 && p.any { it.isLetter() } && p.any { it.isDigit() }
@@ -125,7 +136,7 @@ object Account {
         return true
     }
 
-    suspend fun finishRegistration(ctx: Context, name: String, password: String) {
+    internal suspend fun finishRegistration(ctx: Context, name: String, password: String, agreement: AccountAgreement) {
         val email = checkNotNull(registrationEmail.value)
         val link = checkNotNull(registrationLink.value)
         require(strong(password) && name.isNotBlank())
@@ -139,6 +150,7 @@ object Account {
         val u = checkNotNull(result.user)
         try {
             check(u.isEmailVerified)
+            recordRegistration(ctx, result, agreement)
             if (result.additionalUserInfo?.isNewUser == true) {
                 u.updatePassword(password).await()
                 u.updateProfile(com.google.firebase.auth.UserProfileChangeRequest.Builder()
@@ -200,13 +212,27 @@ object Account {
         return DeletionProof(u.uid, android.os.SystemClock.elapsedRealtime())
     }
 
-    internal suspend fun delete(proof: DeletionProof) {
+    private fun deletionKey(uid: String) = "deleting_$uid"
+
+    internal fun deletionPending(ctx: Context): Boolean {
+        val uid = auth().currentUser?.uid ?: return false
+        return Decisions.prefs(ctx).getBoolean(deletionKey(uid), false)
+    }
+
+    internal suspend fun delete(ctx: Context, proof: DeletionProof) {
         writes.withLock {
             val u = checkNotNull(auth().currentUser)
             check(!u.isAnonymous && u.uid == proof.uid)
             check(android.os.SystemClock.elapsedRealtime() - proof.issuedAt in 0L..120_000L)
+            // Persist before the first remote operation. A process death between the
+            // two services must not let the periodic sync recreate users/{uid}.
+            val state = Decisions.prefs(ctx)
+            withContext(Dispatchers.IO) {
+                check(state.edit().putBoolean(deletionKey(u.uid), true).commit())
+            }
             doc(u.uid).delete().await()
             u.delete().await()
+            state.edit().remove(receipt(u.uid)).remove(deletionKey(u.uid)).apply()
             lastSync.value = 0L
             refresh()
         }
@@ -220,6 +246,7 @@ object Account {
         if (signingIn) state.edit().putBoolean("restore_first", true).apply()
         writes.withLock {
             check(auth().currentUser?.uid == u.uid)
+            if (deletionPending(ctx)) return@withLock
             if (state.getBoolean("restore_first", false)) {
                 val restored = withContext(Dispatchers.IO) {
                     val found = restore(ctx, u.uid)

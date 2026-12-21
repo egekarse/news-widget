@@ -155,11 +155,13 @@ object ArticleText {
 
     private fun loadOne(a: Article, onHeadline: ((String) -> Unit)? = null): ReadResult {
         if (a.content.isNotBlank()) {
-            val r = ReadResult.Text(withLead(blocks(Jsoup.parse(a.content)), a.image))
+            val feed = Jsoup.parse(a.content)
+            if (isPaywalled(feed)) return ReadResult.Paywalled
+            val r = ReadResult.Text(withLead(blocks(feed), a.image))
             if (r.length > 300) return r
         }
         val doc = runCatching {
-            Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Pulse").timeout(15_000).get()
+            Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Gozet").timeout(15_000).get()
         }.getOrNull() ?: return ReadResult.Unavailable
         onHeadline?.invoke(doc.selectFirst("meta[property=og:title]")?.attr("content").orEmpty()
             .ifBlank { doc.selectFirst("h1")?.text().orEmpty() }.ifBlank { doc.title() }.trim().take(350))
@@ -195,10 +197,12 @@ object ArticleText {
     }
 
     /** Respects the outlet's own subscriber marking, even when the text is in the page. */
-    private fun isPaywalled(doc: Document): Boolean {
+    internal fun isPaywalled(doc: Document): Boolean {
         if (doc.select("script[type=application/ld+json]").any { PAYWALL.containsMatchIn(it.data()) }) return true
-        val tier = doc.selectFirst("meta[property=article:content_tier], meta[name=article:content_tier]")?.attr("content")
-        return tier.equals("locked", ignoreCase = true)
+        if (doc.select("[itemprop=isAccessibleForFree]").any { it.attr("content").trim().equals("false", true) }) return true
+        return doc.select("meta[property=article:content_tier], meta[name=article:content_tier]").any {
+            it.attr("content").trim().lowercase() in setOf("locked", "metered", "paid", "premium", "subscriber")
+        }
     }
 
     private fun imageUrl(e: org.jsoup.nodes.Element): String? {

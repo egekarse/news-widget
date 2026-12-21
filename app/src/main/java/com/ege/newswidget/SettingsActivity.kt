@@ -59,9 +59,11 @@ class SettingsActivity : ComponentActivity() {
         setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
         setContent {
             AppTheme {
-                WidgetSettingsScreen(id, onGone = { finish() }) {
-                    setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
-                    finish()
+                EntryGate(onboarded = true) {
+                    WidgetSettingsScreen(id, onGone = { finish() }) {
+                        setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
+                        finish()
+                    }
                 }
             }
         }

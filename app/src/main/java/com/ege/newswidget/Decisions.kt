@@ -24,7 +24,32 @@ import androidx.compose.ui.unit.dp
 /** Version the legal decisions separately from app releases and never infer consent from sign-in. */
 internal object Decisions {
     // Keep the existing ad decision when only the account terms change.
-    private fun version(key: String) = if (key == "ads" || key == "preview_ads") "1.2" else "1.4"
+    private fun version(key: String) = if (key == "ads" || key == "preview_ads") "1.2" else AccountAgreement.TERMS
+    val entryKey get() = if (testDistribution) "preview_v3" else "terms"
+    fun smoke(ctx: Context) = BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "smoke-gate").isFile
+    fun current(ctx: Context): Boolean {
+        if (smoke(ctx)) return true
+        val data = prefs(ctx)
+        return value(ctx, entryKey) == true &&
+            data.getString(entryKey + "_notice", null) == AccountAgreement.NOTICE &&
+            data.getString(entryKey + "_privacy", null) == AccountAgreement.PRIVACY
+    }
+
+    // A link being presented is not proof of reading, nor consent to processing.
+    fun recordPresentation(ctx: Context, accepting: Boolean) {
+        val key = entryKey
+        val now = System.currentTimeMillis()
+        val editor = prefs(ctx).edit()
+            .putString(key + "_notice", AccountAgreement.NOTICE)
+            .putString(key + "_privacy", AccountAgreement.PRIVACY)
+            .putLong(key + "_offered_at", now)
+            .putString(key + "_locale", ctx.resources.configuration.locales[0].language)
+        if (accepting) editor.putString(key + "_version", AccountAgreement.TERMS)
+            .putLong(key + "_time", now).putLong(key + "_adult_at", now)
+            .putString(key + "_id", java.util.UUID.randomUUID().toString()).putBoolean(key, true)
+        editor.apply()
+    }
+
     fun prefs(ctx: Context) = ctx.getSharedPreferences("legal", Context.MODE_PRIVATE)
     fun record(ctx: Context, name: String, granted: Boolean) {
         prefs(ctx).edit()
@@ -86,8 +111,9 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val activity = androidx.activity.compose.LocalActivity.current
     val subscribed = isSubscribed()
-    val smoke = remember { BuildConfig.DEBUG && java.io.File(ctx.noBackupFilesDir, "smoke-gate").isFile }
-    val key = if (testDistribution) "preview_v3" else "terms"
+    val smoke = remember { Decisions.smoke(ctx) }
+    val key = Decisions.entryKey
+    var current by remember { mutableStateOf(Decisions.current(ctx)) }
     var terms by remember { mutableStateOf(smoke || Decisions.value(ctx, key) == true) }
     var ads by remember { mutableStateOf(monetization == null || smoke || Decisions.value(ctx, adKey) != null) }
     val user by Account.user.collectAsState()
@@ -96,7 +122,7 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
     LaunchedEffect(registrationLink) {
         if (!onboarded && registrationLink != null) account = true
     }
-    if (terms && (ads || subscribed)) {
+    if (current && (ads || subscribed)) {
         if (account) {
             androidx.activity.compose.BackHandler { account = false }
             AccountScreen(firstEntry = true) { account = false }
@@ -108,15 +134,21 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
         content()
         return
     }
+    var adult by rememberSaveable { mutableStateOf(false) }
     var accepted by rememberSaveable { mutableStateOf(false) }
     var personal by rememberSaveable { mutableStateOf(false) }
     fun proceed(signIn: Boolean) {
-        if (!terms) Decisions.record(ctx, key, true)
+        if (!current) {
+            Decisions.recordPresentation(ctx, accepting = !terms)
+            (ctx.applicationContext as PulseApp).startServices()
+            (activity as? MainActivity)?.loadAccount()
+            current = true
+        }
         if (!ads && !subscribed) {
             Decisions.record(ctx, adKey, personal)
             ads = true
         }
-        account = signIn
+        account = signIn && Account.user.value?.verified != true
         terms = true
     }
     Surface(Modifier.fillMaxSize()) {
@@ -126,26 +158,24 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Wordmark()
                     Text(stringResource(R.string.entry_title), style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.notice_summary), style = MaterialTheme.typography.bodyMedium)
                     DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
                     if (!terms) {
-                            Row(Modifier.fillMaxWidth().toggleable(accepted, role = Role.Checkbox, onValueChange = { accepted = it }),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(checked = accepted, onCheckedChange = null, modifier = Modifier.size(48.dp))
-                                Text(stringResource(R.string.accept_terms), style = MaterialTheme.typography.bodyMedium)
-                            }
+                        AgreementRow(R.string.adult_declaration, adult, true) { adult = it }
+                        AgreementRow(R.string.accept_terms, accepted, true) { accepted = it }
                     }
                     if (!ads && !subscribed) AdChoice(personal) { personal = it }
                 }
-                val signedIn = user?.verified == true
+                val signedIn = user?.verified == true || (terms && !current)
                 Button(
-                    enabled = terms || accepted,
+                    enabled = terms || (accepted && adult),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 52.dp),
                     onClick = { proceed(!signedIn) },
                 ) {
                     Text(stringResource(if (signedIn) R.string.entry_continue else R.string.entry_account))
                 }
                 if (!signedIn) TextButton(
-                    enabled = terms || accepted,
+                    enabled = terms || (accepted && adult),
                     modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
                     onClick = { proceed(false) },
                 ) {
@@ -168,6 +198,8 @@ internal fun AboutBrand() {
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Wordmark()
+        Text(stringResource(R.string.brand_slogan), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.publisher_brand), style = MaterialTheme.typography.labelMedium)
         Distribution.Version()
     }
 }

@@ -120,7 +120,7 @@
     <string name="sources">Sources</string>
     <string name="outlets_count">%1$d outlets</string>
     <string name="drawer_more">More</string>
-    <string name="digest">Top 3 digest</string>
+    <string name="digest">Gözet Daily</string>
     <string name="digest_country">Country</string>
     <string name="where_i_am">Where I am</string>
     <string name="digest_times">Times</string>
@@ -363,6 +363,8 @@
     <string name="region_sweden">Sweden</string>
     <string name="region_kktc">Northern Cyprus</string>
     <string name="add_country">Add a country</string>
+    <string name="replace_home">Choose a new home country</string>
+    <string name="replace_home_hint">Select a replacement to remove %1$s.</string>
     <string name="add_country_none">All offered countries are already added.</string>
     <string name="topic_foryou">For you</string>
     <string name="foryou_hint">For you starts from what you pick here and learns from what you read.</string>
@@ -425,7 +427,8 @@
     <string name="ad_decline">I do not agree</string>
     <string name="google_privacy">Google ad choices</string>
     <string name="before_start">You must be 18 or older to use Gözet. Review the terms before you begin.</string>
-    <string name="accept_terms">I am 18 or older and accept the terms of use.</string>
+    <string name="google_first_signin">You’ll sign in with the Google account you choose. If you don’t have a Gözet account yet, one will be created for you.</string>
+    <string name="google_continue">Continue with Google</string>
     <string name="exit_app">Exit app</string>
     <string name="topic_startups">Entrepreneurship</string>
     <string name="topic_energy">Energy</string>
@@ -449,7 +452,7 @@
     <string name="pick_sources">Which outlets do you follow?</string>
     <string name="pick_sources_hint">Specialist outlets are added based on your topics.</string>
     <string name="pick_style">How do you like to read?</string>
-    <string name="tour_tabs">Tap + to follow other countries.</string>
+    <string name="tour_tabs">Tap + to add or remove countries.</string>
     <string name="tour_sources">Choose and edit your categories here.</string>
     <string name="tour_save">Tap the bookmark to save a story for later.</string>
     <string name="tour_like">Tap the heart to see more stories like this.</string>
@@ -552,4 +555,10 @@
     <string name="layout_preview_compact">Compact preview, short card without an image</string>
     <string name="layout_preview_image">Balanced preview, image on the right</string>
     <string name="layout_preview_text">Balanced preview, wide text area</string>
+    <string name="accept_terms">I have read and accept the terms of use.</string>
+    <string name="adult_declaration">I am 18 or older.</string>
+    <string name="notice_summary">You can read without an account. News, security and translation services may transfer data abroad. See the data protection notice for details.</string>
+    <string name="delete_pending">Account deletion is incomplete. Sync is paused on this device. Verify your identity again to finish deleting your account.</string>
+    <string name="brand_slogan">The essence of the news.</string>
+    <string name="publisher_brand">Aegean Works</string>
 </resources>

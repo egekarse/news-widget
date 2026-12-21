@@ -327,6 +327,7 @@ object Morning {
 
 class MorningWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        if (!Decisions.current(applicationContext)) return Result.success()
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
         if (!s.morning) return Result.success()
@@ -345,6 +346,7 @@ class MorningWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
 /** Goes on making the briefing's audio, about eight minutes per run. */
 class MorningRenderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        if (!Decisions.current(applicationContext)) return Result.success()
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
         val sc = Morning.todays(ctx) ?: return Result.success()
@@ -357,6 +359,7 @@ class MorningRenderWorker(ctx: Context, params: WorkerParameters) : CoroutineWor
 /** Says the briefing is ready, at the time the user set. */
 class MorningNotifyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        if (!Decisions.current(applicationContext)) return Result.success()
         Morning.todays(applicationContext)?.let { Morning.notifyReady(applicationContext, it) }
         return Result.success()
     }

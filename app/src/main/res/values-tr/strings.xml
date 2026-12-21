@@ -120,7 +120,7 @@
     <string name="sources">Kaynaklar</string>
     <string name="outlets_count">%1$d kaynak</string>
     <string name="drawer_more">Diğer</string>
-    <string name="digest">Günün öne çıkanları</string>
+    <string name="digest">Günün Özeti</string>
     <string name="digest_country">Ülke</string>
     <string name="where_i_am">Bulunduğum yer</string>
     <string name="digest_times">Saatler</string>
@@ -363,6 +363,8 @@
     <string name="region_sweden">İsveç</string>
     <string name="region_kktc">KKTC</string>
     <string name="add_country">Ülke ekle</string>
+    <string name="replace_home">Yeni ana ülkeni seç</string>
+    <string name="replace_home_hint">%1$s yerine bir ana ülke seç.</string>
     <string name="add_country_none">Sunulan tüm ülkeler zaten ekli.</string>
     <string name="topic_foryou">Bana Özel</string>
     <string name="foryou_hint">Seçtiğin kategoriler Bana Özel akışını şekillendirir.</string>
@@ -425,7 +427,8 @@
     <string name="ad_decline">Kabul etmiyorum</string>
     <string name="google_privacy">Google reklam seçenekleri</string>
     <string name="before_start">Gözet’i kullanmak için 18 yaşını doldurmuş olman gerekiyor. Başlamadan önce kullanım koşullarını incele.</string>
-    <string name="accept_terms">18 yaşımı doldurdum. Kullanım koşullarını kabul ediyorum.</string>
+    <string name="google_first_signin">Seçtiğin Google hesabıyla Gözet’e giriş yaparsın. Henüz hesabın yoksa senin için bir hesap oluşturulur.</string>
+    <string name="google_continue">Google ile devam et</string>
     <string name="exit_app">Uygulamadan çık</string>
     <string name="topic_startups">Girişimcilik</string>
     <string name="topic_energy">Enerji</string>
@@ -449,7 +452,7 @@
     <string name="pick_sources">Hangi yayınları takip ediyorsun?</string>
     <string name="pick_sources_hint">Seçtiğin kategorilere göre sektör yayınları da eklenir.</string>
     <string name="pick_style">Nasıl okumak istersin?</string>
-    <string name="tour_tabs">Başka ülkeleri takip etmek için + düğmesine dokun.</string>
+    <string name="tour_tabs">Ülke eklemek veya kaldırmak için + düğmesine dokun.</string>
     <string name="tour_sources">Kategorilerini bu menüden seçip düzenleyebilirsin.</string>
     <string name="tour_save">Daha sonra okumak istediğin haberleri kaydetmek için bu simgeye dokun.</string>
     <string name="tour_like">Benzer haberleri daha sık görmek için kalbe dokun.</string>
@@ -552,4 +555,10 @@
     <string name="layout_preview_compact">Kompakt görünüm, görselsiz kısa kart</string>
     <string name="layout_preview_image">Dengeli görünüm, sağda haber görseli</string>
     <string name="layout_preview_text">Dengeli görünüm, geniş metin alanı</string>
+    <string name="accept_terms">Kullanım koşullarını okudum ve kabul ediyorum.</string>
+    <string name="adult_declaration">18 yaşımı doldurdum.</string>
+    <string name="notice_summary">Hesap açmadan da haberleri okuyabilirsin. Haberler, güvenlik ve çeviri hizmetleri için cihazından yurt dışına veri aktarılabilir. Ayrıntılar KVKK aydınlatma metninde.</string>
+    <string name="delete_pending">Hesap silme işlemi tamamlanamadı. Bu cihazda eşitleme durdu. Silmeyi tamamlamak için tekrar kimliğini doğrula.</string>
+    <string name="brand_slogan">Gündemin özü.</string>
+    <string name="publisher_brand">Aegean Works</string>
 </resources>

@@ -23,7 +23,7 @@ function doPost(e) {
     if (!recipient) return reply('UNAVAILABLE');
     MailApp.sendEmail({
       to: recipient,
-      subject: data.kind === 'issue' ? 'Kesit • Sorun bildirimi' : 'Kesit • Öneri',
+      subject: data.kind === 'issue' ? 'Gözet • Sorun bildirimi' : 'Gözet • Öneri',
       body: data.message.trim()
     });
     recent.push({id: data.id, time: now});
