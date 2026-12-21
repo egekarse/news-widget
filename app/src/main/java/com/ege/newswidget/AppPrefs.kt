@@ -23,7 +23,7 @@ enum class Sensitivity(val labelRes: Int, val outlets: Int) {
 }
 
 enum class OpenMode(val labelRes: Int) {
-    READER(R.string.open_reader), IN_APP(R.string.open_in_app_browser), BROWSER(R.string.open_browser),
+    IN_APP(R.string.open_in_app_browser), READER(R.string.open_reader), BROWSER(R.string.open_browser),
 }
 
 /** How the news lists are ordered. */
@@ -130,6 +130,7 @@ data class AppSettings(
     val adBlock: Boolean = true,
     /** A short summary by Gemini at the top of articles. */
     val aiSummary: Boolean = true,
+    val summaryLanguage: String = "",
     /** A spoken briefing of the last 24 hours, made from what the user follows, ready each morning. */
     val morning: Boolean = true,
     /** When it's made, in minutes after midnight. */
@@ -206,6 +207,7 @@ private object AK {
     val updateAskedAt = longPreferencesKey("update_asked_at")
     val personalize = booleanPreferencesKey("personalize")
     val adBlock = booleanPreferencesKey("ad_block")
+    val summaryLanguage = stringPreferencesKey("summary_language")
     val aiSummary = booleanPreferencesKey("ai_summary")
     val morning = booleanPreferencesKey("morning")
     val morningTime = intPreferencesKey("morning_time")
@@ -279,6 +281,7 @@ fun Preferences.appSettings(): AppSettings {
         updateAskedAt = this[AK.updateAskedAt] ?: 0L,
         personalize = this[AK.personalize] ?: d.personalize,
         adBlock = this[AK.adBlock] ?: d.adBlock,
+        summaryLanguage = this[AK.summaryLanguage].orEmpty(),
         aiSummary = this[AK.aiSummary] ?: d.aiSummary,
         morning = this[AK.morning] ?: d.morning,
         morningTime = this[AK.morningTime] ?: d.morningTime,
@@ -337,6 +340,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.updateAskedAt] = s.updateAskedAt
     this[AK.personalize] = s.personalize
     this[AK.adBlock] = s.adBlock
+    this[AK.summaryLanguage] = s.summaryLanguage
     this[AK.aiSummary] = s.aiSummary
     this[AK.morning] = s.morning
     this[AK.morningTime] = s.morningTime

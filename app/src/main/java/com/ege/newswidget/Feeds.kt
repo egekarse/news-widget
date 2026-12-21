@@ -142,7 +142,7 @@ object Feeds {
         }
     }
 
-    private val football = Regex("futbol|süper lig|gol |UEFA|FIFA|şampiyonlar ligi|trabzonspor|galatasaray|fenerbahçe|beşiktaş", RegexOption.IGNORE_CASE)
+
     private val tradeSlots = kotlinx.coroutines.sync.Semaphore(5)
 
     private suspend fun sector(r: Region, t: Topic, sample: TopicSample?, preview: ((List<Article>) -> Unit)?) = coroutineScope {
@@ -156,7 +156,7 @@ object Feeds {
                     runCatching { publisher(p) }.getOrDefault(emptyList()).asSequence()
                         .filter { localHeadline(t.id, it) }
                         .filter { it.time in (now - 72 * 3600000L)..(now + 900000L) }
-                        .filter { t.id != "s:football" || football.containsMatchIn(it.title) }
+
                         .take(6).map { it.copy(content = "") }.toList()
                 }
             }

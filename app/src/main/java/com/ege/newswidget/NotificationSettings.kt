@@ -26,6 +26,10 @@ internal fun AppSettings.wantsAlerts() = breaking || (digest && digestTimes.isNo
 internal fun notificationsAllowed(context: Context) =
     Breaking.canNotify(context) && NotificationManagerCompat.from(context).areNotificationsEnabled()
 
+internal fun channelAllowed(context: Context, id: String): Boolean =
+    notificationsAllowed(context) && context.getSystemService(android.app.NotificationManager::class.java)
+        .getNotificationChannel(id)?.importance != android.app.NotificationManager.IMPORTANCE_NONE
+
 internal fun openNotificationSettings(context: Context) {
     runCatching {
         context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -37,16 +41,17 @@ internal fun openNotificationSettings(context: Context) {
 internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var enabled by remember { mutableStateOf(notificationsAllowed(context)) }
-    DisposableEffect(lifecycle) {
+    val daily = s.digest && s.digestTimes.isNotEmpty()
+    fun allowed() = (!s.breaking || channelAllowed(context, "breaking")) && (!daily || channelAllowed(context, "digest"))
+    var enabled by remember(s.breaking, daily) { mutableStateOf(allowed()) }
+    DisposableEffect(lifecycle, s.breaking, daily) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) enabled = notificationsAllowed(context)
+            if (event == Lifecycle.Event.ON_RESUME) enabled = allowed()
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
     // A legacy empty schedule was effectively disabled. Never turn it on without a user action.
-    val daily = s.digest && s.digestTimes.isNotEmpty()
     if (!enabled && (s.breaking || daily)) {
         PreferenceGroup {
             PreferenceLink(stringResource(R.string.notifications_disabled), stringResource(R.string.settings)) {

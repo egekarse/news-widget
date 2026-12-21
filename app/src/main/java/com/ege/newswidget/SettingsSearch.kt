@@ -21,10 +21,10 @@ internal fun settingsSearchKey(text: String) = Normalizer.normalize(text, Normal
 private fun settingsLabels(page: String, subscribed: Boolean, signedIn: Boolean): List<Int> = when (page) {
     "GENERAL" -> listOfNotNull(R.string.language.takeIf { Build.VERSION.SDK_INT >= 33 }, R.string.translate_title, R.string.translation_setting,
         R.string.theme, R.string.theme_dark, R.string.theme_light, R.string.offline_auto, R.string.download_time,
-        R.string.background_toggle, R.string.reset_setup)
+        R.string.background_toggle )
     "READING" -> listOf(R.string.text_size, R.string.density, R.string.balanced, R.string.compact,
         R.string.show_images, R.string.open_with, R.string.open_reader, R.string.open_in_app_browser,
-        R.string.reading_default, R.string.ad_block, R.string.ai_summary_switch)
+        R.string.reading_default, R.string.ad_block, R.string.ai_summary_switch, R.string.summary_language)
     "AUDIO" -> listOf(R.string.voice_title, R.string.listen_speed, R.string.briefing_length) +
         VoiceEngine.entries.map { it.labelRes }
     "NOTIFICATIONS" -> listOf(R.string.breaking_alerts, R.string.alert_sensitivity, R.string.alerts_per_hour,

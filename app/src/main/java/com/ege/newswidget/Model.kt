@@ -63,7 +63,7 @@ val PRESET_TOPICS = listOf(
     Topic("ENTERTAINMENT", R.string.topic_entertainment, section = "ENTERTAINMENT"),
     Topic("s:politics", R.string.topic_politics, queries = q("politics", "siyaset", "política", "Politik", "politique", "politica")),
     Topic("s:economy", R.string.topic_economy, queries = q("economy", "ekonomi", "economía", "Wirtschaft", "économie", "economia")),
-    Topic("s:football", R.string.topic_football, queries = q("football", "futbol", "fútbol", "Fußball", "football", "calcio")),
+
     Topic("s:aviation", R.string.topic_aviation, queries = q("aviation OR space exploration", "havacılık OR uzay", "aviación OR espacio", "Luftfahrt OR Raumfahrt", "aviation OR espace", "aviazione OR spazio")),
     Topic("s:ai", R.string.topic_ai, queries = q("artificial intelligence", "yapay zeka", "inteligencia artificial", "künstliche Intelligenz", "intelligence artificielle", "intelligenza artificiale")),
     Topic("s:crypto", R.string.topic_crypto, queries = q("cryptocurrency", "kripto para", "criptomonedas", "Kryptowährung", "cryptomonnaie", "criptovalute")),
@@ -135,7 +135,7 @@ fun regionsOf(s: String?): List<Region>? =
 
 fun topicsOf(s: String?): List<String>? =
     s?.split('\n')?.let { saved ->
-        saved.map { if (it == "s:space") "s:aviation" else it }
+        saved.map { when (it) { "s:space" -> "s:aviation"; "s:football" -> "SPORTS"; else -> it } }
             .filter { topicOf(it) != null }.distinct().takeIf { it.isNotEmpty() }
             ?: if ("s:agriculture" in saved) listOf("TOP") else null
     }

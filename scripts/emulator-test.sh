@@ -332,6 +332,8 @@ timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --ez test_summary true 
 sleep 2; shot 22a-reader-loading
 sleep 9
 tap_text "AI summary.*"
+sleep 2; shot 22a-summary-language
+tap_text "Show summary"
 sleep 7; shot 22b-reader-points
 # The reader actions stay pinned. Changing the vote must replace the previous one.
 tap_text "Like story"

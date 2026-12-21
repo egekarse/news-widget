@@ -541,13 +541,21 @@ fun ReaderScreen(
                     var summary by remember(article.link) { mutableStateOf<String?>(null) }
                     var open by remember(article.link) { mutableStateOf(false) }
                     var failed by remember(article.link) { mutableStateOf(false) }
-                    LaunchedEffect(article.link, r, open) {
+                    var picking by remember(article.link) { mutableStateOf(false) }
+                    var language by remember(article.link) { mutableStateOf(s.summaryLanguage) }
+                    if (picking) FirstSummaryDialog({ picking = false }) { choice ->
+                        language = choice
+                        picking = false
+                        open = true
+                        scope.launch { context.editApp { it.copy(summaryLanguage = choice) } }
+                    }
+                    LaunchedEffect(article.link, r, open, language) {
                         if (open && summary == null) {
                             failed = false
                             draft = null
                             // Reuse the publisher URL across Google News redirects and browser opens.
                             val legacy = article.link.takeIf { it != shown.link && shown.source == article.source }
-                            val got = AiSummary.article(shown.link, shown.title, r.paragraphs.joinToString("\n"), legacy) { draft = it }
+                            val got = AiSummary.article(shown.link, shown.title, r.paragraphs.joinToString("\n"), legacy, language) { draft = it }
                             draft = null
                             if (got == null) failed = true else summary = got
                         }
@@ -555,7 +563,11 @@ fun ReaderScreen(
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { open = !open },
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
+                            if (summaryLanguage(language) == null)
+                                picking = true
+                            else open = !open
+                        },
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             Text(

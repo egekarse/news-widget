@@ -63,3 +63,21 @@ internal class FeedRequests(private val now: () -> Long = { System.nanoTime() / 
         }
     }
 }
+
+// One retry on an empty cold start. Retain successful source responses in the RSS cache.
+internal suspend fun retryColdTop(
+    stillEmpty: () -> Boolean,
+    pause: suspend () -> Unit = { kotlinx.coroutines.delay(850) },
+    fetch: suspend () -> List<Article>,
+): List<Article> {
+    try {
+        val first = fetch()
+        if (first.isNotEmpty() || !stillEmpty()) return first
+    } catch (cancel: kotlinx.coroutines.CancellationException) {
+        throw cancel
+    } catch (failure: Exception) {
+        if (!stillEmpty()) throw failure
+    }
+    pause()
+    return fetch()
+}

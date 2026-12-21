@@ -26,6 +26,17 @@ internal class AccountAgreement private constructor(
         const val NOTICE = "1.1"
         const val PRIVACY = "1.3"
 
+        fun recent(ctx: android.content.Context): AccountAgreement? {
+            if (!Decisions.current(ctx)) return null
+            val prefs = Decisions.prefs(ctx)
+            val key = Decisions.entryKey
+            val at = prefs.getLong(key + "_time", 0L)
+            if (at <= 0L || prefs.getLong(key + "_adult_at", -1L) != at ||
+                System.currentTimeMillis() - at !in 0L..900_000L) return null
+            val id = prefs.getString(key + "_id", null) ?: return null
+            return AccountAgreement(id, at, prefs.getString(key + "_locale", null) ?: return null)
+        }
+
         fun confirm(terms: Boolean, adult: Boolean, language: String): AccountAgreement {
             require(terms && adult)
             return AccountAgreement(UUID.randomUUID().toString(), System.currentTimeMillis(),
@@ -64,19 +75,31 @@ internal fun AgreementRow(label: Int, checked: Boolean, enabled: Boolean, onChan
 
 /** Bound to the current flow only. Editing another account must start with empty checkboxes. */
 @Composable
-internal fun AccountConfirmation(busy: Boolean, canContinue: Boolean, google: Boolean, onConfirm: (AccountAgreement) -> Unit) {
+internal fun AccountConfirmation(firstEntry: Boolean, busy: Boolean, canContinue: Boolean, google: Boolean, onConfirm: (AccountAgreement) -> Unit) {
     val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var accepted by remember(ctx, firstEntry) {
+        mutableStateOf(if (firstEntry) AccountAgreement.recent(ctx) else null)
+    }
     val versions = "${AccountAgreement.TERMS}/${AccountAgreement.NOTICE}/${AccountAgreement.PRIVACY}"
     var terms by rememberSaveable(language, versions) { mutableStateOf(false) }
     var adult by rememberSaveable(language, versions) { mutableStateOf(false) }
     DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
     Spacer(Modifier.height(8.dp))
-    AgreementRow(R.string.accept_terms, terms, !busy) { terms = it }
-    AgreementRow(R.string.adult_declaration, adult, !busy) { adult = it }
+    if (accepted == null) {
+        AgreementRow(R.string.accept_terms, terms, !busy) { terms = it }
+        AgreementRow(R.string.adult_declaration, adult, !busy) { adult = it }
+    }
     Spacer(Modifier.height(12.dp))
-    val enabled = canContinue && !busy && terms && adult
+    val enabled = canContinue && !busy && (accepted != null || (terms && adult))
     fun confirm() {
-        if (enabled) onConfirm(AccountAgreement.confirm(terms, adult, language))
+        if (!enabled) return
+        val receipt = accepted
+        if (receipt != null && AccountAgreement.recent(ctx)?.id != receipt.id) {
+            accepted = null
+            return
+        }
+        onConfirm(receipt ?: AccountAgreement.confirm(terms, adult, language))
     }
     if (google) GoogleButton(enabled, R.string.google_continue, ::confirm)
     else Button(enabled = enabled, onClick = ::confirm, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {

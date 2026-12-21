@@ -334,7 +334,14 @@ object Breaking {
 class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         if (!Decisions.current(applicationContext)) return Result.success()
-        return Breaking.checking.withLock { scan() }
+        return try {
+            Breaking.checking.withLock { scan() }
+        } catch (cancel: kotlinx.coroutines.CancellationException) {
+            throw cancel
+        } catch (failure: Exception) {
+            android.util.Log.w("Breaking", "Scan failed: " + failure.javaClass.simpleName)
+            if (runAttemptCount < 2) Result.retry() else Result.success()
+        }
     }
 
     private suspend fun scan(): Result {
@@ -342,7 +349,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val s = ctx.appStore.data.first().appSettings()
         Feeds.custom = s.customMap()
         AiSummary.enabled = s.aiSummary
-        if (!s.onboarded || !s.breaking || !Breaking.canNotify(ctx)) return Result.success()
+        if (!s.onboarded || !s.breaking || !channelAllowed(ctx, "breaking")) return Result.success()
         val now = System.currentTimeMillis()
         val seen = (s.notified + s.digestSeen).toHashSet()
         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
@@ -390,7 +397,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             } }.awaitAll().filterNotNull()
         }
         val latest = ctx.appStore.data.first().appSettings()
-        if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !Breaking.canNotify(ctx) ||
+        if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !channelAllowed(ctx, "breaking") ||
             latest.alertWords != s.alertWords || latest.singleBreaking != s.singleBreaking ||
             latest.personalize != s.personalize || latest.sensitivity != s.sensitivity || latest.breakingRegions != s.breakingRegions) return Result.success()
         val seenLines = (latest.notified + latest.digestSeen).toMutableSet()

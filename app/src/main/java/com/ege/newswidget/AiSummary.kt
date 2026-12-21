@@ -195,16 +195,23 @@ object AiSummary {
         return clean(raw.toString())
     }
 
-    suspend fun article(link: String, title: String, text: String, original: String? = null, preview: (String) -> Unit): String? {
+    suspend fun article(link: String, title: String, text: String, original: String? = null, language: String = "", preview: (String) -> Unit): String? {
         if (!enabled) return null
-        return summaries.resolve(key("a", link), original?.let { key("a", it) }) {
+        val target = summaryLanguage(language) ?: SummaryLanguage.ORIGINAL
+        fun id(url: String) = summaryKey(url, target)
+        return summaries.resolve(id(link), original?.let { id(it) }) {
             if (!enabled || text.length < 400 || System.currentTimeMillis() < pausedUntil) return@resolve null
-            generateArticle(title, text, preview)
+            generateArticle(title, text, target.prompt.ifEmpty { lang(text) }, preview)
         }
     }
 
-    private suspend fun generateArticle(title: String, text: String, preview: (String) -> Unit): String? {
-        val prompt = bulletPrompt(lang(text)) + "\n\nHeadline: ${title.take(300)}\nArticle:\n${text.take(6000)}"
+    internal fun summaryKey(url: String, target: SummaryLanguage): String {
+        val base = key("a", url)
+        return if (target == SummaryLanguage.ORIGINAL) base else key("a", "language/${target.name}/$base")
+    }
+
+    private suspend fun generateArticle(title: String, text: String, language: String, preview: (String) -> Unit): String? {
+        val prompt = bulletPrompt(language) + "\n\nHeadline: ${title.take(300)}\nArticle:\n${text.take(6000)}"
         val result = withTimeoutOrNull(30_000L) {
             try {
                 assemble(model.generateContentStream(prompt).map { response ->

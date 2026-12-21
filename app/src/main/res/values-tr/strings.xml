@@ -374,7 +374,7 @@
     <string name="show_original">Orijinali göster</string>
     <string name="translate_to_turkish">Türkçeye çevir</string>
     <string name="translate_title">Yabancı haberleri otomatik çevir</string>
-    <string name="translate_hint">Türkçe çevirilerde hatalar olabilir.</string>
+    <string name="translate_hint">Çevirilerde hatalar olabilir.</string>
     <string name="ad_label">Reklam</string>
     <string name="ad_free_title">Reklamsız Gözet</string>
     <string name="ad_free_active">Reklamsız Gözet aboneliğin aktif</string>
@@ -561,4 +561,9 @@
     <string name="delete_pending">Hesap silme işlemi tamamlanamadı. Bu cihazda eşitleme durdu. Silmeyi tamamlamak için tekrar kimliğini doğrula.</string>
     <string name="brand_slogan">Gündemin özü.</string>
     <string name="publisher_brand">Aegean Works</string>
+    <string name="summary_language">Özet dili</string>
+    <string name="summary_original">Haberin özgün dili</string>
+    <string name="summary_language_hint">Seçimin sonraki özetlerde de geçerli olacak. Ayarlardan değiştirebilirsin.</string>
+    <string name="show_summary">Özeti göster</string>
+    <string name="drag_country">Sıralamak için basılı tut ve sürükle</string>
 </resources>

@@ -61,6 +61,16 @@ def upgrade():
     print("Upgrade retained acceptance ID, onboarding and saved story", flush=True)
 
 
+def verify_google():
+    find("Continue with Google")
+    tree = adb("exec-out", "cat", "/sdcard/window.xml").decode()
+    root = ui.ET.fromstring(tree)
+    assert any(n.get("clickable") == "true" and n.get("enabled") == "true" and
+               any(c.get("text") == "Continue with Google" for c in n.iter("node"))
+               for n in root.iter("node"))
+    assert terms not in tree and age not in tree and guest not in tree
+
+
 def fresh():
     adb("shell", "pm", "clear", package)
     prepare()
@@ -87,14 +97,14 @@ def fresh():
     find("Create account")
     shot("methods")
     find("Sign in with Google", tap=True)
-    find(terms)
+    verify_google()
     shot("google-login")
     adb("shell", "input", "keyevent", "BACK")
     find("Create account", tap=True)
     find("Send confirmation link")
     shot("register")
     find("Sign in with Google", tap=True)
-    find(age)
+    verify_google()
     shot("google-register")
     adb("shell", "input", "keyevent", "BACK")
     find("Send confirmation link")
@@ -131,6 +141,22 @@ def countries():
     find("Add a country")
     assert 'text="Spain"' not in adb("exec-out", "cat", "/sdcard/window.xml").decode()
     print("Country add and remove passed", flush=True)
+
+
+def summary():
+    launch("--ez", "test_summary", "true", "--ez", "skip_welcome", "true")
+    find("AI summary  ▼", tap=True)
+    find("Original article language", tap=True)
+    find("Türkçe", tap=True)
+    find("Türkçe")
+    shot("summary-language")
+    find("Show summary", tap=True)
+    find("AI summary  ▲")
+    time.sleep(2)
+    launch("--ez", "test_summary", "true", "--ez", "skip_welcome", "true")
+    find("AI summary  ▼", tap=True)
+    find("AI summary  ▲")
+    print("Summary picker and persisted choice passed", flush=True)
 
 
 def digest():
@@ -192,7 +218,7 @@ adb("shell", "settings", "put", "global", "heads_up_notifications_enabled", "0")
 adb("shell", "dumpsys", "deviceidle", "whitelist", "+" + package)
 adb("logcat", "-c")
 failures = []
-for check in (upgrade, fresh, countries, digest, widget, turkish):
+for check in (upgrade, fresh, countries, summary, digest, widget, turkish):
     try:
         if check == fresh:
             adb("install", "-r", "candidate.apk")

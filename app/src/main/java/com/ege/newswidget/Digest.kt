@@ -54,12 +54,26 @@ object Digest {
 
     fun schedule(context: Context, s: AppSettings, afterCurrent: Boolean = false) {
         val wm = WorkManager.getInstance(context)
-        if (!s.digest || s.digestTimes.isEmpty()) { wm.cancelUniqueWork(WORK); return }
+        val prefs = context.getSharedPreferences("digest_schedule", Context.MODE_PRIVATE)
+        if (!s.digest || s.digestTimes.isEmpty()) {
+            wm.cancelUniqueWork(WORK)
+            prefs.edit().clear().apply()
+            return
+        }
+        val signature = s.digestTimes.sorted().joinToString(",") + "@" + java.util.TimeZone.getDefault().id
+        val changed = prefs.getString("times", null) != signature
         val req = OneTimeWorkRequestBuilder<DigestWorker>()
             .setInitialDelay(delayToNext(s.digestTimes), TimeUnit.MILLISECONDS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
-        wm.enqueueUniqueWork(WORK, if (afterCurrent) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE, req)
+        wm.enqueueUniqueWork(WORK, schedulePolicy(afterCurrent, changed), req)
+        if (changed) prefs.edit().putString("times", signature).apply()
+    }
+
+    internal fun schedulePolicy(afterCurrent: Boolean, changed: Boolean) = when {
+        afterCurrent -> ExistingWorkPolicy.APPEND_OR_REPLACE
+        changed -> ExistingWorkPolicy.REPLACE
+        else -> ExistingWorkPolicy.KEEP
     }
 
     internal data class Entry(val article: Article, val line: String, val related: List<Article>)
@@ -150,11 +164,12 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             val region = Digest.regionNow(ctx, s)
             Feeds.custom = s.customMap()
             val ranked = Feeds.topWithOutlets(region)
+            if (ranked.isEmpty() && runAttemptCount < 2) return Result.retry()
             // A breaking scan may finish while the feeds are downloading. Check the latest history
             // under the same lock, without holding up a breaking alert for network work here.
             Breaking.checking.withLock {
                 val latest = ctx.appStore.data.first().appSettings()
-                if (!latest.digest || !latest.onboarded || !Breaking.canNotify(ctx) ||
+                if (!latest.digest || !latest.onboarded || !channelAllowed(ctx, "digest") ||
                     Digest.regionNow(ctx, latest) != region) return@withLock
                 val entries = Digest.choose(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize))
                 if (entries.isNotEmpty()) {

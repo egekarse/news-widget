@@ -387,18 +387,6 @@ val TRADE_FEEDS = mapOf(
         Publisher("Sabah", "https://www.sabah.com.tr/rss/ekonomi.xml"),
         Publisher("Borsa ve Gündem", "https://www.borsavegundem.com/rss"),
     ),
-    "s:football" to listOf(
-        Publisher("Sözcü", "https://www.sozcu.com.tr/feeds-rss-category-spor"),
-        Publisher("TRT Haber", "https://www.trthaber.com/spor_articles.rss"),
-        Publisher("NTV Spor", "https://www.ntvspor.net/rss/kategori/futbol"),
-        Publisher("Fanatik", "https://news.google.com/rss/search?q=site%3Afanatik.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
-        Publisher("Fotomaç", "https://news.google.com/rss/search?q=site%3Afotomac.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
-        Publisher("Sporx", "https://news.google.com/rss/search?q=site%3Asporx.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
-        Publisher("TRT Spor", "https://news.google.com/rss/search?q=site%3Atrtspor.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
-        Publisher("Maçkolik", "https://arsiv.mackolik.com/Rss"),
-        Publisher("Transfermarkt Türkiye", "https://www.transfermarkt.com.tr/rss/news"),
-        Publisher("Fotospor", "https://news.google.com/rss/search?q=site%3Afotospor.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
-    ),
     "s:ai" to listOf(
         Publisher("Türkiye Yapay Zekâ İnisiyatifi", "https://turkiye.ai/feed/"),
         Publisher("Webrazzi", "https://webrazzi.com/kategori/yapay-zeka/feed/"),

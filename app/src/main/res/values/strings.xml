@@ -442,7 +442,7 @@
     <string name="since_visit">New since your last visit · %1$d</string>
     <string name="coverage_update">New coverage</string>
     <string name="headline_ai">AI selection · Original headline</string>
-    <string name="specialists">Specialist publications</string>
+    <string name="specialists">Trade media</string>
     <string name="selected_text">Show selected sentence</string>
     <string name="daily_tab">Daily downloads</string>
     <string name="saved_hint">We download available article text for offline reading.</string>
@@ -561,4 +561,9 @@
     <string name="delete_pending">Account deletion is incomplete. Sync is paused on this device. Verify your identity again to finish deleting your account.</string>
     <string name="brand_slogan">The essence of the news.</string>
     <string name="publisher_brand">Aegean Works</string>
+    <string name="summary_language">Summary language</string>
+    <string name="summary_original">Original article language</string>
+    <string name="summary_language_hint">This choice applies to future summaries. You can change it in Settings.</string>
+    <string name="show_summary">Show summary</string>
+    <string name="drag_country">Touch and hold to reorder</string>
 </resources>

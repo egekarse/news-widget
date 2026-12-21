@@ -77,8 +77,10 @@ class BrowserActivity : ComponentActivity() {
         val start = intent?.data?.takeIf { it.isNewsPage() }?.toString() ?: return finish()
         val ctx = applicationContext
         val ready = mutableStateOf(false)
+        val selectedLanguage = mutableStateOf("")
         lifecycleScope.launch {
             val settings = ctx.appStore.data.first().appSettings()
+            selectedLanguage.value = settings.summaryLanguage
             AiSummary.enabled = settings.aiSummary
             AdBlock.enabled = settings.adBlock
             // Never block first paint on downloading three filter lists.
@@ -161,9 +163,8 @@ class BrowserActivity : ComponentActivity() {
                             if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxSize())
                         }
                         if (aiAvailable) {
-                            androidx.compose.material3.Surface(
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                modifier = Modifier.fillMaxWidth().clickable {
+                            var picking by remember(aiFor) { mutableStateOf(false) }
+                            fun toggleSummary() {
                                     aiOpen = !aiOpen
                                     if (aiOpen && aiText == null && !aiBusy) {
                                         aiFailed = false
@@ -174,11 +175,22 @@ class BrowserActivity : ComponentActivity() {
                                                 ArticleText.original(Article("", u, "", 0L))?.paragraphs?.joinToString("\n")
                                             }
                                             val r = if (aiFor == u && publicText != null && web?.url == u)
-                                                AiSummary.article(u, "", publicText) { if (aiFor == u) aiDraft = it }
+                                                AiSummary.article(u, "", publicText, language = selectedLanguage.value) { if (aiFor == u) aiDraft = it }
                                             else null
                                             if (aiFor == u) { aiDraft = null; aiBusy = false; if (r == null) aiFailed = true else aiText = r }
                                         }
                                     }
+                            }
+                            if (picking) FirstSummaryDialog({ picking = false }) { choice ->
+                                picking = false
+                                selectedLanguage.value = choice
+                                lifecycleScope.launch { ctx.editApp { it.copy(summaryLanguage = choice) } }
+                                toggleSummary()
+                            }
+                            androidx.compose.material3.Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    if (summaryLanguage(selectedLanguage.value) == null) picking = true else toggleSummary()
                                 },
                             ) {
                                 Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {

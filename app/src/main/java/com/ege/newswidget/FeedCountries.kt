@@ -22,6 +22,9 @@ internal fun List<Region>.editFeedCountry(country: Region, replacement: Region? 
     return (listOf(replacement) + drop(1)).distinct()
 }
 
+internal fun List<Region>.moved(from: Int, to: Int): List<Region> =
+    toMutableList().apply { add(to, removeAt(from)) }
+
 internal fun AppSettings.withFeedCountries(chosen: List<Region>): AppSettings {
     val countries = chosen.filter { it in COUNTRIES }.distinct()
     return if (countries.isEmpty()) this else copy(home = countries.first(), regions = countries)
@@ -62,7 +65,7 @@ internal fun FeedCountriesDialog(selected: List<Region>, onDismiss: () -> Unit, 
                             CountryMark(country)
                             Text(regionName(country), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                             if (country == home) {
-                                Text(stringResource(R.string.home_country) + " ›", Modifier.weight(.9f, fill = false),
+                                Text(stringResource(R.string.home_country) + " ›", Modifier.wrapContentWidth(),
                                     color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelMedium)
                             } else if (!replacing) Checkbox(checked = checked, onCheckedChange = null)
                         }

@@ -1,6 +1,18 @@
 package com.ege.newswidget
 
+import kotlin.math.roundToInt
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -207,8 +219,44 @@ fun <T> ChoiceChips(
 @Composable
 fun RegionPicker(selected: List<Region>, changeHome: (() -> Unit)? = null, onChange: (List<Region>) -> Unit) {
     val pinFirst = changeHome != null
-    selected.forEachIndexed { i, r ->
-        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    val start = if (pinFirst) 1 else 0
+    var order by remember(selected) { mutableStateOf(selected) }
+    var dragging by remember(selected) { mutableStateOf<Region?>(null) }
+    var offset by remember(selected) { mutableStateOf(0f) }
+    val save by rememberUpdatedState(onChange)
+    order.forEachIndexed { i, r -> key(r) {
+        Row(Modifier.fillMaxWidth().zIndex(if (dragging == r) 1f else 0f)
+            .graphicsLayer { translationY = if (dragging == r) offset else 0f }
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (pinFirst && i >= start && selected.size > start + 1) {
+                val name = regionName(r)
+                val up = stringResource(R.string.move_region_up, name)
+                val down = stringResource(R.string.move_region_down, name)
+                Icon(painterResource(R.drawable.ic_reorder), stringResource(R.string.drag_country),
+                    Modifier.size(48.dp).semantics {
+                        customActions = buildList {
+                            if (i > start) add(CustomAccessibilityAction(up) { save(selected.moved(i, i - 1)); true })
+                            if (i < selected.lastIndex) add(CustomAccessibilityAction(down) { save(selected.moved(i, i + 1)); true })
+                        }
+                    }.pointerInput(r, selected) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { dragging = r; offset = 0f },
+                            onDragEnd = { dragging = null; if (order != selected) save(order) },
+                            onDragCancel = { dragging = null; order = selected },
+                        ) { event, delta ->
+                            event.consume()
+                            val pos = order.indexOf(r)
+                            val step = size.height + 4.dp.toPx()
+                            offset = (offset + delta.y).coerceIn((start - pos) * step, (order.lastIndex - pos) * step)
+                            val dest = pos + (offset / step).roundToInt()
+                            if (dest != pos) {
+                                order = order.moved(pos, dest)
+                                offset -= (dest - pos) * step
+                            }
+                        }
+                    }.padding(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             CountryMark(r)
             Text(regionName(r), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 10.dp))
             if (changeHome != null && i == 0) {
@@ -224,7 +272,7 @@ fun RegionPicker(selected: List<Region>, changeHome: (() -> Unit)? = null, onCha
                         Text(symbol, Modifier.clearAndSetSemantics { contentDescription = description })
                     }
                 }
-                val canReorder = selected.size > (if (pinFirst) 2 else 1)
+                val canReorder = !pinFirst && selected.size > 1
                 if (canReorder) action("↑", R.string.move_region_up, i > (if (pinFirst) 1 else 0)) {
                     onChange(selected.toMutableList().apply { add(i - 1, removeAt(i)) })
                 }
@@ -234,7 +282,7 @@ fun RegionPicker(selected: List<Region>, changeHome: (() -> Unit)? = null, onCha
                 action("✕", R.string.remove_region, selected.size > 1) { onChange(selected - r) }
             }
         }
-    }
+    } }
     AddRegionButton(selected, onChange)
 }
 

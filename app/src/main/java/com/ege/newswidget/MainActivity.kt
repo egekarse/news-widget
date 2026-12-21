@@ -603,14 +603,11 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
             Text(stringResource(R.string.google_continue), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.google_first_signin), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp))
-            AccountConfirmation(busy, canContinue = true, google = true) { agreement ->
+            AccountConfirmation(firstEntry, busy, canContinue = true, google = true) { agreement ->
                 run { Account.signIn(context, agreement) }
             }
             if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
             note?.let { Hint(it) }
-            if (firstEntry) TextButton(onClick = { guest() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.entry_guest))
-            }
             return
         }
         if (!emailOpen) {
@@ -694,7 +691,7 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
             if (finishing) {
                 Spacer(Modifier.height(12.dp))
                 key(pending) {
-                    AccountConfirmation(busy, ready, google = false) { agreement ->
+                    AccountConfirmation(firstEntry, busy, ready, google = false) { agreement ->
                         run {
                             try { Account.finishRegistration(context, name, password, agreement) }
                             catch (_: com.google.firebase.auth.FirebaseAuthInvalidCredentialsException) {
@@ -1521,7 +1518,10 @@ private fun FeedView(
             }
         })
         runCatching {
-            if (manual) withContext(ManualRefresh) { fetch(preview) } else fetch(preview)
+            if (manual) withContext(ManualRefresh) { fetch(preview) }
+            else if (cold && key.substringAfter('|').substringBefore('|') == "TOP") {
+                retryColdTop({ articles.isNullOrEmpty() }) { fetch(preview) }
+            } else fetch(preview)
         }
             .onSuccess {
                 if (it.isEmpty() && !articles.isNullOrEmpty() && !key.startsWith("search|")) failed = true
@@ -1562,7 +1562,7 @@ private fun FeedView(
     val dragHint by remember(pull) {
         derivedStateOf {
             when {
-                pull.isAnimating || pull.distanceFraction <= 0.08f -> null
+                pull.distanceFraction <= 0.01f -> null
                 pull.distanceFraction >= 1f -> R.string.release_refresh
                 else -> R.string.pull_refresh
             }
@@ -1583,8 +1583,8 @@ private fun FeedView(
     }
     // Only move the rendered layer. The list keeps its constraints and scroll position.
     val space by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (hint != null && !list.isNullOrEmpty()) 1f else 0f,
-        animationSpec = tween(if (hint != null) 170 else 210),
+        targetValue = if (hint == null || list.isNullOrEmpty()) 0f else if (status) 1f else pull.distanceFraction.coerceIn(0f, 1f),
+        animationSpec = tween(if (!status && hint != null) 45 else 190),
         label = "refreshSpace",
     )
     Box(Modifier.fillMaxSize()) {
@@ -1594,7 +1594,13 @@ private fun FeedView(
             indicator = {
                 AnimatedVisibility(
                     visible = hint != null,
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp),
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp).graphicsLayer {
+                        val fraction = if (status || hint == null) 1f else pull.distanceFraction.coerceIn(0f, 1f)
+                        translationY = -24.dp.toPx() * (1f - fraction)
+                        alpha = (fraction * 2f).coerceAtMost(1f)
+                        scaleX = 0.85f + fraction * 0.15f
+                        scaleY = scaleX
+                    },
                     enter = fadeIn(tween(140)) + slideInVertically(tween(180)) { -it / 2 },
                     exit = fadeOut(tween(130)) + slideOutVertically(tween(150)) { -it / 2 },
                 ) {
@@ -2277,6 +2283,7 @@ private fun AppSettingsScreen(
                     PreferenceGroup {
                         AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } }
                         PreferenceDivider()
+                        LayoutPreview(s)
                         DensityPicker(s) { v -> edit { it.copy(density = v) } }
                         if (s.density == 1) SwitchRow(stringResource(R.string.show_images), s.showImages) { v ->
                             edit { it.copy(showImages = v) }
@@ -2293,6 +2300,13 @@ private fun AppSettingsScreen(
                         }
                         PreferenceDivider()
                         SwitchRow(stringResource(R.string.ai_summary_switch), s.aiSummary) { v -> edit { it.copy(aiSummary = v) } }
+                        if (s.aiSummary) {
+                            PreferenceDivider()
+                            Column(Modifier.padding(16.dp)) {
+                                Text(stringResource(R.string.summary_language), style = MaterialTheme.typography.titleSmall)
+                                SummaryLanguagePicker(s.summaryLanguage) { value -> edit { it.copy(summaryLanguage = value) } }
+                            }
+                        }
                     }
                 }
                 if (page == "AUDIO") {
@@ -2368,20 +2382,6 @@ private fun AppSettingsScreen(
                             else runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                         }
                     }
-                    var confirmReset by rememberSaveable { mutableStateOf(false) }
-                    TextButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.reset_setup)) }
-                    if (confirmReset) AppAlertDialog(
-                        onDismissRequest = { confirmReset = false },
-                        title = { Text(stringResource(R.string.reset_setup)) },
-                        text = { Text(stringResource(R.string.reset_setup_detail), Modifier.verticalScroll(rememberScrollState())) },
-                        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                confirmReset = false
-                                edit { it.resetSetup() }
-                            }) { Text(stringResource(R.string.reset_confirm)) }
-                        },
-                    )
                 }
                 if (page == "ABOUT") {
                     AboutBrand()
