@@ -203,7 +203,7 @@ object Breaking {
     internal fun candidates(top: List<Article>, outlets: List<Article>, tracked: List<Article>,
                             s: AppSettings, now: Long, language: String = "tr"): List<List<Article>> {
         val followed = tracked.map { it.link }.toSet()
-        val front = top.take(6).map { it.link }.toSet()
+        val front = top.take(if (s.sensitivity == Sensitivity.LOW) 6 else 10).map { it.link }.toSet()
         val eligible = (top + outlets + tracked).distinctBy { it.link }.filter {
             it.time >= s.alertsFrom && it.time in (now - HOUR)..(now + 5 * 60000L) && it.link.isNotBlank() && s.shows(it) &&
                 (it.link in followed || !Gundem.filler(cleanTitle(it.title)))
@@ -216,6 +216,32 @@ object Breaking {
     }
 
     @Volatile private var lastCheck = 0L
+    // Resolve only the available slots, then fill gaps left by unusable or repeated lines.
+    internal suspend fun prepareAlerts(
+        stories: List<List<Article>>, room: Int, settings: AppSettings,
+        resolve: suspend (List<Article>) -> Pair<Article, String>?,
+    ): List<Pair<List<Article>, String>> = coroutineScope {
+        val lines = (settings.notified + settings.digestSeen).toMutableSet()
+        val result = mutableListOf<Pair<List<Article>, String>>()
+        val queue = stories.take(room + 4).iterator()
+        while (result.size < room && queue.hasNext()) {
+            val batch = List(room - result.size) { if (queue.hasNext()) queue.next() else null }.filterNotNull()
+            batch.map { story -> async {
+                try {
+                    resolve(story)?.let { (source, line) ->
+                        (listOf(source) + story.filter { it.link != source.link }) to line
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { null }
+            } }.awaitAll().filterNotNull().forEach { pair ->
+                val (story, line) = pair
+                if (line.isNotBlank() && settings.shows(story.first().copy(title = line)) &&
+                    lines.add(norm(line))) result += pair
+            }
+        }
+        result
+    }
+
     fun checkNow(context: Context) {
         if (lastCheck != 0L && android.os.SystemClock.elapsedRealtime() - lastCheck < 90_000L) return
         lastCheck = android.os.SystemClock.elapsedRealtime()
@@ -385,17 +411,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 .thenByDescending { st -> st.any { Gundem.highImpact(it.title) } }
                 .thenByDescending { st -> Gundem.sourceCount(st).coerceAtMost(4) }
                 .thenByDescending { st -> st.maxOf { it.time } })
-            .take(room)
-        val prepared = coroutineScope {
-            send.map { story -> async {
-                try {
-                    Breaking.alertLine(story, s.home)?.let { (source, line) ->
-                        (listOf(source) + story.filter { it.link != source.link }) to line
-                    }
-                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (_: Exception) { null }
-            } }.awaitAll().filterNotNull()
-        }
+        val prepared = Breaking.prepareAlerts(send, room, s) { Breaking.alertLine(it, s.home) }
         val latest = ctx.appStore.data.first().appSettings()
         if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !channelAllowed(ctx, "breaking") ||
             latest.alertWords != s.alertWords || latest.singleBreaking != s.singleBreaking ||
@@ -405,6 +421,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             val source = story.first()
             latest.shows(source) && latest.shows(source.copy(title = line)) && seenLines.add(Breaking.norm(line))
         }
+            .take((latest.alertsPerHour - latest.alertTimes.count { now - it < 3_600_000L }).coerceAtLeast(0))
         val posted = eligible.map { it.first }
         // Rate-limited stories remain eligible until they expire.
         val handled = if (quiet) fresh else posted

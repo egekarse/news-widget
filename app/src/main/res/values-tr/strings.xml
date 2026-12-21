@@ -162,7 +162,7 @@
     <string name="spacing_wide">Geniş</string>
     <string name="reader_theme">Okuyucu renkleri</string>
     <string name="rtheme_app">Uygulama</string>
-    <string name="reader_free_version">Bu haberi ücretsiz yayımlayan %1$s üzerinden okuyorsun.</string>
+    <string name="reader_alternative">Alternatif kaynak · %1$s</string>
     <string name="open_pressreader">PressReader\'ı aç</string>
     <string name="show_images">Listelerde görseller</string>
     <string name="show_thumbs">Görseller (yoksa kaynağın simgesi)</string>
@@ -280,7 +280,7 @@
     <string name="err_weak_password">Şifren en az 8 karakter olmalı, harf ve rakam içermeli.</string>
     <string name="err_email_used">Bu e-postayla zaten bir Gözet hesabı var. Giriş yap ya da Şifremi unuttum\'a dokun. Bu adresle Google ile girdiysen Google ile giriş yap\'ı kullan.</string>
     <string name="err_wrong_login">E-posta ya da şifre yanlış.</string>
-    <string name="set_reading_sub2">Okuma modu, ses, çeviri ve yapay zekâ</string>
+    <string name="set_reading_sub2">Okuma modu, ses ve yapay zekâ</string>
     <string name="set_general">Genel</string>
     <string name="set_general_sub">Dil, tema, indirmeler ve arka plan</string>
     <string name="name">Ad</string>
@@ -294,9 +294,6 @@
         <item quantity="one">%1$d saniye sonra tekrar dene.</item>
         <item quantity="other">%1$d saniye sonra tekrar dene.</item>
     </plurals>
-    <string name="translation_failed">Çeviri yapılamadı. Orijinal metin gösteriliyor.</string>
-    <string name="translation_pack">Dil paketini indirmek için Wi-Fi ağına bağlan.</string>
-    <string name="translation_partial">Bazı bölümler çevrilemedi.</string>
     <string name="playback_failed">Seslendirme başlatılamadı. Ayarlar’dan başka bir ses seçebilirsin.</string>
     <string name="verify_sent">Bağlantıyı %1$s adresine tekrar gönderdik.</string>
     <string name="verify_needed">E-postanı onayla</string>
@@ -368,13 +365,6 @@
     <string name="add_country_none">Sunulan tüm ülkeler zaten ekli.</string>
     <string name="topic_foryou">Bana Özel</string>
     <string name="foryou_hint">Seçtiğin kategoriler Bana Özel akışını şekillendirir.</string>
-    <string name="translating">Türkçeye çevriliyor…</string>
-    <string name="translated">Türkçeye çevrildi</string>
-    <string name="original_language">Orijinal dilinde</string>
-    <string name="show_original">Orijinali göster</string>
-    <string name="translate_to_turkish">Türkçeye çevir</string>
-    <string name="translate_title">Yabancı haberleri otomatik çevir</string>
-    <string name="translate_hint">Çevirilerde hatalar olabilir.</string>
     <string name="ad_label">Reklam</string>
     <string name="ad_free_title">Reklamsız Gözet</string>
     <string name="ad_free_active">Reklamsız Gözet aboneliğin aktif</string>
@@ -505,8 +495,6 @@
     <string name="complete_registration">Üyeliği tamamla</string>
     <string name="cancel_subscription">Aboneliğimi iptal et</string>
     <string name="link_expired">Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.</string>
-    <string name="pull_refresh">Yenilemek için çek</string>
-    <string name="release_refresh">Yenilemek için bırak</string>
     <string name="outlet_news">%s haberleri</string>
     <string name="no_outlet_news">Bu kaynaktan gösterilecek yeni haber yok.</string>
     <string name="edit_categories">Kategorileri düzenle</string>
@@ -547,7 +535,6 @@
     <string name="hidden_keywords">Gizlenen kelimeler</string>
     <string name="feed_topics">Takip ettiğin kategoriler</string>
     <string name="international_sources">Dünya haberlerine yabancı kaynakları ekle</string>
-    <string name="translation_setting">Çeviri</string>
     <string name="keyword_setting">Anahtar kelimeler</string>
     <string name="continue_monthly">Devam et · Aylık %s</string>
     <string name="continue_yearly">Devam et · Yıllık %s</string>
@@ -557,7 +544,7 @@
     <string name="layout_preview_text">Dengeli görünüm, geniş metin alanı</string>
     <string name="accept_terms">Kullanım koşullarını okudum ve kabul ediyorum.</string>
     <string name="adult_declaration">18 yaşımı doldurdum.</string>
-    <string name="notice_summary">Hesap açmadan da haberleri okuyabilirsin. Haberler, güvenlik ve çeviri hizmetleri için cihazından yurt dışına veri aktarılabilir. Ayrıntılar KVKK aydınlatma metninde.</string>
+    <string name="notice_summary">Hesap açmadan da haberleri okuyabilirsin. Haber ve güvenlik hizmetleri için cihazından yurt dışına veri aktarılabilir. Ayrıntılar KVKK aydınlatma metninde.</string>
     <string name="delete_pending">Hesap silme işlemi tamamlanamadı. Bu cihazda eşitleme durdu. Silmeyi tamamlamak için tekrar kimliğini doğrula.</string>
     <string name="brand_slogan">Gündemin özü.</string>
     <string name="publisher_brand">Aegean Works</string>

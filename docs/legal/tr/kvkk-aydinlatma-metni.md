@@ -1,6 +1,6 @@
 # Gözet KVKK Aydınlatma Metni
 
-Sürüm 1.1 · Son güncelleme: 20 Aralık 2026
+Sürüm 1.2 · Son güncelleme: 21 Aralık 2026
 
 Bu Aydınlatma Metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") md. 10 ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, Gözet'i kullanan kişileri bilgilendirmek amacıyla hazırlanmıştır. Ayrıntılı bilgi Gözet Gizlilik Politikasında yer alır.
 
@@ -26,7 +26,7 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 
 Kişisel verileriniz; barındırma, kimlik doğrulama, veri saklama, güvenlik ve Yapay Zekâ Özetlerinin oluşturulması hizmetlerini veren Google LLC'ye (Firebase) veri işleyen sıfatıyla; destek yazışmaları için e-posta hizmet sağlayıcısına; kanuni yükümlülüklerin yerine getirilmesi için yetkili kamu kurum ve kuruluşları ile yargı mercilerine; hukuki ve mali danışmanlık alınması için hukuk ve mali müşavirlere, yukarıdaki amaç ve hukuki sebeplerle sınırlı olarak aktarılabilir.
 
-Haberleri getirmek için seçtiğiniz konular ve arama terimleri Google Haberler’e iletilebilir. Google ve yayıncılar bağlantı bilgilerinizi görebilir. Özet ve başlık seçimi için haber içeriği Gemini’ye iletilebilir. Aynı haberin özeti başka okuyuculara sunulmak üzere Firestore’da tutulabilir. ML Kit, cihazda yapılan çeviride kullanım ve tanılama için teknik cihaz verileri işleyebilir. Ses modelleri GitHub’dan, filtre listeleri EasyList ve AdGuard’dan indirilebilir. Destek mesajı, türü ve rastgele istek numarası Google Apps Script’e iletilir. Mesaj ve tür e-posta ile destek kutusuna ulaşır. Cihazda yaş beyanı, sözleşme kabulü ve bilgilendirme sunumu sürüm ve zaman bilgileriyle kaydedilir.
+Haberleri getirmek için seçtiğiniz konular ve arama terimleri Google Haberler’e iletilebilir. Google ve yayıncılar bağlantı bilgilerinizi görebilir. Özet ve başlık seçimi için haber içeriği ve özetin istendiği dil Gemini’ye iletilebilir. Aynı haberin özeti başka okuyuculara sunulmak üzere Firestore’da tutulabilir. Ses modelleri GitHub’dan, filtre listeleri EasyList ve AdGuard’dan indirilebilir. Destek mesajı, türü ve rastgele istek numarası Google Apps Script’e iletilir. Mesaj ve tür e-posta ile destek kutusuna ulaşır. Cihazda yaş beyanı, sözleşme kabulü ve bilgilendirme sunumu sürüm ve zaman bilgileriyle kaydedilir.
 
 Google’a yurt dışına veri aktarımı için KVKK’nın 9. maddesi kapsamında ayrı bir hukuki dayanak gerekir. [YAYINDAN ÖNCE: Her hizmet için gerçek alıcıyı, ülkeyi, doğrulanmış aktarım mekanizmasını ve güvenceleri belirtin. Standart sözleşmeye dayanılacaksa imzayı ve Kuruma bildirimi teyit edin.]
 

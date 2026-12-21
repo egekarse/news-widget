@@ -367,46 +367,8 @@ fun ReaderScreen(
         Briefing.readArticle(context, shown.copy(title = title, link = article.link), paras)
     }
 
-    // Foreign articles in Turkish (ML Kit, on the phone), with a switch back to the original.
-    var lang by remember(article.link) { mutableStateOf<String?>(null) }
-    var turkish by remember(article.link) { mutableStateOf(s.translate) }
-    var tr by remember(article.link) { mutableStateOf<Pair<String, ReadResult.Text>?>(null) }
-    var translating by remember(article.link) { mutableStateOf(false) }
-    var translationError by remember(article.link) { mutableStateOf<Int?>(null) }
-    var partial by remember(article.link) { mutableStateOf(false) }
-    var retry by remember(article.link) { mutableStateOf(0) }
-    LaunchedEffect(result) {
-        val r = result as? ReadResult.Text ?: return@LaunchedEffect
-        lang = Translate.language(r.paragraphs.take(3).joinToString(" ").take(600))
-    }
-    LaunchedEffect(result, turkish, lang, retry) {
-        val r = result as? ReadResult.Text ?: return@LaunchedEffect
-        val l = lang ?: return@LaunchedEffect
-        if (!turkish || !Translate.supports(l) || tr != null) return@LaunchedEffect
-        translationError = null
-        translating = true
-        try {
-            if (!Translate.prepare(l, retry > 0)) {
-                translationError = R.string.translation_pack
-                return@LaunchedEffect
-            }
-            val blocks = r.blocks.map { b -> if (b is Block.Para) Block.Para(Translate.toTurkish(b.text, l)) else b }
-            if (blocks == r.blocks) translationError = R.string.translation_failed
-            else {
-                val title = Translate.headline(shown, l)
-                partial = (title == shown.title && title.length >= 35) || blocks.indices.any { i ->
-                    val b = blocks[i]
-                    b is Block.Para && b.text.length >= 60 && b == r.blocks[i]
-                }
-                tr = title to ReadResult.Text(blocks)
-            }
-        } finally {
-            translating = false
-        }
-    }
-    val foreign = lang?.let(Translate::supports) == true
-    val showResult = if (foreign && turkish) tr?.second ?: result else result
-    val showTitle = if (foreign && turkish) tr?.first ?: shown.title else shown.title
+    val showResult = result
+    val showTitle = shown.title
 
     // The article/reading toggle controls images only. Aa applies in both modes.
     val bg = MaterialTheme.colorScheme.background
@@ -483,7 +445,7 @@ fun ReaderScreen(
             if (result is ReadResult.Text && shown.source != article.source && shown.source.isNotBlank()) {
                 item {
                     Text(
-                        stringResource(R.string.reader_free_version, shown.source),
+                        stringResource(R.string.reader_alternative, shown.source),
                         style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.7f),
                     )
                 }
@@ -513,26 +475,6 @@ fun ReaderScreen(
                     showTitle,
                     style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * (spacing + .30f)).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),
                 )
-            }
-            if (foreign) item(key = "translate") {
-                val error = translationError.takeIf { turkish }
-                Row(Modifier.animateContentSize(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(when {
-                        error != null -> error
-                        turkish && partial -> R.string.translation_partial
-                        turkish && tr != null -> R.string.translated
-                        turkish && translating -> R.string.translating
-                        else -> R.string.original_language
-                    }), style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = 0.78f),
-                        modifier = Modifier.weight(1f))
-                    TextButton(onClick = { if (error != null) retry++ else turkish = !turkish }) {
-                        Text(stringResource(when {
-                            error != null -> R.string.try_again
-                            turkish -> R.string.show_original
-                            else -> R.string.translate_to_turkish
-                        }), color = fg)
-                    }
-                }
             }
             if (s.aiSummary) (result as? ReadResult.Text)?.let { r ->
                 item(key = "ai") {

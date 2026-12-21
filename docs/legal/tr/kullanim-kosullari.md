@@ -1,6 +1,6 @@
 # Gözet Kullanıcı Sözleşmesi ve Kullanım Koşulları
 
-Sürüm 1.4 · Son güncelleme: 20 Aralık 2026
+Sürüm 1.5 · Son güncelleme: 21 Aralık 2026
 
 ## 1. Taraflar
 
@@ -18,7 +18,6 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 - **Kaynak:** Gözet'te haberleri, başlıkları veya görselleri gösterilen haber siteleri, yayın kuruluşları, haber toplayıcılar ve diğer üçüncü kişi internet siteleri.
 - **Üçüncü Kişi İçeriği:** Kaynaklara ait haber, başlık, özet, metin, görsel ve diğer içerikler.
 - **Yapay Zekâ Özeti:** Gözet'in, bir haberin herkese açık metninden yapay zekâ modeli kullanarak otomatik olarak oluşturduğu kısa özet.
-- **Çeviri:** Yabancı dildeki bir haberin Kullanıcının cihazında çalışan çeviri modeliyle otomatik olarak Türkçeye çevrilmiş hâli.
 - **Uygulama İçi Tarayıcı:** Haberlerin Kaynak sitesinde açıldığı, Gözet içindeki tarayıcı görünümü.
 
 ## 3. Sözleşmenin kurulması
@@ -29,7 +28,7 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 
 ## 4. Gözet'in niteliği
 
-4.1. Gözet, Kaynakların haberlerini bir araya getirir ve Kullanıcının tercihlerine göre sıralar. Akışta Kaynağın başlığının yerine haberden seçilen bir cümle gösterilebilir. Özet, çeviri ve sesli okuma özellikleri sunulur.
+4.1. Gözet, Kaynakların haberlerini bir araya getirir ve Kullanıcının tercihlerine göre sıralar. Akışta Kaynağın başlığının yerine haberden seçilen bir cümle gösterilebilir. Seçilen dilde özet oluşturma ve haberleri özgün dilinde sesli okuma özellikleri sunulur.
 
 4.2. Gözet, Kaynağın adını ve bağlantısını gösterir. Okuyucu, herkese açık olarak erişebildiği metni ve görselleri uygulama içinde gösterebilir. Kayıtlı haberlerin bir kopyası çevrimdışı okuma için cihazda tutulabilir. Gözet ücretli içeriğe erişim hakkı sağlamaz. Bir haber okunamadığında aynı olayı aktaran başka bir Kaynağın haberi, ilgili Kaynak belirtilerek gösterilebilir.
 
@@ -63,11 +62,11 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 
 7.4. Bir Üçüncü Kişi İçeriği üzerinde hak sahibi olduğunu veya bir içeriğin kişilik haklarını ihlal ettiğini düşünen kişiler, içeriğin Gözet'teki yerini, hak sahipliğini veya ihlali gösteren bilgileri ve iletişim bilgilerini [E-POSTA ADRESİ] adresine bildirebilir. Geliştirici, kişilik haklarının ihlaline ilişkin bildirimleri en geç 24 saat içinde, diğer bildirimleri en geç 3 gün içinde yanıtlar ve haklı bulduğu bildirime konu içeriği Gözet'ten kaldırır.
 
-## 8. Yapay Zekâ Özetleri ve Çeviriler
+## 8. Yapay Zekâ Özetleri
 
-8.1. Yapay Zekâ Özetleri ve Çeviriler insan denetimi olmadan otomatik olarak oluşturulur. Eksik, hatalı veya haberin anlamından farklı olabilirler. Esas olan, Kaynakta yayımlanan haberin kendisidir. Akışta bazı başlıkların yerine yapay zekânın haberden seçtiği bir cümle gösterilebilir. Bu cümle bağlamı tam yansıtmayabilir. Özgün başlığı görmek için seçim etiketine dokunabilirsiniz.
+8.1. Yapay Zekâ Özetleri insan denetimi olmadan otomatik olarak oluşturulur. Eksik, hatalı veya haberin anlamından farklı olabilirler. Esas olan, Kaynakta yayımlanan haberin kendisidir. Akışta bazı başlıkların yerine yapay zekânın haberden seçtiği bir cümle gösterilebilir. Bu cümle bağlamı tam yansıtmayabilir. Özgün başlığı görmek için seçim etiketine dokunabilirsiniz.
 
-8.2. Yapay Zekâ Özetleri ve Çeviriler hukuki, mali, tıbbi veya yatırım tavsiyesi niteliği taşımaz. Kullanıcı, bir karar vermeden önce haberin aslını ve gerektiğinde uzman görüşünü esas almalıdır.
+8.2. Yapay Zekâ Özetleri hukuki, mali, tıbbi veya yatırım tavsiyesi niteliği taşımaz. Kullanıcı, bir karar vermeden önce haberin aslını ve gerektiğinde uzman görüşünü esas almalıdır.
 
 8.3. Yapay zekâ özetleri ve otomatik başlık seçimi Ayarlar > Görünüm bölümünden kapatılabilir. Özet oluşturulamadığında uygulama bu durumu bildirir. Kaynağın açıklaması, varsa ayrıca gösterilebilir.
 
@@ -122,7 +121,7 @@ Gözet bu sürümde ödeme bilgisi istemez ve otomatik yenilenen bir hizmet baş
 
 16.1. Geliştirici, Gözet'i özenle geliştirmek ve sunmakla yükümlüdür. Gözet'in kesintisiz veya hatasız çalışacağı, belirli bir haberin Gözet'te yer alacağı ve Üçüncü Kişi İçeriğinin doğru olacağı garanti edilmez.
 
-16.2. Geliştirici, Üçüncü Kişi İçeriğinden, Yapay Zekâ Özetleri veya Çeviriler esas alınarak verilen kararlardan, Kaynak sitelerinden ve Kullanıcının cihazındaki veya internet bağlantısındaki sorunlardan doğan zararlardan, bunlar Geliştiricinin kusurundan kaynaklanmadıkça sorumlu değildir.
+16.2. Geliştirici, Üçüncü Kişi İçeriğinden, Yapay Zekâ Özetleri esas alınarak verilen kararlardan, Kaynak sitelerinden ve Kullanıcının cihazındaki veya internet bağlantısındaki sorunlardan doğan zararlardan, bunlar Geliştiricinin kusurundan kaynaklanmadıkça sorumlu değildir.
 
 16.3. Bu maddedeki hiçbir hüküm, Geliştiricinin kast veya ağır ihmalinden doğan sorumluluğunu, 6098 sayılı Türk Borçlar Kanunu ve 6502 sayılı Tüketicinin Korunması Hakkında Kanun uyarınca sözleşmeyle sınırlandırılamayan sorumluluklarını ve Kullanıcının kanundan doğan haklarını sınırlamaz.
 

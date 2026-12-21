@@ -39,7 +39,7 @@ internal fun upcomingFeeds(s: AppSettings, visible: String, current: Region): Li
             when (id) {
                 ForYou.ID -> add(UpcomingFeed(personalKey(s), topic, s.home))
                 WORLD_TOPIC -> add(UpcomingFeed(worldKey(s), topic, Region.TURKIYE))
-                else -> for (r in countries) add(UpcomingFeed(feedKey(id, r, tabs, s.translate), topic, r))
+                else -> for (r in countries) add(UpcomingFeed(feedKey(id, r, tabs), topic, r))
             }
         }
     }.filterNot { it.key == visible }

@@ -57,17 +57,13 @@ class ResetTest {
         val mixed = s.copy(international = true)
         assertNotEquals(worldKey(s), worldKey(mixed))
         assertNotEquals(personalKey(s), personalKey(mixed))
-        assertTrue(worldKey(mixed.copy(translate = true)).endsWith("|tr"))
     }
 
-    @Test fun autoTranslationStartsOffAndKeepsTheSavedChoice() {
-        val prefs = mutablePreferencesOf()
-        assertFalse(prefs.appSettings().translate)
-        val key = booleanPreferencesKey("translate")
-        prefs[key] = true
-        assertTrue(prefs.appSettings().translate)
-        prefs[key] = false
-        assertFalse(prefs.appSettings().translate)
+    @Test fun legacyTranslationDoesNotChangeSummaryLanguage() {
+        val prefs = mutablePreferencesOf(booleanPreferencesKey("translate") to true,
+            stringPreferencesKey("summary_language") to "ES")
+        assertEquals("ES", prefs.appSettings().summaryLanguage)
+        assertEquals(personalKey(AppSettings()), personalKey(prefs.appSettings()))
     }
 
     @Test fun appTypeIsLocalAndIndependentOfReaderAndWidget() {

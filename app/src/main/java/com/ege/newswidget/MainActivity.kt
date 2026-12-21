@@ -1,12 +1,9 @@
 package com.ege.newswidget
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.input.key.Key
@@ -885,9 +882,10 @@ private class ArticleActions(
     /** The stories of the list this was opened from, so the reader can offer the next one. */
     val queue: List<List<Article>> = emptyList(),
     val feed: String = "",
+    val onMuted: () -> Unit,
 ) {
     fun withQueue(q: List<List<Article>>, origin: String = "") =
-        ArticleActions(context, scope, mode, onRead, onOutlet, q, origin)
+        ArticleActions(context, scope, mode, onRead, onOutlet, q, origin, onMuted)
     fun canBrowse(a: Article) = !feed.startsWith("outlet|") && onOutlet != null && a.source.isNotBlank()
     fun browse(a: Article) { onOutlet?.invoke(a, feed) }
 
@@ -933,7 +931,7 @@ private class ArticleActions(
 
     fun mute(source: String) = scope.launch {
         context.editApp { it.copy(muted = (it.muted - source) + source) }
-        feedback(R.string.muted_notice)
+        onMuted()
     }
 
     fun dislike(a: Article, undo: Boolean) {
@@ -1009,6 +1007,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var outlet by rememberSaveable { mutableStateOf<Outlet?>(null) }
     var outletBack by rememberSaveable { mutableStateOf(Screen.NEWS) }
     fun leaveOutlet() { screen = outletBack }
+    val muteHost = remember { androidx.compose.material3.SnackbarHostState() }
     val actions = remember(s.openMode, s.home) {
         ArticleActions(context, scope, s.openMode, onRead = { a, others, queue ->
             reading = a; readingOthers = others; readingQueue = queue
@@ -1018,6 +1017,16 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             outlet = article.outlet(feed, s.home)
             outletBack = screen
             screen = Screen.OUTLET
+        }, onMuted = {
+            scope.launch {
+                muteHost.currentSnackbarData?.dismiss()
+                if (muteHost.showSnackbar(context.getString(R.string.muted_notice),
+                        context.getString(R.string.settings), duration = androidx.compose.material3.SnackbarDuration.Long)
+                    == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                    settingsPage = "OUTLETS"
+                    screen = Screen.SETTINGS
+                }
+            }
         })
     }
 
@@ -1190,6 +1199,14 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                             }
                         }
                     }
+                }
+                androidx.compose.material3.SnackbarHost(muteHost, Modifier.align(Alignment.BottomCenter)) { data ->
+                    androidx.compose.material3.Snackbar(
+                        modifier = Modifier.padding(12.dp).clickable { data.performAction() },
+                        action = { TextButton(onClick = { data.performAction() }) {
+                            Text(stringResource(R.string.settings), color = MaterialTheme.colorScheme.inversePrimary)
+                        } }
+                    ) { Text(data.visuals.message) }
                 }
             }
             if (spot != null) FeedGuide(spot, drawer.isOpen) { tour = it }
@@ -1370,7 +1387,7 @@ private fun NewsScreen(
             }
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0) { page ->
                 val r = tabs[page.coerceIn(0, tabs.lastIndex)]
-                FeedView(feedKey(topic.id, r, tabs, s.translate), s, actions,
+                FeedView(feedKey(topic.id, r, tabs), s, actions,
                     warmFrom = r.takeIf { page == pager.currentPage && !pager.isScrollInProgress }) { show ->
                     if (topic.id == "TOP") Feeds.topWithOutlets(r, show) else Feeds.fetchTopic(r, topic, preview = show)
                 }
@@ -1562,77 +1579,78 @@ private fun FeedView(
     }
     val pull = rememberPullToRefreshState()
     var status by remember(key) { mutableStateOf(false) }
-    val dragHint by remember(pull) {
-        derivedStateOf {
-            when {
-                pull.distanceFraction <= 0.01f -> null
-                pull.distanceFraction >= 1f -> R.string.release_refresh
-                else -> R.string.pull_refresh
-            }
-        }
-    }
+    val dragging by remember(pull) { derivedStateOf { !pull.isAnimating && pull.distanceFraction > 0.01f } }
+    var startedRefresh by remember(key) { mutableStateOf(0L) }
     // Even a cache hit can finish in one frame. Always retire a manual indicator.
     LaunchedEffect(key, loading, populated, force, reload) {
         if (force) return@LaunchedEffect
         val busy = loading && !populated
         if (busy && !status) delay(240)
-        if (!busy && status) delay(100)
+        if (!busy && status) delay((420L - (android.os.SystemClock.elapsedRealtime() - startedRefresh)).coerceAtLeast(100L))
         status = busy
     }
-    val hint = when {
-        status -> if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news
-        loading -> null
-        else -> dragHint
+    // Keep the ring through the threshold snap. Suppress the tail of a completed refresh.
+    var pulled by remember(key) { mutableStateOf(false) }
+    LaunchedEffect(dragging, status) {
+        if (status) pulled = false else if (dragging) pulled = true
     }
-    // Only move the rendered layer. The list keeps its constraints and scroll position.
+    val displaced by remember(pull) { derivedStateOf { pull.distanceFraction > 0.01f } }
+    val visible = status || (!loading && (dragging || pulled && displaced))
     val space by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (hint == null || list.isNullOrEmpty()) 0f else if (status) 1f else pull.distanceFraction.coerceIn(0f, 1f),
-        animationSpec = tween(if (!status && hint != null) 45 else 190),
-        label = "refreshSpace",
-    )
+        targetValue = if (status && !list.isNullOrEmpty()) 1f else 0f,
+        animationSpec = tween(180), label = "refreshSpace")
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
             state = pull,
-            isRefreshing = loading && !populated,
+            isRefreshing = status,
             indicator = {
                 AnimatedVisibility(
-                    visible = hint != null,
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp).graphicsLayer {
-                        val fraction = if (status || hint == null) 1f else pull.distanceFraction.coerceIn(0f, 1f)
-                        translationY = -24.dp.toPx() * (1f - fraction)
-                        alpha = (fraction * 2f).coerceAtMost(1f)
-                        scaleX = 0.85f + fraction * 0.15f
-                        scaleY = scaleX
-                    },
-                    enter = fadeIn(tween(140)) + slideInVertically(tween(180)) { -it / 2 },
-                    exit = fadeOut(tween(130)) + slideOutVertically(tween(150)) { -it / 2 },
+                    visible = visible,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp),
+                    enter = fadeIn(tween(100)), exit = fadeOut(tween(150)),
                 ) {
-                    // Keep the last label and ring until the fade-out is complete.
-                    var lastHint by remember { mutableIntStateOf(hint ?: R.string.pull_refresh) }
-                    if (hint != null) androidx.compose.runtime.SideEffect { lastHint = hint }
-                    val label = hint ?: lastHint
+                    var busy by remember { mutableStateOf(status) }
+                    if (visible) androidx.compose.runtime.SideEffect { busy = status }
                     Surface(
+                        modifier = Modifier.graphicsLayer {
+                            val fraction = if (busy || status) 1f else pull.distanceFraction.coerceIn(0f, 1f)
+                            translationY = -24.dp.toPx() * (1f - fraction)
+                            alpha = (fraction * 2f).coerceAtMost(1f)
+                            scaleX = 0.85f + fraction * 0.15f
+                            scaleY = scaleX
+                        },
                         shape = RoundedCornerShape(24.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shadowElevation = 2.dp,
                     ) {
-                        Row(Modifier.animateContentSize(tween(160)).padding(horizontal = 14.dp, vertical = 8.dp),
+                        Row(Modifier.padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val ring = Modifier.size(15.dp)
                             val accent = MaterialTheme.colorScheme.secondary
-                            if (label == R.string.loading || label == R.string.refreshing_news) {
+                            if (busy) {
                                 CircularProgressIndicator(modifier = ring, strokeWidth = 2.dp, color = accent)
                             } else {
                                 CircularProgressIndicator(progress = { pull.distanceFraction.coerceIn(0f, 1f) },
                                     modifier = ring, strokeWidth = 2.dp, color = accent)
                             }
-                            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+                            AnimatedVisibility(visible = busy, enter = fadeIn(tween(160)) + androidx.compose.animation.expandHorizontally(tween(200)),
+                                exit = fadeOut(tween(100))) {
+                                Text(stringResource(if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news),
+                                    style = MaterialTheme.typography.labelMedium)
+                            }
                         }
                     }
                 }
             },
-            onRefresh = { if (!loading || populated) { status = true; force = true; reload++ } },
+            onRefresh = {
+                if (!loading || populated) {
+                    startedRefresh = android.os.SystemClock.elapsedRealtime()
+                    status = true
+                    force = true
+                    reload++
+                }
+            },
             modifier = Modifier.fillMaxSize(),
         ) {
             when {
@@ -1649,7 +1667,7 @@ private fun FeedView(
                     EmptyFeed(message, R.string.try_again) { force = true; reload++ }
                 }
                 else -> Column(Modifier.graphicsLayer {
-                    translationY = (24.dp.toPx() + 16.sp.toPx()) * space
+                    translationY = (24.dp.toPx() + 16.sp.toPx()) * maxOf(space, pull.distanceFraction.coerceIn(0f, 1f))
                 }) {
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
@@ -1702,8 +1720,6 @@ private fun ArticleList(
     val guiding = LocalTour.current?.step.let { it == TourStep.SAVE || it == TourStep.LIKE }
     val (stories, quiet) = if (guiding) remember(feed) { current } else current
     val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
-    val translateTitles = s.translate && (feed.endsWith("|tr") || feed.startsWith(ForYou.ID + "|") ||
-        (feed.startsWith("search|") && Region.entries.any { it.lang != "tr" && feed.startsWith("search|${it.name}|") }))
     val updates = remember(stories, newSince) {
         if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
     }
@@ -1726,7 +1742,7 @@ private fun ArticleList(
             val a = story.first()
             ArticleRow(a, featureFirst && i == 0, a.link in read, a.link in saved, listActions, s.personalize,
                 remember(story) { story.drop(1) }, s.showImages, s.density,
-                translate = translateTitles, guide = i == 0, allowHeadline = s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
+                guide = i == 0, allowHeadline = s.aiSummary && feed.startsWith("TURKIYE|") && i < 5)
             if (i + 1 == highlights && stories.size > highlights) {
                 Text(stringResource(R.string.more_today), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.fillMaxWidth().padding(16.dp))
@@ -1744,7 +1760,7 @@ private fun ArticleList(
             if (showQuiet) itemsIndexed(quiet, key = { _, group -> group.first().link }) { _, story ->
                 val a = story.first()
                 Box(Modifier.alpha(0.7f)) {
-                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, s.personalize, remember(story) { story.drop(1) }, s.showImages, s.density, translate = translateTitles)
+                    ArticleRow(a, false, a.link in read, a.link in saved, listActions, s.personalize, remember(story) { story.drop(1) }, s.showImages, s.density)
                 }
             }
         }
@@ -1781,14 +1797,10 @@ private fun ArticleRow(
     densityMode: Int = 1,
     guide: Boolean = false,
     allowHeadline: Boolean = false,
-    translate: Boolean = false,
 ) = Column(Modifier.fillMaxWidth()) {
     var expanded by remember(a.link) { mutableStateOf(false) }
     var original by remember(a.link, a.title) { mutableStateOf(false) }
     val context = LocalContext.current
-    val translated = if (translate) produceState<String?>(null, a.link, a.title) {
-        value = Translate.headline(a).takeIf { it != a.title }
-    }.value else null
     val selected = if (allowHeadline && remember(a.title) { Gundem.vague(a.title) }) {
         produceState<String?>(null, a.link, a.title) {
             delay(900)
@@ -1808,7 +1820,7 @@ private fun ArticleRow(
     ) {
         Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 6.dp else 10.dp)
             .heightIn(min = 96.dp).padding(end = 48.dp)) {
-            val title = if (original) a.title else translated ?: selected?.takeIf { allowHeadline } ?: a.title
+            val title = if (original) a.title else selected?.takeIf { allowHeadline } ?: a.title
             val line = if (compact) 20 else 23
             val titleHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (4 * line).sp.toDp() }
             Row(Modifier.fillMaxWidth().heightIn(min = titleHeight), verticalAlignment = Alignment.CenterVertically) {
@@ -1917,11 +1929,7 @@ private fun ArticleRow(
                         text = { Text(stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) },
                         onClick = { menu = false; fullTitle = !fullTitle },
                     )
-                    if (translated != null) DropdownMenuItem(
-                        text = { Text(stringResource(if (original) R.string.translate_to_turkish else R.string.show_original)) },
-                        onClick = { menu = false; original = !original; fullTitle = true },
-                    )
-                    else if (selected != null && allowHeadline) DropdownMenuItem(
+                    if (selected != null && allowHeadline) DropdownMenuItem(
                         text = { Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai)) },
                         onClick = { menu = false; original = !original; fullTitle = true },
                     )
@@ -1966,8 +1974,7 @@ private fun OutletScreen(outlet: Outlet, s: AppSettings, actions: ArticleActions
     val icon = remember(outlet) {
         Article("", "", outlet.name, 0, site = outlet.host.takeIf { it.isNotBlank() }?.let { "https://$it" }.orEmpty())
     }
-    val translate = s.translate && outlet.region.lang != "tr"
-    val feed = listOf("outlet", outlet.region.name, outlet.host, outlet.name).joinToString("|") + if (translate) "|tr" else ""
+    val feed = listOf("outlet", outlet.region.name, outlet.host, outlet.name).joinToString("|")
     // Explicit browsing of a saved source does not change the user's mute preferences.
     val prefs = remember(s, outlet) { if (outlet.name in s.muted) s.copy(muted = s.muted - outlet.name) else s }
     Scaffold(topBar = {
@@ -2165,7 +2172,7 @@ private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> U
             if (list.isEmpty()) EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
             else {
                 Text(stringResource(R.string.saved_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
-                ArticleList(list, s, remember(actions) { ArticleActions(actions.context, actions.scope, OpenMode.READER, actions.onRead, actions.onOutlet) }, featureFirst = false, sort = SortMode.TOP)
+                ArticleList(list, s, remember(actions) { ArticleActions(actions.context, actions.scope, OpenMode.READER, actions.onRead, actions.onOutlet, onMuted = actions.onMuted) }, featureFirst = false, sort = SortMode.TOP)
             }
         }
     }
@@ -2222,6 +2229,14 @@ private fun AppSettingsScreen(
                 }
                 if (page == "PREMIUM") monetization?.Plans()
                 if (page == "OUTLETS") {
+                    if (s.muted.isNotEmpty()) {
+                        SectionTitle(stringResource(R.string.hidden_sources))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            s.muted.forEach { name ->
+                                FilterChip(selected = false, onClick = { edit { it.copy(muted = it.muted - name) } }, label = { Text("+ $name") })
+                            }
+                        }
+                    }
                     CountrySettings(s) { edit(it) }
                     PreferenceGroup {
                         SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
@@ -2254,16 +2269,7 @@ private fun AppSettingsScreen(
                             }
                         }
                     }
-                    val outletNames = remember(s.customOutlets) { (PUBLISHERS.values.flatten() + TRADE_FEEDS.values.flatten() + s.customMap().values.flatten()).map { it.name }.toSet() }
-                    val hidden = s.muted.filter { it !in outletNames }
-                    if (hidden.isNotEmpty()) {
-                        SectionTitle(stringResource(R.string.hidden_sources))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            hidden.forEach { name ->
-                                FilterChip(selected = false, onClick = { edit { it.copy(muted = it.muted - name) } }, label = { Text("+ $name") })
-                            }
-                        }
-                    }
+
                 }
                 if (page == "TOPICS") {
                     PreferenceGroup {
@@ -2357,9 +2363,6 @@ private fun AppSettingsScreen(
                         }
                         PreferenceChoice(stringResource(R.string.theme), AppThemeMode.entries, s.theme,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(theme = v) } }
-                        PreferenceDivider()
-                        PreferenceToggle(stringResource(R.string.translate_title), s.translate,
-                            detail = stringResource(R.string.translate_hint)) { v -> edit { it.copy(translate = v) } }
                     }
                     val power = remember { context.getSystemService(PowerManager::class.java) }
                     var unlimited by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }

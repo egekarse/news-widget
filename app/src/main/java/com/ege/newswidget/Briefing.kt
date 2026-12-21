@@ -354,14 +354,6 @@ class BriefingService : MediaBrowserService() {
 
     /** What story [i] says; for news lists, by the briefing-length setting. */
     private suspend fun textOf(i: Int): String? {
-        val raw = rawTextOf(i) ?: return null
-        // Reader already handed us the language and title the user chose.
-        if (Briefing.kind == Briefing.Kind.ARTICLE) return raw
-        // A foreign story is read in Turkish when translation is on.
-        return if (settings.translate && !Speech.turkish(raw)) Translate.toTurkish(raw) else raw
-    }
-
-    private suspend fun rawTextOf(i: Int): String? {
         Briefing.script?.let { return it.getOrNull(i)?.text }
         val a = Briefing.queue.getOrNull(i) ?: return null
         val head = listOf(a.source, Breaking.cleanTitle(a.title)).filter { it.isNotBlank() }.joinToString(". ")

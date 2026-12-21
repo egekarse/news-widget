@@ -162,8 +162,8 @@ for label in "Listening" "Categories and personalisation" "Notifications"; do
   fi
 done
 if tap_text "Search settings"; then
-  sleep 2; adb shell input text "translation"
-  sleep 1; shot 07-search-translation
+  sleep 2; adb shell input text "theme"
+  sleep 1; shot 07-search-theme
   # Tap the destination label, not the identical text in the focused search field.
   tap_text "General"
   sleep 2; shot 07-general

@@ -28,7 +28,6 @@ private val LICENSES = listOf(
         listOf("licenses/yazgi/NOTICE", "licenses/yazgi/MODIFIED", "licenses/yazgi/LICENSE", "licenses/yazgi/ATTRIBUTION.md")),
     Triple("EMA Lightning (Canberk Aslan)", "Apache License 2.0. Modified: converted to ONNX for the phone.", listOf("licenses/ema.txt")),
     Triple("ONNX Runtime (Microsoft)", "MIT License", listOf("licenses/onnx.txt")),
-    Triple("Google ML Kit (translation, language identification)", "ML Kit Terms of Service", emptyList()),
     Triple("jsoup", "MIT License", listOf("licenses/jsoup.txt")),
     Triple("Coil", "Apache License 2.0", listOf("licenses/yazgi/LICENSE")),
     Triple("Android Jetpack, Jetpack Compose, Kotlin", "Apache License 2.0", listOf("licenses/yazgi/LICENSE")),

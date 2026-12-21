@@ -59,12 +59,21 @@ internal object AlertPriority {
             confirmed.any { Breaking.isMarked(it.title) && now - it.time <= 40 * 60_000L }) return confirmed
 
         // Broader events need front-page placement, breadth and more than one wire headline.
-        if (Gundem.sourceCount(reports) < threshold || reports.none { it.link in front }) return emptyList()
+        val required = when (settings.sensitivity) {
+            Sensitivity.LOW -> threshold
+            Sensitivity.NORMAL -> 3
+            Sensitivity.HIGH -> 2
+        }
+        if (Gundem.sourceCount(reports) < required) return emptyList()
+        // A late Google News edition should not block independent urgent reports.
+        val leading = reports.any { it.link in front }
+        if (!leading && (settings.sensitivity == Sensitivity.LOW ||
+                Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) < 2)) return emptyList()
         if (reports.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size < 2) return emptyList()
         val significant = reports.filter { decisive(it.title) || major.containsMatchIn(Breaking.norm(it.title)) }
-        if (Gundem.sourceCount(significant) >= 2) return significant
+        if (Gundem.sourceCount(significant) >= (if (leading) 2 else 3)) return significant
         // Do not make overseas editions depend solely on Turkish and English vocabulary.
-        if (language != "tr" && language != "en" && Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) >= 2)
+        if (leading && language != "tr" && language != "en" && Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) >= 2)
             return reports
         return emptyList()
     }

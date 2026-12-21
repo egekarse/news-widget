@@ -19,7 +19,7 @@ internal fun settingsSearchKey(text: String) = Normalizer.normalize(text, Normal
 
 // Index only localised UI labels. Private values such as alert words and email never enter the index.
 private fun settingsLabels(page: String, subscribed: Boolean, signedIn: Boolean): List<Int> = when (page) {
-    "GENERAL" -> listOfNotNull(R.string.language.takeIf { Build.VERSION.SDK_INT >= 33 }, R.string.translate_title, R.string.translation_setting,
+    "GENERAL" -> listOfNotNull(R.string.language.takeIf { Build.VERSION.SDK_INT >= 33 },
         R.string.theme, R.string.theme_dark, R.string.theme_light, R.string.offline_auto, R.string.download_time,
         R.string.background_toggle )
     "READING" -> listOf(R.string.text_size, R.string.density, R.string.balanced, R.string.compact,

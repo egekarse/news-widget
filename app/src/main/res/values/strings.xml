@@ -162,7 +162,7 @@
     <string name="spacing_wide">Wide</string>
     <string name="reader_theme">Reader colors</string>
     <string name="rtheme_app">App</string>
-    <string name="reader_free_version">Reading a free version from %1$s.</string>
+    <string name="reader_alternative">Alternative source · %1$s</string>
     <string name="open_pressreader">Open PressReader</string>
     <string name="show_images">Pictures in lists</string>
     <string name="show_thumbs">Pictures (or the outlet\'s icon)</string>
@@ -294,9 +294,6 @@
         <item quantity="one">Try again in %1$d second.</item>
         <item quantity="other">Try again in %1$d seconds.</item>
     </plurals>
-    <string name="translation_failed">Translation failed. Showing the original.</string>
-    <string name="translation_pack">Connect to Wi-Fi to download the language pack.</string>
-    <string name="translation_partial">Partially translated into Turkish</string>
     <string name="playback_failed">Playback failed. Try another voice in Settings.</string>
     <string name="verify_sent">We sent a new link to %1$s.</string>
     <string name="verify_needed">Confirm your email</string>
@@ -368,13 +365,6 @@
     <string name="add_country_none">All offered countries are already added.</string>
     <string name="topic_foryou">For you</string>
     <string name="foryou_hint">For you starts from what you pick here and learns from what you read.</string>
-    <string name="translating">Translating into Turkish…</string>
-    <string name="translated">Translated into Turkish</string>
-    <string name="original_language">In its original language</string>
-    <string name="show_original">Show original</string>
-    <string name="translate_to_turkish">Translate into Turkish</string>
-    <string name="translate_title">Automatically translate foreign news into Turkish</string>
-    <string name="translate_hint">Translations may contain errors.</string>
     <string name="ad_label">Ad</string>
     <string name="ad_free_title">Ad-free Gözet</string>
     <string name="ad_free_active">Your ad-free plan is active</string>
@@ -505,8 +495,6 @@
     <string name="complete_registration">Finish signing up</string>
     <string name="cancel_subscription">Cancel my subscription</string>
     <string name="link_expired">The link is invalid or has expired. Request a new link.</string>
-    <string name="pull_refresh">Pull to refresh</string>
-    <string name="release_refresh">Release to refresh</string>
     <string name="outlet_news">News from %s</string>
     <string name="no_outlet_news">No recent stories from this outlet.</string>
     <string name="edit_categories">Edit categories</string>
@@ -547,7 +535,6 @@
     <string name="hidden_keywords">Muted words</string>
     <string name="feed_topics">Followed categories</string>
     <string name="international_sources">Include international outlets in World</string>
-    <string name="translation_setting">Translation</string>
     <string name="keyword_setting">Keywords</string>
     <string name="continue_monthly">Continue · %s/month</string>
     <string name="continue_yearly">Continue · %s/year</string>
@@ -557,7 +544,7 @@
     <string name="layout_preview_text">Balanced preview, wide text area</string>
     <string name="accept_terms">I have read and accept the terms of use.</string>
     <string name="adult_declaration">I am 18 or older.</string>
-    <string name="notice_summary">You can read without an account. News, security and translation services may transfer data abroad. See the data protection notice for details.</string>
+    <string name="notice_summary">You can read without an account. News and security services may transfer data abroad. See the data protection notice for details.</string>
     <string name="delete_pending">Account deletion is incomplete. Sync is paused on this device. Verify your identity again to finish deleting your account.</string>
     <string name="brand_slogan">The essence of the news.</string>
     <string name="publisher_brand">Aegean Works</string>

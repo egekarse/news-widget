@@ -1,6 +1,6 @@
 # Gözet Gizlilik Politikası
 
-Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.3 · Son güncelleme: 20 Aralık 2026
+Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.4 · Son güncelleme: 21 Aralık 2026
 
 ## 1. Veri sorumlusu
 
@@ -50,7 +50,7 @@ Takip ettiğiniz konular, bildirim sözcükleri, haberler ve destek talepleri ha
 
 ### 5.2. Yalnızca cihazınızda kalan veriler
 
-Okuma geçmişi, son 50 haber bildirimi ve bu bildirimlere verdiğiniz oylar, çevrimdışı haber metinleri, ses ve çeviri modelleri hesapla eşitlenmez. Kayıtlı haberler eşitlendiğinde başlık, bağlantı, kaynak, tarih, kısa açıklama ve görsel bağlantısı aktarılabilir. İlgi puanları kaynak, kategori, kelime ve kelime gruplarıyla ilişkilidir. Haberleri almak ve çevrimiçi özellikleri kullanmak için cihazınızdan yapılan istekler 8. bölümde açıklanır.
+Okuma geçmişi, son 50 haber bildirimi ve bu bildirimlere verdiğiniz oylar, çevrimdışı haber metinleri, ses modelleri hesapla eşitlenmez. Kayıtlı haberler eşitlendiğinde başlık, bağlantı, kaynak, tarih, kısa açıklama ve görsel bağlantısı aktarılabilir. İlgi puanları kaynak, kategori, kelime ve kelime gruplarıyla ilişkilidir. Haberleri almak ve çevrimiçi özellikleri kullanmak için cihazınızdan yapılan istekler 8. bölümde açıklanır.
 
 Cihazda koşulların kabulü, yaş beyanı ve bilgilendirmenin sunumu için sürüm ve zaman bilgileriyle yerel kayıt tutulur. Yeni hesapta kayıt işlemiyle ilişkili ek kayıt, bu cihazdaki kullanıcı kimliğiyle eşleştirilir. Uygulama verilerini temizlediğinizde bu kayıtlar silinir.
 
@@ -97,7 +97,6 @@ Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğ
 - Google Haberler (Google LLC): haber listeleri alınırken. Takip ettiğiniz konular ve bildirim için belirlediğiniz anahtar kelimeler, ilgili haberlerin bulunması için arama terimi olarak Google Haberlere iletilir.
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri alınırken ve bir haber Uygulama İçi Tarayıcıda açıldığında.
 - GitHub (GitHub, Inc.): Gözet'in cihazda çalışan seslendirme modelleri indirilirken.
-- Google ML Kit dil tanıma ve çeviriyi cihazda yapar. Dil paketi indirme, kullanım ve tanılama kapsamında Google cihaz ve uygulama bilgileri, tanımlayıcılar ve performans verileri işleyebilir.
 - Reklam engelleme listeleri için EasyList ve AdGuard sunucularına bağlanılabilir. Telefonun seslendirme motoru seçildiğinde metin bu motora iletilir. Motor, ayarlarına göre ağ bağlantısı kullanabilir.
 - Öneri veya sorun gönderdiğinizde tür, metin ve rastgele gönderim numarası Google Apps Script’e iletilir. Tür ve mesaj destek posta kutusuna e-postayla gönderilir. Tekrarlı gönderimleri önlemek için numara ve zaman bilgisi betikte tutulur. Başarısız gönderimde taslak cihazda kalabilir.
 

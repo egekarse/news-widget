@@ -53,12 +53,30 @@ def upgrade():
     launch()
     find("Data protection notice")
     shot("updated-notice")
-    find("Continue", tap=True)
+    next_to(guest, False)
+    find(terms, tap=True)
+    next_to(guest, False)
+    find(age, tap=True)
+    find(guest, tap=True)
     find("Saved", tap=True)
     find("İstanbul’da asayiş denetimi")
     shot("updated-saved")
-    assert old in legal() and "preview_v3_offered_at" in legal()
-    print("Upgrade retained acceptance ID, onboarding and saved story", flush=True)
+    assert re.search(r'preview_v3_id">([^<]+)', legal()).group(1) != old
+    assert "preview_v3_offered_at" in legal()
+    print("Upgrade renewed terms acceptance and retained onboarding and saved story", flush=True)
+
+
+def hidden_source():
+    find("More", tap=True)
+    find("Hide Örnek", tap=True)
+    find("Source hidden. You can undo this in Settings.", tap=True)
+    find("Countries and outlets")
+    find("Hidden sources")
+    shot("hidden-source")
+    find("+ Örnek", tap=True)
+    find("Countries and outlets")
+    assert "Hidden sources" not in adb("exec-out", "cat", "/sdcard/window.xml").decode()
+    print("Hidden source shortcut and restore passed", flush=True)
 
 
 def verify_google():
@@ -218,7 +236,7 @@ adb("shell", "settings", "put", "global", "heads_up_notifications_enabled", "0")
 adb("shell", "dumpsys", "deviceidle", "whitelist", "+" + package)
 adb("logcat", "-c")
 failures = []
-for check in (upgrade, fresh, countries, summary, digest, widget, turkish):
+for check in (upgrade, hidden_source, fresh, countries, summary, digest, widget, turkish):
     try:
         if check == fresh:
             adb("install", "-r", "candidate.apk")

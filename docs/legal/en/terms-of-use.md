@@ -1,6 +1,6 @@
 # Gözet User Agreement and Terms of Use
 
-Version 1.4 · Last updated: 20 December 2026
+Version 1.5 · Last updated: 21 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -20,7 +20,6 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 - **Source:** the news websites, broadcasters, news aggregators and other third-party websites whose news, headlines or images are displayed in Gözet.
 - **Third-Party Content:** news, headlines, summaries, texts, images and other content belonging to Sources.
 - **AI Summary:** a short summary that Gözet automatically generates from the publicly available text of a news item using an artificial intelligence model.
-- **Translation:** a news item in a foreign language as automatically translated into Turkish by a translation model running on the User's device.
 - **In-App Browser:** the browser view within Gözet in which news items are opened on the Source's website.
 
 ## 3. Conclusion of the Agreement
@@ -31,7 +30,7 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 ## 4. Nature of Gözet
 
-4.1. Gözet collects news from Sources and sorts it according to the User’s preferences. The feed may display a sentence selected from an article in place of the original headline. Gözet offers summaries, translation and text-to-speech.
+4.1. Gözet collects news from Sources and sorts it according to the User’s preferences. The feed may display a sentence selected from an article in place of the original headline. Gözet offers summaries in the selected language and text-to-speech.
 
 4.2. Gözet displays the Source name and link. The reader may display publicly accessible text and images in the app. A copy of a saved story may be kept on the device for offline reading. Gözet does not grant access rights to paid content. If an article cannot be read, coverage of the same event by another Source may be shown with attribution.
 
@@ -65,11 +64,11 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 7.4. Persons who believe that they hold rights in any Third-Party Content, or that any content infringes personality rights, may notify [EMAIL ADDRESS] of the location of the content in Gözet, information showing their entitlement or the infringement, and their contact details. The Developer answers notifications concerning infringement of personality rights within 24 hours at the latest, and other notifications within 3 days at the latest, and removes from Gözet the content that is the subject of a notification it finds justified.
 
-## 8. AI Summaries and Translations
+## 8. AI Summaries
 
-8.1. AI Summaries and Translations are generated automatically without human review. They may be incomplete, inaccurate or differ from the meaning of the news item. The news item as published by the Source is authoritative. Some feed headlines may be replaced by an AI-selected sentence from the article. The sentence may lack context. Tap the selection label to see the original headline.
+8.1. AI Summaries are generated automatically without human review. They may be incomplete, inaccurate or differ from the meaning of the news item. The news item as published by the Source is authoritative. Some feed headlines may be replaced by an AI-selected sentence from the article. The sentence may lack context. Tap the selection label to see the original headline.
 
-8.2. AI Summaries and Translations do not constitute legal, financial, medical or investment advice. Before making a decision, the User should rely on the original news item and, where necessary, on expert opinion.
+8.2. AI Summaries do not constitute legal, financial, medical or investment advice. Before making a decision, the User should rely on the original news item and, where necessary, on expert opinion.
 
 8.3. AI summaries and automatic headline selection can be turned off in the reading settings. If a summary cannot be generated, the app indicates this. The Source’s description may be shown separately when available.
 
@@ -124,7 +123,7 @@ This version of Gözet does not request payment details or start a recurring ser
 
 16.1. The Developer shall develop and provide Gözet with due care. It is not guaranteed that Gözet will operate without interruption or error, that any particular news item will appear in Gözet, or that Third-Party Content will be accurate.
 
-16.2. The Developer is not liable for damage arising from Third-Party Content, from decisions made on the basis of AI Summaries or Translations, from Source websites, or from problems with the User's device or internet connection, unless such damage results from the Developer's fault.
+16.2. The Developer is not liable for damage arising from Third-Party Content, from decisions made on the basis of AI Summaries, from Source websites, or from problems with the User's device or internet connection, unless such damage results from the Developer's fault.
 
 16.3. Nothing in this Article limits the Developer's liability arising from intent or gross negligence, the Developer's liabilities that cannot be limited by contract under Turkish Code of Obligations No. 6098 and Law No. 6502 on Consumer Protection, or the User's statutory rights.
 

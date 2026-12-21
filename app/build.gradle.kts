@@ -117,6 +117,11 @@ androidComponents.onVariants { variant ->
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 dependencies {
+    constraints {
+        implementation("com.google.android.gms:play-services-base:18.5.0") {
+            because("Keep Firebase and sign-in on the same Play services base as build 142 after ML Kit removal")
+        }
+    }
     testImplementation("junit:junit:4.13.2")
     implementation(platform("androidx.compose:compose-bom:2025.02.00"))
     implementation("androidx.compose.ui:ui")
@@ -135,9 +140,6 @@ dependencies {
     implementation("com.google.firebase:firebase-ai")
     implementation("com.google.firebase:firebase-appcheck-playintegrity")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
-    // Translation of foreign news into Turkish, on the phone (language packs download on Wi-Fi).
-    implementation("com.google.mlkit:translate:17.0.3")
-    implementation("com.google.mlkit:language-id:17.0.6")
     if (monetized) {
         implementation("com.google.android.gms:play-services-ads:25.5.0")
         implementation("com.google.android.ump:user-messaging-platform:4.0.0")

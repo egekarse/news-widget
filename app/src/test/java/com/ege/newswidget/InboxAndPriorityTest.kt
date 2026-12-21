@@ -102,4 +102,34 @@ class InboxAndPriorityTest {
         assertEquals(many.take(50), decodeNotices(encodeNotices(many)))
         assertTrue(decodeNotices(null).isEmpty())
     }
+
+    @Test fun confirmedMajorNewsUsesTieredThresholds() {
+        val same = reports("Başkentte yolcu uçağı düştü", 3)
+        val varied = same.take(1) + same[1].copy(title = "Başkentte yolcu uçağı düştü, ekipler bölgede") + same.last()
+        assertEquals(1, alerts(varied).size)
+        assertTrue(alerts(varied.take(2)).isEmpty())
+        assertEquals(1, alerts(varied.take(2), AppSettings(sensitivity = Sensitivity.HIGH)).size)
+        assertTrue(alerts(varied, AppSettings(sensitivity = Sensitivity.LOW)).isEmpty())
+        assertTrue(alerts(same).isEmpty())
+        assertTrue(alerts(varied, AppSettings(muted = listOf("Gazete 2"))).isEmpty())
+        val marked = varied.map { it.copy(title = "Son dakika: " + it.title) }
+        assertEquals(1, Breaking.candidates(emptyList(), marked, emptyList(), AppSettings(), now).size)
+        assertTrue(Breaking.candidates(emptyList(), varied, emptyList(), AppSettings(), now).isEmpty())
+    }
+
+    @Test fun unusableOrRepeatedLineDoesNotConsumeAnAlertSlot() = kotlinx.coroutines.runBlocking {
+        val stories = reports(quake, 5).map { listOf(it) }
+        var calls = 0
+        val result = Breaking.prepareAlerts(stories, 1, AppSettings(notified = listOf("eski"))) {
+            calls++
+            when (calls) {
+                1 -> null
+                2 -> it.first() to "Eski"
+                else -> it.first() to quake
+            }
+        }
+        assertEquals(3, calls)
+        assertEquals(quake, result.single().second)
+        assertTrue(Breaking.prepareAlerts(stories, 0, AppSettings()) { error("No room") }.isEmpty())
+    }
 }

@@ -6,10 +6,10 @@ import org.junit.Test
 
 class FeedWarmupTest {
     private val s = AppSettings(topics = listOf("TECHNOLOGY", "TOP", WORLD_TOPIC, LATEST, "s:gaming"),
-        regions = listOf(Region.TURKIYE, Region.USA), translate = true)
+        regions = listOf(Region.TURKIYE, Region.USA))
 
     @Test fun queueSkipsVisibleAndUnselectedListsAndSharesGlobalPages() {
-        val visible = feedKey("TOP", Region.USA, s.tabs(), true)
+        val visible = feedKey("TOP", Region.USA, s.tabs())
         val queue = upcomingFeeds(s, visible, Region.USA)
         assertFalse(queue.any { it.key == visible })
         assertEquals("TURKIYE|TOP", queue.first().key)

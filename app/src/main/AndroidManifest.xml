@@ -19,7 +19,6 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <provider android:name="com.google.firebase.provider.FirebaseInitProvider" tools:node="remove" />
-        <provider android:name="com.google.mlkit.common.internal.MlKitInitProvider" tools:node="remove" />
         <provider android:name="ai.onnxruntime.TelemetryInitializer" tools:node="remove" />
         <activity
             android:name=".MainActivity"

@@ -1,6 +1,6 @@
 # Gözet Privacy Policy
 
-Personal Data Protection and Processing Policy · Version 1.3 · Last updated: 20 December 2026
+Personal Data Protection and Processing Policy · Version 1.4 · Last updated: 21 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -52,7 +52,7 @@ Followed topics, notification keywords, articles and support requests can contai
 
 ### 5.2. Data that remains only on your device
 
-Reading history, the last 50 news notifications and your votes on them, offline article texts, voice and translation models do not sync to your account. Synced saved stories may include a title, URL, source, date, short description and image link. Interest scores relate to sources, categories, words and phrases. Section 8 covers requests made by your device to retrieve news and use online services.
+Reading history, the last 50 news notifications and your votes on them, offline article texts, voice models do not sync to your account. Synced saved stories may include a title, URL, source, date, short description and image link. Interest scores relate to sources, categories, words and phrases. Section 8 covers requests made by your device to retrieve news and use online services.
 
 Local records of terms acceptance, the age declaration and presentation of information include versions and timestamps. For a new account, an additional registration record is linked to the user ID on this device. Clearing app data deletes these records.
 
@@ -99,7 +99,6 @@ Gözet retrieves news and files by connecting directly from your device to the r
 - Google News (Google LLC): when news lists are retrieved. The topics you follow and the keywords you specify for notifications are passed to Google News as search terms so that the relevant news can be found.
 - Source websites: when news lists, images and news texts are retrieved and when a news item is opened in the In-App Browser.
 - GitHub (GitHub, Inc.): when the voice models that run on the device are downloaded for Gözet.
-- Google ML Kit performs translation and language identification on the device. Google may process device and app information, identifiers and performance data for model downloads, usage analytics and diagnostics.
 - The browser may retrieve filter lists from EasyList and AdGuard. If the phone’s speech engine is used, it receives the text and may use a network connection depending on its settings.
 - When you send feedback, the type, message and random request ID are sent to Google Apps Script. The type and message are emailed to the support inbox. The script stores the ID and time to prevent duplicates. Failed submissions may remain as drafts on the device.
 
