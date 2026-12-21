@@ -95,12 +95,12 @@ private fun palette(context: Context, theme: WidgetTheme, opacity: Int): Palette
             }
         }
         WidgetTheme.SYSTEM -> Palette(
-            dn(0xFFFFFFFF, 0xFF202124, a), dn(0xFF1F1F1F, 0xFFE8EAED), dn(0xFF5F6368, 0xFF9AA0A6),
-            dn(0xFF1A73E8, 0xFF8AB4F8), dn(0xFFF1F3F4, 0xFF303134, ca),
+            dn(0xFFFFFFFF, 0xFF111317, a), dn(0xFF111317, 0xFFF4F1EA), dn(0xFF56514B, 0xFFCAC4BD),
+            dn(0xFFA23015, 0xFFFF997B), dn(0xFFF4F1EA, 0xFF23262B, ca),
         )
-        WidgetTheme.LIGHT -> pal(0xFFFFFFFF, 0xFF1F1F1F, 0xFF5F6368, 0xFF1A73E8, 0xFFF1F3F4)
-        WidgetTheme.DARK -> pal(0xFF202124, 0xFFE8EAED, 0xFF9AA0A6, 0xFF8AB4F8, 0xFF303134)
-        WidgetTheme.BLACK -> pal(0xFF000000, 0xFFFFFFFF, 0xFF9E9E9E, 0xFFFFB74D, 0xFF161616)
+        WidgetTheme.LIGHT -> pal(0xFFFFFFFF, 0xFF111317, 0xFF56514B, 0xFFA23015, 0xFFF4F1EA)
+        WidgetTheme.DARK -> pal(0xFF111317, 0xFFF4F1EA, 0xFFCAC4BD, 0xFFFF997B, 0xFF23262B)
+        WidgetTheme.BLACK -> pal(0xFF000000, 0xFFFFFFFF, 0xFF9E9E9E, 0xFFFF997B, 0xFF161616)
         WidgetTheme.PAPER -> pal(0xFFF6EEDC, 0xFF33291F, 0xFF7A6A55, 0xFFA0522D, 0xFFEDE2CA)
         WidgetTheme.MIDNIGHT -> pal(0xFF0E1A2B, 0xFFE6EDF7, 0xFF8FA3BF, 0xFF5EC2FF, 0xFF182A44)
         WidgetTheme.FOREST -> pal(0xFF14241C, 0xFFE4F1E8, 0xFF94B3A0, 0xFF7BD88F, 0xFF1E3528)

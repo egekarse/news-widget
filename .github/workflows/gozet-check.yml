@@ -2,7 +2,7 @@ name: Gözet offline verification
 on:
   push:
     branches: [rebrand/gozet]
-    paths: ["app/**", "scripts/**", ".github/workflows/gozet-check.yml"]
+    paths: ["app/**", "build.gradle.kts", "scripts/**", ".github/workflows/gozet-check.yml"]
 permissions:
   contents: read
 jobs:
@@ -55,3 +55,34 @@ jobs:
           name: gozet-screens
           path: shots/*.png
           retention-days: 5
+  variants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GITHUB_RUN_NUMBER: 140
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check unsigned Play APK, AAB and native library alignment
+        run: |
+          ./gradlew assembleRelease bundleRelease
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          python3 scripts/audit-gozet.py "$apk" app/build/outputs/bundle/release/app-release.aab
+          aapt dump permissions "$apk" | tee permissions.txt
+          if grep -E 'REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS' permissions.txt; then exit 1; fi
+      - name: Build future edition locally using test IDs
+        if: always()
+        run: |
+          ./gradlew assembleDebug testDebugUnitTest -PkesitMonetized=true
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          python3 scripts/audit-gozet.py future=app/build/outputs/apk/debug/app-debug.apk
+      - name: Compile updater variant with ephemeral signing key
+        if: always()
+        run: ./gradlew assembleGithub -PgithubApks

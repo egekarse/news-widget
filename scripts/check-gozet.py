@@ -110,8 +110,15 @@ def fresh():
     print("Fresh gate, documents, login methods, registration UI and guest passed", flush=True)
 
 
-def surfaces():
-    launch("--ez", "skip_welcome", "true")
+def countries():
+    find("Next", tap=True)
+    find("Which outlets do you follow?")
+    find("Next", tap=True)
+    find("Start reading", tap=True)
+    find("Skip", tap=True)
+    find("Saved")
+    # No tour or firmware permission dialog can cover the toolbar now.
+    launch()
     find("Add a country", tap=True)
     find("Spain", tap=True)
     find("Save", tap=True)
@@ -121,6 +128,14 @@ def surfaces():
     shot("countries")
     find("Spain", tap=True)
     find("Save", tap=True)
+    time.sleep(2)
+    find("Add a country")
+    assert 'text="Spain"' not in adb("exec-out", "cat", "/sdcard/window.xml").decode()
+    print("Country add and remove passed", flush=True)
+
+
+def digest():
+    prepare()
     adb("shell", "cmd", "locale", "set-app-locales", package, "--user", "0", "--locales", "tr-TR")
     time.sleep(3)
     launch("--ez", "sample_digest", "true")
@@ -129,6 +144,11 @@ def surfaces():
     time.sleep(2)
     shot("digest")
     assert "Günün Özeti" in adb("shell", "dumpsys", "notification", "--noredact").decode(errors="ignore")
+    adb("shell", "cmd", "statusbar", "collapse")
+
+
+def widget():
+    prepare()
     adb("shell", "cmd", "statusbar", "collapse")
     launch("--ez", "pin_widget", "true")
     time.sleep(5)
@@ -141,7 +161,22 @@ def surfaces():
             break
     time.sleep(6)
     shot("widget")
-    print("Countries and digest passed. Inspect widget images manually", flush=True)
+    adb("shell", "input", "keyevent", "HOME")
+    time.sleep(4)
+    shot("home")
+    print("Inspect widget images manually", flush=True)
+
+
+def turkish():
+    adb("shell", "pm", "clear", package)
+    adb("shell", "cmd", "locale", "set-app-locales", package, "--user", "0", "--locales", "tr-TR")
+    launch()
+    find("18 yaşımı doldurdum.")
+    shot("dark-tr")
+    adb("shell", "cmd", "uimode", "night", "no")
+    time.sleep(3)
+    find("Kullanım koşullarını okudum ve kabul ediyorum.")
+    shot("light-tr")
 
 
 ui.SHOTS.mkdir(exist_ok=True)
@@ -152,7 +187,7 @@ adb("shell", "settings", "put", "global", "heads_up_notifications_enabled", "0")
 adb("shell", "dumpsys", "deviceidle", "whitelist", "+" + package)
 adb("logcat", "-c")
 failures = []
-for check in (upgrade, fresh, surfaces):
+for check in (upgrade, fresh, countries, digest, widget, turkish):
     try:
         if check == fresh:
             adb("install", "-r", "candidate.apk")
