@@ -1,4 +1,4 @@
-name: Build Kesit
+name: Build Gözet
 
 on:
   push:
@@ -121,6 +121,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "build-${{ github.run_number }}" Kesit.apk Kesit_x86_64.apk \
-            --title "Kesit build ${{ github.run_number }}" \
-            --notes "Android telefonlar için Kesit.apk (ARM64). Intel ve AMD tabanlı Android cihazlar için Kesit_x86_64.apk." \
+            --title "Gözet build ${{ github.run_number }}" \
+            --notes "Gözet için Android güncellemesi. Telefonlarda ARM64, Intel ve AMD tabanlı cihazlarda x86_64 dosyasını seçin." \
             --latest

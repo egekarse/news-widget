@@ -1,4 +1,4 @@
-# Kesit’teki kategoriler ve kaynaklar
+# Gözet’teki kategoriler ve kaynaklar
 
 Bu liste uygulamayla gelen yayınları gösterir. Yayın adlarına dokunarak RSS veya Atom akışını açabilirsin. Belirli yayınlara ait Google Haberler akışları listeye dahil. Genel arama sonuçları ve kullanıcıların kendi ekledikleri kaynaklar listeye dahil değil.
 
@@ -12,7 +12,7 @@ Aynı yayın birden fazla listede yer alabilir. Bir yayınla ilgili değişiklik
 
 Gündem · Son haberler · Dünya · İş dünyası · Teknoloji · Bilim · Sağlık · Spor · Magazin · Ekonomi
 
-Dünya için ülke seçimi gerekmez. Diğer konu kategorilerinde aşağıdaki yayınlar Türkiye seçiliyken kullanılır. Kesit diğer ülkelerde Google Haberler üzerinden yerel sonuçları arar.
+Dünya için ülke seçimi gerekmez. Diğer konu kategorilerinde aşağıdaki yayınlar Türkiye seçiliyken kullanılır. Gözet diğer ülkelerde Google Haberler üzerinden yerel sonuçları arar.
 
 ### Bana Özel
 

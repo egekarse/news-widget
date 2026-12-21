@@ -1,4 +1,12 @@
 <resources>
-    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brand_background</item>
+        <item name="android:windowSplashScreenBackground">@color/brand_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
     <color name="ic_bg">#111317</color>
+    <color name="brand_background">#F4F1EA</color>
+    <color name="widget_accent">#A23015</color>
+    <color name="widget_line">#22111317</color>
+    <item type="drawable" name="widget_brand">@drawable/kesit_wordmark_light</item>
 </resources>

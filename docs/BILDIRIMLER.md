@@ -1,16 +1,16 @@
-# Kesit bildirimleri
+# Gözet bildirimleri
 
 ## Telefonda çalışan sürüm
 
-Kesit açıksa Android’in iş planlayıcısına yaklaşık üç dakikada bir kontrol isteği verir. Telefon arka planda 15 dakikalık dönemlerle kontrol planlar. Bu süre gönderim taahhüdü değildir. Doze, ağ erişimi, üreticinin pil yönetimi ve kaynakların RSS gecikmesi süreyi uzatabilir.
+Gözet açıksa Android’in iş planlayıcısına yaklaşık üç dakikada bir kontrol isteği verir. Telefon arka planda 15 dakikalık dönemlerle kontrol planlar. Bu süre gönderim taahhüdü değildir. Doze, ağ erişimi, üreticinin pil yönetimi ve kaynakların RSS gecikmesi süreyi uzatabilir.
 
 Aynı anda çalışan iki kontrolün aynı uyarıyı göndermemesi için denetimler sıraya girer. Ülke, kaynak ve anahtar kelime sorguları eşzamanlı başlatılır. Bir yayıncının “son dakika” etiketi veya çok sayıda kopya tek başına bildirim nedeni değildir. Normal ve sık ayarında büyük deprem, ateşkes veya politika faizi kararı gibi somut gelişmeleri iki farklı yayın duyurduğunda hızlı uyarı gönderilebilir. Az ayarında bu eşik beştir. Tek kaynak seçeneği yeni kurulumda kapalıdır. Açıldığında son 40 dakikada etiketlenmiş ve kritik gelişme içeren başlıklar için istisna tanır. Diğer önemli olaylarda ilk altı haber arasında yer alma, farklı başlıklar ve sıklığa göre en az 3–5 yayın aranır. Yayın sayısı bağımsız doğrulama sayısı değildir. Bu kurallar başlık metnine dayanır, bazı olaylar atlanabilir.
 
-Akıştaki zil, Android’e gönderilen son 50 haber bildirimini cihazda tutar. Takip edilen kelimeler, son dakika ve Günün Kesiti ayrı etiketlenir. Her satır özgün haberi açar. Geçmiş, hesapla eşitlenmez. Sessiz saatlerde atlanan veya gönderimi engellenen haberler geçmişe yazılmaz. Android’in bildirimi kullanıcıya gösterdiği ya da kullanıcının okuduğu bilgisi tutulmaz.
+Akıştaki zil, Android’e gönderilen son 50 haber bildirimini cihazda tutar. Takip edilen kelimeler, son dakika ve Günün Özeti ayrı etiketlenir. Her satır özgün haberi açar. Geçmiş, hesapla eşitlenmez. Sessiz saatlerde atlanan veya gönderimi engellenen haberler geçmişe yazılmaz. Android’in bildirimi kullanıcıya gösterdiği ya da kullanıcının okuduğu bilgisi tutulmaz.
 
 Kişiselleştirme açıksa tek haberlik bildirimde ya da geçmişteki her haberin yanında geri bildirim verilebilir. Son 50 bildirimin tercihleri cihazda kalır. Aynı habere tekrar oy vermek puanı biriktirmez. Geçmişten oy değiştirilebilir veya kaldırılabilir. Öğrenilen tercihleri temizlemek oyları da sıfırlar.
 
-En az iki ayırt edici başlık sözcüğünün eşleşmesi, Günün Kesiti sıralamasını en fazla iki puan etkiler. Olumlu oylar son dakika eşiğini düşürmez. Olumsuz oylar benzer, acil olmayan olaylarda daha fazla yayın aranmasına yol açar. Kritik olaylar ve açıkça takip edilen kelimeler bu ek elemeden muaftır.
+En az iki ayırt edici başlık sözcüğünün eşleşmesi, Günün Özeti sıralamasını en fazla iki puan etkiler. Olumlu oylar son dakika eşiğini düşürmez. Olumsuz oylar benzer, acil olmayan olaylarda daha fazla yayın aranmasına yol açar. Kritik olaylar ve açıkça takip edilen kelimeler bu ek elemeden muaftır.
 
 Son dakika bildirimi özgün başlıktan hazırlanır. Gemini ve haber sayfasının yüklenmesi beklenmez. Günlük özetler farklı bir işte hazırlanır. Sessiz saatler, bildirim izni, saatlik sınır, takip edilen ülkeler ve engellenen içerik önemlidir. Saatlik sınır yüzünden gönderilemeyen haber tekrar değerlendirilebilir. Bir saatten eski kayıtlar için geriye dönük toplu uyarı yapılmaz.
 

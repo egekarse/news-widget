@@ -1,0 +1,88 @@
+name: Gözet offline verification
+on:
+  push:
+    branches: [rebrand/gozet]
+    paths: ["app/**", "build.gradle.kts", "scripts/**", ".github/workflows/gozet-check.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 741d734f566923cbc1b0e31d4e883c3dad5bbad0
+          path: before
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build two debug APKs with a disposable runner key
+        run: |
+          (cd before && GITHUB_RUN_NUMBER=139 ./gradlew assembleDebug)
+          mv before/app/build/outputs/apk/debug/app-debug.apk baseline.apk
+          GITHUB_RUN_NUMBER=140 ./gradlew testDebugUnitTest assembleDebug
+          mv app/build/outputs/apk/debug/app-debug.apk candidate.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Release Gradle memory before emulator boot
+        run: ./gradlew --stop
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 48
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 3072M
+          disk-size: 6000M
+          disable-animations: false
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none -feature -Vulkan
+          script: python3 scripts/check-gozet.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gozet-screens
+          path: shots/*.png
+          retention-days: 5
+  variants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GITHUB_RUN_NUMBER: 140
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check unsigned Play APK, AAB and native library alignment
+        run: |
+          ./gradlew assembleRelease bundleRelease
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          python3 scripts/audit-gozet.py "$apk" app/build/outputs/bundle/release/app-release.aab
+          aapt dump permissions "$apk" | tee permissions.txt
+          if grep -E 'REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS' permissions.txt; then exit 1; fi
+      - name: Build future edition locally using test IDs
+        if: always()
+        run: |
+          ./gradlew assembleDebug testDebugUnitTest -PkesitMonetized=true
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          python3 scripts/audit-gozet.py future=app/build/outputs/apk/debug/app-debug.apk
+      - name: Compile updater variant with ephemeral signing key
+        if: always()
+        run: ./gradlew assembleGithub -PgithubApks

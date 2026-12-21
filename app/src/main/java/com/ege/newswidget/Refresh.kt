@@ -50,6 +50,7 @@ object Refresh {
 
 class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        if (!Decisions.current(applicationContext)) return Result.success()
         val ctx = applicationContext
         val mgr = GlanceAppWidgetManager(ctx)
         val only = inputData.getInt(KEY_ID, INVALID)

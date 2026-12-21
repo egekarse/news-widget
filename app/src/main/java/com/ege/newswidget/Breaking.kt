@@ -332,7 +332,10 @@ object Breaking {
 }
 
 class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
-    override suspend fun doWork(): Result = Breaking.checking.withLock { scan() }
+    override suspend fun doWork(): Result {
+        if (!Decisions.current(applicationContext)) return Result.success()
+        return Breaking.checking.withLock { scan() }
+    }
 
     private suspend fun scan(): Result {
         val ctx = applicationContext

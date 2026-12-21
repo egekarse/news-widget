@@ -142,6 +142,7 @@ internal fun digestBody(lines: List<String>): String =
 
 class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        if (!Decisions.current(applicationContext)) return Result.success()
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
         if (!s.digest || !s.onboarded) return Result.success()

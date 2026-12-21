@@ -1,0 +1,85 @@
+package com.ege.newswidget
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import java.util.UUID
+
+/** An explicit contract acceptance and a separate age declaration. No marketing consent. */
+internal class AccountAgreement private constructor(
+    val id: String,
+    val at: Long,
+    val language: String,
+) {
+    companion object {
+        const val TERMS = "1.4"
+        const val NOTICE = "1.1"
+        const val PRIVACY = "1.3"
+
+        fun confirm(terms: Boolean, adult: Boolean, language: String): AccountAgreement {
+            require(terms && adult)
+            return AccountAgreement(UUID.randomUUID().toString(), System.currentTimeMillis(),
+                if (language == "tr") "tr" else "en")
+        }
+    }
+
+    fun fields() = mapOf(
+        "eventId" to id, "confirmedAtMs" to at, "language" to language,
+        "termsAccepted" to TERMS, "adultDeclared" to true,
+        "noticeOffered" to NOTICE, "privacyOffered" to PRIVACY,
+    )
+}
+
+@Composable
+internal fun GoogleButton(enabled: Boolean, label: Int = R.string.sign_in_google, click: () -> Unit) {
+    // Google's supplied neutral pill and mark, without tint, in both app themes.
+    Button(onClick = click, enabled = enabled,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Color(0xfff2f2f2), contentColor = Color(0xff1f1f1f)),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+        Image(painterResource(R.drawable.google_sign_in), contentDescription = null, Modifier.size(40.dp))
+        Text(stringResource(label), Modifier.padding(end = 10.dp))
+    }
+}
+
+@Composable
+internal fun AgreementRow(label: Int, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.size(48.dp))
+        Text(stringResource(label), Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** Bound to the current flow only. Editing another account must start with empty checkboxes. */
+@Composable
+internal fun AccountConfirmation(busy: Boolean, canContinue: Boolean, google: Boolean, onConfirm: (AccountAgreement) -> Unit) {
+    val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
+    val versions = "${AccountAgreement.TERMS}/${AccountAgreement.NOTICE}/${AccountAgreement.PRIVACY}"
+    var terms by rememberSaveable(language, versions) { mutableStateOf(false) }
+    var adult by rememberSaveable(language, versions) { mutableStateOf(false) }
+    DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
+    Spacer(Modifier.height(8.dp))
+    AgreementRow(R.string.accept_terms, terms, !busy) { terms = it }
+    AgreementRow(R.string.adult_declaration, adult, !busy) { adult = it }
+    Spacer(Modifier.height(12.dp))
+    val enabled = canContinue && !busy && terms && adult
+    fun confirm() {
+        if (enabled) onConfirm(AccountAgreement.confirm(terms, adult, language))
+    }
+    if (google) GoogleButton(enabled, R.string.google_continue, ::confirm)
+    else Button(enabled = enabled, onClick = ::confirm, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        Text(stringResource(R.string.complete_registration))
+    }
+}

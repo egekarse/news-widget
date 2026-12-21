@@ -1,0 +1,54 @@
+# Gözet devir notu
+
+21 Aralık 2026 · `rebrand/gozet` · Başlangıç `e48bf44` · Sınanan Android kodu `73b4722`
+
+**Birleştirme ve yayın bekliyor.** [Hukuk ve teknik denetim](LEGAL-AUDIT.md), [Play hazırlığı](PLAY.md), [avukat notu](AVUKAT.md), [vektör ölçüleri](brand/README.md) ve [test dosyaları](audit/2026-12-21/) birlikte incelenmeli. Önce AGENTS.md ve tarihsel HANDOFF.md okunmalı. Güncel kararlar için bu dosya esas alınmalı.
+
+## Marka ve ilk sürüm
+
+- **Gözet: Özet Haber ve Gündem** · **Gündemin özü.** · **Aegean Works**. Uygulama etiketi Gözet. Günlük bülten Günün Özeti, İngilizcede Gözet Daily.
+- A2 V4 konseptinde ilk harf G simgesi, kalan dört harf özet. Palette #111317, #F4F1EA ve #EB4E2D var. İki kelime işareti, adaptive foreground, monochrome ve bildirim geometrileri SVG’lerle örtüşüyor. Android wordmark 208 × 64 viewport, 130 × 40 dp. Eski 11 Legacy SVG, 741d734 ile aynı. Orijinal A2 V4 ZIP çalışma alanında yok. Yeniden oluşturulan kitin orijinal dışa aktarımla birebir eşitliği açık.
+- İlk sürüm ücretsiz ve reklamsız. AdMob, UMP, abonelik akışı ve bunların iki dildeki dört belgesi ücretsiz pakete girmiyor. Gelecek kodu korunuyor. Özel alan adı alınmadı. Barındırma için yeni onay gerekiyor.
+
+## Bu dalda yapılan işler
+
+| Commit | Değişiklik |
+|---|---|
+| `bc3d59d` | Firebase ve ML Kit başlangıcını bilgilendirme sonrasına aldı, ONNX telemetrisini kapattı. Ayrı yaş ve sözleşme kutuları, yerel sürüm ve sunum kaydı, Google ve e-posta kayıt kontrolü, silme sırasında eşitleme engeli, ücretli içerik işaretleri ve görünür marka düzeltmeleri. Ülke seçicide ekleme ve kaldırma. |
+| `4b3128d` | Yalnızca bu dalın belirli dosyalarını izleyen, yayın yapmayan doğrulama işi ve eski APK üzerine kurulum testi. |
+| `961d646` | WebView oturum içeriğini model girdisinden çıkardı, sınırlı bir genel haber isteği kullandı. Silme hata testleri ve iki MIT bildirimi. |
+| `b361507` | Kotlin 2.2 için AGP 8.10.1, tema ve açılış renkleri, widget önizlemesi, SVG ve paket denetimi, ek varyant testleri. |
+| `932e79e` | İki dilde taslakların teknik açıklamaları, eski 5651 m.9 atfı ve kısmi silme açıklaması. Sözleşme 1.4, aydınlatma 1.1 ve gizlilik 1.3 sürümleri ve tarihler onaysız değiştirilmedi. |
+| `73b4722` | İlk turdaki pil ayarı penceresini sonraki açılışa bıraktı. Desteklenmeyen View nedeniyle hata veren RemoteViews widget önizlemesini düzeltti. |
+| `e6f487e` | Yayın başlığı, açıklaması, iş akışlarının görünen adları ve gelecekte üretilen iki ses modeli bildirimi. Tetikleyiciler ve dosya adları korundu. |
+
+### Korunan kimlikler ve kalan eski adlar
+
+- com.ege.newswidget, pulse-9353c, Kotlin paket ve sınıfları, Firebase yapılandırması, App Check sağlayıcısı, users / summaries, DataStore anahtarları, bağlantı filtreleri ve imza ayarları korunuyor. Mevcut kabul kimliği yalnız yeniden bilgilendirmede değişmiyor. Test ve Play kayıtları ayrı.
+- pulse_ad_free, monthly, yearly, kesitMonetized, KESIT_ARTICLE_HOST, KESIT_FEEDBACK_DEPLOYMENT, kesit://vote, eski drawable ve sınıf adları teknik uyumluluk için duruyor. Kesit.apk ve Kesit_x86_64.apk önceki güncelleyiciler tarafından aranıyor. Bunları tek taraflı değiştirmeyin.
+- Arşiv, geçmiş notları, test örnekleri, log etiketleri, dahili araç ve CI tanımları tutuldu. 546 metin çiftinde ve 16 hukuk belgesinde eski marka kalmadı. Apps Script gönderim konusu yalnız kaynakta değişti. Çalışan dağıtım, Firebase şablonları, Google izin ekranı ve Play Console dışarıdan doğrulanmalı.
+
+## Son doğrulama
+
+[50739870927](https://github.com/egekarse/news-widget/actions/runs/50739870927) çalışmasının iki işi geçti. `gozet-check.yml` depoda yalnızca okuma yetkili. Test APK’ları yüklenmedi. GitHub geçici görsel çıktısının süresi beş gün. Seçilmiş emülatör kanıtları bu dalda saklandı.
+
+| Açık tema | Koyu tema | Widget | Günün Özeti |
+|---|---|---|---|
+| [![Açık](audit/2026-12-21/light-tr.png)](audit/2026-12-21/light-tr.png) | [![Koyu](audit/2026-12-21/dark-tr.png)](audit/2026-12-21/dark-tr.png) | [![Widget](audit/2026-12-21/pin.png)](audit/2026-12-21/pin.png) | [![Bildirim](audit/2026-12-21/digest.png)](audit/2026-12-21/digest.png) |
+
+- Java 17, 118/118 yerel test. Ücretsiz debug, imzasız Play APK ve AAB, gelecekteki ücretli debug ve GitHub güncelleyici derlendi. Her üç denetlenen pakette 12 ELF dosyası 16 KB LOAD kontrolünden geçti. Gerçek 16 KB cihaz ve Play split APK testi açık.
+- API 34 x86_64 çevrimdışı emülatörde ilk giriş, üç belge, iki kutu, Google ve e-posta ekranları, misafir, ülke ekleme/çıkarma, Türkçe temalar, widget ve bildirim kontrol edildi. 139 → 140 geçici imzalı yükseltme önceki kabulü, kurulum durumunu ve örnek kaydı korudu. Önceki iki kırmızı çalışmanın nedenleri ve giderilmesi denetim §7’de.
+- Yeniden denetim için `python3 scripts/audit-gozet.py`, `node tools/feedback/test.cjs`, `./gradlew testDebugUnitTest assembleDebug`, `./gradlew assembleRelease bundleRelease`, `./gradlew assembleDebug testDebugUnitTest -PkesitMonetized=true` ve `./gradlew assembleGithub -PgithubApks`. Üretim anahtarı kullanmayın.
+
+## Ege ve hukukçu kararları
+
+1. İşletmeci, kimlik ve iletişim bilgileri, KVKK m.9 aktarım dayanağı, GDPR kapsamı, sözleşme sürümü ve imha süreleri kesinleşmeli. Kimlik veya adres tahmin edilmedi. Ücretsiz Gemini’nin kişisel veri ve bölge hükümleri nedeniyle AI kullanımı yayından önce çözülmeli. Yayıncı, model ve yazılım hakları kontrol edilmeli.
+2. Yetkili test kimlikleriyle gerçek kayıt, giriş, geri yükleme ve silme, Firestore kuralları, App Check, otomatik silme, çevrimdışı kuyruklar, aynı hesabın ikinci cihazı ve sunucu kanıtları açık. KVKK ve hesap silme yolları çalışır hale getirilmeli.
+3. Barındırma, kamuya açık gizlilik ve silme URL’leri, Play form ve imza zinciri, gerçek cihaz sınamaları ayrıca onaylanmalı. [Teknik envanter](audit/2026-12-21/releaseRuntimeClasspath.csv) ve denetim §6 incelenmeli.
+4. **Ege onayından önce merge yapılmaz.** Mevcut build.yml main üzerinde otomatik yayın yapabilir. Birleştirme onayı yalnızca kodu kapsıyorsa önce otomatik yayını önleyecek ayrı plan yapılmalı. Bu çalışmada main, screenshots, models, üretim konsolları ve Kapiş değiştirilmedi. Yayın, hosting veya ücretli hizmet açılışı yapılmadı.
+
+## Önceki devirdeki çalışmalar (20 Aralık)
+
+- İlk marka kiti commit’i 5f48a690faeebdcc85d4310e917e7fe88205cb16. docs/brand altında 11 Gözet SVG dosyası ve README mevcut. Eski 11 Kesit SVG dosyası özgün yollarında ve içerikleri değişmeden korunuyor.
+- de024f06ef1f9d6af5297dcb788939d82d55df61: Android launcher foreground, monochrome, bildirim ve iki wordmark vector drawable güncellendi. TR/EN string kaynakları, hosting index başlığı, lisans metni ve emülatör testindeki günlük özet etiketi güncellendi. Günün Kesiti -> Günün Özeti (EN: Gözet Daily). Drawable dosya isimleri referansları bozmamak için eski kaldı.
+- 7af80ae22b130568ee1d22625886f6748c333b16: docs/legal/en ve docs/legal/tr altındaki 16 hukuki taslakta marka adı değiştirildi. Reklam rızası ve abonelik metinleri iki dilde gelecekteki monetized sürüm taslağı olarak işaretlendi. Mevcut hukuki içerik, madde numaraları, iletişim yer tutucuları, sürüm ve tarih bilgileri korunmuştur. Bu çalışma hukuki onay değildir.

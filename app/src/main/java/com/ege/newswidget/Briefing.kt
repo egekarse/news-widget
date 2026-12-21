@@ -200,6 +200,7 @@ class BriefingService : MediaBrowserService() {
         if (intent?.action == SERVICE_INTERFACE) super.onBind(intent) else null
 
     override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot? {
+        if (!Decisions.current(this)) return null
         val ok = clientPackageName == packageName || clientUid == Process.SYSTEM_UID || clientPackageName in BROWSERS
         return if (ok) BrowserRoot("root", null) else null
     }
@@ -217,6 +218,7 @@ class BriefingService : MediaBrowserService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!Decisions.current(this)) { stopSelf(startId); return START_NOT_STICKY }
         handle(intent?.action, intent)
         return START_NOT_STICKY
     }

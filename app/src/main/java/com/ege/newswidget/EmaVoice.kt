@@ -85,7 +85,7 @@ object EmaVoice {
                         val vocab: Set<Char>, val steps: Int, val latent: Int, val hop: Int)
 
     @Volatile private var model: Model? = null
-    private val env by lazy { OrtEnvironment.getEnvironment() }
+    private val env by lazy { OrtEnvironment.getEnvironment().also { it.setTelemetry(false) } }
 
     private fun load(ctx: Context): Model = model ?: synchronized(this) {
         model ?: run {

@@ -26,12 +26,12 @@ assert.equal(post(item),'OK:' + item.id);
 assert.equal(sent.length,1);
 assert.equal(sent[0].to,'support@example.invalid');
 assert.equal(sent[0].body,item.message);
-assert.equal(sent[0].subject, 'Kesit • Sorun bildirimi');
+assert.equal(sent[0].subject, 'Gözet • Sorun bildirimi');
 assert.ok(!props.get('recent').includes(item.message));
 for (let i=0; i<4; i++) assert.match(post({...item,kind:'idea',id:randomUUID()}),/^OK:/);
 assert.equal(post({...item,id:randomUUID()}),'BUSY');
 assert.equal(sent.length,5);
-assert.equal(sent[1].subject, 'Kesit • Öneri');
+assert.equal(sent[1].subject, 'Gözet • Öneri');
 assert.equal(post(item), 'OK:' + item.id); // Duplicate receipt even when at the rate limit
 now += 60001;
 const next = {...item, id:randomUUID()};

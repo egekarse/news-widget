@@ -1,4 +1,4 @@
-name: Kesit Android checks
+name: Gözet Android checks
 on:
   push:
     branches: [kesit-night]

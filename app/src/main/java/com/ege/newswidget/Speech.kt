@@ -83,6 +83,7 @@ object Speech {
 
 class VoiceDownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        if (!Decisions.current(applicationContext)) return Result.success()
         val s = applicationContext.appStore.data.first().appSettings()
         Speech.ensure(applicationContext, s)
         val done = s.voice == VoiceEngine.PHONE ||

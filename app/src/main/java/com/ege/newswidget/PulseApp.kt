@@ -5,16 +5,21 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 
-/**
- * Proves to Firebase that requests come from the real Pulse app on a real phone (Play Integrity),
- * which Gemini requires. Runs before anything else, so background alerts and the digest get it too.
- */
+/** The manifest disables eager Firebase and ML Kit providers. Initialise once,
+ * after the local notice and terms gate, also on a worker-only process start. */
 class PulseApp : Application() {
+    private var started = false
+
     override fun onCreate() {
         super.onCreate()
-        runCatching {
-            FirebaseApp.initializeApp(this)
-            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance())
-        }
+        if (Decisions.current(this)) startServices()
+    }
+
+    @Synchronized internal fun startServices() {
+        if (started) return
+        FirebaseApp.initializeApp(this)
+        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance())
+        com.google.mlkit.common.MlKit.initialize(this)
+        started = true
     }
 }

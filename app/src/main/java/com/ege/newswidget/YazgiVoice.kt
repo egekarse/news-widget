@@ -74,7 +74,7 @@ object YazgiVoice {
     )
 
     @Volatile private var model: Model? = null
-    private val env by lazy { OrtEnvironment.getEnvironment() }
+    private val env by lazy { OrtEnvironment.getEnvironment().also { it.setTelemetry(false) } }
     private val voices = HashMap<String, FloatArray>()
 
     private fun load(ctx: Context): Model = model ?: synchronized(this) {

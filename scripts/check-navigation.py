@@ -29,7 +29,7 @@ def find(label, tap=False, control=False):
             root = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
         except (ET.ParseError, subprocess.CalledProcessError):
             continue
-        # Only dismiss an emulator launcher ANR, never a Kesit error.
+        # Only dismiss an emulator launcher ANR, never a Gözet error.
         if any("Pixel Launcher isn" in n.get("text", "") for n in root.iter("node")):
             for node in root.iter("node"):
                 if node.get("resource-id") == "android:id/aerr_close":
@@ -82,8 +82,9 @@ def main():
     adb("shell", "run-as", PACKAGE, "touch", "no_backup/emulator-tests")
     try:
         launch()
-        find("Kesit")
-        terms = "I am 18 or older and accept the terms of use."
+        find("Gözet")
+        find("I am 18 or older.", tap=True)
+        terms = "I have read and accept the terms of use."
         find(terms)
         screenshot("entry")
         assert "Personalised ads" not in adb("exec-out", "cat", "/sdcard/window.xml").decode()
@@ -110,7 +111,7 @@ def main():
         find("Menu", tap=True)
         find("Categories")
         adb("shell", "input", "keyevent", "BACK")
-        find("Tap + to follow other countries.")
+        find("Tap + to add or remove countries.")
         screenshot("country-tour")
         find("Add a country", tap=True)
         find("Cancel", tap=True)
@@ -332,7 +333,7 @@ def main():
         find("Normal", tap=True)
         find("Tamam", tap=True)
         find("Haberler nerede açılsın?", tap=True)
-        find("Kesit okuyucusu", tap=True)
+        find("Gözet okuyucusu", tap=True)
         find("Okuyucuda yalnızca metin göster")
         screenshot("reader-settings")
         find("Haberler nerede açılsın?", tap=True)

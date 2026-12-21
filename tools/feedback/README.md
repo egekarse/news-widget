@@ -1,4 +1,4 @@
-# Kesit geri bildirim formu
+# Gözet geri bildirim formu
 
 Mesaj yalnızca Gönder’e dokunulduğunda iletilir. Kullanıcı gönderimi başlattığında metin, tür ve işlem numarası cihazda saklanır. Sunucudan aynı numarayla onay geldiğinde kayıt silinir. Bağlantı koparsa aynı numarayla yeniden denenebilir. Eski taslaklar kendiliğinden gönderilmez. Dağıtım adresi olmayan test paketlerinde gönderim devre dışıdır. Mağaza paketinde adres yoksa form gizlenir.
 
@@ -6,7 +6,7 @@ Yerel testler için `node tools/feedback/test.cjs` ve `./gradlew testDebugUnitTe
 
 ## Dağıtım
 
-Kesit için dağıtım kimliği `app/build.gradle.kts` içindeki `defaultFeedbackDeployment` alanında tanımlı. Adres herkese açık ve yalnızca gönderim içindir. Betiği güncellerken mevcut dağıtımı düzenleyip yeni sürümü seçerek adresi koru. Formu gönderime kapalı sınamak için `-PfeedbackDeployment=` kullan.
+Gözet için dağıtım kimliği `app/build.gradle.kts` içindeki `defaultFeedbackDeployment` alanında tanımlı. Adres herkese açık ve yalnızca gönderim içindir. Betiği güncellerken mevcut dağıtımı düzenleyip yeni sürümü seçerek adresi koru. Formu gönderime kapalı sınamak için `-PfeedbackDeployment=` kullan.
 
 ## Yeni bir dağıtım gerekirse
 

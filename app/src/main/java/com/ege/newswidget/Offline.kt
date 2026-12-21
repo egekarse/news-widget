@@ -85,6 +85,7 @@ object Offline {
 
 class OfflineWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        if (!Decisions.current(applicationContext)) return Result.success()
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
         val savedOnly = inputData.getBoolean("saved", false)
