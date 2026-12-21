@@ -1,8 +1,21 @@
 # Gözet devir notu
 
+## 141 sonrası geliştirme · 21 Aralık 2026
+
+`77be6fa` ve `3a98e67` yalnızca rebrand/gozet dalında. Bu değişiklikler için yeni bir sürüm yayımlanmadı.
+
+- İlk kurulumda koşul ve yaş beyanının güncel kaydı en fazla 15 dakika boyunca Google ve e-posta adımlarında yeniden kullanılır. Ayarlardan kayıt ayrı kalır. İspat değerlendirmesi AVUKAT.md içinde.
+- Futbol tercihi Spor’a taşınır. Yeni kurulumda uygulama içi tarayıcı varsayılandır. Görünümde kart örneği ve özet dili bulunur. Aynı haberin özeti hedef dile göre paylaşılır. İlk tercihi okuyucu veya tarayıcıdan kaydetmek mümkün.
+- Gündem ilk boş yüklemeyi bir kez tekrarlar. Yenileme göstergesi çekme mesafesini izler. Ana ülke sabitken diğer ülkeler sürüklenebilir.
+- Günün Özeti bekleyen görevi saatler değişmedikçe korunur. Android kanal denetimi ve geçici hata denemeleri eklendi. Haber ve bülten bağlantıları açıldığında pil istemi ertelenir.
+- 125 yerel test, 551 metin anahtarı ve [Android doğrulaması](https://github.com/egekarse/news-widget/actions/runs/50819944490) geçti. API 34 çevrimdışı denemede yükseltme, kabul kimliği, kayıtlı haber, giriş ekranları, misafir, ülke ekleme ve kaldırma, özet dili seçimi ve yeniden açılış, örnek bülten doğrulandı. İlk denemede pil uyarısı okuyucuyu örtmüştü. Play, ilerideki ücretli sürüm ve güncelleyicili sürüm derlendi.
+- Gerçek OAuth, Gemini dil kalitesi, canlı ilk yükleme, zamanlanmış teslimat ve fiziksel cihazda sürükleme ayrıca sınanmalı.
+
+## Önceki marka dönüşümü
+
 21 Aralık 2026 · `rebrand/gozet` · Başlangıç `e48bf44` · Sınanan Android kodu `73b4722`
 
-**Birleştirme ve yayın bekliyor.** [Hukuk ve teknik denetim](LEGAL-AUDIT.md), [Play hazırlığı](PLAY.md), [avukat notu](AVUKAT.md), [vektör ölçüleri](brand/README.md) ve [test dosyaları](audit/2026-12-21/) birlikte incelenmeli. Önce AGENTS.md ve tarihsel HANDOFF.md okunmalı. Güncel kararlar için bu dosya esas alınmalı.
+**141 öncesi denetim kaydı.** [Hukuk ve teknik denetim](LEGAL-AUDIT.md), [Play hazırlığı](PLAY.md), [avukat notu](AVUKAT.md), [vektör ölçüleri](brand/README.md) ve [test dosyaları](audit/2026-12-21/) birlikte incelenmeli. Önce AGENTS.md ve tarihsel HANDOFF.md okunmalı. Güncel kararlar için bu dosya esas alınmalı.
 
 ## Marka ve ilk sürüm
 
