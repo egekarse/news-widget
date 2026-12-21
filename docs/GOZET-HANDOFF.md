@@ -1,5 +1,13 @@
 # Gözet devir notu
 
+## 142 sonrası · 21 Aralık 2026
+
+`a8bd112` değişiklikleri henüz yayımlanmadı. Yenileme göstergesi çekme sırasında yalnız halka kullanıyor. Gizlenen kaynak bildirimi ilgili ayara gider. Alternatif yayının ücretsiz olduğu ileri sürülmez. Çevirinin kaldırılması ve yenilenen kabul için [denetim ekine](LEGAL-AUDIT.md) bakın.
+
+Normal ve sık bildirimlerde geniş kapsamlı önemli olaylar için kaynak sayısı 3 ve 2, ön sayfa aralığı ilk 10 oldu. Ön sayfa yoksa en az 3 önemli haber ve 2 son dakika etiketi gerekir. Az ayarı ve kesin gelişme eşiği korundu. Sıradaki en fazla dört aday boş veya tekrar eden metinlerin yerini doldurabilir.
+
+126 yerel birim testi ve [çevrimdışı Android doğrulaması](https://github.com/egekarse/news-widget/actions/runs/50848873447) geçti. Emülatörde eski kayıtlı haber, yeniden kabul, kaynak gizleme uyarısından ayarlara geçiş, geri ekleme ve özet dili seçimi doğrulandı. Gerçek bildirim sıklığı ve düşük donanımda kare süreleri ölçülmedi.
+
 ## 141 sonrası geliştirme · 21 Aralık 2026
 
 Bu değişiklikler [Gözet 142](https://github.com/egekarse/news-widget/releases/tag/build-142) ile yayımlandı. Geliştirme artık `main` üzerinde. Eski marka dönüşümü dalı kaldırıldı. Yayın yapmadan çevrimdışı doğrulama için Actions üzerinden `Gözet offline verification` elle çalıştırılabilir.

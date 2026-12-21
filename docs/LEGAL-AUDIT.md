@@ -1,5 +1,11 @@
 # Gözet yayın öncesi hukuk ve teknik denetimi
 
+## 142 sonrası kapsam değişikliği
+
+Aşağıdaki ilk denetim tarihsel kayıttır. `a8bd112` ile cihazda tüm haber çevirisi, ML Kit bağımlılıkları ve sağlayıcı ayarı çıkarıldı. Dil seçimi yalnız yapay zekâ özetinde geçerli. Seçilen özet dili talimata eklenir. Firestore özeti haber ve hedef dil bazında paylaşılır. Önceki çeviri tercihi okunmaz. Eski model dosyalarının cihazdan silindiği doğrulanmadı.
+
+Türkçe ve İngilizce koşullar 1.5, aydınlatma 1.2 ve gizlilik 1.4 oldu. Yenilenen koşullar aktif kabul ve yaş beyanı gerektirir. Önceki sürümden geçişte sonraki açılışa ve bu adıma kadar arka plan haber kontrolleri de bekler. Yayından önce Ege ve avukat, çevirinin kaldırılmasının §18.2 kapsamındaki ön bildirim gerekliliğini, yeni metinleri ve veri güvenliği beyanlarını değerlendirmeli. Teknik test hukuki onay sağlamaz.
+
 21 Aralık 2026 · `rebrand/gozet` · İnceleme başlangıcı `e48bf44` · Eski sürüm karşılaştırması `741d734`
 
 **Yayın kararı beklemeli.** Metinler taslak. İmza sürekliliği, veri sorumlusunun kimliği, gerçek iletişim kanalları, yurt dışı aktarım şartları, ücretsiz Gemini kullanımı, veri imhası ve içerik izinleri kapanmadan mağaza beyanları onaylanmamalı. Bu inceleme teknik bulguları ve hukukçunun değerlendireceği noktaları ayırır. Avukat onayı, Play kabulü veya üretim denetimi yerine geçmez.
