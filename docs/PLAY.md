@@ -1,4 +1,6 @@
-# Kesit için mağaza hazırlığı
+# Gözet için mağaza hazırlığı
+
+Güncel engeller ve test kanıtları [hukuk ve sürüm denetiminde](LEGAL-AUDIT.md). Yayın, barındırma ve birleştirme için ayrıca Ege onayı gerekir.
 
 İlk sürüm ücretsiz ve reklamsızdır. AdMob, UMP ve Play Billing bu pakete eklenmez. Uygulama içi tarayıcının yayıncı siteleri için sunduğu reklam engelleme seçeneği bağımsızdır.
 
@@ -28,16 +30,20 @@ Gerçek reklam geliri henüz ölçülmedi. Örnek ayda 15 gün × 2 oturum × (a
 
 ## Yayın sırası
 
-1. Avukat onayından sonra kimlik ve iletişim alanlarını, aktarım dayanaklarını, silme sürelerini ve web bağlantılarını iki dilde tamamla. Gizlilik ve hesap silme sayfalarını herkese açık HTTPS adreslerinde doğrula. Metin değişikliğinde Decisions.version içinde ilgili kararın sürümünü güncelle.
+1. Avukat onayından sonra kimlik ve iletişim alanlarını, aktarım dayanaklarını, silme sürelerini ve web bağlantılarını iki dilde tamamla. Gizlilik ve hesap silme sayfalarını herkese açık HTTPS adreslerinde doğrula. Metin değişikliğinde onaylanan sürüm ve bildirim takvimini AccountAgreement ile Decisions içinde ayrı yönet.
 2. Son AAB dosyasında reklam ve faturalandırma izinlerinin, AdMob başlangıç bileşenlerinin ve abonelik belgelerinin bulunmadığını doğrula.
 3. Play App Signing ve ayrı yükleme anahtarı kullan. GitHub APK'sının debug sertifikasını kullanma. Play sertifikasını Firebase ve App Check'e kaydet. Üretim Firestore kurallarını ve veri silme işlemlerini doğrula.
 4. Artan sürüm koduyla bundleRelease çalıştır. API 36, 16 KB sayfa uyumu, cihaz raporu, veri güvenliği, hedef kitle, haber uygulaması beyanı ve içerik haklarını kontrol et.
 5. Dahili testte ilk kurulumu, izinleri, hesap açma ve silmeyi, akışı ve okuyucuyu kontrol et.
-6. GitHub ve Play imzaları farklıysa geçişte kaldırıp yeniden kurmak gerekir. Yerel verileri önceden koru.
+6. Eski kullanıcıların üzerine kurulum için paket, sürüm kodu ve imzalama sertifikası zincirini karşılaştır. Uyumsuzlukta dağıtımı durdur ve veri kaybını önleyecek geçiş planını onaylat. Uygulamayı kaldırmak yerel verileri siler.
 
 ## Mağaza metni taslağı
 
-**Kesit – Haber ve Gündem**
+**Gözet: Özet Haber ve Gündem**
+
+Gündemin özü.
+
+Yayıncı markası **Aegean Works**
 
 Türkiye ve dünyadan haberleri takip et, kaydet veya dinle.
 
@@ -45,12 +51,12 @@ Gündem’de öne çıkan gelişmelere göz at. Aynı haberi farklı kaynaklarda
 
 Vaktin azsa haberleri dinle veya daha sonra okumak için kaydet. Yabancı dildeki haberleri Türkçeye çevirebilir, istediğin zaman orijinaline dönebilirsin. Yapay zekâ özetlerinde hata olabilir. Ayrıntılar için kaynak haberi aç.
 
-Kesit ücretsizdir. Hesap açmadan başlayabilirsin.
+Gözet ücretsizdir. Hesap açmadan başlayabilirsin.
 
 ## Haber paylaşımı
 
-- Kesit bağlantıları için mevcut projede ayrı bir Firebase Hosting sitesi kullan. Varsayılan sitenin e-posta bağlantılarına dokunma. Yayın izninden sonra, yalnızca seçilen siteyi `hosting/` dizininde `firebase target:apply hosting share SITE_ID --project pulse-9353c` ile eşleştir.
+- Gözet bağlantıları için mevcut projede ayrı bir Firebase Hosting sitesi kullan. Varsayılan sitenin e-posta bağlantılarına dokunma. Yayın izninden sonra, yalnızca seçilen siteyi `hosting/` dizininde `firebase target:apply hosting share SITE_ID --project pulse-9353c` ile eşleştir.
 - `hosting/public/.well-known/assetlinks.json` GitHub APK imzasını içeriyor. Play dağıtımından önce Play Console’daki **uygulama imzalama** sertifikasının SHA-256 değerini de ekle. Yükleme anahtarının imzası farklı olabilir.
-- Mağaza sayfası herkese açılınca `hosting/` içinden `firebase deploy --only hosting:share --project pulse-9353c` ile yalnızca paylaşım sitesini yayınla. `/.well-known/assetlinks.json` adresinin yönlendirmesiz JSON döndürdüğünü ve `/h` yolunun tarayıcıda Kesit’in Google Play sayfasına gittiğini doğrula.
+- Mağaza sayfası herkese açılınca `hosting/` içinden `firebase deploy --only hosting:share --project pulse-9353c` ile yalnızca paylaşım sitesini yayınla. `/.well-known/assetlinks.json` adresinin yönlendirmesiz JSON döndürdüğünü ve `/h` yolunun tarayıcıda Gözet’in Google Play sayfasına gittiğini doğrula.
 - GitHub Actions değişkeni `KESIT_ARTICLE_HOST` ve Play derlemesinde `-ParticleHost=SITE_ID.web.app` aynı ana makine adını kullanır. Boşsa mevcut yayıncı bağlantısı paylaşılır. Kullanıcıların eklediği doğrulanmamış siteler de özgün bağlantıyla paylaşılır.
 - İmzalı APK'da `adb shell pm get-app-links com.ege.newswidget` çıktısını kontrol et. Paylaşımı başka telefonda, uygulama açıkken ve kapalıyken dene. Uygulama kurulu değilken yalnızca Google Play açılır. Kurulumdan sonra haberi açmak için bağlantıya yeniden dokunmak gerekir.

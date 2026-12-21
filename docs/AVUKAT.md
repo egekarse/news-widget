@@ -1,10 +1,12 @@
-# Kesit hukuk incelemesi
+# Gözet hukuk incelemesi
 
-18 Aralık 2026 • Android • Türkiye
+21 Aralık 2026 • Android • Türkiye
+
+[Denetim, teknik bulgular ve bekleyen kararlar](LEGAL-AUDIT.md)
 
 ## E-posta ile kayıt ve abonelik
 
-Yeni e-posta kaydında bağlantı istemek hesap oluşturmaz. E-posta adresi ve gönderim zamanı doğrulama için geçici olarak cihazda saklanır. Bağlantı Firebase tarafından doğrulanınca hesap oluşturulur. Önceki sürümlerin doğrulanmamış kayıtları ve bunların silinme süreleri ayrıca denetlenmelidir. Hesap silme ekranındaki abonelik düğmesi Google Play’i açar. İptal işlemini kullanıcı Google Play’de tamamlar.
+Yeni e-posta kaydında bağlantı istemek hesap oluşturmaz. E-posta adresi ve gönderim zamanı doğrulama için geçici olarak cihazda saklanır. Bağlantı Firebase tarafından doğrulanınca hesap oluşturulur. Önceki sürümlerin doğrulanmamış kayıtları ve bunların silinme süreleri ayrıca denetlenmelidir. Yalnızca ilerideki ücretli sürümde hesap silme ekranındaki abonelik düğmesi Google Play’i açar. İptal işlemini kullanıcı Google Play’de tamamlar.
 
 ## İncelemenin kapsamı
 
@@ -12,7 +14,7 @@ Türkçe sekiz belge ile İngilizce karşılıkları aynı işleyişi anlatır. 
 
 ## İlk açılış ve üyelik
 
-İlk açılışta yaş beyanı ve sözleşme kabulü için boş başlayan bir kutu bulunur. Aydınlatma metni ve gizlilik politikası ilk açılışta ve hesap ekranında sunulur. KVKK metni bir izin kutusuna bağlanmaz. Kişiselleştirilmiş reklamlar ayrı ve varsayılan olarak kapalıdır. Reklam başlığı veya kapalı anahtar rıza metnini açar. Yalnızca metnin sonundaki izin düğmesi seçimi açar. Kapatmak için anahtara dokunmak yeterlidir. İlk açılışta seçim Devam et ile kaydedilir. Açık rıza metnini, kullanıcı arayüzünü ve Google tarafından sunulabilen ek seçim ekranını birlikte inceleyin.
+İlk açılışta yaş beyanı ve sözleşme kabulü için boş başlayan ayrı kutular bulunur. Google girişinden ve e-posta kaydının tamamlanmasından önce ayrı beyanlar yeniden istenir. Aydınlatma metni ve gizlilik politikası ilk açılışta ve hesap ekranında sunulur. KVKK metni bir izin kutusuna bağlanmaz. İlk sürüm reklam rızası istemez. Aşağıdaki süreç gelecekteki ücretli sürüme aittir. Kişiselleştirilmiş reklamlar ayrı ve varsayılan olarak kapalıdır. Reklam başlığı veya kapalı anahtar rıza metnini açar. Yalnızca metnin sonundaki izin düğmesi seçimi açar. Kapatmak için anahtara dokunmak yeterlidir. İlk açılışta seçim Devam et ile kaydedilir. Açık rıza metnini, kullanıcı arayüzünü ve Google tarafından sunulabilen ek seçim ekranını birlikte inceleyin.
 
 [Türk Borçlar Kanunu m. 1, 12 ve 21](https://www.lexpera.com.tr/mevzuat/kanunlar/turk-borclar-kanunu-6098) kapsamında genel işlem koşullarının sunumunu, kabulün ispatını ve yaş beyanının yeterliliğini değerlendirin. Kutunun işaretlenmesi yaş doğrulaması sağlamaz.
 
@@ -29,7 +31,7 @@ Her hizmet için sözleşme tarafını, ülkeyi, fiilî veri işleme rolünü, v
 
 Firebase App Check, AI Logic ve Gemini koşullarını ürün ve kullanım katmanı bazında inceleyin. Haber aramaları, kaynak siteler ve çeviri modeli indirmelerinde cihazdan üçüncü tarafa giden verileri de envantere ekleyin. AB sunucu bölgesi seçimi Türkiye dışına aktarımı ortadan kaldırmaz.
 
-Google Cloud veri işleme ekinin Türkiye bölümündeki 2.1 ve 2.2 hükümleri, fatura adresi Türkiye’deyse ve Google ilgili ek şartları sunarsa uygulanır. Bu hüküm tek başına Google’ın Kesit için sözleşme imzaladığını göstermez. Geçerli metni ve imza yetkisini Google’dan doğrulayın. Her hizmetin ilgili eki kapsadığını ayrıca teyit edin.
+Google Cloud veri işleme ekinin Türkiye bölümündeki 2.1 ve 2.2 hükümleri, fatura adresi Türkiye’deyse ve Google ilgili ek şartları sunarsa uygulanır. Bu hüküm tek başına Google’ın Gözet için sözleşme imzaladığını göstermez. Geçerli metni ve imza yetkisini Google’dan doğrulayın. Her hizmetin ilgili eki kapsadığını ayrıca teyit edin.
 
 Standart sözleşme kullanılacaksa resmî metni değiştirmeden uygun seçimleri yapın, ekleri somut veri akışına göre doldurun ve yetki belgelerini hazırlayın. İmzaların tamamlanmasından itibaren beş iş günü içinde Kuruma bildirim sürecini tamamlayın. Anılan Google hükmü kapsamında bildirim müşteriye aittir. Bildirim kanıtını saklayın ve Google’a iletin. Geçerli dayanak sağlanamayan aktarımları yayından önce durdurun.
 
@@ -38,7 +40,7 @@ Standart sözleşme kullanılacaksa resmî metni değiştirmeden uygun seçimler
 1. Yayıncının gerçek veya tüzel kişi statüsünü, adresini, e-posta ve telefonunu, uygulanıyorsa KEP, vergi ve sicil bilgilerini doğrulayın. Web, başvuru ve hesap silme adreslerini test edin.
 2. Okuma geçmişi cihazda kalır. Hesapla eşitlenen ilgi puanlarından hassas çıkarımlar yapılabilmesi riskini ve kişiselleştirmeyi kapatma etkisini inceleyin. Reklam tercihi kaydı cihazda değiştirilebilir ve silinebilir. İspat için ek kayıt gerekiyorsa veri minimizasyonunu ve saklama süresini ayrıca belirleyin.
 3. Anonim kimlik, etkin olmayan hesap, yedek ve günlükler için metinlerdeki imha sürelerini gerçek sunucu yapılandırmasıyla eşleştirin. Otomatik imhaya ilişkin çalıştırma kanıtını isteyin.
-4. Reklamsız Kesit için planlanan bedeller aylık 29,99 TL ve yıllık 299,90 TL. Nihai tutar ve dönem Google Play ödeme ekranında görünür. Otomatik yenileme, cayma hakkı, anında ifa, fesih, iade ve kalıcı veri saklayıcısı gerekliliklerini inceleyin. Hesap silme aboneliği sonlandırmaz.
+4. Reklamsız Gözet için planlanan bedeller aylık 29,99 TL ve yıllık 299,90 TL. Nihai tutar ve dönem Google Play ödeme ekranında görünür. Otomatik yenileme, cayma hakkı, anında ifa, fesih, iade ve kalıcı veri saklayıcısı gerekliliklerini inceleyin. Hesap silme aboneliği sonlandırmaz.
 5. Haber kaynaklarının kullanım şartları, başlık ve görsel hakları, çevrimdışı kopyalar, seslendirme ve yapay zekâ özetleri için izin ve kaldırma süreçlerini kontrol edin. Yaş sınırını mağaza beyanıyla eşleştirin.
 
 ## Birincil kaynaklar

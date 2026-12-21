@@ -1,9 +1,10 @@
-# Kesit
+# Gözet: Özet Haber ve Gündem
 
-An Android news app with a customizable home screen widget. Formerly Headlines and Pulse.
+**Gündemin özü.** · Aegean Works
 
-- For contributors and coding agents: read [AGENTS.md](AGENTS.md).
-- Current status and next steps (Turkish): [docs/HANDOFF.md](docs/HANDOFF.md).
-- Legal texts (drafts, to be wired in before release): [docs/legal](docs/legal). Brand assets: [docs/brand](docs/brand).
+Gözet is an Android news reader with a home screen widget. The launch edition is free, without ads or subscriptions.
 
-Every push to `main` builds an APK with GitHub Actions, tests it on an emulator and publishes it on the Releases page as `Kesit.apk`.
+- [Project guide](AGENTS.md) · [Gözet handoff](docs/GOZET-HANDOFF.md) · [Release and legal audit](docs/LEGAL-AUDIT.md)
+- [Play checklist](docs/PLAY.md) · [Legal drafts](docs/legal) · [Brand kit](docs/brand)
+
+The main branch has an automated release workflow. Its legacy APK filenames are required for installed versions. Use the read-only verification workflow on the rebrand branch.

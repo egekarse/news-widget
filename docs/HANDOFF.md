@@ -1,3 +1,5 @@
+> **Tarihsel kayıt.** Güncel marka, çalışma dalı ve yayın sınırları için [Gözet devir notuna](GOZET-HANDOFF.md) ve [denetime](LEGAL-AUDIT.md) bakın.
+
 # Kesit: devir notu (17 Aralık 2026)
 
 Bu belge, Claude'un kotası dolduğu için Ege'nin Cumartesi akşamına kadar Codex ile çalışabilmesi için yazıldı. Teknik kurallar `AGENTS.md`'de; bu belge nerede kaldığımızı ve sırada ne olduğunu anlatır.
