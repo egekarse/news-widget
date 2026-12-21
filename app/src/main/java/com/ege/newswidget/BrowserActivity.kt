@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -71,11 +72,15 @@ class BrowserActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!Decisions.current(this)) return finish()
         enableEdgeToEdge()
         val start = intent?.data?.takeIf { it.isNewsPage() }?.toString() ?: return finish()
         val ctx = applicationContext
         val ready = mutableStateOf(false)
         lifecycleScope.launch {
+            val settings = ctx.appStore.data.first().appSettings()
+            AiSummary.enabled = settings.aiSummary
+            AdBlock.enabled = settings.adBlock
             // Never block first paint on downloading three filter lists.
             withContext(Dispatchers.IO) { AdBlock.load(ctx) }
             ready.value = true
@@ -88,12 +93,12 @@ class BrowserActivity : ComponentActivity() {
                 var blocked by remember { mutableIntStateOf(0) }
                 var web by remember { mutableStateOf<WebView?>(null) }
                 var canBack by remember { mutableStateOf(false) }
-                // AI summary of the page that's open, from the text already on screen (no second download).
+                // Never send WebView DOM, cookies, account pages or browser titles to the model.
                 // Collapsed at first; Gemini is only asked when the user opens it.
                 var aiDraft by remember { mutableStateOf<String?>(null) }
                 var aiJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
                 var aiText by remember { mutableStateOf<String?>(null) }
-                var aiSrc by remember { mutableStateOf<String?>(null) }
+                var aiAvailable by remember { mutableStateOf(false) }
                 var aiBusy by remember { mutableStateOf(false) }
                 var aiFailed by remember { mutableStateOf(false) }
                 var aiOpen by remember { mutableStateOf(false) }
@@ -155,7 +160,7 @@ class BrowserActivity : ComponentActivity() {
                         Box(Modifier.fillMaxWidth().height(2.dp)) {
                             if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxSize())
                         }
-                        aiSrc?.let { src ->
+                        if (aiAvailable) {
                             androidx.compose.material3.Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 modifier = Modifier.fillMaxWidth().clickable {
@@ -165,7 +170,12 @@ class BrowserActivity : ComponentActivity() {
                                         val u = aiFor
                                         aiBusy = true
                                         aiJob = lifecycleScope.launch {
-                                            val r = AiSummary.article(u, title, src) { if (aiFor == u) aiDraft = it }
+                                            val publicText = withContext(Dispatchers.IO) {
+                                                ArticleText.original(Article("", u, "", 0L))?.paragraphs?.joinToString("\n")
+                                            }
+                                            val r = if (aiFor == u && publicText != null && web?.url == u)
+                                                AiSummary.article(u, "", publicText) { if (aiFor == u) aiDraft = it }
+                                            else null
                                             if (aiFor == u) { aiDraft = null; aiBusy = false; if (r == null) aiFailed = true else aiText = r }
                                         }
                                     }
@@ -241,7 +251,7 @@ class BrowserActivity : ComponentActivity() {
                                         override fun onPageStarted(view: WebView, u: String, favicon: Bitmap?) {
                                             pageHost = Uri.parse(u).host; url = u; title = ""; blocked = 0
                                             aiJob?.cancel(); aiDraft = null
-                                            aiFor = ""; aiSrc = null; aiText = null
+                                            aiFor = ""; aiAvailable = false; aiText = null
                                             aiOpen = false; aiBusy = false; aiFailed = false
                                         }
 
@@ -250,14 +260,10 @@ class BrowserActivity : ComponentActivity() {
                                         override fun onPageFinished(view: WebView, u: String) {
                                             if (view.url != u) return
                                             hide(view); canBack = view.canGoBack(); url = u
-                                            if (AiSummary.enabled && aiFor != u && intent.hasExtra("link")) {
-                                                aiFor = u; aiText = null; aiSrc = null; aiBusy = false; aiOpen = false; aiFailed = false
-                                                view.evaluateJavascript(
-                                                    "(function(){var a=document.querySelector('article')||document.querySelector('[itemprop=articleBody]');return a?a.innerText.substring(0,8000):'';})()",
-                                                ) { raw ->
-                                                    val text = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull().orEmpty()
-                                                    if (aiFor == u && text.length > 400) aiSrc = text
-                                                }
+                                            if (aiFor != u && AiSummary.enabled &&
+                                                Editorial.browserArticle(start, u, intent.getStringExtra("link"))) {
+                                                aiFor = u
+                                                aiAvailable = true
                                             }
                                         }
 

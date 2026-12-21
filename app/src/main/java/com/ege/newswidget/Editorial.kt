@@ -30,6 +30,21 @@ internal object Editorial {
         u.scheme == "https" && u.userInfo == null && u.host.removePrefix("www.") in domains
     }.getOrDefault(false)
 
+    // The browser may contain a logged-in session. Only allow a separate,
+    // cookie-free fetch of the original built-in article without query tokens.
+    private val browserHosts by lazy {
+        (PUBLISHERS.values.flatten() + TRADE_FEEDS.values.flatten()).mapNotNull {
+            URI(it.url).host?.removePrefix("www.")?.removePrefix("feeds.")?.removePrefix("rss.")
+        }.toSet() - "news.google.com"
+    }
+
+    internal fun browserArticle(start: String, page: String, article: String?): Boolean = runCatching {
+        val uri = URI(page)
+        page == start && page == article && uri.scheme == "https" && uri.userInfo == null &&
+            uri.rawQuery == null && uri.rawFragment == null && uri.port == -1 &&
+            uri.host?.removePrefix("www.") in browserHosts && uri.path.length > 1
+    }.getOrDefault(false)
+
     private val lock = Mutex()
     private val results = mutableMapOf<String, String?>()
     suspend fun headline(ctx: Context, a: Article): String? = withContext(Dispatchers.IO) {

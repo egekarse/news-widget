@@ -222,20 +222,32 @@ object Account {
     internal suspend fun delete(ctx: Context, proof: DeletionProof) {
         writes.withLock {
             val u = checkNotNull(auth().currentUser)
-            check(!u.isAnonymous && u.uid == proof.uid)
-            check(android.os.SystemClock.elapsedRealtime() - proof.issuedAt in 0L..120_000L)
-            // Persist before the first remote operation. A process death between the
-            // two services must not let the periodic sync recreate users/{uid}.
             val state = Decisions.prefs(ctx)
-            withContext(Dispatchers.IO) {
-                check(state.edit().putBoolean(deletionKey(u.uid), true).commit())
-            }
-            doc(u.uid).delete().await()
-            u.delete().await()
-            state.edit().remove(receipt(u.uid)).remove(deletionKey(u.uid)).apply()
-            lastSync.value = 0L
-            refresh()
+            // A process death or disconnect must not let sync recreate users/{uid}.
+            completeDeletion(proof, u.uid, u.isAnonymous, android.os.SystemClock.elapsedRealtime(),
+                pause = { withContext(Dispatchers.IO) {
+                    state.edit().putBoolean(deletionKey(u.uid), true).commit()
+                } },
+                removeData = { doc(u.uid).delete().await() },
+                removeIdentity = { u.delete().await() },
+                finish = {
+                    state.edit().remove(receipt(u.uid)).remove(deletionKey(u.uid)).apply()
+                    lastSync.value = 0L
+                    refresh()
+                })
         }
+    }
+
+    internal suspend fun completeDeletion(
+        proof: DeletionProof, uid: String, anonymous: Boolean, now: Long,
+        pause: suspend () -> Boolean, removeData: suspend () -> Unit,
+        removeIdentity: suspend () -> Unit, finish: () -> Unit,
+    ) {
+        check(!anonymous && uid == proof.uid && now - proof.issuedAt in 0L..120_000L)
+        check(pause())
+        removeData()
+        removeIdentity()
+        finish()
     }
 
     /** An interrupted first restore must retry before a delayed save can overwrite cloud settings. */
