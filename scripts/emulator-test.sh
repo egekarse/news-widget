@@ -31,22 +31,38 @@ shot() {
   capture_screen "$1"
 }
 tap_text() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
   python3 - "$1" <<'PY'
-import re, sys, subprocess
-xml = open('/tmp/ui.xml', encoding='utf-8').read()
-for m in re.finditer(r'<node [^>]*>', xml):
-    n = m.group(0)
-    t = re.search(r' text="([^"]*)"', n).group(1)
-    d = (re.search(r' content-desc="([^"]*)"', n) or re.search(r'()', '')).group(1)
-    if re.fullmatch(sys.argv[1], t, re.I) or (d and re.fullmatch(sys.argv[1], d, re.I)):
-        t = t or d
-        x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
-        subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)])
-        print('tapped', t); break
-else:
-    sys.exit(1)
+import re, subprocess, sys, time, xml.etree.ElementTree as ET
+label = re.compile(sys.argv[1], re.IGNORECASE)
+# Parse actual XML: a headline can contain '>' and some nodes have no text attribute.
+for attempt in range(3):
+    if attempt:
+        time.sleep(1)
+    try:
+        subprocess.run(['adb', 'shell', 'rm', '-f', '/sdcard/ui.xml'], check=True, timeout=10)
+        subprocess.run(['adb', 'shell', 'uiautomator', 'dump', '/sdcard/ui.xml'],
+                       check=True, timeout=20, stdout=subprocess.DEVNULL)
+        root = ET.fromstring(subprocess.check_output(['adb', 'exec-out', 'cat', '/sdcard/ui.xml'], timeout=10))
+    except (ET.ParseError, subprocess.SubprocessError) as exc:
+        print('Could not read Android UI:', exc, file=sys.stderr)
+        continue
+    for node in root.iter('node'):
+        text = node.get('text', '')
+        desc = node.get('content-desc', '')
+        if not (label.fullmatch(text) or label.fullmatch(desc)):
+            continue
+        box = re.fullmatch(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', node.get('bounds', ''))
+        if not box:
+            continue
+        x1, y1, x2, y2 = map(int, box.groups())
+        if x2 <= x1 or y2 <= y1:
+            continue
+        subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)],
+                       check=True, timeout=10)
+        print('tapped', text or desc)
+        sys.exit(0)
+    break
+sys.exit(1)
 PY
 }
 timeout 120 adb install -r Kesit.apk || exit 1
