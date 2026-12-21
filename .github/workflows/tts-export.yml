@@ -29,7 +29,7 @@ jobs:
           mkdir out && cp work/*.onnx work/ema.json work/SHA256SUMS work/onnx-sample.mp3 out/
           pip download --quiet --no-deps ema-lightning -d pkg && cd pkg && unzip -q -o *.whl -d whl || true; cd ..
           find pkg -iname 'LICENSE*' -exec cp {} out/LICENSE-ema-lightning \; || true
-          printf 'EMA Lightning by Canberk Aslan, Apache License 2.0.\nhttps://huggingface.co/canberkkkkkk/ema-lightning\nConverted to ONNX for Pulse; weights unchanged.\n' > out/NOTICE
+          printf 'EMA Lightning by Canberk Aslan, Apache License 2.0.\nhttps://huggingface.co/canberkkkkkk/ema-lightning\nConverted to ONNX for Gözet; weights unchanged.\n' > out/NOTICE
           cd out && git init -q && git checkout -q -b models
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add . && git commit -qm "EMA Lightning ONNX for Pulse"

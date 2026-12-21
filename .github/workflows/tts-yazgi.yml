@@ -33,7 +33,7 @@ jobs:
           for f in ("LICENSE", "NOTICE", "ATTRIBUTION.md"):
               shutil.copy(hf_hub_download("erkamk/yazgi-tts-1", f), f"mb/yazgi/{f}")
           PY
-          printf 'Converted to ONNX for Pulse (split into prefill/step/head/decoder graphs, int8 weight quantisation, sampling and overlap-add moved to the app). Modified from yazgı-tts-1 by Erkam Kavak, Apache-2.0.\n' > mb/yazgi/MODIFIED
+          printf 'Converted to ONNX for Gözet (split into prefill/step/head/decoder graphs, int8 weight quantisation, sampling and overlap-add moved to the app). Modified from yazgı-tts-1 by Erkam Kavak, Apache-2.0.\n' > mb/yazgi/MODIFIED
           cd mb/yazgi && sha256sum *.onnx yazgi.json voices/*.bin > SHA256SUMS && cd ../..
           cd mb && git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add . && git commit -qm "yazgı-tts-1 ONNX for Pulse" && git push -q
