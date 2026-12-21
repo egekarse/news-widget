@@ -16,6 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
@@ -36,20 +39,11 @@ internal object Distribution {
         activity.lifecycleScope.launch { Updates.latest()?.let { Installer.start(activity, it) } }
     }
 
-    private var available by mutableStateOf<Updates.Release?>(null)
-    private var lastCheck: Long? = null
+    private val checks = ReleaseCheck(android.os.SystemClock::elapsedRealtime, Updates::latest)
+    private val available get() = checks.available
 
-    private val checkLock = kotlinx.coroutines.sync.Mutex()
-
-    private suspend fun refresh(context: android.content.Context) {
-        checkLock.withLock {
-            val now = android.os.SystemClock.elapsedRealtime()
-            if (lastCheck?.let { now - it < 60_000L } == true) return
-            val latest = Updates.latest() ?: return
-            available = latest.takeIf { it.number > Updates.current(context) }
-            lastCheck = now
-        }
-    }
+    private suspend fun refresh(context: android.content.Context, manual: Boolean = false) =
+        checks.refresh(Updates.current(context), manual)
 
     @Composable
     fun Startup(s: AppSettings, canShow: Boolean) {
@@ -102,14 +96,67 @@ internal object Distribution {
     }
 
     @Composable
-    fun Version() = Hint(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+    fun Version() {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        var checking by remember { mutableStateOf(false) }
+        var success by remember { mutableStateOf<Boolean?>(null) }
+        val progress by Installer.progress.collectAsState()
+        val ready by Installer.ready.collectAsState()
+        Hint(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+        OutlinedButton(
+            enabled = !checking && progress == null && ready == null,
+            onClick = {
+                checking = true
+                success = null
+                scope.launch {
+                    try { success = refresh(context, manual = true) }
+                    finally { checking = false }
+                }
+            },
+        ) {
+            if (checking) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            else Icon(painterResource(R.drawable.ic_refresh), null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (checking) R.string.checking else R.string.check_updates))
+        }
+        Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            if (!checking) {
+                when {
+                    success == false -> Hint(stringResource(R.string.update_check_failed))
+                    success == true && available == null -> Hint(stringResource(R.string.update_latest, Updates.current(context)))
+                }
+                UpdatePrompt(null, available)
+            }
+        }
+    }
+}
+
+/** Only successful automatic checks may be reused. A tap always asks GitHub again. */
+internal class ReleaseCheck(
+    private val now: () -> Long,
+    private val latest: suspend () -> Updates.Release?,
+) {
+    private val lock = kotlinx.coroutines.sync.Mutex()
+    private var lastSuccess: Long? = null
+    var available by mutableStateOf<Updates.Release?>(null)
+        private set
+
+    suspend fun refresh(installed: Long, manual: Boolean = false): Boolean = lock.withLock {
+        if (!manual && lastSuccess?.let { now() - it < 60_000L } == true) return@withLock true
+        val result = latest()
+        available = result?.takeIf { it.number > installed }
+        lastSuccess = if (result != null) now() else null
+        result != null
+    }
 }
 
 private fun AppSettings.deferred(number: Int) =
     updateAskedFor == number && System.currentTimeMillis() - updateAskedAt in 0L until 86_400_000L
 
 @Composable
-private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
+private fun UpdatePrompt(s: AppSettings?, u: Updates.Release?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val progress by Installer.progress.collectAsState()
@@ -135,7 +182,7 @@ private fun UpdatePrompt(s: AppSettings, u: Updates.Release?) {
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.update_short, u.number), Modifier.weight(1f), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleSmall)
-            if (!s.deferred(u.number)) TextButton(onClick = {
+            if (s != null && !s.deferred(u.number)) TextButton(onClick = {
                 scope.launch { context.editApp { it.copy(updateAskedFor = u.number, updateAskedAt = System.currentTimeMillis()) } }
             }) { Text(stringResource(R.string.update_later)) }
             Button(onClick = { Installer.start(context, u) }) { Text(stringResource(R.string.update_install)) }

@@ -367,6 +367,17 @@ adb shell input swipe 480 1650 480 600 430
 sleep 2
 tap_text "Hakkında" || exit 1
 sleep 2; shot 22m-about-tr
+tap_text "Güncellemeleri denetle" || exit 1
+# The public GitHub API can rate-limit a shared runner. Both outcomes must be explicit.
+for attempt in {1..10}; do
+  sleep 2
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || continue
+  if adb exec-out cat /sdcard/ui.xml | grep -Eq 'Gözet güncel|Güncelleme kontrol edilemedi|Gözet 1[.][0-9]+ hazır'; then
+    shot 22m-update-result-tr
+    break
+  fi
+done
+test -s shots/22m-update-result-tr.png || exit 1
 tap_text "İlk kurulumu ve turu yeniden aç" || exit 1
 sleep 2; shot 22n-welcome-tr
 tap_text "Sonraki" || exit 1
