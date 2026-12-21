@@ -12,7 +12,7 @@ This Information Notice has been prepared to inform persons who use Gözet, purs
 
 ## 2. Personal data processed, purposes of processing and legal grounds
 
-**Persons who use Gözet without opening an Account:** The anonymous ID generated for secure access to Gözet's server services and the device and app integrity verification result (transaction security) are processed for the purpose of providing access to AI Summaries and preventing abuse of the service, on the legal grounds of performance of a contract under KVKK Art. 5(2)(c) and legitimate interest under Art. 5(2)(f). Your settings, reading history and interests remain only on your device and are not processed by the Developer.
+**Persons who use Gözet without opening an Account:** The anonymous ID generated for secure access to Gözet's server services and the device and app integrity verification result (transaction security) are processed for the purpose of providing access to AI Summaries and preventing abuse of the service, on the legal grounds of performance of a contract under KVKK Art. 5(2)(c) and legitimate interest under Art. 5(2)(f). Your reading history and notification votes do not sync to your account.
 
 **Persons who open an Account:** Full name (identity), email address (contact), Firebase user ID, login method and, for Google sign-in, Google account ID and profile photo link (transaction security), together with Gözet settings, saved news items and interest scores (customer transaction), are processed for the purpose of opening the Account, enabling login and restoring this data on a new device, on the legal ground of conclusion or performance of a contract under KVKK Art. 5(2)(c).
 
@@ -27,6 +27,8 @@ Your personal data is collected in electronic form, by fully or partly automated
 ## 4. Recipients and purposes of transfer
 
 Your personal data may be transferred, limited to the purposes and legal grounds above, to Google LLC (Firebase), which provides hosting, authentication, data storage, security and AI Summary generation services, as data processor; to the email service provider for support correspondence; to competent public authorities and institutions and judicial bodies for the fulfilment of legal obligations; and to legal and financial advisers for obtaining legal and financial advice.
+
+Google News may receive topics and search terms to retrieve news. Google and publishers can see connection information. Article content may be sent to Gemini for summarisation and headline selection. Firestore may store a summary for reuse by other readers. ML Kit may process technical device data for usage analytics and diagnostics during on-device translation. Voice models may be downloaded from GitHub and filters from EasyList and AdGuard. The support message, type and a random request ID go to Google Apps Script. The message and type are emailed to the support inbox. Local records include versions and times for the age declaration, terms acceptance and presentation of information.
 
 Transfers to Google abroad require a separate legal basis under Article 9 of the KVKK. [BEFORE PUBLICATION: For each service specify the actual recipient, destination, verified transfer mechanism and available safeguards. Confirm execution and notification before relying on a standard contract.]
 

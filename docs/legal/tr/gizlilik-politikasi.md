@@ -27,10 +27,10 @@ Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel 
 
 ## 4. Kısaca
 
-- Gözet'i Hesap açmadan kullanabilirsiniz. Bu durumda ayarlarınız, kaydettiğiniz haberler, okuma geçmişiniz ve ilgi alanlarınız yalnızca cihazınızda kalır; Geliştirici bunlara erişemez.
+- Gözet’i hesap açmadan kullanabilirsiniz. Bu durumda tercihleriniz ve kayıtlı haberleriniz bir Gözet hesabıyla eşitlenmez. Üçüncü taraflarla bağlantılar 8. bölümde açıklanır.
 - Hesap açarsanız adınız, e-posta adresiniz ve Senkronize Verileriniz, cihaz değiştirdiğinizde geri yüklenebilmesi için Google'ın Firebase hizmetinde saklanır.
 - Gözet reklam göstermez ve ödeme bilgisi toplamaz.
-- Gözet analitik veya hata izleme aracı kullanmaz ve kişisel verilerinizi satmaz.
+- Gözet kişisel verilerinizi satmaz. Hizmet sağlayıcıların teknik verileri nasıl işlediği aşağıda açıklanır.
 
 ## 5. İşlenen kişisel veriler
 
@@ -41,16 +41,18 @@ Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel 
 | Kimlik | Ad soyad | Hesap sahipleri; başvuru ve bildirim yapanlar |
 | İletişim | E-posta adresi | Hesap sahipleri; başvuru ve bildirim yapanlar |
 | Müşteri işlem | Senkronize Veriler: Gözet ayarları (seçilen ülke ve konular, eklenen Kaynaklar, sessize alınan kelime ve Kaynaklar, bildirim için belirlenen anahtar kelimeler, bildirim, görünüm ve okuma tercihleri), kaydedilen haberler, Gözet'in cihazda oluşturduğu ilgi alanı puanları; Hesabın oluşturulma ve son giriş tarihleri, e-posta doğrulama durumu | Hesap sahipleri |
-| İşlem güvenliği | Firebase kullanıcı kimliği, giriş yöntemi, Google hesabı kimliği ve profil fotoğrafı bağlantısı (Google ile girişte); Hesabı olmayanlar için Gözet'in oluşturduğu anonim kimlik; cihaz ve uygulama bütünlüğü doğrulama sonucu | Tüm Kullanıcılar |
+| İşlem güvenliği | Firebase kullanıcı kimliği, giriş yöntemi, Google hesabı kimliği ve profil fotoğrafı bağlantısı (Google ile girişte); gerektiğinde Firebase’in verdiği takma kimlik; cihaz ve uygulama bütünlüğü doğrulama sonucu | Tüm Kullanıcılar |
 | Talep / şikâyet yönetimi | Başvuru ve yazışma içerikleri; KVKK başvurularında başvuru sahibinin kimliğini doğrulamak için gereken bilgiler | Başvuru ve bildirim yapanlar |
 
-Şifreniz Google'ın Firebase Authentication hizmetinde şifrelenmiş (karma) olarak saklanır; Geliştirici şifrenizi göremez. Geliştirici kart veya ödeme bilgilerinizi görmez.
+Şifre ile girişte doğrulamayı Firebase Authentication yapar. Gözet şifrenizi hesap ayarlarına kaydetmez.
 
-Gözet, özel nitelikli kişisel veri işlemez. Takip ettiğiniz konular ve bildirim için belirlediğiniz kelimeler, yalnızca sizin seçtiğiniz haberleri göstermek amacıyla kullanılır; bunlardan siyasi düşünce, inanç veya sağlık gibi özel nitelikli bir sonuç çıkarılmaz.
+Takip ettiğiniz konular, bildirim sözcükleri, haberler ve destek talepleri hassas bilgiler içerebilir. Destek formunda kişisel bilgi paylaşmayın.
 
 ### 5.2. Yalnızca cihazınızda kalan veriler
 
-Aşağıdaki veriler cihazınızda oluşturulur ve saklanır; Hesabınız yoksa hiçbiri Geliştiriciye veya üçüncü kişilere iletilmez: Gözet ayarları, kaydedilen haberler, okuma geçmişi, son 50 haber bildirimi ve benzer bildirimleri sıralamak için bu haberlere verdiğiniz oylar, Gözet'in açtığınız, okuduğunuz, kaydettiğiniz ve beğendiğiniz haberlerden cihazda hesapladığı ilgi alanı puanları, çevrimdışı okuma için indirilen haberler, ses ve çeviri modelleri. Hesabınız varsa bunlardan yalnızca 5.1. maddesinde sayılan Senkronize Veriler Hesabınıza kaydedilir; okuma geçmişiniz, haber bildirimleriniz ve bunlara verdiğiniz oylar cihazınızda kalır. Bu veriler, Gözet'i cihazınızdan kaldırdığınızda veya cihaz ayarlarından Gözet'in verilerini temizlediğinizde silinir.
+Okuma geçmişi, son 50 haber bildirimi ve bu bildirimlere verdiğiniz oylar, çevrimdışı haber metinleri, ses ve çeviri modelleri hesapla eşitlenmez. Kayıtlı haberler eşitlendiğinde başlık, bağlantı, kaynak, tarih, kısa açıklama ve görsel bağlantısı aktarılabilir. İlgi puanları kaynak, kategori, kelime ve kelime gruplarıyla ilişkilidir. Haberleri almak ve çevrimiçi özellikleri kullanmak için cihazınızdan yapılan istekler 8. bölümde açıklanır.
+
+Cihazda koşulların kabulü, yaş beyanı ve bilgilendirmenin sunumu için sürüm ve zaman bilgileriyle yerel kayıt tutulur. Yeni hesapta kayıt işlemiyle ilişkili ek kayıt, bu cihazdaki kullanıcı kimliğiyle eşleştirilir. Uygulama verilerini temizlediğinizde bu kayıtlar silinir.
 
 ## 6. İşleme amaçları ve hukuki sebepler
 
@@ -76,12 +78,12 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 
 | Alıcı | Aktarılan veriler | Amaç | Konum |
 |---|---|---|---|
-| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), veri işleyen sıfatıyla | Kimlik, iletişim, müşteri işlem, işlem güvenliği | Barındırma, kimlik doğrulama, Senkronize Verilerin saklanması, güvenlik, Yapay Zekâ Özetlerinin oluşturulması | ABD; Senkronize Veriler Avrupa Birliğinde (Belçika ve Hollanda) |
+| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), veri işleyen sıfatıyla | Kimlik, iletişim, müşteri işlem, işlem güvenliği | Barındırma, kimlik doğrulama, Senkronize Verilerin saklanması, güvenlik, Yapay Zekâ Özetlerinin oluşturulması | ABD; Senkronize Veriler Avrupa Birliğinde (eur3 yapılandırmasında Belçika ve Hollanda, tanık bölge Finlandiya) |
 | E-posta hizmet sağlayıcısı, veri işleyen sıfatıyla | Kimlik, iletişim, talep/şikâyet yönetimi | Destek ve başvuru yazışmalarının yürütülmesi | [E-POSTA HİZMET SAĞLAYICISININ ÜLKESİ] |
 | Yetkili kamu kurum ve kuruluşları ile yargı mercileri | Talebin gerektirdiği veriler | Kanuni yükümlülüklerin yerine getirilmesi | Türkiye |
 | Hukuk ve mali müşavirler | Uyuşmazlığın veya işin gerektirdiği veriler | Hukuki ve mali danışmanlık, vergi yükümlülükleri | Türkiye |
 
-Yapay Zekâ Özetleri ve bazı başlıklar yerine haberdeki bir cümlenin seçilmesi için Google'a yalnızca haberin herkese açık metni gönderilir; bu istekle birlikte adınız, e-posta adresiniz, ayarlarınız veya ilgi alanlarınız gönderilmez.
+Özet oluşturmak veya haberden bir başlık seçmek için haber metninin bir bölümü ve varsa başlığı Google’ın Gemini hizmetine gönderilebilir. Haberde kişi adları da yer alabilir. Ücretsiz hizmette girilen metin ve yanıtlar ürün geliştirme amacıyla kullanılabilir ve insanlar tarafından incelenebilir. Üretilen özet, aynı haber için diğer okuyuculara da gösterilmek üzere Firestore’da haber bağlantısından türetilen bir anahtar ve zaman bilgisiyle saklanabilir.
 
 ### 8.2. Yurt dışına aktarım
 
@@ -95,7 +97,9 @@ Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğ
 - Google Haberler (Google LLC): haber listeleri alınırken. Takip ettiğiniz konular ve bildirim için belirlediğiniz anahtar kelimeler, ilgili haberlerin bulunması için arama terimi olarak Google Haberlere iletilir.
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri alınırken ve bir haber Uygulama İçi Tarayıcıda açıldığında.
 - GitHub (GitHub, Inc.): Gözet'in cihazda çalışan seslendirme modelleri indirilirken.
-- Google ML Kit (Google LLC): çeviri dil paketleri indirilirken. Çeviri ve dil tanıma işlemi tamamen cihazınızda yapılır; çevrilen metin Google'a gönderilmez.
+- Google ML Kit dil tanıma ve çeviriyi cihazda yapar. Dil paketi indirme, kullanım ve tanılama kapsamında Google cihaz ve uygulama bilgileri, tanımlayıcılar ve performans verileri işleyebilir.
+- Reklam engelleme listeleri için EasyList ve AdGuard sunucularına bağlanılabilir. Telefonun seslendirme motoru seçildiğinde metin bu motora iletilir. Motor, ayarlarına göre ağ bağlantısı kullanabilir.
+- Öneri veya sorun gönderdiğinizde tür, metin ve rastgele gönderim numarası Google Apps Script’e iletilir. Tür ve mesaj destek posta kutusuna e-postayla gönderilir. Tekrarlı gönderimleri önlemek için numara ve zaman bilgisi betikte tutulur. Başarısız gönderimde taslak cihazda kalabilir.
 
 ## 9. Saklama süreleri
 
@@ -116,10 +120,10 @@ Geliştirici, KVKK md. 12 uyarınca kişisel verilerin güvenliği için şu tek
 
 - Gözet ile Google sunucuları arasındaki tüm veri iletimi şifreli bağlantı (TLS) üzerinden yapılır.
 - Her Hesabın Senkronize Verilerine erişim, veritabanı güvenlik kurallarıyla yalnızca o Hesabın sahibiyle sınırlıdır.
-- Sunucu hizmetlerine yalnızca Google Play'den indirilmiş, değiştirilmemiş Gözet uygulaması erişebilir (Firebase App Check ve Play Integrity).
+- Gözet, uygulama bütünlüğü denetimi için Firebase App Check ve Play Integrity kullanır. Denetimin kapsamı hizmet yapılandırmasına bağlıdır.
 - Şifreler Geliştirici tarafından görülemeyecek şekilde karma değer olarak saklanır.
 - Google hizmetlerinin yönetim paneline yalnızca Geliştirici, iki adımlı doğrulama ile erişir.
-- Gözet analitik, hata izleme veya cihazlar arası takip aracı içermez; Geliştirici, IP adresi kaydı tutmaz.
+- Uygulama Firebase Analytics veya Crashlytics içermez. Ağ bağlantılarında servis sağlayıcılar IP adresini görebilir ve tanılama verilerini işleyebilir.
 - Veri minimizasyonu ilkesi gereği okuma geçmişi ve ilgi alanlarının hesaplanması cihazda yapılır.
 
 Kişisel verilerinizin hukuka aykırı olarak üçüncü kişilerce elde edilmesi hâlinde Geliştirici, durumu en kısa sürede, en geç 72 saat içinde Kişisel Verileri Koruma Kuruluna ve makul en kısa sürede size bildirir.
@@ -130,7 +134,7 @@ Geliştirici, çalışanı bulunmayan, yıllık mali bilanço toplamı Kişisel 
 
 ## 12. Otomatik işleme ve profil oluşturma
 
-12.1. Gözet, haber akışınızı ilgi alanı puanlarına göre sıralayabilir. Bu sıralama cihazınızda yapılır ve Ayarlar > Kişiselleştirme bölümünden kapatılabilir.
+12.1. İlgi puanlarına göre sıralama cihazda yapılır. Bu özelliği Ayarlar > Kategoriler ve kişiselleştirme bölümünden kapatabilirsiniz. Kapatmak mevcut puanları silmez. Tercihleri temizlemek için çok okuduğunuz kaynakları düzenleme ekranını kullanabilirsiniz.
 
 12.2. Bu işlemler sizin hakkınızda hukuki sonuç doğuran bir karar içermez. İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonuç ortaya çıktığını düşünüyorsanız buna itiraz edebilirsiniz.
 

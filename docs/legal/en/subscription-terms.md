@@ -22,7 +22,7 @@ Payment is collected through Google Play's in-app payment system. Google Play ac
 
 ## 2. Main characteristics of the service
 
-2.1. Gözet Ad-Free is a service provided in electronic form which ensures that Ads are not displayed in Gözet for the duration of the subscription. Gözet Ad-Free does not change Gözet's other features; all features of the free version of Gözet remain available for the duration of the subscription.Ads served on publishers’ own websites are outside the scope of this service.
+2.1. Gözet Ad-Free is a service provided in electronic form which ensures that Ads are not displayed in Gözet for the duration of the subscription. Gözet Ad-Free does not change Gözet's other features; all features of the free version of Gözet remain available for the duration of the subscription. Ads served on publishers’ own websites are outside the scope of this service.
 
 2.2. Gözet Ad-Free is offered with two subscription options:
 

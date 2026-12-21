@@ -29,15 +29,15 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 
 ## 4. Gözet'in niteliği
 
-4.1. Gözet, Kaynaklarda yayımlanan haberleri bir araya getiren, Kullanıcının seçimlerine göre sıralayan ve gösteren bir haber okuma uygulamasıdır. Gözet bir yayın kuruluşu, gazete veya haber ajansı değildir; haber üretmez ve Üçüncü Kişi İçeriğini düzenlemez.
+4.1. Gözet, Kaynakların haberlerini bir araya getirir ve Kullanıcının tercihlerine göre sıralar. Akışta Kaynağın başlığının yerine haberden seçilen bir cümle gösterilebilir. Özet, çeviri ve sesli okuma özellikleri sunulur.
 
-4.2. Gözet, Üçüncü Kişi İçeriğini Kaynağın adını belirterek ve Kaynağa bağlantı vererek gösterir. Haberin tamamı Kaynağın kendi sitesinde yer alır. Gözet, Kaynağın ücretli aboneliğe veya üyeliğe bağladığı içeriklere erişim sağlamaz.
+4.2. Gözet, Kaynağın adını ve bağlantısını gösterir. Okuyucu, herkese açık olarak erişebildiği metni ve görselleri uygulama içinde gösterebilir. Kayıtlı haberlerin bir kopyası çevrimdışı okuma için cihazda tutulabilir. Gözet ücretli içeriğe erişim hakkı sağlamaz. Bir haber okunamadığında aynı olayı aktaran başka bir Kaynağın haberi, ilgili Kaynak belirtilerek gösterilebilir.
 
 4.3. Gözet ücretsizdir. Uygulama içi satın alma veya ücretli abonelik sunulmaz.
 
 ## 5. Kullanım şartları
 
-5.1. Gözet'i yalnızca 18 yaşını doldurmuş kişiler kullanabilir. Kullanıcı, Sözleşmeyi kabul ederek 18 yaşını doldurduğunu beyan eder.
+5.1. Gözet’i yalnızca 18 yaşını doldurmuş kişiler kullanabilir. Kullanıcı, yaşını sözleşme kabulünden ayrı bir kutuyu işaretleyerek beyan eder.
 
 5.2. Gözet kişisel ve ticari olmayan kullanım içindir. Gözet'in veya Üçüncü Kişi İçeriğinin ticari amaçla çoğaltılması, yeniden yayımlanması veya başka bir hizmete aktarılması yasaktır.
 
@@ -61,7 +61,7 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 
 7.3. Uygulama İçi Tarayıcıda, Kullanıcının tercihine bağlı olarak Kaynak sitelerindeki reklam ve izleme öğelerini engelleyen bir özellik bulunur. Bu özellik Ayarlardan kapatılabilir. Kaynağın içeriğinin tamamı veya bir kısmı bu özellik nedeniyle düzgün görüntülenmezse Kullanıcı özelliği kapatabilir veya haberi harici tarayıcıda açabilir.
 
-7.4. Bir Üçüncü Kişi İçeriği üzerinde hak sahibi olduğunu veya bir içeriğin kişilik haklarını ihlal ettiğini düşünen kişiler, içeriğin Gözet'teki yerini, hak sahipliğini veya ihlali gösteren bilgileri ve iletişim bilgilerini [E-POSTA ADRESİ] adresine bildirebilir. Geliştirici, kişilik haklarının ihlaline ilişkin bildirimleri 5651 sayılı Kanunun 9. maddesi uyarınca en geç 24 saat içinde, diğer bildirimleri en geç 3 gün içinde yanıtlar ve haklı bulduğu bildirime konu içeriği Gözet'ten kaldırır.
+7.4. Bir Üçüncü Kişi İçeriği üzerinde hak sahibi olduğunu veya bir içeriğin kişilik haklarını ihlal ettiğini düşünen kişiler, içeriğin Gözet'teki yerini, hak sahipliğini veya ihlali gösteren bilgileri ve iletişim bilgilerini [E-POSTA ADRESİ] adresine bildirebilir. Geliştirici, kişilik haklarının ihlaline ilişkin bildirimleri en geç 24 saat içinde, diğer bildirimleri en geç 3 gün içinde yanıtlar ve haklı bulduğu bildirime konu içeriği Gözet'ten kaldırır.
 
 ## 8. Yapay Zekâ Özetleri ve Çeviriler
 
@@ -69,7 +69,7 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 
 8.2. Yapay Zekâ Özetleri ve Çeviriler hukuki, mali, tıbbi veya yatırım tavsiyesi niteliği taşımaz. Kullanıcı, bir karar vermeden önce haberin aslını ve gerektiğinde uzman görüşünü esas almalıdır.
 
-8.3. Yapay Zekâ Özetleri ayarlardan kapatılabilir. Özet kapalıyken veya oluşturulamadığında Gözet, Kaynağın kendi özet metnini veya haberin ilk cümlelerini gösterir.
+8.3. Yapay zekâ özetleri ve otomatik başlık seçimi Ayarlar > Görünüm bölümünden kapatılabilir. Özet oluşturulamadığında uygulama bu durumu bildirir. Kaynağın açıklaması, varsa ayrıca gösterilebilir.
 
 ## 9. Bildirimler
 

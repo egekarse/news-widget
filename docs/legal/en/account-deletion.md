@@ -13,7 +13,7 @@ This page explains how you can delete your Gözet Account and the data linked to
 3. Tap **Delete my account**.
 4. Verify your identity. Deletion only begins when you tap **Delete** on the next screen.
 
-Confirm the email address shown. For a Google account, select the same account again. For an email account, enter your current password. If verification fails, deletion does not start. If the connection is interrupted, contact [EMAIL ADDRESS] to check the outcome. Never send us a password or verification code.
+Confirm the email address shown. For a Google account, select the same account again. For an email account, enter your current password. If verification fails, deletion does not start. If deletion is interrupted, account sync is paused on this device. Retry deletion if you can still access your account. Contact [EMAIL ADDRESS] to check the outcome. Never send us a password or verification code.
 
 ## Deletion request if Gözet is not installed
 
@@ -24,7 +24,7 @@ You can also request the deletion of your Account without reinstalling Gözet on
 - Your full name, email address, login details and Firebase user ID,
 - The Gözet settings, saved news items and interest scores saved to your Account.
 
-This data is permanently deleted from live systems immediately, and from Google's backup systems within the period provided for in the data processing agreement concluded with Google.
+After successful deletion, this data is removed from live systems, and from Google's backup systems within the period provided for in the data processing agreement concluded with Google.
 
 ## Data that continues to be retained
 

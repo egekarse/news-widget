@@ -31,15 +31,15 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 ## 4. Nature of Gözet
 
-4.1. Gözet is a news reading application that brings together news published by Sources and sorts and displays it according to the User's choices. Gözet is not a broadcaster, newspaper or news agency; it does not produce news and does not edit Third-Party Content.
+4.1. Gözet collects news from Sources and sorts it according to the User’s preferences. The feed may display a sentence selected from an article in place of the original headline. Gözet offers summaries, translation and text-to-speech.
 
-4.2. Gözet displays Third-Party Content by stating the name of the Source and providing a link to the Source. The full news item is located on the Source's own website. Gözet does not provide access to content that the Source makes subject to a paid subscription or membership.
+4.2. Gözet displays the Source name and link. The reader may display publicly accessible text and images in the app. A copy of a saved story may be kept on the device for offline reading. Gözet does not grant access rights to paid content. If an article cannot be read, coverage of the same event by another Source may be shown with attribution.
 
 4.3. Gözet is free. It offers no in-app purchases or paid subscriptions.
 
 ## 5. Conditions of use
 
-5.1. Gözet may only be used by persons who have reached the age of 18. By accepting the Agreement, the User declares that they have reached the age of 18.
+5.1. Gözet is for people aged 18 and over. Users declare their age by selecting a checkbox separate from acceptance of this Agreement.
 
 5.2. Gözet is intended for personal, non-commercial use. Reproducing, republishing or transferring to another service Gözet or Third-Party Content for commercial purposes is prohibited.
 
@@ -63,7 +63,7 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 7.3. The In-App Browser includes a feature which, depending on the User's preference, blocks advertising and tracking elements on Source websites. This feature can be turned off in Settings. If all or part of a Source's content is not displayed properly because of this feature, the User may turn the feature off or open the news item in an external browser.
 
-7.4. Persons who believe that they hold rights in any Third-Party Content, or that any content infringes personality rights, may notify [EMAIL ADDRESS] of the location of the content in Gözet, information showing their entitlement or the infringement, and their contact details. The Developer answers notifications concerning infringement of personality rights within 24 hours at the latest pursuant to Article 9 of Law No. 5651, and other notifications within 3 days at the latest, and removes from Gözet the content that is the subject of a notification it finds justified.
+7.4. Persons who believe that they hold rights in any Third-Party Content, or that any content infringes personality rights, may notify [EMAIL ADDRESS] of the location of the content in Gözet, information showing their entitlement or the infringement, and their contact details. The Developer answers notifications concerning infringement of personality rights within 24 hours at the latest, and other notifications within 3 days at the latest, and removes from Gözet the content that is the subject of a notification it finds justified.
 
 ## 8. AI Summaries and Translations
 
@@ -71,7 +71,7 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 8.2. AI Summaries and Translations do not constitute legal, financial, medical or investment advice. Before making a decision, the User should rely on the original news item and, where necessary, on expert opinion.
 
-8.3. AI Summaries can be turned off in settings. When summaries are turned off or cannot be generated, Gözet displays the Source's own summary text or the first sentences of the news item.
+8.3. AI summaries and automatic headline selection can be turned off in the reading settings. If a summary cannot be generated, the app indicates this. The Source’s description may be shown separately when available.
 
 ## 9. Notifications
 
