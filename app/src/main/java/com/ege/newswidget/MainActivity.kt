@@ -218,8 +218,9 @@ class MainActivity : ComponentActivity() {
                 }
                 AppTheme(s.theme, s.appTextSize) {
                     EntryGate(onboarded = s.onboarded) {
-                        if (s.onboarded) Background(s)
                         var firstTour by rememberSaveable { mutableStateOf(!s.onboarded) }
+                        // Do not cover the first tour with a second system-settings prompt.
+                        if (s.onboarded) Background(s, allowBatteryPrompt = !firstTour)
                         if (!s.onboarded) {
                             LaunchedEffect(Unit) { firstTour = true }
                             WelcomeScreen(s)
@@ -472,7 +473,7 @@ private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING, ACC
 
 /** Keeps the alert and digest schedules in step with the settings, and asks once for notifications. */
 @Composable
-private fun Background(s: AppSettings) {
+private fun Background(s: AppSettings, allowBatteryPrompt: Boolean) {
     val context = LocalContext.current
     LaunchedEffect(s.breaking) { if (s.breaking) Breaking.schedule(context) else Breaking.cancel(context) }
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
@@ -507,7 +508,7 @@ private fun Background(s: AppSettings) {
             context.editApp { it.copy(askedNotif = true) }
         }
     }
-    if (!requesting && (s.askedNotif || !s.wantsAlerts())) BatteryPrompt(s)
+    if (allowBatteryPrompt && !requesting && (s.askedNotif || !s.wantsAlerts())) BatteryPrompt(s)
     LaunchedEffect(s.adBlock) {
         if (s.adBlock) AdBlock.schedule(context.applicationContext)
     }
@@ -830,7 +831,7 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
 }
 
 /**
- * Asks on opening to let Pulse run in the background without battery limits, so the widget,
+ * Asks on opening to let Gözet run in the background without battery limits, so the widget,
  * alerts and digests come on time. "Allow" opens Android's own dialog for exactly that.
  * Never shows once allowed; after "Not now" it waits 3 days.
  */

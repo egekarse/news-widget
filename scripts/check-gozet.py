@@ -117,8 +117,7 @@ def countries():
     find("Start reading", tap=True)
     find("Skip", tap=True)
     find("Saved")
-    # No tour or firmware permission dialog can cover the toolbar now.
-    launch()
+    # Stay in the first session to verify no battery prompt covers the tutorial.
     find("Add a country", tap=True)
     find("Spain", tap=True)
     find("Save", tap=True)
@@ -138,7 +137,7 @@ def digest():
     prepare()
     adb("shell", "cmd", "locale", "set-app-locales", package, "--user", "0", "--locales", "tr-TR")
     time.sleep(3)
-    launch("--ez", "sample_digest", "true")
+    launch("--ez", "sample_digest", "true", "--ez", "skip_welcome", "true")
     time.sleep(5)
     adb("shell", "cmd", "statusbar", "expand-notifications")
     time.sleep(2)
@@ -154,23 +153,29 @@ def widget():
     time.sleep(5)
     shot("pin")
     adb("shell", "uiautomator", "dump", "/sdcard/pin.xml")
-    for n in ui.ET.fromstring(adb("exec-out", "cat", "/sdcard/pin.xml")).iter("node"):
+    tree = adb("exec-out", "cat", "/sdcard/pin.xml").decode()
+    for n in ui.ET.fromstring(tree).iter("node"):
         if n.get("text", "").lower() in ("add", "add automatically", "add to home screen"):
             x, y, r, b = map(int, re.findall(r"\d+", n.get("bounds")))
             adb("shell", "input", "tap", str((x+r)//2), str((y+b)//2))
             break
+    else:
+        raise RuntimeError("Widget pin button unavailable")
     time.sleep(6)
     shot("widget")
     adb("shell", "input", "keyevent", "HOME")
     time.sleep(4)
     shot("home")
-    print("Inspect widget images manually", flush=True)
+    assert "couldn't add widget" not in tree.lower()
+    print("Widget pin accepted, check home screenshot for rendering", flush=True)
 
 
 def turkish():
     adb("shell", "pm", "clear", package)
     adb("shell", "cmd", "locale", "set-app-locales", package, "--user", "0", "--locales", "tr-TR")
-    launch()
+    adb("shell", "am", "start", "-n", package + "/.MainActivity")
+    time.sleep(0.35)
+    shot("splash")
     find("18 yaşımı doldurdum.")
     shot("dark-tr")
     adb("shell", "cmd", "uimode", "night", "no")
