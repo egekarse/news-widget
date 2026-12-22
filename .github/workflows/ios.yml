@@ -41,10 +41,14 @@ jobs:
       - name: Unit tests
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetTests
       - name: Screenshots
-        if: ${{ !contains(github.event.head_commit.message, '[skip screens]') }}
-        run: bash tools/screenshots.sh
+        env:
+          SETS: ${{ contains(github.event.head_commit.message, '[full]') && 'main dark extra' || 'main' }}
+        if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip screens]') }}
+        timeout-minutes: 12
+        run: bash -x tools/screenshots.sh
       - name: The real widget on the Home Screen
         if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip widget]') }}
+        timeout-minutes: 10
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests
       - name: Publish the screenshots
         if: always()

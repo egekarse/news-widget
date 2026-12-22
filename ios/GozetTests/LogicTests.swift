@@ -120,6 +120,30 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(Feeds.googleURL(.turkiye, Topic.of("s:economy")!).contains("q=ekonomi%20when%3A2d"))
     }
 
+    func testSiteArticle() {
+        XCTAssertEqual(SiteArticle.api("https://www.merlininkazani.com/10-dakikalik-yeni-tomb-raider-oynanis-videosu-haber-265286")?.absoluteString,
+                       "https://www.merlininkazani.com/api/article/265286?includeBody=true")
+        XCTAssertEqual(SiteArticle.api("https://merlininkazani.com/unlu-twitch-yayincisi-haber-265285?utm_source=rss")?.absoluteString,
+                       "https://www.merlininkazani.com/api/article/265285?includeBody=true")
+        XCTAssertNil(SiteArticle.api("https://www.hurriyet.com.tr/gundem/haber-43423574"))
+        XCTAssertNil(SiteArticle.api("https://www.merlininkazani.com/oyun/haberler"))
+        XCTAssertNil(SiteArticle.api("https://evil.example/merlininkazani.com/x-265286"))
+        XCTAssertEqual(SiteArticle.html(#"{"bodyAvailable":true,"body":["<p>a</p>","<p>b</p>"]}"#), "<p>a</p><p>b</p>")
+        XCTAssertNil(SiteArticle.html(#"{"bodyAvailable":false,"body":["x"]}"#))
+    }
+
+    func testSettingsSurviveNewAndUnknownFields() throws {
+        let old = #"{"home":"SPAIN","topics":["SPORTS"],"breaking":false,"acceptedTerms":"2026-12-22","removed":1,"textScale":"bad"}"#
+        let s = try JSONDecoder().decode(AppSettings.self, from: Data(old.utf8))
+        XCTAssertEqual(s.home, .spain)
+        XCTAssertEqual(s.topics, ["SPORTS"])
+        XCTAssertFalse(s.breaking)
+        XCTAssertTrue(s.digest)
+        XCTAssertTrue(s.hasAccepted)
+        XCTAssertEqual(s.textScale, 1.0)
+        XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s)), s)
+    }
+
     func testSnapshotRoundTrip() {
         let s = Story(items: [a("Başlık", "Kaynak")])
         Store.saveSnapshot(.init(stories: [s], updated: Date(), region: .turkiye, topic: "TOP"))

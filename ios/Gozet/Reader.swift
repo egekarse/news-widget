@@ -58,6 +58,10 @@ enum Reader {
             let r = ReadResult.text(withLead(blocks(feed), a.image))
             if r.length > 300 { return r }
         }
+        if let api = SiteArticle.api(a.link), let json = await fetch(api), let html = SiteArticle.html(json), let doc = try? SwiftSoup.parse(html) {
+            let r = ReadResult.text(withLead(blocks(doc), a.image))
+            if r.length > 200 { return r }
+        }
         guard let url = URL(string: a.link), let html = await fetch(url), let doc = try? SwiftSoup.parse(html, a.link) else { return .unavailable }
         if isPaywalled(doc) { return .paywalled }
         if let d = try? doc.select("meta[property=og:description], meta[name=description]").first()?.attr("content")

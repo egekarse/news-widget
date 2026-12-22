@@ -61,6 +61,11 @@ struct RootView: View {
             .task {
                 let args = ProcessInfo.processInfo.arguments
                 if let i = args.firstIndex(of: "-topic"), i + 1 < args.count { screen = args[i + 1] }
+                if let i = args.firstIndex(of: "-outlet"), i + 1 < args.count,
+                   let p = (PUBLISHERS.values.flatMap { $0 } + TRADE_FEEDS.values.flatMap { $0 }).first(where: { $0.name == args[i + 1] }),
+                   let a = try? await Feeds.publisher(p).first {
+                    model.open(Story(items: [a]), topic: nil)
+                }
                 guard args.contains("-reader") else { return }
                 for _ in 0..<40 {
                     if case .stories(let s)? = model.feeds[model.key(region, Topic.top)], let first = s.first {

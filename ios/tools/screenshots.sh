@@ -13,23 +13,29 @@ shot() { sleep "${2:-3}"; xcrun simctl io "$SIM" screenshot "$OUT/$1.png" >/dev/
 TR=(-AppleLanguages "(tr)" -AppleLocale tr_TR)
 launch() { xcrun simctl terminate "$SIM" $ID 2>/dev/null; xcrun simctl launch "$SIM" $ID "$@" >/dev/null || echo "LAUNCH FAILED: $*"; }
 
-launch "${TR[@]}"; shot 01-welcome 8
-launch "${TR[@]}" -demo; shot 02-gundem 25
-for s in reader widget settings categories countries legal; do
-  launch "${TR[@]}" -demo "-$s"; shot "03-$s" $([ "$s" = reader ] || [ "$s" = widget ] && echo 30 || echo 6)
-done
-for t in FORYOU LATEST WORLD s:economy TECHNOLOGY; do
-  launch "${TR[@]}" -demo -topic "$t"; shot "04-${t//:/-}" 20
-done
-xcrun simctl ui "$SIM" appearance dark
-launch "${TR[@]}" -demo; shot 05-dark-gundem 20
-launch "${TR[@]}" -demo -reader; shot 05-dark-reader 25
-launch "${TR[@]}" -demo -widget; shot 05-dark-widget 25
-xcrun simctl ui "$SIM" appearance light
-xcrun simctl ui "$SIM" content_size accessibility-large
-launch "${TR[@]}" -demo; shot 06-large-text 20
-xcrun simctl ui "$SIM" content_size large
-launch -AppleLanguages "(en)" -AppleLocale en_US -demo; shot 07-english 20
-xcrun simctl spawn "$SIM" log show --last 15m --style compact --predicate 'process == "Gozet" AND messageType == fault' 2>/dev/null | tail -40 > "$OUT/faults.txt"
+has() { [[ " ${SETS:-main dark extra} " == *" $1 "* ]]; }
+
+if has main; then
+  launch "${TR[@]}"; shot 01-welcome 6
+  launch "${TR[@]}" -demo; shot 02-gundem 15
+  launch "${TR[@]}" -demo -reader; shot 03-reader 18
+  launch "${TR[@]}" -demo -widget; shot 03-widget 15
+  launch "${TR[@]}" -demo -settings; shot 03-settings 5
+  launch "${TR[@]}" -demo -outlet "Merlin’in Kazanı"; shot 03-merlin 12
+fi
+if has dark; then
+  xcrun simctl ui "$SIM" appearance dark
+  launch "${TR[@]}" -demo; shot 05-dark-gundem 12
+  launch "${TR[@]}" -demo -reader; shot 05-dark-reader 15
+  xcrun simctl ui "$SIM" appearance light
+fi
+if has extra; then
+  for s in categories countries legal; do launch "${TR[@]}" -demo "-$s"; shot "04-$s" 4; done
+  for t in FORYOU LATEST WORLD s:economy; do launch "${TR[@]}" -demo -topic "$t"; shot "04-${t//:/-}" 12; done
+  xcrun simctl ui "$SIM" content_size accessibility-large
+  launch "${TR[@]}" -demo; shot 06-large-text 12
+  xcrun simctl ui "$SIM" content_size large
+  launch -AppleLanguages "(en)" -AppleLocale en_US -demo; shot 07-english 12
+fi
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i gozet && { cp ~/Library/Logs/DiagnosticReports/*ozet* "$OUT/"; echo "CRASHED"; exit 1; }
 exit 0
