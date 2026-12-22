@@ -60,15 +60,12 @@ internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSet
         }
     }
     PreferenceGroup {
-        PreferenceLink(stringResource(R.string.manage_channels), stringResource(R.string.settings)) {
-            openNotificationSettings(context)
+        PreferenceToggle(stringResource(R.string.breaking_alerts), s.breaking, R.drawable.ic_bell) { v ->
+            edit { it.copy(breaking = v) }
         }
-    }
-    PreferenceGroup {
-        // No on/off switch here (Ege, Dec 22): each type has its own Android channel instead.
-        SectionTitle(stringResource(R.string.breaking_alerts))
-        Column {
+        AnimatedVisibility(s.breaking) {
             Column {
+                PreferenceDivider()
                 PreferenceEditor(stringResource(R.string.breaking_countries),
                     selectionSummary(s.breakingRegions.map { regionName(it) })) {
                     RegionPicker(s.breakingRegions) { regions -> edit { it.copy(breakingRegions = regions) } }
@@ -98,9 +95,13 @@ internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSet
         }
     }
     PreferenceGroup {
-        SectionTitle(stringResource(R.string.digest_title))
-        Column {
+        PreferenceToggle(stringResource(R.string.digest_title), daily, R.drawable.ic_feed,
+            stringResource(R.string.daily_description)) { v ->
+            edit { it.copy(digest = v, digestTimes = it.digestTimes.ifEmpty { AppSettings().digestTimes }) }
+        }
+        AnimatedVisibility(daily) {
             Column {
+                PreferenceDivider()
                 PreferenceChoice(stringResource(R.string.digest_country), listOf<Region?>(null) + COUNTRIES,
                     s.digestRegion, { if (it == null) stringResource(R.string.where_i_am) else regionName(it) },
                     marker = {

@@ -257,9 +257,7 @@ fun Preferences.appSettings(): AppSettings {
         readerFont = enumOr(this[AK.readerFont], d.readerFont),
         readerSpacing = enumOr(this[AK.readerSpacing], d.readerSpacing),
         readerTheme = enumOr(this[AK.readerTheme], d.readerTheme),
-        // Ege, Dec 22: notification types are switched off only in Android's channel settings, not in the
-        // app. Older copies that turned one off here get it back, so nobody stays silently opted out.
-        breaking = true,
+        breaking = this[AK.breaking] ?: d.breaking,
         breakingRegions = regionsOf(this[AK.breakingRegions])?.filterNot { it == Region.WORLD }
             ?.ifEmpty { listOf(home) } ?: d.breakingRegions,
         alertWords = lines(this[AK.alertWords]),
@@ -274,8 +272,8 @@ fun Preferences.appSettings(): AppSettings {
         alertTimes = lines(this[AK.alertTimes]).mapNotNull { it.toLongOrNull() },
         highlightTimes = lines(this[AK.highlightTimes]).mapNotNull { it.toLongOrNull() },
         askedNotif = this[AK.askedNotif] ?: false,
-        digest = true,
-        digestTimes = this[AK.digestTimes]?.split(',')?.mapNotNull { it.toIntOrNull()?.takeIf { time -> time in 0..1439 } }?.distinct()?.sorted()?.takeIf { it.isNotEmpty() } ?: d.digestTimes,
+        digest = this[AK.digest] ?: d.digest,
+        digestTimes = this[AK.digestTimes]?.split(',')?.mapNotNull { it.toIntOrNull()?.takeIf { time -> time in 0..1439 } }?.distinct()?.sorted() ?: d.digestTimes,
         digestRegion = if (this[AK.digestRegion] == Region.WORLD.name) home else COUNTRIES.find { it.name == this[AK.digestRegion] },
         lastDigestAt = this[AK.lastDigestAt] ?: 0L,
         lastSeen = this[AK.lastSeen] ?: 0L,
