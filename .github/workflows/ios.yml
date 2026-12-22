@@ -17,16 +17,6 @@ defaults:
   run:
     working-directory: ios
 jobs:
-  test:
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: bash tools/ci_setup.sh
-      - name: Build and unit tests
-        run: bash tools/xcb.sh test -destination "id=$SIM"
   archive:
     if: ${{ !contains(github.event.head_commit.message, '[skip archive]') }}
     runs-on: macos-26
@@ -38,8 +28,7 @@ jobs:
       - run: bash tools/ci_setup.sh
       - name: Release build for a real iPhone, as TestFlight gets it (unsigned)
         run: bash tools/archive.sh /tmp/Gozet.xcarchive 1
-  screens:
-    if: ${{ !contains(github.event.head_commit.message, '[skip screens]') }}
+  app:
     runs-on: macos-26
     timeout-minutes: 40
     permissions:
@@ -48,11 +37,15 @@ jobs:
       - uses: actions/checkout@v4
       - run: bash tools/ci_setup.sh
       - name: Build
-        run: LOCAL_SIGN=1 SCHEME=GozetUI bash tools/xcb.sh build-for-testing -destination "id=$SIM"
+        run: LOCAL_SIGN=1 bash tools/xcb.sh build-for-testing -destination "id=$SIM"
+      - name: Unit tests
+        run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetTests
       - name: Screenshots
+        if: ${{ !contains(github.event.head_commit.message, '[skip screens]') }}
         run: bash tools/screenshots.sh
       - name: The real widget on the Home Screen
-        run: LOCAL_SIGN=1 SCHEME=GozetUI bash tools/xcb.sh test-without-building -destination "id=$SIM"
+        if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip widget]') }}
+        run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests
       - name: Publish the screenshots
         if: always()
         run: |

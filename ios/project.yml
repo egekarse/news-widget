@@ -114,19 +114,13 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet.uitests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  GozetUI:
-    build:
-      targets:
-        Gozet: all
-        GozetUITests: [test]
-    test:
-      targets: [GozetUITests]
   Gozet:
     build:
       targets:
         Gozet: all
         GozetTests: [test]
+        GozetUITests: [test]
     test:
-      targets: [GozetTests]
+      targets: [GozetTests, GozetUITests]
     archive:
       config: Release

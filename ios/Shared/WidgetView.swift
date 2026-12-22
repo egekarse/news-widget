@@ -78,7 +78,7 @@ struct NewsWidgetView: View {
                 }
             }
             Spacer(minLength: 0)
-            if let data = entry.thumbs[st.picture], let img = UIImage(data: data) {
+            if let data = entry.thumbs[st.id], let img = UIImage(data: data) {
                 Image(uiImage: img).resizable().scaledToFill()
                     .frame(width: family == .systemMedium ? 34 : 44, height: family == .systemMedium ? 34 : 44)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -92,14 +92,16 @@ enum WidgetImages {
     static func thumbs(for stories: [Story]) async -> [String: Data] {
         await withTaskGroup(of: (String, Data?).self) { group in
             for st in stories {
-                let url = st.picture
+                // The story's picture, or the outlet's icon, as on Android.
+                let id = st.id
+                let url = st.picture.isEmpty ? st.lead.icon : st.picture
                 guard !url.isEmpty, let u = URL(string: url) else { continue }
                 group.addTask {
                     guard let (data, _) = try? await Feeds.session.data(from: u), let img = UIImage(data: data),
                           let small = img.preparingThumbnail(of: CGSize(width: 140, height: 140 * img.size.height / max(img.size.width, 1))) else {
-                        return (url, nil)
+                        return (id, nil)
                     }
-                    return (url, small.jpegData(compressionQuality: 0.8))
+                    return (id, st.picture.isEmpty ? small.pngData() : small.jpegData(compressionQuality: 0.8))
                 }
             }
             var out: [String: Data] = [:]
