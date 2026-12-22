@@ -12,7 +12,9 @@ enum GoogleLinks {
         guard isGoogle(link) else { return link }
         if let hit = cacheLock.withLock({ cache[link] }) { return hit }
         guard let id = Rx(#"/articles/([^?/]+)"#).find(link)?[1] else { return nil }
-        guard let url = oldStyle(id) ?? (await newStyle(id)) else { return nil }
+        var found = oldStyle(id)
+        if found == nil { found = await newStyle(id) }
+        guard let url = found else { return nil }
         cacheLock.withLock { cache[link] = url }
         return url
     }
