@@ -39,7 +39,7 @@ internal suspend fun submitFeedback(issue: Boolean, message: String, id: UUID, r
     val data = feedbackData(issue, message) ?: return false
     return withTimeoutOrNull(15_000) {
         try {
-            FirebaseFirestore.getInstance().collection("feedback").document(id.toString()).set(data).await()
+            AiSummary.legacyAuth { FirebaseFirestore.getInstance().collection("feedback").document(id.toString()).set(data).await() }
             true
         } catch (e: FirebaseFirestoreException) {
             if (retry && e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) true else throw e
