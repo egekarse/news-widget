@@ -1,4 +1,4 @@
-# Gözet: Özet Haber ve Gündem
+# Gözet: Haber ve Gündem Özeti
 
 **Gündemin özü.** · Aegean Works
 

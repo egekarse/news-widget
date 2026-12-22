@@ -16,4 +16,4 @@ Run `python3 scripts/audit-gozet.py` from the root. The two launcher layers and 
 
 The Android wordmark crops the 250 × 130 source to (20, 34, 208, 64). The artwork bounds in that viewport are approximately x 1.62–204.54 and y 2.53–61.88. The type baseline is y 61, the symbol reaches y 61.44. The image renders at 130 × 40 dp. The adaptive foreground fits x 30.93–77.07 and y 31.38–76.62 within 108 × 108. The furthest corner of that bounding box is under 33 units from the centre. The notification mark is white on transparency, in a 100 × 100 viewport at 24 dp.
 
-Store title **Gözet: Özet Haber ve Gündem** · Slogan **Gündemin özü.** · Publisher **Aegean Works**.
+Store title **Gözet: Haber ve Gündem Özeti** · Slogan **Gündemin özü.** · Publisher **Aegean Works**.

@@ -4,7 +4,7 @@ Ege bunları Play Console'a kendisi girer. Beyan ve onay adımları onundur. Huk
 
 ## Mağaza metni · Türkçe
 
-- **Uygulama adı (30):** Gözet: Özet Haber ve Gündem
+- **Uygulama adı (30):** Gözet: Haber ve Gündem Özeti
 - **Kısa açıklama (80):** Gündemin özü: önemli haberler, yapay zekâ özetleri ve ana ekran widget'ı.
 - **Tam açıklama:**
 

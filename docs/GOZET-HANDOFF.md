@@ -73,7 +73,7 @@ Bu değişiklikler [Gözet 142](https://github.com/egekarse/news-widget/releases
 
 ## Marka ve ilk sürüm
 
-- **Gözet: Özet Haber ve Gündem** · **Gündemin özü.** · **Aegean Works**. Uygulama etiketi Gözet. Günlük bülten Günün Özeti, İngilizcede Gözet Daily.
+- **Gözet: Haber ve Gündem Özeti** · **Gündemin özü.** · **Aegean Works**. Uygulama etiketi Gözet. Günlük bülten Günün Özeti, İngilizcede Gözet Daily.
 - A2 V4 konseptinde ilk harf G simgesi, kalan dört harf özet. Palette #111317, #F4F1EA ve #EB4E2D var. İki kelime işareti, adaptive foreground, monochrome ve bildirim geometrileri SVG’lerle örtüşüyor. Android wordmark 208 × 64 viewport, 130 × 40 dp. Eski 11 Legacy SVG, 741d734 ile aynı. Orijinal A2 V4 ZIP çalışma alanında yok. Yeniden oluşturulan kitin orijinal dışa aktarımla birebir eşitliği açık.
 - İlk sürüm ücretsiz ve reklamsız. AdMob, UMP, abonelik akışı ve bunların iki dildeki dört belgesi ücretsiz pakete girmiyor. Gelecek kodu korunuyor. Özel alan adı alınmadı. Barındırma için yeni onay gerekiyor.
 
