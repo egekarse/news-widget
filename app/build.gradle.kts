@@ -22,7 +22,7 @@ require(feedbackDeployment.isEmpty() || feedbackDeployment.matches(Regex("[A-Za-
 
 // Leave sharing on the original URL until both Hosting and the public store listing are live.
 val articleHost = providers.gradleProperty("articleHost")
-    .orElse(providers.environmentVariable("KESIT_ARTICLE_HOST")).getOrElse("")
+    .orElse(providers.environmentVariable("KESIT_ARTICLE_HOST")).getOrElse("gozet.web.app")
 require(articleHost.isEmpty() || articleHost.matches(Regex("""[a-z0-9][a-z0-9-]{1,28}[a-z0-9]\.web\.app""")))
 
 // The launch edition ships without advertising, consent or subscription SDKs.
