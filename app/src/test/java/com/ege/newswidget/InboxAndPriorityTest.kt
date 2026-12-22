@@ -150,4 +150,48 @@ class InboxAndPriorityTest {
         val ranked = Gundem.rank(other.take(1) + konya.take(1), other.drop(1) + konya.drop(1), now)
         assertTrue(ranked.first().title.startsWith("Konya"))
     }
+
+    private fun varied(headline: String) = listOf(headline, "Son dakika: " + headline, headline + ", ekipler bölgede")
+        .mapIndexed { i, title -> Article(title, "https://example.org/v$i", "Yayın $i", now) }
+
+    @Test fun localTurkishEventsAlertWhenSeveralOutletsReportThem() {
+        for (headline in listOf(
+            "Askeri kargo uçağı düştü",
+            "Kayseri'de eğitim uçağı düştü",
+            "Ankara-İstanbul otoyolunda zincirleme kaza",
+            "Bolu Dağı'nda tır devrildi, yol trafiğe kapandı",
+            "Hatay'da 2 asker şehit oldu",
+            "Antalya'da orman yangını: 3 mahalle tahliye edildi",
+            "İstanbul Boğazı gemi trafiğine kapatıldı",
+            "Metro istasyonunda izdiham: çok sayıda yaralı var",
+            "Fabrikada kimyasal sızıntı, işçiler hastaneye kaldırıldı",
+            "Kar nedeniyle Erzurum il genelinde okullar tatil edildi",
+            "Belediye başkanı Ahmet Yılmaz gözaltına alındı",
+            "Türkiye genelinde internet erişiminde sorun yaşanıyor",
+            "Borsa İstanbul'da devre kesici devreye girdi",
+            "Dolar rekor kırdı, 45 lirayı aştı",
+            "Sabiha Gökçen Havalimanı uçuşlara kapatıldı",
+            "Ankara'da apartmanda doğalgaz patlaması",
+            "Okulda silahlı saldırı: öğrenciler tahliye edildi",
+        )) assertEquals(headline, 1, alerts(varied(headline)).size)
+    }
+
+    @Test fun routineLocalReportsStayQuiet() {
+        for (headline in listOf(
+            "Bakan Yerlikaya: emniyet müdürü görevden alındı",
+            "Belediye başkan yardımcısı gözaltına alındı",
+            "Ankara'da elektrik kesintisi yaşanacak",
+            "Borsa güne düşüşle başladı",
+            "Kadıköy'de silahlı saldırı: 1 yaralı",
+            "Bakan yardımcısı görevden alındı",
+        )) assertTrue(headline, alerts(varied(headline)).isEmpty())
+        // A single outlet is still not enough for the broad events.
+        assertTrue(alerts(varied("Hatay'da 2 asker şehit oldu").take(1)).isEmpty())
+    }
+
+    @Test fun anyMinisterResigningIsADecision() {
+        assertEquals(1, alerts(reports("Ticaret Bakanı Ömer Bolat istifa etti", 2)).size)
+        assertTrue(AlertPriority.decisive("Adalet Bakanı Yılmaz Tunç görevden alındı"))
+        assertFalse(AlertPriority.decisive("İçişleri Bakanının görevden alındığı iddiası yalanlandı"))
+    }
 }

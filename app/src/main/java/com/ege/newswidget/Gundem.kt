@@ -22,6 +22,7 @@ object Gundem {
             if (c.isUpperCase()) upper++
         }
         val shouting = letters > 14 && upper > letters * 0.6
+        if (AlertPriority.overridesFiller(title)) return false
         return shouting || FILLER.containsMatchIn(title) || QUESTION.containsMatchIn(title) || SEO_TAIL.containsMatchIn(title)
     }
 

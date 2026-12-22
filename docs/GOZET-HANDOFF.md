@@ -1,5 +1,14 @@
 # Gözet devir notu
 
+## Son dakika listesi genişledi · 22 Aralık 2026
+
+Ege'nin seçimiyle eklendi (`AlertPriority.kt`):
+- Karar grubuna (2 kaynak): herhangi bir bakanın istifası ya da görevden alınması. Bakanın duyurduğu başka bir görevden alma sayılmaz.
+- Büyük gelişme grubuna: askeri, kargo ve eğitim uçakları dahil her uçak ve helikopter düşmesi; pistten çıkma, kaza kırım, yangın ya da bomba ihbarıyla acil iniş.
+- Afet grubuna (Gündem'de de öne çıkar): doğalgaz, tüp ve bina patlaması, maden kazası ve mahsur kalma, yangında can kaybı, zincirleme kaza, tır ve tanker kazası, 3 ve üstü ölümlü kaza.
+- Yerel olaylar (3 kaynak ve ön sayfa veya iki son dakika etiketi): orman yangınında ve yerleşimde tahliye, okul, cami, adliye gibi yerlerde silahlı saldırı ve çok ölümlü saldırı, rehine, suikast, ülke genelinde elektrik ya da internet kesintisi, borsada devre kesici ve sert düşüş, dolarda ani sıçrama, şehit haberleri ve sınırda çatışma, havalimanı ve uçuşların kapanması, Boğaz ve köprülerin kapanması, izdiham, cezaevi isyanı, toplu zehirlenme ve kimyasal sızıntı, il genelinde kar tatili ve yol kapanması, belediye başkanı, milletvekili ve eski bakan gözaltısı.
+- Ülke çapında kesinti ve borsa çöküşü artık "dolgu haber" filtresine takılmıyor.
+
 ## Okuyucu üst bilgisi · 22 Aralık 2026
 
 - "Alternatif kaynak" yazısı kaynak adları harfi harfine farklı olduğunda da çıkıyordu (Google Haberler ve yayının kendi akışı aynı yayını farklı yazabiliyor). Artık `Gundem.sourceKey` ile karşılaştırılıyor ve yalnızca metin gerçekten başka bir yayından geldiğinde "X açılamadı, aynı haber Y üzerinden gösteriliyor" yazıyor.

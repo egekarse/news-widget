@@ -23,13 +23,17 @@ internal object AlertPriority {
             """(?:asgari ücret|en düşük emekli maaşı).{0,42}(?:lira oldu|liraya yükseldi|olarak belirlendi)|""" +
             """(?:genel seçim|cumhurbaşkanlığı seçimi|başkanlık seçimi|referandum).{0,45}(?:kazandı|sonuçlandı|kesinleşti)|""" +
             """(?:cumhurbaşkanı|başbakan|hükümet)\b.{0,32}(?:istifa etti|görevden alındı|hayatını kaybetti)|""" +
+            // The minister is the subject, not someone a minister announced ("Bakan X: müdür görevden alındı").
+            """(?<!\p{L})bakan(?:ı)?(?!\p{L})(?! yardımcı)(?:(?!müdür|vali|kaymakam|başhekim|rektör|başkan)[^:]){0,40}""" +
+            """(?:istifa etti|görevden alındı)(?!\p{L})|""" +
             """(?:ticaret anlaşması|made in eu|gümrük birliği|ab üyelik).{0,40}(?:askıya alındı|iptal edildi|yürürlüğe girdi)|""" +
             """(?:central bank|fed\b|ecb\b).{0,32}(?:cuts|raises|holds) (?:interest )?rates"""
     )
     private val major = Regex(
         """(?:tbmm|meclis genel kurulu|anayasa mahkemesi|ysk|bm güvenlik konseyi).{0,60}(?:kabul edildi|iptal etti|karar verdi|onayladı)|""" +
             """erken seçim kararı|yaptırım paketi|anayasa değişikliği|askeri harekât|sınır ötesi operasyon|""" +
-            """(?:yolcu uçağı|helikopter) düştü|(?:hava|füze) saldırısı|(?:can kaybı|ölü sayısı).{0,24}yükseldi|""" +
+            """(?:uçağı|uçak|helikopteri?|jeti?) düştü|(?:uçağı|uçak).{0,40}(?:pistten çıktı|kaza kırıma uğradı|gövde üstü)|""" +
+            """acil iniş.{0,40}(?:yangın|alev|duman|motor arızası|bomba)|(?:yangın|alev|duman|motor arızası|bomba ihbarı).{0,40}acil iniş|(?:hava|füze) saldırısı|(?:can kaybı|ölü sayısı).{0,24}yükseldi|""" +
             """(?:[1-9]\d+ kişi (?:öldü|hayatını kaybetti))|(?:başkent|ülke geneli).{0,24}(?:patlama|alarm)|""" +
             """(?:election results|resigns|missile strike|plane crash|wins election)"""
     )
@@ -41,6 +45,11 @@ internal object AlertPriority {
             """göçük (?:meydana geldi|oluştu)|enkaz altında kal|""" +
             """(?:maden ocağında|madende|rafineride|limanda|tersanede).{0,30}(?:patlama|yangın|grizu|göçük)|""" +
             """(?:fabrikada|tesiste).{0,30}patlama|""" +
+            """(?:doğal ?gaz|tüp|kazan) patlaması|(?:binada|apartmanda|evde|restoranda|iş yerinde).{0,20}patlama|""" +
+            """maden kazası|maden ocağında.{0,30}mahsur|""" +
+            """yangın(?:da|ında)?.{0,40}(?:hayatını kaybetti|öldü|can kaybı)|""" +
+            """zincirleme kaza|(?:(?<!\p{L})tır(?!\p{L})|kamyon|akaryakıt tankeri).{0,30}(?:kaza|çarpış|devril|daldı)|""" +
+            """kaza.{0,50}""" + "(?:[3-9]|[1-9]\\d+|üç|dört|beş|altı|yedi|sekiz|dokuz|on)" + """ kişi (?:öldü|hayatını kaybetti)|""" +
             """tren kazası|(?:yolcu treni|hızlı tren|tren).{0,20}(?:raydan çıktı|çarpıştı|devrildi)|""" +
             """yolcu otobüsü.{0,24}(?:devrildi|şarampole|uçuruma)|""" +
             """(?:feribot|yolcu gemisi|gemi|yolcu teknesi|tekne).{0,20}(?:battı|alabora)|""" +
@@ -50,6 +59,36 @@ internal object AlertPriority {
     )
 
     fun disaster(title: String) = disasterWords.containsMatchIn(Breaking.norm(title))
+
+    private val count = """(?:[2-9]|[1-9]\d+|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)"""
+
+    // Events in Türkiye that rarely fit the vocabularies above. Security, public order, transport,
+    // utilities and markets; each names the event at a scale that matters beyond one street.
+    private val localWords = Regex(
+        """orman yangını.{0,60}(?:tahliye|evlere|köye|mahalleye|yerleşim)|""" +
+            """(?:köy|köyler|mahalle|mahalleler|site|ilçe|yerleşim yerleri|evler)(?:i|ler)?.{0,30}tahliye edil|""" +
+            """(?:okulda|okula|camide|kafede|adliyede|karakola|kalabalığa|düğünde|hastanede).{0,24}silahlı saldırı|""" +
+            """silahlı saldırı.{0,50}""" + count + """ kişi (?:öldü|hayatını kaybetti)|rehin (?:alındı|aldı)|rehine|""" +
+            """suikast(?:a|ı|e)? (?:uğradı|düzenlendi|girişimi)|suikastte (?:öldü|hayatını kaybetti)|""" +
+            """(?:türkiye|ülke) genelinde.{0,40}(?:elektrik|internet|erişim).{0,30}(?:kesinti|kesildi|sorun)|""" +
+            """(?:büyük|ülke çapında|ülke genelinde) (?:elektrik|internet) kesintisi|""" +
+            """devre kesici|(?:borsa|bist ?100|borsa istanbul).{0,40}(?:sert düş|çöktü|yüzde [5-9]|%\s?[5-9])|""" +
+            """(?:dolar|euro|döviz kuru).{0,30}(?:fırladı|sert yükseldi|rekor kırdı|tarihi zirve)|""" +
+            """şehit (?:oldu|düştü)|şehidimiz|şehit haberi|sınırda çatışma|""" +
+            """havaliman[ıi].{0,30}(?:kapandı|kapatıldı|uçuşa kapat)|uçuşlar (?:iptal edildi|durduruldu)|""" +
+            """boğaz.{0,30}(?:gemi trafiğine|trafiğe) kapat|köprü(?:ler)?.{0,20}trafiğe kapat|""" +
+            """izdiham|cezaevinde isyan|cezaevi isyanı|""" +
+            """toplu zehirlen|kimyasal (?:madde )?sızıntı|(?:amonyak|klor|gaz) sızıntısı.{0,40}tahliye|""" +
+            """(?:il genelinde|tüm ilde|[1-9]\d* ilde).{0,40}(?:okullar tatil|eğitime ara)|""" +
+            """(?:kar|tipi|fırtına|çığ).{0,40}(?:köy yolu|kara ?yolu|otoyol).{0,20}(?:ulaşıma )?kapan|""" +
+            """(?:belediye başkanı|milletvekili|eski bakan)(?! yardımcı).{0,40}gözaltına alındı(?!\p{L})"""
+    )
+
+    fun local(title: String) = localWords.containsMatchIn(Breaking.norm(title))
+
+    /** A nationwide outage or a market crash is news, unlike the daily outage notices and market openings. */
+    private val beyondFiller = Regex("""(?:türkiye|ülke) genelinde|ülke çapında|devre kesici|sert düş|çöktü""")
+    fun overridesFiller(title: String) = beyondFiller.containsMatchIn(Breaking.norm(title))
 
     fun decisive(title: String): Boolean {
         val text = Breaking.norm(title)
@@ -87,7 +126,9 @@ internal object AlertPriority {
         if (!leading && (settings.sensitivity == Sensitivity.LOW ||
                 Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) < 2)) return emptyList()
         if (reports.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size < 2) return emptyList()
-        val significant = reports.filter { decisive(it.title) || major.containsMatchIn(Breaking.norm(it.title)) || disaster(it.title) }
+        val significant = reports.filter {
+            decisive(it.title) || major.containsMatchIn(Breaking.norm(it.title)) || disaster(it.title) || local(it.title)
+        }
         if (Gundem.sourceCount(significant) >= (if (leading) 2 else 3)) return significant
         // Do not make overseas editions depend solely on Turkish and English vocabulary.
         if (leading && language != "tr" && language != "en" && Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) >= 2)
