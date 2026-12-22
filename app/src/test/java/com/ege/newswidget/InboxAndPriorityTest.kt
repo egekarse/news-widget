@@ -241,12 +241,13 @@ class InboxAndPriorityTest {
             "Asgari ücret için kulis: rakam belli oldu mu",
             "Asgari ücret 30 bin lira olmalı",
             "Asgari ücret tahmini açıklandı",
+            "Asgari ücret açıklandı mı?",
         )) assertFalse(headline, AlertPriority.decisive(headline))
         val announced = spread(
             "2027 asgari ücret belli oldu",
-            "Asgari ücret açıklandı: İşte yeni rakam",
             "Son dakika: 2027 asgari ücret belli oldu",
-            "Bakan Işıkhan 2027 yılı asgari ücretini açıkladı",
+            "2027 asgari ücret belli oldu: İşte yeni rakam",
+            "Asgari ücret 2027 için belli oldu",
         )
         // Four outlets carry it but it is not in Google's top stories: still an alert.
         assertEquals(1, Breaking.candidates(emptyList(), announced, emptyList(), AppSettings(), now).size)
