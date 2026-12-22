@@ -252,4 +252,18 @@ class InboxAndPriorityTest {
         // Four outlets carry it but it is not in Google's top stories: still an alert.
         assertEquals(1, Breaking.candidates(emptyList(), announced, emptyList(), AppSettings(), now).size)
     }
+
+    @Test fun clustersTheAnnouncementApartFromMeetingsAndRumours() {
+        fun same(a: String, b: String) = Breaking.sameStory(Breaking.words(a), Breaking.words(b))
+        val bbc = "Yeni asgari ücret 36 bin 521 lira oldu"
+        val halk = "Son Dakika | Bakan Işıkhan açıkladı: 2027 için asgari ücret belli oldu"
+        val diken = "Asgari ücret belli oldu: 36 bin 521 lira"
+        assertTrue(same(bbc, halk)); assertTrue(same(bbc, diken)); assertTrue(same(halk, diken))
+        assertTrue(same("Asgari ücrette 3. toplantı başladı", "Asgari Ücret Tespit Komisyonu toplandı"))
+        assertFalse(same(bbc, "Asgari Ücret Tespit Komisyonu toplandı"))
+        assertFalse(same(bbc, "Kulis: Yeni asgari ücret için rakam verildi"))
+        assertFalse(same("Asgari ücret 36.521 lira oldu", "Asgari ücret 40.000 lira oldu"))
+        assertTrue(same("Asgari ücret 36.521 lira oldu", bbc))
+    }
 }
+

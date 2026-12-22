@@ -83,6 +83,23 @@ object Breaking {
         return places.mapTo(mutableSetOf("mag:" + match.groupValues[1].replace(',', '.'))) { "place:$it" }
     }
 
+    // "36 bin 521 lira", "36.521 TL" and "36521" are the same figure; years are not amounts.
+    private val thousands = Regex("""(?<![\d.,])(\d{1,3})\s*bin\s*(\d{3})(?!\d)""")
+    private val grouped = Regex("""(?<![\d.,])\d{1,3}(?:[.,]\d{3})+(?!\d)""")
+    private val plain = Regex("""(?<![\d.,])\d{4,}(?![\d.,])""")
+    private fun amounts(text: String): Set<String> = buildSet {
+        thousands.findAll(text).forEach { add("num:" + (it.groupValues[1].toInt() * 1000 + it.groupValues[2].toInt())) }
+        grouped.findAll(text).forEach { add("num:" + it.value.filter(Char::isDigit).trimStart('0')) }
+        plain.findAll(text).forEach { m -> m.value.toLongOrNull()?.takeUnless { it in 1900..2099 }?.let { add("num:$it") } }
+    }
+
+    // The stage of a running story: a meeting, a rumour and the announcement are different alerts.
+    private val stages = listOf(
+        "announced" to Regex("belli oldu|açıklandı|açıkladı|lira oldu|liraya yükseldi|olarak belirlendi"),
+        "meeting" to Regex("toplan"),
+        "rumor" to Regex("kulis|iddia"),
+    )
+
     /** Keep short organisation names as anchors, even when the rest of the title is rephrased. */
     fun words(title: String): Set<String> {
         val text = norm(title)
@@ -90,6 +107,8 @@ object Breaking {
             .filter { (it.length >= 4 || it in shortNames) && it !in STOP }
             .map { if (it.startsWith("kurultay")) "kongre" else it.take(6) }.toMutableSet()
         words += quakeTerms(text)
+        words += amounts(text)
+        for ((kind, pattern) in stages) if (pattern.containsMatchIn(text)) words += "ev:$kind"
         if ("kongre" in words) {
             val date = calendarDate.find(text)?.value
             if ("tarihi" in words || date != null) words += "kongre-date"
@@ -129,7 +148,15 @@ object Breaking {
             if (firstDate != null && secondDate != null && firstDate != secondDate) return false
             if ("kongre-date" in common && organisers.isNotEmpty() && organisers == other) return true
         }
-        if (common.count { it !in boilerplate } < 2) return false
+        val stageA = a.filterTo(HashSet()) { it.startsWith("ev:") }
+        val stageB = b.filterTo(HashSet()) { it.startsWith("ev:") }
+        if (stageA.isNotEmpty() && stageB.isNotEmpty() && stageA.none { it in stageB }) return false
+        val amountA = a.filterTo(HashSet()) { it.startsWith("num:") }
+        val amountB = b.filterTo(HashSet()) { it.startsWith("num:") }
+        if (amountA.isNotEmpty() && amountB.isNotEmpty() && amountA.none { it in amountB }) return false
+        val core = common.count { it !in boilerplate && !it.startsWith("ev:") && !it.startsWith("num:") }
+        if (core >= 1 && amountA.any { it in amountB }) return true
+        if (core < 2) return false
         val ratio = common.size.toDouble() / (a.size + b.size - common.size)
         return common.size >= 4 || (common.size >= 3 && ratio >= 0.2) || ratio >= 0.33
     }
