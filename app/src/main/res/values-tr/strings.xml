@@ -164,7 +164,7 @@
     <string name="reader_alternative">%1$s açılamadı, aynı haber %2$s üzerinden gösteriliyor</string>
     <string name="open_pressreader">PressReader\'ı aç</string>
     <string name="show_images">Listelerde görseller</string>
-    <string name="show_thumbs">Görseller (yoksa kaynağın simgesi)</string>
+    <string name="show_thumbs">Haber görselleri</string>
     <string name="reading_mode">Okuma modu</string>
     <string name="article_view">Haber</string>
     <string name="reading_default">Okuyucuda yalnızca metin göster</string>
