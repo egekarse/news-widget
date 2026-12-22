@@ -255,7 +255,7 @@ object Account {
         val u = auth().currentUser ?: return
         if (u.isAnonymous || !u.isEmailVerified && !usesGoogle(u)) return
         val state = ctx.getSharedPreferences("account_sync", Context.MODE_PRIVATE)
-        if (signingIn) state.edit().putBoolean("restore_first", true).apply()
+        if (signingIn) state.edit().putBoolean("restore_first", true).remove("uploaded_${u.uid}").apply()
         writes.withLock {
             check(auth().currentUser?.uid == u.uid)
             if (deletionPending(ctx)) return@withLock
@@ -268,11 +268,11 @@ object Account {
                 }
                 if (restored) return@withLock
             }
-            withContext(Dispatchers.IO) { upload(ctx, u.uid) }
+            withContext(Dispatchers.IO) { upload(ctx, u.uid, state) }
         }
     }
 
-    private suspend fun upload(ctx: Context, uid: String) {
+    private suspend fun upload(ctx: Context, uid: String, state: android.content.SharedPreferences) {
         val prefs = ctx.appStore.data.first().asMap()
         val settings = JSONObject()
         prefs.forEach { (k, v) ->
@@ -281,6 +281,9 @@ object Account {
             settings.put(k.name, JSONObject().put("t", tag).put("v", v.toString()))
         }
         val learned = Interests.snapshot(ctx)
+        // Most changes are local-only (read marks, notification times): skip the write when nothing synced changed.
+        val fingerprint = (settings.toString() + "|" + learned.toString()).hashCode()
+        if (state.getInt("uploaded_$uid", 0) == fingerprint && state.contains("uploaded_$uid")) return
         val now = System.currentTimeMillis()
         check(auth().currentUser?.uid == uid)
         doc(uid).set(
@@ -288,6 +291,7 @@ object Account {
             SetOptions.merge(),
         ).await()
         if (auth().currentUser?.uid == uid) lastSync.value = now
+        state.edit().putInt("uploaded_$uid", fingerprint).apply()
     }
 
     /** Puts the user's saved settings on this phone. False if there's nothing saved yet. */
