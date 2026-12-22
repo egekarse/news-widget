@@ -558,4 +558,5 @@
     <string name="widget_preview_3">Tap a story to open it in the reader</string>
     <string name="widget_preview_meta">Source · 5 min ago</string>
     <string name="widget_preview_time">Updated 9:41 AM</string>
+    <string name="widget_refreshing">Updating…</string>
 </resources>

@@ -205,6 +205,8 @@ object Keys {
     val showThumbs = booleanPreferencesKey("show_thumbs")
     val title = stringPreferencesKey("title")
     val updatedAt = longPreferencesKey("updated_at")
+    /** When a refresh started, so the widget can say it is updating until new headlines arrive. */
+    val refreshing = longPreferencesKey("refreshing")
     val error = stringPreferencesKey("error")
     fun items(r: Region) = stringPreferencesKey(if (r == Region.WORLD) "items_world_category" else "items_${r.name}")
 }

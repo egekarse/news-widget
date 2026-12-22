@@ -35,6 +35,7 @@ import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
@@ -151,7 +152,9 @@ private fun WidgetContent(appWidgetId: Int) {
             // Update time on the left, the wordmark in the middle, buttons on the right. Both sides take
             // the same width, so the wordmark stays centred.
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val refreshing = prefs[Keys.refreshing]?.let { System.currentTimeMillis() - it in 0..120_000L } == true
                 val status = when {
+                    refreshing -> context.getString(R.string.widget_refreshing)
                     updated == null -> context.getString(R.string.loading)
                     else -> context.getString(R.string.updated_at, DateFormat.getTimeFormat(context).format(Date(updated))) +
                         if (error != null) " · " + context.getString(R.string.offline) else ""
@@ -294,6 +297,9 @@ private fun IconButton(res: Int, label: String, tint: ColorProvider, action: Act
 
 class RefreshAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        // Say "updating" straight away; the worker clears it when the new headlines are in.
+        updateAppWidgetState(context, glanceId) { it[Keys.refreshing] = System.currentTimeMillis() }
+        NewsWidget().update(context, glanceId)
         Refresh.now(context, GlanceAppWidgetManager(context).getAppWidgetId(glanceId))
     }
 }

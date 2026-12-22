@@ -1,5 +1,10 @@
 # Gözet devir notu
 
+## Widget yenileme · 22 Aralık 2026
+
+- Yenile'ye basınca saat yaklaşık 30 saniye eski kalıyordu. Nedenleri: widget yeni başlıkları ve saati ancak bütün küçük görseller indikten sonra çiziyordu; ülkeler ve kategoriler sırayla indiriliyordu; dokunuşta hiçbir işaret yoktu.
+- Şimdi dokunur dokunmaz "Güncelleniyor…" görünür, ülkeler ve kategoriler paralel iner, başlıklar ve saat hemen çizilir, görseller ardından gelir. Otomatik yenileme 30 dakikadan 15 dakikaya indi (Android'in alt sınırı). Uygulamadan çıkınca widget yenilenir (`MainActivity.onStop`).
+
 ## Afet bildirimleri · 22 Aralık 2026
 
 - Konya'da 5 katlı binanın çöktüğü haber (22 Aralık 00.10) birçok kaynakta çıktığı halde bildirim gitmedi ve Gündem'de "Diğer gelişmeler"e düştü. Nedeni: son dakika seçimi yalnızca deprem, karar ve sınırlı bir "büyük olay" sözlüğünü tanıyordu; bina çökmesi orada yoktu. Ayrıca "arama kurtarma çalışmaları sürüyor" ekli ilk haberler takip haberi sayılıp eleniyordu.

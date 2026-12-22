@@ -270,8 +270,11 @@ object Feeds {
 
     /** Takes articles from each topic in turn, skipping repeats. */
     suspend fun fetchMix(r: Region, topicIds: List<String>, count: Int, international: Boolean = false, keep: (Article) -> Boolean = { true }): List<Article> {
-        val lists = topicIds.mapNotNull { topicOf(it) }.map { t ->
-            fresh(runCatching { fetchTopic(r, t, international) }.getOrDefault(emptyList()), keep = count)
+        // Topics download side by side, so the widget waits for the slowest feed rather than their sum.
+        val lists = kotlinx.coroutines.coroutineScope {
+            topicIds.mapNotNull { topicOf(it) }.map { t ->
+                async { fresh(runCatching { fetchTopic(r, t, international) }.getOrDefault(emptyList()), keep = count) }
+            }.awaitAll()
         }
         check(lists.any { it.isNotEmpty() }) { "No news for ${r.name}" }
         val out = LinkedHashMap<String, Article>()

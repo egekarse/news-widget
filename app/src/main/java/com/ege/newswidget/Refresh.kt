@@ -17,6 +17,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
@@ -37,8 +39,8 @@ object Refresh {
     }
 
     fun schedule(context: Context) {
-        // Every 30 minutes; UPDATE moves phones that had the hourly schedule onto this one.
-        val req = PeriodicWorkRequestBuilder<RefreshWorker>(30, TimeUnit.MINUTES).setConstraints(net).build()
+        // Every 15 minutes, the shortest period Android allows; UPDATE moves phones on the older schedules onto it.
+        val req = PeriodicWorkRequestBuilder<RefreshWorker>(15, TimeUnit.MINUTES).setConstraints(net).build()
         WorkManager.getInstance(context)
             .enqueueUniquePeriodicWork("refresh_hourly", ExistingPeriodicWorkPolicy.UPDATE, req)
     }
@@ -58,13 +60,19 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         val app = ctx.appStore.data.first().appSettings()
         for (id in ids) {
             val s = getAppWidgetState(ctx, PreferencesGlanceStateDefinition, id).widgetSettings()
-            val results = s.sections.associateWith { r ->
-                runCatching { Feeds.fetchMix(r, s.topicsFor(r), s.count, app.international) {
-                    it.source !in app.muted && !Classify.hidden(it, s.topics)
-                } }
+            // Countries are fetched side by side, so a widget with several takes as long as the slowest one.
+            val results = coroutineScope {
+                s.sections.map { r ->
+                    r to async {
+                        runCatching { Feeds.fetchMix(r, s.topicsFor(r), s.count, app.international) {
+                            it.source !in app.muted && !Classify.hidden(it, s.topics)
+                        } }
+                    }
+                }.associate { (r, job) -> r to job.await() }
             }
             updateAppWidgetState(ctx, id) { p ->
                 results.forEach { (r, res) -> res.getOrNull()?.let { p[Keys.items(r)] = encode(it) } }
+                p.remove(Keys.refreshing)
                 if (results.values.all { it.isSuccess }) {
                     p[Keys.updatedAt] = System.currentTimeMillis()
                     p.remove(Keys.error)
@@ -72,11 +80,13 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
                     p[Keys.error] = "offline"
                 }
             }
+            // Show the new headlines and time at once; pictures follow when they have downloaded.
+            NewsWidget().update(ctx, id)
             if (s.showThumbs) {
                 val all = results.values.mapNotNull { it.getOrNull() }.flatten()
                 withContext(Dispatchers.IO) { Thumbs.fetch(ctx, all, all.map { Thumbs.urlFor(it) }.toSet()) }
+                NewsWidget().update(ctx, id)
             }
-            NewsWidget().update(ctx, id)
         }
         return Result.success()
     }
