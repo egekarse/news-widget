@@ -19,6 +19,30 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         e.tap()
     }
 
+    func testAlertsArriveAndOpenTheStory() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "-alerts"]
+        app.launch()
+        tap(board.buttons["Allow"].firstMatch, "allow", wait: 40)
+        sleep(3)
+        shot("09-breaking")
+        sleep(6)
+        shot("09-digest")
+        let banner = board.otherElements["NotificationShortLookView"].firstMatch
+        if !banner.waitForExistence(timeout: 1) {
+            // Banners go away after a few seconds: open Notification Centre instead.
+            XCUIDevice.shared.press(.home)
+            let top = board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0))
+            top.press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
+            sleep(2)
+            shot("09-centre")
+        }
+        tap(banner, "notification")
+        XCTAssertTrue(app.navigationBars.buttons.element(boundBy: 1).waitForExistence(timeout: 20), "the story did not open")
+        sleep(6)
+        shot("09-opened")
+    }
+
     func testWidgetShowsNewsAndOpensStory() {
         let app = XCUIApplication()
         app.launchArguments = ["-demo"]

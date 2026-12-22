@@ -95,16 +95,33 @@ enum Alerts {
         let fresh = stories.filter { !Store.alreadySent($0.lead) }
         let picked = Array((fresh + stories.filter { !fresh.contains($0) }).prefix(3))
         guard !picked.isEmpty else { return }
-        let c = UNMutableNotificationContent()
-        c.title = NSLocalizedString("alert.digest", comment: "")
-        c.body = picked.map { "• " + $0.lead.title }.joined(separator: "\n")
-        c.threadIdentifier = "digest"
-        c.userInfo = ["url": picked[0].lead.deepLink?.absoluteString ?? ""]
+        let c = digestContent(picked)
         let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: slot)
         let id = "digest-" + String(Int(slot.timeIntervalSince1970))
         let req = UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
         try? await UNUserNotificationCenter.current().add(req)
     }
+
+    private static func digestContent(_ picked: [Story]) -> UNMutableNotificationContent {
+        let c = UNMutableNotificationContent()
+        c.title = NSLocalizedString("alert.digest", comment: "")
+        c.body = picked.map { "• " + $0.lead.title }.joined(separator: "\n")
+        c.threadIdentifier = "digest"
+        c.userInfo = ["url": picked.first?.lead.deepLink?.absoluteString ?? ""]
+        return c
+    }
+
+    #if DEBUG
+    /// For the UI test: asks permission, then sends one bulletin and one breaking alert from today's stories.
+    static func demo(_ stories: [Story]) async {
+        await requestPermission()
+        let digest = UNNotificationRequest(identifier: "digest-demo", content: digestContent(Array(stories.prefix(3))),
+                                           trigger: UNTimeIntervalNotificationTrigger(timeInterval: 6, repeats: false))
+        try? await UNUserNotificationCenter.current().add(digest)
+        try? await Task.sleep(for: .seconds(1))
+        await post(stories[0], kind: "breaking")
+    }
+    #endif
 
     static func cancelDigest() {
         UNUserNotificationCenter.current().getPendingNotificationRequests { list in

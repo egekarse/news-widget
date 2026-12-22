@@ -67,10 +67,10 @@ struct RootView: View {
                    let a = try? await Feeds.publisher(p).first {
                     model.open(Story(items: [a]), topic: nil)
                 }
-                guard args.contains("-reader") else { return }
+                guard args.contains("-reader") || args.contains("-alerts") else { return }
                 for _ in 0..<40 {
                     if case .stories(let s)? = model.feeds[model.key(region, Topic.top)], let first = s.first {
-                        model.open(first, topic: nil)
+                        if args.contains("-alerts") { await Alerts.demo(s) } else { model.open(first, topic: nil) }
                         return
                     }
                     try? await Task.sleep(for: .milliseconds(500))
