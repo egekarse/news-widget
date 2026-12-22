@@ -16,8 +16,9 @@ defaults:
     working-directory: ios
 jobs:
   testflight:
-    runs-on: macos-26
-    timeout-minutes: 40
+    # The Arm image often has no free machine for a quarter of an hour, and then the job fails.
+    runs-on: macos-26-intel
+    timeout-minutes: 60
     env:
       DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

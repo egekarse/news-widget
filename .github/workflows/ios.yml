@@ -17,17 +17,6 @@ defaults:
   run:
     working-directory: ios
 jobs:
-  archive:
-    if: ${{ !contains(github.event.head_commit.message, '[skip archive]') }}
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: bash tools/ci_setup.sh
-      - name: Release build for a real iPhone, as TestFlight gets it (unsigned)
-        run: bash tools/archive.sh /tmp/Gozet.xcarchive 1
   app:
     # Arm Macs are often busy, so the slower Intel image runs too; either result is enough.
     strategy:
