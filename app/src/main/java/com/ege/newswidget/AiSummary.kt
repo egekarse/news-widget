@@ -18,7 +18,7 @@ import org.json.JSONArray
 import java.security.MessageDigest
 
 /**
- * Short summaries written by Gemini through Pulse's own Firebase project, on the no-cost plan.
+ * Short summaries written by Gemini through the separate, unbilled Firebase project gozet-ai (free tier).
  *
  * The free allowance is shared by everyone who uses Pulse, so each story is summarised once:
  * the result goes into a shared store (Firestore "summaries", keyed by a hash of the story's
@@ -28,7 +28,10 @@ import java.security.MessageDigest
  */
 object AiSummary {
     private const val MODEL = "gemini-3.5-flash-lite"
-    private val model by lazy { Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(MODEL) }
+    private val model by lazy {
+        Firebase.ai(app = com.google.firebase.FirebaseApp.getInstance(PulseApp.AI_APP), backend = GenerativeBackend.googleAI())
+            .generativeModel(MODEL)
+    }
     private val summaries = SharedSummaries(::readArticle, ::publishArticle)
     internal fun sample(link: String, points: String) {
         if (BuildConfig.DEBUG && link == "https://example.org/summary") {
