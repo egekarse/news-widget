@@ -1,0 +1,20 @@
+name: Reader probe
+# Read-only: checks which outlets' stories the reader can load. Started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Outlet names to check (space separated), empty for all
+        required: false
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q requests beautifulsoup4 lxml
+      - run: python3 tools/probe/reader_probe.py ${{ inputs.only }}
