@@ -299,7 +299,6 @@
     <string name="verify_done">I confirmed it</string>
     <string name="verify_not_yet">Not confirmed yet. Open the link in the email first.</string>
     <string name="verify_resend">Send the link again</string>
-    <string name="local_summary">Key sentences</string>
     <string name="ai_unavailable">AI summaries are unavailable right now.</string>
     <string name="morning">Morning briefing</string>
     <string name="morning_switch">Spoken briefing every morning</string>

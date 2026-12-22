@@ -299,7 +299,6 @@
     <string name="verify_done">Onayladım</string>
     <string name="verify_not_yet">Henüz onaylanmamış. Önce e-postadaki bağlantıyı aç.</string>
     <string name="verify_resend">Bağlantıyı tekrar gönder</string>
-    <string name="local_summary">Öne çıkan cümleler</string>
     <string name="ai_unavailable">Şu anda özet oluşturulamıyor.</string>
     <string name="morning">Sabah gündemi</string>
     <string name="morning_switch">Her sabah sesli gündem özeti</string>
