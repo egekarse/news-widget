@@ -560,4 +560,7 @@
     <string name="widget_refreshing">Güncelleniyor…</string>
     <string name="highlights">Öne çıkan</string>
     <string name="highlights_title">Öne çıkanlar</string>
+    <string name="play_update_available">Gözet’in yeni sürümü var</string>
+    <string name="play_update_ready">Güncelleme indirildi</string>
+    <string name="update_restart">Yeniden başlat</string>
 </resources>

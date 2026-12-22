@@ -160,6 +160,8 @@ dependencies {
     }
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
     implementation("androidx.credentials:credentials:1.3.0")
+    // Google Play in-app updates, only in the store build. The GitHub build keeps its own updater.
+    releaseImplementation("com.google.android.play:app-update-ktx:2.1.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 }

@@ -560,4 +560,7 @@
     <string name="widget_refreshing">Updating…</string>
     <string name="highlights">Top story</string>
     <string name="highlights_title">Top stories</string>
+    <string name="play_update_available">A new version of Gözet is out</string>
+    <string name="play_update_ready">Update downloaded</string>
+    <string name="update_restart">Restart</string>
 </resources>

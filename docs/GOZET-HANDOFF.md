@@ -4,6 +4,7 @@
 
 - `rebrand/gozet` dalı 21 Aralık'ta main'e birleştirilmiş ve silinmiş. ChatGPT'nin raporundaki uygulama tarafı düzeltmeleri main'de: güncelleyici ve paket yükleme izni Play paketinde yok, 18+ ve koşullar ayrı boş kutular, aydınlatma ayrı, SDK'lar onaydan sonra başlıyor, reklam, UMP ve abonelik paket dışında, Android yedekleme ve cihaz aktarımı kapalı.
 - Eklenenler: `firestore/firestore.rules` (yalnız hesap sahibi kendi belgesine, özetler yalnız eklenebilir; konsola yüklenmedi), `tools/retention/cleanup.py` (gizlilik politikası §9'daki üç aylık silme, varsayılan kuru çalıştırma; servis hesabı anahtarı gerekiyor), imzalı Play AAB iş akışı, `docs/PLAY-LISTING.md` mağaza metinleri ve form önerileri, `/mnt/project-files/gozet/play/` ekran görüntüleri.
+- Play sürümüne Google Play uygulama içi güncelleme eklendi (`src/release/Distribution.kt`, `app-update-ktx`): yeni sürüm varsa akışın altında küçük bir çubuk, indirme arka planda, bitince "Yeniden başlat". Play Developer API ile öncelik 4 veya 5 verilen sürüm kritik sayılır ve tam ekran güncelleme açılır. Haber açıkken çubuk çıkmaz. Gerçek davranış ancak Play dahili test kanalında denenebilir. GitHub sürümü kendi güncelleyicisini kullanmaya devam ediyor.
 - Ege'nin kararını bekleyenler: veri sorumlusu kimliği ve adres, iletişim e-postası, Gemini'nin ücretsiz katmanda kalması, gizlilik ve silme sayfalarının barındırılması, yayıncı içerik hakları, Play yükleme anahtarı.
 
 ## Öne çıkan bildirimi · 22 Aralık 2026
