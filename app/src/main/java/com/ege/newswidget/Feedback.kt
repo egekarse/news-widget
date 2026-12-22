@@ -15,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -39,8 +38,6 @@ internal fun feedbackData(issue: Boolean, message: String): Map<String, Any>? {
 internal suspend fun submitFeedback(issue: Boolean, message: String, id: UUID, retry: Boolean): Boolean {
     val data = feedbackData(issue, message) ?: return false
     return withTimeoutOrNull(15_000) {
-        val auth = FirebaseAuth.getInstance()
-        if (auth.currentUser == null) auth.signInAnonymously().await()
         try {
             FirebaseFirestore.getInstance().collection("feedback").document(id.toString()).set(data).await()
             true

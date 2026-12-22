@@ -40,7 +40,7 @@ Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel 
 | Kimlik | Ad soyad | Hesap sahipleri; başvuru ve bildirim yapanlar |
 | İletişim | E-posta adresi | Hesap sahipleri; başvuru ve bildirim yapanlar |
 | Müşteri işlem | Senkronize Veriler: Gözet ayarları (seçilen ülke ve konular, eklenen Kaynaklar, sessize alınan kelime ve Kaynaklar, bildirim için belirlenen anahtar kelimeler, bildirim, görünüm ve okuma tercihleri), kaydedilen haberler, Gözet'in cihazda oluşturduğu ilgi alanı puanları; Hesabın oluşturulma ve son giriş tarihleri, e-posta doğrulama durumu | Hesap sahipleri |
-| İşlem güvenliği | Firebase kullanıcı kimliği, giriş yöntemi, Google hesabı kimliği ve profil fotoğrafı bağlantısı (Google ile girişte); gerektiğinde Firebase’in verdiği takma kimlik; cihaz ve uygulama bütünlüğü doğrulama sonucu | Tüm Kullanıcılar |
+| İşlem güvenliği | Firebase kullanıcı kimliği, giriş yöntemi, Google hesabı kimliği ve profil fotoğrafı bağlantısı (Google ile girişte); cihaz ve uygulama bütünlüğü doğrulama sonucu | Tüm Kullanıcılar |
 | Talep / şikâyet yönetimi | Başvuru ve yazışma içerikleri; KVKK başvurularında başvuru sahibinin kimliğini doğrulamak için gereken bilgiler | Başvuru ve bildirim yapanlar |
 
 Şifre ile girişte doğrulamayı Firebase Authentication yapar. Gözet şifrenizi hesap ayarlarına kaydetmez.
@@ -118,7 +118,7 @@ Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğ
 | Hesap verileri ve Senkronize Veriler | Hesap silinene kadar. Hesabı sildiğinizde hemen silinir. 24 ay boyunca giriş yapılmayan Hesaplar ilk periyodik silme işleminde silinir. |
 | Bekleyen kayıt | E-posta adresi ve gönderim zamanı cihazda tutulur. Kayıt tamamlandığında, hesapsız devam edildiğinde veya 24 saat geçtikten sonraki ilk uygulama açılışında silinir. |
 | Önceki sürümlerde oluşturulan doğrulanmamış e-posta Hesapları | Açılıştan sonra 30 gün içinde doğrulanmazsa ilk periyodik silme işleminde silinir. |
-| Anonim kimlik | Oluşturulmasından itibaren 30 gün sonra ilk periyodik silme işleminde silinir. Gözet gerektiğinde yeni bir anonim kimlik oluşturur. |
+| Önceki sürümlerin oluşturduğu anonim kimlikler | Oluşturulmasından itibaren 30 gün sonra ilk periyodik silme işleminde silinir. Gözet artık anonim kimlik oluşturmaz. |
 | Başvuru, destek ve hak sahibi bildirimi yazışmaları | Talebin sonuçlandığı tarihten itibaren 3 yıl. |
 | Uygulama içinden gönderilen öneri ve sorun bildirimleri | Gönderimden itibaren 12 ay. |
 | Yalnızca cihazınızda kalan veriler | Gözet cihazdan kaldırılana veya verileri siz silene kadar. |

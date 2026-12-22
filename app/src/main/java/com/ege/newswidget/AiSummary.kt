@@ -74,14 +74,8 @@ object AiSummary {
         try {
             val ref = store().document(id)
             val local = try { ref.get(Source.CACHE).await() } catch (_: FirebaseFirestoreException) { null }
-            val entry = if (local != null && local.exists()) local else try {
-                ref.get(Source.SERVER).await()
-            } catch (e: FirebaseFirestoreException) {
-                val auth = FirebaseAuth.getInstance()
-                if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED || auth.currentUser != null || !enabled) throw e
-                auth.signInAnonymously().await()
-                ref.get(Source.SERVER).await()
-            }
+            // No account needed: App Check (enforced in the console) keeps other clients out.
+            val entry = if (local != null && local.exists()) local else ref.get(Source.SERVER).await()
             if (!entry.exists()) SummaryLookup.Missing
             else entry.getString("t")?.let(::formatted)?.let { SummaryLookup.Hit(it) } ?: SummaryLookup.Unavailable
         } catch (e: CancellationException) {
@@ -91,8 +85,6 @@ object AiSummary {
 
     private suspend fun publishArticle(id: String, text: String): String? = withTimeoutOrNull(6_000) {
         try {
-            val auth = FirebaseAuth.getInstance()
-            if (auth.currentUser == null) auth.signInAnonymously().await()
             val ref = store().document(id)
             FirebaseFirestore.getInstance().runTransaction { transaction ->
                 val previous = transaction.get(ref)
@@ -124,11 +116,7 @@ object AiSummary {
         try {
             val ref = store().document(id)
             val local = try { ref.get(Source.CACHE).await() } catch (_: FirebaseFirestoreException) { null }
-            val entry = if (local != null && local.exists()) local else {
-                val auth = FirebaseAuth.getInstance()
-                if (auth.currentUser == null) auth.signInAnonymously().await()
-                ref.get(Source.SERVER).await()
-            }
+            val entry = if (local != null && local.exists()) local else ref.get(Source.SERVER).await()
             if (entry.exists()) entry.getString("t") else null
         } catch (e: CancellationException) {
             throw e
@@ -138,8 +126,6 @@ object AiSummary {
     internal suspend fun publishShared(id: String, text: String) {
         withTimeoutOrNull(6_000) {
             try {
-                val auth = FirebaseAuth.getInstance()
-                if (auth.currentUser == null) auth.signInAnonymously().await()
                 store().document(id).set(mapOf("t" to text, "at" to FieldValue.serverTimestamp())).await()
             } catch (e: CancellationException) {
                 throw e

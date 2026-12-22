@@ -35,6 +35,10 @@ import com.google.android.play.core.install.model.UpdateAvailability
  */
 @Suppress("UNUSED_PARAMETER")
 internal object Distribution {
+    /** Play builds prove themselves with Play Integrity. */
+    fun appCheck(): com.google.firebase.appcheck.AppCheckProviderFactory =
+        com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory.getInstance()
+
     private const val REQUEST = 4207
     private const val CRITICAL = 4
     private var manager: AppUpdateManager? = null

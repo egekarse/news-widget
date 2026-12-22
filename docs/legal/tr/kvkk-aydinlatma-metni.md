@@ -10,7 +10,7 @@ Kaan Ege Karse ("Geliştirici"), Adres: Fikirtepe Mah. Mandıra Cad. No: 11, Man
 
 ## 2. İşlenen kişisel veriler, işleme amaçları ve hukuki sebepler
 
-**Gözet'i Hesap açmadan kullananlar:** Gözet'in sunucu hizmetlerine güvenli erişim için oluşturulan anonim kimlik ve cihaz ve uygulama bütünlüğü doğrulama sonucu (işlem güvenliği), Yapay Zekâ Özetlerine erişimin sağlanması ve hizmetin kötüye kullanılmasının önlenmesi amacıyla, KVKK md. 5/2-(c) sözleşmenin ifası ve md. 5/2-(f) meşru menfaat hukuki sebeplerine dayanılarak işlenir. Okuma geçmişiniz ve bildirim oylarınız hesabınızla eşitlenmez.
+**Gözet'i Hesap açmadan kullananlar:** Gözet'in sunucu hizmetlerine güvenli erişim için cihaz ve uygulama bütünlüğü doğrulama sonucu (işlem güvenliği), Yapay Zekâ Özetlerine erişimin sağlanması ve hizmetin kötüye kullanılmasının önlenmesi amacıyla, KVKK md. 5/2-(c) sözleşmenin ifası ve md. 5/2-(f) meşru menfaat hukuki sebeplerine dayanılarak işlenir. Okuma geçmişiniz ve bildirim oylarınız hesabınızla eşitlenmez.
 
 **Hesap açanlar:** Ad soyad (kimlik), e-posta adresi (iletişim), Firebase kullanıcı kimliği, giriş yöntemi ve Google ile girişte Google hesabı kimliği ve profil fotoğrafı bağlantısı (işlem güvenliği) ile Gözet ayarları, kaydedilen haberler ve ilgi alanı puanları (müşteri işlem); Hesabın açılması, girişin sağlanması ve bu verilerin yeni cihazda geri yüklenmesi amacıyla KVKK md. 5/2-(c) sözleşmenin kurulması veya ifası hukuki sebebine dayanılarak işlenir.
 

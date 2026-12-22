@@ -24,6 +24,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 
 internal object Distribution {
+    /**
+     * GitHub builds aren't installed from Play, so Play Integrity can't vouch for them. They use the
+     * debug provider: its secret must be added in Firebase > App Check > Manage debug tokens (Ege's step).
+     */
+    fun appCheck(): com.google.firebase.appcheck.AppCheckProviderFactory =
+        com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory.getInstance()
+
+    /** The debug secret the provider generated on this phone, shown in About so it can be registered. */
+    private fun debugSecret(context: android.content.Context): String? {
+        val dir = java.io.File(context.applicationInfo.dataDir, "shared_prefs")
+        return dir.listFiles().orEmpty().filter { it.name.startsWith("com.google.firebase.appcheck.debug.store") }
+            .firstNotNullOfOrNull { file ->
+                context.getSharedPreferences(file.name.removeSuffix(".xml"), android.content.Context.MODE_PRIVATE)
+                    .all.entries.firstOrNull { it.key.contains("DEBUG_SECRET") }?.value as? String
+            }
+    }
+
     fun batterySettings(packageName: String) = Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:$packageName"))
     fun pause() { Installer.foreground = false }
     fun resume(activity: MainActivity) {
@@ -104,6 +121,10 @@ internal object Distribution {
         val progress by Installer.progress.collectAsState()
         val ready by Installer.ready.collectAsState()
         Hint(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+        val secret = remember { debugSecret(context) }
+        if (secret != null) androidx.compose.foundation.text.selection.SelectionContainer {
+            Hint("App Check: $secret")
+        }
         OutlinedButton(
             enabled = !checking && progress == null && ready == null,
             onClick = {

@@ -12,7 +12,7 @@ Kaan Ege Karse (the "Developer"), Address: Fikirtepe Mah. Mandıra Cad. No: 11, 
 
 ## 2. Personal data processed, purposes of processing and legal grounds
 
-**Persons who use Gözet without opening an Account:** The anonymous ID generated for secure access to Gözet's server services and the device and app integrity verification result (transaction security) are processed for the purpose of providing access to AI Summaries and preventing abuse of the service, on the legal grounds of performance of a contract under KVKK Art. 5(2)(c) and legitimate interest under Art. 5(2)(f). Your reading history and notification votes do not sync to your account.
+**Persons who use Gözet without opening an Account:** The device and app integrity verification result for secure access to Gözet's server services (transaction security) is processed for the purpose of providing access to AI Summaries and preventing abuse of the service, on the legal grounds of performance of a contract under KVKK Art. 5(2)(c) and legitimate interest under Art. 5(2)(f). Your reading history and notification votes do not sync to your account.
 
 **Persons who open an Account:** Full name (identity), email address (contact), Firebase user ID, login method and, for Google sign-in, Google account ID and profile photo link (transaction security), together with Gözet settings, saved news items and interest scores (customer transaction), are processed for the purpose of opening the Account, enabling login and restoring this data on a new device, on the legal ground of conclusion or performance of a contract under KVKK Art. 5(2)(c).
 

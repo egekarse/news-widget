@@ -152,6 +152,8 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-ai")
     implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    debugImplementation("com.google.firebase:firebase-appcheck-debug")
+    "githubImplementation"("com.google.firebase:firebase-appcheck-debug")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     if (monetized) {
         implementation("com.google.android.gms:play-services-ads:25.5.0")

@@ -7,22 +7,21 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, create, update, delete: if request.auth != null && request.auth.uid == uid;
     }
-    // Shared AI summaries, one per article and language. Any signed-in phone (also anonymous) can read
-    // them and add a missing one, but nobody can change or delete one from the app.
+    // Shared AI summaries, one per article and language. Any copy of the app can read them and add a
+    // missing one without an account; App Check enforcement (console) keeps other clients out.
+    // Nobody can change or delete one from the app.
     match /summaries/{id} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null
-        && id.matches('^[0-9a-f]{32}_[a-z]+$')
+      allow read: if true;
+      allow create: if id.matches('^[0-9a-f]{32}_[a-z]+$')
         && request.resource.data.keys().hasOnly(['t', 'at'])
         && request.resource.data.t is string
         && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 2000
         && request.resource.data.at == request.time;
       allow update, delete: if false;
     }
-    // In-app ideas and problem reports. Any signed-in phone can add one; only the console reads them.
+    // In-app ideas and problem reports. Any copy of the app can add one; only the console reads them.
     match /feedback/{id} {
-      allow create: if request.auth != null
-        && id.matches('^[0-9a-f-]{36}$')
+      allow create: if id.matches('^[0-9a-f-]{36}$')
         && request.resource.data.keys().hasOnly(['k', 'm', 'at'])
         && request.resource.data.k in ['idea', 'issue']
         && request.resource.data.m is string
