@@ -68,43 +68,45 @@ class NewsWidget : GlanceAppWidget() {
 private class Palette(
     val bg: ColorProvider, val text: ColorProvider, val sub: ColorProvider,
     val accent: ColorProvider, val card: ColorProvider,
+    /** Wordmark that reads on this background. widget_brand follows the phone's light or dark mode. */
+    val brand: Int = R.drawable.widget_brand,
 )
 
 private fun fixed(c: Long, a: Float = 1f) = ColorProvider(Color(c).copy(alpha = a))
 private fun dn(d: Long, n: Long, a: Float = 1f) = DayNight(Color(d).copy(alpha = a), Color(n).copy(alpha = a))
 
-@Composable
-private fun palette(context: Context, theme: WidgetTheme, opacity: Int): Palette {
+/** Wallpaper background with the opacity steps of the settings slider (0, 10 … 90 %). */
+private val WALLPAPER_BG = intArrayOf(
+    R.color.widget_wp_bg_a0, R.color.widget_wp_bg_a10, R.color.widget_wp_bg_a20, R.color.widget_wp_bg_a30,
+    R.color.widget_wp_bg_a40, R.color.widget_wp_bg_a50, R.color.widget_wp_bg_a60, R.color.widget_wp_bg_a70,
+    R.color.widget_wp_bg_a80, R.color.widget_wp_bg_a90,
+)
+
+private fun palette(theme: WidgetTheme, opacity: Int): Palette {
     val a = opacity / 100f
     val ca = if (opacity >= 100) 1f else a.coerceAtLeast(0.35f)
-    fun pal(bg: Long, text: Long, sub: Long, accent: Long, card: Long) =
-        Palette(fixed(bg, a), fixed(text), fixed(sub), fixed(accent), fixed(card, ca))
+    fun pal(bg: Long, text: Long, sub: Long, accent: Long, card: Long, light: Boolean) =
+        Palette(fixed(bg, a), fixed(text), fixed(sub), fixed(accent), fixed(card, ca),
+            if (light) R.drawable.kesit_wordmark_light else R.drawable.kesit_wordmark_dark)
     return when (theme) {
-        WidgetTheme.WALLPAPER -> {
-            val c = GlanceTheme.colors
-            when {
-                opacity >= 100 -> Palette(c.widgetBackground, c.onSurface, c.onSurfaceVariant, c.primary, c.secondaryContainer)
-                Build.VERSION.SDK_INT >= 31 -> Palette(
-                    DayNight(
-                        Color(context.getColor(android.R.color.system_neutral1_50)).copy(alpha = a),
-                        Color(context.getColor(android.R.color.system_neutral1_900)).copy(alpha = a),
-                    ),
-                    c.onSurface, c.onSurfaceVariant, c.primary, c.secondaryContainer,
-                )
-                else -> palette(context, WidgetTheme.SYSTEM, opacity)
-            }
-        }
+        // Material You: colour resources that point at the wallpaper palette. They are resolved by the
+        // launcher, so the widget follows a new wallpaper without waiting for our next update.
+        WidgetTheme.WALLPAPER -> if (Build.VERSION.SDK_INT >= 31) Palette(
+            ColorProvider(if (opacity >= 100) R.color.widget_wp_bg else WALLPAPER_BG[(opacity / 10).coerceIn(0, 9)]),
+            ColorProvider(R.color.widget_wp_text), ColorProvider(R.color.widget_wp_sub),
+            ColorProvider(R.color.widget_wp_accent), ColorProvider(R.color.widget_wp_card),
+        ) else palette(WidgetTheme.SYSTEM, opacity)
         WidgetTheme.SYSTEM -> Palette(
             dn(0xFFFFFFFF, 0xFF111317, a), dn(0xFF111317, 0xFFF4F1EA), dn(0xFF56514B, 0xFFCAC4BD),
             dn(0xFFA23015, 0xFFFF997B), dn(0xFFF4F1EA, 0xFF23262B, ca),
         )
-        WidgetTheme.LIGHT -> pal(0xFFFFFFFF, 0xFF111317, 0xFF56514B, 0xFFA23015, 0xFFF4F1EA)
-        WidgetTheme.DARK -> pal(0xFF111317, 0xFFF4F1EA, 0xFFCAC4BD, 0xFFFF997B, 0xFF23262B)
-        WidgetTheme.BLACK -> pal(0xFF000000, 0xFFFFFFFF, 0xFF9E9E9E, 0xFFFF997B, 0xFF161616)
-        WidgetTheme.PAPER -> pal(0xFFF6EEDC, 0xFF33291F, 0xFF7A6A55, 0xFFA0522D, 0xFFEDE2CA)
-        WidgetTheme.MIDNIGHT -> pal(0xFF0E1A2B, 0xFFE6EDF7, 0xFF8FA3BF, 0xFF5EC2FF, 0xFF182A44)
-        WidgetTheme.FOREST -> pal(0xFF14241C, 0xFFE4F1E8, 0xFF94B3A0, 0xFF7BD88F, 0xFF1E3528)
-        WidgetTheme.ROSE -> pal(0xFFFFF0F3, 0xFF3A1F25, 0xFF8A5B66, 0xFFD6336C, 0xFFFFE0E7)
+        WidgetTheme.LIGHT -> pal(0xFFFFFFFF, 0xFF111317, 0xFF56514B, 0xFFA23015, 0xFFF4F1EA, true)
+        WidgetTheme.DARK -> pal(0xFF111317, 0xFFF4F1EA, 0xFFCAC4BD, 0xFFFF997B, 0xFF23262B, false)
+        WidgetTheme.BLACK -> pal(0xFF000000, 0xFFFFFFFF, 0xFF9E9E9E, 0xFFFF997B, 0xFF161616, false)
+        WidgetTheme.PAPER -> pal(0xFFF6EEDC, 0xFF33291F, 0xFF7A6A55, 0xFFA0522D, 0xFFEDE2CA, true)
+        WidgetTheme.MIDNIGHT -> pal(0xFF0E1A2B, 0xFFE6EDF7, 0xFF8FA3BF, 0xFF5EC2FF, 0xFF182A44, false)
+        WidgetTheme.FOREST -> pal(0xFF14241C, 0xFFE4F1E8, 0xFF94B3A0, 0xFF7BD88F, 0xFF1E3528, false)
+        WidgetTheme.ROSE -> pal(0xFFFFF0F3, 0xFF3A1F25, 0xFF8A5B66, 0xFFD6336C, 0xFFFFE0E7, true)
     }
 }
 
@@ -118,7 +120,7 @@ private fun WidgetContent(appWidgetId: Int) {
     val context = LocalContext.current
     val prefs = currentState<Preferences>()
     val s = prefs.widgetSettings()
-    val p = palette(context, s.theme, s.opacity)
+    val p = palette(s.theme, s.opacity)
     val error = prefs[Keys.error]
     val updated = prefs[Keys.updatedAt]
     fun sz(v: Float): TextUnit = (v * s.textSize.scale).sp
@@ -137,41 +139,42 @@ private fun WidgetContent(appWidgetId: Int) {
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         .setData(Uri.parse("headlines://settings/$appWidgetId"))
 
+    val openApp = actionStartActivity(Intent(context, MainActivity::class.java))
     Column(
         GlanceModifier.fillMaxSize()
             .appWidgetBackground()
             .background(p.bg)
             .cornerRadius(24.dp)
-            .padding(start = 14.dp, end = 4.dp, top = if (s.showHeader) 6.dp else 10.dp, bottom = 4.dp)
+            .padding(start = 4.dp, end = 4.dp, top = if (s.showHeader) 6.dp else 10.dp, bottom = 4.dp)
     ) {
         if (s.showHeader) {
+            // Update time on the left, the wordmark in the middle, buttons on the right. Both sides take
+            // the same width, so the wordmark stays centred.
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // Title and the update time on one line, so the list gets the room.
+                val status = when {
+                    updated == null -> context.getString(R.string.loading)
+                    else -> context.getString(R.string.updated_at, DateFormat.getTimeFormat(context).format(Date(updated))) +
+                        if (error != null) " · " + context.getString(R.string.offline) else ""
+                }
+                Box(GlanceModifier.defaultWeight().padding(start = 10.dp).clickable(openApp), contentAlignment = Alignment.CenterStart) {
+                    Text(status, maxLines = 1, style = TextStyle(color = p.sub, fontSize = sz(11f)))
+                }
+                Image(
+                    provider = ImageProvider(p.brand),
+                    contentDescription = context.getString(R.string.app_name),
+                    modifier = GlanceModifier.size(78.dp, 24.dp).clickable(openApp),
+                )
                 Row(
-                    GlanceModifier.defaultWeight().clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
+                    GlanceModifier.defaultWeight(),
+                    horizontalAlignment = Alignment.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        s.title.ifBlank { context.getString(R.string.app_name) },
-                        maxLines = 1,
-                        style = TextStyle(color = p.text, fontSize = sz(16f), fontWeight = FontWeight.Bold),
-                    )
-                    val status = when {
-                        updated == null -> context.getString(R.string.loading)
-                        else -> context.getString(R.string.updated_at, DateFormat.getTimeFormat(context).format(Date(updated))) +
-                            if (error != null) " · " + context.getString(R.string.offline) else ""
-                    }
-                    Text(
-                        status, maxLines = 1,
-                        style = TextStyle(color = p.sub, fontSize = sz(11f)),
-                        modifier = GlanceModifier.padding(start = 8.dp),
-                    )
+                    IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>())
+                    IconButton(R.drawable.ic_settings, context.getString(R.string.settings), p.sub, actionStartActivity(settingsIntent))
                 }
-                IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>())
-                IconButton(R.drawable.ic_settings, context.getString(R.string.settings), p.sub, actionStartActivity(settingsIntent))
             }
         }
-        LazyColumn(GlanceModifier.fillMaxSize().padding(end = 10.dp)) {
+        LazyColumn(GlanceModifier.fillMaxSize().padding(start = 10.dp, end = 10.dp)) {
             items(lines) { line ->
                 when (line) {
                     is Header -> Text(

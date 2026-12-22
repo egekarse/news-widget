@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget wallpaper theme fallback, dark. -->
+<resources>
+    <color name="widget_wp_bg">#FF111317</color>
+    <color name="widget_wp_text">#FFF4F1EA</color>
+    <color name="widget_wp_sub">#FFCAC4BD</color>
+    <color name="widget_wp_accent">#FFFF997B</color>
+    <color name="widget_wp_card">#FF23262B</color>
+</resources>

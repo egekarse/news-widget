@@ -24,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -155,14 +154,7 @@ private fun WidgetSettingsScreen(appWidgetId: Int, onGone: () -> Unit, onSaved: 
             }
             PreferenceGroup {
                 SwitchRow(stringResource(R.string.show_header), s.showHeader) { s = s.copy(showHeader = it) }
-                if (s.showHeader) {
-                    OutlinedTextField(
-                        value = s.title, onValueChange = { s = s.copy(title = it.take(30)) }, singleLine = true,
-                        label = { Text(stringResource(R.string.title)) }, shape = MaterialTheme.shapes.medium,
-                        placeholder = { Text(stringResource(R.string.app_name)) },
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                    )
-                } else Hint(stringResource(R.string.header_hint))
+                if (!s.showHeader) Hint(stringResource(R.string.header_hint))
                 SwitchRow(stringResource(R.string.show_country_names), s.showSectionNames) { s = s.copy(showSectionNames = it) }
                 SwitchRow(stringResource(R.string.show_thumbs), s.showThumbs) { s = s.copy(showThumbs = it) }
                 SwitchRow(stringResource(R.string.show_source), s.showSource) { s = s.copy(showSource = it) }

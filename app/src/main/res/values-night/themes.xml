@@ -8,4 +8,7 @@
     <color name="widget_accent">#FF997B</color>
     <color name="widget_line">#33F4F1EA</color>
     <item type="drawable" name="widget_brand">@drawable/kesit_wordmark_dark</item>
+    <color name="widget_text">#F4F1EA</color>
+    <color name="widget_sub">#CAC4BD</color>
+    <color name="widget_thumb">#26F4F1EA</color>
 </resources>

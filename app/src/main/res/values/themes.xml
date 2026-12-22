@@ -9,4 +9,7 @@
     <color name="widget_accent">#A23015</color>
     <color name="widget_line">#22111317</color>
     <item type="drawable" name="widget_brand">@drawable/kesit_wordmark_light</item>
+    <color name="widget_text">#111317</color>
+    <color name="widget_sub">#56514B</color>
+    <color name="widget_thumb">#1A111317</color>
 </resources>

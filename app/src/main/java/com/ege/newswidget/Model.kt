@@ -179,7 +179,6 @@ data class WidgetSettings(
     val showTime: Boolean = false,
     val showSectionNames: Boolean = true,
     val showThumbs: Boolean = true,
-    val title: String = "",
 ) {
     // The world edition is shared across countries. Fetch and display it just once.
     val sections: List<Region> get() = when {
@@ -231,7 +230,6 @@ fun Preferences.widgetSettings(): WidgetSettings {
         showTime = this[Keys.showTime] ?: d.showTime,
         showSectionNames = this[Keys.showSectionNames] ?: d.showSectionNames,
         showThumbs = this[Keys.showThumbs] ?: d.showThumbs,
-        title = this[Keys.title] ?: d.title,
     )
 }
 
@@ -248,5 +246,4 @@ fun MutablePreferences.put(s: WidgetSettings) {
     this[Keys.showTime] = s.showTime
     this[Keys.showSectionNames] = s.showSectionNames
     this[Keys.showThumbs] = s.showThumbs
-    this[Keys.title] = s.title
 }

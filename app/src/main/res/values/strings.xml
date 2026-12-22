@@ -75,8 +75,8 @@
     <string name="text_size_example">Five walks to try this weekend</string>
     <string name="text_size">Text size</string>
     <string name="show">Show</string>
-    <string name="show_header">Header with title and buttons</string>
-    <string name="header_hint">Without the header, long-press the widget to open these settings again.</string>
+    <string name="show_header">Logo and buttons</string>
+    <string name="header_hint">Without the top row, long-press the widget to open these settings again.</string>
     <string name="show_country_names">Country names</string>
     <string name="show_source">News source</string>
     <string name="show_time">How long ago</string>
@@ -553,4 +553,9 @@
     <string name="summary_language_hint">This choice applies to future summaries. You can change it in Settings.</string>
     <string name="show_summary">Show summary</string>
     <string name="drag_country">Touch and hold to reorder</string>
+    <string name="widget_preview_1">Top stories from the topics you pick</string>
+    <string name="widget_preview_2">The day\'s news at a glance</string>
+    <string name="widget_preview_3">Tap a story to open it in the reader</string>
+    <string name="widget_preview_meta">Source · 5 min ago</string>
+    <string name="widget_preview_time">Updated 9:41 AM</string>
 </resources>

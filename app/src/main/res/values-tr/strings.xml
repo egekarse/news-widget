@@ -75,8 +75,8 @@
     <string name="text_size_example">Hafta sonu için beş yürüyüş rotası</string>
     <string name="text_size">Yazı boyutu</string>
     <string name="show">Göster</string>
-    <string name="show_header">Başlık ve düğmeler</string>
-    <string name="header_hint">Başlık kapalıyken bu ayarları açmak için widget\'a uzun bas.</string>
+    <string name="show_header">Logo ve düğmeler</string>
+    <string name="header_hint">Üst satır kapalıyken bu ayarları açmak için widget\'a uzun bas.</string>
     <string name="show_country_names">Ülke adları</string>
     <string name="show_source">Haber kaynağı</string>
     <string name="show_time">Ne kadar önce</string>
@@ -553,4 +553,9 @@
     <string name="summary_language_hint">Seçimin sonraki özetlerde de geçerli olacak. Ayarlardan değiştirebilirsin.</string>
     <string name="show_summary">Özeti göster</string>
     <string name="drag_country">Sıralamak için basılı tut ve sürükle</string>
+    <string name="widget_preview_1">Seçtiğin kategorilerden öne çıkan haberler</string>
+    <string name="widget_preview_2">Gündemin özü, tek bakışta</string>
+    <string name="widget_preview_3">Habere dokun, okuyucuda aç</string>
+    <string name="widget_preview_meta">Kaynak · 5 dk önce</string>
+    <string name="widget_preview_time">Güncellendi: 09:41</string>
 </resources>
