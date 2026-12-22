@@ -2,10 +2,15 @@ name: Retention cleanup
 # Periodic deletion promised in the privacy policy (section 9): every three months, plus manual runs.
 # Keyless: GitHub's OIDC token is exchanged through Workload Identity Federation for the service account
 # gozet-retention (only "Firebase Authentication Admin" and "Cloud Datastore User"). The repository
-# variable GCP_WIF_PROVIDER holds the provider name; the provider accepts only this repository's main branch.
+# provider name is not secret (default below, overridable by the variable GCP_WIF_PROVIDER); it accepts
+# only this repository's main branch.
 on:
   schedule:
     - cron: "0 3 1 1,4,7,10 *"
+  # A change to the cleanup itself gets a counting-only run.
+  push:
+    branches: [main]
+    paths: [".github/workflows/retention.yml", "tools/retention/**"]
   workflow_dispatch:
     inputs:
       apply:
@@ -26,7 +31,7 @@ jobs:
       - run: pip install firebase-admin==6.*
       - uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER || 'projects/60260775416/locations/global/workloadIdentityPools/github/providers/news-widget' }}
           service_account: gozet-retention@pulse-9353c.iam.gserviceaccount.com
           project_id: pulse-9353c
       - name: Run
