@@ -7,7 +7,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import com.google.firebase.ai.type.GenerativeBackend
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -72,24 +71,13 @@ object AiSummary {
 
     private fun store() = FirebaseFirestore.getInstance().collection("summaries")
 
-    /**
-     * Until the rules from Dec 22 are deployed, Firestore still asks for a sign-in: retry once with an
-     * anonymous one. Remove after the deploy (docs/GOZET-HANDOFF.md).
-     */
-    internal suspend fun <T> legacyAuth(block: suspend () -> T): T = try { block() } catch (e: FirebaseFirestoreException) {
-        val auth = FirebaseAuth.getInstance()
-        if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED || auth.currentUser != null) throw e
-        auth.signInAnonymously().await()
-        block()
-    }
-
     // Keep 114's article keys. Convert existing prose to bullets locally without a model call.
     private suspend fun readArticle(id: String): SummaryLookup = withTimeoutOrNull(6_000) {
         try {
             val ref = store().document(id)
             val local = try { ref.get(Source.CACHE).await() } catch (_: FirebaseFirestoreException) { null }
             // No account needed: App Check (enforced in the console) keeps other clients out.
-            val entry = if (local != null && local.exists()) local else legacyAuth { ref.get(Source.SERVER).await() }
+            val entry = if (local != null && local.exists()) local else ref.get(Source.SERVER).await()
             if (!entry.exists()) SummaryLookup.Missing
             else entry.getString("t")?.let(::formatted)?.let { SummaryLookup.Hit(it) } ?: SummaryLookup.Unavailable
         } catch (e: CancellationException) {
@@ -100,14 +88,14 @@ object AiSummary {
     private suspend fun publishArticle(id: String, text: String): String? = withTimeoutOrNull(6_000) {
         try {
             val ref = store().document(id)
-            legacyAuth { FirebaseFirestore.getInstance().runTransaction { transaction ->
+            FirebaseFirestore.getInstance().runTransaction { transaction ->
                 val previous = transaction.get(ref)
                 if (previous.exists()) previous.getString("t")?.let(::formatted) ?: text
                 else {
                     transaction.set(ref, mapOf("t" to text, "at" to FieldValue.serverTimestamp()))
                     text
                 }
-            }.await() }
+            }.await()
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) { null }
@@ -130,7 +118,7 @@ object AiSummary {
         try {
             val ref = store().document(id)
             val local = try { ref.get(Source.CACHE).await() } catch (_: FirebaseFirestoreException) { null }
-            val entry = if (local != null && local.exists()) local else legacyAuth { ref.get(Source.SERVER).await() }
+            val entry = if (local != null && local.exists()) local else ref.get(Source.SERVER).await()
             if (entry.exists()) entry.getString("t") else null
         } catch (e: CancellationException) {
             throw e
@@ -140,7 +128,7 @@ object AiSummary {
     internal suspend fun publishShared(id: String, text: String) {
         withTimeoutOrNull(6_000) {
             try {
-                legacyAuth { store().document(id).set(mapOf("t" to text, "at" to FieldValue.serverTimestamp())).await() }
+                store().document(id).set(mapOf("t" to text, "at" to FieldValue.serverTimestamp())).await()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) { }
