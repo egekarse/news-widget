@@ -74,7 +74,7 @@ struct NewsWidgetView: View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(st.lead.title).font((family == .systemMedium ? Font.caption : .footnote).weight(.semibold))
-                    .foregroundStyle(Color("Ink")).lineLimit(2)
+                    .foregroundStyle(Color("Ink")).lineLimit(2).multilineTextAlignment(.leading)
                 if family != .systemMedium {
                     Text(st.lead.source).font(.caption2).foregroundStyle(Color("Ink").opacity(0.6)).lineLimit(1)
                 }

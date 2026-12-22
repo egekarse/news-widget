@@ -28,7 +28,7 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         shot("09-breaking")
         sleep(6)
         shot("09-digest")
-        let banner = board.otherElements["NotificationShortLookView"].firstMatch
+        let banner = board.descendants(matching: .any).matching(identifier: "NotificationShortLookView").firstMatch
         if !banner.waitForExistence(timeout: 1) {
             // Banners go away after a few seconds: open Notification Centre instead.
             XCUIDevice.shared.press(.home)
@@ -52,9 +52,7 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         for (i, size) in ["small", "medium", "large"].enumerated() {
             XCUIDevice.shared.press(.home)
             sleep(1)
-            board.swipeLeft()
-            sleep(1)
-            board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2)
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(forDuration: 2)
             tap(board.buttons["Edit"].firstMatch, "edit")
             tap(board.buttons["Add Widget"].firstMatch, "add-widget")
             let search = board.searchFields.firstMatch
