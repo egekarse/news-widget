@@ -440,6 +440,33 @@ fun ReaderScreen(
             )
         },
     ) { padding ->
+        // Collapsed at first; Gemini is only asked when the user opens it. The state lives outside the
+        // list, so scrolling the card away neither closes it nor stops a summary being written.
+        var draft by remember(article.link) { mutableStateOf<String?>(null) }
+        var summary by remember(article.link) { mutableStateOf<String?>(null) }
+        var open by remember(article.link) { mutableStateOf(false) }
+        var failed by remember(article.link) { mutableStateOf(false) }
+        var picking by remember(article.link) { mutableStateOf(false) }
+        var language by remember(article.link) { mutableStateOf(s.summaryLanguage) }
+        if (picking) FirstSummaryDialog({ picking = false }) { choice ->
+            language = choice
+            picking = false
+            open = true
+            scope.launch { context.editApp { it.copy(summaryLanguage = choice) } }
+        }
+        val summaryText = (result as? ReadResult.Text)?.takeIf { s.aiSummary }
+        LaunchedEffect(article.link, summaryText, open, language) {
+            val r = summaryText
+            if (r != null && open && summary == null) {
+                failed = false
+                draft = null
+                // Reuse the publisher URL across Google News redirects and browser opens.
+                val legacy = article.link.takeIf { it != shown.link && shown.source == article.source }
+                val got = AiSummary.article(shown.link, shown.title, r.paragraphs.joinToString("\n"), legacy, language) { draft = it }
+                draft = null
+                if (got == null) failed = true else summary = got
+            }
+        }
         LazyColumn(
             Modifier.padding(padding).fillMaxSize().background(bg),
             contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
@@ -468,32 +495,8 @@ fun ReaderScreen(
                     style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * (spacing + .30f)).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),
                 )
             }
-            if (s.aiSummary) (result as? ReadResult.Text)?.let { r ->
+            if (summaryText != null) run {
                 item(key = "ai") {
-                    // Collapsed at first; Gemini is only asked when the user opens it.
-                    var draft by remember(article.link) { mutableStateOf<String?>(null) }
-                    var summary by remember(article.link) { mutableStateOf<String?>(null) }
-                    var open by remember(article.link) { mutableStateOf(false) }
-                    var failed by remember(article.link) { mutableStateOf(false) }
-                    var picking by remember(article.link) { mutableStateOf(false) }
-                    var language by remember(article.link) { mutableStateOf(s.summaryLanguage) }
-                    if (picking) FirstSummaryDialog({ picking = false }) { choice ->
-                        language = choice
-                        picking = false
-                        open = true
-                        scope.launch { context.editApp { it.copy(summaryLanguage = choice) } }
-                    }
-                    LaunchedEffect(article.link, r, open, language) {
-                        if (open && summary == null) {
-                            failed = false
-                            draft = null
-                            // Reuse the publisher URL across Google News redirects and browser opens.
-                            val legacy = article.link.takeIf { it != shown.link && shown.source == article.source }
-                            val got = AiSummary.article(shown.link, shown.title, r.paragraphs.joinToString("\n"), legacy, language) { draft = it }
-                            draft = null
-                            if (got == null) failed = true else summary = got
-                        }
-                    }
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,

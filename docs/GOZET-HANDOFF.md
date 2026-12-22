@@ -3,7 +3,8 @@
 ## Okuyucu üst bilgisi · 22 Aralık 2026
 
 - "Alternatif kaynak" yazısı kaynak adları harfi harfine farklı olduğunda da çıkıyordu (Google Haberler ve yayının kendi akışı aynı yayını farklı yazabiliyor). Artık `Gundem.sourceKey` ile karşılaştırılıyor ve yalnızca metin gerçekten başka bir yayından geldiğinde "X açılamadı, aynı haber Y üzerinden gösteriliyor" yazıyor.
-- "Sitede aç" üst çubuğa simge olarak taşındı (dinle ile Aa arasında). Kaynak, zaman ve okuma süresi satırı artık bütün genişliği kullanıyor, uzun yayın adı düğmeyi kaydırmıyor.
+- Yapay zekâ özeti kartı kaydırınca kapanıyordu: durumu listenin öğesinde tutuluyordu ve öğe ekrandan çıkınca sıfırlanıyordu. Durum ve özet üretimi artık okuyucu düzeyinde; kart kullanıcı kapatana kadar açık kalır, üretim de kaydırınca kesilmez.
+- "Sitede aç" üst çubuğa simge olarak taşındı (dinle ile Aa arasında). Kaynak, zaman ve okuma süresi satırı artık bütün genişliği kullanıyor, uzun yayın adı kısaltılmadan tam yazılıyor ve düğmeyi kaydırmıyor.
 
 ## Widget yenileme · 22 Aralık 2026
 
