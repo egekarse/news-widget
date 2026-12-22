@@ -11,3 +11,14 @@ for sc in s.find_all("script"):
     if t or len(body) > 2000: print("script", t, sc.get("id", ""), len(body), body[:300].replace("\n", " "))
 for el in s.select("article, [class*=content], [class*=detail], [class*=body], [itemprop=articleBody]")[:15]:
     print("container", el.name, el.get("class"), el.get("id"), len(el.get_text(" ", strip=True)), el.get_text(" ", strip=True)[:150])
+
+import json as _j
+for sc in s.find_all("script"):
+    body = sc.string or ""
+    if len(body) > 20000:
+        for m in re.finditer(r'fetch\(|/api/|https?://[a-z0-9.-]+/[a-z0-9/_-]*\{?|content|body', body):
+            pass
+        for m in re.finditer(r'.{0,160}(fetch\(|/api/|\.json).{0,200}', body):
+            print("js:", m.group(0).replace("\n", " ")[:360])
+for sc in s.find_all("script", type="application/ld+json"):
+    print("ld keys", list(_j.loads(sc.string).keys()) if sc.string and sc.string.strip().startswith("{") else "")
