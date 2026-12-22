@@ -85,7 +85,7 @@ final class WidgetOnHomeScreenTests: XCTestCase {
             sleep(1)
             let done = board.buttons["Done"].firstMatch
             if done.waitForExistence(timeout: 5) { done.tap() } else { XCUIDevice.shared.press(.home) }
-            sleep(12)
+            sleep(10)
             shot("08-home-\(size)")
         }
 

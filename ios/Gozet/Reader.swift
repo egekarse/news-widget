@@ -31,7 +31,7 @@ enum Reader {
         if let direct, case .text? = first { return (direct, first!) }
         var others = alternatives.filter { !GoogleLinks.isGoogle($0.link) && $0.link != a.link }
         if first != .paywalled || alternatives.isEmpty {
-            others += await sameStory(a, home: home)
+            others += await sameStory(a, home: home).filter { !GoogleLinks.isGoogle($0.link) && $0.link != a.link }
         }
         for o in Feeds.distinctByLink(others).prefix(6) {
             let r = await loadOne(o)

@@ -6,6 +6,18 @@ enum GoogleLinks {
     private static let cacheLock = NSLock()
     nonisolated(unsafe) private static var cache: [String: String] = [:]
 
+    /// Google serves the page that carries the signature to browsers (Android sends the same string).
+    private static let browser = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36"
+
+    /// CI only: what Google answered, next to the screenshots.
+    private static func trace(_ s: String) {
+        #if DEBUG && targetEnvironment(simulator)
+        let path = "/tmp/shots/google-links.txt"
+        let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
+        try? (old + s + "\n").write(toFile: path, atomically: true, encoding: .utf8)
+        #endif
+    }
+
     static func isGoogle(_ link: String) -> Bool { link.contains("news.google.com") }
 
     static func decode(_ link: String) async -> String? {
@@ -32,9 +44,13 @@ enum GoogleLinks {
     /// Newer links: Google's page gives a signature, and Google's service returns the address.
     private static func newStyle(_ id: String) async -> String? {
         do {
-            let html = String(decoding: try await Feeds.get("https://news.google.com/rss/articles/\(id)"), as: UTF8.self)
+            var page = URLRequest(url: URL(string: "https://news.google.com/rss/articles/\(id)")!, timeoutInterval: 15)
+            page.setValue(browser, forHTTPHeaderField: "User-Agent")
+            let (pageData, response) = try await Feeds.session.data(for: page)
+            let html = String(decoding: pageData, as: UTF8.self)
+            trace("page \((response as? HTTPURLResponse)?.statusCode ?? 0) \(response.url?.host ?? "") \(html.count) characters")
             let doc = try SwiftSoup.parse(html)
-            guard let div = try doc.select("[data-n-a-sg][data-n-a-ts]").first() else { return nil }
+            guard let div = try doc.select("[data-n-a-sg][data-n-a-ts]").first() else { trace("no signature"); return nil }
             let sg = try div.attr("data-n-a-sg")
             let ts = try div.attr("data-n-a-ts")
             let inner = "[\"garturlreq\",[[\"X\",\"X\",[\"X\",\"X\"],null,null,1,1,\"US:en\",null,1,null,null,null,null,null,0,1]," +
@@ -44,12 +60,15 @@ enum GoogleLinks {
             let freq = "[[[\"Fbv4je\"," + quoted + ",null,\"generic\"]]]"
             var req = URLRequest(url: URL(string: "https://news.google.com/_/DotsSplashUi/data/batchexecute")!)
             req.httpMethod = "POST"
+            req.timeoutInterval = 15
+            req.setValue(browser, forHTTPHeaderField: "User-Agent")
             req.setValue("application/x-www-form-urlencoded;charset=UTF-8", forHTTPHeaderField: "Content-Type")
             var allowed = CharacterSet.alphanumerics
             allowed.insert(charactersIn: "-._~")
             req.httpBody = Data(("f.req=" + (freq.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")).utf8)
             let (data, _) = try await Feeds.session.data(for: req)
             let body = String(decoding: data, as: UTF8.self)
+            trace("answer " + body.prefix(300))
             if let r = body.range(of: "\n\n") {
                 let json = body[r.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
                 if let arr = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [Any],
@@ -61,6 +80,7 @@ enum GoogleLinks {
             }
             return Rx(#"garturlres\\",\\"(https?://[^\\"]+)"#).find(body)?[1]
         } catch {
+            trace("error \(error)")
             return nil
         }
     }

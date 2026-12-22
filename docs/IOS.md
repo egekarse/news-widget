@@ -40,7 +40,7 @@ appstoreconnect.apple.com > **Apps** > **+** > **New App**:
 - User Access: Full Access
 
 ### 4. Yükleme anahtarı
-appstoreconnect.apple.com > **Users and Access** > **Integrations** > **App Store Connect API** > **Team Keys** > **+**. Name `GitHub`, Access **Admin**. (Daha dar roller Apple'ın bulut imzasında "Cloud signing permission error" verir.) `.p8` dosyası yalnızca bir kez indirilir.
+appstoreconnect.apple.com > **Users and Access** > **Integrations**. İlk kez kullanılıyorsa **Request Access** çıkar: koşulları okuyup kabul etmek hesap sahibinindir ve Apple isteği inceler. Sonra **Team Keys** > **Generate API Key**. Name `GitHub`, Access **Admin**. (Daha dar roller Apple'ın bulut imzasında "Cloud signing permission error" verir.) `.p8` dosyası yalnızca bir kez indirilir.
 
 github.com/egekarse/news-widget > **Settings** > **Secrets and variables** > **Actions** > **New repository secret** ile dört değer:
 
@@ -121,6 +121,7 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme, haber kaydetme ve ç
 
 - Arka plan yenilemesinin zamanını iOS belirler. Son dakika bildirimi gecikebilir veya uygulama uzun süre açılmazsa hiç gelmeyebilir. Bunu kesin çözmek sunucudan bildirim (APNs) gerektirir.
 - Günün Özeti, saatten önceki üç saat içinde taze haber alınabildiyse gelir.
+- Orta boy widget başlık uzunluğuna göre iki veya üç haber gösterir.
 - Widget'ı iOS günde sınırlı sayıda yeniler. Yenile düğmesi her zaman çalışır.
 
 ## Yayın öncesi riskler
@@ -139,4 +140,4 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme, haber kaydetme ve ç
 
 ## Yükleme
 
-`.github/workflows/ios-testflight.yml` App Store derlemesini yapar, imzalar ve TestFlight'a yükler. İncelemeye göndermez. Sırlar yoksa yalnızca arşivi yapar ve durur. Dosya ana dala girene kadar şöyle başlar: `git push origin ios/gozet:ios/testflight`. Yapı numarası çalışma numarasıdır, kendiliğinden artar.
+`.github/workflows/ios-testflight.yml` App Store derlemesini yapar, imzalar ve TestFlight'a yükler. İncelemeye göndermez. Sırlar yoksa yalnızca arşivi yapar ve durur. Dosya ana dala girene kadar şöyle başlar: `git push origin ios/gozet:ios/testflight`. Yapı numarası çalışma numarasıdır, kendiliğinden artar. 22 Aralık'ta sırlar olmadan denendi: arşiv, kimlikler, App Group ve gizlilik dosyaları doğru; imzalama ve yükleme Apple anahtarı olmadan denenemedi.
