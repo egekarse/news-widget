@@ -38,11 +38,14 @@ enum Reader {
             if case .text = r { return (o, r) }
         }
         var shown = direct ?? a
-        if shown.summary.isEmpty { shown.summary = descriptions[shown.link] ?? "" }
+        if shown.summary.isEmpty { shown.summary = description(shown.link) }
         return (shown, first ?? .unavailable)
     }
 
+    private static let descriptionLock = NSLock()
     nonisolated(unsafe) private static var descriptions: [String: String] = [:]
+    private static func description(_ link: String) -> String { descriptionLock.withLock { descriptions[link] ?? "" } }
+    private static func keepDescription(_ link: String, _ d: String) { descriptionLock.withLock { descriptions[link] = d } }
 
     private static func sameStory(_ a: Article, home: Region) async -> [Article] {
         let pool = (try? await Feeds.fetchLatest(home)) ?? []
@@ -59,7 +62,7 @@ enum Reader {
         if isPaywalled(doc) { return .paywalled }
         if let d = try? doc.select("meta[property=og:description], meta[name=description]").first()?.attr("content")
             .trimmingCharacters(in: .whitespaces), d.count > 40 {
-            descriptions[a.link] = d
+            keepDescription(a.link, d)
         }
         var lead = (try? doc.select("meta[property=og:image]").first()?.absUrl("content")) ?? ""
         if lead.isEmpty { lead = a.image }

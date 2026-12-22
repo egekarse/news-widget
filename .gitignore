@@ -5,3 +5,6 @@ local.properties
 *.iml
 .kotlin/
 *.keystore
+ios/Gozet.xcodeproj/
+ios/**/Info.plist
+ios/**/*.entitlements

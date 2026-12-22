@@ -4,17 +4,16 @@ import SwiftSoup
 /// Android's GoogleLinks.kt: finds the outlet's own address behind a Google News link.
 enum GoogleLinks {
     private static let cacheLock = NSLock()
-    private static var cache: [String: String] = [:]
+    nonisolated(unsafe) private static var cache: [String: String] = [:]
 
     static func isGoogle(_ link: String) -> Bool { link.contains("news.google.com") }
 
     static func decode(_ link: String) async -> String? {
         guard isGoogle(link) else { return link }
-        cacheLock.lock(); let hit = cache[link]; cacheLock.unlock()
-        if let hit { return hit }
+        if let hit = cacheLock.withLock({ cache[link] }) { return hit }
         guard let id = Rx(#"/articles/([^?/]+)"#).find(link)?[1] else { return nil }
         guard let url = oldStyle(id) ?? (await newStyle(id)) else { return nil }
-        cacheLock.lock(); cache[link] = url; cacheLock.unlock()
+        cacheLock.withLock { cache[link] = url }
         return url
     }
 

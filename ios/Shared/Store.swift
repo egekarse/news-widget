@@ -31,6 +31,22 @@ struct AppSettings: Codable, Equatable {
 
     var hasAccepted: Bool { acceptedTerms == Self.termsVersion }
 
+    init() {}
+
+    /// Missing or unknown fields keep their defaults, so an update that adds a setting never resets the others.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func v<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
+        home = v(.home, home); countries = v(.countries, countries); topics = v(.topics, topics)
+        internationalWorld = v(.internationalWorld, internationalWorld)
+        textScale = v(.textScale, textScale); openInBrowser = v(.openInBrowser, openInBrowser)
+        breaking = v(.breaking, breaking); digest = v(.digest, digest); highlights = v(.highlights, highlights)
+        acceptedTerms = try? c.decodeIfPresent(String.self, forKey: .acceptedTerms)
+        acceptedAt = try? c.decodeIfPresent(Date.self, forKey: .acceptedAt)
+        widgetCountry = v(.widgetCountry, widgetCountry); widgetTopic = v(.widgetTopic, widgetTopic)
+        if countries.isEmpty { countries = [home] }
+    }
+
     /// Topics used to filter sports and showbiz everywhere.
     var filterTopics: [String] { topics }
 }

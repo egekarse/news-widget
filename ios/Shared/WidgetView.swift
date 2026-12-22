@@ -30,12 +30,10 @@ struct NewsWidgetView: View {
                 Text("widget.empty").font(.footnote).foregroundStyle(Color("Ink").opacity(0.6))
                 Spacer()
             } else if family == .systemSmall, let st = entry.stories.first {
-                Link(destination: st.lead.deepLink ?? URL(string: "gozet://")!) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(st.lead.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color("Ink")).lineLimit(5)
-                        Spacer(minLength: 0)
-                        Text(st.lead.source).font(.caption2).foregroundStyle(Color("Ink").opacity(0.6)).lineLimit(1)
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(st.lead.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color("Ink")).lineLimit(5)
+                    Spacer(minLength: 0)
+                    Text(st.lead.source).font(.caption2).foregroundStyle(Color("Ink").opacity(0.6)).lineLimit(1)
                 }
             } else {
                 ForEach(Array(entry.stories.enumerated()), id: \.element.id) { i, st in
@@ -45,6 +43,8 @@ struct NewsWidgetView: View {
                 Spacer(minLength: 0)
             }
         }
+        // The small size has a single tap target: links inside it are ignored by iOS.
+        .widgetURL(family == .systemSmall ? entry.stories.first?.lead.deepLink : nil)
         .containerBackground(for: .widget) { Color("Paper") }
     }
 

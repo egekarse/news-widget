@@ -8,13 +8,16 @@ final class AppModel: ObservableObject {
         didSet {
             guard settings != oldValue else { return }
             Store.save(settings)
-            if settings.topics != oldValue.topics || settings.countries != oldValue.countries { feeds.removeAll() }
+            if settings.topics != oldValue.topics || settings.countries != oldValue.countries ||
+                settings.internationalWorld != oldValue.internationalWorld { feeds.removeAll() }
             WidgetCenter.shared.reloadAllTimelines()
         }
     }
     @Published var feeds: [String: FeedState] = [:]
     @Published var opened: Story?
-    /// Test hooks for CI screenshots (debug builds only): gozet://debug/widget, gozet://debug/settings.
+    /// Test hooks for CI screenshots, debug builds only (launch arguments, see tools/screenshots.sh):
+    /// -demo skips the first-run screen and the permission question; -widget, -settings, -categories, -countries,
+    /// -legal and -reader open that screen; -topic ID starts on that section.
     @Published var debugScreen: String?
 
     enum FeedState: Equatable {
@@ -26,12 +29,23 @@ final class AppModel: ObservableObject {
     init() {
         var s = Store.load()
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-demo") {
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-demo") {
+            s = AppSettings()
             s.acceptedTerms = AppSettings.termsVersion
             s.acceptedAt = Date()
+            debugScreen = ["widget", "settings", "categories", "countries", "legal"].first { args.contains("-" + $0) }
         }
         #endif
         settings = s
+    }
+
+    static var demo: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-demo")
+        #else
+        false
+        #endif
     }
 
     /// The screens of the menu, in order: Bana Özel, Gündem, Son haberler, then the reader's sections.
@@ -104,9 +118,6 @@ final class AppModel: ObservableObject {
     /// gozet://article?link=…&title=…&source=…
     func handle(_ url: URL) {
         guard url.scheme == "gozet" else { return }
-        #if DEBUG
-        if url.host == "debug" { debugScreen = url.lastPathComponent; return }
-        #endif
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         func v(_ n: String) -> String { items.first { $0.name == n }?.value ?? "" }
         let link = v("link")

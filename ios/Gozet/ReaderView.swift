@@ -72,6 +72,7 @@ struct ReaderView: View {
             let (a, r) = await Reader.loadBest(story.lead, alternatives: Array(story.items.dropFirst()), home: home)
             shown = a
             result = r
+            if model.settings.openInBrowser, safari == nil, GoogleLinks.isGoogle(story.lead.link) { safari = URL(string: a.link) }
         }
         .onDisappear { speech.stop() }
     }

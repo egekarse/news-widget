@@ -14,7 +14,7 @@ struct GozetApp: App {
                 if model.settings.hasAccepted {
                     RootView()
                         .task {
-                            await Alerts.requestPermission()
+                            if !AppModel.demo { await Alerts.requestPermission() }
                             Alerts.schedule()
                         }
                 } else {

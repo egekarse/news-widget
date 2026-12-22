@@ -15,7 +15,7 @@ enum Alerts {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: taskID, using: nil) { task in
             guard let task = task as? BGAppRefreshTask else { return }
             schedule()
-            let work = Task { await check(); task.setTaskCompleted(success: true) }
+            let work = Task { await check(); task.setTaskCompleted(success: !Task.isCancelled) }
             task.expirationHandler = { work.cancel() }
         }
     }
@@ -77,7 +77,7 @@ enum Alerts {
         c.sound = kind == "breaking" ? .default : nil
         c.threadIdentifier = kind
         c.userInfo = ["url": st.lead.deepLink?.absoluteString ?? ""]
-        if #available(iOS 15.0, *) { c.interruptionLevel = kind == "breaking" ? .timeSensitive : .active }
+        c.interruptionLevel = kind == "breaking" ? .timeSensitive : .active
         let req = UNNotificationRequest(identifier: kind + "-" + st.id, content: c, trigger: nil)
         do {
             try await UNUserNotificationCenter.current().add(req)

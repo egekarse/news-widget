@@ -3,7 +3,7 @@ import WidgetKit
 
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> NewsEntry {
-        NewsEntry(date: .now, updated: .now, title: "Gündem", stories: Self.sample, thumbs: [:])
+        NewsEntry(date: .now, updated: .now, title: "Gündem", stories: Array(Self.sample.prefix(Self.count(for: context.family))), thumbs: [:])
     }
 
     func getSnapshot(in context: Context, completion: @escaping (NewsEntry) -> Void) {
@@ -12,7 +12,7 @@ struct Provider: TimelineProvider {
             return
         }
         let snap = Store.snapshot()
-        completion(NewsEntry(date: .now, updated: snap?.updated, title: label(Store.load()), stories: snap?.stories ?? Self.sample, thumbs: [:]))
+        completion(NewsEntry(date: .now, updated: snap?.updated, title: label(Store.load()), stories: Array((snap?.stories ?? []).prefix(Self.count(for: context.family))), thumbs: [:]))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NewsEntry>) -> Void) {

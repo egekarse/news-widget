@@ -47,7 +47,28 @@ struct RootView: View {
             .sheet(isPresented: $showSettings) { SettingsView().environmentObject(model) }
             #if DEBUG
             .sheet(item: Binding(get: { model.debugScreen.map(DebugScreen.init) }, set: { model.debugScreen = $0?.id })) { d in
-                if d.id == "settings" { SettingsView().environmentObject(model) } else { WidgetPreviewScreen() }
+                Group {
+                    switch d.id {
+                    case "settings": SettingsView()
+                    case "categories": NavigationStack { CategoriesView() }
+                    case "countries": NavigationStack { CountriesView() }
+                    case "legal": NavigationStack { LegalView(doc: .privacy) }
+                    default: WidgetPreviewScreen()
+                    }
+                }
+                .environmentObject(model)
+            }
+            .task {
+                let args = ProcessInfo.processInfo.arguments
+                if let i = args.firstIndex(of: "-topic"), i + 1 < args.count { screen = args[i + 1] }
+                guard args.contains("-reader") else { return }
+                for _ in 0..<40 {
+                    if case .stories(let s)? = model.feeds[model.key(region, Topic.top)], let first = s.first {
+                        model.open(first, topic: nil)
+                        return
+                    }
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
             }
             #endif
             .onChange(of: model.settings.countries) { _, list in
@@ -107,8 +128,8 @@ struct WidgetPreviewScreen: View {
         ScrollView {
             VStack(spacing: 20) {
                 if let entry {
-                    ForEach([(WidgetFamily.systemSmall, CGSize(width: 170, height: 170)), (.systemMedium, CGSize(width: 364, height: 170)),
-                             (.systemLarge, CGSize(width: 364, height: 382))], id: \.1.width) { family, size in
+                    ForEach([(WidgetFamily.systemSmall, CGSize(width: 170, height: 170)), (.systemMedium, CGSize(width: 364, height: 171)),
+                             (.systemLarge, CGSize(width: 364, height: 382))], id: \.1.height) { family, size in
                         NewsWidgetView(entry: NewsEntry(date: entry.date, updated: entry.updated, title: entry.title,
                                                         stories: Array(entry.stories.prefix(family == .systemSmall ? 1 : family == .systemMedium ? 3 : 5)),
                                                         thumbs: entry.thumbs), forced: family)
