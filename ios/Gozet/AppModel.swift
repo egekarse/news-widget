@@ -1,0 +1,116 @@
+import SwiftUI
+import WidgetKit
+
+/// Loaded screens and settings. One per app.
+@MainActor
+final class AppModel: ObservableObject {
+    @Published var settings: AppSettings {
+        didSet {
+            guard settings != oldValue else { return }
+            Store.save(settings)
+            if settings.topics != oldValue.topics || settings.countries != oldValue.countries { feeds.removeAll() }
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+    @Published var feeds: [String: FeedState] = [:]
+    @Published var opened: Story?
+    /// Test hooks for CI screenshots (debug builds only): gozet://debug/widget, gozet://debug/settings.
+    @Published var debugScreen: String?
+
+    enum FeedState: Equatable {
+        case loading
+        case stories([Story])
+        case failed
+    }
+
+    init() {
+        var s = Store.load()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-demo") {
+            s.acceptedTerms = AppSettings.termsVersion
+            s.acceptedAt = Date()
+        }
+        #endif
+        settings = s
+    }
+
+    /// The screens of the menu, in order: Bana Özel, Gündem, Son haberler, then the reader's sections.
+    var screens: [String] { [Topic.forYou, Topic.top, Topic.latest] + settings.topics.filter { Topic.of($0) != nil } }
+
+    func key(_ r: Region, _ topic: String) -> String { r.rawValue + "|" + topic }
+
+    func load(_ r: Region, _ topic: String, force: Bool = false) async {
+        let k = key(r, topic)
+        if !force, case .stories = feeds[k] { return }
+        if feeds[k] == nil || feeds[k] == .failed { feeds[k] = .loading }
+        let filter = settings.filterTopics
+        let s = settings
+        do {
+            let stories = try await Self.fetch(r, topic, settings: s)
+                .filter { !Classify.hidden($0.lead, topics: filter) }
+            feeds[k] = stories.isEmpty ? .failed : .stories(stories)
+            if topic == Topic.top && r == s.home {
+                Store.saveSnapshot(.init(stories: stories, updated: Date(), region: r, topic: topic))
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+        } catch {
+            if case .stories = feeds[k] { return }
+            feeds[k] = .failed
+        }
+    }
+
+    nonisolated static func fetch(_ r: Region, _ topic: String, settings: AppSettings) async throws -> [Story] {
+        switch topic {
+        case Topic.top:
+            return try await Feeds.gundem(r)
+        case Topic.forYou:
+            return await forYou(r, settings: settings)
+        case Topic.latest:
+            return try await Feeds.fetchLatest(r).prefix(120).map { Story(items: [$0]) }
+        default:
+            guard let t = Topic.of(topic) else { return [] }
+            let list = try await Feeds.fetchTopic(r, t, international: settings.internationalWorld)
+            return group(Feeds.fresh(list))
+        }
+    }
+
+    /// Same story from several outlets shown as one card, in feed order.
+    nonisolated static func group(_ list: [Article]) -> [Story] {
+        Breaking.cluster(list, keepAll: true).map { g in
+            var keys = Set<String>()
+            return Story(items: g.filter { keys.insert(Gundem.sourceKey($0)).inserted || Gundem.sourceKey($0).isEmpty })
+        }
+    }
+
+    /// Bana Özel: the sections the reader opens most, then the rest, with outlets they read first.
+    nonisolated static func forYou(_ r: Region, settings: AppSettings) async -> [Story] {
+        let reads = Store.readTopics()
+        let sources = Store.readSources()
+        let ordered = settings.topics.sorted { (reads[$0] ?? 0) > (reads[$1] ?? 0) }
+        let mix = await Feeds.mix(r, topicIDs: Array(ordered.prefix(6)), count: 80) { !Gundem.isFiller($0.title) }
+        let stories = group(mix)
+        return stories.enumerated().sorted { a, b in
+            let sa = Double(sources[Gundem.sourceKey(a.element.lead)] ?? 0) * 0.3 - Double(a.offset) * 0.05
+            let sb = Double(sources[Gundem.sourceKey(b.element.lead)] ?? 0) * 0.3 - Double(b.offset) * 0.05
+            return sa > sb
+        }.map(\.element)
+    }
+
+    func open(_ s: Story, topic: String?) {
+        Store.noteRead(s.lead, topic: topic)
+        opened = s
+    }
+
+    /// gozet://article?link=…&title=…&source=…
+    func handle(_ url: URL) {
+        guard url.scheme == "gozet" else { return }
+        #if DEBUG
+        if url.host == "debug" { debugScreen = url.lastPathComponent; return }
+        #endif
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        func v(_ n: String) -> String { items.first { $0.name == n }?.value ?? "" }
+        let link = v("link")
+        guard link.hasPrefix("https://") || link.hasPrefix("http://") else { return }
+        opened = Story(items: [Article(title: v("title"), link: link, source: v("source"), time: Int64(v("time")) ?? 0, image: v("image"))])
+    }
+}

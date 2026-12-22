@@ -1,0 +1,147 @@
+import SwiftUI
+
+/// The legal texts from docs/legal, bundled as they are (the same files as Android's assets).
+struct LegalDoc: Identifiable, Hashable {
+    let id: String
+    let tr: String
+    let en: String
+    var title: LocalizedStringKey { LocalizedStringKey("legal." + id) }
+
+    static let terms = LegalDoc(id: "terms", tr: "kullanim-kosullari", en: "terms-of-use")
+    static let privacy = LegalDoc(id: "privacy", tr: "gizlilik-politikasi", en: "privacy-policy")
+    static let notice = LegalDoc(id: "notice", tr: "kvkk-aydinlatma-metni", en: "kvkk-information-notice")
+    static let request = LegalDoc(id: "request", tr: "kvkk-basvuru-formu", en: "kvkk-request-form")
+    static let imprint = LegalDoc(id: "imprint", tr: "kunye", en: "imprint")
+
+    static let all = [terms, privacy, notice, request, imprint]
+
+    var text: String {
+        let turkish = Locale.current.language.languageCode?.identifier != "en"
+        let (dir, name) = turkish ? ("tr", tr) : ("en", en)
+        guard let url = Bundle.main.url(forResource: name, withExtension: "md", subdirectory: "legal/\(dir)"),
+              let s = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+        return s
+    }
+}
+
+struct LegalView: View {
+    let doc: LegalDoc
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(Array(doc.text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+                    MarkdownLine(line: line)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Color("Paper").ignoresSafeArea())
+        .navigationTitle(doc.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Enough Markdown for the legal texts: headings, lists, bold, links and tables shown as text.
+struct MarkdownLine: View {
+    let line: String
+
+    var body: some View {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        if t.isEmpty {
+            EmptyView()
+        } else if t.hasPrefix("#") {
+            let level = t.prefix { $0 == "#" }.count
+            Text(inline(String(t.drop { $0 == "#" }).trimmingCharacters(in: .whitespaces)))
+                .font(level <= 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
+                .padding(.top, 6)
+        } else if t.hasPrefix("- ") || t.hasPrefix("* ") {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("•")
+                Text(inline(String(t.dropFirst(2))))
+            }
+            .font(.body)
+        } else if t.hasPrefix("|") {
+            if !t.replacingOccurrences(of: "|", with: "").allSatisfy({ "-: ".contains($0) }) {
+                Text(inline(t.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " · ")))
+                    .font(.footnote)
+            }
+        } else {
+            Text(inline(t)).font(.body)
+        }
+    }
+
+    private func inline(_ s: String) -> AttributedString {
+        (try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(s)
+    }
+}
+
+/// First run: age and terms are separate, unticked boxes; the privacy notice is shown on its own (as on Android).
+struct WelcomeView: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var adult = false
+    @State private var terms = false
+    @State private var reading: LegalDoc?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    Image("Wordmark").resizable().scaledToFit().frame(height: 48).padding(.top, 40)
+                    Text("welcome.slogan").font(.title2.weight(.semibold)).foregroundStyle(Color("Ink"))
+                    Text("welcome.body").foregroundStyle(Color("Ink").opacity(0.75))
+
+                    VStack(alignment: .leading, spacing: 16) {
+                        CheckRow(on: $adult, text: Text("welcome.age"))
+                        CheckRow(on: $terms, text: Text("welcome.terms"))
+                        HStack(spacing: 16) {
+                            Button("legal.terms") { reading = .terms }
+                            Button("legal.notice") { reading = .notice }
+                            Button("legal.privacy") { reading = .privacy }
+                        }
+                        .font(.footnote.weight(.semibold))
+                    }
+                    .padding(16)
+                    .background(Color("Card"), in: RoundedRectangle(cornerRadius: 14))
+
+                    Button {
+                        model.settings.acceptedTerms = AppSettings.termsVersion
+                        model.settings.acceptedAt = Date()
+                    } label: {
+                        Text("welcome.continue").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(!(adult && terms))
+                }
+                .padding(24)
+            }
+            .background(Color("Paper").ignoresSafeArea())
+            .navigationDestination(item: $reading) { LegalView(doc: $0) }
+        }
+        .tint(Color("AccentColor"))
+        .interactiveDismissDisabled()
+    }
+}
+
+struct CheckRow: View {
+    @Binding var on: Bool
+    let text: Text
+
+    var body: some View {
+        Button { on.toggle() } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: on ? "checkmark.square.fill" : "square")
+                    .font(.title3)
+                    .foregroundStyle(on ? Color("AccentColor") : Color("Ink").opacity(0.5))
+                text.foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}

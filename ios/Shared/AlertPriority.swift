@@ -1,0 +1,102 @@
+import Foundation
+
+/// Android's AlertPriority.kt: an interrupt needs stronger evidence than a high place in the feed.
+enum AlertPriority {
+    private static let indirect = Rx(
+        #"iddia|tahmin|beklenti|bekleniyor|olabilir|olasılı|tatbikat|senaryo|yıl dönümü|yıldönümü|"# +
+        #"geçen (?:yıl|hafta)|geçtiğimiz|anı kamerada|görüntüleri|kameraya yansıdı|uzman|yalanladı|asılsız|ihtimali|yorumladı|"# +
+        #"(?:arama kurtarma|kurtarma çalışmaları|hasar tespit).{0,32}(?:sürüyor|devam ediyor|tamamlandı)|"# +
+        #"deprem(?:i|in)? (?:anı|bilançosu|ile ilgili|hakkında)|deprem.{0,38}(?:ilk açıklama|geçmiş olsun|son durum)|"# +
+        #"(?:deprem|saldırı|patlama)(?:in|nın|nin)? (?:ardından|sonrası|üzerinden)|"# +
+        #"\b(?:could|may|expected|rumou?r|drill|anniversary|forecast|after)\b"#)
+
+    private static let emergency = Rx(
+        #"tsunami (?:uyarısı|alarmı)|(?:acil |zorunlu )?tahliye (?:emri|çağrısı)|hava sahası.{0,18}kapatıldı|"# +
+        #"(?:ohal|olağanüstü hal|seferberlik|savaş|salgın) ilan (?:edildi|etti)|darbe girişimi|"# +
+        #"terör saldırısı(?:$|[!:,]| düzenlendi| gerçekleşti)|geniş çaplı saldırı başlat|"# +
+        #"(?:ateşkes|barış anlaşması) (?:ilan edildi|sağlandı|başladı|yürürlüğe girdi|imzalandı)|"# +
+        #"tsunami warning|evacuation order|airspace closed|state of emergency declared|ceasefire (?:agreed|begins)|"# +
+        #"(?:magnitude )?[5-9][.,]\d(?:-magnitude)? earthquake"#)
+
+    private static let decision = Rx(
+        #"(?:(?:tcmb|merkez bankası|fed\b|ecb\b).{0,24}faiz|politika faiz).{0,32}(?:sabit tuttu|indirdi|artırdı|düşürdü)\b|"# +
+        #"(?:asgari ücret\p{L}*|en düşük emekli maaşı|(?:memur|emekli) maaş\p{L}*|(?:memur|emekli) zamm\p{L}*)"# +
+        #"(?:(?!talep|talebi|teklif|beklenti|kulis|tahmin|olmal|olacak|olabilir|iddia|anket|ne kadar|kaç|ne zaman)[^.?]){0,60}?"# +
+        #"(?:lira oldu|liraya yükseldi|olarak belirlendi|belli oldu|a[çc][ıi]kland[ıi]\b|a[çc][ıi]klad[ıi]\b|"# +
+        #"(?:net|brüt)\s*[\d.,]+(?:\s*bin)?(?:\s*[\d.,]+)?\s*(?:tl|lira)\b)|"# +
+        #"(?:genel seçim|cumhurbaşkanlığı seçimi|başkanlık seçimi|referandum).{0,45}(?:kazandı|sonuçlandı|kesinleşti)|"# +
+        #"(?:cumhurbaşkanı|başbakan|hükümet)\b.{0,32}(?:istifa etti|görevden alındı|hayatını kaybetti)|"# +
+        #"(?<!\p{L})bakan(?:ı)?(?!\p{L})(?! yardımcı)(?:(?!müdür|vali|kaymakam|başhekim|rektör|başkan)[^:]){0,40}"# +
+        #"(?:istifa etti|görevden alındı)(?!\p{L})|"# +
+        #"(?:ticaret anlaşması|made in eu|gümrük birliği|ab üyelik).{0,40}(?:askıya alındı|iptal edildi|yürürlüğe girdi)|"# +
+        #"(?:central bank|fed\b|ecb\b).{0,32}(?:cuts|raises|holds) (?:interest )?rates"#)
+
+    private static let major = Rx(
+        #"(?:tbmm|meclis genel kurulu|anayasa mahkemesi|ysk|bm güvenlik konseyi).{0,60}(?:kabul edildi|iptal etti|karar verdi|onayladı)|"# +
+        #"erken seçim kararı|yaptırım paketi|anayasa değişikliği|askeri harekât|sınır ötesi operasyon|"# +
+        #"(?:uçağı|uçak|helikopteri?|jeti?) düştü|(?:uçağı|uçak).{0,40}(?:pistten çıktı|kaza kırıma uğradı|gövde üstü)|"# +
+        #"acil iniş.{0,40}(?:yangın|alev|duman|motor arızası|bomba)|(?:yangın|alev|duman|motor arızası|bomba ihbarı).{0,40}acil iniş|(?:hava|füze) saldırısı|(?:can kaybı|ölü sayısı).{0,24}yükseldi|"# +
+        #"(?:[1-9]\d+ kişi (?:öldü|hayatını kaybetti))|(?:başkent|ülke geneli).{0,24}(?:patlama|alarm)|"# +
+        #"(?:election results|resigns|missile strike|plane crash|wins election)"#)
+
+    private static let disasterWords = Rx(
+        #"(?:(?<!\p{L})(?:bina|apartman|köprü|baraj|cami|okul|otel|avm)(?:sı|si|su|sü|ı|i|lar|ler)?(?!\p{L})|istinat duvarı|maden ocağı).{0,24}(?:çöktü|yıkıldı)|"# +
+        #"göçük (?:meydana geldi|oluştu)|enkaz altında kal|"# +
+        #"(?:maden ocağında|madende|rafineride|limanda|tersanede).{0,30}(?:patlama|yangın|grizu|göçük)|"# +
+        #"(?:fabrikada|tesiste).{0,30}patlama|"# +
+        #"(?:doğal ?gaz|tüp|kazan) patlaması|(?:binada|apartmanda|evde|restoranda|iş yerinde).{0,20}patlama|"# +
+        #"maden kazası|maden ocağında.{0,30}mahsur|"# +
+        #"yangın(?:da|ında)?.{0,40}(?:hayatını kaybetti|öldü|can kaybı)|"# +
+        #"zincirleme kaza|(?:(?<!\p{L})tır(?!\p{L})|kamyon|akaryakıt tankeri).{0,30}(?:kaza|çarpış|devril|daldı)|"# +
+        #"kaza.{0,50}(?:[3-9]|[1-9]\d+|üç|dört|beş|altı|yedi|sekiz|dokuz|on) kişi (?:öldü|hayatını kaybetti)|"# +
+        #"tren kazası|(?:yolcu treni|hızlı tren|tren).{0,20}(?:raydan çıktı|çarpıştı|devrildi)|"# +
+        #"yolcu otobüsü.{0,24}(?:devrildi|şarampole|uçuruma)|"# +
+        #"(?:feribot|yolcu gemisi|gemi|yolcu teknesi|tekne).{0,20}(?:battı|alabora)|"# +
+        #"(?<!\p{L})(?:heyelan|sel|çığ|hortum)(?:da|de|ta|te|ın|in|a|e)?(?!\p{L}).{0,40}(?:hayatını kaybetti|öldü|kayıp|enkaz|altında kaldı)|"# +
+        #"(?:building|bridge|dam) collapsed|(?:building|bridge|dam|mine) collapse|mine explosion|train (?:crash|derailed)|"# +
+        #"ferry (?:sank|capsized)|landslide"#)
+
+    private static let count = #"(?:[2-9]|[1-9]\d+|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)"#
+
+    private static let localWords = Rx(
+        #"orman yangını.{0,60}(?:tahliye|evlere|köye|mahalleye|yerleşim)|"# +
+        #"(?:köy|köyler|mahalle|mahalleler|site|ilçe|yerleşim yerleri|evler)(?:i|ler)?.{0,30}tahliye edil|"# +
+        #"(?:okulda|okula|camide|kafede|adliyede|karakola|kalabalığa|düğünde|hastanede).{0,24}silahlı saldırı|"# +
+        #"silahlı saldırı.{0,50}"# + count + #" kişi (?:öldü|hayatını kaybetti)|rehin (?:alındı|aldı)|rehine|"# +
+        #"suikast(?:a|ı|e)? (?:uğradı|düzenlendi|girişimi)|suikastte (?:öldü|hayatını kaybetti)|"# +
+        #"(?:türkiye|ülke) genelinde.{0,40}(?:elektrik|internet|erişim).{0,30}(?:kesinti|kesildi|sorun)|"# +
+        #"(?:büyük|ülke çapında|ülke genelinde) (?:elektrik|internet) kesintisi|"# +
+        #"devre kesici|(?:borsa|bist ?100|borsa istanbul).{0,40}(?:sert düş|çöktü|yüzde [5-9]|%\s?[5-9])|"# +
+        #"(?:dolar|euro|döviz kuru).{0,30}(?:fırladı|sert yükseldi|rekor kırdı|tarihi zirve)|"# +
+        #"şehit (?:oldu|düştü)|şehidimiz|şehit haberi|sınırda çatışma|"# +
+        #"havaliman[ıi].{0,30}(?:kapandı|kapatıldı|uçuşa kapat)|uçuşlar (?:iptal edildi|durduruldu)|"# +
+        #"boğaz.{0,30}(?:gemi trafiğine|trafiğe) kapat|köprü(?:ler)?.{0,20}trafiğe kapat|"# +
+        #"izdiham|cezaevinde isyan|cezaevi isyanı|"# +
+        #"toplu zehirlen|kimyasal (?:madde )?sızıntı|(?:amonyak|klor|gaz) sızıntısı.{0,40}tahliye|"# +
+        #"(?:il genelinde|tüm ilde|[1-9]\d* ilde).{0,40}(?:okullar tatil|eğitime ara)|"# +
+        #"(?:kar|tipi|fırtına|çığ).{0,40}(?:köy yolu|kara ?yolu|otoyol).{0,20}(?:ulaşıma )?kapan|"# +
+        #"(?:belediye başkanı|milletvekili|eski bakan)(?! yardımcı).{0,40}gözaltına alındı(?!\p{L})"#)
+
+    private static let publicTopic = Rx(
+        #"asgari ücret|emekli maaş|memur maaş|en düşük emekli|vergi|enflasyon|(?:faiz|politika faizi) karar|"# +
+        #"(?:akaryakıt|benzin|motorin|doğal ?gaz|elektrik|köprü ve otoyol)(?:\p{L}*)? (?:zam|indirim)"#)
+
+    private static let beyondFiller = Rx(#"(?:türkiye|ülke) genelinde|ülke çapında|devre kesici|sert düş|çöktü"#)
+
+    static func disaster(_ title: String) -> Bool { disasterWords.matches(Breaking.norm(title)) }
+    static func local(_ title: String) -> Bool { localWords.matches(Breaking.norm(title)) }
+    static func overridesFiller(_ title: String) -> Bool { beyondFiller.matches(Breaking.norm(title)) }
+    static func publicMoney(_ title: String) -> Bool { publicTopic.matches(Breaking.norm(title)) }
+
+    static func decisive(_ title: String) -> Bool {
+        let text = Breaking.norm(title)
+        return !indirect.matches(text) && !text.trimmingCharacters(in: .whitespaces).hasSuffix("?") &&
+            (Gundem.largeQuake.matches(text) || emergency.matches(text) || decision.matches(text))
+    }
+
+    /// A big event worth an interrupt when enough outlets carry it.
+    static func majorEvent(_ title: String) -> Bool {
+        let text = Breaking.norm(title)
+        return !indirect.matches(text) && (major.matches(text) || disaster(title) || local(title))
+    }
+}

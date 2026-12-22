@@ -1,0 +1,100 @@
+import Foundation
+
+/// A small wrapper so the Android regular expressions can be copied as they are (ICU and Java agree on the syntax used).
+struct Rx {
+    let re: NSRegularExpression
+
+    init(_ pattern: String, ignoreCase: Bool = false) {
+        // Patterns are constants. A bad one is a programming error caught by the unit tests.
+        re = try! NSRegularExpression(pattern: pattern, options: ignoreCase ? [.caseInsensitive] : [])
+    }
+
+    func matches(_ s: String) -> Bool {
+        re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
+    }
+
+    /// The whole match and its groups, or nil.
+    func find(_ s: String) -> [String]? {
+        guard let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
+        return (0..<m.numberOfRanges).map { i in
+            Range(m.range(at: i), in: s).map { String(s[$0]) } ?? ""
+        }
+    }
+
+    func findAll(_ s: String) -> [[String]] {
+        re.matches(in: s, range: NSRange(s.startIndex..., in: s)).map { m in
+            (0..<m.numberOfRanges).map { i in Range(m.range(at: i), in: s).map { String(s[$0]) } ?? "" }
+        }
+    }
+
+    /// Start offset (in characters) of the first match, for "take the text before".
+    func firstRange(_ s: String) -> Range<String.Index>? {
+        guard let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
+        return Range(m.range, in: s)
+    }
+
+    func replace(_ s: String, with t: String) -> String {
+        re.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: t)
+    }
+
+    func split(_ s: String) -> [String] {
+        var out: [String] = []
+        var last = s.startIndex
+        for m in re.matches(in: s, range: NSRange(s.startIndex..., in: s)) {
+            guard let r = Range(m.range, in: s) else { continue }
+            out.append(String(s[last..<r.lowerBound]))
+            last = r.upperBound
+        }
+        out.append(String(s[last...]))
+        return out
+    }
+
+    static func escape(_ s: String) -> String { NSRegularExpression.escapedPattern(for: s) }
+}
+
+enum TextTools {
+    private static let spaces = Rx(#"\s+"#)
+
+    static func flat(_ s: String) -> String {
+        spaces.replace(s, with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static let tags = Rx(#"<[^>]+>"#)
+
+    /// HTML fragment to plain text, without a web view (works in the widget and in the background).
+    static func plain(_ html: String) -> String {
+        if !html.contains("<") && !html.contains("&") { return flat(html) }
+        let noTags = tags.replace(html.replacingOccurrences(of: "<br", with: " <br"), with: " ")
+        return flat(unescape(noTags))
+    }
+
+    private static let entity = Rx(#"&(#x?[0-9a-fA-F]+|[a-zA-Z]+);"#)
+    private static let named: [String: String] = [
+        "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " ", "uuml": "ü", "Uuml": "Ü",
+        "ouml": "ö", "Ouml": "Ö", "ccedil": "ç", "Ccedil": "Ç", "rsquo": "’", "lsquo": "‘", "rdquo": "”", "ldquo": "“",
+        "hellip": "…", "ndash": "–", "mdash": "—", "laquo": "«", "raquo": "»", "euro": "€", "deg": "°",
+    ]
+
+    static func unescape(_ s: String) -> String {
+        guard s.contains("&") else { return s }
+        var out = ""
+        var last = s.startIndex
+        for m in entity.re.matches(in: s, range: NSRange(s.startIndex..., in: s)) {
+            guard let r = Range(m.range, in: s), let g = Range(m.range(at: 1), in: s) else { continue }
+            out += s[last..<r.lowerBound]
+            let code = String(s[g])
+            var rep: String?
+            if code.hasPrefix("#x") || code.hasPrefix("#X") {
+                rep = UInt32(code.dropFirst(2), radix: 16).flatMap(Unicode.Scalar.init).map { String(Character($0)) }
+            } else if code.hasPrefix("#") {
+                rep = UInt32(code.dropFirst()).flatMap(Unicode.Scalar.init).map { String(Character($0)) }
+            } else {
+                rep = named[code]
+            }
+            out += rep ?? String(s[r])
+            last = r.upperBound
+        }
+        out += s[last...]
+        return out
+    }
+}
