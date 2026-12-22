@@ -6,7 +6,7 @@
 - In-app feedback messages older than 12 months
 
 Dry run by default: it only counts. Pass --apply to delete. Needs a Firebase service account key for
-pulse-9353c in GOOGLE_APPLICATION_CREDENTIALS; creating that key is Ege's step.
+pulse-9353c in GOOGLE_APPLICATION_CREDENTIALS (CI: secret FIREBASE_RETENTION_KEY, .github/workflows/retention.yml).
 Usage: pip install firebase-admin && python tools/retention/cleanup.py [--apply]
 """
 import sys

@@ -1,0 +1,35 @@
+name: Retention cleanup
+# Periodic deletion promised in the privacy policy (section 9): every three months, plus manual runs.
+# Needs the repository secret FIREBASE_RETENTION_KEY: a JSON key of a service account that has only
+# "Firebase Authentication Admin" and "Cloud Datastore User" on pulse-9353c.
+on:
+  schedule:
+    - cron: "0 3 1 1,4,7,10 *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Delete (otherwise only count)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install firebase-admin==6.*
+      - name: Run
+        env:
+          KEY: ${{ secrets.FIREBASE_RETENTION_KEY }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: |
+          test -n "$KEY" || { echo "FIREBASE_RETENTION_KEY is not set"; exit 1; }
+          umask 077
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
+          if [ "$APPLY" = "true" ]; then python tools/retention/cleanup.py --apply; else python tools/retention/cleanup.py; fi
+          rm -f "$RUNNER_TEMP/key.json"
