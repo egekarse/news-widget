@@ -29,8 +29,13 @@ jobs:
       - name: Release build for a real iPhone, as TestFlight gets it (unsigned)
         run: bash tools/archive.sh /tmp/Gozet.xcarchive 1
   app:
-    runs-on: macos-26
-    timeout-minutes: 40
+    # Arm Macs are often busy, so the slower Intel image runs too; either result is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
@@ -44,20 +49,22 @@ jobs:
         env:
           SETS: ${{ contains(github.event.head_commit.message, '[full]') && 'main dark extra' || 'main' }}
         if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip screens]') }}
-        timeout-minutes: 12
+        timeout-minutes: 15
         run: bash -x tools/screenshots.sh
       - name: The real widget on the Home Screen
         if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip widget]') }}
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests
       - name: Publish the screenshots
         if: always()
+        env:
+          BRANCH: ${{ matrix.os == 'macos-26' && 'ios-screenshots' || 'ios-screenshots-intel' }}
         run: |
           ls /tmp/shots/*.png || exit 0
           sips --resampleWidth 603 /tmp/shots/*.png >/dev/null
-          cd /tmp/shots && git init -q -b ios-screenshots
+          cd /tmp/shots && git init -q -b "$BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           echo "$GITHUB_SHA" > commit.txt
           git add -A && git commit -qm "Screenshots of ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-screenshots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$BRANCH"
