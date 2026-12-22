@@ -43,7 +43,7 @@
 "settings.highlights" = "Öne çıkanlar";
 "settings.licenses" = "Lisanslar";
 "settings.notifications" = "Bildirimler";
-"settings.notifications_footer" = "Günün Özeti 12.00 ve 21.00'de gelir. iPhone arka planda yenilemeyi kendi zamanlar, bu yüzden bildirimler birkaç dakika gecikebilir.";
+"settings.notifications_footer" = "Günün Özeti 12.00 ve 21.00'de gelir. iPhone arka planda yenilemeyi kendi zamanlar, bu yüzden bildirimler gecikebilir, uygulamayı uzun süre açmazsan gelmeyebilir.";
 "settings.notifications_open" = "Bildirim iznini aç";
 "settings.open_in_browser" = "Haberleri tarayıcıda aç";
 "settings.personal" = "Kategoriler ve ülkeler";

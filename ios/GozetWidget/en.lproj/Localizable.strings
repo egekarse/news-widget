@@ -43,7 +43,7 @@
 "settings.highlights" = "Highlights";
 "settings.licenses" = "Licences";
 "settings.notifications" = "Notifications";
-"settings.notifications_footer" = "Gözet Daily comes at 12:00 and 21:00. iPhone schedules background refresh itself, so alerts can arrive a little late.";
+"settings.notifications_footer" = "Gözet Daily comes at 12:00 and 21:00. iPhone schedules background refresh itself, so alerts can be late, or not arrive if you don't open the app for a long time.";
 "settings.notifications_open" = "Allow notifications";
 "settings.open_in_browser" = "Open stories in the browser";
 "settings.personal" = "Categories and countries";

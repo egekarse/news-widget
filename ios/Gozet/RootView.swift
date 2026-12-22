@@ -17,6 +17,7 @@ struct RootView: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                .ignoresSafeArea(edges: .bottom)
             }
             .background(Color("Paper").ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)

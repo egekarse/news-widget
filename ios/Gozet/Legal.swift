@@ -109,7 +109,7 @@ struct WelcomeView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         CheckRow(on: $adult, text: Text("welcome.age"))
                         CheckRow(on: $terms, text: Text("welcome.terms"))
-                        HStack(spacing: 16) {
+                        VStack(alignment: .leading, spacing: 14) {
                             Button("legal.terms") { reading = .terms }
                             Button("legal.notice") { reading = .notice }
                             Button("legal.privacy") { reading = .privacy }
@@ -117,6 +117,7 @@ struct WelcomeView: View {
                         .font(.footnote.weight(.semibold))
                     }
                     .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color("Card"), in: RoundedRectangle(cornerRadius: 14))
 
                     Button {
@@ -125,8 +126,7 @@ struct WelcomeView: View {
                     } label: {
                         Text("welcome.continue").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(InkButton())
                     .disabled(!(adult && terms))
                 }
                 .padding(24)

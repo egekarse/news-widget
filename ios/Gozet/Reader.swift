@@ -207,6 +207,9 @@ enum Reader {
         return Array(out.prefix(end))
     }
 
+    /// BBC puts picture credits, bylines and dates among the paragraphs.
+    private static let credit = Rx(#"^(?:Kaynak, |Yazan, |Yayın tarihi |Fotoğraf altı yazısı, |Image source, |Image caption, |Published \d)"#)
+
     private static func blocks(_ doc: Document) -> [Block] {
         _ = try? doc.select("script, style, noscript, nav, header, footer, aside, figcaption, form, iframe, button").remove()
         if let named = try? doc.select("[class], [id]") {
@@ -227,7 +230,7 @@ enum Reader {
                     return .img(u)
                 }
                 let t = ((try? e.text()) ?? "").trimmingCharacters(in: .whitespaces)
-                guard t.count >= 25, linkShare(e) < 0.6, seen.insert(t).inserted else { return nil }
+                guard t.count >= 25, linkShare(e) < 0.6, !(t.count < 160 && credit.matches(t)), seen.insert(t).inserted else { return nil }
                 return .para(t)
             }
         }

@@ -18,7 +18,7 @@ struct FeedView: View {
                             if i == 0 && !story.picture.isEmpty { HeroCard(story: story) } else { StoryRow(story: story) }
                         }
                         .buttonStyle(.plain)
-                        .listRowBackground(Color("Card"))
+                        .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
                     }
                 }
@@ -31,7 +31,7 @@ struct FeedView: View {
                 } description: {
                     Text("feed.failed.detail")
                 } actions: {
-                    Button("feed.retry") { Task { await model.load(region, topic, force: true) } }.buttonStyle(.borderedProminent)
+                    Button("feed.retry") { Task { await model.load(region, topic, force: true) } }.buttonStyle(InkButton())
                 }
             default:
                 FeedSkeleton()
@@ -53,17 +53,18 @@ struct FeedView: View {
 struct StoryMeta: View {
     let story: Story
 
+    private var parts: [String] {
+        var p = [story.lead.source]
+        if story.lead.time > 0 { p.append(timeAgo(story.lead.time)) }
+        if story.outletCount > 1 { p.append(String(format: NSLocalizedString("feed.outlets", comment: ""), story.outletCount - 1)) }
+        return p.filter { !$0.isEmpty }
+    }
+
     var body: some View {
-        HStack(spacing: 6) {
-            Text(story.lead.source).lineLimit(1)
-            if story.lead.time > 0 { Text("·"); Text(timeAgo(story.lead.time)) }
-            if story.outletCount > 1 {
-                Text("·")
-                Text(String(format: NSLocalizedString("feed.outlets", comment: ""), story.outletCount - 1)).lineLimit(1)
-            }
-        }
-        .font(.caption)
-        .foregroundStyle(Color("Ink").opacity(0.6))
+        Text(parts.joined(separator: " · "))
+            .font(.caption)
+            .foregroundStyle(Color("Ink").opacity(0.65))
+            .multilineTextAlignment(.leading)
     }
 }
 
@@ -142,7 +143,7 @@ struct FeedSkeleton: View {
                 RoundedRectangle(cornerRadius: 10).frame(width: 84, height: 84)
             }
             .foregroundStyle(Color("Ink").opacity(0.07))
-            .listRowBackground(Color("Card"))
+            .listRowBackground(Color.clear)
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

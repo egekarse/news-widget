@@ -11,6 +11,9 @@ struct ReaderView: View {
     @State private var result: ReadResult?
     @State private var safari: URL?
     @StateObject private var speech = Speech()
+    /// Follow the phone's own text size, then the app's setting on top.
+    @ScaledMetric(relativeTo: .title) private var titleSize = 26.0
+    @ScaledMetric(relativeTo: .body) private var bodySize = 18.0
 
     private var article: Article { shown ?? story.lead }
     private var scale: Double { model.settings.textScale }
@@ -19,7 +22,7 @@ struct ReaderView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(story.lead.title.isEmpty ? article.title : story.lead.title)
-                    .font(.system(size: 26 * scale, weight: .bold))
+                    .font(.system(size: titleSize * scale, weight: .bold, design: .serif))
                     .foregroundStyle(Color("Ink"))
                     .textSelection(.enabled)
                 meta
@@ -106,7 +109,7 @@ struct ReaderView: View {
                 switch b {
                 case .para(let t):
                     Text(t)
-                        .font(.system(size: 18 * scale))
+                        .font(.system(size: bodySize * scale, design: .serif))
                         .lineSpacing(5)
                         .foregroundStyle(Color("Ink"))
                         .textSelection(.enabled)
@@ -121,7 +124,7 @@ struct ReaderView: View {
         case .paywalled?, .unavailable?:
             VStack(alignment: .leading, spacing: 14) {
                 if !article.summary.isEmpty {
-                    Text(article.summary).font(.system(size: 18 * scale)).foregroundStyle(Color("Ink"))
+                    Text(article.summary).font(.system(size: bodySize * scale, design: .serif)).foregroundStyle(Color("Ink"))
                 }
                 Text(result == .paywalled ? LocalizedStringKey("reader.paywall") : LocalizedStringKey("reader.unavailable"))
                     .font(.callout)
@@ -129,8 +132,7 @@ struct ReaderView: View {
                 Button { safari = URL(string: article.link) } label: {
                     Label("reader.open_site", systemImage: "safari").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(InkButton())
             }
         }
     }

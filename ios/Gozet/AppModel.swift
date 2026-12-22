@@ -54,23 +54,37 @@ final class AppModel: ObservableObject {
 
     func key(_ r: Region, _ topic: String) -> String { r.rawValue + "|" + topic }
 
+    private var loads: [String: Task<Void, Never>] = [:]
+
+    /// Swiping past a section cancels the view's task, so the download runs on its own and is shared.
     func load(_ r: Region, _ topic: String, force: Bool = false) async {
         let k = key(r, topic)
         if !force, case .stories = feeds[k] { return }
+        if let running = loads[k] { await running.value; return }
         if feeds[k] == nil || feeds[k] == .failed { feeds[k] = .loading }
-        let filter = settings.filterTopics
+        let task = Task { await download(r, topic, key: k) }
+        loads[k] = task
+        await task.value
+        loads[k] = nil
+    }
+
+    private func download(_ r: Region, _ topic: String, key k: String) async {
         let s = settings
-        do {
-            let stories = try await Self.fetch(r, topic, settings: s)
-                .filter { !Classify.hidden($0.lead, topics: filter) }
-            feeds[k] = stories.isEmpty ? .failed : .stories(stories)
-            if topic == Topic.top && r == s.home {
-                Store.saveSnapshot(.init(stories: stories, updated: Date(), region: r, topic: topic))
-                WidgetCenter.shared.reloadAllTimelines()
-            }
-        } catch {
+        let found = (try? await Self.fetch(r, topic, settings: s))?.filter { !Classify.hidden($0.lead, topics: s.filterTopics) } ?? []
+        // Settings changed meanwhile: these stories may not fit them any more.
+        if s.topics != settings.topics || s.internationalWorld != settings.internationalWorld {
+            await download(r, topic, key: k)
+            return
+        }
+        if found.isEmpty {
             if case .stories = feeds[k] { return }
             feeds[k] = .failed
+            return
+        }
+        feeds[k] = .stories(found)
+        if topic == Topic.top && r == s.home {
+            Store.saveSnapshot(.init(stories: found, updated: Date(), region: r, topic: topic))
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 

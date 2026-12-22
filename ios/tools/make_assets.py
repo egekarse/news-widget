@@ -32,10 +32,11 @@ def wordmark_svg(name: str) -> str:
 def catalog(base: Path):
     write_json(base, INFO)
     colors = {
-        "AccentColor": ("#EB4E2D", "#EB4E2D"),
+        # The same tones as Android's kesitColors (Ui.kt): accent, ink, page and panel.
+        "AccentColor": ("#A23015", "#FF997B"),
         "Ink": ("#111317", "#F4F1EA"),
-        "Paper": ("#F4F1EA", "#111317"),
-        "Card": ("#FFFFFF", "#1B1E24"),
+        "Paper": ("#FFFEFA", "#111317"),
+        "Card": ("#F4F1EA", "#23262B"),
     }
     for name, (light, dark) in colors.items():
         def comp(hexv):
@@ -69,7 +70,7 @@ def main():
     icon = app / "AppIcon.appiconset"
     icon.mkdir(parents=True, exist_ok=True)
     entries = []
-    for variant, src in (("", "gozet-icon-dark.svg"), ("dark", "gozet-icon-dark.svg"), ("tinted", "gozet-icon-light.svg")):
+    for variant, src in (("", "gozet-icon-dark.svg"), ("dark", "gozet-icon-dark.svg"), ("tinted", "gozet-icon-dark.svg")):
         fname = f"icon{('-' + variant) if variant else ''}-1024.png"
         cairosvg.svg2png(url=str(BRAND / src), write_to=str(icon / fname), output_width=1024, output_height=1024)
         e = {"filename": fname, "idiom": "universal", "platform": "ios", "size": "1024x1024"}
@@ -80,7 +81,9 @@ def main():
     # App Store icons must not have an alpha channel.
     from PIL import Image
     for p in icon.glob("*.png"):
-        Image.open(p).convert("RGB").save(p)
+        im = Image.open(p).convert("RGB")
+        # iOS colours the tinted icon itself and expects greys.
+        (im.convert("L").convert("RGB") if "tinted" in p.name else im).save(p)
     print("assets written")
 
 

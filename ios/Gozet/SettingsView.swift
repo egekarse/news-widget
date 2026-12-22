@@ -10,6 +10,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section("settings.general") {
                     Picker("settings.text_size", selection: $model.settings.textScale) {
                         Text("size.small").tag(0.88)
@@ -58,7 +59,10 @@ struct SettingsView: View {
                     LabeledContent("settings.version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                     LabeledContent("settings.publisher", value: "Aegean Works")
                 }
+                }
+                .listRowBackground(Color("Card"))
             }
+            .paperList()
             .navigationTitle(Text("settings.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("common.done") { dismiss() } } }
@@ -84,6 +88,7 @@ struct CategoriesView: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 ForEach(model.settings.topics, id: \.self) { id in
                     Text(Topic.of(id)?.label ?? id)
@@ -98,9 +103,13 @@ struct CategoriesView: View {
                     }
                 }
             }
+            }
+            .listRowBackground(Color("Card"))
         }
+        .paperList()
         .environment(\.editMode, .constant(.active))
         .navigationTitle(Text("settings.categories"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -109,6 +118,7 @@ struct CountriesView: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 Picker("countries.home", selection: Binding(get: { model.settings.home }, set: { r in
                     model.settings.home = r
@@ -134,14 +144,19 @@ struct CountriesView: View {
                     .disabled(r == model.settings.home)
                 }
             } header: { Text("countries.tabs") }
+            }
+            .listRowBackground(Color("Card"))
         }
+        .paperList()
         .navigationTitle(Text("settings.countries"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 struct LicensesView: View {
     var body: some View {
         List {
+            Group {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("SwiftSoup").font(.headline)
@@ -151,7 +166,32 @@ struct LicensesView: View {
             Section {
                 Text("licenses.feeds").font(.footnote)
             }
+            }
+            .listRowBackground(Color("Card"))
         }
+        .paperList()
         .navigationTitle(Text("settings.licenses"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+extension View {
+    /// Gözet's page and panel colours in place of the system's greys.
+    func paperList() -> some View {
+        scrollContentBackground(.hidden).background(Color("Paper").ignoresSafeArea())
+    }
+}
+
+/// The main button: ink on the page colour, as on Android.
+struct InkButton: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Color("Paper"))
+            .padding(.horizontal, 24)
+            .frame(minHeight: 50)
+            .background(Color("Ink").opacity(enabled ? (configuration.isPressed ? 0.8 : 1) : 0.3), in: Capsule())
     }
 }

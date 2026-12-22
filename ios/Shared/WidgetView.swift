@@ -31,7 +31,8 @@ struct NewsWidgetView: View {
                 Spacer()
             } else if family == .systemSmall, let st = entry.stories.first {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(st.lead.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color("Ink")).lineLimit(5)
+                    Text(st.lead.title).font(.headline).foregroundStyle(Color("Ink")).lineLimit(5)
+                        .minimumScaleFactor(0.85)
                     Spacer(minLength: 0)
                     Text(st.lead.source).font(.caption2).foregroundStyle(Color("Ink").opacity(0.6)).lineLimit(1)
                 }
@@ -43,6 +44,7 @@ struct NewsWidgetView: View {
                 Spacer(minLength: 0)
             }
         }
+        .multilineTextAlignment(.leading)
         // The small size has a single tap target: links inside it are ignored by iOS.
         .widgetURL(family == .systemSmall ? entry.stories.first?.lead.deepLink : nil)
         .containerBackground(for: .widget) { Color("Paper") }
