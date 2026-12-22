@@ -47,7 +47,8 @@ object Gundem {
         RegexOption.IGNORE_CASE,
     )
     internal fun publicOutcome(title: String) = !title.endsWith("?") &&
-        (urgent.containsMatchIn(title) || decision.containsMatchIn(title) || largeQuake.containsMatchIn(title))
+        (urgent.containsMatchIn(title) || decision.containsMatchIn(title) || largeQuake.containsMatchIn(title) ||
+            AlertPriority.disaster(title))
     fun highImpact(title: String) = impact.containsMatchIn(title) || publicOutcome(title)
 
     private val indirect = Regex(

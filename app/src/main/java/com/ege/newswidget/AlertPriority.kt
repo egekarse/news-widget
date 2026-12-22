@@ -34,6 +34,23 @@ internal object AlertPriority {
             """(?:election results|resigns|missile strike|plane crash|wins election)"""
     )
 
+    // Sudden disasters with many people at risk. They are not on a fixed calendar like decisions, so they
+    // need their own words. Each part names the event itself, not a later update about it.
+    private val disasterWords = Regex(
+        """(?:(?<!\p{L})(?:bina|apartman|köprü|baraj|cami|okul|otel|avm)(?:sı|si|su|sü|ı|i|lar|ler)?(?!\p{L})|istinat duvarı|maden ocağı).{0,24}(?:çöktü|yıkıldı)|""" +
+            """göçük (?:meydana geldi|oluştu)|enkaz altında kal|""" +
+            """(?:maden ocağında|madende|rafineride|limanda|tersanede).{0,30}(?:patlama|yangın|grizu|göçük)|""" +
+            """(?:fabrikada|tesiste).{0,30}patlama|""" +
+            """tren kazası|(?:yolcu treni|hızlı tren|tren).{0,20}(?:raydan çıktı|çarpıştı|devrildi)|""" +
+            """yolcu otobüsü.{0,24}(?:devrildi|şarampole|uçuruma)|""" +
+            """(?:feribot|yolcu gemisi|gemi|yolcu teknesi|tekne).{0,20}(?:battı|alabora)|""" +
+            """(?<!\p{L})(?:heyelan|sel|çığ|hortum)(?:da|de|ta|te|ın|in|a|e)?(?!\p{L}).{0,40}(?:hayatını kaybetti|öldü|kayıp|enkaz|altında kaldı)|""" +
+            """(?:building|bridge|dam) collapsed|(?:building|bridge|dam|mine) collapse|mine explosion|train (?:crash|derailed)|""" +
+            """ferry (?:sank|capsized)|landslide"""
+    )
+
+    fun disaster(title: String) = disasterWords.containsMatchIn(Breaking.norm(title))
+
     fun decisive(title: String): Boolean {
         val text = Breaking.norm(title)
         return !indirect.containsMatchIn(text) &&
@@ -48,7 +65,7 @@ internal object AlertPriority {
         if (group.size == 1 && (!settings.singleBreaking || !Breaking.isMarked(group.first().title))) return emptyList()
         val reports = group.filter {
             val title = Breaking.cleanTitle(it.title)
-            Breaking.usableLine(title) && !indirect.containsMatchIn(Breaking.norm(title)) &&
+            Breaking.usableLine(title) && (!indirect.containsMatchIn(Breaking.norm(title)) || disaster(title)) &&
                 Classify.of(it) == null && Gundem.sourceKey(it).isNotEmpty()
         }
         val confirmed = reports.filter { decisive(it.title) }
@@ -70,7 +87,7 @@ internal object AlertPriority {
         if (!leading && (settings.sensitivity == Sensitivity.LOW ||
                 Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) < 2)) return emptyList()
         if (reports.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size < 2) return emptyList()
-        val significant = reports.filter { decisive(it.title) || major.containsMatchIn(Breaking.norm(it.title)) }
+        val significant = reports.filter { decisive(it.title) || major.containsMatchIn(Breaking.norm(it.title)) || disaster(it.title) }
         if (Gundem.sourceCount(significant) >= (if (leading) 2 else 3)) return significant
         // Do not make overseas editions depend solely on Turkish and English vocabulary.
         if (leading && language != "tr" && language != "en" && Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) >= 2)

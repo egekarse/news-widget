@@ -132,4 +132,22 @@ class InboxAndPriorityTest {
         assertEquals(quake, result.single().second)
         assertTrue(Breaking.prepareAlerts(stories, 0, AppSettings()) { error("No room") }.isEmpty())
     }
+
+    @Test fun aBuildingCollapseReportedByManyOutletsBecomesAnAlertAndLeadsGundem() {
+        val konya = listOf(
+            "Konya'da 5 katlı bina çöktü! Arama kurtarma çalışmaları sürüyor",
+            "Konya'da 5 katlı bina çöktü",
+            "Son dakika: Konya Selçuklu'da 5 katlı apartman çöktü",
+        ).mapIndexed { i, title -> Article(title, "https://example.org/k$i", "Gazete $i", now) }
+        assertEquals(1, alerts(konya).size)
+        // A lone outlet or a follow-up about the rescue is still not an interrupt.
+        assertTrue(alerts(konya.take(1)).isEmpty())
+        assertTrue(alerts(reports("Konya'da çöken binada arama kurtarma çalışmaları sürüyor", 4)).isEmpty())
+        assertFalse(AlertPriority.disaster("Selçuklu Belediyesi yeni parkı açtı"))
+        assertTrue(Gundem.publicOutcome("Konya'da 5 katlı bina çöktü"))
+
+        val other = (1..6).map { Article("Erdoğan Halisdemir'in kızını kabul etti", "https://example.org/e$it", "Ajans $it", now - 3 * 3_600_000L) }
+        val ranked = Gundem.rank(other.take(1) + konya.take(1), other.drop(1) + konya.drop(1), now)
+        assertTrue(ranked.first().title.startsWith("Konya"))
+    }
 }

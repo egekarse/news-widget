@@ -1,5 +1,10 @@
 # Gözet devir notu
 
+## Afet bildirimleri · 22 Aralık 2026
+
+- Konya'da 5 katlı binanın çöktüğü haber (22 Aralık 00.10) birçok kaynakta çıktığı halde bildirim gitmedi ve Gündem'de "Diğer gelişmeler"e düştü. Nedeni: son dakika seçimi yalnızca deprem, karar ve sınırlı bir "büyük olay" sözlüğünü tanıyordu; bina çökmesi orada yoktu. Ayrıca "arama kurtarma çalışmaları sürüyor" ekli ilk haberler takip haberi sayılıp eleniyordu.
+- `AlertPriority.disaster`: bina, köprü, baraj çökmesi, göçük, enkaz, maden, rafineri ve fabrika patlaması, tren kazası, yolcu otobüsü devrilmesi, gemi batması, can kaybıyla sel, heyelan ve çığ. Diğer büyük olaylar gibi en az 3 kaynak (Yüksek'te 2), ön sayfa veya iki son dakika etiketi ve farklı başlıklar gerekir. Gündem'de bu haberler kararlar ve büyük depremlerle aynı öne çıkarma puanını alır.
+
 ## Widget düzeni · 22 Aralık 2026
 
 - Widget başlığını değiştirme ayarı kaldırıldı. Üst satırda solda güncellenme saati, ortada Gözet logosu, sağda yenile ve ayarlar düğmeleri var. Ayardaki anahtarın adı "Logo ve düğmeler".
