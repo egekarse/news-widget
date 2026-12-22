@@ -8,13 +8,13 @@ Bu metin, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Söz
 
 ## 1. Satıcı
 
-- Adı soyadı: [AD SOYAD]
+- Adı soyadı: Kaan Ege Karse
 - Vergi kimlik numarası: [VERGİ KİMLİK NUMARASI]
-- Adres: [ADRES]
+- Adres: Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy/İstanbul, Türkiye
 - Telefon: [TELEFON]
-- E-posta: [E-POSTA ADRESİ]
+- E-posta: aegeanworks.studio@gmail.com
 - Kayıtlı elektronik posta (KEP): [KEP ADRESİ]
-- Şikâyet ve talepler için: [E-POSTA ADRESİ]
+- Şikâyet ve talepler için: aegeanworks.studio@gmail.com
 
 Ödeme, Google Play'in uygulama içi ödeme sistemi aracılığıyla alınır. Google Play bu işlemde ödeme hizmetine aracılık eder.
 
@@ -47,11 +47,11 @@ Bu metin, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Söz
 
 4.2. Reklamsız Gözet, ödemenin Google Play tarafından onaylanmasının hemen ardından, ek bir işlem gerektirmeden etkinleşir.
 
-4.3. Satın alma makbuzu Google Play tarafından Kullanıcının Google hesabının e-posta adresine gönderilir. Bu formun ve Kullanıcı Sözleşmesinin satın alma tarihindeki sürümleri [WEB ADRESİ]/abonelik ve [WEB ADRESİ]/kosullar adreslerinde saklanır ve Kullanıcının talebi hâlinde e-posta ile gönderilir.
+4.3. Satın alma makbuzu Google Play tarafından Kullanıcının Google hesabının e-posta adresine gönderilir. Bu formun ve Kullanıcı Sözleşmesinin satın alma tarihindeki sürümleri https://gozet.web.app/abonelik ve https://gozet.web.app/kosullar adreslerinde saklanır ve Kullanıcının talebi hâlinde e-posta ile gönderilir.
 
 ## 5. Cayma hakkı
 
-5.1. Aboneliğin yenilenmesini iptal etmek ile sözleşmeden caymak farklı işlemlerdir. Cayma hakkının bulunduğu hâllerde Kullanıcı, sözleşmenin kurulduğu tarihten itibaren 14 gün içinde açık bir cayma bildirimini [E-POSTA ADRESİ] adresine gönderebilir. Mesafeli Sözleşmeler Yönetmeliğinin 15. maddesindeki istisnalar ancak ilgili yasal koşulların tamamı sağlandığında uygulanır. Aboneliğin etkinleşmesi tek başına cayma hakkından feragat anlamına gelmez. Tüketicinin emredici mevzuattan doğan hakları saklıdır.
+5.1. Aboneliğin yenilenmesini iptal etmek ile sözleşmeden caymak farklı işlemlerdir. Cayma hakkının bulunduğu hâllerde Kullanıcı, sözleşmenin kurulduğu tarihten itibaren 14 gün içinde açık bir cayma bildirimini aegeanworks.studio@gmail.com adresine gönderebilir. Mesafeli Sözleşmeler Yönetmeliğinin 15. maddesindeki istisnalar ancak ilgili yasal koşulların tamamı sağlandığında uygulanır. Aboneliğin etkinleşmesi tek başına cayma hakkından feragat anlamına gelmez. Tüketicinin emredici mevzuattan doğan hakları saklıdır.
 
 5.2. Bu durum, Kullanıcının aşağıdaki haklarını etkilemez:
 

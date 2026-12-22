@@ -6,12 +6,11 @@ Personal Data Protection and Processing Policy · Version 1.4 · Last updated: 2
 
 ## 1. Data controller
 
-The data controller for personal data processed in connection with Gözet is [FULL NAME] (the "Developer"), who develops and operates Gözet.
+The data controller for personal data processed in connection with Gözet is Kaan Ege Karse (the "Developer"), who develops and operates Gözet.
 
-- Address: [ADDRESS]
-- Email: [EMAIL ADDRESS]
-- Registered electronic mail (KEP): [KEP (REGISTERED EMAIL) ADDRESS]
-- Website: [WEBSITE]
+- Address: Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy, İstanbul, Türkiye
+- Email: aegeanworks.studio@gmail.com
+- Website: https://gozet.web.app
 
 The Developer is a natural person and offers Gözet in their own name, not through a company.
 
@@ -31,7 +30,7 @@ In this Policy, the terms "explicit consent", "anonymisation", "data subject", "
 
 - You can use Gözet without an Account. In this case, preferences and saved stories do not sync to a Gözet account. Section 8 covers connections to third parties.
 - If you open an Account, your name, email address and Synced Data are stored in Google's Firebase service so that they can be restored when you change device.
-- Gözet does not display ads or collect payment details.
+- Gözet may display ads. Ads personalised to your interests are shown only with your explicit consent (8.4). Gözet does not collect payment details.
 - Gözet does not sell your personal data. Technical data handled by service providers is described below.
 
 ## 5. Personal data processed
@@ -81,7 +80,7 @@ Your personal data is collected in electronic form, by fully or partly automated
 | Recipient | Data transferred | Purpose | Location |
 |---|---|---|---|
 | Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), as data processor | Identity, contact, customer transaction, transaction security | Hosting, authentication, storage of Synced Data, security, generation of AI Summaries | USA; Synced Data in the European Union (for eur3, Belgium and the Netherlands, with Finland as witness region) |
-| Email service provider, as data processor | Identity, contact, request/complaint management | Handling support and application correspondence | [COUNTRY OF EMAIL SERVICE PROVIDER] |
+| Email service provider, as data processor | Identity, contact, request/complaint management | Handling support and application correspondence | USA (Google LLC, Gmail) |
 | Competent public authorities and institutions and judicial bodies | Data required by the request | Fulfilment of legal obligations | Türkiye |
 | Legal and financial advisers | Data required by the dispute or the matter | Legal and financial advice, tax obligations | Türkiye |
 
@@ -89,7 +88,7 @@ Part of an article and its headline, if available, may be sent to Google’s Gem
 
 ### 8.2. Transfer abroad
 
-Transfers to Google abroad require a separate legal basis under Article 9 of the KVKK. [BEFORE PUBLICATION: For each service specify the actual recipient, destination, verified transfer mechanism and available safeguards. Confirm execution and notification before relying on a standard contract.]
+Your personal data is transferred to Google LLC (USA), acting as data processor, on the basis of the standard contract announced by the Personal Data Protection Board as an appropriate safeguard under Article 9(4) of the KVKK. The standard contract has been executed under the Google Cloud Data Processing Addendum and notified to the Personal Data Protection Authority within five business days of signature. Synchronised Data in Firestore is stored in data centres in the European Union. Emails you send to the Developer for support or applications are stored in Google LLC’s Gmail service. As this transfer is necessary to respond to your request and is incidental, it relies on Article 9(6)(b) of the KVKK.
 
 ### 8.3. Services to which your device connects directly
 
@@ -101,6 +100,18 @@ Gözet retrieves news and files by connecting directly from your device to the r
 - GitHub (GitHub, Inc.): when the voice models that run on the device are downloaded for Gözet.
 - The browser may retrieve filter lists from EasyList and AdGuard. If the phone’s speech engine is used, it receives the text and may use a network connection depending on its settings.
 - When you send feedback, the type, message and random request ID are sent to Google Apps Script. The type and message are emailed to the support inbox. The script stores the ID and time to prevent duplicates. Failed submissions may remain as drafts on the device.
+
+### 8.4. Advertising
+
+8.4.1. When Gözet displays ads, they are served through Google LLC's AdMob service. Ads appear in news lists and in the reader, marked "Ad". No ads appear in notifications or the widget, and no full-screen ads are shown.
+
+8.4.2. To request ads, Google's advertising software connects directly from your device to Google. Your advertising ID, IP address and the approximate location derived from it, device and operating system information, Gözet's name and version and your interactions with ads are sent to Google. Google processes this data as an independent data controller under its own privacy policy (policies.google.com/privacy) and stores it on servers abroad, including in the USA. The Developer has no access to this data and receives only aggregated ad reports from Google.
+
+8.4.3. Non-personalised ads rely on the Developer's legitimate interest (KVKK Art. 5(2)(f)) in displaying and measuring ads, limiting how often they are shown and preventing fraud, provided this does not harm your fundamental rights and freedoms. Ads personalised to your interests rely solely on the explicit consent you give through the Explicit Consent Notice for Personalised Advertising (KVKK Art. 5(1)). Declining does not affect your use of Gözet. You can withdraw your consent at any time under Settings > About > Ad preferences.
+
+8.4.4. You can reset or delete your advertising ID in Android settings. Your ad preference is stored only on your device.
+
+8.4.5. If a subscription for ad-free use is offered, it is purchased through Google Play. Google Play, not the Developer, processes your payment details. The Developer only learns whether the subscription is active.
 
 ## 9. Retention periods
 
@@ -166,11 +177,11 @@ Pursuant to KVKK Art. 11, by applying to the Developer you have the right to:
 
 16.1. Pursuant to the Communiqué on the Procedures and Principles for Applications to the Data Controller, you may submit your requests concerning your rights:
 
-- in person or through a notary public, by a petition bearing a wet-ink signature, together with documents establishing your identity, to the address [ADDRESS],
-- by registered electronic mail to [KEP (REGISTERED EMAIL) ADDRESS], with a secure electronic signature or mobile signature,
-- by sending an email to [EMAIL ADDRESS] from the email address registered to your Gözet Account or previously notified to the Developer.
+- in person or through a notary public, by a petition bearing a wet-ink signature, together with documents establishing your identity, to the address Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy, İstanbul, Türkiye,
+- by email to aegeanworks.studio@gmail.com, signed with a secure electronic signature or mobile signature,
+- by sending an email to aegeanworks.studio@gmail.com from the email address registered to your Gözet Account or previously notified to the Developer.
 
-The application form is available at [WEBSITE]/en/kvkk-basvuru.
+The application form is available at https://gozet.web.app/en/kvkk-basvuru.
 
 16.2. Your application must include your first name and surname, your signature for written applications, your Turkish identity number if you are a citizen of the Republic of Türkiye or your nationality and passport number if you are a foreign national, your residential or business address for service of notifications, your email address for notifications if any, your telephone number and the subject of your request.
 
@@ -182,4 +193,4 @@ The application form is available at [WEBSITE]/en/kvkk-basvuru.
 
 ## 17. Entry into force and updates
 
-This Policy enters into force on the date on which it is published at [WEBSITE]/en/gizlilik and in Gözet under Settings > About > Legal information. Material changes to the Policy are notified within Gözet before they enter into force. Previous versions are kept at [WEBSITE]/en/gizlilik/arsiv.
+This Policy enters into force on the date on which it is published at https://gozet.web.app/en/gizlilik and in Gözet under Settings > About > Legal information. Material changes to the Policy are notified within Gözet before they enter into force. Previous versions are kept at https://gozet.web.app/en/gizlilik/arsiv.

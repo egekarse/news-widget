@@ -4,13 +4,13 @@
 
 This form has been prepared pursuant to the Communiqué on the Procedures and Principles for Applications to the Data Controller for exercising your rights under Art. 11 of Law No. 6698 on the Protection of Personal Data.
 
-**Data controller:** [FULL NAME] · Address: [ADDRESS] · KEP: [KEP (REGISTERED EMAIL) ADDRESS] · Email: [EMAIL ADDRESS]
+**Data controller:** Kaan Ege Karse · Address: Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy, İstanbul, Türkiye · Email: aegeanworks.studio@gmail.com
 
 ## Methods of application
 
-- You can deliver this form, bearing a wet-ink signature and together with a document showing your identity, to the address [ADDRESS] in person or through a notary public.
-- You can sign the form with a secure electronic signature or mobile signature and send it by registered electronic mail to [KEP (REGISTERED EMAIL) ADDRESS].
-- You can send the form to [EMAIL ADDRESS] from the email address registered to your Gözet Account or previously notified to the Developer.
+- You can deliver this form, bearing a wet-ink signature and together with a document showing your identity, to the address Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy, İstanbul, Türkiye in person or through a notary public.
+- You can sign the form with a secure electronic signature or mobile signature and send it by email to aegeanworks.studio@gmail.com.
+- You can send the form to aegeanworks.studio@gmail.com from the email address registered to your Gözet Account or previously notified to the Developer.
 
 Provide only information necessary for your request. Do not include passwords, verification codes, full payment card details or unrelated identity documents. If additional verification is needed, we will explain what is required and why.
 

@@ -8,7 +8,7 @@ Gözet'in ücretsiz sürümünde Reklam gösterilir. Bu metin, Reklamların ilgi
 
 ## Neye rıza veriyorum?
 
-Gözet'i geliştiren ve işleten [AD SOYAD] ("Geliştirici") tarafından Gözet'te Reklam sunmak üzere kullanılan Google LLC'nin (Google AdMob); cihazımın reklam kimliğinin, IP adresimin ve buradan çıkarılan yaklaşık konumumun, cihaz ve işletim sistemi bilgilerimin ve Reklamlarla etkileşimlerimin, ilgi alanlarıma göre kişiselleştirilmiş Reklam gösterilmesi, bu Reklamların performansının ölçülmesi ve bu amaçla Google'ın diğer hizmetlerinden edindiği bilgilerle birlikte değerlendirilmesi amacıyla işlenmesine 6698 sayılı Kişisel Verilerin Korunması Kanunu md. 5/1 uyarınca açık rıza veriyorum.
+Gözet'i geliştiren ve işleten Kaan Ege Karse ("Geliştirici") tarafından Gözet'te Reklam sunmak üzere kullanılan Google LLC'nin (Google AdMob); cihazımın reklam kimliğinin, IP adresimin ve buradan çıkarılan yaklaşık konumumun, cihaz ve işletim sistemi bilgilerimin ve Reklamlarla etkileşimlerimin, ilgi alanlarıma göre kişiselleştirilmiş Reklam gösterilmesi, bu Reklamların performansının ölçülmesi ve bu amaçla Google'ın diğer hizmetlerinden edindiği bilgilerle birlikte değerlendirilmesi amacıyla işlenmesine 6698 sayılı Kişisel Verilerin Korunması Kanunu md. 5/1 uyarınca açık rıza veriyorum.
 
 ## Bilmem gerekenler
 

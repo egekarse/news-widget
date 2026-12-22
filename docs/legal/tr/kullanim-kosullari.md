@@ -4,9 +4,9 @@ Sürüm 1.5 · Son güncelleme: 21 Aralık 2026
 
 ## 1. Taraflar
 
-1.1. Bu Kullanıcı Sözleşmesi ve Kullanım Koşulları ("Sözleşme"), Gözet mobil uygulamasını geliştiren ve işleten [AD SOYAD] ("Geliştirici") ile Gözet'i indiren, kuran veya kullanan kişi ("Kullanıcı") arasında kurulur.
+1.1. Bu Kullanıcı Sözleşmesi ve Kullanım Koşulları ("Sözleşme"), Gözet mobil uygulamasını geliştiren ve işleten Kaan Ege Karse ("Geliştirici") ile Gözet'i indiren, kuran veya kullanan kişi ("Kullanıcı") arasında kurulur.
 
-1.2. Geliştiricinin iletişim bilgileri şunlardır: adres [ADRES], e-posta [E-POSTA ADRESİ], kayıtlı elektronik posta (KEP) [KEP ADRESİ]. Geliştiricinin tanıtıcı bilgilerinin tamamı [WEB ADRESİ]/kunye adresindeki Künye ve İletişim sayfasında yer alır.
+1.2. Geliştiricinin iletişim bilgileri şunlardır: adres Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy/İstanbul, Türkiye, e-posta aegeanworks.studio@gmail.com. Geliştiricinin tanıtıcı bilgilerinin tamamı https://gozet.web.app/kunye adresindeki Künye ve İletişim sayfasında yer alır.
 
 ## 2. Tanımlar
 
@@ -22,7 +22,7 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 
 ## 3. Sözleşmenin kurulması
 
-3.1. Kullanıcı, Gözet'i ilk açtığında bu Sözleşmeyi okuyup kabul ettiğini onaylayarak Sözleşmeyi kurmuş olur. Sözleşmenin güncel metni Gözet'in Ayarlar > Hakkında > Hukuki metinler bölümünde ve [WEB ADRESİ]/kosullar adresinde her zaman erişilebilir durumdadır ve Kullanıcı tarafından saklanabilir ve yazdırılabilir.
+3.1. Kullanıcı, Gözet'i ilk açtığında bu Sözleşmeyi okuyup kabul ettiğini onaylayarak Sözleşmeyi kurmuş olur. Sözleşmenin güncel metni Gözet'in Ayarlar > Hakkında > Hukuki metinler bölümünde ve https://gozet.web.app/kosullar adresinde her zaman erişilebilir durumdadır ve Kullanıcı tarafından saklanabilir ve yazdırılabilir.
 
 3.2. Kişisel verilerin işlenmesine ilişkin bilgiler bu Sözleşmenin parçası değildir; bunlar KVKK Aydınlatma Metni ve Gizlilik Politikasında ayrıca sunulur.
 
@@ -48,7 +48,7 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 
 6.3. Kullanıcı, Hesabına giriş bilgilerini gizli tutmakla ve Hesabında kendisinin bilgisi dışında bir işlem yapıldığını fark ettiğinde bunu Geliştiriciye bildirmekle yükümlüdür. Her Hesap yalnızca bir kişi tarafından kullanılabilir.
 
-6.4. Kullanıcı, Hesabını dilediği zaman Gözet'te Ayarlar > Hesap > Hesabımı sil yoluyla veya [WEB ADRESİ]/hesap-silme sayfasında açıklanan yolla silebilir. Kimlik doğrulaması ve silme işlemi başarıyla tamamlandığında Senkronize Veriler aktif sistemlerden kaldırılır. Yedekler ile yasal yükümlülükler nedeniyle tutulan kayıtların saklama süreleri Gizlilik Politikasında ve hesap silme bilgilendirmesinde açıklanır. Yerel kopyaları kaldırmak için cihaz ayarlarından uygulama verilerini temizleyin veya Gözet’i kaldırın.
+6.4. Kullanıcı, Hesabını dilediği zaman Gözet'te Ayarlar > Hesap > Hesabımı sil yoluyla veya https://gozet.web.app/hesap-silme sayfasında açıklanan yolla silebilir. Kimlik doğrulaması ve silme işlemi başarıyla tamamlandığında Senkronize Veriler aktif sistemlerden kaldırılır. Yedekler ile yasal yükümlülükler nedeniyle tutulan kayıtların saklama süreleri Gizlilik Politikasında ve hesap silme bilgilendirmesinde açıklanır. Yerel kopyaları kaldırmak için cihaz ayarlarından uygulama verilerini temizleyin veya Gözet’i kaldırın.
 
 6.5. 24 ay boyunca hiç giriş yapılmayan Hesaplar ile açıldıktan sonra 30 gün içinde doğrulanmayan e-posta Hesapları, Gizlilik Politikasında belirtilen periyodik silme işlemiyle silinir.
 
@@ -60,7 +60,7 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 
 7.3. Uygulama İçi Tarayıcıda, Kullanıcının tercihine bağlı olarak Kaynak sitelerindeki reklam ve izleme öğelerini engelleyen bir özellik bulunur. Bu özellik Ayarlardan kapatılabilir. Kaynağın içeriğinin tamamı veya bir kısmı bu özellik nedeniyle düzgün görüntülenmezse Kullanıcı özelliği kapatabilir veya haberi harici tarayıcıda açabilir.
 
-7.4. Bir Üçüncü Kişi İçeriği üzerinde hak sahibi olduğunu veya bir içeriğin kişilik haklarını ihlal ettiğini düşünen kişiler, içeriğin Gözet'teki yerini, hak sahipliğini veya ihlali gösteren bilgileri ve iletişim bilgilerini [E-POSTA ADRESİ] adresine bildirebilir. Geliştirici, kişilik haklarının ihlaline ilişkin bildirimleri en geç 24 saat içinde, diğer bildirimleri en geç 3 gün içinde yanıtlar ve haklı bulduğu bildirime konu içeriği Gözet'ten kaldırır.
+7.4. Bir Üçüncü Kişi İçeriği üzerinde hak sahibi olduğunu veya bir içeriğin kişilik haklarını ihlal ettiğini düşünen kişiler, içeriğin Gözet'teki yerini, hak sahipliğini veya ihlali gösteren bilgileri ve iletişim bilgilerini aegeanworks.studio@gmail.com adresine bildirebilir. Geliştirici, kişilik haklarının ihlaline ilişkin bildirimleri en geç 24 saat içinde, diğer bildirimleri en geç 3 gün içinde yanıtlar ve haklı bulduğu bildirime konu içeriği Gözet'ten kaldırır.
 
 ## 8. Yapay Zekâ Özetleri
 
@@ -89,7 +89,7 @@ Kullanıcı Gözet'i kullanırken aşağıdakileri yapmayacağını kabul eder:
 
 ## 11. Reklamlar
 
-Gözet bu sürümde reklam göstermez. Kaynak sitelerinde yer alan reklamlar ilgili site tarafından yönetilir.
+Gözet, haber listelerinde ve okuyucuda "Reklam" etiketiyle reklam gösterebilir. Reklamlar Gözet'in haber içeriğinin parçası değildir ve reklam verenin sorumluluğundadır. Reklamlara ilişkin veri işleme Gizlilik Politikasının 8.4. maddesinde açıklanır. Kaynak sitelerinde yer alan reklamlar ilgili site tarafından yönetilir.
 
 ## 12. Ücretli hizmetler
 
@@ -109,7 +109,7 @@ Gözet bu sürümde ödeme bilgisi istemez ve otomatik yenilenen bir hizmet baş
 
 14.2. Gözet'in çalışması, Kaynakların, Google ve diğer hizmet sağlayıcıların hizmetlerine ve internet bağlantısına bağlıdır. Bu hizmetlerdeki kesinti, değişiklik veya erişim engelleri nedeniyle bazı haberler veya özellikler geçici ya da kalıcı olarak kullanılamayabilir.
 
-14.3. Geliştirici Gözet'i tamamen sona erdirmeye karar verirse bunu en az 30 gün önceden Gözet içinde ve [WEB ADRESİ] adresinde duyurur.
+14.3. Geliştirici Gözet'i tamamen sona erdirmeye karar verirse bunu en az 30 gün önceden Gözet içinde ve https://gozet.web.app adresinde duyurur.
 
 ## 15. Sözleşmenin sona ermesi
 
@@ -127,7 +127,7 @@ Gözet bu sürümde ödeme bilgisi istemez ve otomatik yenilenen bir hizmet baş
 
 ## 17. Kişisel veriler
 
-Kullanıcının kişisel verileri 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuata uygun olarak işlenir. Hangi verilerin hangi amaçla ve hangi hukuki sebeple işlendiği, kimlere aktarıldığı ve Kullanıcının hakları KVKK Aydınlatma Metninde ve Gizlilik Politikasında açıklanır. Bu metinler Gözet'in Ayarlar > Hakkında > Hukuki metinler bölümünde ve [WEB ADRESİ]/gizlilik adresinde yer alır.
+Kullanıcının kişisel verileri 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuata uygun olarak işlenir. Hangi verilerin hangi amaçla ve hangi hukuki sebeple işlendiği, kimlere aktarıldığı ve Kullanıcının hakları KVKK Aydınlatma Metninde ve Gizlilik Politikasında açıklanır. Bu metinler Gözet'in Ayarlar > Hakkında > Hukuki metinler bölümünde ve https://gozet.web.app/gizlilik adresinde yer alır.
 
 ## 18. Sözleşmede değişiklik
 
@@ -139,7 +139,7 @@ Kullanıcının kişisel verileri 6698 sayılı Kişisel Verilerin Korunması Ka
 
 ## 19. Bildirim ve iletişim
 
-19.1. Geliştiriciye yapılacak bildirimler [E-POSTA ADRESİ] adresine e-posta ile veya 1.2. maddesindeki adrese yazılı olarak yapılır.
+19.1. Geliştiriciye yapılacak bildirimler aegeanworks.studio@gmail.com adresine e-posta ile veya 1.2. maddesindeki adrese yazılı olarak yapılır.
 
 19.2. Geliştirici, Kullanıcıya Gözet içi bildirimle veya Hesabı varsa Hesaptaki e-posta adresine e-posta göndererek bildirimde bulunur.
 

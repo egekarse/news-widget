@@ -6,9 +6,9 @@ Version 1.5 · Last updated: 21 December 2026
 
 ## 1. Parties
 
-1.1. This User Agreement and Terms of Use (the "Agreement") is concluded between [FULL NAME] (the "Developer"), who develops and operates the Gözet mobile application, and the person who downloads, installs or uses Gözet (the "User").
+1.1. This User Agreement and Terms of Use (the "Agreement") is concluded between Kaan Ege Karse (the "Developer"), who develops and operates the Gözet mobile application, and the person who downloads, installs or uses Gözet (the "User").
 
-1.2. The Developer's contact details are as follows: address [ADDRESS], email [EMAIL ADDRESS], registered electronic mail (KEP) [KEP (REGISTERED EMAIL) ADDRESS]. The Developer's full identifying information is set out on the Imprint and Contact page at [WEBSITE]/en/kunye.
+1.2. The Developer's contact details are as follows: address Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy, İstanbul, Türkiye, email aegeanworks.studio@gmail.com. The Developer's full identifying information is set out on the Imprint and Contact page at https://gozet.web.app/en/kunye.
 
 ## 2. Definitions
 
@@ -24,7 +24,7 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 ## 3. Conclusion of the Agreement
 
-3.1. The User concludes this Agreement by confirming, when opening Gözet for the first time, that they have read and accepted it. The current text of the Agreement is accessible at all times in Gözet under Settings > About > Legal information and at [WEBSITE]/en/kosullar, and may be stored and printed by the User.
+3.1. The User concludes this Agreement by confirming, when opening Gözet for the first time, that they have read and accepted it. The current text of the Agreement is accessible at all times in Gözet under Settings > About > Legal information and at https://gozet.web.app/en/kosullar, and may be stored and printed by the User.
 
 3.2. Information on the processing of personal data does not form part of this Agreement; it is provided separately in the KVKK Information Notice and the Privacy Policy.
 
@@ -50,7 +50,7 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 6.3. The User is obliged to keep their Account login details confidential and to notify the Developer upon becoming aware that an action has been taken in their Account without their knowledge. Each Account may be used by one person only.
 
-6.4. The User may delete their Account at any time in Gözet via Settings > Account > Delete my account, or by the method described on the page at [WEBSITE]/en/hesap-silme. After identity verification and successful deletion, Synced Data is removed from active systems. Backup retention and records kept for legal obligations are described in the Privacy Policy and the account deletion notice. Clear app data or uninstall Gözet to remove local copies.
+6.4. The User may delete their Account at any time in Gözet via Settings > Account > Delete my account, or by the method described on the page at https://gozet.web.app/en/hesap-silme. After identity verification and successful deletion, Synced Data is removed from active systems. Backup retention and records kept for legal obligations are described in the Privacy Policy and the account deletion notice. Clear app data or uninstall Gözet to remove local copies.
 
 6.5. Accounts that have not been logged into at all for 24 months, and email Accounts that have not been verified within 30 days of being opened, are deleted in the periodic deletion process set out in the Privacy Policy.
 
@@ -62,7 +62,7 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 7.3. The In-App Browser includes a feature which, depending on the User's preference, blocks advertising and tracking elements on Source websites. This feature can be turned off in Settings. If all or part of a Source's content is not displayed properly because of this feature, the User may turn the feature off or open the news item in an external browser.
 
-7.4. Persons who believe that they hold rights in any Third-Party Content, or that any content infringes personality rights, may notify [EMAIL ADDRESS] of the location of the content in Gözet, information showing their entitlement or the infringement, and their contact details. The Developer answers notifications concerning infringement of personality rights within 24 hours at the latest, and other notifications within 3 days at the latest, and removes from Gözet the content that is the subject of a notification it finds justified.
+7.4. Persons who believe that they hold rights in any Third-Party Content, or that any content infringes personality rights, may notify aegeanworks.studio@gmail.com of the location of the content in Gözet, information showing their entitlement or the infringement, and their contact details. The Developer answers notifications concerning infringement of personality rights within 24 hours at the latest, and other notifications within 3 days at the latest, and removes from Gözet the content that is the subject of a notification it finds justified.
 
 ## 8. AI Summaries
 
@@ -91,7 +91,7 @@ The User agrees not to do any of the following when using Gözet:
 
 ## 11. Advertising
 
-Gözet displays no ads in this version. Source websites manage any ads on their own pages.
+Gözet may display ads, marked "Ad", in news lists and in the reader. Ads are not part of Gözet's news content and are the advertiser's responsibility. Data processing for ads is described in section 8.4 of the Privacy Policy. Source websites manage any ads on their own pages.
 
 ## 12. Paid services
 
@@ -111,7 +111,7 @@ This version of Gözet does not request payment details or start a recurring ser
 
 14.2. The operation of Gözet depends on the services of Sources, Google and other service providers, and on the internet connection. Owing to interruptions, changes or access restrictions affecting these services, some news items or features may become temporarily or permanently unavailable.
 
-14.3. If the Developer decides to discontinue Gözet entirely, the Developer announces this at least 30 days in advance within Gözet and at [WEBSITE].
+14.3. If the Developer decides to discontinue Gözet entirely, the Developer announces this at least 30 days in advance within Gözet and at https://gozet.web.app.
 
 ## 15. Termination of the Agreement
 
@@ -129,7 +129,7 @@ This version of Gözet does not request payment details or start a recurring ser
 
 ## 17. Personal data
 
-The User's personal data is processed in accordance with Law No. 6698 on the Protection of Personal Data ("KVKK") and related legislation. Which data is processed, for which purposes and on which legal grounds, to whom it is transferred, and the User's rights are explained in the KVKK Information Notice and the Privacy Policy. These texts are available in Gözet under Settings > About > Legal information and at [WEBSITE]/en/gizlilik.
+The User's personal data is processed in accordance with Law No. 6698 on the Protection of Personal Data ("KVKK") and related legislation. Which data is processed, for which purposes and on which legal grounds, to whom it is transferred, and the User's rights are explained in the KVKK Information Notice and the Privacy Policy. These texts are available in Gözet under Settings > About > Legal information and at https://gozet.web.app/en/gizlilik.
 
 ## 18. Amendments to the Agreement
 
@@ -141,7 +141,7 @@ The User's personal data is processed in accordance with Law No. 6698 on the Pro
 
 ## 19. Notices and communication
 
-19.1. Notices to the Developer are given by email to [EMAIL ADDRESS] or in writing to the address in Article 1.2.
+19.1. Notices to the Developer are given by email to aegeanworks.studio@gmail.com or in writing to the address in Article 1.2.
 
 19.2. The Developer gives notice to the User by an in-app notification in Gözet or, if the User has an Account, by email to the email address in the Account.
 

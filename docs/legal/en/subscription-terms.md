@@ -10,13 +10,13 @@ This text contains the preliminary information provided to the consumer before a
 
 ## 1. Seller
 
-- Full name: [FULL NAME]
+- Full name: Kaan Ege Karse
 - Tax ID number: [TAX ID NUMBER]
-- Address: [ADDRESS]
+- Address: Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy, İstanbul, Türkiye
 - Phone: [PHONE]
-- Email: [EMAIL ADDRESS]
+- Email: aegeanworks.studio@gmail.com
 - Registered electronic mail (KEP): [KEP (REGISTERED EMAIL) ADDRESS]
-- For complaints and requests: [EMAIL ADDRESS]
+- For complaints and requests: aegeanworks.studio@gmail.com
 
 Payment is collected through Google Play's in-app payment system. Google Play acts as an intermediary for the payment service in this transaction.
 
@@ -49,11 +49,11 @@ Payment is collected through Google Play's in-app payment system. Google Play ac
 
 4.2. Gözet Ad-Free is activated immediately after the payment is approved by Google Play, without any further action being required.
 
-4.3. The purchase receipt is sent by Google Play to the email address of the User's Google account. The versions of this form and of the User Agreement in force on the date of purchase are kept at [WEBSITE]/en/abonelik and [WEBSITE]/en/kosullar and are sent by email at the User's request.
+4.3. The purchase receipt is sent by Google Play to the email address of the User's Google account. The versions of this form and of the User Agreement in force on the date of purchase are kept at https://gozet.web.app/en/abonelik and https://gozet.web.app/en/kosullar and are sent by email at the User's request.
 
 ## 5. Right of withdrawal
 
-5.1. Cancelling renewal and exercising the statutory right of withdrawal are different. Where a right of withdrawal applies, the User may send an unequivocal withdrawal notice to [EMAIL ADDRESS] within 14 days of concluding the contract. An exception under Article 15 of the Regulation on Distance Contracts applies only where all its legal conditions are met. Activation alone does not constitute a waiver. Mandatory consumer rights remain unaffected.
+5.1. Cancelling renewal and exercising the statutory right of withdrawal are different. Where a right of withdrawal applies, the User may send an unequivocal withdrawal notice to aegeanworks.studio@gmail.com within 14 days of concluding the contract. An exception under Article 15 of the Regulation on Distance Contracts applies only where all its legal conditions are met. Activation alone does not constitute a waiver. Mandatory consumer rights remain unaffected.
 
 5.2. This does not affect the following rights of the User:
 

@@ -10,7 +10,7 @@ Ads are displayed in the free version of Gözet. This text asks for your optiona
 
 ## What am I consenting to?
 
-Pursuant to Art. 5(1) of Law No. 6698 on the Protection of Personal Data ("KVKK"), I give explicit consent to the processing by Google LLC (Google AdMob), which is used by [FULL NAME] (the "Developer"), who develops and operates Gözet, to serve Ads in Gözet, of my device's advertising ID, my IP address and the approximate location derived from it, my device and operating system information and my interactions with Ads, for the purposes of displaying Ads personalised according to my interests, measuring the performance of these Ads and, for this purpose, evaluating this data together with information that Google has obtained from its other services.
+Pursuant to Art. 5(1) of Law No. 6698 on the Protection of Personal Data ("KVKK"), I give explicit consent to the processing by Google LLC (Google AdMob), which is used by Kaan Ege Karse (the "Developer"), who develops and operates Gözet, to serve Ads in Gözet, of my device's advertising ID, my IP address and the approximate location derived from it, my device and operating system information and my interactions with Ads, for the purposes of displaying Ads personalised according to my interests, measuring the performance of these Ads and, for this purpose, evaluating this data together with information that Google has obtained from its other services.
 
 ## What I need to know
 

@@ -2,13 +2,13 @@
 
 Bu form, 6698 sayılı Kişisel Verilerin Korunması Kanunu md. 11 kapsamındaki haklarınızı kullanmak için Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ uyarınca hazırlanmıştır.
 
-**Veri sorumlusu:** [AD SOYAD] · Adres: [ADRES] · KEP: [KEP ADRESİ] · E-posta: [E-POSTA ADRESİ]
+**Veri sorumlusu:** Kaan Ege Karse · Adres: Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy/İstanbul, Türkiye · E-posta: aegeanworks.studio@gmail.com
 
 ## Başvuru yolları
 
-- Bu formu ıslak imzalı olarak, kimliğinizi gösteren bir belgeyle birlikte [ADRES] adresine bizzat veya noter aracılığıyla teslim edebilirsiniz.
-- Formu güvenli elektronik imza veya mobil imza ile imzalayarak [KEP ADRESİ] adresine kayıtlı elektronik posta yoluyla gönderebilirsiniz.
-- Formu, Gözet Hesabınıza kayıtlı veya daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden [E-POSTA ADRESİ] adresine gönderebilirsiniz.
+- Bu formu ıslak imzalı olarak, kimliğinizi gösteren bir belgeyle birlikte Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy/İstanbul, Türkiye adresine bizzat veya noter aracılığıyla teslim edebilirsiniz.
+- Formu güvenli elektronik imza veya mobil imza ile imzalayarak aegeanworks.studio@gmail.com adresine e-postayla gönderebilirsiniz.
+- Formu, Gözet Hesabınıza kayıtlı veya daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden aegeanworks.studio@gmail.com adresine gönderebilirsiniz.
 
 Yalnızca başvurunuz için gerekli bilgileri paylaşın. Şifre, doğrulama kodu, tam kart bilgisi veya taleple ilgisiz kimlik belgesi göndermeyin. Ek doğrulama gerekirse hangi bilginin hangi amaçla istendiğini açıklayacağız.
 

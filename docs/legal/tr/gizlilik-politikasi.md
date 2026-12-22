@@ -4,12 +4,11 @@ Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.4 · Son g
 
 ## 1. Veri sorumlusu
 
-Gözet kapsamında işlenen kişisel verilerin veri sorumlusu, Gözet'i geliştiren ve işleten [AD SOYAD]'dır ("Geliştirici").
+Gözet kapsamında işlenen kişisel verilerin veri sorumlusu, Gözet'i geliştiren ve işleten Kaan Ege Karse'dır ("Geliştirici").
 
-- Adres: [ADRES]
-- E-posta: [E-POSTA ADRESİ]
-- Kayıtlı elektronik posta (KEP): [KEP ADRESİ]
-- İnternet sitesi: [WEB ADRESİ]
+- Adres: Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy/İstanbul, Türkiye
+- E-posta: aegeanworks.studio@gmail.com
+- İnternet sitesi: https://gozet.web.app
 
 Geliştirici bir gerçek kişidir ve Gözet'i bir şirket aracılığıyla değil, kendi adına sunar.
 
@@ -29,7 +28,7 @@ Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel 
 
 - Gözet’i hesap açmadan kullanabilirsiniz. Bu durumda tercihleriniz ve kayıtlı haberleriniz bir Gözet hesabıyla eşitlenmez. Üçüncü taraflarla bağlantılar 8. bölümde açıklanır.
 - Hesap açarsanız adınız, e-posta adresiniz ve Senkronize Verileriniz, cihaz değiştirdiğinizde geri yüklenebilmesi için Google'ın Firebase hizmetinde saklanır.
-- Gözet reklam göstermez ve ödeme bilgisi toplamaz.
+- Gözet reklam gösterebilir. İlgi alanınıza göre reklam yalnızca açık rızanızla gösterilir (8.4). Gözet ödeme bilgisi toplamaz.
 - Gözet kişisel verilerinizi satmaz. Hizmet sağlayıcıların teknik verileri nasıl işlediği aşağıda açıklanır.
 
 ## 5. İşlenen kişisel veriler
@@ -79,7 +78,7 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 | Alıcı | Aktarılan veriler | Amaç | Konum |
 |---|---|---|---|
 | Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), veri işleyen sıfatıyla | Kimlik, iletişim, müşteri işlem, işlem güvenliği | Barındırma, kimlik doğrulama, Senkronize Verilerin saklanması, güvenlik, Yapay Zekâ Özetlerinin oluşturulması | ABD; Senkronize Veriler Avrupa Birliğinde (eur3 yapılandırmasında Belçika ve Hollanda, tanık bölge Finlandiya) |
-| E-posta hizmet sağlayıcısı, veri işleyen sıfatıyla | Kimlik, iletişim, talep/şikâyet yönetimi | Destek ve başvuru yazışmalarının yürütülmesi | [E-POSTA HİZMET SAĞLAYICISININ ÜLKESİ] |
+| E-posta hizmet sağlayıcısı, veri işleyen sıfatıyla | Kimlik, iletişim, talep/şikâyet yönetimi | Destek ve başvuru yazışmalarının yürütülmesi | ABD (Google LLC, Gmail) |
 | Yetkili kamu kurum ve kuruluşları ile yargı mercileri | Talebin gerektirdiği veriler | Kanuni yükümlülüklerin yerine getirilmesi | Türkiye |
 | Hukuk ve mali müşavirler | Uyuşmazlığın veya işin gerektirdiği veriler | Hukuki ve mali danışmanlık, vergi yükümlülükleri | Türkiye |
 
@@ -87,7 +86,7 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 
 ### 8.2. Yurt dışına aktarım
 
-Google’a yurt dışına veri aktarımı için KVKK’nın 9. maddesi kapsamında ayrı bir hukuki dayanak gerekir. [YAYINDAN ÖNCE: Her hizmet için gerçek alıcıyı, ülkeyi, doğrulanmış aktarım mekanizmasını ve güvenceleri belirtin. Standart sözleşmeye dayanılacaksa imzayı ve Kuruma bildirimi teyit edin.]
+Kişisel verileriniz, KVKK’nın 9. maddesinin 4. fıkrası uyarınca uygun güvence olarak Kişisel Verileri Koruma Kurulunca ilan edilen standart sözleşmeye dayanılarak, veri işleyen sıfatıyla Google LLC’ye (ABD) aktarılır. Standart sözleşme, Google Cloud Veri İşleme Ek Sözleşmesi kapsamında imzalanmış ve imzadan itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirilmiştir. Firestore’daki Senkronize Veriler Avrupa Birliğindeki veri merkezlerinde tutulur. Destek ve başvuru amacıyla Geliştiriciye gönderdiğiniz e-postalar Google LLC’nin Gmail hizmetinde saklanır. Bu aktarım, talebinizin yanıtlanması için zorunlu olduğundan ve arızi nitelikte olduğundan KVKK’nın 9. maddesinin 6. fıkrasının (b) bendine dayanır.
 
 ### 8.3. Cihazınızın doğrudan bağlandığı hizmetler
 
@@ -99,6 +98,18 @@ Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğ
 - GitHub (GitHub, Inc.): Gözet'in cihazda çalışan seslendirme modelleri indirilirken.
 - Reklam engelleme listeleri için EasyList ve AdGuard sunucularına bağlanılabilir. Telefonun seslendirme motoru seçildiğinde metin bu motora iletilir. Motor, ayarlarına göre ağ bağlantısı kullanabilir.
 - Öneri veya sorun gönderdiğinizde tür, metin ve rastgele gönderim numarası Google Apps Script’e iletilir. Tür ve mesaj destek posta kutusuna e-postayla gönderilir. Tekrarlı gönderimleri önlemek için numara ve zaman bilgisi betikte tutulur. Başarısız gönderimde taslak cihazda kalabilir.
+
+### 8.4. Reklamlar
+
+8.4.1. Gözet'te reklam gösterildiğinde reklamlar Google LLC'nin AdMob hizmetiyle sunulur. Reklamlar haber listelerinde ve okuyucuda "Reklam" etiketiyle gösterilir. Bildirimlerde ve widget'ta reklam ya da tam ekran reklam gösterilmez.
+
+8.4.2. Reklam istemek için Google'ın reklam yazılımı cihazınızdan doğrudan Google'a bağlanır. Bu bağlantıda reklam kimliğiniz, IP adresiniz ve buradan çıkarılan yaklaşık konumunuz, cihaz ve işletim sistemi bilgileriniz, Gözet'in adı ve sürümü ile reklamlarla etkileşimleriniz Google'a iletilir. Google bu verileri kendi gizlilik politikası (policies.google.com/privacy) uyarınca bağımsız veri sorumlusu olarak işler ve ABD dahil yurt dışındaki sunucularında saklar. Geliştirici bu verilere erişmez; Google'dan yalnızca toplu reklam raporları alır.
+
+8.4.3. Kişiselleştirilmemiş reklamlar; reklamın gösterilmesi, ölçülmesi, gösterim sıklığının sınırlanması ve sahteciliğin önlenmesi amacıyla, temel hak ve özgürlüklerinize zarar vermemek kaydıyla Geliştiricinin meşru menfaatine (KVKK m. 5/2-f) dayanır. İlgi alanlarınıza göre kişiselleştirilmiş reklam yalnızca Kişiselleştirilmiş Reklam İçin Açık Rıza Metni ile verdiğiniz açık rızaya (KVKK m. 5/1) dayanır. Rıza vermemeniz Gözet'i kullanmanızı etkilemez. Rızanızı Ayarlar > Hakkında > Reklam tercihleri bölümünden dilediğiniz zaman geri alabilirsiniz.
+
+8.4.4. Reklam kimliğinizi Android ayarlarından sıfırlayabilir veya silebilirsiniz. Reklam tercihiniz yalnızca cihazınızda tutulur.
+
+8.4.5. Reklamsız kullanım için abonelik sunulduğunda abonelik Google Play üzerinden satın alınır. Ödeme bilgilerinizi Geliştirici değil Google Play işler. Geliştirici yalnızca aboneliğin etkin olup olmadığını öğrenir.
 
 ## 9. Saklama süreleri
 
@@ -166,11 +177,11 @@ haklarına sahipsiniz.
 
 16.1. Haklarınıza ilişkin taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ uyarınca;
 
-- [ADRES] adresine kimliğinizi tespit edici belgelerle birlikte ıslak imzalı dilekçeyle bizzat veya noter aracılığıyla,
-- [KEP ADRESİ] adresine kayıtlı elektronik posta yoluyla, güvenli elektronik imza veya mobil imza ile,
-- Gözet Hesabınıza kayıtlı ya da daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden [E-POSTA ADRESİ] adresine e-posta göndererek
+- Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy/İstanbul, Türkiye adresine kimliğinizi tespit edici belgelerle birlikte ıslak imzalı dilekçeyle bizzat veya noter aracılığıyla,
+- güvenli elektronik imza veya mobil imza ile imzalanmış olarak aegeanworks.studio@gmail.com adresine e-postayla,
+- Gözet Hesabınıza kayıtlı ya da daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden aegeanworks.studio@gmail.com adresine e-posta göndererek
 
-iletebilirsiniz. Başvuru formu [WEB ADRESİ]/kvkk-basvuru adresindedir.
+iletebilirsiniz. Başvuru formu https://gozet.web.app/kvkk-basvuru adresindedir.
 
 16.2. Başvurunuzda adınız, soyadınız, yazılı başvurularda imzanız, Türkiye Cumhuriyeti vatandaşları için T.C. kimlik numaranız, yabancılar için uyruğunuz ve pasaport numaranız, tebligata esas yerleşim yeri veya iş yeri adresiniz, varsa bildirime esas e-posta adresiniz, telefon numaranız ve talep konunuz bulunmalıdır.
 
@@ -182,4 +193,4 @@ iletebilirsiniz. Başvuru formu [WEB ADRESİ]/kvkk-basvuru adresindedir.
 
 ## 17. Yürürlük ve güncelleme
 
-Bu Politika [WEB ADRESİ]/gizlilik adresinde ve Gözet'in Ayarlar > Hakkında > Hukuki metinler bölümünde yayımlandığı tarihte yürürlüğe girer. Politikada yapılan esaslı değişiklikler, yürürlüğe girmeden önce Gözet içinde bildirilir. Önceki sürümler [WEB ADRESİ]/gizlilik/arsiv adresinde saklanır.
+Bu Politika https://gozet.web.app/gizlilik adresinde ve Gözet'in Ayarlar > Hakkında > Hukuki metinler bölümünde yayımlandığı tarihte yürürlüğe girer. Politikada yapılan esaslı değişiklikler, yürürlüğe girmeden önce Gözet içinde bildirilir. Önceki sürümler https://gozet.web.app/gizlilik/arsiv adresinde saklanır.

@@ -6,7 +6,7 @@ Bu Aydınlatma Metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK"
 
 ## 1. Veri sorumlusu
 
-[AD SOYAD] ("Geliştirici"), Adres: [ADRES], E-posta: [E-POSTA ADRESİ], KEP: [KEP ADRESİ].
+Kaan Ege Karse ("Geliştirici"), Adres: Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy/İstanbul, Türkiye, E-posta: aegeanworks.studio@gmail.com.
 
 ## 2. İşlenen kişisel veriler, işleme amaçları ve hukuki sebepler
 
@@ -26,12 +26,14 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 
 Kişisel verileriniz; barındırma, kimlik doğrulama, veri saklama, güvenlik ve Yapay Zekâ Özetlerinin oluşturulması hizmetlerini veren Google LLC'ye (Firebase) veri işleyen sıfatıyla; destek yazışmaları için e-posta hizmet sağlayıcısına; kanuni yükümlülüklerin yerine getirilmesi için yetkili kamu kurum ve kuruluşları ile yargı mercilerine; hukuki ve mali danışmanlık alınması için hukuk ve mali müşavirlere, yukarıdaki amaç ve hukuki sebeplerle sınırlı olarak aktarılabilir.
 
+Gözet'te reklam gösterildiğinde Google'ın AdMob yazılımı reklam kimliğinizi, IP adresinizi, cihaz bilgilerinizi ve reklam etkileşimlerinizi doğrudan cihazınızdan Google LLC'ye iletir. Google bu verileri bağımsız veri sorumlusu olarak işler. Kişiselleştirilmemiş reklamlar Geliştiricinin meşru menfaatine (KVKK m. 5/2-f), kişiselleştirilmiş reklamlar yalnızca açık rızanıza (KVKK m. 5/1) dayanır. Ayrıntılar Gizlilik Politikasının 8.4. maddesindedir.
+
 Haberleri getirmek için seçtiğiniz konular ve arama terimleri Google Haberler’e iletilebilir. Google ve yayıncılar bağlantı bilgilerinizi görebilir. Özet ve başlık seçimi için haber içeriği ve özetin istendiği dil Gemini’ye iletilebilir. Aynı haberin özeti başka okuyuculara sunulmak üzere Firestore’da tutulabilir. Ses modelleri GitHub’dan, filtre listeleri EasyList ve AdGuard’dan indirilebilir. Destek mesajı, türü ve rastgele istek numarası Google Apps Script’e iletilir. Mesaj ve tür e-posta ile destek kutusuna ulaşır. Cihazda yaş beyanı, sözleşme kabulü ve bilgilendirme sunumu sürüm ve zaman bilgileriyle kaydedilir.
 
-Google’a yurt dışına veri aktarımı için KVKK’nın 9. maddesi kapsamında ayrı bir hukuki dayanak gerekir. [YAYINDAN ÖNCE: Her hizmet için gerçek alıcıyı, ülkeyi, doğrulanmış aktarım mekanizmasını ve güvenceleri belirtin. Standart sözleşmeye dayanılacaksa imzayı ve Kuruma bildirimi teyit edin.]
+Kişisel verileriniz, KVKK’nın 9. maddesinin 4. fıkrası uyarınca uygun güvence olarak Kişisel Verileri Koruma Kurulunca ilan edilen standart sözleşmeye dayanılarak, veri işleyen sıfatıyla Google LLC’ye (ABD) aktarılır. Standart sözleşme, Google Cloud Veri İşleme Ek Sözleşmesi kapsamında imzalanmış ve imzadan itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirilmiştir. Firestore’daki Senkronize Veriler Avrupa Birliğindeki veri merkezlerinde tutulur. Destek ve başvuru amacıyla Geliştiriciye gönderdiğiniz e-postalar Google LLC’nin Gmail hizmetinde saklanır. Bu aktarım, talebinizin yanıtlanması için zorunlu olduğundan ve arızi nitelikte olduğundan KVKK’nın 9. maddesinin 6. fıkrasının (b) bendine dayanır.
 
 ## 5. Haklarınız
 
 KVKK md. 11 uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme, KVKK md. 7'deki şartlar çerçevesinde silinmesini veya yok edilmesini isteme, düzeltme, silme ve yok etme işlemlerinin aktarıldığı üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhinize bir sonuç ortaya çıkmasına itiraz etme ve kanuna aykırı işlenmesi sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.
 
-Bu haklarınızı, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ uyarınca [ADRES] adresine yazılı olarak, [KEP ADRESİ] adresine kayıtlı elektronik posta, güvenli elektronik imza veya mobil imza ile ya da Gözet Hesabınıza kayıtlı veya daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden [E-POSTA ADRESİ] adresine e-posta göndererek kullanabilirsiniz. Başvuru formu [WEB ADRESİ]/kvkk-basvuru adresindedir. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.
+Bu haklarınızı, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ uyarınca Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy/İstanbul, Türkiye adresine yazılı olarak, güvenli elektronik imza veya mobil imza ile imzalanmış olarak aegeanworks.studio@gmail.com adresine e-postayla ya da Gözet Hesabınıza kayıtlı veya daha önce Geliştiriciye bildirdiğiniz e-posta adresinizden aegeanworks.studio@gmail.com adresine e-posta göndererek kullanabilirsiniz. Başvuru formu https://gozet.web.app/kvkk-basvuru adresindedir. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.
