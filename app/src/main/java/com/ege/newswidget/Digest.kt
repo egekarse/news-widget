@@ -80,7 +80,8 @@ object Digest {
 
     /** Keep Gündem order within each tier. Use source text only, never a generated status or placeholder. */
     internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
-                        preferences: NotificationPreferences = NotificationPreferences.NONE): List<Entry> {
+                        preferences: NotificationPreferences = NotificationPreferences.NONE,
+                        interest: (Article) -> Float = { 0f }): List<Entry> {
         val seen = (s.digestSeen + s.notified).toHashSet()
         val recent = Breaking.recentStories(s)
         val since = maxOf(now - 12 * 3600_000L, s.lastDigestAt - 30 * 60_000L)
@@ -112,7 +113,9 @@ object Digest {
                 else -> 0
             }
             val preference = if (s.personalize) preferences.score(entry.line) else 0
-            val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference
+            // Bana Özel's interest model, where the caller passes it (Öne çıkanlar). About ±2 per strong signal.
+            val personal = if (s.personalize) (interest(entry.article) / 2f).toInt().coerceIn(-2, 3) else 0
+            val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference + personal
             score to entry
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.take(3)
     }

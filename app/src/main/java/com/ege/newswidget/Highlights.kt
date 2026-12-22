@@ -51,9 +51,12 @@ object Highlights {
 
     /** The best story not yet sent in any notification, carried by several outlets in the last hours. */
     internal fun pick(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
-                      preferences: NotificationPreferences = NotificationPreferences.NONE): Digest.Entry? =
-        Digest.choose(ranked, s, now, preferences).firstOrNull { entry ->
-            Gundem.sourceCount(entry.related) >= MIN_OUTLETS && entry.related.any { now - it.time in 0..FRESH }
+                      preferences: NotificationPreferences = NotificationPreferences.NONE,
+                      interest: (Article) -> Float = { 0f }): Digest.Entry? =
+        // Bana Özel's interests lift stories the reader tends to read; ones they'd rather not see are skipped.
+        Digest.choose(ranked, s, now, preferences, interest).firstOrNull { entry ->
+            Gundem.sourceCount(entry.related) >= MIN_OUTLETS && entry.related.any { now - it.time in 0..FRESH } &&
+                (!s.personalize || interest(entry.article) > -2f)
         }
 
     internal suspend fun post(context: Context, entry: Digest.Entry) {
@@ -95,7 +98,10 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
             Breaking.checking.withLock {
                 val latest = ctx.appStore.data.first().appSettings()
                 if (!latest.onboarded || !latest.highlights || !Highlights.due(latest.highlightTimes)) return@withLock
-                val entry = Highlights.pick(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize))
+                Interests.enabled = latest.personalize
+                if (latest.personalize) Interests.load(ctx)
+                val entry = Highlights.pick(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize),
+                    interest = Interests::score)
                     ?: return@withLock
                 val now = System.currentTimeMillis()
                 val keys = entry.related.flatMap(Breaking::alertKeys) + Breaking.norm(entry.line)

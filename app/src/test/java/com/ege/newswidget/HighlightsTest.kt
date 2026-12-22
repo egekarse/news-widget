@@ -37,4 +37,19 @@ class HighlightsTest {
         val sent = AppSettings(notified = bridge.flatMap(Breaking::alertKeys))
         assertNull(Highlights.pick(bridge, sent, now))
     }
+
+    @Test fun bonaOzelInterestsChooseBetweenEquallyCarriedStories() {
+        val now = 50_000_000L
+        fun story(title: String, key: String) = (0..2).map { Article("$title ${listOf("", "açıklandı", "belli oldu")[it]}".trim(),
+            "https://example.org/$key$it", "Gazete $it", now - 30 * 60_000L) }
+        val economy = story("Merkez Bankası rezerv rakamları", "e")
+        val space = story("Türkiye'nin ilk ay aracı fırlatma takvimi", "s")
+        val liked: (Article) -> Float = { if ("ay aracı" in it.title) 6f else 0f }
+        assertTrue(Highlights.pick(economy + space, AppSettings(), now, interest = liked)!!.line.contains("ay aracı"))
+        // A story the reader would rather not see is not sent at all.
+        val disliked: (Article) -> Float = { if ("ay aracı" in it.title) -5f else 0f }
+        assertNull(Highlights.pick(space, AppSettings(), now, interest = disliked))
+        // With personalisation off, interests are ignored.
+        assertNotNull(Highlights.pick(space, AppSettings(personalize = false), now, interest = disliked))
+    }
 }
