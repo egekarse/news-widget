@@ -19,11 +19,29 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         e.tap()
     }
 
+    func testFirstRunNeedsBothBoxes() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fresh"]
+        app.launch()
+        let start = app.buttons["Start"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 20))
+        XCTAssertFalse(start.isEnabled)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS '18'")).firstMatch.tap()
+        XCTAssertFalse(start.isEnabled)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'accept'")).firstMatch.tap()
+        XCTAssertTrue(start.isEnabled)
+        start.tap()
+        // The permission question may cover the feed; the feed loads behind it.
+        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 40))
+    }
+
     func testAlertsArriveAndOpenTheStory() {
         let app = XCUIApplication()
         app.launchArguments = ["-demo", "-alerts"]
         app.launch()
-        tap(board.buttons["Allow"].firstMatch, "allow", wait: 40)
+        // Asked only once per install: an earlier test may have left the question open or answered it.
+        let allow = board.buttons["Allow"].firstMatch
+        if allow.waitForExistence(timeout: 25) { allow.tap() }
         sleep(3)
         shot("09-breaking")
         sleep(6)

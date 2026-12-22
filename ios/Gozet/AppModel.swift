@@ -16,7 +16,7 @@ final class AppModel: ObservableObject {
     @Published var feeds: [String: FeedState] = [:]
     @Published var opened: Story?
     /// Test hooks for CI screenshots, debug builds only (launch arguments, see tools/screenshots.sh):
-    /// -demo skips the first-run screen and the permission question; -widget, -settings, -categories, -countries,
+    /// -fresh forgets the settings; -demo skips the first-run screen and the permission question; -widget, -settings, -categories, -countries,
     /// -legal and -reader open that screen; -topic ID starts on that section;
     /// -outlet NAME opens that outlet's newest story.
     @Published var debugScreen: String?
@@ -31,10 +31,12 @@ final class AppModel: ObservableObject {
         var s = Store.load()
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-fresh") { s = AppSettings() }
         if args.contains("-demo") {
             s = AppSettings()
             s.acceptedTerms = AppSettings.termsVersion
             s.acceptedAt = Date()
+            Store.save(s)
             debugScreen = ["widget", "settings", "categories", "countries", "legal"].first { args.contains("-" + $0) }
         }
         #endif
