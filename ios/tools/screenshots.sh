@@ -22,6 +22,8 @@ if has main; then
   launch "${TR[@]}" -demo -widget; shot 03-widget 15
   launch "${TR[@]}" -demo -settings; shot 03-settings 5
   launch "${TR[@]}" -demo -outlet "Merlin’in Kazanı"; shot 03-merlin 12
+  # An outlet that comes through Google News, so the link has to be decoded first.
+  launch "${TR[@]}" -demo -outlet T24; shot 03-google-news 15
 fi
 if has dark; then
   xcrun simctl ui "$SIM" appearance dark

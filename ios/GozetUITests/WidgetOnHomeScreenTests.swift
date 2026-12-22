@@ -70,5 +70,15 @@ final class WidgetOnHomeScreenTests: XCTestCase {
             sleep(12)
             shot("08-home-\(size)")
         }
+
+        // The large widget is at the top: refresh it, then open its first story.
+        let refresh = board.buttons.matching(NSPredicate(format: "label == 'Refresh'")).firstMatch
+        tap(refresh, "refresh")
+        sleep(5)
+        app.terminate()
+        board.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.18)).tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "the widget did not open the app")
+        sleep(8)
+        shot("08-opened-from-widget")
     }
 }

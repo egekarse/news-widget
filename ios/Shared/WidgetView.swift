@@ -37,9 +37,12 @@ struct NewsWidgetView: View {
                     Text(st.lead.source).font(.caption2).foregroundStyle(Color("Ink").opacity(0.6)).lineLimit(1)
                 }
             } else {
-                ForEach(Array(entry.stories.enumerated()), id: \.element.id) { i, st in
-                    if i > 0 { Divider().opacity(0.5) }
-                    Link(destination: st.lead.deepLink ?? URL(string: "gozet://")!) { row(st) }
+                // As many whole rows as the widget's height and the text size allow, never a cut one.
+                ViewThatFits(in: .vertical) {
+                    let n = entry.stories.count
+                    list(n)
+                    list(max(n - 1, 1))
+                    list(max(n - 2, 1))
                 }
                 Spacer(minLength: 0)
             }
@@ -50,22 +53,44 @@ struct NewsWidgetView: View {
         .containerBackground(for: .widget) { Color("Paper") }
     }
 
-    private var header: some View {
+    private func list(_ count: Int) -> some View {
+        VStack(alignment: .leading, spacing: family == .systemMedium ? 5 : 8) {
+            ForEach(Array(entry.stories.prefix(count).enumerated()), id: \.element.id) { i, st in
+                if i > 0 { Divider().opacity(0.5) }
+                Link(destination: st.lead.deepLink ?? URL(string: "gozet://")!) { row(st) }
+            }
+        }
+    }
+
+    @ViewBuilder private var header: some View {
+        if family == .systemSmall { smallHeader } else { wideHeader }
+    }
+
+    /// Too narrow for a centred wordmark beside a 12-hour time.
+    private var smallHeader: some View {
+        HStack {
+            Image("Wordmark").resizable().scaledToFit().frame(height: 14).accessibilityLabel("Gözet")
+            Spacer(minLength: 4)
+            if let u = entry.updated {
+                Text(u, style: .time).font(.caption2.monospacedDigit()).foregroundStyle(Color("Ink").opacity(0.6)).lineLimit(1)
+            }
+        }
+    }
+
+    private var wideHeader: some View {
         ZStack {
             HStack {
                 if let u = entry.updated {
                     Text(u, style: .time).font(.caption2.monospacedDigit()).foregroundStyle(Color("Ink").opacity(0.6))
                 }
                 Spacer()
-                if family != .systemSmall {
-                    Button(intent: RefreshIntent()) {
-                        Image(systemName: "arrow.clockwise").font(.caption.weight(.semibold)).foregroundStyle(Color("Ink").opacity(0.7))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("widget.refresh"))
+                Button(intent: RefreshIntent()) {
+                    Image(systemName: "arrow.clockwise").font(.caption.weight(.semibold)).foregroundStyle(Color("Ink").opacity(0.7))
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("widget.refresh"))
             }
-            Image("Wordmark").resizable().scaledToFit().frame(height: family == .systemSmall ? 14 : 16)
+            Image("Wordmark").resizable().scaledToFit().frame(height: 16)
                 .accessibilityLabel("Gözet")
         }
     }
@@ -82,7 +107,7 @@ struct NewsWidgetView: View {
             Spacer(minLength: 0)
             if let data = entry.thumbs[st.id], let img = UIImage(data: data) {
                 Image(uiImage: img).resizable().scaledToFill()
-                    .frame(width: family == .systemMedium ? 34 : 44, height: family == .systemMedium ? 34 : 44)
+                    .frame(width: family == .systemMedium ? 32 : 44, height: family == .systemMedium ? 32 : 44)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
             }
         }
