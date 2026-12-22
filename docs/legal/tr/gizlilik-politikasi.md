@@ -97,7 +97,7 @@ Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğ
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri alınırken ve bir haber Uygulama İçi Tarayıcıda açıldığında.
 - GitHub (GitHub, Inc.): Gözet'in cihazda çalışan seslendirme modelleri indirilirken.
 - Reklam engelleme listeleri için EasyList ve AdGuard sunucularına bağlanılabilir. Telefonun seslendirme motoru seçildiğinde metin bu motora iletilir. Motor, ayarlarına göre ağ bağlantısı kullanabilir.
-- Öneri veya sorun gönderdiğinizde tür, metin ve rastgele gönderim numarası Google Apps Script’e iletilir. Tür ve mesaj destek posta kutusuna e-postayla gönderilir. Tekrarlı gönderimleri önlemek için numara ve zaman bilgisi betikte tutulur. Başarısız gönderimde taslak cihazda kalabilir.
+- Öneri veya sorun gönderdiğinizde tür, metin ve rastgele gönderim numarası Firestore’da saklanır. Mesaja hesabınız, cihaz bilgileriniz veya iletişim bilgileriniz eklenmez. Mesajları yalnızca Geliştirici Firebase konsolundan okur. Gönderilemeyen mesaj taslak olarak yalnızca cihazınızda kalır.
 
 ### 8.4. Reklamlar
 
@@ -120,6 +120,7 @@ Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğ
 | Önceki sürümlerde oluşturulan doğrulanmamış e-posta Hesapları | Açılıştan sonra 30 gün içinde doğrulanmazsa ilk periyodik silme işleminde silinir. |
 | Anonim kimlik | Oluşturulmasından itibaren 30 gün sonra ilk periyodik silme işleminde silinir. Gözet gerektiğinde yeni bir anonim kimlik oluşturur. |
 | Başvuru, destek ve hak sahibi bildirimi yazışmaları | Talebin sonuçlandığı tarihten itibaren 3 yıl. |
+| Uygulama içinden gönderilen öneri ve sorun bildirimleri | Gönderimden itibaren 12 ay. |
 | Yalnızca cihazınızda kalan veriler | Gözet cihazdan kaldırılana veya verileri siz silene kadar. |
 
 Saklama süresi dolan veriler, üç ayda bir yapılan periyodik silme işleminde, Kişisel Verilerin Silinmesi, Yok Edilmesi veya Anonim Hale Getirilmesi Hakkında Yönetmelik uyarınca silinir. Silinen veriler Google'ın yedekleme sistemlerinden, Google ile yapılan veri işleme sözleşmesinde öngörülen süre içinde kalıcı olarak silinir.

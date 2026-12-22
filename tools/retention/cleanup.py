@@ -3,6 +3,7 @@
 - Anonymous identities older than 30 days
 - Email accounts still unverified 30 days after they were created
 - Accounts with no sign-in for 24 months (their Firestore document first, then the account)
+- In-app feedback messages older than 12 months
 
 Dry run by default: it only counts. Pass --apply to delete. Needs a Firebase service account key for
 pulse-9353c in GOOGLE_APPLICATION_CREDENTIALS; creating that key is Ege's step.
@@ -20,7 +21,7 @@ apply = "--apply" in sys.argv
 
 firebase_admin.initialize_app()
 db = firestore.client()
-counts = {"anonymous": 0, "unverified": 0, "inactive": 0}
+counts = {"anonymous": 0, "unverified": 0, "inactive": 0, "feedback": 0}
 
 
 def reason(user):
@@ -45,5 +46,13 @@ for user in auth.list_users().iterate_all():
         # Data first: an account must never outlive a failed data deletion unnoticed.
         db.collection("users").document(user.uid).delete()
         auth.delete_user(user.uid)
+
+import datetime
+
+cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=365)
+for doc in db.collection("feedback").where("at", "<", cutoff).stream():
+    counts["feedback"] += 1
+    if apply:
+        doc.reference.delete()
 
 print(("Deleted" if apply else "Would delete"), counts, time.strftime("%Y-%m-%d"))

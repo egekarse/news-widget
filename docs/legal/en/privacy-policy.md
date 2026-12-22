@@ -99,7 +99,7 @@ Gözet retrieves news and files by connecting directly from your device to the r
 - Source websites: when news lists, images and news texts are retrieved and when a news item is opened in the In-App Browser.
 - GitHub (GitHub, Inc.): when the voice models that run on the device are downloaded for Gözet.
 - The browser may retrieve filter lists from EasyList and AdGuard. If the phone’s speech engine is used, it receives the text and may use a network connection depending on its settings.
-- When you send feedback, the type, message and random request ID are sent to Google Apps Script. The type and message are emailed to the support inbox. The script stores the ID and time to prevent duplicates. Failed submissions may remain as drafts on the device.
+- When you send feedback, the type, message and random request ID are stored in Firestore. Your Account, device details or contact details are not attached. Only the Developer reads the messages, in the Firebase console. A message that could not be sent stays as a draft on your device only.
 
 ### 8.4. Advertising
 
@@ -122,6 +122,7 @@ Gözet retrieves news and files by connecting directly from your device to the r
 | Unverified email Accounts from previous versions | If not verified within 30 days of opening, deleted in the first periodic deletion process. |
 | Anonymous ID | Deleted in the first periodic deletion process 30 days after its creation. Gözet generates a new anonymous ID when needed. |
 | Application, support and right holder notification correspondence | 3 years from the date on which the request is concluded. |
+| Ideas and problem reports sent from the app | 12 months from submission. |
 | Data that remains only on your device | Until Gözet is uninstalled from the device or you delete the data. |
 
 Data whose retention period has expired is deleted in the periodic deletion process carried out every three months, in accordance with the Regulation on the Erasure, Destruction or Anonymisation of Personal Data. Deleted data is permanently deleted from Google's backup systems within the period provided for in the data processing agreement concluded with Google.

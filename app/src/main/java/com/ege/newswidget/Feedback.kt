@@ -14,42 +14,41 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
 private const val LIMIT = 1500
 
-/** Never attach account information, device identifiers, logs or a recipient. */
-internal suspend fun submitFeedback(endpoint: URL, issue: Boolean, message: String, id: UUID): Boolean =
-    withContext(Dispatchers.IO) {
-        val body = message.trim()
-        if (body.isEmpty() || body.length > LIMIT) return@withContext false
-        val kind = if (issue) "issue" else "idea"
-        val form = "kind=$kind&message=${URLEncoder.encode(body, "UTF-8")}&id=$id"
-        val connection = endpoint.openConnection() as HttpURLConnection
+/** Never attach account information, device identifiers, logs or a recipient. Null when it can't be sent. */
+internal fun feedbackData(issue: Boolean, message: String): Map<String, Any>? {
+    val body = message.trim()
+    if (body.isEmpty() || body.length > LIMIT) return null
+    return mapOf("k" to if (issue) "issue" else "idea", "m" to body, "at" to FieldValue.serverTimestamp())
+}
+
+/**
+ * Stores the message in Firestore (feedback/{id}); Ege reads it in the Firebase console. The rules allow
+ * only a create, so a retry of a message that already arrived is refused. [retry] treats that as sent.
+ */
+internal suspend fun submitFeedback(issue: Boolean, message: String, id: UUID, retry: Boolean): Boolean {
+    val data = feedbackData(issue, message) ?: return false
+    return withTimeoutOrNull(15_000) {
+        val auth = FirebaseAuth.getInstance()
+        if (auth.currentUser == null) auth.signInAnonymously().await()
         try {
-            connection.connectTimeout = 8000
-            connection.readTimeout = 15000
-            // Apps Script redirects to a one-time URL for the text response.
-            connection.instanceFollowRedirects = true
-            connection.requestMethod = "POST"
-            connection.doOutput = true
-            connection.useCaches = false
-            connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-            connection.outputStream.use { it.write(form.toByteArray()) }
-            val expected = "OK:$id"
-            connection.responseCode == 200 && connection.inputStream.bufferedReader().use { reader ->
-                expected.all { reader.read() == it.code } && reader.read() == -1
-            }
-        } finally {
-            connection.disconnect()
+            FirebaseFirestore.getInstance().collection("feedback").document(id.toString()).set(data).await()
+            true
+        } catch (e: FirebaseFirestoreException) {
+            if (retry && e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) true else throw e
         }
-    }
+    } ?: false
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,8 +99,7 @@ internal fun FeedbackPage() {
     var notice by remember { mutableIntStateOf(0) }
     val focus = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
-    val deployment = BuildConfig.FEEDBACK_DEPLOYMENT
-    val ready = deployment.isNotBlank()
+    val ready = true
     fun changed() {
         notice = 0
         id = null
@@ -145,9 +143,10 @@ internal fun FeedbackPage() {
             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), onClick = {
                 if (busy) return@Button
                 focus.clearFocus()
+                val retry = id != null
                 val requestId = id?.let { runCatching { UUID.fromString(it) }.getOrNull() } ?: UUID.randomUUID()
                 id = requestId.toString()
-                // A timeout can occur after the server has sent the email. Manual retries must
+                // A timeout can occur after Firestore has stored the message. Manual retries must
                 // keep the same id, even after leaving this screen. Never send on page load.
                 storage.edit().putString("message", message).putBoolean("issue", issue).putString("id", id).apply()
                 draft = true
@@ -155,8 +154,7 @@ internal fun FeedbackPage() {
                 notice = 0
                 scope.launch {
                     try {
-                        val endpoint = URL("https://script.google.com/macros/s/$deployment/exec")
-                        if (submitFeedback(endpoint, issue, message, requestId)) {
+                        if (submitFeedback(issue, message, requestId, retry)) {
                             clear()
                             notice = R.string.feedback_sent
                         } else notice = R.string.feedback_failed

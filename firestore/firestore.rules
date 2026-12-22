@@ -19,6 +19,17 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
       allow update, delete: if false;
     }
+    // In-app ideas and problem reports. Any signed-in phone can add one; only the console reads them.
+    match /feedback/{id} {
+      allow create: if request.auth != null
+        && id.matches('^[0-9a-f-]{36}$')
+        && request.resource.data.keys().hasOnly(['k', 'm', 'at'])
+        && request.resource.data.k in ['idea', 'issue']
+        && request.resource.data.m is string
+        && request.resource.data.m.size() > 0 && request.resource.data.m.size() <= 1500
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if false;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
