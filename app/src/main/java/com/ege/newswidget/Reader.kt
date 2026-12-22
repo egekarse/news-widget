@@ -131,6 +131,22 @@ object ArticleText {
     private val descriptions = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /** Many sites also put the article's text in their structured data. */
+    /**
+     * Some outlets build the story page in the browser from their own public article address, so the page
+     * itself holds no text. The reader asks that same address the outlet's page uses.
+     */
+    internal fun siteApi(link: String): String? {
+        val m = Regex("""^https://(?:www\.)?merlininkazani\.com/[^?#]*-(\d+)/?(?:[?#].*)?$""").find(link) ?: return null
+        return "https://www.merlininkazani.com/api/article/${m.groupValues[1]}?includeBody=true"
+    }
+
+    private fun apiBody(json: String): String? {
+        val o = org.json.JSONObject(json)
+        if (!o.optBoolean("bodyAvailable", false)) return null
+        val body = o.optJSONArray("body") ?: return null
+        return (0 until body.length()).joinToString("") { body.optString(it) }.takeIf { it.isNotBlank() }
+    }
+
     private fun ldBody(doc: Document): String? {
         fun find(x: Any?): String? = when (x) {
             is org.json.JSONObject -> x.optString("articleBody").takeIf { it.length > 200 }
@@ -159,6 +175,16 @@ object ArticleText {
             if (isPaywalled(feed)) return ReadResult.Paywalled
             val r = ReadResult.Text(withLead(blocks(feed), a.image))
             if (r.length > 300) return r
+        }
+        siteApi(a.link)?.let { api ->
+            val html = runCatching {
+                apiBody(Jsoup.connect(api).ignoreContentType(true).userAgent("Mozilla/5.0 (Linux; Android 14) Gozet")
+                    .timeout(15_000).execute().body())
+            }.getOrNull()
+            if (html != null) {
+                val r = ReadResult.Text(withLead(blocks(Jsoup.parse(html)), a.image))
+                if (r.length > 200) return r
+            }
         }
         val doc = runCatching {
             Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Gozet").timeout(15_000).get()
@@ -291,14 +317,6 @@ object ArticleText {
             } else out,
         )
     }
-}
-
-/** PressReader has no public API, so this just opens its app, or its store page. */
-private fun openPressReader(context: android.content.Context) {
-    val pkg = "com.newspaperdirect.pressreader.android"
-    val launch = context.packageManager.getLaunchIntentForPackage(pkg)
-        ?: android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$pkg"))
-    runCatching { context.startActivity(launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
 /** Keep the byline, summary, buttons and Aa controls legible even when the app uses the opposite theme. */
@@ -560,8 +578,8 @@ fun ReaderScreen(
                 }
             }
             if (showResult !is ReadResult.Text) item {
-                OutlinedButton(onClick = { openPressReader(context) }, modifier = Modifier.padding(bottom = 16.dp)) {
-                    Text(stringResource(R.string.open_pressreader))
+                OutlinedButton(onClick = { onOpenSite(shown) }, modifier = Modifier.padding(bottom = 16.dp)) {
+                    Text(openSite)
                 }
             }
             if (next != null) item {

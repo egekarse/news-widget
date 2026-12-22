@@ -162,7 +162,6 @@
     <string name="reader_theme">Okuyucu renkleri</string>
     <string name="rtheme_app">Uygulama</string>
     <string name="reader_alternative">%1$s açılamadı, aynı haber %2$s üzerinden gösteriliyor</string>
-    <string name="open_pressreader">PressReader\'ı aç</string>
     <string name="show_images">Listelerde görseller</string>
     <string name="show_thumbs">Haber görselleri</string>
     <string name="reading_mode">Okuma modu</string>

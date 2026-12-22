@@ -55,9 +55,10 @@ Gözet is free and has no ads. You can start without an account.
 | Uygulama içi satın alma | Yok | |
 | Hedef kitle | 18 ve üzeri | Gemini şartları ve uygulamadaki 18+ beyanı |
 | Haber uygulaması beyanı | Evet, birden çok yayıncıdan haber toplayan uygulama | Yayıncı iletişim bilgisi ve künye Ege'den |
-| Gizlilik politikası URL'si | Barındırma kararından sonra | Herkese açık HTTPS sayfa |
-| Hesap silme URL'si | Barındırma kararından sonra | Uygulama içi silme de var |
-| İletişim e-postası | Ege'nin seçeceği adres | |
+| Gizlilik politikası URL'si | https://gozet.web.app/gizlilik | Yayında |
+| Hesap silme URL'si | https://gozet.web.app/hesap-silme | Uygulama içi silme de var |
+| İletişim e-postası | aegeanworks.studio@gmail.com | |
+| Ülkeler | Yalnızca Türkiye | |
 
 ### İçerik derecelendirmesi (IARC) için yanıt önerisi
 
@@ -80,7 +81,7 @@ Formu doldurmadan önce [LEGAL-AUDIT.md](LEGAL-AUDIT.md) bölüm 6'daki tabloyu 
 | Cihaz veya diğer kimlikler (Firebase kurulum kimliği, App Check) | Evet | Güvenlik, dolandırıcılık önleme | Zorunlu |
 | Konum, rehber, fotoğraf, mikrofon, finans, sağlık | Hayır | | |
 
-- Paylaşım: Firebase ve Gemini, Google adına hizmet sağlayıcı olarak işler; reklam ya da satış amaçlı paylaşım yok.
+- Paylaşım: Yok. Firebase hizmet sağlayıcıdır; Gemini'ye yalnızca haber metni gider, kullanıcı verisi gitmez. Reklam ya da satış amaçlı paylaşım yok.
 - Aktarımda şifreleme: Evet (HTTPS).
 - Silme talebi: Evet, uygulama içinde ve web sayfası üzerinden.
 
@@ -89,8 +90,8 @@ Formu doldurmadan önce [LEGAL-AUDIT.md](LEGAL-AUDIT.md) bölüm 6'daki tabloyu 
 | Dosya | Durum |
 |---|---|
 | Telefon ekran görüntüleri (1080 × 2160) | Hazır: `/mnt/project-files/gozet/play/` içinde Gündem, okuyucu, widget, bildirim ayarları, koyu tema, karşılama |
-| Uygulama simgesi 512 × 512 | `docs/brand/gozet-icon-light.svg` dosyasından dışa aktarılmalı |
-| Öne çıkan görsel 1024 × 500 | Hazırlanmalı: koyu zemin üzerinde `gozet-lockup-dark.svg` ve "Gündemin özü." |
+| Uygulama simgesi 512 × 512 | Hazır: `/mnt/project-files/gozet/play/icon-512.png` |
+| Öne çıkan görsel 1024 × 500 | Hazır: `/mnt/project-files/gozet/play/feature-1024x500.png` |
 
 ## Yükleme
 
