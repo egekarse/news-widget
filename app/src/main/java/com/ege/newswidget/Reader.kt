@@ -428,6 +428,9 @@ fun ReaderScreen(
                             stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
                         )
                     }
+                    IconButton(onClick = { onOpenSite(shown) }) {
+                        Icon(painterResource(R.drawable.ic_external), openSite)
+                    }
                     IconButton(onClick = { sheet = true }) {
                         val label = stringResource(R.string.reader_settings)
                         Text("Aa", color = fg, fontWeight = FontWeight.Bold,
@@ -442,10 +445,13 @@ fun ReaderScreen(
             contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (result is ReadResult.Text && shown.source != article.source && shown.source.isNotBlank()) {
+            // Only when the text really comes from another outlet. The same outlet can be spelled
+            // differently in Google News and in its own feed ("Savunma Sanayi ST", "SavunmaSanayiST").
+            if (result is ReadResult.Text && shown.source.isNotBlank() && article.source.isNotBlank() &&
+                Gundem.sourceKey(shown) != Gundem.sourceKey(article)) {
                 item {
                     Text(
-                        stringResource(R.string.reader_alternative, shown.source),
+                        stringResource(R.string.reader_alternative, article.source, shown.source),
                         style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.7f),
                     )
                 }
@@ -455,22 +461,8 @@ fun ReaderScreen(
                 val meta = listOfNotNull(
                     shown.source, timeAgo(shown.time), minutes?.let { stringResource(R.string.minutes_read, it) },
                 ).filter { it.isNotBlank() }.joinToString(" · ")
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(meta, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium,
-                        color = fg.copy(alpha = .78f))
-                    val compact = LocalConfiguration.current.screenWidthDp < 355 || LocalDensity.current.fontScale > 1.2f
-                    val linkColor = fg.copy(alpha = .85f)
-                    Row(Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
-                        .clickable(role = Role.Button) { onOpenSite(shown) },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End)) {
-                        if (!compact) Text(stringResource(R.string.reader_site_short),
-                            modifier = Modifier.clearAndSetSemantics { },
-                            style = MaterialTheme.typography.labelMedium, color = linkColor)
-                        Icon(painterResource(R.drawable.ic_external), openSite, tint = linkColor)
-                    }
-                }
+                // The site link lives in the top bar, so a long outlet name can use the whole line.
+                Text(meta, style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = .78f))
                 Text(
                     showTitle,
                     style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * (spacing + .30f)).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),

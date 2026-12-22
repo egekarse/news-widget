@@ -148,7 +148,6 @@
     <string name="reader_listen">Listen</string>
     <string name="reader_stop">Stop</string>
     <string name="reader_open_site">Open on %1$s</string>
-    <string name="reader_site_short">Open site</string>
     <string name="reader_site">Open website</string>
     <string name="reader_paywall">This article is for subscribers, so only the summary shows here.</string>
     <string name="reader_unavailable">The full text isn\'t available here.</string>
@@ -162,7 +161,7 @@
     <string name="spacing_wide">Wide</string>
     <string name="reader_theme">Reader colors</string>
     <string name="rtheme_app">App</string>
-    <string name="reader_alternative">Alternative source · %1$s</string>
+    <string name="reader_alternative">Couldn\'t open %1$s, showing the same story from %2$s</string>
     <string name="open_pressreader">Open PressReader</string>
     <string name="show_images">Pictures in lists</string>
     <string name="show_thumbs">Pictures (or the outlet\'s icon)</string>

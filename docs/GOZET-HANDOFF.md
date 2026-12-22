@@ -1,5 +1,10 @@
 # Gözet devir notu
 
+## Okuyucu üst bilgisi · 22 Aralık 2026
+
+- "Alternatif kaynak" yazısı kaynak adları harfi harfine farklı olduğunda da çıkıyordu (Google Haberler ve yayının kendi akışı aynı yayını farklı yazabiliyor). Artık `Gundem.sourceKey` ile karşılaştırılıyor ve yalnızca metin gerçekten başka bir yayından geldiğinde "X açılamadı, aynı haber Y üzerinden gösteriliyor" yazıyor.
+- "Sitede aç" üst çubuğa simge olarak taşındı (dinle ile Aa arasında). Kaynak, zaman ve okuma süresi satırı artık bütün genişliği kullanıyor, uzun yayın adı düğmeyi kaydırmıyor.
+
 ## Widget yenileme · 22 Aralık 2026
 
 - Yenile'ye basınca saat yaklaşık 30 saniye eski kalıyordu. Nedenleri: widget yeni başlıkları ve saati ancak bütün küçük görseller indikten sonra çiziyordu; ülkeler ve kategoriler sırayla indiriliyordu; dokunuşta hiçbir işaret yoktu.

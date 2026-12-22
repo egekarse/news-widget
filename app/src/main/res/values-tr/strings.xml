@@ -148,7 +148,6 @@
     <string name="reader_listen">Dinle</string>
     <string name="reader_stop">Durdur</string>
     <string name="reader_open_site">%1$s sitesinde aç</string>
-    <string name="reader_site_short">Sitede aç</string>
     <string name="reader_site">Haber sitesinde aç</string>
     <string name="reader_paywall">Haberin tamamı abonelere özel.</string>
     <string name="reader_unavailable">Haberin tamamı yüklenemedi.</string>
@@ -162,7 +161,7 @@
     <string name="spacing_wide">Geniş</string>
     <string name="reader_theme">Okuyucu renkleri</string>
     <string name="rtheme_app">Uygulama</string>
-    <string name="reader_alternative">Alternatif kaynak · %1$s</string>
+    <string name="reader_alternative">%1$s açılamadı, aynı haber %2$s üzerinden gösteriliyor</string>
     <string name="open_pressreader">PressReader\'ı aç</string>
     <string name="show_images">Listelerde görseller</string>
     <string name="show_thumbs">Görseller (yoksa kaynağın simgesi)</string>
