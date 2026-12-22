@@ -46,11 +46,11 @@ def one(link, feed_text):
     if merlin(link) > 200: return "full", "outlet api"
     r = requests.get(link, headers={"User-Agent": UA}, timeout=15, allow_redirects=True)
     ld, paras, paywall = body_len(r.text)
-    challenge = bool(re.search(r"cf-chl|challenge-platform|Just a moment|captcha|datadome", r.text, re.I))
-    if r.status_code in (401, 402, 403, 429) or challenge: return "refused", f"{r.status_code} {r.headers.get('server','')}"
+    if r.status_code in (401, 402, 403, 429): return "refused", f"{r.status_code} {r.headers.get('server','')}"
     if r.status_code != 200: return "error", str(r.status_code)
     if paywall: return "paywalled", ""
     if paras > 200 or ld > 200: return "full", ""
+    if re.search(r"Just a moment|cf-chl-|captcha-delivery|px-captcha", r.text, re.I): return "refused", "challenge page"
     return "summary", f"paras={paras} ld={ld}"
 
 def probe(p):
