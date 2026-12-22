@@ -126,3 +126,8 @@ Bu değişiklikler [Gözet 142](https://github.com/egekarse/news-widget/releases
 - Public legal site: `sh tools/site/build.sh` turns docs/legal into hosting/public pages (/gizlilik, /kosullar, /kvkk, /hesap-silme, /kvkk-basvuru, /kunye, same under /en). cleanUrls on; CSP allows /legal.css. Rebuild after every legal text change. Deploy to the gozet site is Ege's step (needs credentials).
 - Feedback now writes feedback/{uuid} in Firestore (create-only rule). It fails until firestore/firestore.rules is deployed.
 - No more anonymous sign-in (AiSummary.legacyAuth still signs in anonymously on PERMISSION_DENIED until the new rules are deployed; delete it then): summaries and feedback work without an account; rules allow read/create of summaries and create of feedback without auth, so App Check enforcement for Cloud Firestore (and Firebase AI Logic) must be ON in the console. Order: (1) deploy rules, (2) publish a Play build, (3) register the GitHub/test phone's debug secret (shown in About on GitHub builds) under App Check > Manage debug tokens, (4) turn on enforcement. Enforcing earlier breaks summaries on builds that can't pass Play Integrity.
+
+## After the first Play release (checklist)
+- Ege makes egekarse/news-widget private (GitHub Settings > General > Change visibility), Ege approved Dec 22. Then: Actions on the free plan gets 2,000 min/month (macOS counts ×10, ~200 min for iPhone builds); GitHub-release self-updates stop working, so the GitHub build gets updates by hand.
+- Turn on App Check enforcement in the order above.
+- Retention runs keyless (Workload Identity Federation): repository variable GCP_WIF_PROVIDER; the org policy iam.disableServiceAccountKeyCreation blocks JSON keys, keep it that way.
