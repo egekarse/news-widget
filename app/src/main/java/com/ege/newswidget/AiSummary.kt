@@ -39,6 +39,15 @@ object AiSummary {
     /** After the allowance runs out, wait before asking again instead of failing every request. */
     @Volatile private var pausedUntil = 0L
 
+    /** True while the daily allowance is used up; callers can show [LocalSummary] instead. */
+    val quotaFull get() = System.currentTimeMillis() < pausedUntil
+
+    /** Whether a local, untranslated summary fits the language the reader asked for. */
+    internal fun fitsLanguage(language: String, text: String): Boolean {
+        val target = summaryLanguage(language) ?: SummaryLanguage.ORIGINAL
+        return target == SummaryLanguage.ORIGINAL || target.prompt == lang(text)
+    }
+
     private fun lang(text: String) = when (Voice.localeOf(text).language) {
         "tr" -> "Turkish"; "es" -> "Spanish"; "de" -> "German"; "fr" -> "French"; "it" -> "Italian"; else -> "English"
     }

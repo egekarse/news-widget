@@ -446,6 +446,7 @@ fun ReaderScreen(
         var summary by remember(article.link) { mutableStateOf<String?>(null) }
         var open by remember(article.link) { mutableStateOf(false) }
         var failed by remember(article.link) { mutableStateOf(false) }
+        var onDevice by remember(article.link) { mutableStateOf(false) }
         var picking by remember(article.link) { mutableStateOf(false) }
         var language by remember(article.link) { mutableStateOf(s.summaryLanguage) }
         if (picking) FirstSummaryDialog({ picking = false }) { choice ->
@@ -464,7 +465,11 @@ fun ReaderScreen(
                 val legacy = article.link.takeIf { it != shown.link && shown.source == article.source }
                 val got = AiSummary.article(shown.link, shown.title, r.paragraphs.joinToString("\n"), legacy, language) { draft = it }
                 draft = null
-                if (got == null) failed = true else summary = got
+                val text = r.paragraphs.joinToString("\n")
+                val local = if (got == null && AiSummary.quotaFull && AiSummary.fitsLanguage(language, text))
+                    LocalSummary.of(shown.title, r.paragraphs) else null
+                onDevice = local != null
+                if (got == null && local == null) failed = true else summary = got ?: local
             }
         }
         LazyColumn(
@@ -508,7 +513,7 @@ fun ReaderScreen(
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             Text(
-                                stringResource(R.string.ai_summary) + if (open) "  ▲" else "  ▼", style = MaterialTheme.typography.labelMedium,
+                                stringResource(if (onDevice && summary != null) R.string.local_summary else R.string.ai_summary) + if (open) "  ▲" else "  ▼", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.secondary,
                             )
                             val sum = summary ?: draft
