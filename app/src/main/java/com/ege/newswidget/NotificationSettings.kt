@@ -115,6 +115,12 @@ internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSet
             }
         }
     }
+    PreferenceGroup {
+        // Ege, Dec 22: the title only, no description.
+        PreferenceToggle(stringResource(R.string.highlights_title), s.highlights, R.drawable.ic_feed) { v ->
+            edit { it.copy(highlights = v) }
+        }
+    }
 }
 
 @Composable

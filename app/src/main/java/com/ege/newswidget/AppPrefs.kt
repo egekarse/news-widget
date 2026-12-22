@@ -113,6 +113,8 @@ data class AppSettings(
     val alertTimes: List<Long> = emptyList(),
     val askedNotif: Boolean = false,
     val digest: Boolean = true,
+    /** "Öne çıkanlar": up to three widely carried stories a day. */
+    val highlights: Boolean = true,
     val digestTimes: List<Int> = listOf(12 * 60, 21 * 60),
     /** null means the country the phone is in. */
     val digestRegion: Region? = null,
@@ -199,6 +201,7 @@ private object AK {
     val highlightTimes = stringPreferencesKey("highlight_times")
     val askedNotif = booleanPreferencesKey("asked_notif")
     val digest = booleanPreferencesKey("digest")
+    val highlights = booleanPreferencesKey("highlights")
     val digestTimes = stringPreferencesKey("digest_times")
     val digestRegion = stringPreferencesKey("digest_region")
     val lastDigestAt = longPreferencesKey("last_digest_at")
@@ -273,6 +276,7 @@ fun Preferences.appSettings(): AppSettings {
         highlightTimes = lines(this[AK.highlightTimes]).mapNotNull { it.toLongOrNull() },
         askedNotif = this[AK.askedNotif] ?: false,
         digest = this[AK.digest] ?: d.digest,
+        highlights = this[AK.highlights] ?: d.highlights,
         digestTimes = this[AK.digestTimes]?.split(',')?.mapNotNull { it.toIntOrNull()?.takeIf { time -> time in 0..1439 } }?.distinct()?.sorted() ?: d.digestTimes,
         digestRegion = if (this[AK.digestRegion] == Region.WORLD.name) home else COUNTRIES.find { it.name == this[AK.digestRegion] },
         lastDigestAt = this[AK.lastDigestAt] ?: 0L,
@@ -332,6 +336,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.highlightTimes] = s.highlightTimes.takeLast(10).joinToString("\n")
     this[AK.askedNotif] = s.askedNotif
     this[AK.digest] = s.digest
+    this[AK.highlights] = s.highlights
     this[AK.digestTimes] = s.digestTimes.sorted().joinToString(",")
     this[AK.digestRegion] = s.digestRegion?.name.orEmpty()
     this[AK.lastDigestAt] = s.lastDigestAt

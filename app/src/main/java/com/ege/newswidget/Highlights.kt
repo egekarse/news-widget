@@ -60,7 +60,7 @@ object Highlights {
         val a = entry.article
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.highlights), NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CHANNEL, context.getString(R.string.highlights_title), NotificationManager.IMPORTANCE_DEFAULT)
         )
         val open = PendingIntent.getActivity(
             context, a.link.hashCode(), OpenArticle.intent(context, a, reader = true),
@@ -86,7 +86,7 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         val ctx = applicationContext
         if (!Decisions.current(ctx)) return Result.success()
         val s = ctx.appStore.data.first().appSettings()
-        if (!s.onboarded || !channelAllowed(ctx, Highlights.CHANNEL) || !Highlights.due(s.highlightTimes)) return Result.success()
+        if (!s.onboarded || !s.highlights || !channelAllowed(ctx, Highlights.CHANNEL) || !Highlights.due(s.highlightTimes)) return Result.success()
         return try {
             val region = Digest.regionNow(ctx, s)
             Feeds.custom = s.customMap()
@@ -94,7 +94,7 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
             // Same lock as breaking alerts and the digest, so one story never goes out twice.
             Breaking.checking.withLock {
                 val latest = ctx.appStore.data.first().appSettings()
-                if (!latest.onboarded || !Highlights.due(latest.highlightTimes)) return@withLock
+                if (!latest.onboarded || !latest.highlights || !Highlights.due(latest.highlightTimes)) return@withLock
                 val entry = Highlights.pick(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize))
                     ?: return@withLock
                 val now = System.currentTimeMillis()

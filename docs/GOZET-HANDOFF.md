@@ -2,7 +2,7 @@
 
 ## Öne çıkan bildirimi · 22 Aralık 2026
 
-Bundle'daki "Öne Çıkan" gibi (`Highlights.kt`, 30 dakikada bir bakan `HighlightWorker`): Google'ın öne çıkan haberleri ve Gündem sıralamasından, son 4 saatte en az 3 kaynağın verdiği ve daha önce son dakika ya da Günün Özeti olarak gitmemiş en iyi haber. Günde en fazla 3, 09.00 ile 22.00 arası, aralarında en az 2 saat. Gönderilen haber `digestSeen` geçmişine yazılır, böylece son dakika ve Günün Özeti onu tekrar göndermez. Kendi Android bildirim kanalı ("Öne çıkan") var; Ege'nin kararıyla uygulama içinde ayrı bir aç/kapa ayarı yok, Android'in bildirim ayarlarından kapatılabilir. Gelen kutusunda kendi etiketiyle görünür.
+Bundle'daki "Öne Çıkan" gibi (`Highlights.kt`, 30 dakikada bir bakan `HighlightWorker`): Google'ın öne çıkan haberleri ve Gündem sıralamasından, son 4 saatte en az 3 kaynağın verdiği ve daha önce son dakika ya da Günün Özeti olarak gitmemiş en iyi haber. Günde en fazla 3, 09.00 ile 22.00 arası, aralarında en az 2 saat. Gönderilen haber `digestSeen` geçmişine yazılır, böylece son dakika ve Günün Özeti onu tekrar göndermez. Kendi Android bildirim kanalı ("Öne çıkanlar") var. Ayarlar → Bildirimler'de Son dakika ve Günün Özeti'nin yanında açıklamasız "Öne çıkanlar" anahtarı var, varsayılan açık (Ege önce anahtarları kaldırmayı istedi, sonra vazgeçti). Gelen kutusunda kendi etiketiyle görünür.
 
 ## Genel yayılma kuralı · 22 Aralık 2026
 
