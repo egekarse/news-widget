@@ -60,6 +60,12 @@ internal object AlertPriority {
 
     fun disaster(title: String) = disasterWords.containsMatchIn(Breaking.norm(title))
 
+    // Money matters that reach nearly every household. Statements and plans count here, not only decisions.
+    private val publicTopic = Regex(
+        """asgari ücret|emekli maaş|memur maaş|en düşük emekli|vergi|enflasyon|(?:faiz|politika faizi) karar|""" +
+            """(?:akaryakıt|benzin|motorin|doğal ?gaz|elektrik|köprü ve otoyol)(?:\p{L}*)? (?:zam|indirim)"""
+    )
+
     private val count = """(?:[2-9]|[1-9]\d+|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)"""
 
     // Events in Türkiye that rarely fit the vocabularies above. Security, public order, transport,
@@ -130,6 +136,14 @@ internal object AlertPriority {
             decisive(it.title) || major.containsMatchIn(Breaking.norm(it.title)) || disaster(it.title) || local(it.title)
         }
         if (Gundem.sourceCount(significant) >= (if (leading) 2 else 3)) return significant
+        // Like Google News and Bundle, a story that many outlets carry within the hour is news whatever it is
+        // about: front page, several outlets (4 on Normal) and either two breaking labels, two more outlets,
+        // or a subject that touches everyone's budget. Words never decide this on their own.
+        if (leading && Gundem.sourceCount(reports) >= threshold) {
+            val labelled = Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) })
+            val everyday = Gundem.sourceCount(reports.filter { publicTopic.containsMatchIn(Breaking.norm(it.title)) })
+            if (labelled >= 2 || Gundem.sourceCount(reports) >= threshold + 2 || everyday >= 2) return reports
+        }
         // Do not make overseas editions depend solely on Turkish and English vocabulary.
         if (leading && language != "tr" && language != "en" && Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) >= 2)
             return reports

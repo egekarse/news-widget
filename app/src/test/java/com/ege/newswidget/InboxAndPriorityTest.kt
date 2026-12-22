@@ -194,4 +194,36 @@ class InboxAndPriorityTest {
         assertTrue(AlertPriority.decisive("Adalet Bakanı Yılmaz Tunç görevden alındı"))
         assertFalse(AlertPriority.decisive("İçişleri Bakanının görevden alındığı iddiası yalanlandı"))
     }
+
+    private fun spread(vararg titles: String) =
+        titles.mapIndexed { i, title -> Article(title, "https://example.org/s$i", "Kaynak $i", now) }
+
+    @Test fun aStoryManyOutletsCarryAtOnceAlertsWhateverItIsAbout() {
+        val release = spread(
+            "SON DAKİKA! Cem Küçük ve Tahir Sarıkaya tahliye edildi",
+            "Son dakika: Cem Küçük ve Tahir Sarıkaya tahliye edildi",
+            "Cem Küçük ve Tahir Sarıkaya tahliye edildi",
+            "Cem Küçük ve Tahir Sarıkaya cezaevinden çıktı",
+        )
+        assertEquals(1, alerts(release).size)
+        assertTrue(alerts(release.take(3)).isEmpty())
+        // Off Google's front page the breadth alone is not enough.
+        assertTrue(Breaking.candidates(emptyList(), release, emptyList(), AppSettings(), now).isEmpty())
+
+        val wage = spread(
+            "Özgür Özel: Asgari ücret 35 bin 500 lira olmalı",
+            "Özgür Özel asgari ücret için 35 bin 500 lira dedi",
+            "CHP lideri Özgür Özel: Asgari ücret 35 bin 500 lira olmalı",
+            "Özgür Özel'den asgari ücret çağrısı: 35 bin 500 lira",
+        )
+        assertEquals(1, alerts(wage).size)
+
+        val album = spread(
+            "Ünlü şarkıcı Ayla Demir yeni albümünü duyurdu",
+            "Ayla Demir yeni albümünü duyurdu, tarih belli",
+            "Ayla Demir'in yeni albümü geliyor: şarkıcı duyurdu",
+            "Şarkıcı Ayla Demir yeni albümünü sevenleriyle paylaştı",
+        )
+        assertTrue(alerts(album).isEmpty())
+    }
 }
