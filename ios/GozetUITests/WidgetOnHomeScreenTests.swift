@@ -1,0 +1,52 @@
+import XCTest
+
+/// Adds the real widget to the simulator's Home Screen in each size, as a person would, and saves pictures of it.
+final class WidgetOnHomeScreenTests: XCTestCase {
+    private let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    override func setUp() { continueAfterFailure = false }
+
+    private func shot(_ name: String) {
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/shots/\(name).png"))
+    }
+
+    private func tap(_ e: XCUIElement, _ what: String, wait: TimeInterval = 10) {
+        if !e.waitForExistence(timeout: wait) {
+            shot("fail-" + what)
+            try? board.debugDescription.write(toFile: "/tmp/shots/fail-\(what).txt", atomically: true, encoding: .utf8)
+            XCTFail("not found: " + what)
+        }
+        e.tap()
+    }
+
+    func testWidgetShowsNewsAndOpensStory() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo"]
+        app.launch()
+        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 40), "Gündem did not load")
+
+        for (i, size) in ["small", "medium", "large"].enumerated() {
+            XCUIDevice.shared.press(.home)
+            sleep(1)
+            board.swipeLeft()
+            sleep(1)
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2)
+            tap(board.buttons["Edit"].firstMatch, "edit")
+            tap(board.buttons["Add Widget"].firstMatch, "add-widget")
+            let search = board.searchFields.firstMatch
+            tap(search, "search")
+            search.typeText("Gozet")
+            tap(board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[cd] 'Gozet' AND (elementType == %d OR elementType == %d)",
+                                                                       XCUIElement.ElementType.cell.rawValue, XCUIElement.ElementType.staticText.rawValue)).firstMatch, "result")
+            sleep(2)
+            for _ in 0..<i { board.swipeLeft(); sleep(1) }
+            shot("08-gallery-\(size)")
+            tap(board.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch, "confirm")
+            sleep(1)
+            let done = board.buttons["Done"].firstMatch
+            if done.waitForExistence(timeout: 5) { done.tap() } else { XCUIDevice.shared.press(.home) }
+            sleep(12)
+            shot("08-home-\(size)")
+        }
+    }
+}

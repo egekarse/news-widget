@@ -60,6 +60,7 @@ targets:
         UILaunchScreen:
           UIColorName: Paper
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
         UIBackgroundModes: [fetch, audio]
         BGTaskSchedulerPermittedIdentifiers: [com.aegeanworks.gozet.refresh]
         CFBundleURLTypes:
@@ -101,7 +102,25 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet.tests
         GENERATE_INFOPLIST_FILE: YES
+  GozetUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: GozetUITests
+    dependencies:
+      - target: Gozet
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet.uitests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
+  GozetUI:
+    build:
+      targets:
+        Gozet: all
+        GozetUITests: [test]
+    test:
+      targets: [GozetUITests]
   Gozet:
     build:
       targets:
