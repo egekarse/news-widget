@@ -36,6 +36,8 @@ jobs:
           # Play version codes start at 1000 and rise with each run of this workflow.
           ./gradlew testDebugUnitTest assembleRelease bundleRelease -PversionCode=$((1000 + ${{ github.run_number }}))
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          # The signing certificate's fingerprints are public (Firebase App Check, Play); printed for setup.
+          keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E "SHA(1|256):" || true
           apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
           python3 scripts/audit-gozet.py "$apk" app/build/outputs/bundle/release/app-release.aab
           aapt dump permissions "$apk" | tee permissions.txt
