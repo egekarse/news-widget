@@ -24,7 +24,7 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 
 ## 4. Aktarılan kişiler ve aktarım amaçları
 
-Kişisel verileriniz; barındırma, kimlik doğrulama, veri saklama, güvenlik ve Yapay Zekâ Özetlerinin oluşturulması hizmetlerini veren Google LLC'ye (Firebase) veri işleyen sıfatıyla; destek yazışmaları için e-posta hizmet sağlayıcısına; kanuni yükümlülüklerin yerine getirilmesi için yetkili kamu kurum ve kuruluşları ile yargı mercilerine; hukuki ve mali danışmanlık alınması için hukuk ve mali müşavirlere, yukarıdaki amaç ve hukuki sebeplerle sınırlı olarak aktarılabilir.
+Kişisel verileriniz; barındırma, kimlik doğrulama, veri saklama ve güvenlik hizmetlerini veren Google LLC'ye (Firebase) veri işleyen sıfatıyla; destek yazışmaları için e-posta hizmet sağlayıcısına; kanuni yükümlülüklerin yerine getirilmesi için yetkili kamu kurum ve kuruluşları ile yargı mercilerine; hukuki ve mali danışmanlık alınması için hukuk ve mali müşavirlere, yukarıdaki amaç ve hukuki sebeplerle sınırlı olarak aktarılabilir.
 
 Gözet'te reklam gösterildiğinde Google'ın AdMob yazılımı reklam kimliğinizi, IP adresinizi, cihaz bilgilerinizi ve reklam etkileşimlerinizi doğrudan cihazınızdan Google LLC'ye iletir. Google bu verileri bağımsız veri sorumlusu olarak işler. Kişiselleştirilmemiş reklamlar Geliştiricinin meşru menfaatine (KVKK m. 5/2-f), kişiselleştirilmiş reklamlar yalnızca açık rızanıza (KVKK m. 5/1) dayanır. Ayrıntılar Gizlilik Politikasının 8.4. maddesindedir.
 

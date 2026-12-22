@@ -79,12 +79,12 @@ Your personal data is collected in electronic form, by fully or partly automated
 
 | Recipient | Data transferred | Purpose | Location |
 |---|---|---|---|
-| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), as data processor | Identity, contact, customer transaction, transaction security | Hosting, authentication, storage of Synced Data, security, generation of AI Summaries | USA; Synced Data in the European Union (for eur3, Belgium and the Netherlands, with Finland as witness region) |
+| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase Hosting), as data processor | Identity, contact, customer transaction, transaction security | Hosting, authentication, storage of Synced Data, security | USA; Synced Data in the European Union (for eur3, Belgium and the Netherlands, with Finland as witness region) |
 | Email service provider, as data processor | Identity, contact, request/complaint management | Handling support and application correspondence | USA (Google LLC, Gmail) |
 | Competent public authorities and institutions and judicial bodies | Data required by the request | Fulfilment of legal obligations | Türkiye |
 | Legal and financial advisers | Data required by the dispute or the matter | Legal and financial advice, tax obligations | Türkiye |
 
-Part of an article and its headline, if available, may be sent to Google’s Gemini service for summarisation or headline selection. Articles can include names. On the unpaid service, inputs and responses may be used for product improvement and reviewed by people. The generated summary may be stored in Firestore with a key derived from the article URL and a timestamp for reuse by other readers.
+To create a summary or pick a headline, part of an article, its headline if available and the requested summary language may be sent, through a separate no-cost Firebase project of the Developer, to Google LLC’s Gemini API (free tier). No Account, name, email address, reading history or interests are attached; Google only sees the technical connection details and the result of the app integrity check. Articles can include the names of the people they report on. On the free tier, Google may use the inputs and responses to improve its products under its own terms, and people may review them. If no summary is available, Gözet picks the article’s key sentences on your device, and the text is sent nowhere. The generated summary may be stored in Firestore with a key derived from the article URL and a timestamp for reuse by other readers.
 
 ### 8.2. Transfer abroad
 

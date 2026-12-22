@@ -38,7 +38,7 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 ## 5. Conditions of use
 
-5.1. Gözet is for people aged 18 and over. Users declare their age by selecting a checkbox separate from acceptance of this Agreement.
+5.1. Gözet is offered only in Türkiye. Gözet is for people aged 18 and over. Users declare their age by selecting a checkbox separate from acceptance of this Agreement.
 
 5.2. Gözet is intended for personal, non-commercial use. Reproducing, republishing or transferring to another service Gözet or Third-Party Content for commercial purposes is prohibited.
 

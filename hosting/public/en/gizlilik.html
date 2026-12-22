@@ -204,10 +204,9 @@ Developer.</p>
 <tbody>
 <tr class="odd">
 <td>Google LLC (Firebase Authentication, Cloud Firestore, Firebase App
-Check, Firebase AI Logic), as data processor</td>
+Check, Firebase Hosting), as data processor</td>
 <td>Identity, contact, customer transaction, transaction security</td>
-<td>Hosting, authentication, storage of Synced Data, security,
-generation of AI Summaries</td>
+<td>Hosting, authentication, storage of Synced Data, security</td>
 <td>USA; Synced Data in the European Union (for eur3, Belgium and the
 Netherlands, with Finland as witness region)</td>
 </tr>
@@ -232,12 +231,19 @@ bodies</td>
 </tr>
 </tbody>
 </table>
-<p>Part of an article and its headline, if available, may be sent to
-Google’s Gemini service for summarisation or headline selection.
-Articles can include names. On the unpaid service, inputs and responses
-may be used for product improvement and reviewed by people. The
-generated summary may be stored in Firestore with a key derived from the
-article URL and a timestamp for reuse by other readers.</p>
+<p>To create a summary or pick a headline, part of an article, its
+headline if available and the requested summary language may be sent,
+through a separate no-cost Firebase project of the Developer, to Google
+LLC’s Gemini API (free tier). No Account, name, email address, reading
+history or interests are attached; Google only sees the technical
+connection details and the result of the app integrity check. Articles
+can include the names of the people they report on. On the free tier,
+Google may use the inputs and responses to improve its products under
+its own terms, and people may review them. If no summary is available,
+Gözet picks the article’s key sentences on your device, and the text is
+sent nowhere. The generated summary may be stored in Firestore with a
+key derived from the article URL and a timestamp for reuse by other
+readers.</p>
 <h3 id="82-transfer-abroad">8.2. Transfer abroad</h3>
 <p>Your personal data is transferred to Google LLC (USA), acting as data
 processor. Google processes it only on the Developer's instructions

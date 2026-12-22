@@ -36,7 +36,7 @@ Bu Sözleşmede ve Gözet'e ilişkin diğer metinlerde aşağıdaki terimler şu
 
 ## 5. Kullanım şartları
 
-5.1. Gözet’i yalnızca 18 yaşını doldurmuş kişiler kullanabilir. Kullanıcı, yaşını sözleşme kabulünden ayrı bir kutuyu işaretleyerek beyan eder.
+5.1. Gözet yalnızca Türkiye’de sunulur ve yalnızca 18 yaşını doldurmuş kişiler kullanabilir. Kullanıcı, yaşını sözleşme kabulünden ayrı bir kutuyu işaretleyerek beyan eder.
 
 5.2. Gözet kişisel ve ticari olmayan kullanım içindir. Gözet'in veya Üçüncü Kişi İçeriğinin ticari amaçla çoğaltılması, yeniden yayımlanması veya başka bir hizmete aktarılması yasaktır.
 

@@ -77,12 +77,12 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 
 | Alıcı | Aktarılan veriler | Amaç | Konum |
 |---|---|---|---|
-| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic), veri işleyen sıfatıyla | Kimlik, iletişim, müşteri işlem, işlem güvenliği | Barındırma, kimlik doğrulama, Senkronize Verilerin saklanması, güvenlik, Yapay Zekâ Özetlerinin oluşturulması | ABD; Senkronize Veriler Avrupa Birliğinde (eur3 yapılandırmasında Belçika ve Hollanda, tanık bölge Finlandiya) |
+| Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase Hosting), veri işleyen sıfatıyla | Kimlik, iletişim, müşteri işlem, işlem güvenliği | Barındırma, kimlik doğrulama, Senkronize Verilerin saklanması, güvenlik | ABD; Senkronize Veriler Avrupa Birliğinde (eur3 yapılandırmasında Belçika ve Hollanda, tanık bölge Finlandiya) |
 | E-posta hizmet sağlayıcısı, veri işleyen sıfatıyla | Kimlik, iletişim, talep/şikâyet yönetimi | Destek ve başvuru yazışmalarının yürütülmesi | ABD (Google LLC, Gmail) |
 | Yetkili kamu kurum ve kuruluşları ile yargı mercileri | Talebin gerektirdiği veriler | Kanuni yükümlülüklerin yerine getirilmesi | Türkiye |
 | Hukuk ve mali müşavirler | Uyuşmazlığın veya işin gerektirdiği veriler | Hukuki ve mali danışmanlık, vergi yükümlülükleri | Türkiye |
 
-Özet oluşturmak veya haberden bir başlık seçmek için haber metninin bir bölümü ve varsa başlığı Google’ın Gemini hizmetine gönderilebilir. Haberde kişi adları da yer alabilir. Ücretsiz hizmette girilen metin ve yanıtlar ürün geliştirme amacıyla kullanılabilir ve insanlar tarafından incelenebilir. Üretilen özet, aynı haber için diğer okuyuculara da gösterilmek üzere Firestore’da haber bağlantısından türetilen bir anahtar ve zaman bilgisiyle saklanabilir.
+Özet oluşturmak veya haberden bir başlık seçmek için haber metninin bir bölümü, varsa başlığı ve istenen özet dili, Geliştiricinin ayrı ve ücretsiz bir Firebase projesi üzerinden Google LLC’nin Gemini API hizmetine (ücretsiz katman) gönderilebilir. Bu isteğe hesabınız, adınız, e-posta adresiniz, okuma geçmişiniz veya ilgi alanlarınız eklenmez; Google yalnızca bağlantının teknik bilgilerini ve uygulama bütünlüğü doğrulamasının sonucunu görür. Haberde, haberin konusu olan kişilerin adları yer alabilir. Google, ücretsiz katmanda gönderilen metinleri ve yanıtları kendi şartları uyarınca ürünlerini geliştirmek için kullanabilir ve bunlar insanlar tarafından incelenebilir. Özet alınamazsa Gözet, haberin öne çıkan cümlelerini cihazınızda seçerek gösterir; bu durumda haber metni hiçbir yere gönderilmez. Üretilen özet, aynı haber için diğer okuyuculara da gösterilmek üzere Firestore’da haber bağlantısından türetilen bir anahtar ve zaman bilgisiyle saklanabilir.
 
 ### 8.2. Yurt dışına aktarım
 

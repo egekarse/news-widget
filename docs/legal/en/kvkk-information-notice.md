@@ -26,7 +26,7 @@ Your personal data is collected in electronic form, by fully or partly automated
 
 ## 4. Recipients and purposes of transfer
 
-Your personal data may be transferred, limited to the purposes and legal grounds above, to Google LLC (Firebase), which provides hosting, authentication, data storage, security and AI Summary generation services, as data processor; to the email service provider for support correspondence; to competent public authorities and institutions and judicial bodies for the fulfilment of legal obligations; and to legal and financial advisers for obtaining legal and financial advice.
+Your personal data may be transferred, limited to the purposes and legal grounds above, to Google LLC (Firebase), which provides hosting, authentication, data storage and security services, as data processor; to the email service provider for support correspondence; to competent public authorities and institutions and judicial bodies for the fulfilment of legal obligations; and to legal and financial advisers for obtaining legal and financial advice.
 
 When Gözet displays ads, Google's AdMob software sends your advertising ID, IP address, device information and ad interactions directly from your device to Google LLC. Google processes this data as an independent data controller. Non-personalised ads rely on the Developer's legitimate interest (KVKK Art. 5(2)(f)), and personalised ads rely solely on your explicit consent (KVKK Art. 5(1)). Details are in section 8.4 of the Privacy Policy.
 

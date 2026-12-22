@@ -128,6 +128,7 @@ Bu değişiklikler [Gözet 142](https://github.com/egekarse/news-widget/releases
 - No more anonymous sign-in (AiSummary.legacyAuth still signs in anonymously on PERMISSION_DENIED until the new rules are deployed; delete it then): summaries and feedback work without an account; rules allow read/create of summaries and create of feedback without auth, so App Check enforcement for Cloud Firestore (and Firebase AI Logic) must be ON in the console. Order: (1) deploy rules, (2) publish a Play build, (3) register the GitHub/test phone's debug secret (shown in About on GitHub builds) under App Check > Manage debug tokens, (4) turn on enforcement. Enforcing earlier breaks summaries on builds that can't pass Play Integrity.
 
 ## After the first Play release (checklist)
+- Add the Play app signing key SHA-256 (Play Console > Test and release > App integrity) to App Check in pulse-9353c and gozet-ai.
 - Ege makes egekarse/news-widget private (GitHub Settings > General > Change visibility), Ege approved Dec 22. Then: Actions on the free plan gets 2,000 min/month (macOS counts ×10, ~200 min for iPhone builds); GitHub-release self-updates stop working, so the GitHub build gets updates by hand.
 - Turn on App Check enforcement in the order above.
 - Retention runs keyless (Workload Identity Federation): repository variable GCP_WIF_PROVIDER; the org policy iam.disableServiceAccountKeyCreation blocks JSON keys, keep it that way.
