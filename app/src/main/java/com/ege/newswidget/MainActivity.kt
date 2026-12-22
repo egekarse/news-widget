@@ -477,6 +477,7 @@ private fun Background(s: AppSettings, allowBatteryPrompt: Boolean) {
     val context = LocalContext.current
     LaunchedEffect(s.breaking) { if (s.breaking) Breaking.schedule(context) else Breaking.cancel(context) }
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
+    LaunchedEffect(Unit) { Highlights.schedule(context) }
     LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
     LaunchedEffect(s.offlineAuto, s.offlineTime) { Offline.schedule(context, s) }
     LaunchedEffect(s.saved.map { it.link }) {

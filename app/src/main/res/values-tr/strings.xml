@@ -558,4 +558,5 @@
     <string name="widget_preview_meta">Kaynak · 5 dk önce</string>
     <string name="widget_preview_time">Güncellendi: 09:41</string>
     <string name="widget_refreshing">Güncelleniyor…</string>
+    <string name="highlights">Öne çıkan</string>
 </resources>

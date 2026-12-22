@@ -35,7 +35,7 @@ object Account {
     val lastSync = MutableStateFlow(0L)
 
     /** Settings that belong to this phone only, so they don't travel. */
-    private val LOCAL_ONLY = setOf("app_text_size", "speaker", "alerts_from", "onboarded", "downloaded_daily", "read", "notified", "alert_times", "battery_asked_at", "update_asked_for", "update_asked_at", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
+    private val LOCAL_ONLY = setOf("app_text_size", "speaker", "alerts_from", "onboarded", "downloaded_daily", "read", "notified", "alert_times", "highlight_times", "battery_asked_at", "update_asked_for", "update_asked_at", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
     internal fun canSync(key: String) = key !in LOCAL_ONLY && key in settingTypes
 
     private fun auth() = FirebaseAuth.getInstance()

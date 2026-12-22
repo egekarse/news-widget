@@ -1,5 +1,9 @@
 # Gözet devir notu
 
+## Öne çıkan bildirimi · 22 Aralık 2026
+
+Bundle'daki "Öne Çıkan" gibi (`Highlights.kt`, 30 dakikada bir bakan `HighlightWorker`): Google'ın öne çıkan haberleri ve Gündem sıralamasından, son 4 saatte en az 3 kaynağın verdiği ve daha önce son dakika ya da Günün Özeti olarak gitmemiş en iyi haber. Günde en fazla 3, 09.00 ile 22.00 arası, aralarında en az 2 saat. Gönderilen haber `digestSeen` geçmişine yazılır, böylece son dakika ve Günün Özeti onu tekrar göndermez. Kendi Android bildirim kanalı ("Öne çıkan") var; Ege'nin kararıyla uygulama içinde ayrı bir aç/kapa ayarı yok, Android'in bildirim ayarlarından kapatılabilir. Gelen kutusunda kendi etiketiyle görünür.
+
 ## Genel yayılma kuralı · 22 Aralık 2026
 
 Ege'nin isteğiyle, Google Haberler ve Bundle gibi konu fark etmeksizin: son bir saatte Google'ın ön sayfasında olan ve en az 4 kaynağın (Az: 5, Sık: 3) farklı başlıklarla verdiği haber bildirim olur, şu üçünden biri varsa: en az iki ayrı "son dakika" etiketi, 2 kaynak daha (Normal'de 6), ya da asgari ücret, emekli ve memur maaşı, vergi, enflasyon, faiz kararı, akaryakıt, doğalgaz ve elektrik zammı gibi herkesin bütçesine dokunan bir konu (bu konularda açıklama ve plan da sayılır). Örnek: 22 Aralık'taki Cem Küçük ve Tahir Sarıkaya tahliyesi ve Özgür Özel'in asgari ücret açıklaması. Bu değişiklik yalnızca seçim mantığı olduğu ve birim testleriyle sınandığı için emülatör testi atlandı.

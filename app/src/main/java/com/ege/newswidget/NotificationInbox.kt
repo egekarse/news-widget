@@ -42,7 +42,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
 internal enum class NoticeKind(val label: Int) {
-    BREAKING(R.string.breaking_news), FOLLOWING(R.string.tracking), DAILY(R.string.digest_title)
+    BREAKING(R.string.breaking_news), FOLLOWING(R.string.tracking), DAILY(R.string.digest_title), HIGHLIGHT(R.string.highlights)
 }
 
 internal data class Notice(
@@ -221,6 +221,7 @@ private fun NoticeCard(
         NoticeKind.DAILY -> R.drawable.ic_feed
         NoticeKind.FOLLOWING -> R.drawable.ic_focus
         NoticeKind.BREAKING -> R.drawable.ic_bell
+        NoticeKind.HIGHLIGHT -> R.drawable.ic_feed
     }
     Surface(shape = RoundedCornerShape(20.dp), color = colors.surfaceContainerLow) {
         Column {

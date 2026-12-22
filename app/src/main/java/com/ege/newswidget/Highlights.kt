@@ -1,0 +1,116 @@
+package com.ege.newswidget
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
+
+/**
+ * "Öne çıkan": like Bundle's featured alert, the day's most widely carried story that has not gone out
+ * as breaking news or in Günün Özeti. At most three a day, 09:00 to 22:00, two hours apart.
+ * Bundle picks from what its readers read most; Gözet uses Google's top stories, how many outlets carry
+ * a story and the reader's own interests.
+ */
+object Highlights {
+    private const val WORK = "highlights"
+    internal const val CHANNEL = "highlights"
+    private const val PER_DAY = 3
+    private const val GAP = 2 * 3_600_000L
+    private const val MIN_OUTLETS = 3
+    private const val FRESH = 4 * 3_600_000L
+
+    fun schedule(context: Context) {
+        val net = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        val req = PeriodicWorkRequestBuilder<HighlightWorker>(30, TimeUnit.MINUTES).setConstraints(net).build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /** Whether another one may go out now. */
+    internal fun due(times: List<Long>, now: Calendar = Calendar.getInstance()): Boolean {
+        val hour = now.get(Calendar.HOUR_OF_DAY)
+        if (hour < 9 || hour >= 22) return false
+        val at = now.timeInMillis
+        val midnight = (now.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        if (times.count { it >= midnight } >= PER_DAY) return false
+        return times.none { at - it in 0 until GAP }
+    }
+
+    /** The best story not yet sent in any notification, carried by several outlets in the last hours. */
+    internal fun pick(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
+                      preferences: NotificationPreferences = NotificationPreferences.NONE): Digest.Entry? =
+        Digest.choose(ranked, s, now, preferences).firstOrNull { entry ->
+            Gundem.sourceCount(entry.related) >= MIN_OUTLETS && entry.related.any { now - it.time in 0..FRESH }
+        }
+
+    internal suspend fun post(context: Context, entry: Digest.Entry) {
+        val a = entry.article
+        val nm = context.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL, context.getString(R.string.highlights), NotificationManager.IMPORTANCE_DEFAULT)
+        )
+        val open = PendingIntent.getActivity(
+            context, a.link.hashCode(), OpenArticle.intent(context, a, reader = true),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val outlets = Gundem.sourceCount(entry.related)
+        // A whole headline or source sentence, never cut.
+        val n = Notification.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.highlights))
+            .setContentText(entry.line)
+            .setStyle(Notification.BigTextStyle().bigText(entry.line))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setSubText(listOfNotNull(a.source.takeIf { it.isNotBlank() },
+                if (outlets > 1) context.getString(R.string.outlets_count, outlets) else null).joinToString(" · "))
+        context.postNotice(a.link.hashCode(), n, NoticeKind.HIGHLIGHT, listOf(a to entry.line))
+    }
+}
+
+class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val ctx = applicationContext
+        if (!Decisions.current(ctx)) return Result.success()
+        val s = ctx.appStore.data.first().appSettings()
+        if (!s.onboarded || !channelAllowed(ctx, Highlights.CHANNEL) || !Highlights.due(s.highlightTimes)) return Result.success()
+        return try {
+            val region = Digest.regionNow(ctx, s)
+            Feeds.custom = s.customMap()
+            val ranked = Feeds.topWithOutlets(region)
+            // Same lock as breaking alerts and the digest, so one story never goes out twice.
+            Breaking.checking.withLock {
+                val latest = ctx.appStore.data.first().appSettings()
+                if (!latest.onboarded || !Highlights.due(latest.highlightTimes)) return@withLock
+                val entry = Highlights.pick(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize))
+                    ?: return@withLock
+                val now = System.currentTimeMillis()
+                val keys = entry.related.flatMap(Breaking::alertKeys) + Breaking.norm(entry.line)
+                // Shared with the digest's history: breaking alerts and Günün Özeti skip it from now on.
+                ctx.editApp {
+                    it.copy(digestSeen = it.digestSeen + keys.distinct(),
+                        highlightTimes = (it.highlightTimes + now).filter { t -> now - t < 2 * 86_400_000L })
+                }
+                Highlights.post(ctx, entry)
+            }
+            Result.success()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.success()
+        }
+    }
+}
