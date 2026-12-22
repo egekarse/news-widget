@@ -129,6 +129,7 @@ Bu değişiklikler [Gözet 142](https://github.com/egekarse/news-widget/releases
 
 ## After the first Play release (checklist)
 - Add the Play app signing key SHA-256 (Play Console > Test and release > App integrity) to App Check in pulse-9353c and gozet-ai, and to hosting/public/.well-known/assetlinks.json (then redeploy hosting) so gozet.web.app share links open the app.
+- Add the same Play app signing key SHA-1 and SHA-256 to the Android app in pulse-9353c Project settings, or Google sign-in fails on Play installs.
 - Ege makes egekarse/news-widget private (GitHub Settings > General > Change visibility), Ege approved Dec 22. Then: Actions on the free plan gets 2,000 min/month (macOS counts ×10, ~200 min for iPhone builds); GitHub-release self-updates stop working, so the GitHub build gets updates by hand.
 - Turn on App Check enforcement in the order above.
 - Retention runs keyless (Workload Identity Federation): repository variable GCP_WIF_PROVIDER; the org policy iam.disableServiceAccountKeyCreation blocks JSON keys, keep it that way.
