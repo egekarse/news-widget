@@ -23,7 +23,7 @@ struct NewsWidgetView: View {
     private var family: WidgetFamily { forced ?? envFamily }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: family == .systemSmall ? 6 : 8) {
+        VStack(alignment: .leading, spacing: family == .systemLarge ? 8 : 6) {
             header
             if entry.stories.isEmpty {
                 Spacer()
@@ -54,7 +54,7 @@ struct NewsWidgetView: View {
     }
 
     private func list(_ count: Int) -> some View {
-        VStack(alignment: .leading, spacing: family == .systemMedium ? 5 : 8) {
+        VStack(alignment: .leading, spacing: family == .systemMedium ? 4 : 8) {
             ForEach(Array(entry.stories.prefix(count).enumerated()), id: \.element.id) { i, st in
                 if i > 0 { Divider().opacity(0.5) }
                 Link(destination: st.lead.deepLink ?? URL(string: "gozet://")!) { row(st) }
