@@ -465,7 +465,7 @@ fun ReaderScreen(
                 val got = AiSummary.article(shown.link, shown.title, r.paragraphs.joinToString("\n"), legacy, language) { draft = it }
                 draft = null
                 val text = r.paragraphs.joinToString("\n")
-                val local = if (got == null && AiSummary.quotaFull && AiSummary.fitsLanguage(language, text))
+                val local = if (got == null && AiSummary.fitsLanguage(language, text))
                     LocalSummary.of(shown.title, r.paragraphs) else null
                 if (got == null && local == null) failed = true else summary = got ?: local
             }
