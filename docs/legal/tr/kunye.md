@@ -5,7 +5,7 @@ Bu sayfa, 5651 sayılı İnternet Ortamında Yapılan Yayınların Düzenlenmesi
 - **Hizmet:** Gözet haber okuma uygulaması (Android)
 - **Hizmet sağlayıcı ve içerik sağlayıcı:** Kaan Ege Karse (gerçek kişi)
 - **Adres:** Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy/İstanbul, Türkiye
-- **Telefon:** [TELEFON]
+- **Telefon:** +90 539 529 97 96
 - **E-posta:** aegeanworks.studio@gmail.com
 - **Marka:** Aegean Works
 - **Yer sağlayıcı:** Google LLC (Firebase Hosting ve Cloud Firestore), 1600 Amphitheatre Parkway, Mountain View, CA 94043, ABD

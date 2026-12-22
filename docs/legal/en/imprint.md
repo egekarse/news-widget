@@ -7,7 +7,7 @@ This page contains the identifying information on Gözet's service provider purs
 - **Service:** Gözet news reading app (Android)
 - **Service provider and content provider:** Kaan Ege Karse (natural person)
 - **Address:** Fikirtepe Mah. Mandıra Cad. No: 11, Mandarins B Blok, Daire 207, 34720 Kadıköy, İstanbul, Türkiye
-- **Phone:** [PHONE]
+- **Phone:** +90 539 529 97 96
 - **Email:** aegeanworks.studio@gmail.com
 - **Brand:** Aegean Works
 - **Hosting provider:** Google LLC (Firebase Hosting and Cloud Firestore), 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA
