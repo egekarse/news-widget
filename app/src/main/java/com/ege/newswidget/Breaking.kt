@@ -372,7 +372,7 @@ object Breaking {
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
-            .setWhen(if (a.time > 0) a.time else System.currentTimeMillis())
+            .setWhen(System.currentTimeMillis()) // When the alert went out, not when the outlet published it.
             .setShowWhen(true)
             .setSubText(
                 listOf(if (following) context.getString(R.string.tracking) else null,
