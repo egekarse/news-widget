@@ -1,5 +1,11 @@
 # Gözet devir notu
 
+## Yayın hazırlığı · 22 Aralık 2026
+
+- `rebrand/gozet` dalı 21 Aralık'ta main'e birleştirilmiş ve silinmiş. ChatGPT'nin raporundaki uygulama tarafı düzeltmeleri main'de: güncelleyici ve paket yükleme izni Play paketinde yok, 18+ ve koşullar ayrı boş kutular, aydınlatma ayrı, SDK'lar onaydan sonra başlıyor, reklam, UMP ve abonelik paket dışında, Android yedekleme ve cihaz aktarımı kapalı.
+- Eklenenler: `firestore/firestore.rules` (yalnız hesap sahibi kendi belgesine, özetler yalnız eklenebilir; konsola yüklenmedi), `tools/retention/cleanup.py` (gizlilik politikası §9'daki üç aylık silme, varsayılan kuru çalıştırma; servis hesabı anahtarı gerekiyor), imzalı Play AAB iş akışı, `docs/PLAY-LISTING.md` mağaza metinleri ve form önerileri, `/mnt/project-files/gozet/play/` ekran görüntüleri.
+- Ege'nin kararını bekleyenler: veri sorumlusu kimliği ve adres, iletişim e-postası, Gemini'nin ücretsiz katmanda kalması, gizlilik ve silme sayfalarının barındırılması, yayıncı içerik hakları, Play yükleme anahtarı.
+
 ## Öne çıkan bildirimi · 22 Aralık 2026
 
 Bundle'daki "Öne Çıkan" gibi (`Highlights.kt`, 30 dakikada bir bakan `HighlightWorker`): Google'ın öne çıkan haberleri ve Gündem sıralamasından, son 4 saatte en az 3 kaynağın verdiği ve daha önce son dakika ya da Günün Özeti olarak gitmemiş en iyi haber. Günde en fazla 3, 09.00 ile 22.00 arası, aralarında en az 2 saat. Gönderilen haber `digestSeen` geçmişine yazılır, böylece son dakika ve Günün Özeti onu tekrar göndermez. Kendi Android bildirim kanalı ("Öne çıkanlar") var. Ayarlar → Bildirimler'de Son dakika ve Günün Özeti'nin yanında açıklamasız "Öne çıkanlar" anahtarı var, varsayılan açık (Ege önce anahtarları kaldırmayı istedi, sonra vazgeçti). Gelen kutusunda kendi etiketiyle görünür.

@@ -7,7 +7,9 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+// Play bundles pass their own -PversionCode so their numbers never depend on another workflow's run count.
+val buildNumber = providers.gradleProperty("versionCode").orNull?.toIntOrNull()
+    ?: System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
 // A public deployment identifier, never a mailbox or credentials.
 val defaultFeedbackDeployment = "AKfycbxAINPIms-AP09ps142O8kErqFDEZ4nW6tmFoiyhm7RT9WrCd8xZoYpRWDh371WiG4L"
@@ -72,10 +74,21 @@ android {
             val ks = file("signing.keystore")
             if (ks.exists()) storeFile = ks
         }
+        // Play upload key. The Play bundle workflow writes it from secrets; without it the AAB stays unsigned.
+        create("upload") {
+            val ks = file("upload.keystore")
+            if (ks.exists()) {
+                storeFile = ks
+                storePassword = System.getenv("UPLOAD_STORE_PASSWORD")
+                keyAlias = System.getenv("UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         getByName("release") {
+            if (file("upload.keystore").exists()) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

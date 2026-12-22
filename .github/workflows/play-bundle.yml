@@ -1,0 +1,48 @@
+name: Gözet Play bundle
+# Builds the store AAB by hand. It is kept as a workflow artifact only, never as a public release.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Write upload key when it is configured
+        env:
+          UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$UPLOAD_KEYSTORE_B64" ]; then
+            echo "$UPLOAD_KEYSTORE_B64" | base64 -d > app/upload.keystore
+            echo "Signing with the upload key."
+          else
+            echo "::warning::UPLOAD_KEYSTORE_B64 is not set, so the AAB is unsigned and Play will not accept it."
+          fi
+      - name: Build and check the AAB
+        env:
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          # Play version codes start at 1000 and rise with each run of this workflow.
+          ./gradlew testDebugUnitTest assembleRelease bundleRelease -PversionCode=$((1000 + ${{ github.run_number }}))
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          python3 scripts/audit-gozet.py "$apk" app/build/outputs/bundle/release/app-release.aab
+          aapt dump permissions "$apk" | tee permissions.txt
+          if grep -E 'REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS|AD_ID|BILLING' permissions.txt; then exit 1; fi
+          rm -f app/upload.keystore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gozet-play-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
