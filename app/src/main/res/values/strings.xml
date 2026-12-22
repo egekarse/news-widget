@@ -162,7 +162,6 @@
     <string name="reader_theme">Reader colors</string>
     <string name="rtheme_app">App</string>
     <string name="reader_alternative">Couldn\'t open %1$s, showing the same story from %2$s</string>
-    <string name="open_pressreader">Open PressReader</string>
     <string name="show_images">Pictures in lists</string>
     <string name="show_thumbs">Story images</string>
     <string name="reading_mode">Reading mode</string>
