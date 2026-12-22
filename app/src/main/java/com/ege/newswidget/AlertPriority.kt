@@ -20,7 +20,11 @@ internal object AlertPriority {
     )
     private val decision = Regex(
         """(?:(?:tcmb|merkez bankası|fed\b|ecb\b).{0,24}faiz|politika faiz).{0,32}(?:sabit tuttu|indirdi|artırdı|düşürdü)\b|""" +
-            """(?:asgari ücret|en düşük emekli maaşı).{0,42}(?:lira oldu|liraya yükseldi|olarak belirlendi)|""" +
+            // The announced figure, not a demand, a forecast or the date of the meeting.
+            """(?:asgari ücret\p{L}*|en düşük emekli maaşı|(?:memur|emekli) maaş\p{L}*|(?:memur|emekli) zamm\p{L}*)""" +
+            """(?:(?!talep|teklif|beklenti|kulis|tahmin|olmal|olacak|olabilir|iddia|anket|ne kadar|kaç|ne zaman)[^.?]){0,60}?""" +
+            """(?:lira oldu|liraya yükseldi|olarak belirlendi|belli oldu|a[çc][ıi]kland[ıi]\b|a[çc][ıi]klad[ıi]\b|""" +
+            """(?:net|brüt)\s*[\d.,]+(?:\s*bin)?(?:\s*[\d.,]+)?\s*(?:tl|lira)\b)|""" +
             """(?:genel seçim|cumhurbaşkanlığı seçimi|başkanlık seçimi|referandum).{0,45}(?:kazandı|sonuçlandı|kesinleşti)|""" +
             """(?:cumhurbaşkanı|başbakan|hükümet)\b.{0,32}(?:istifa etti|görevden alındı|hayatını kaybetti)|""" +
             // The minister is the subject, not someone a minister announced ("Bakan X: müdür görevden alındı").

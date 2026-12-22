@@ -226,4 +226,29 @@ class InboxAndPriorityTest {
         )
         assertTrue(alerts(album).isEmpty())
     }
+
+    @Test fun announcedMinimumWageAlertsEvenOffTheFrontPage() {
+        for (headline in listOf(
+            "2027 asgari ücret belli oldu",
+            "Son dakika: Asgari ücret açıklandı! İşte yeni rakam",
+            "Bakan Işıkhan 2027 yılı asgari ücretini açıkladı",
+            "Asgari ücret net 28 bin 500 TL oldu",
+            "Memur ve emekli zammı belli oldu",
+        )) assertTrue(headline, AlertPriority.decisive(headline))
+        for (headline in listOf(
+            "Asgari ücret ne zaman açıklanacak?",
+            "Türk-İş asgari ücret talebini açıkladı",
+            "Asgari ücret için kulis: rakam belli oldu mu",
+            "Asgari ücret 30 bin lira olmalı",
+            "Asgari ücret tahmini açıklandı",
+        )) assertFalse(headline, AlertPriority.decisive(headline))
+        val announced = spread(
+            "2027 asgari ücret belli oldu",
+            "Asgari ücret açıklandı: İşte yeni rakam",
+            "Son dakika: 2027 asgari ücret belli oldu",
+            "Bakan Işıkhan 2027 yılı asgari ücretini açıkladı",
+        )
+        // Four outlets carry it but it is not in Google's top stories: still an alert.
+        assertEquals(1, Breaking.candidates(emptyList(), announced, emptyList(), AppSettings(), now).size)
+    }
 }

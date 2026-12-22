@@ -42,7 +42,7 @@ object Gundem {
             """(?:müzakere|görüşme|anlaşma|ticaret anlaşması).{0,24}(?:askıya alındı|iptal edildi|yürürlüğe girdi)|""" +
             """(?:eğitime|öğretime).{0,20}ara verildi|okullar tatil edildi|""" +
             """(?:faizi|faiz oranı).{0,32}(?:sabit tut|indirdi|artırdı|düşürdü)|""" +
-            """(?:asgari ücret|emekli maaş).{0,40}(?:lira oldu|liraya yüksel|zam yapıldı)|""" +
+            """(?:asgari ücret|emekli maaş).{0,40}(?:lira oldu|liraya yüksel|zam yapıldı|belli oldu|açıklandı)|""" +
             """ateşkes (?:ilan edildi|sağlandı|başladı|yürürlüğe girdi)|tahliye emri|salgın ilan|geniş çaplı saldırı|""" +
             """airspace closed|interest rates? (?:cut|raised|held)|ceasefire agreed|evacuation order""",
         RegexOption.IGNORE_CASE,
