@@ -106,7 +106,36 @@ object AiSummary {
             "Choose one standalone factual sentence in Turkish that best captures the main event. Preserve attribution, " +
             "uncertainty and context. Reject ads, opinions and misleading excerpts. Return only its number or 0 if none.\n" +
             "Article:\n$body\nChoices:\n$choices")?.trim()?.toIntOrNull() ?: return null
-        return options.getOrNull(answer - 1)
+        // "" means the model found no suitable sentence; null means the request failed.
+        return if (answer == 0) "" else options.getOrNull(answer - 1)
+    }
+
+    /** Plain shared text (no bullet formatting), e.g. the chosen headline sentence. Null when missing or unreadable. */
+    internal suspend fun readShared(id: String): String? = withTimeoutOrNull(6_000) {
+        try {
+            val ref = store().document(id)
+            val local = try { ref.get(Source.CACHE).await() } catch (_: FirebaseFirestoreException) { null }
+            val entry = if (local != null && local.exists()) local else {
+                val auth = FirebaseAuth.getInstance()
+                if (auth.currentUser == null) auth.signInAnonymously().await()
+                ref.get(Source.SERVER).await()
+            }
+            if (entry.exists()) entry.getString("t") else null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) { null }
+    }
+
+    internal suspend fun publishShared(id: String, text: String) {
+        withTimeoutOrNull(6_000) {
+            try {
+                val auth = FirebaseAuth.getInstance()
+                if (auth.currentUser == null) auth.signInAnonymously().await()
+                store().document(id).set(mapOf("t" to text, "at" to FieldValue.serverTimestamp())).await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) { }
+        }
     }
 
     private suspend fun generate(prompt: String): String? {

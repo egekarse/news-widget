@@ -45,6 +45,7 @@ internal object Editorial {
             uri.host?.removePrefix("www.") in browserHosts && uri.path.length > 1
     }.getOrDefault(false)
 
+    private const val NONE = "-"
     private val lock = Mutex()
     private val results = mutableMapOf<String, String?>()
     suspend fun headline(ctx: Context, a: Article): String? = withContext(Dispatchers.IO) {
@@ -52,6 +53,13 @@ internal object Editorial {
         val key = AiSummary.key("headline", a.link) + a.title.hashCode()
         lock.withLock {
             if (key in results) return@withLock results[key]
+            // One choice per story for everyone, like the summaries, so the cost follows stories, not phones.
+            val shared = AiSummary.key("h", a.link)
+            AiSummary.readShared(shared)?.let { cached ->
+                val hit = cached.takeIf { it != NONE }
+                results[key] = hit
+                return@withLock hit
+            }
             val prefs = ctx.getSharedPreferences("headline_budget", Context.MODE_PRIVATE)
             val day = System.currentTimeMillis() / 86400000
             val used = if (prefs.getLong("day", -1) == day) prefs.getInt("used", 0) else 0
@@ -63,7 +71,9 @@ internal object Editorial {
             val options = candidates(a, body)
             if (options.isEmpty()) return@withLock null
             prefs.edit().putLong("day", day).putInt("used", used + 1).apply()
-            val selected = AiSummary.selectHeadline(body, options)
+            val answer = AiSummary.selectHeadline(body, options) ?: return@withLock null
+            AiSummary.publishShared(shared, answer.ifEmpty { NONE })
+            val selected = answer.ifEmpty { null }
             if (results.size >= 100) results.clear()
             results[key] = selected
             selected
