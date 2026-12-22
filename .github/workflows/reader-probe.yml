@@ -17,4 +17,6 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install -q requests beautifulsoup4 lxml
-      - run: python3 tools/probe/reader_probe.py ${{ inputs.only }}
+      - env:
+          ONLY: ${{ inputs.only }}
+        run: python3 tools/probe/reader_probe.py $ONLY
