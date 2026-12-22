@@ -131,16 +131,6 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                                 }
                             }
                         }
-                        PreferenceGroup {
-                            PreferenceToggle(stringResource(R.string.breaking_alerts), s.breaking, R.drawable.ic_bell) { v ->
-                                edit { it.copy(breaking = v) }
-                            }
-                            PreferenceDivider()
-                            PreferenceToggle(stringResource(R.string.digest_title), s.digest && s.digestTimes.isNotEmpty(),
-                                R.drawable.ic_feed, stringResource(R.string.daily_description)) { v ->
-                                edit { it.copy(digest = v, digestTimes = it.digestTimes.ifEmpty { AppSettings().digestTimes }) }
-                            }
-                        }
                     }
                     }
                 } }

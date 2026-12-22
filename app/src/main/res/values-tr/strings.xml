@@ -559,4 +559,5 @@
     <string name="widget_preview_time">Güncellendi: 09:41</string>
     <string name="widget_refreshing">Güncelleniyor…</string>
     <string name="highlights">Öne çıkan</string>
+    <string name="manage_channels">Son dakika, Günün Özeti ve Öne çıkan bildirimlerini Android bildirim ayarlarından tek tek kapatabilirsin.</string>
 </resources>
