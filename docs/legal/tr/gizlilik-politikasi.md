@@ -86,7 +86,7 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 
 ### 8.2. Yurt dışına aktarım
 
-Kişisel verileriniz, KVKK’nın 9. maddesinin 4. fıkrası uyarınca uygun güvence olarak Kişisel Verileri Koruma Kurulunca ilan edilen standart sözleşmeye dayanılarak, veri işleyen sıfatıyla Google LLC’ye (ABD) aktarılır. Standart sözleşme, Google Cloud Veri İşleme Ek Sözleşmesi kapsamında imzalanmış ve imzadan itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirilmiştir. Firestore’daki Senkronize Veriler Avrupa Birliğindeki veri merkezlerinde tutulur. Destek ve başvuru amacıyla Geliştiriciye gönderdiğiniz e-postalar Google LLC’nin Gmail hizmetinde saklanır. Bu aktarım, talebinizin yanıtlanması için zorunlu olduğundan ve arızi nitelikte olduğundan KVKK’nın 9. maddesinin 6. fıkrasının (b) bendine dayanır.
+Kişisel verileriniz, veri işleyen sıfatıyla Google LLC’ye (ABD) aktarılır. Google bu verileri, Geliştiricinin kabul ettiği Google Cloud Veri İşleme Ek Sözleşmesi (Cloud Data Processing Addendum) uyarınca yalnızca Geliştiricinin talimatıyla işler ve sözleşmedeki teknik ve idari güvenlik önlemlerini uygular. Firestore’daki Senkronize Veriler Avrupa Birliğindeki veri merkezlerinde tutulur. Google, KVKK’nın 9. maddesi kapsamındaki standart sözleşmeyi bu ek sözleşmeye göre sunduğunda Geliştirici sözleşmeyi imzalayarak beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirecek ve bu bölümü güncelleyecektir. Destek ve başvuru amacıyla Geliştiriciye gönderdiğiniz e-postalar Google LLC’nin Gmail hizmetinde saklanır. Bu aktarım, talebinizin yanıtlanması için zorunlu olduğundan ve arızi nitelikte olduğundan KVKK’nın 9. maddesinin 6. fıkrasının (b) bendine dayanır.
 
 ### 8.3. Cihazınızın doğrudan bağlandığı hizmetler
 

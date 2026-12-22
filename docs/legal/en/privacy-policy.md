@@ -88,7 +88,7 @@ Part of an article and its headline, if available, may be sent to Google’s Gem
 
 ### 8.2. Transfer abroad
 
-Your personal data is transferred to Google LLC (USA), acting as data processor, on the basis of the standard contract announced by the Personal Data Protection Board as an appropriate safeguard under Article 9(4) of the KVKK. The standard contract has been executed under the Google Cloud Data Processing Addendum and notified to the Personal Data Protection Authority within five business days of signature. Synchronised Data in Firestore is stored in data centres in the European Union. Emails you send to the Developer for support or applications are stored in Google LLC’s Gmail service. As this transfer is necessary to respond to your request and is incidental, it relies on Article 9(6)(b) of the KVKK.
+Your personal data is transferred to Google LLC (USA), acting as data processor. Google processes it only on the Developer's instructions under the Google Cloud Data Processing Addendum accepted by the Developer, and applies the technical and organisational security measures set out there. Synchronised Data in Firestore is stored in data centres in the European Union. When Google makes the standard contract under Article 9 of the KVKK available under that addendum, the Developer will sign it, notify the Personal Data Protection Authority within five business days and update this section. Emails you send to the Developer for support or applications are stored in Google LLC’s Gmail service. As this transfer is necessary to respond to your request and is incidental, it relies on Article 9(6)(b) of the KVKK.
 
 ### 8.3. Services to which your device connects directly
 
