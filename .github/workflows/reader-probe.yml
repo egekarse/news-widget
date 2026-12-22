@@ -3,6 +3,9 @@ name: Reader probe
 on:
   workflow_dispatch:
     inputs:
+      dump:
+        description: One story URL to print the structure of
+        required: false
       only:
         description: Outlet names to check (space separated), empty for all
         required: false
@@ -19,4 +22,6 @@ jobs:
       - run: pip install -q requests beautifulsoup4 lxml
       - env:
           ONLY: ${{ inputs.only }}
-        run: python3 tools/probe/reader_probe.py $ONLY
+          DUMP: ${{ inputs.dump }}
+        run: |
+          if [ -n "$DUMP" ]; then python3 tools/probe/dump_page.py "$DUMP"; else python3 tools/probe/reader_probe.py $ONLY; fi
