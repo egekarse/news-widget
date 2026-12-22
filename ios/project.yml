@@ -29,6 +29,9 @@ targets:
       - path: ../docs/legal
         type: folder
         buildPhase: resources
+      - path: legal-ios
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: GozetWidget
       - package: SwiftSoup
@@ -49,6 +52,8 @@ targets:
       properties:
         CFBundleDisplayName: Gözet
         CFBundleDevelopmentRegion: tr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [tr, en]
         LSApplicationCategoryType: public.app-category.news
         ITSAppUsesNonExemptEncryption: false
@@ -82,6 +87,8 @@ targets:
       properties:
         CFBundleDisplayName: Gözet
         CFBundleDevelopmentRegion: tr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
   GozetTests:

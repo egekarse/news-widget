@@ -1,0 +1,45 @@
+# Gözet iPhone Sürümü Eki
+
+Sürüm 1.0 · Taslak · 22 Aralık 2026
+
+Bu Ek; Gözet Kullanım Koşullarının, Gizlilik Politikasının ve KVKK Aydınlatma Metninin iPhone sürümüne nasıl uygulandığını açıklar. Bu metinlerle Ek arasında fark varsa iPhone sürümü için Ek uygulanır.
+
+## 1. Dağıtım
+
+iPhone sürümü Apple App Store üzerinden dağıtılır. Metinlerde geçen "Google Play" ve "Android" ifadeleri, iPhone sürümü için "App Store" ve "iOS" olarak okunur.
+
+## 2. iPhone sürümünde bulunmayan özellikler
+
+iPhone sürümünde şunlar yoktur: Gözet Hesabı ve eşitleme, Yapay Zekâ Özetleri (Gemini), Firebase hizmetleri ve uygulama bütünlüğü denetimi, uygulama içi öneri formu, indirilen ses modelleri, reklam engelleme listeleri, reklamlar ve abonelik. Metinlerin bu özelliklere ilişkin bölümleri iPhone sürümüne uygulanmaz.
+
+## 3. Kişisel veriler
+
+- iPhone sürümü Geliştiriciye kişisel veri göndermez ve analiz ya da izleme yazılımı içermez.
+- Ayarlar, en çok okunan kaynak ve kategorilerin sayısı, gönderilen bildirimlerin kısa geçmişi, widget'ta gösterilen son haberler ile yaş beyanı ve koşulların kabul kaydı yalnızca cihazda tutulur. Cihaz yedeklemesi açıksa bu bilgiler Apple'ın yedekleme hizmetindeki kendi yedeğinizde yer alabilir.
+- Okuma geçmişi Ayarlar > Gizlilik ve hukuki metinler > Okuma geçmişini sil yoluyla, diğer bilgiler Gözet cihazdan kaldırılarak silinir.
+- Geliştiriciye e-posta gönderirseniz yazışmanız Gizlilik Politikasında açıklandığı şekilde işlenir.
+
+## 4. Cihazın doğrudan bağlandığı hizmetler
+
+Haberler Geliştiricinin sunucusundan geçmeden alınır. Bu bağlantılarda IP adresiniz ve standart bağlantı bilgileriniz ilgili hizmete ulaşır:
+
+- Google Haberler (Google LLC): haber listeleri ve haber bağlantılarının çözülmesi. Seçtiğiniz konular arama terimi olarak iletilir.
+- Kaynak siteleri: haber listeleri, görseller ve haber metinleri.
+- Google (Google LLC): görseli olmayan haberlerde yayının simgesi. Yalnızca yayının alan adı iletilir.
+
+"Sitede aç" ile açılan sayfalar Apple'ın Safari görünümünde gösterilir. Gözet bu sayfalardaki etkinliğinizi göremez.
+
+## 5. Sesli dinleme
+
+Haberler iPhone'un kendi sesiyle, cihazda okunur.
+
+## 6. Apple'a ilişkin hükümler
+
+- Kullanım Koşulları Kullanıcı ile Geliştirici arasındadır. Apple bu sözleşmenin tarafı değildir ve Gözet'ten ve içeriğinden sorumlu değildir.
+- Kullanıcıya tanınan lisans devredilemez ve Gözet'in, App Store Hizmet Koşullarının izin verdiği şekilde, Kullanıcının sahip olduğu veya yönettiği Apple cihazlarında kullanılmasıyla sınırlıdır.
+- Bakım ve desteği Geliştirici sağlar. Apple'ın bakım veya destek yükümlülüğü yoktur.
+- Gözet'e ilişkin garanti, ürün sorumluluğu, tüketici, gizlilik ve fikrî mülkiyet taleplerinin muhatabı Apple değil Geliştiricidir. Geçerli bir garantiye uyulmaması hâlinde Kullanıcı Apple'a bildirimde bulunabilir ve Apple varsa ödenen bedeli iade edebilir.
+- Kullanıcı, ABD hükümetinin ambargo uyguladığı bir ülkede bulunmadığını ve ABD hükümetinin yasaklı veya kısıtlı taraf listelerinde yer almadığını beyan eder.
+- Apple ve bağlı şirketleri Kullanım Koşullarının üçüncü kişi lehtarıdır ve bu koşulları Kullanıcıya karşı ileri sürebilir.
+
+Bu maddeler Kullanıcının tüketici mevzuatından doğan haklarını sınırlamaz.

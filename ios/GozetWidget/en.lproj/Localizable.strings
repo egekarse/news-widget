@@ -15,6 +15,8 @@
 "feed.outlets" = "+%d outlets";
 "feed.retry" = "Try again";
 "legal.imprint" = "Imprint";
+"legal.iphone" = "iPhone addendum";
+"legal.iphone_note" = "The iPhone version has no account, AI summaries or ads. Read what differs.";
 "legal.notice" = "Privacy notice (KVKK)";
 "legal.privacy" = "Privacy policy";
 "legal.request" = "Data request form";

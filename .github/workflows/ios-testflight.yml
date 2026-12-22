@@ -1,0 +1,48 @@
+name: iOS TestFlight
+# Makes the App Store build and uploads it to TestFlight. Never submits anything for review.
+# Runs by hand, or when the branch ios/testflight is pushed (needed until this file is on main).
+# Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API key, Admin), APPLE_TEAM_ID. See docs/IOS.md.
+# Without the secrets it stops after making and checking the unsigned archive.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["ios/testflight"]
+permissions:
+  contents: read
+concurrency:
+  group: ios-testflight
+defaults:
+  run:
+    working-directory: ios
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash tools/ci_setup.sh
+      - name: Archive
+        run: bash tools/archive.sh /tmp/Gozet.xcarchive "$GITHUB_RUN_NUMBER"
+      - name: Sign and upload to TestFlight
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$DEVELOPMENT_TEAM" ]; then
+            echo "::warning::Apple secrets are missing, so nothing was uploaded. See docs/IOS.md."
+            exit 0
+          fi
+          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key")
+          /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string upload" \
+            -c "Add :signingStyle string automatic" -c "Add :teamID string $DEVELOPMENT_TEAM" \
+            -c "Add :uploadSymbols bool true" -c "Add :manageAppVersionAndBuildNumber bool false" /tmp/export.plist
+          xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath /tmp/export \
+            -exportOptionsPlist /tmp/export.plist -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"

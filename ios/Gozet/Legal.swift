@@ -5,6 +5,7 @@ struct LegalDoc: Identifiable, Hashable {
     let id: String
     let tr: String
     let en: String
+    var folder = "legal"
     var title: LocalizedStringKey { LocalizedStringKey("legal." + id) }
 
     static let terms = LegalDoc(id: "terms", tr: "kullanim-kosullari", en: "terms-of-use")
@@ -13,12 +14,15 @@ struct LegalDoc: Identifiable, Hashable {
     static let request = LegalDoc(id: "request", tr: "kvkk-basvuru-formu", en: "kvkk-request-form")
     static let imprint = LegalDoc(id: "imprint", tr: "kunye", en: "imprint")
 
-    static let all = [terms, privacy, notice, request, imprint]
+    /// What differs on the iPhone: no account, no Firebase, no Gemini, App Store terms.
+    static let iphone = LegalDoc(id: "iphone", tr: "iphone-eki", en: "iphone-eki", folder: "legal-ios")
+
+    static let all = [iphone, terms, privacy, notice, request, imprint]
 
     var text: String {
         let turkish = Locale.current.language.languageCode?.identifier != "en"
         let (dir, name) = turkish ? ("tr", tr) : ("en", en)
-        guard let url = Bundle.main.url(forResource: name, withExtension: "md", subdirectory: "legal/\(dir)"),
+        guard let url = Bundle.main.url(forResource: name, withExtension: "md", subdirectory: "\(folder)/\(dir)"),
               let s = try? String(contentsOf: url, encoding: .utf8) else { return "" }
         return s
     }
@@ -30,6 +34,16 @@ struct LegalView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
+                if doc != .iphone && doc != .imprint && doc != .request {
+                    NavigationLink { LegalView(doc: .iphone) } label: {
+                        Label("legal.iphone_note", systemImage: "iphone")
+                            .font(.subheadline.weight(.semibold))
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .background(Color("Card"), in: RoundedRectangle(cornerRadius: 12))
+                    }
+                }
                 ForEach(Array(doc.text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
                     MarkdownLine(line: line)
                 }

@@ -3,7 +3,7 @@ name: iOS build and test
 # Screenshots go to the orphan branch ios-screenshots (the Android test uses "screenshots" the same way).
 on:
   push:
-    branches: ["ios/**"]
+    branches: ["ios/**", "!ios/testflight"]
     paths: ["ios/**", "docs/legal/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 permissions:
