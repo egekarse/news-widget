@@ -39,7 +39,7 @@ Gerçek reklam geliri henüz ölçülmedi. Örnek ayda 15 gün × 2 oturum × (a
 
 ## Mağaza metni taslağı
 
-**Gözet: Özet Haber ve Gündem**
+**Gözet: Haber ve Gündem Özeti**
 
 Gündemin özü.
 

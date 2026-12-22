@@ -48,3 +48,53 @@ jobs:
           name: gozet-play-aab
           path: app/build/outputs/bundle/release/app-release.aab
           retention-days: 30
+
+  # Runs the release code from the AAB itself on an emulator: R8, resource shrinking, release App Check.
+  smoke:
+    needs: bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: gozet-play-aab
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Universal APK from the AAB
+        run: |
+          curl -sSL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
+          keytool -genkeypair -keystore smoke.jks -storepass smokepass -keypass smokepass -alias smoke \
+            -keyalg RSA -keysize 2048 -validity 1 -dname CN=smoke
+          java -jar bundletool.jar build-apks --bundle=app-release.aab --output=gozet.apks --mode=universal \
+            --ks=smoke.jks --ks-pass=pass:smokepass --ks-key-alias=smoke --key-pass=pass:smokepass
+          unzip -o gozet.apks universal.apk && mv universal.apk gozet-universal.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 3072M
+          disk-size: 6000M
+          disable-animations: true
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none -feature -Vulkan
+          script: bash scripts/release-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gozet-release-smoke
+          path: |
+            shots/*.png
+            crashes.txt
+          retention-days: 7
