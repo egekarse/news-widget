@@ -141,8 +141,25 @@ final class AppModel: ObservableObject {
         if rootReady { opened = s } else { waiting = s }
     }
 
+    /// CI only: seconds from the start of the process to the first screen, next to the screenshots.
+    private static func traceLaunch() {
+        #if DEBUG && targetEnvironment(simulator)
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
+        guard sysctl(&mib, 4, &info, &size, nil, 0) == 0 else { return }
+        let t = info.kp_proc.p_starttime
+        let started = Double(t.tv_sec) + Double(t.tv_usec) / 1_000_000
+        let path = "/tmp/shots/launch-seconds.txt"
+        let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
+        let line = String(format: "%.2f\n", Date().timeIntervalSince1970 - started)
+        try? (old + line).write(toFile: path, atomically: true, encoding: .utf8)
+        #endif
+    }
+
     func rootAppeared() async {
         guard !rootReady else { return }
+        Self.traceLaunch()
         try? await Task.sleep(for: .milliseconds(300))
         rootReady = true
         if let s = waiting { waiting = nil; opened = s }

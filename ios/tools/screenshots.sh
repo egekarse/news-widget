@@ -29,8 +29,8 @@ if has store; then
   launch "${TR[@]}" -demo; shot store-1-gundem 18
   launch "${TR[@]}" -demo -reader; shot store-2-okuyucu 18
   launch "${TR[@]}" -demo -topic WORLD; shot store-3-dunya 18
-  launch "${TR[@]}" -demo -categories; shot store-4-kategoriler 5
-  launch "${TR[@]}" -demo -settings; shot store-5-ayarlar 5
+  launch "${TR[@]}" -demo -categories; shot store-4-kategoriler 12
+  launch "${TR[@]}" -demo -settings; shot store-5-ayarlar 12
   launch "${TR[@]}" -demo -widget; shot check-widget 18
   xcrun simctl ui "$SIM" appearance dark
   launch "${TR[@]}" -demo; shot store-6-koyu-tema 18
