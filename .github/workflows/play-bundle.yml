@@ -43,6 +43,10 @@ jobs:
           aapt dump permissions "$apk" | tee permissions.txt
           if grep -E 'REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS|AD_ID|BILLING' permissions.txt; then exit 1; fi
           rm -f app/upload.keystore
+          # Native libraries and whether the bundle carries their debug symbols (Play's native crash support).
+          mkdir -p /tmp/aab && unzip -q -o app/build/outputs/bundle/release/app-release.aab -d /tmp/aab
+          for f in /tmp/aab/base/lib/arm64-v8a/*.so; do echo "$(basename "$f"): $(file -b "$f" | grep -o 'not stripped\|stripped')"; done
+          ls /tmp/aab/BUNDLE-METADATA/com.android.tools.build.debugsymbols 2>/dev/null || echo "No native debug symbols in the bundle"
       - uses: actions/upload-artifact@v4
         with:
           name: gozet-play-aab

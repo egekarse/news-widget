@@ -92,6 +92,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Play uses these to read native crash reports. Libraries shipped already stripped add nothing.
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
         // GitHub has release-mode rendering but keeps the updater.
         create("github") {
