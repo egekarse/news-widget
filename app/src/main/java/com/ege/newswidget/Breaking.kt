@@ -100,6 +100,12 @@ object Breaking {
         "rumor" to Regex("kulis|iddia"),
     )
 
+    private val death = Regex(
+        """\b(?:öldü|ölümü|hayatını kaybetti|hayatını kaybeden|yaşamını yitirdi|hayata gözlerini yumdu|aramızdan ayrıldı|""" +
+            """vefat|dies|died|dead at|passes away|passed away|muere|murió|fallece|falleció|ist tot|gestorben|verstorben|""" +
+            """est mort|décédé|décès|è morto|è morta|overleden|avliden)\b"""
+    )
+
     /** Keep short organisation names as anchors, even when the rest of the title is rephrased. */
     fun words(title: String): Set<String> {
         val text = norm(title)
@@ -109,6 +115,8 @@ object Breaking {
         words += quakeTerms(text)
         words += amounts(text)
         for ((kind, pattern) in stages) if (pattern.containsMatchIn(text)) words += "ev:$kind"
+        // A death is worded many ways ("öldü", "hayatını kaybetti", "yaşamını yitirdi", "dies at 96").
+        if (death.containsMatchIn(text)) words += "act:death"
         if ("kongre" in words) {
             val date = calendarDate.find(text)?.value
             if ("tarihi" in words || date != null) words += "kongre-date"
@@ -161,29 +169,45 @@ object Breaking {
         return common.size >= 4 || (common.size >= 3 && ratio >= 0.2) || ratio >= 0.33
     }
 
+    private fun coreOverlap(a: Set<String>, b: Set<String>) =
+        a.intersect(b).count { it !in boilerplate && !it.startsWith("ev:") && !it.startsWith("num:") }
+
+    /**
+     * Whether a headline joins a story. Outlets reword a story many ways, so it may match any headline already
+     * in the group, as long as it still shares two real words with the story's first headline. That keeps a
+     * chain of loosely related headlines about one person from turning into one story.
+     */
+    internal fun joins(terms: Set<String>, group: List<Set<String>>): Boolean {
+        val anchor = group.first()
+        if (similar(terms, anchor)) return true
+        return coreOverlap(terms, anchor) >= 2 && group.drop(1).any { similar(terms, it) }
+    }
+
     /** Groups headlines that look like the same story, in order. With keepAll, odd ones stand alone. */
     fun cluster(items: List<Article>, keepAll: Boolean = false): List<List<Article>> {
         val groups = mutableListOf<MutableList<Article>>()
-        val anchors = mutableListOf<Set<String>>()
-        val byWord = HashMap<String, MutableList<Int>>()
+        val members = mutableListOf<MutableList<Set<String>>>()
+        val byWord = HashMap<String, MutableSet<Int>>()
         for (article in items) {
             val terms = words(article.title)
             if (terms.size < 2 && !keepAll) continue
-            // A match shares at least two terms. Check only plausible anchors,
+            // A match shares at least two terms with the group. Check only plausible groups,
             // in original order so ties still go to the first matching story.
             val hits = HashMap<Int, Int>()
             if (terms.size >= 2) for (term in terms) {
                 for (index in byWord[term].orEmpty()) hits[index] = (hits[index] ?: 0) + 1
             }
-            val match = hits.asSequence().filter { it.value >= 2 && similar(terms, anchors[it.key]) }
+            val match = hits.asSequence().filter { it.value >= 2 && joins(terms, members[it.key]) }
                 .minOfOrNull { it.key }
-            if (match != null) groups[match].add(article)
-            else {
-                val index = groups.size
+            val index = match ?: groups.size
+            if (match != null) {
+                groups[match].add(article)
+                members[match].add(terms)
+            } else {
                 groups.add(mutableListOf(article))
-                anchors.add(terms)
-                if (terms.size >= 2) for (term in terms) byWord.getOrPut(term) { mutableListOf() }.add(index)
+                members.add(mutableListOf(terms))
             }
+            if (terms.size >= 2) for (term in terms) byWord.getOrPut(term) { mutableSetOf() }.add(index)
         }
         return groups
     }

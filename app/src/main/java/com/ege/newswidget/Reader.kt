@@ -688,7 +688,8 @@ internal fun StreamingSummary(
     // Normalise only when a chunk arrives. A new bullet never shifts earlier lines to the right.
     val points = remember(text) { AiSummary.points(text).take(5) }
     val target = remember(points) { points.joinToString("\n") }
-    var shown by remember { mutableStateOf("") }
+    // Saved with the list item, so scrolling away and back shows the finished summary instead of retyping it.
+    var shown by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     LaunchedEffect(target) {
         if (!target.startsWith(shown)) shown = shown.commonPrefixWith(target)
         var position = shown.length
