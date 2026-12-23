@@ -19,6 +19,27 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         e.tap()
     }
 
+    /// The reader is up: its own toolbar has more than the feed's single button.
+    private func storyIsOpen(_ app: XCUIApplication, _ name: String) {
+        let safari = app.navigationBars.buttons.matching(NSPredicate(format: "label == 'Open site'")).firstMatch
+        let ok = safari.waitForExistence(timeout: 25)
+        if ok { sleep(5) }
+        shot(name)
+        if !ok { try? app.debugDescription.write(toFile: "/tmp/shots/\(name).txt", atomically: true, encoding: .utf8) }
+        XCTAssertTrue(ok, "the story did not open")
+    }
+
+    /// What a tap on the widget or an alert does when the app isn't running.
+    func testDeepLinkStartsTheAppOnTheStory() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo"]
+        app.launch()
+        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 40))
+        app.terminate()
+        app.open(URL(string: "gozet://article?link=https://www.bbc.com/turkce&title=Deneme%20ba%C5%9Fl%C4%B1k&source=BBC&time=0&image=")!)
+        storyIsOpen(app, "10-deep-link")
+    }
+
     func testFirstRunNeedsBothBoxes() {
         let app = XCUIApplication()
         app.launchArguments = ["-fresh"]
@@ -56,9 +77,7 @@ final class WidgetOnHomeScreenTests: XCTestCase {
             shot("09-centre")
         }
         tap(banner, "notification")
-        XCTAssertTrue(app.navigationBars.buttons.element(boundBy: 1).waitForExistence(timeout: 20), "the story did not open")
-        sleep(6)
-        shot("09-opened")
+        storyIsOpen(app, "09-opened")
     }
 
     func testWidgetShowsNewsAndOpensStory() {
@@ -96,7 +115,6 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         app.terminate()
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.18)).tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "the widget did not open the app")
-        sleep(8)
-        shot("08-opened-from-widget")
+        storyIsOpen(app, "08-opened-from-widget")
     }
 }

@@ -132,6 +132,22 @@ final class AppModel: ObservableObject {
         opened = s
     }
 
+    private var rootReady = false
+    private var waiting: Story?
+
+    /// A story from the widget or an alert can arrive while the app is still starting. Pushing it before the first
+    /// screen is up leaves the window empty, so it waits (also behind the first-run screen).
+    private func show(_ s: Story) {
+        if rootReady { opened = s } else { waiting = s }
+    }
+
+    func rootAppeared() async {
+        guard !rootReady else { return }
+        try? await Task.sleep(for: .milliseconds(300))
+        rootReady = true
+        if let s = waiting { waiting = nil; opened = s }
+    }
+
     /// gozet://article?link=…&title=…&source=…
     func handle(_ url: URL) {
         guard url.scheme == "gozet" else { return }
@@ -139,6 +155,6 @@ final class AppModel: ObservableObject {
         func v(_ n: String) -> String { items.first { $0.name == n }?.value ?? "" }
         let link = v("link")
         guard link.hasPrefix("https://") || link.hasPrefix("http://") else { return }
-        opened = Story(items: [Article(title: v("title"), link: link, source: v("source"), time: Int64(v("time")) ?? 0, image: v("image"))])
+        show(Story(items: [Article(title: v("title"), link: link, source: v("source"), time: Int64(v("time")) ?? 0, image: v("image"))]))
     }
 }

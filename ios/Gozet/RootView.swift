@@ -77,6 +77,7 @@ struct RootView: View {
                 }
             }
             #endif
+            .task { await model.rootAppeared() }
             .onChange(of: model.settings.countries) { _, list in
                 if !list.contains(region) { region = list.first ?? .turkiye }
             }
