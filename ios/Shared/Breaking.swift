@@ -97,6 +97,11 @@ enum Breaking {
         ("rumor", Rx("kulis|iddia")),
     ]
 
+    private static let death = Rx(
+        #"\b(?:öldü|ölümü|hayatını kaybetti|hayatını kaybeden|yaşamını yitirdi|hayata gözlerini yumdu|aramızdan ayrıldı|"# +
+        #"vefat|dies|died|dead at|passes away|passed away|muere|murió|fallece|falleció|ist tot|gestorben|verstorben|"# +
+        #"est mort|décédé|décès|è morto|è morta|overleden|avliden)\b"#)
+
     static func words(_ title: String) -> Set<String> {
         let text = norm(title)
         var words = Set(wordSeparator.split(text)
@@ -105,6 +110,13 @@ enum Breaking {
         words.formUnion(quakeTerms(text))
         words.formUnion(amounts(text))
         for (kind, rx) in stages where rx.matches(text) { words.insert("ev:" + kind) }
+        // A death is worded many ways ("öldü", "hayatını kaybetti", "dies at 96"). The phrase counts once, so two
+        // different people's deaths don't look alike through its words.
+        let deaths = death.findAll(text)
+        if !deaths.isEmpty {
+            words.insert("act:death")
+            for m in deaths { for w in wordSeparator.split(m[0]) { words.remove(String(w.prefix(6))) } }
+        }
         if words.contains("kongre") {
             let date = calendarDate.find(text)?.first
             if words.contains("tarihi") || date != nil { words.insert("kongre-date") }
@@ -117,7 +129,7 @@ enum Breaking {
         "yasa", "dışı", "bahis", "operas", "gözalt", "soruşt", "tutukl",
         "şüphel", "merkez", "açıkla", "dakika", "kararı", "resmi", "gazete", "yayıml", "gelişm",
         "bugün", "hakkın", "yöneti", "kredi", "yakala", "saldır", "ilinde", "ilçesi", "meydan",
-        "tarihi", "belli", "kongre-date", "yapıla", "olağan",
+        "tarihi", "belli", "kongre-date", "yapıla", "olağan", "yaşınd",
     ]
 
     static func similar(_ a: Set<String>, _ b: Set<String>) -> Bool {
@@ -152,11 +164,22 @@ enum Breaking {
     static func sameStory(_ a: Set<String>, _ b: Set<String>) -> Bool { a.count >= 2 && b.count >= 2 && similar(a, b) }
     static func sameStory(_ a: Article, _ b: Article) -> Bool { sameStory(words(a.title), words(b.title)) }
 
+    private static func coreOverlap(_ a: Set<String>, _ b: Set<String>) -> Int {
+        a.intersection(b).filter { !boilerplate.contains($0) && !$0.hasPrefix("ev:") && !$0.hasPrefix("num:") }.count
+    }
+
+    /// Whether a headline joins a story: it may match any headline already in it, as long as it still shares two real
+    /// words with the first. That keeps a chain of loosely related headlines from turning into one story.
+    static func joins(_ terms: Set<String>, _ group: [Set<String>]) -> Bool {
+        if similar(terms, group[0]) { return true }
+        return group.count > 1 && coreOverlap(terms, group[0]) >= 2 && group.dropFirst().contains { similar(terms, $0) }
+    }
+
     /// Groups headlines that look like the same story, in order. With keepAll, odd ones stand alone.
     static func cluster(_ items: [Article], keepAll: Bool = false) -> [[Article]] {
         var groups: [[Article]] = []
-        var anchors: [Set<String>] = []
-        var byWord: [String: [Int]] = [:]
+        var members: [[Set<String>]] = []
+        var byWord: [String: Set<Int>] = [:]
         for article in items {
             let terms = words(article.title)
             if terms.count < 2 && !keepAll { continue }
@@ -164,15 +187,16 @@ enum Breaking {
             if terms.count >= 2 {
                 for term in terms { for i in byWord[term] ?? [] { hits[i, default: 0] += 1 } }
             }
-            let match = hits.filter { $0.value >= 2 && similar(terms, anchors[$0.key]) }.keys.min()
-            if let match {
-                groups[match].append(article)
+            let match = hits.filter { $0.value >= 2 && joins(terms, members[$0.key]) }.keys.min()
+            let index = match ?? groups.count
+            if match != nil {
+                groups[index].append(article)
+                members[index].append(terms)
             } else {
-                let index = groups.count
                 groups.append([article])
-                anchors.append(terms)
-                if terms.count >= 2 { for term in terms { byWord[term, default: []].append(index) } }
+                members.append([terms])
             }
+            if terms.count >= 2 { for term in terms { byWord[term, default: []].insert(index) } }
         }
         return groups
     }

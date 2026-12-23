@@ -180,6 +180,51 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(s.muted.isEmpty)
     }
 
+    /// The headlines of Android's StoryClusterTest.
+    private func groups(_ titles: [String]) -> [[String]] {
+        Breaking.cluster(titles.enumerated().map { a($1, "Kaynak \($0)", link: "https://example.org/\($0)") }, keepAll: true).map { $0.map(\.title) }
+    }
+
+    func testOneDeathReportedManyWaysIsOneStory() {
+        XCTAssertEqual(groups([
+            "Sinema dünyası bir efsaneyi kaybetti: Clint Eastwood öldü",
+            "Hollywood efsanesi Clint Eastwood 96 yaşında hayatını kaybetti",
+            "Clint Eastwood hayatını kaybetti",
+            "Oscarlı oyuncu ve yönetmen Clint Eastwood 96 yaşında hayatını kaybetti",
+            "Hollywood'da bir devir kapandı: Oyuncu ve yönetmen Clint Eastwood 96 yaşında yaşamını yitirdi",
+            "Clint Eastwood 96 yaşında aramızdan ayrıldı",
+            "Hollywood'un kovboyu Clint Eastwood hayatını kaybetti",
+            "Efsane isim Clint Eastwood hayatını kaybetti",
+            "Sinema Tarihinde Bir Devir Kapandı: 4 Oscarlı Efsane Clint Eastwood 96 Yaşında Hayatını Kaybetti! - Beyazperde",
+        ]).count, 1)
+        XCTAssertEqual(groups([
+            "Clint Eastwood, Oscar-winning Hollywood director, dies aged 96",
+            "Clint Eastwood dead at 96",
+            "Oscar-winning director and actor Clint Eastwood dead at 96",
+            "Clint Eastwood, Hollywood Giant, Quiet Tough Guy, Dies at 96",
+        ]).count, 1)
+    }
+
+    func testOtherStoriesAboutTheSamePersonStayApart() {
+        let all = groups([
+            "Clint Eastwood 96 yaşında hayatını kaybetti",
+            "Clint Eastwood'un yeni filmi vizyona girdi",
+            "Trump, Eisenkot ile Beyaz Saray'da görüştü",
+            "Trump İran'ı yeni yaptırımlarla uyardı",
+            "Trump, Eisenkot ile görüşmesinin ardından açıklama yaptı",
+        ])
+        XCTAssertFalse(all.contains { g in g.contains { $0.contains("vizyona") } && g.contains { $0.contains("kaybetti") } })
+        XCTAssertFalse(all.contains { g in g.contains { $0.contains("İran") } && g.contains { $0.contains("Eisenkot") } })
+    }
+
+    func testTwoDifferentDeathsDoNotMerge() {
+        XCTAssertEqual(groups([
+            "Clint Eastwood 96 yaşında hayatını kaybetti",
+            "Usta sanatçı Müjdat Gezen hayatını kaybetti",
+            "Ünlü yazar 80 yaşında hayatını kaybetti",
+        ]).count, 3)
+    }
+
     func testAlertLinesTellTheNews() {
         XCTAssertFalse(Breaking.usableLine("İstanbul'da elektrikler ne zaman gelecek? 23 Aralık BEDAŞ planlı kesinti listesi"))
         XCTAssertFalse(Breaking.usableLine("İstanbul için kritik açıklama: İşte detaylar"))
