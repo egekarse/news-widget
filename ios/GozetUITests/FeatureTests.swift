@@ -91,6 +91,8 @@ final class FeatureTests: XCTestCase {
         field.tap()
         field.typeText("Ankara\n")
         need(app.buttons["Remove Ankara"].firstMatch, app, "word")
+        let retry = app.buttons["Try again"].firstMatch
+        if retry.waitForExistence(timeout: 20) { shot("14-following-failed"); sleep(10); retry.tap() }
         need(label(app.staticTexts, "CONTAINS", " ago"), app, "news", wait: 40)
         shot("14-following")
     }
@@ -150,5 +152,17 @@ final class FeatureTests: XCTestCase {
         daily.tap()
         need(label(app.descendants(matching: .any), "CONTAINS", "Ready offline"), app, "daily-ready")
         shot("17-daily")
+    }
+
+    /// The same pass iOS starts in the background: followed words become alerts.
+    func testFollowedTopicSendsAnAlert() {
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let app = launch("-check")
+        let allow = board.buttons["Allow"].firstMatch
+        if allow.waitForExistence(timeout: 15) { allow.tap() }
+        let alert = label(board.descendants(matching: .any), "CONTAINS", "You follow: ")
+        need(alert, board, "follow-alert", wait: 90)
+        shot("18-follow-alert")
+        _ = app
     }
 }

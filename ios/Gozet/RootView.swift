@@ -106,6 +106,10 @@ struct NewsView: View {
                    let a = try? await Feeds.publisher(p).first {
                     model.open(Story(items: [a]), topic: nil)
                 }
+                if args.contains("-check") {
+                    await Alerts.requestPermission()
+                    await Alerts.check()
+                }
                 guard args.contains("-reader") || args.contains("-alerts") else { return }
                 for _ in 0..<120 {
                     if case .stories(let s)? = model.feeds[model.key(region, Topic.top)], let first = s.first {

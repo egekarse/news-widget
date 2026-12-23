@@ -92,6 +92,7 @@ struct FollowingView: View {
     @EnvironmentObject private var model: AppModel
     @State private var opened: Story?
     @State private var stories: [Story]?
+    @State private var failed = false
     @State private var loadedFor: [String] = []
     @State private var loadedAt = Date.distantPast
 
@@ -134,6 +135,15 @@ struct FollowingView: View {
                                 .contextMenu { StoryActions(story: st) }
                                 .listRowBackground(Color.clear)
                         }
+                    } else if failed {
+                        VStack(spacing: 12) {
+                            Text("feed.failed").font(.headline)
+                            Text("feed.failed.detail").font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            Button("feed.retry") { Task { await load(force: true) } }.buttonStyle(InkButton())
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 24)
+                        .plainRow()
                     } else {
                         ProgressView().frame(maxWidth: .infinity).plainRow()
                     }
@@ -155,10 +165,12 @@ struct FollowingView: View {
         if !force, loadedFor == words, stories != nil, Date().timeIntervalSince(loadedAt) < 600 { return }
         let asked = words
         if loadedFor != asked { stories = nil }
-        let list = await Feeds.following(asked, model.settings.home)
+        failed = false
+        let list = try? await Feeds.following(asked, model.settings.home)
         guard asked == words, !Task.isCancelled else { return }
+        guard let list else { failed = stories == nil; return }
         // The same event from several outlets is one card.
-        if !list.isEmpty || stories == nil { stories = AppModel.group(list) }
+        stories = AppModel.group(list)
         (loadedFor, loadedAt) = (asked, Date())
     }
 }

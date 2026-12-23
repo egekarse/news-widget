@@ -65,6 +65,13 @@ final class AppModel: ObservableObject {
             if args.contains("-tab-following") { s.followed = ["Merkez Bankası", "TÜBİTAK"]; tab = .following }
             if args.contains("-tab-saved") { tab = .saved }
             if args.contains("-black") { s.theme = .black }
+            // -check runs a real background pass for followed words, also at night.
+            if args.contains("-check") {
+                s.followed = ["İstanbul", "Ankara", "Erdoğan", "Türkiye"]
+                s.quietNights = false
+                AppGroup.defaults.removeObject(forKey: "alerts.sent")
+                AppGroup.defaults.set(Date().addingTimeInterval(-6 * 3600), forKey: "following.checked")
+            }
             Store.save(s)
         }
         #endif
@@ -161,7 +168,7 @@ final class AppModel: ObservableObject {
         let ordered = settings.topics.sorted { (reads[$0] ?? 0) > (reads[$1] ?? 0) }
         async let mixed = Feeds.mix(r, topicIDs: Array(ordered.prefix(6)), count: 80) { !Gundem.isFiller($0.title) }
         async let found = Feeds.searches(Array(settings.followed.prefix(8)), r, window: "2d")
-        let about = await found.flatMap { $0.stories.prefix(8) }
+        let about = await found.flatMap { ($0.stories ?? []).prefix(8) }
         let own = Set(settings.customOutlets.map(\.name))
         let stories = group(Feeds.distinctByLink(await mixed + about))
         func score(_ i: Int, _ st: Story) -> Double {

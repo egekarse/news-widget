@@ -39,7 +39,6 @@ enum Alerts {
         let breaking = s.breaking ? breakingPick(shown) : nil
         let followed = await about
         guard !Task.isCancelled else { return }
-        AppGroup.defaults.set(Date(), forKey: "following.checked")
         if s.quietNights && isNight() {
             for st in [breaking].compactMap({ $0 }) + followed.map(\.story) { Store.remember(st.lead, kind: Store.quietKind) }
         } else {
@@ -75,13 +74,15 @@ enum Alerts {
         let last = AppGroup.defaults.object(forKey: "following.checked") as? Date ?? now.addingTimeInterval(-3600)
         let hours = min(6, max(1, Int((now.timeIntervalSince(last) / 3600).rounded(.up))))
         let found = await Feeds.searches(s.followed, s.home, window: "\(hours)h")
+        // Nothing got through: the next pass looks back over the same hours.
+        if found.contains(where: { $0.stories != nil }) { AppGroup.defaults.set(now, forKey: "following.checked") }
         return choose(found, filter: StoryFilter(s), since: Int64(now.timeIntervalSince1970 * 1000) - Int64(hours) * 3_600_000)
     }
 
-    static func choose(_ found: [(word: String, stories: [Article])], filter: StoryFilter, since: Int64) -> [(word: String, story: Story)] {
+    static func choose(_ found: [(word: String, stories: [Article]?)], filter: StoryFilter, since: Int64) -> [(word: String, story: Story)] {
         var out: [(word: String, story: Story)] = []
         for (word, list) in found {
-            let fits = list.filter { $0.time >= since && filter.shows($0) && Breaking.follows($0.title, word) && !Store.alreadySent($0) }
+            let fits = (list ?? []).filter { $0.time >= since && filter.shows($0) && Breaking.follows($0.title, word) && !Store.alreadySent($0) }
             for a in fits.prefix(2) where !out.contains(where: { Breaking.sameStory($0.story.lead, a) }) {
                 out.append((word, Story(items: [a])))
             }

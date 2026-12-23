@@ -73,7 +73,10 @@ enum Feeds {
     static func rss(_ url: String, google: Bool) async throws -> [Article] {
         try await cache.load(url) {
             let data = try await get(url)
-            return FeedParser.parse(data, google: google, limit: google ? 100 : 60)
+            let list = FeedParser.parse(data, google: google, limit: google ? 100 : 60)
+            // A page in place of the feed (a busy or blocked service) is a failure, not an empty list.
+            if list.isEmpty && google && data.range(of: Data("<rss".utf8)) == nil { throw URLError(.cannotParseResponse) }
+            return list
         }
     }
 
@@ -193,24 +196,29 @@ enum Feeds {
         return distinctByLink(out)
     }
 
-    /// The last week's stories about the followed words, newest first.
-    static func following(_ words: [String], _ r: Region) async -> [Article] {
-        let lists = await searches(words, r, window: "7d")
-        return distinctByLink(lists.flatMap(\.stories)).sorted { $0.time > $1.time }
+    /// The last week's stories about the followed words, newest first. Throws when no search got through, so a lost
+    /// connection never reads as "no news".
+    static func following(_ words: [String], _ r: Region) async throws -> [Article] {
+        for attempt in 0..<2 {
+            if attempt > 0 { try await Task.sleep(for: .seconds(2)) }
+            let lists = await searches(words, r, window: "7d").compactMap(\.stories)
+            if !lists.isEmpty { return distinctByLink(lists.flatMap { $0 }).sorted { $0.time > $1.time } }
+        }
+        throw URLError(.cannotLoadFromNetwork)
     }
 
-    /// One search per word, three at a time.
-    static func searches(_ words: [String], _ r: Region, window: String) async -> [(word: String, stories: [Article])] {
-        await withTaskGroup(of: (Int, [Article]).self) { group in
+    /// One search per word, three at a time; nil for a search that failed.
+    static func searches(_ words: [String], _ r: Region, window: String) async -> [(word: String, stories: [Article]?)] {
+        await withTaskGroup(of: (Int, [Article]?).self) { group in
             var next = 0
             func add() {
                 guard next < words.count else { return }
                 let (i, w) = (next, words[next].replacingOccurrences(of: "\"", with: ""))
                 next += 1
-                group.addTask { (i, (try? await search(r, "\"\(w)\"", window: window)) ?? []) }
+                group.addTask { (i, try? await search(r, "\"\(w)\"", window: window)) }
             }
             for _ in 0..<3 { add() }
-            var out = Array(repeating: [Article](), count: words.count)
+            var out = [[Article]?](repeating: nil, count: words.count)
             while let (i, list) = await group.next() { out[i] = list; add() }
             return zip(words, out).map { ($0, $1) }
         }
