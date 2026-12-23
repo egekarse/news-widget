@@ -48,7 +48,8 @@ class StoryClusterTest {
         val items = listOf(
             "Clint Eastwood 96 yaşında hayatını kaybetti",
             "Usta sanatçı Müjdat Gezen hayatını kaybetti",
+            "Ünlü yazar 80 yaşında hayatını kaybetti",
         ).mapIndexed { i, t -> a(t, i) }
-        assertEquals(2, Breaking.cluster(items, keepAll = true).size)
+        assertEquals(3, Breaking.cluster(items, keepAll = true).size)
     }
 }

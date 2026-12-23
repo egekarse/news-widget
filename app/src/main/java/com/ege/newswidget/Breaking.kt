@@ -116,7 +116,12 @@ object Breaking {
         words += amounts(text)
         for ((kind, pattern) in stages) if (pattern.containsMatchIn(text)) words += "ev:$kind"
         // A death is worded many ways ("öldü", "hayatını kaybetti", "yaşamını yitirdi", "dies at 96").
-        if (death.containsMatchIn(text)) words += "act:death"
+        // The phrase counts once, so two different people's deaths don't look alike through its words.
+        val deaths = death.findAll(text).toList()
+        if (deaths.isNotEmpty()) {
+            words += "act:death"
+            for (m in deaths) wordSeparator.split(m.value).forEach { words -= it.take(6) }
+        }
         if ("kongre" in words) {
             val date = calendarDate.find(text)?.value
             if ("tarihi" in words || date != null) words += "kongre-date"
@@ -137,7 +142,7 @@ object Breaking {
     private val boilerplate = setOf("yasa", "dışı", "bahis", "operas", "gözalt", "soruşt", "tutukl",
         "şüphel", "merkez", "açıkla", "dakika", "kararı", "resmi", "gazete", "yayıml", "gelişm",
         "bugün", "hakkın", "yöneti", "kredi", "yakala", "saldır", "ilinde", "ilçesi", "meydan",
-        "tarihi", "belli", "kongre-date", "yapıla", "olağan")
+        "tarihi", "belli", "kongre-date", "yapıla", "olağan", "yaşınd")
     private fun similar(a: Set<String>, b: Set<String>): Boolean {
         if (a == b) return true
         val common = a.intersect(b)
