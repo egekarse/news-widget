@@ -82,7 +82,7 @@ enum Alerts {
     static func choose(_ found: [(word: String, stories: [Article]?)], filter: StoryFilter, since: Int64) -> [(word: String, story: Story)] {
         var out: [(word: String, story: Story)] = []
         for (word, list) in found {
-            let fits = (list ?? []).filter { $0.time >= since && filter.shows($0) && Breaking.follows($0.title, word) && !Store.alreadySent($0) }
+            let fits = (list ?? []).filter { $0.time >= since && filter.shows($0) && Breaking.follows($0.title, word) && Breaking.usableLine($0.title) && !Store.alreadySent($0) }
             for a in fits.prefix(2) where !out.contains(where: { Breaking.sameStory($0.story.lead, a) }) {
                 out.append((word, Story(items: [a])))
             }

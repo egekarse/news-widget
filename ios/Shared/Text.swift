@@ -54,6 +54,16 @@ struct Rx {
 
 enum TextTools {
     private static let spaces = Rx(#"\s+"#)
+    private static let sizeSuffix = Rx(#"-(?:\d{2,4}x\d{2,4}|scaled)(?=\.[a-zA-Z]{3,4}$)"#)
+
+    private static let pictureFile = Rx(#"\.(?:jpe?g|png|webp|avif)$"#, ignoreCase: true)
+
+    /// The same picture in another size has the same key ("kus-1024x683.jpg?w=1" and "kus.jpg").
+    static func pictureKey(_ url: String) -> String {
+        let path = url.split(separator: "?", maxSplits: 1).first.map(String.init) ?? url
+        // "resim.php?id=5" is told apart only by its query.
+        return pictureFile.matches(path) ? sizeSuffix.replace(path, with: "") : url
+    }
 
     static func flat(_ s: String) -> String {
         spaces.replace(s, with: " ").trimmingCharacters(in: .whitespacesAndNewlines)

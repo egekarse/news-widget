@@ -73,31 +73,21 @@ final class WidgetOnHomeScreenTests: XCTestCase {
 
     func testAlertsArriveAndOpenTheStory() {
         let app = XCUIApplication()
-        app.launchArguments = ["-demo", "-alerts"]
-        app.launch()
-        // Asked only once per install: an earlier test may have left the question open or answered it.
-        let allow = board.buttons["Allow"].firstMatch
-        if allow.waitForExistence(timeout: 25) { allow.tap() }
-        // Only an app with news can send an alert, and the simulator's network isn't always there at once.
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' ago'")).firstMatch.waitForExistence(timeout: 60), "Gündem did not load")
         let banner = board.descendants(matching: .any).matching(identifier: "NotificationShortLookView").firstMatch
-        let live = banner.waitForExistence(timeout: 15)
-        shot("09-breaking")
-        if live { banner.tap() }
         let opened = app.navigationBars.buttons.matching(NSPredicate(format: "label == 'Open site'")).firstMatch
-        if !live || !opened.waitForExistence(timeout: 10) {
-            // Banners go away after a few seconds: open Notification Centre instead.
-            XCUIDevice.shared.press(.home)
-            sleep(2)
-            let top = board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0))
-            top.press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
-            sleep(3)
-            shot("09-centre")
-            // The first tap may only open a stack, and the simulator loses taps while the sheet still moves.
-            for _ in 0..<4 where !opened.exists {
-                if banner.exists { banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
-                sleep(5)
-            }
+        // Each launch sends the alerts anew. The simulator can miss a banner's few seconds, and iOS 26.2's ignores taps
+        // in Notification Centre, so a missed banner means another launch.
+        for _ in 0..<4 where !opened.exists {
+            app.terminate()
+            app.launchArguments = ["-demo", "-alerts"]
+            app.launch()
+            // Asked only once per install: an earlier test may have answered it.
+            let allow = board.buttons["Allow"].firstMatch
+            if allow.waitForExistence(timeout: 5) { allow.tap() }
+            guard banner.waitForExistence(timeout: 60) else { continue }
+            shot("09-breaking")
+            banner.tap()
+            _ = opened.waitForExistence(timeout: 10)
         }
         storyIsOpen(app, "09-opened")
     }

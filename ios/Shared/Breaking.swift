@@ -28,6 +28,14 @@ enum Breaking {
         markerRx.matches(norm(title).trimmingCharacters(in: .whitespaces))
     }
 
+    private static let bait = Rx(#"\b(işte detaylar|merak edilen|haberimizde|bakın ne|neler söyledi|ne dedi|you won't|here's why)\b|(?:tarihi belli oldu|tarihi açıklandı|açıklaması|açıklama yaptı|açıklamalarda bulundu|detaylar)[.!…]*$|…$|\.{2,}$|\?"#, ignoreCase: true)
+
+    /// A headline that tells the news by itself: no question, teaser or service listing.
+    static func usableLine(_ title: String) -> Bool {
+        let t = cleanTitle(title)
+        return !t.isEmpty && !bait.matches(t) && !Gundem.isFiller(t) && !Gundem.vague(t)
+    }
+
     /// The word stands alone in the headline: "Van" is not in "Vandalizm", and is in "Van'da".
     static func follows(_ title: String, _ word: String) -> Bool {
         let term = norm(word).trimmingCharacters(in: .whitespaces)

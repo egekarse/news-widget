@@ -180,6 +180,18 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(s.muted.isEmpty)
     }
 
+    func testAlertLinesTellTheNews() {
+        XCTAssertFalse(Breaking.usableLine("İstanbul'da elektrikler ne zaman gelecek? 23 Aralık BEDAŞ planlı kesinti listesi"))
+        XCTAssertFalse(Breaking.usableLine("İstanbul için kritik açıklama: İşte detaylar"))
+        XCTAssertTrue(Breaking.usableLine("Ankara Keçiörengücü yarın Kocaelispor'u ağırlayacak"))
+    }
+
+    func testSamePictureInAnotherSize() {
+        XCTAssertEqual(TextTools.pictureKey("https://a.com/u/kus-1024x683.jpg?w=5"), TextTools.pictureKey("https://a.com/u/kus.jpg"))
+        XCTAssertNotEqual(TextTools.pictureKey("https://a.com/u/kus-1.jpg"), TextTools.pictureKey("https://a.com/u/kus-2.jpg"))
+        XCTAssertNotEqual(TextTools.pictureKey("https://a.com/resim.php?id=1"), TextTools.pictureKey("https://a.com/resim.php?id=2"))
+    }
+
     func testFollowedWordsStandAlone() {
         XCTAssertTrue(Breaking.follows("Van'da kar yağışı", "van"))
         XCTAssertFalse(Breaking.follows("Vandalizm arttı, Tavan fiyat", "Van"))

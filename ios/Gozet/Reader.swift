@@ -144,8 +144,10 @@ enum Reader {
 
     private static func withLead(_ blocks: [Block], _ lead: String) -> [Block] {
         let hasImg = blocks.prefix(2).contains { if case .img = $0 { return true }; return false }
-        if lead.hasPrefix("https://") && !hasImg && !blocks.contains(.img(lead)) { return [.img(lead)] + blocks }
-        return blocks
+        guard lead.hasPrefix("https://"), !hasImg else { return blocks }
+        // The lead moves to the top; the same picture further down goes.
+        let key = TextTools.pictureKey(lead)
+        return [.img(lead)] + blocks.filter { if case .img(let u) = $0 { return TextTools.pictureKey(u) != key }; return true }
     }
 
     private static func norm(_ t: String) -> String {
@@ -226,7 +228,7 @@ enum Reader {
             var pictures = 0
             return ((try? r.select("p, h2, h3, li, img").array()) ?? []).compactMap { e in
                 if e.tagName() == "img" {
-                    guard pictures < 8, let u = imageURL(e), seen.insert(u).inserted else { return nil }
+                    guard pictures < 8, let u = imageURL(e), seen.insert(TextTools.pictureKey(u)).inserted else { return nil }
                     pictures += 1
                     return .img(u)
                 }
