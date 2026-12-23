@@ -119,7 +119,10 @@ object ArticleText {
             if (first is ReadResult.Text) return@withContext direct to first
             val others = alternatives.filter { !isGoogle(it) && it.link != a.link } +
                 (if (first !is ReadResult.Paywalled || alternatives.isEmpty()) sameStory(a, home) else emptyList())
-            for (o in others.distinctBy { it.link }.take(6)) {
+            for (candidate in others.distinctBy { it.link }.take(6)) {
+                // Google News links from the same-story search are read from the outlet's page, never Google's own.
+                val o = if (isGoogle(candidate)) GoogleLinks.decode(candidate.link)?.let { candidate.copy(link = it) } ?: continue
+                    else candidate
                 val r = loadOne(o)
                 if (r is ReadResult.Text) return@withContext o to r
             }
@@ -169,7 +172,11 @@ object ArticleText {
     // Never use the alternate-source fallback when changing a publisher's displayed headline.
     internal fun original(a: Article): ReadResult.Text? = loadOne(a) as? ReadResult.Text
 
+    /** A news.google.com page is a redirect, never the story; its text and description must not be shown. */
+    internal fun isStoryPage(link: String) = !GoogleLinks.isGoogle(link)
+
     private fun loadOne(a: Article, onHeadline: ((String) -> Unit)? = null): ReadResult {
+        if (!isStoryPage(a.link)) return ReadResult.Unavailable
         if (a.content.isNotBlank()) {
             val feed = Jsoup.parse(a.content)
             if (isPaywalled(feed)) return ReadResult.Paywalled

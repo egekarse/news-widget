@@ -21,4 +21,9 @@ class ReaderSiteApiTest {
         assertNull(ArticleText.siteApi("https://www.merlininkazani.com/oyun/haberler"))
         assertNull(ArticleText.siteApi("https://evil.example/merlininkazani.com/x-265286"))
     }
+
+    @Test fun googleNewsPagesAreNeverReadAsTheStory() {
+        assert(!ArticleText.isStoryPage("https://news.google.com/rss/articles/CBMiXkFVX3lxTE1?oc=5"))
+        assert(ArticleText.isStoryPage("https://www.hurriyet.com.tr/gundem/haber-43423574"))
+    }
 }
