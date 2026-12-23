@@ -130,6 +130,7 @@ final class FeatureTests: XCTestCase {
         for _ in 0..<8 where !(field.exists && field.isHittable) { app.swipeUp() }
         need(field, app, "site-field")
         field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
         field.typeText("webrazzi.com\n")
         need(label(app.staticTexts, "BEGINSWITH", "Added "), app, "added", wait: 60)
         shot("16-added-outlet")

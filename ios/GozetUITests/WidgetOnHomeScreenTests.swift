@@ -45,7 +45,11 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         app.launchArguments = ["-demo"]
         app.launch()
         let story = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' ago'")).firstMatch
-        XCTAssertTrue(story.waitForExistence(timeout: 60))
+        if !story.waitForExistence(timeout: 60) {
+            shot("fail-first-feed")
+            try? app.debugDescription.write(toFile: "/tmp/shots/fail-first-feed.txt", atomically: true, encoding: .utf8)
+            XCTFail("the feed did not load")
+        }
         app.buttons["Settings"].firstMatch.tap()
         let toggle = app.switches["International outlets in World"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))

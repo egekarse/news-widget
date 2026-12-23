@@ -43,7 +43,15 @@ struct FeedView: View {
                 FeedSkeleton()
             }
         }
-        .task(id: model.key(region, topic)) { await model.load(region, topic) }
+        .task(id: model.key(region, topic)) {
+            await model.load(region, topic)
+            // A connection that comes back brings the news without a tap.
+            for wait in [5, 10, 20, 40] where state == .failed {
+                try? await Task.sleep(for: .seconds(wait))
+                if Task.isCancelled { return }
+                if state == .failed { await model.load(region, topic) }
+            }
+        }
         // Changing sections or countries in Settings empties the lists while this screen stays up.
         .onChange(of: state == nil) { _, empty in if empty { Task { await model.load(region, topic) } } }
         .onChange(of: phase) { _, p in if p == .active { Task { await model.load(region, topic) } } }

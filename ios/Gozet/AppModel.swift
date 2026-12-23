@@ -115,7 +115,7 @@ final class AppModel: ObservableObject {
         for attempt in 0..<2 where found.isEmpty {
             // A phone that has just woken up often has no connection for a moment.
             if attempt > 0 { try? await Task.sleep(for: .seconds(2)) }
-            found = (try? await Self.fetch(r, topic, settings: s)) ?? []
+            do { found = try await Self.fetch(r, topic, settings: s) } catch { Self.trace("\(k): \(error)") }
         }
         // Settings changed meanwhile: these stories may not fit them any more.
         if s.topics != settings.topics || s.internationalWorld != settings.internationalWorld ||
@@ -311,6 +311,15 @@ final class AppModel: ObservableObject {
         let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
         let line = String(format: "%.2f\n", Date().timeIntervalSince1970 - started)
         try? (old + line).write(toFile: path, atomically: true, encoding: .utf8)
+        #endif
+    }
+
+    /// CI only: why a list could not be loaded, next to the screenshots.
+    nonisolated private static func trace(_ line: String) {
+        #if DEBUG && targetEnvironment(simulator)
+        let path = "/tmp/shots/load-errors.txt"
+        let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
+        try? (old + "\(Date()) \(line)\n").write(toFile: path, atomically: true, encoding: .utf8)
         #endif
     }
 
