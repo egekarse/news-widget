@@ -27,6 +27,12 @@ final class FeatureTests: XCTestCase {
         q.matching(NSPredicate(format: "label \(format) %@", value)).firstMatch
     }
 
+    private func back(_ app: XCUIApplication) {
+        let button = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'BackButton' OR label == 'Back'")).firstMatch
+        if button.waitForExistence(timeout: 5) { button.tap() }
+        else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1)).tap() }
+    }
+
     func testSavedStoryOpensWithoutAConnection() {
         var app = launch("-outlet", "Merlin’in Kazanı")
         let save = app.buttons["Save"].firstMatch
@@ -34,7 +40,7 @@ final class FeatureTests: XCTestCase {
         need(label(app.staticTexts, "CONTAINS", "min read"), app, "text", wait: 40)
         save.tap()
         need(app.buttons["Remove from saved"].firstMatch, app, "saved")
-        app.navigationBars.buttons.firstMatch.tap()
+        back(app)
         let tab = app.tabBars.buttons["Saved"].firstMatch
         need(tab, app, "tab-after-reader")
         shot("12-back-on-feed")
@@ -66,7 +72,7 @@ final class FeatureTests: XCTestCase {
         XCTAssertFalse(label(app.staticTexts, "BEGINSWITH", name + " · ").exists, "\(name) is still in the feed")
 
         app.buttons["Settings"].firstMatch.tap()
-        let sources = label(app.buttons, "BEGINSWITH", "Sources")
+        let sources = app.staticTexts["Sources"].firstMatch
         need(sources, app, "sources")
         sources.tap()
         let again = app.buttons[name].firstMatch
@@ -99,7 +105,7 @@ final class FeatureTests: XCTestCase {
         XCTAssertGreaterThan(word.count, 3, title)
 
         app.buttons["Settings"].firstMatch.tap()
-        let row = label(app.buttons, "BEGINSWITH", "Muted words")
+        let row = app.staticTexts["Muted words"].firstMatch
         need(row, app, "muted-words")
         row.tap()
         let field = app.textFields.firstMatch
@@ -108,7 +114,7 @@ final class FeatureTests: XCTestCase {
         field.typeText(word + "\n")
         need(app.staticTexts[word].firstMatch, app, "word-row")
         shot("15-muted-words")
-        app.navigationBars.buttons.firstMatch.tap()
+        back(app)
         need(app.buttons["Done"].firstMatch, app, "done")
         app.buttons["Done"].firstMatch.tap()
         sleep(2)

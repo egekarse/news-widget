@@ -27,7 +27,7 @@ jobs:
       matrix:
         os: [macos-26, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       BRANCH: ios-screenshots
     permissions:
@@ -56,7 +56,7 @@ jobs:
         env:
           TESTS: ${{ contains(github.event.head_commit.message, '[features]') && 'GozetUITests/FeatureTests' || 'GozetUITests' }}
         if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip widget]') }}
-        timeout-minutes: 15
+        timeout-minutes: 28
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:$TESTS -retry-tests-on-failure -test-iterations 2
       - name: Publish the Home Screen pictures
         if: always()

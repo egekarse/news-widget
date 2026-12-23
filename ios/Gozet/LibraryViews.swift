@@ -61,13 +61,14 @@ struct SavedView: View {
                                 VStack(alignment: .leading, spacing: 6) {
                                     StoryRow(story: story)
                                     if model.ready.contains(a.link) {
-                                        Label("saved.ready", systemImage: "arrow.down.circle.fill")
+                                        HStack(spacing: 5) { Image(systemName: "arrow.down.circle.fill").accessibilityHidden(true); Text("saved.ready") }
                                             .font(.caption).foregroundStyle(Color("AccentColor"))
                                     }
                                 }
                             }
                             .buttonStyle(.plain)
                             .contextMenu { StoryActions(story: story) }
+                            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                             .listRowBackground(Color.clear)
                         }
                         .onDelete(perform: day ? nil : { model.removeSaved(at: $0) })

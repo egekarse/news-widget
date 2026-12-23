@@ -88,6 +88,7 @@ struct StoryRow: View {
                     .foregroundStyle(Color("Ink"))
                     .lineLimit(4)
                     .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 StoryMeta(story: story)
             }
             Spacer(minLength: 0)
