@@ -151,13 +151,20 @@ data class AppSettings(
 
     /** Hides stories from muted sources or with muted words. */
     private val blockedTerms by lazy { mutedWords.map(Breaking::norm) }
-    fun shows(a: Article): Boolean {
+    fun shows(a: Article): Boolean = allows(a) && !Classify.hidden(a, topics)
+
+    /** A story with a followed word passes the category filter; muted sources and words still apply. */
+    fun showsStory(story: List<Article>, a: Article = story.first()): Boolean =
+        if (alertWords.isNotEmpty() && story.any { s -> alertWords.any { Breaking.follows(s.title, it) } }) allows(a) else shows(a)
+
+    /** For words the reader follows: muted sources and words still hide a story, switched-off categories don't. */
+    fun allows(a: Article): Boolean {
         if (a.source in muted) return false
         if (mutedWords.isNotEmpty()) {
             val title = Breaking.norm(a.title)
             if (blockedTerms.any { title.contains(it) }) return false
         }
-        return !Classify.hidden(a, topics)
+        return true
     }
 }
 

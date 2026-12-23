@@ -5,24 +5,50 @@ Ege bunları Play Console'a kendisi girer. Beyan ve onay adımları onundur. Huk
 ## Mağaza metni · Türkçe
 
 - **Uygulama adı (30):** Gözet: Haber ve Gündem Özeti
-- **Kısa açıklama (80):** Gündemin özü: önemli haberler, yapay zekâ özetleri ve ana ekran widget'ı.
-- **Tam açıklama:**
+- **Kısa açıklama (77 karakter, Ege'nin seçimi):** Son dakika haber bildirimleri, gündem, yapay zekâ özetleri ve haber widget'ı.
+- **Tam açıklama (2370 karakter, 23 Aralık 2026 son hali):**
 
-Gözet, gündemin özünü sade bir akışta sunar.
+```
+Gündemi takip etmek için on ayrı siteyi gezmene gerek yok. Gözet, son dakika haberlerini ve günün önemli gelişmelerini 200'den fazla kaynaktan toplar. Bir olayı kimin nasıl yazdığını tek dokunuşla karşılaştırırsın.
 
-Gündem'de yalnızca günün önemli gelişmeleri var. Aynı haberi farklı kaynaklardan karşılaştır, tekrar eden haberlerle uğraşma. Ülkeleri, konuları ve kaynakları seçerek kendi akışını oluştur. Bana Özel, okuduklarına göre sana uygun haberleri öne çıkarır.
+ÖNEMLİ BİR ŞEY OLURSA HABERİN OLUR
+• Son dakika: Birçok kaynağın aynı anda duyurduğu önemli gelişmeler
+• Günün Özeti: Öğlen ve akşam, günün öne çıkan üç haberi
+• Öne çıkanlar: Günde en fazla üç haber
+• Kelime takibi: Takımın, şehrin ya da merak ettiğin herhangi bir konu
+İstemediğin bildirimi kapatır, geceleri hepsini sessize alırsın.
 
-Ana ekran widget'ı seçtiğin ülke ve konulardan öne çıkan başlıkları gösterir. Duvar kağıdına uyan renkler dahil farklı temalar ve boyutlar var.
+GÜNDEM, KALABALIK OLMADAN
+Gündem sekmesinde o gün öne çıkan haberler var. Bir haberi kaç kaynağın verdiğini görür, istediğinden okursun. Dünya haberlerini takip edebilir, ABD, Almanya, Birleşik Krallık ve KKTC gibi sekmeler ekleyebilirsin.
 
-Bildirimleri kendine göre ayarla:
-• Son dakika: birçok kaynağın aynı anda verdiği önemli gelişmeler
-• Günün Özeti: öğlen ve akşam günün üç önemli haberi
-• Öne çıkanlar: günde en fazla üç dikkat çeken haber
-• Takip ettiğin kelimeler için ayrıca bildirim
+UZUN HABERİN KISASI
+Vaktin yoksa yapay zekâ özetini aç, haberi birkaç maddede öğren. Merak ettiysen devamı bir dokunuş uzağında. Özetler zaman zaman hata yapabilir, önemli konularda haberin aslına da göz at.
 
-Okuyucu modunda haberi sade biçimde oku. Yazı boyutunu ayarla, haberi kaydet veya sesli dinle. Yapay zekâ özetleri haberi birkaç maddede anlatır. Özetlerde hata olabilir. Ayrıntılar için kaynak haberi aç. Ücretli içeriklerde yalnızca yayıncının ücretsiz sunduğu kısım gösterilir.
+HABERLER ANA EKRANINDA
+Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ının boyutunu, temasını, ülkesini ve konularını sen seçersin. İstersen renkleri duvar kâğıdına uyar.
 
-Gözet ücretsizdir ve reklam içermez. Hesap açmadan başlayabilirsin.
+SANA GÖRE BİR HABER AKIŞI
+Ekonomi, spor, teknoloji, bilim, sağlık, magazin... İlgilendiğin konuları ve güvendiğin kaynakları seç. Görmek istemediğin kaynakları ve kelimeleri gizle. Bana Özel sekmesi, okudukça sana daha uygun haberler getirir.
+
+RAHAT OKU, İSTERSEN DİNLE
+Okuma modu sayfadaki kalabalığı kaldırır, geriye haber kalır. Yazı boyutunu ayarla, koyu temaya geç ya da haberi sesli dinle. Kaydettiğin haberleri internet yokken de okuyabilirsin.
+
+SIK SORULANLAR
+
+Gözet nedir?
+Gözet, Türkiye ve dünya haberlerini farklı kaynaklardan bir araya getiren, özetleyen ve ana ekran widget'ı sunan bir haber uygulamasıdır.
+
+Haberleri Gözet mi yazıyor?
+Hayır. Haberler yayıncılara aittir. Her haberin kaynağı yazar, haberin aslını kaynağın kendi sitesinde açabilirsin.
+
+Üye olmam gerekiyor mu?
+Hayır. Uygulamayı kurup hemen okumaya başlayabilirsin. Hesap açarsan ayarların ve kaydettiğin haberler telefon değiştirdiğinde de seninle gelir.
+
+Ücretli haberleri okuyabilir miyim?
+Abonelik isteyen haberlerde yalnızca yayıncının herkese açtığı bölüm görünür.
+
+Önerilerini aegeanworks.studio@gmail.com adresine yazabilirsin. Gözet, Aegean Works tarafından Türkiye'de geliştiriliyor.
+```
 
 ## Store listing · English
 

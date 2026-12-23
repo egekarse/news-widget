@@ -261,7 +261,7 @@ object Breaking {
         val followed = tracked.map { it.link }.toSet()
         val front = top.take(if (s.sensitivity == Sensitivity.LOW) 6 else 10).map { it.link }.toSet()
         val eligible = (top + outlets + tracked).distinctBy { it.link }.filter {
-            it.time >= s.alertsFrom && it.time in (now - HOUR)..(now + 5 * 60000L) && it.link.isNotBlank() && s.shows(it) &&
+            it.time >= s.alertsFrom && it.time in (now - HOUR)..(now + 5 * 60000L) && it.link.isNotBlank() && (if (it.link in followed) s.allows(it) else s.shows(it)) &&
                 (it.link in followed || !Gundem.filler(cleanTitle(it.title)))
         }
         return cluster(eligible, keepAll = true).mapNotNull { group ->
@@ -291,7 +291,7 @@ object Breaking {
                 catch (_: Exception) { null }
             } }.awaitAll().filterNotNull().forEach { pair ->
                 val (story, line) = pair
-                if (line.isNotBlank() && settings.shows(story.first().copy(title = line)) &&
+                if (line.isNotBlank() && settings.showsStory(story, story.first().copy(title = line)) &&
                     lines.add(norm(line))) result += pair
             }
         }
@@ -475,7 +475,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val seenLines = (latest.notified + latest.digestSeen).toMutableSet()
         val eligible = prepared.filter { (story, line) ->
             val source = story.first()
-            latest.shows(source) && latest.shows(source.copy(title = line)) && seenLines.add(Breaking.norm(line))
+            latest.showsStory(story) && latest.showsStory(story, source.copy(title = line)) && seenLines.add(Breaking.norm(line))
         }
             .take((latest.alertsPerHour - latest.alertTimes.count { now - it < 3_600_000L }).coerceAtLeast(0))
         val posted = eligible.map { it.first }

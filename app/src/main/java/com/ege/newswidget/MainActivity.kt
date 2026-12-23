@@ -1488,10 +1488,13 @@ private fun FeedView(
     key: String, s: AppSettings, actions: ArticleActions,
     sort: SortMode = s.sort,
     warmFrom: Region? = null,
+    /** Followed words: switched-off categories don't hide these stories. */
+    followed: Boolean = false,
     /** Loads the list; may show a first part early through its argument. */
     fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
 ) {
     val context = LocalContext.current
+    val passes: (Article) -> Boolean = if (followed) s::allows else s::shows
     var articles by remember(key) { mutableStateOf(NewsCache.map[key]?.second) }
     var loading by remember(key) { mutableStateOf(false) }
     var populated by remember(key) { mutableStateOf(false) }
@@ -1528,7 +1531,7 @@ private fun FeedView(
         populated = false
         loading = true; failed = false
         val previous = articles
-        var needsPreview = previous.isNullOrEmpty() || withContext(Dispatchers.Default) { previous.none(s::shows) }
+        var needsPreview = previous.isNullOrEmpty() || withContext(Dispatchers.Default) { previous.none(passes) }
         val cold = needsPreview
         val started = android.os.SystemClock.elapsedRealtime()
         fun showPartial(list: List<Article>, stage: String) {
@@ -1540,9 +1543,9 @@ private fun FeedView(
             if (cold) NewsCache.map[key] = 0L to list
         }
         val preview = FeedPreview(first = { early ->
-            if (needsPreview && early.any(s::shows)) showPartial(early, "first")
+            if (needsPreview && early.any(passes)) showPartial(early, "first")
         }, update = { ranked ->
-            val usable = withContext(Dispatchers.Default) { ranked.count(s::shows) }
+            val usable = withContext(Dispatchers.Default) { ranked.count(passes) }
             if (usable >= 5 || (needsPreview && usable > 0)) {
                 showPartial(ranked, "combined")
                 populated = usable >= 5
@@ -1574,7 +1577,7 @@ private fun FeedView(
     val snapshot = articles
     val filtered by androidx.compose.runtime.key(key, s.topics, s.muted, s.mutedWords) {
         produceState<List<Article>?>(null, snapshot) {
-            value = snapshot?.let { withContext(Dispatchers.Default) { it.filter(s::shows) } }
+            value = snapshot?.let { withContext(Dispatchers.Default) { it.filter(passes) } }
         }
     }
     val list = filtered
@@ -2157,7 +2160,7 @@ private fun TrackingScreen(s: AppSettings, actions: ArticleActions, onBack: () -
             if (s.alertWords.isNotEmpty()) {
                 val words = s.alertWords
                 val r = s.home
-                FeedView("track|${r.name}|${words.joinToString(",")}", s, actions) {
+                FeedView("track|${r.name}|${words.joinToString(",")}", s, actions, followed = true) {
                     words.flatMap { w -> runCatching { Feeds.search(r, "\"$w\"", "7d") }.getOrDefault(emptyList()) }
                         .distinctBy { it.link }.sortedByDescending { it.time }
                 }

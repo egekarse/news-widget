@@ -54,7 +54,10 @@ tap_text "^Sonraki$"; sleep 3
 tap_text "Ekin sesini indir" && { sleep 2; tap_text "Şimdi indir"; sleep 40; }
 shot 5-ses-ve-tema
 tap_text "Okumaya başla"; sleep 3
-adb shell am force-stop $PKG; demo
+# skip_welcome marks the battery and update prompts as already asked.
+adb shell am force-stop $PKG
+timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
+sleep 5; adb shell am force-stop $PKG; demo
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 25; shot 1-gundem
 adb shell am force-stop $PKG; timeout 90 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true
@@ -73,7 +76,7 @@ sleep 4
 adb shell input keyevent 3
 sleep 45; shot 3-widget
 adb shell cmd uimode night yes; sleep 3
-timeout 90 adb shell am start -W -n $PKG/.MainActivity
+adb shell am force-stop $PKG; timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 15; shot 6-koyu-tema
 adb shell am force-stop $PKG; timeout 90 adb shell am start -W -n $PKG/.MainActivity --es screen settings
 sleep 5; shot 7-ayarlar-koyu
