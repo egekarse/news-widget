@@ -1494,7 +1494,7 @@ private fun FeedView(
     fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
 ) {
     val context = LocalContext.current
-    val visible: (Article) -> Boolean = if (followed) s::allows else s::shows
+    val passes: (Article) -> Boolean = if (followed) s::allows else s::shows
     var articles by remember(key) { mutableStateOf(NewsCache.map[key]?.second) }
     var loading by remember(key) { mutableStateOf(false) }
     var populated by remember(key) { mutableStateOf(false) }
@@ -1531,7 +1531,7 @@ private fun FeedView(
         populated = false
         loading = true; failed = false
         val previous = articles
-        var needsPreview = previous.isNullOrEmpty() || withContext(Dispatchers.Default) { previous.none(visible) }
+        var needsPreview = previous.isNullOrEmpty() || withContext(Dispatchers.Default) { previous.none(passes) }
         val cold = needsPreview
         val started = android.os.SystemClock.elapsedRealtime()
         fun showPartial(list: List<Article>, stage: String) {
@@ -1543,9 +1543,9 @@ private fun FeedView(
             if (cold) NewsCache.map[key] = 0L to list
         }
         val preview = FeedPreview(first = { early ->
-            if (needsPreview && early.any(visible)) showPartial(early, "first")
+            if (needsPreview && early.any(passes)) showPartial(early, "first")
         }, update = { ranked ->
-            val usable = withContext(Dispatchers.Default) { ranked.count(visible) }
+            val usable = withContext(Dispatchers.Default) { ranked.count(passes) }
             if (usable >= 5 || (needsPreview && usable > 0)) {
                 showPartial(ranked, "combined")
                 populated = usable >= 5
@@ -1577,7 +1577,7 @@ private fun FeedView(
     val snapshot = articles
     val filtered by androidx.compose.runtime.key(key, s.topics, s.muted, s.mutedWords) {
         produceState<List<Article>?>(null, snapshot) {
-            value = snapshot?.let { withContext(Dispatchers.Default) { it.filter(visible) } }
+            value = snapshot?.let { withContext(Dispatchers.Default) { it.filter(passes) } }
         }
     }
     val list = filtered
