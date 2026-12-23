@@ -35,8 +35,10 @@ enum Feeds {
 
     static let session: URLSession = {
         let c = URLSessionConfiguration.default
-        c.timeoutIntervalForRequest = 8
-        c.timeoutIntervalForResource = 15
+        // Wait for a connection that is just coming up instead of failing at once; a slow outlet still can't hold the list.
+        c.waitsForConnectivity = true
+        c.timeoutIntervalForRequest = 12
+        c.timeoutIntervalForResource = 20
         c.httpAdditionalHeaders = ["User-Agent": userAgent]
         c.requestCachePolicy = .reloadIgnoringLocalCacheData
         return URLSession(configuration: c)
