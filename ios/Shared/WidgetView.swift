@@ -12,7 +12,10 @@ struct NewsEntry: TimelineEntry {
 
 struct RefreshIntent: AppIntent {
     static var title: LocalizedStringResource = "widget.refresh"
-    func perform() async throws -> some IntentResult { .result() }
+    func perform() async throws -> some IntentResult {
+        Store.refreshAsked = Date()
+        return .result()
+    }
 }
 
 struct NewsWidgetView: View {

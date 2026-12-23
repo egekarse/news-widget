@@ -78,12 +78,25 @@ enum Store {
         trimmed.stories = Array(s.stories.prefix(10)).map { st in
             Story(items: Array(st.items.prefix(4)).map { var a = $0; a.summary = String(a.summary.prefix(200)); return a })
         }
-        if let data = try? JSONEncoder().encode(trimmed) { AppGroup.defaults.set(data, forKey: "snapshot.v1") }
+        let key = snapshotKey(s.region, s.topic)
+        // One list per chosen section; the last few are enough.
+        var keys = (AppGroup.defaults.stringArray(forKey: "snapshot.keys") ?? []).filter { $0 != key } + [key]
+        while keys.count > 3 { AppGroup.defaults.removeObject(forKey: keys.removeFirst()) }
+        AppGroup.defaults.set(keys, forKey: "snapshot.keys")
+        if let data = try? JSONEncoder().encode(trimmed) { AppGroup.defaults.set(data, forKey: key) }
     }
 
-    static func snapshot() -> Snapshot? {
-        guard let data = AppGroup.defaults.data(forKey: "snapshot.v1") else { return nil }
+    private static func snapshotKey(_ r: Region, _ topic: String) -> String { "snapshot." + r.rawValue + "|" + topic }
+
+    static func snapshot(_ r: Region, _ topic: String) -> Snapshot? {
+        guard let data = AppGroup.defaults.data(forKey: snapshotKey(r, topic)) else { return nil }
         return try? JSONDecoder().decode(Snapshot.self, from: data)
+    }
+
+    /// The widget's refresh button: headlines from before this moment are not good enough.
+    static var refreshAsked: Date {
+        get { AppGroup.defaults.object(forKey: "widget.refresh") as? Date ?? .distantPast }
+        set { AppGroup.defaults.set(newValue, forKey: "widget.refresh") }
     }
 
     // MARK: Reading history (for Bana Özel; on the phone only)

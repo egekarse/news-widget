@@ -9,6 +9,6 @@ if [ $code -ne 0 ]; then
   grep -E "error:|: error|failed|\*\* |Fatal" /tmp/build.log | sort -u | head -80
   tail -15 /tmp/build.log
 else
-  grep -E "warning: |Executed |\*\* " /tmp/build.log | grep -v appintents | sort -u | head -40
+  grep -E "warning: |RANKING |Executed |\*\* " /tmp/build.log | grep -v appintents | sort -u | head -40
 fi
 exit $code

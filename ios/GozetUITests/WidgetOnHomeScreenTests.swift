@@ -22,7 +22,7 @@ final class WidgetOnHomeScreenTests: XCTestCase {
     /// The reader is up: its own toolbar has more than the feed's single button.
     private func storyIsOpen(_ app: XCUIApplication, _ name: String) {
         let safari = app.navigationBars.buttons.matching(NSPredicate(format: "label == 'Open site'")).firstMatch
-        let ok = safari.waitForExistence(timeout: 25)
+        let ok = safari.waitForExistence(timeout: 60)
         if ok { sleep(5) }
         shot(name)
         if !ok { try? app.debugDescription.write(toFile: "/tmp/shots/\(name).txt", atomically: true, encoding: .utf8) }

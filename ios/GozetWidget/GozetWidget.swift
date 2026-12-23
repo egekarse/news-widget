@@ -11,8 +11,9 @@ struct Provider: TimelineProvider {
             completion(placeholder(in: context))
             return
         }
-        let snap = Store.snapshot()
-        completion(NewsEntry(date: .now, updated: snap?.updated, title: label(Store.load()), stories: Array((snap?.stories ?? []).prefix(Self.count(for: context.family))), thumbs: [:]))
+        let s = Store.load()
+        let snap = Store.snapshot(s.widgetCountry, s.widgetTopic)
+        completion(NewsEntry(date: .now, updated: snap?.updated, title: label(s), stories: Array((snap?.stories ?? []).prefix(Self.count(for: context.family))), thumbs: [:]))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NewsEntry>) -> Void) {
@@ -21,22 +22,23 @@ struct Provider: TimelineProvider {
             let count = Self.count(for: context.family)
             var stories: [Story] = []
             var updated: Date? = nil
-            do {
-                stories = try await Self.fetch(s)
+            let snap = Store.snapshot(s.widgetCountry, s.widgetTopic)
+            if let snap, !snap.stories.isEmpty, Date().timeIntervalSince(snap.updated) < 600, snap.updated > Store.refreshAsked {
+                // The app or another widget has just loaded these: no second download.
+                stories = snap.stories
+                updated = snap.updated
+            } else if let fetched = try? await Self.fetch(s), !fetched.isEmpty {
+                stories = fetched
                 updated = Date()
-                if s.widgetTopic == Topic.top && s.widgetCountry == s.home {
-                    Store.saveSnapshot(.init(stories: stories, updated: updated!, region: s.widgetCountry, topic: s.widgetTopic))
-                }
-            } catch {
-                if let snap = Store.snapshot(), snap.region == s.widgetCountry, snap.topic == s.widgetTopic {
-                    stories = snap.stories
-                    updated = snap.updated
-                }
+                Store.saveSnapshot(.init(stories: stories, updated: Date(), region: s.widgetCountry, topic: s.widgetTopic))
+            } else if let snap {
+                stories = snap.stories
+                updated = snap.updated
             }
-            let shown = Array(stories.prefix(count))
+            let shown = Array(stories.filter { !Classify.hidden($0.lead, topics: s.filterTopics) }.prefix(count))
             let thumbs = context.family == .systemSmall ? [:] : await WidgetImages.thumbs(for: shown)
             let entry = NewsEntry(date: .now, updated: updated, title: label(s), stories: shown, thumbs: thumbs)
-            completion(Timeline(entries: [entry], policy: .after(Date(timeIntervalSinceNow: 15 * 60))))
+            completion(Timeline(entries: [entry], policy: .after(Date(timeIntervalSinceNow: 30 * 60))))
         }
     }
 

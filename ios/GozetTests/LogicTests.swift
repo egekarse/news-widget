@@ -150,9 +150,24 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s)), s)
     }
 
+    /// A whole refresh ranks about this many headlines. Even unoptimised it has to stay well under the widget's time.
+    func testRankingIsQuick() {
+        let subjects = ["Meclis", "Bakanlık", "Belediye", "Merkez Bankası", "Valilik", "Mahkeme", "Üniversite", "Hastane", "Borsa", "Orman"]
+        let verbs = ["yeni kararı açıkladı", "toplantı sonrası konuştu", "çalışmaları tamamladı", "inceleme başlattı", "raporu yayımladı"]
+        let list = (0..<1300).map { i in
+            a("\(subjects[i % 10]) \(["İzmir", "Ankara", "Bursa", "Konya", "Van", "Rize", "Muğla"][i % 7]) için \(i / 3) numaralı \(verbs[i % 5])", "Kaynak \(i % 27)")
+        }
+        let start = Date()
+        _ = Gundem.rank(Array(list.prefix(30)), list)
+        let seconds = Date().timeIntervalSince(start)
+        print("RANKING \(String(format: "%.2f", seconds)) s")
+        XCTAssertLessThan(seconds, 15)
+    }
+
     func testSnapshotRoundTrip() {
         let s = Story(items: [a("Başlık", "Kaynak")])
         Store.saveSnapshot(.init(stories: [s], updated: Date(), region: .turkiye, topic: "TOP"))
-        XCTAssertEqual(Store.snapshot()?.stories.first?.lead.title, "Başlık")
+        XCTAssertEqual(Store.snapshot(.turkiye, "TOP")?.stories.first?.lead.title, "Başlık")
+        XCTAssertNil(Store.snapshot(.spain, "TOP"))
     }
 }
