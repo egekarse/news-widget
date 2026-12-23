@@ -645,6 +645,13 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
         LaunchedEffect(waitUntil) { while (System.currentTimeMillis() < waitUntil) { kotlinx.coroutines.delay(1000); now = System.currentTimeMillis() } }
         val waiting = now < waitUntil
         fun cooled(block: suspend () -> Unit) { waitUntil = System.currentTimeMillis() + 30_000; now = System.currentTimeMillis(); runEmail(creating, block) }
+        // Password sign-in: five tries a minute without waiting, then only until the oldest try is a minute old.
+        val signIns = remember { AttemptWindow() }
+        fun limited(block: suspend () -> Unit) {
+            val t = System.currentTimeMillis()
+            signIns.record(t); now = t; waitUntil = t + signIns.waitFor(t)
+            runEmail(creating, block)
+        }
         if (emailOpen) {
             if (!finishing) TextButton(enabled = !busy, onClick = { emailOpen = false; note = null; password = ""; again = "" }) {
                 Text(stringResource(R.string.account_methods))
@@ -708,7 +715,7 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
                 }
                 Button(enabled = ready, modifier = Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 52.dp), onClick = {
                     if (creating) cooled { Account.sendRegistration(context, email) }
-                    else cooled { Account.signInEmail(context, email, password) }
+                    else limited { Account.signInEmail(context, email, password) }
                 }) { Text(stringResource(if (creating) R.string.send_link else R.string.sign_in)) }
             }
             if (waiting) {

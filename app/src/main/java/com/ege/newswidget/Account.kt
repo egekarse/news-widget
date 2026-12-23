@@ -336,3 +336,22 @@ object Account {
         return true
     }
 }
+
+/** At most [limit] tries in any [windowMs]; beyond that, wait until the oldest try leaves the window. */
+internal class AttemptWindow(private val limit: Int = 5, private val windowMs: Long = 60_000L) {
+    private val times = ArrayDeque<Long>()
+
+    fun waitFor(now: Long): Long {
+        prune(now)
+        return if (times.size < limit) 0L else times.first() + windowMs - now
+    }
+
+    fun record(now: Long) {
+        prune(now)
+        times.addLast(now)
+    }
+
+    private fun prune(now: Long) {
+        while (times.isNotEmpty() && now - times.first() >= windowMs) times.removeFirst()
+    }
+}
