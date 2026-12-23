@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * Picks the voice that reads a text and splits texts into the pieces that are made one after another, so playback
@@ -80,11 +81,23 @@ class VoiceDownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWor
         // An automatic download waits for the person's agreement; a download they started is their own choice.
         if (!inputData.getBoolean(CHOSEN, false) && !Decisions.current(applicationContext)) return Result.retry()
         if (voice == VoiceEngine.PHONE) return Result.success()
-        val report: (Long) -> Unit = { done -> setProgressAsync(androidx.work.workDataOf(DONE to done)) }
-        val ok = when (voice) {
-            VoiceEngine.YAZGI -> YazgiVoice.ensure(applicationContext, report)
-            VoiceEngine.EMA -> EmaVoice.ensure(applicationContext, report)
-            VoiceEngine.PHONE -> true
+        // The download reports bytes from its own thread; progress goes to WorkManager twice a second.
+        val bytes = java.util.concurrent.atomic.AtomicLong(0L)
+        val report: (Long) -> Unit = { done -> bytes.set(done) }
+        val ok = kotlinx.coroutines.coroutineScope {
+            val ticker = launch {
+                while (true) {
+                    setProgress(androidx.work.workDataOf(DONE to bytes.get()))
+                    kotlinx.coroutines.delay(500)
+                }
+            }
+            val done = when (voice) {
+                VoiceEngine.YAZGI -> YazgiVoice.ensure(applicationContext, report)
+                VoiceEngine.EMA -> EmaVoice.ensure(applicationContext, report)
+                VoiceEngine.PHONE -> true
+            }
+            ticker.cancel()
+            done
         }
         return when {
             ok -> Result.success()
