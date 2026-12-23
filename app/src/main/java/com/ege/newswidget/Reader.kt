@@ -103,6 +103,7 @@ object ArticleText {
      */
     suspend fun loadBest(a: Article, alternatives: List<Article>, home: Region): Pair<Article, ReadResult> =
         withContext(Dispatchers.IO) {
+            Demo.content?.text(a.link)?.let { return@withContext a to it }
             // A Google News story is read from the outlet's own page, once its address is found.
             val direct = if (isGoogle(a)) GoogleLinks.decode(a.link)?.let { a.copy(link = it) } else a
             // A shared link has no trusted headline. Use the page we already fetched,

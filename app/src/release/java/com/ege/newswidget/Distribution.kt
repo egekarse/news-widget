@@ -35,6 +35,9 @@ import com.google.android.play.core.install.model.UpdateAvailability
  */
 @Suppress("UNUSED_PARAMETER")
 internal object Distribution {
+    /** Play builds never show sample content. */
+    fun demo(context: android.content.Context): DemoContent? = null
+
     /** Play builds prove themselves with Play Integrity. */
     fun appCheck(): com.google.firebase.appcheck.AppCheckProviderFactory =
         com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory.getInstance()

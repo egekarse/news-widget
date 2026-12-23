@@ -24,6 +24,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 
 internal object Distribution {
+    /** Sample content for store screenshots, only on a debug build with the emulator's marker file. */
+    fun demo(context: android.content.Context): DemoContent? =
+        StoreDemo.takeIf { java.io.File(context.noBackupFilesDir, "store-demo").isFile }
+
     /**
      * GitHub builds aren't installed from Play, so Play Integrity can't vouch for them. They use the
      * debug provider: its secret must be added in Firebase > App Check > Manage debug tokens (Ege's step).

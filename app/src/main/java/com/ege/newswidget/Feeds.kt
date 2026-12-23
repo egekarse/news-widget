@@ -83,7 +83,7 @@ object Feeds {
     private val headlineSlot = kotlinx.coroutines.sync.Semaphore(1)
     private val outletSlots = kotlinx.coroutines.sync.Semaphore(8)
 
-    private suspend fun rss(url: String, google: Boolean) =
+    private suspend fun rss(url: String, google: Boolean): List<Article> = Demo.content?.feed() ?:
         requests.load("$google|$url") {
             val priority = google && !url.contains("q=site%3A", ignoreCase = true)
             if (priority) {
@@ -172,6 +172,7 @@ object Feeds {
 
     /** Google News search, optionally limited to a time window like "1h". */
     suspend fun search(r: Region, q: String, window: String? = null): List<Article> = withContext(Dispatchers.IO) {
+        Demo.content?.let { demo -> return@withContext demo.feed().filter { q.isBlank() || q.trim('"').lowercase() in it.title.lowercase() } }
         val term = if (window != null) "$q when:$window" else q
         FeedWarmup.request {
             parse(get("https://news.google.com/rss/search?q=" + URLEncoder.encode(term, "UTF-8") + "&" + loc(r)), google = true)
@@ -183,7 +184,7 @@ object Feeds {
         val stories = rss(p.url, google = p.url.startsWith("https://news.google.com/"))
         return stories.asSequence().filter { scope == null || it.fromSite(scope) }
             .filterNot { it.title.startsWith("Mobile-Video Haber Detay") }
-            .map { it.copy(source = p.name) }
+            .map { if (Demo.content != null) it else it.copy(source = p.name) }
             .filter { p.name != "Defence Turkey" || localHeadline("s:defense", it) }.toList()
     }
 

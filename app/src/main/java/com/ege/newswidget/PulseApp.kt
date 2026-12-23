@@ -13,6 +13,7 @@ class PulseApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Demo.content = Distribution.demo(this)
         if (Decisions.current(this)) startServices()
     }
 
