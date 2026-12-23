@@ -126,4 +126,23 @@ final class FeatureTests: XCTestCase {
         need(label(app.staticTexts, "BEGINSWITH", "Added "), app, "added", wait: 60)
         shot("16-added-outlet")
     }
+
+    func testDailyDownloadFillsTheSavedTab() {
+        let app = launch()
+        need(app.buttons["Settings"].firstMatch, app, "settings-button")
+        app.buttons["Settings"].firstMatch.tap()
+        let toggle = app.switches["Download top stories daily over Wi-Fi"].firstMatch
+        for _ in 0..<5 where !(toggle.exists && toggle.isHittable) { app.swipeUp() }
+        need(toggle, app, "daily-toggle")
+        toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
+        app.buttons["Done"].firstMatch.tap()
+        let tab = app.tabBars.buttons["Saved"].firstMatch
+        need(tab, app, "saved-tab")
+        tab.tap()
+        let daily = app.buttons["Downloaded"].firstMatch
+        need(daily, app, "downloaded", wait: 120)
+        daily.tap()
+        need(label(app.descendants(matching: .any), "CONTAINS", "Ready offline"), app, "daily-ready")
+        shot("17-daily")
+    }
 }
