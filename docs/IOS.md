@@ -133,7 +133,7 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme, haber kaydetme ve ç
 ## Derleme ve test
 
 - `.github/workflows/ios.yml`: `ios/**` dallarına her gönderimde derler, birim testlerini çalıştırır, simülatör görüntülerini `ios-screenshots` dalına koyar. İmza ve yükleme yoktur.
-- Commit mesajında `[skip screens]` görüntüleri, `[skip widget]` ana ekran testini atlar; `[full]` bütün ekranları çeker.
+- Commit mesajında `[skip screens]` görüntüleri, `[skip widget]` ana ekran testini atlar; `[full]` bütün ekranları, `[store]` mağaza için iPhone Pro Max boyunda (1320 × 2868) görüntüleri çeker.
 - Mac çalıştırıcıları ücretsiz ama bazen dolu. İş "not acquired" ile düşerse yeniden başlatmak yeterli.
 - Mac'te elle: `brew install xcodegen && cd ios && xcodegen generate && open Gozet.xcodeproj`.
 - Depo gizli yapılırsa macOS dakikaları ücretsiz kotadan 10 kat sayılır.

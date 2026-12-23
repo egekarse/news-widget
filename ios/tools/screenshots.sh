@@ -25,6 +25,17 @@ if has main; then
   # An outlet that comes through Google News, so the link has to be decoded first.
   launch "${TR[@]}" -demo -outlet T24; shot 03-google-news 15
 fi
+if has store; then
+  launch "${TR[@]}" -demo; shot store-1-gundem 18
+  launch "${TR[@]}" -demo -reader; shot store-2-okuyucu 18
+  launch "${TR[@]}" -demo -topic WORLD; shot store-3-dunya 18
+  launch "${TR[@]}" -demo -categories; shot store-4-kategoriler 5
+  launch "${TR[@]}" -demo -settings; shot store-5-ayarlar 5
+  launch "${TR[@]}" -demo -widget; shot check-widget 18
+  xcrun simctl ui "$SIM" appearance dark
+  launch "${TR[@]}" -demo; shot store-6-koyu-tema 18
+  xcrun simctl ui "$SIM" appearance light
+fi
 if has dark; then
   xcrun simctl ui "$SIM" appearance dark
   launch "${TR[@]}" -demo; shot 05-dark-gundem 12

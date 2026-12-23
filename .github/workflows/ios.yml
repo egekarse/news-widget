@@ -13,6 +13,8 @@ concurrency:
   cancel-in-progress: true
 env:
   DEVELOPMENT_TEAM: ""
+  # [store] in the commit message: full-size pictures on a Pro Max for App Store Connect, without the UI tests.
+  STORE: ${{ contains(github.event.head_commit.message, '[store]') && '1' || '' }}
 defaults:
   run:
     working-directory: ios
@@ -41,7 +43,7 @@ jobs:
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetTests
       - name: Screenshots
         env:
-          SETS: ${{ contains(github.event.head_commit.message, '[full]') && 'main dark extra' || 'main' }}
+          SETS: ${{ contains(github.event.head_commit.message, '[store]') && 'store' || contains(github.event.head_commit.message, '[full]') && 'main dark extra' || 'main' }}
         if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip screens]') }}
         timeout-minutes: 15
         run: bash -x tools/screenshots.sh
@@ -51,7 +53,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: bash tools/publish_shots.sh
       - name: The real widget on the Home Screen
-        if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip widget]') }}
+        if: ${{ !cancelled() && !env.STORE && !contains(github.event.head_commit.message, '[skip widget]') }}
         timeout-minutes: 15
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests -retry-tests-on-failure -test-iterations 2
       - name: Publish the Home Screen pictures
