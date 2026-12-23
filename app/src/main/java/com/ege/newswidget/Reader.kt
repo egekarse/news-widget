@@ -219,10 +219,27 @@ object ArticleText {
     }
 
     /** Adds the article's main picture on top, unless the text already starts with one. */
-    private fun withLead(blocks: List<Block>, lead: String): List<Block> =
-        if (lead.startsWith("https://") && blocks.take(2).none { it is Block.Img } && blocks.none { it is Block.Img && it.url == lead }) {
-            listOf(Block.Img(lead)) + blocks
-        } else blocks
+    internal fun withLead(blocks: List<Block>, lead: String): List<Block> {
+        // A page often carries one picture in several sizes; keep the first of each.
+        val seen = HashSet<String>()
+        val unique = blocks.filter { it !is Block.Img || seen.add(imageKey(it.url)) }
+        return if (lead.startsWith("https://") && unique.take(2).none { it is Block.Img } && imageKey(lead) !in seen) {
+            listOf(Block.Img(lead)) + unique
+        } else unique
+    }
+
+    /** The same picture in another size or crop maps to the same key. */
+    internal fun imageKey(url: String): String {
+        val path = url.substringBefore('#').substringBefore('?').substringAfter("://").lowercase()
+        val host = path.substringBefore('/').removePrefix("www.")
+        val size = Regex("""(\d{2,4}x\d{2,4}|[wh]_?\d{2,4}|\d{2,4}[wh]|c_\w+|crop|resize[d]?|thumbs?|small|medium|large|original)""")
+        val dirs = path.substringAfter('/', "").substringBeforeLast('/', "").split('/')
+            .filter { it.isNotEmpty() && !it.split(',').all { part -> size.matches(part) } }
+        val file = path.substringAfterLast('/')
+            .replace(Regex("""[-_@](\d{2,4}x\d{2,4}|\d{2,4}w|w\d{2,4}|\d(\.\d)?x|scaled|thumb|small|medium|large)(?=[-_.]|$)"""), "")
+            .substringBeforeLast('.')
+        return (listOf(host) + dirs + file).joinToString("/")
+    }
 
     /** The same story in the home country's outlets. */
     private suspend fun sameStory(a: Article, home: Region): List<Article> {

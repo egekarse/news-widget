@@ -270,6 +270,12 @@ object Feeds {
     }
 
     /** Takes articles from each topic in turn, skipping repeats. */
+    /** Keeps the first headline of each story, in the original order. */
+    internal fun onePerStory(list: List<Article>): List<Article> {
+        val firsts = Breaking.cluster(list, keepAll = true).map { it.first() }.toSet()
+        return list.filter { it in firsts }
+    }
+
     suspend fun fetchMix(r: Region, topicIds: List<String>, count: Int, international: Boolean = false, keep: (Article) -> Boolean = { true }): List<Article> {
         // Topics download side by side, so the widget waits for the slowest feed rather than their sum.
         val lists = kotlinx.coroutines.coroutineScope {
@@ -280,14 +286,14 @@ object Feeds {
         check(lists.any { it.isNotEmpty() }) { "No news for ${r.name}" }
         val out = LinkedHashMap<String, Article>()
         var i = 0
-        while (out.size < count && lists.any { i < it.size }) {
+        // Gather extra, then keep one headline per story so the widget doesn't repeat it.
+        while (out.size < count * 3 && lists.any { i < it.size }) {
             for (l in lists) {
                 if (i < l.size && keep(l[i])) out.putIfAbsent(l[i].title.lowercase(), l[i])
-                if (out.size >= count) break
             }
             i++
         }
-        return out.values.toList()
+        return onePerStory(out.values.toList()).take(count)
     }
 
     private fun get(u: String, fast: Boolean = false): String {
