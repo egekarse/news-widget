@@ -234,7 +234,16 @@ final class LogicTests: XCTestCase {
     func testSamePictureInAnotherSize() {
         XCTAssertEqual(TextTools.pictureKey("https://a.com/u/kus-1024x683.jpg?w=5"), TextTools.pictureKey("https://a.com/u/kus.jpg"))
         XCTAssertNotEqual(TextTools.pictureKey("https://a.com/u/kus-1.jpg"), TextTools.pictureKey("https://a.com/u/kus-2.jpg"))
+        XCTAssertEqual(TextTools.pictureKey("https://img.a.com/w_600/abc.jpg"), TextTools.pictureKey("https://img.a.com/w_1200,h_800/abc.jpg"))
+        XCTAssertNotEqual(TextTools.pictureKey("https://a.com/images/123/original.jpg"), TextTools.pictureKey("https://a.com/images/456/original.jpg"))
         XCTAssertNotEqual(TextTools.pictureKey("https://a.com/resim.php?id=1"), TextTools.pictureKey("https://a.com/resim.php?id=2"))
+    }
+
+    func testWidgetListHasOneHeadlinePerStory() {
+        let titles = ["Clint Eastwood 96 yaşında aramızdan ayrıldı", "Merkez Bankası faiz kararını açıkladı",
+                      "Hollywood efsanesi Clint Eastwood 96 yaşında hayatını kaybetti", "Clint Eastwood hayatını kaybetti"]
+        let list = titles.enumerated().map { Article(title: $1, link: "https://a.example/\($0)", source: "K\($0)", time: Int64($0)) }
+        XCTAssertEqual(Feeds.onePerStory(list).map(\.lead.link), ["https://a.example/0", "https://a.example/1"])
     }
 
     func testFollowedWordsStandAlone() {

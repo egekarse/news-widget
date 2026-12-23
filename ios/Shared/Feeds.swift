@@ -193,6 +193,9 @@ enum Feeds {
         return f.count >= min(keep, list.count) ? f : list
     }
 
+    /// The same story from several outlets once, in the original order (the widget's sections).
+    static func onePerStory(_ list: [Article]) -> [Story] { Breaking.cluster(list, keepAll: true).map { Story(items: $0) } }
+
     static func distinctByLink(_ list: [Article]) -> [Article] {
         var seen = Set<String>()
         return list.filter { seen.insert($0.link).inserted }

@@ -58,11 +58,15 @@ enum TextTools {
 
     private static let pictureFile = Rx(#"\.(?:jpe?g|png|webp|avif)$"#, ignoreCase: true)
 
+    private static let size = #"(?:\d{2,4}x\d{2,4}|[wh]_?\d{2,4}|\d{2,4}[wh]|c_\w+|crop|resized?|thumbs?|small|medium|large|original)"#
+    /// "/w_600,h_400/" and the like, as on Android.
+    private static let sizeFolder = Rx("(?<=[^/])/" + size + "(?:," + size + ")*(?=/)", ignoreCase: true)
+
     /// The same picture in another size has the same key ("kus-1024x683.jpg?w=1" and "kus.jpg").
     static func pictureKey(_ url: String) -> String {
         let path = url.split(separator: "?", maxSplits: 1).first.map(String.init) ?? url
         // "resim.php?id=5" is told apart only by its query.
-        return pictureFile.matches(path) ? sizeSuffix.replace(path, with: "") : url
+        return pictureFile.matches(path) ? sizeFolder.replace(sizeSuffix.replace(path, with: ""), with: "") : url
     }
 
     static func flat(_ s: String) -> String {

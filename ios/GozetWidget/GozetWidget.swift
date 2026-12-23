@@ -54,8 +54,7 @@ struct Provider: TimelineProvider {
             list = try await Feeds.gundem(s.widgetCountry)
         } else if let t = Topic.of(s.widgetTopic) {
             let articles = try await Feeds.fetchTopic(s.widgetCountry, t)
-            var seen = Set<String>()
-            list = Feeds.fresh(articles).filter { seen.insert($0.title.lowercased()).inserted }.map { Story(items: [$0]) }
+            list = Feeds.onePerStory(Feeds.fresh(articles))
         } else {
             list = []
         }
