@@ -51,7 +51,7 @@ struct LegalView: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Color("Paper").ignoresSafeArea())
+        .background(PageBackground().ignoresSafeArea())
         .navigationTitle(doc.title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -131,7 +131,7 @@ struct WelcomeView: View {
                 }
                 .padding(24)
             }
-            .background(Color("Paper").ignoresSafeArea())
+            .background(PageBackground().ignoresSafeArea())
             .navigationDestination(item: $reading) { LegalView(doc: $0) }
         }
         .tint(Color("AccentColor"))

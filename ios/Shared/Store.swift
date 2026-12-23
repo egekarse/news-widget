@@ -6,6 +6,18 @@ enum AppGroup {
     static let defaults: UserDefaults = UserDefaults(suiteName: id) ?? .standard
 }
 
+enum AppTheme: String, Codable, CaseIterable {
+    case system, light, dark, black
+}
+
+/// An outlet the reader added by its website.
+struct CustomOutlet: Codable, Hashable, Identifiable {
+    var region: Region
+    var name: String
+    var url: String
+    var id: String { region.rawValue + "|" + url }
+}
+
 struct AppSettings: Codable, Equatable {
     var home: Region = .turkiye
     /// Country tabs, the home country first.
@@ -15,10 +27,23 @@ struct AppSettings: Codable, Equatable {
     var internationalWorld = false
     var textScale: Double = 1.0
     var openInBrowser = false
+    var theme: AppTheme = .system
+
+    /// Outlets turned off, by name.
+    var muted: [String] = []
+    /// Stories with one of these in the headline stay out everywhere.
+    var mutedWords: [String] = []
+    /// Followed names and topics: their own screen, a place in Bana Özel, and alerts.
+    var followed: [String] = []
+    var customOutlets: [CustomOutlet] = []
+    /// Downloads the day's top stories on Wi-Fi.
+    var offlineDaily = false
 
     var breaking = true
     var digest = true
     var highlights = true
+    /// No breaking or followed-topic alerts from 23:00 to 07:00.
+    var quietNights = true
 
     /// Terms version accepted on first run, with the time (kept on the phone only).
     var acceptedTerms: String? = nil
@@ -40,7 +65,11 @@ struct AppSettings: Codable, Equatable {
         home = v(.home, home); countries = v(.countries, countries); topics = v(.topics, topics)
         internationalWorld = v(.internationalWorld, internationalWorld)
         textScale = v(.textScale, textScale); openInBrowser = v(.openInBrowser, openInBrowser)
+        theme = v(.theme, theme)
+        muted = v(.muted, muted); mutedWords = v(.mutedWords, mutedWords); followed = v(.followed, followed)
+        customOutlets = v(.customOutlets, customOutlets); offlineDaily = v(.offlineDaily, offlineDaily)
         breaking = v(.breaking, breaking); digest = v(.digest, digest); highlights = v(.highlights, highlights)
+        quietNights = v(.quietNights, quietNights)
         acceptedTerms = try? c.decodeIfPresent(String.self, forKey: .acceptedTerms)
         acceptedAt = try? c.decodeIfPresent(Date.self, forKey: .acceptedAt)
         widgetCountry = v(.widgetCountry, widgetCountry); widgetTopic = v(.widgetTopic, widgetTopic)
@@ -49,6 +78,59 @@ struct AppSettings: Codable, Equatable {
 
     /// Topics used to filter sports and showbiz everywhere.
     var filterTopics: [String] { topics }
+
+    func isMuted(_ outlet: String) -> Bool { muted.contains(outlet) }
+
+    mutating func setMuted(_ outlet: String, _ off: Bool) {
+        muted.removeAll { $0 == outlet }
+        if off { muted.append(outlet) }
+    }
+
+    static func cleanWord(_ w: String) -> String {
+        String(w.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(60))
+    }
+
+    /// Adds a word once, whatever its capitals.
+    static func adding(_ word: String, to list: [String]) -> [String] {
+        let w = cleanWord(word)
+        guard w.count >= 2, !list.contains(where: { Breaking.norm($0) == Breaking.norm(w) }) else { return list }
+        return list + [w]
+    }
+}
+
+/// Android's AppSettings.shows, prepared once per list.
+struct StoryFilter {
+    private let names: Set<String>
+    private let keys: Set<String>
+    private let words: [String]
+    private let topics: [String]
+
+    init(_ s: AppSettings) {
+        names = Set(s.muted)
+        // Google News spells some outlets differently ("Sozcu.com.tr").
+        keys = Set(s.muted.map { Gundem.sourceKey(Article(title: "", link: "", source: $0, time: 0)) }.filter { !$0.isEmpty })
+        words = s.mutedWords.map(Breaking.norm).filter { !$0.isEmpty }
+        topics = s.filterTopics
+    }
+
+    /// Not from a hidden outlet and without a hidden word.
+    func shows(_ a: Article) -> Bool {
+        if !names.isEmpty && (names.contains(a.source) || keys.contains(Gundem.sourceKey(a))) { return false }
+        if !words.isEmpty {
+            let title = Breaking.norm(a.title)
+            if words.contains(where: title.contains) { return false }
+        }
+        return true
+    }
+
+    /// A story stays while another outlet still carries it. Followed topics skip the category filter.
+    func apply(_ stories: [Story], categories: Bool = true) -> [Story] {
+        stories.compactMap { st in
+            if categories && Classify.hidden(st.lead, topics: topics) { return nil }
+            let items = st.items.filter(shows)
+            return items.isEmpty ? nil : Story(items: items)
+        }
+    }
 }
 
 enum Store {
@@ -140,8 +222,11 @@ enum Store {
         if let data = try? JSONEncoder().encode(Array(list.suffix(300))) { AppGroup.defaults.set(data, forKey: "alerts.sent") }
     }
 
-    static func alreadySent(_ a: Article) -> Bool {
+    /// Kind of a story that came at night and was only noted, so the morning doesn't start with old alerts.
+    static let quietKind = "quiet"
+
+    static func alreadySent(_ a: Article, countingQuiet: Bool = true) -> Bool {
         let w = Breaking.words(Breaking.cleanTitle(a.title))
-        return sent().contains { Breaking.sameStory(Set($0.words), w) }
+        return sent().contains { (countingQuiet || $0.kind != quietKind) && Breaking.sameStory(Set($0.words), w) }
     }
 }

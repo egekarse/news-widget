@@ -1,7 +1,7 @@
 import Foundation
 import SwiftSoup
 
-enum Block: Hashable {
+enum Block: Hashable, Codable {
     case para(String)
     case img(String)
 }
@@ -83,7 +83,8 @@ enum Reader {
         return r.length > 200 ? r : .unavailable
     }
 
-    private static func fetch(_ url: URL) async -> String? {
+    static func fetch(_ url: URL) async -> String? {
+        if Feeds.offline { return nil }
         var req = URLRequest(url: url, timeoutInterval: 15)
         req.setValue(Feeds.userAgent, forHTTPHeaderField: "User-Agent")
         guard let (data, response) = try? await Feeds.session.data(for: req),

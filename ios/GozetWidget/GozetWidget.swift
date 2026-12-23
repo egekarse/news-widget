@@ -13,12 +13,13 @@ struct Provider: TimelineProvider {
         }
         let s = Store.load()
         let snap = Store.snapshot(s.widgetCountry, s.widgetTopic)
-        completion(NewsEntry(date: .now, updated: snap?.updated, title: label(s), stories: Array((snap?.stories ?? []).prefix(Self.count(for: context.family))), thumbs: [:]))
+        completion(NewsEntry(date: .now, updated: snap?.updated, title: label(s), stories: Array(StoryFilter(s).apply(snap?.stories ?? []).prefix(Self.count(for: context.family))), thumbs: [:]))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NewsEntry>) -> Void) {
         Task {
             let s = Store.load()
+            Feeds.use(s)
             let count = Self.count(for: context.family)
             var stories: [Story] = []
             var updated: Date? = nil
@@ -35,7 +36,7 @@ struct Provider: TimelineProvider {
                 stories = snap.stories
                 updated = snap.updated
             }
-            let shown = Array(stories.filter { !Classify.hidden($0.lead, topics: s.filterTopics) }.prefix(count))
+            let shown = Array(StoryFilter(s).apply(stories).prefix(count))
             let thumbs = context.family == .systemSmall ? [:] : await WidgetImages.thumbs(for: shown)
             let entry = NewsEntry(date: .now, updated: updated, title: label(s), stories: shown, thumbs: thumbs)
             completion(Timeline(entries: [entry], policy: .after(Date(timeIntervalSinceNow: 30 * 60))))
@@ -58,7 +59,7 @@ struct Provider: TimelineProvider {
         } else {
             list = []
         }
-        return list.filter { !Classify.hidden($0.lead, topics: s.filterTopics) }
+        return StoryFilter(s).apply(list)
     }
 
     static func count(for family: WidgetFamily) -> Int {

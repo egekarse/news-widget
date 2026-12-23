@@ -1,7 +1,39 @@
 import SwiftUI
 import WidgetKit
 
+/// The feed, the followed topics and the saved stories.
 struct RootView: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        TabView(selection: $model.tab) {
+            NewsView().tabItem { Label("tab.news", systemImage: "newspaper") }.tag(AppModel.Tab.news)
+            FollowingView().tabItem { Label("tab.following", systemImage: "bell") }.tag(AppModel.Tab.following)
+            SavedView().tabItem { Label("tab.saved", systemImage: "bookmark") }.tag(AppModel.Tab.saved)
+        }
+        .tint(Color("AccentColor"))
+        .sheet(item: $model.following) { FollowSheet(article: $0).environmentObject(model) }
+        .overlay(alignment: .bottom) {
+            if let notice = model.notice {
+                Text(notice)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color("Paper"))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .background(Color("Ink"), in: RoundedRectangle(cornerRadius: 14))
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 72)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: model.notice)
+        .onChange(of: model.notice) { _, n in if let n { AccessibilityNotification.Announcement(n).post() } }
+    }
+}
+
+struct NewsView: View {
     @EnvironmentObject private var model: AppModel
     @State private var screen = Topic.top
     @State private var region: Region = Store.load().home
@@ -19,7 +51,7 @@ struct RootView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .ignoresSafeArea(edges: .bottom)
             }
-            .background(Color("Paper").ignoresSafeArea())
+            .background(PageBackground().ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
@@ -54,6 +86,7 @@ struct RootView: View {
                     case "categories": NavigationStack { CategoriesView() }
                     case "countries": NavigationStack { CountriesView() }
                     case "legal": NavigationStack { LegalView(doc: .privacy) }
+                    case "sources": NavigationStack { SourcesView() }
                     default: WidgetPreviewScreen()
                     }
                 }
@@ -78,6 +111,8 @@ struct RootView: View {
             }
             #endif
             .task { await model.rootAppeared() }
+            // A story from an alert or the widget comes in front of the settings.
+            .onChange(of: model.opened) { _, s in if s != nil { showSettings = false } }
             .onChange(of: model.settings.countries) { _, list in
                 if !list.contains(region) { region = list.first ?? .turkiye }
             }
@@ -85,7 +120,6 @@ struct RootView: View {
                 if !list.contains(screen) { screen = Topic.top }
             }
         }
-        .tint(Color("AccentColor"))
     }
 }
 
@@ -119,7 +153,7 @@ struct TopicBar: View {
             }
             .onChange(of: selection) { _, id in withAnimation { proxy.scrollTo(id, anchor: .center) } }
         }
-        .background(Color("Paper"))
+        .background(PageBackground())
         .overlay(alignment: .bottom) { Divider() }
     }
 }

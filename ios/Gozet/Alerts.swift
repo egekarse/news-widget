@@ -29,13 +29,64 @@ enum Alerts {
     /// One background pass: refresh the widget's headlines and send what is due.
     static func check() async {
         let s = Store.load()
-        guard s.hasAccepted, let stories = try? await Feeds.gundem(s.home) else { return }
-        let shown = stories.filter { !Classify.hidden($0.lead, topics: s.filterTopics) }
+        guard s.hasAccepted else { return }
+        Feeds.use(s)
+        async let about = s.breaking ? followedPicks(s) : []
+        guard let stories = try? await Feeds.gundem(s.home) else { return }
+        let shown = StoryFilter(s).apply(stories)
         Store.saveSnapshot(.init(stories: shown, updated: Date(), region: s.home, topic: Topic.top))
         WidgetCenter.shared.reloadAllTimelines()
-        if s.breaking, let story = breakingPick(shown) { await post(story, kind: "breaking") }
-        else if s.highlights, let story = highlightPick(shown) { await post(story, kind: "highlight") }
+        let breaking = s.breaking ? breakingPick(shown) : nil
+        let followed = await about
+        guard !Task.isCancelled else { return }
+        AppGroup.defaults.set(Date(), forKey: "following.checked")
+        if s.quietNights && isNight() {
+            for st in [breaking].compactMap({ $0 }) + followed.map(\.story) { Store.remember(st.lead, kind: Store.quietKind) }
+        } else {
+            var room = hourlyRoom()
+            if room > 0, let breaking {
+                await post(breaking, kind: "breaking")
+                room -= 1
+            }
+            for (word, st) in followed where room > 0 && !Store.alreadySent(st.lead) {
+                await post(st, kind: "following", word: word)
+                room -= 1
+            }
+            if s.highlights, breaking == nil, followed.isEmpty, let story = highlightPick(shown) { await post(story, kind: "highlight") }
+        }
         if s.digest { await prepareDigest(shown) }
+    }
+
+    static func isNight(_ now: Date = Date()) -> Bool {
+        let h = Calendar.current.component(.hour, from: now)
+        return h >= 23 || h < 7
+    }
+
+    /// At most three breaking or followed-topic alerts in any hour, as on Android.
+    static func hourlyRoom(_ now: Date = Date()) -> Int {
+        max(0, 3 - Store.sent().filter { ["breaking", "following"].contains($0.kind) && now.timeIntervalSince($0.at) < 3600 }.count)
+    }
+
+    /// New stories about the followed words since the last pass, two a word at most. iOS may let hours go by between
+    /// passes, so it looks back up to six.
+    private static func followedPicks(_ s: AppSettings) async -> [(word: String, story: Story)] {
+        guard !s.followed.isEmpty else { return [] }
+        let now = Date()
+        let last = AppGroup.defaults.object(forKey: "following.checked") as? Date ?? now.addingTimeInterval(-3600)
+        let hours = min(6, max(1, Int((now.timeIntervalSince(last) / 3600).rounded(.up))))
+        let found = await Feeds.searches(s.followed, s.home, window: "\(hours)h")
+        return choose(found, filter: StoryFilter(s), since: Int64(now.timeIntervalSince1970 * 1000) - Int64(hours) * 3_600_000)
+    }
+
+    static func choose(_ found: [(word: String, stories: [Article])], filter: StoryFilter, since: Int64) -> [(word: String, story: Story)] {
+        var out: [(word: String, story: Story)] = []
+        for (word, list) in found {
+            let fits = list.filter { $0.time >= since && filter.shows($0) && Breaking.follows($0.title, word) && !Store.alreadySent($0) }
+            for a in fits.prefix(2) where !out.contains(where: { Breaking.sameStory($0.story.lead, a) }) {
+                out.append((word, Story(items: [a])))
+            }
+        }
+        return out
     }
 
     // MARK: Choosing
@@ -69,12 +120,13 @@ enum Alerts {
 
     // MARK: Sending
 
-    private static func post(_ st: Story, kind: String) async {
+    private static func post(_ st: Story, kind: String, word: String = "") async {
         let c = UNMutableNotificationContent()
-        c.title = NSLocalizedString(kind == "breaking" ? "alert.breaking" : "alert.highlight", comment: "")
+        c.title = kind == "following" ? String(format: NSLocalizedString("alert.following", comment: ""), word)
+            : NSLocalizedString(kind == "breaking" ? "alert.breaking" : "alert.highlight", comment: "")
         c.body = st.lead.title
         c.subtitle = st.lead.source
-        c.sound = kind == "breaking" ? .default : nil
+        c.sound = kind == "highlight" ? nil : .default
         c.threadIdentifier = kind
         c.userInfo = ["url": st.lead.deepLink?.absoluteString ?? ""]
         c.interruptionLevel = kind == "breaking" ? .timeSensitive : .active
@@ -92,7 +144,7 @@ enum Alerts {
         guard let slot = [12, 21].compactMap({ cal.date(bySettingHour: $0, minute: 0, second: 0, of: now) })
             .map({ $0 < now ? cal.date(byAdding: .day, value: 1, to: $0)! : $0 }).min(),
               slot.timeIntervalSince(now) < 3 * 3600 else { return }
-        let fresh = stories.filter { !Store.alreadySent($0.lead) }
+        let fresh = stories.filter { !Store.alreadySent($0.lead, countingQuiet: false) }
         let picked = Array((fresh + stories.filter { !fresh.contains($0) }).prefix(3))
         guard !picked.isEmpty else { return }
         let c = digestContent(picked)

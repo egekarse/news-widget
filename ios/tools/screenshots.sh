@@ -21,6 +21,10 @@ if has main; then
   launch "${TR[@]}" -demo -reader; shot 03-reader 18
   launch "${TR[@]}" -demo -widget; shot 03-widget 15
   launch "${TR[@]}" -demo -settings; shot 03-settings 5
+  launch "${TR[@]}" -demo -sources; shot 03-sources 5
+  launch "${TR[@]}" -demo -tab-following; shot 03-following 15
+  launch "${TR[@]}" -demo -tab-saved; shot 03-saved-empty 5
+  launch "${TR[@]}" -demo -black; shot 03-black 15
   launch "${TR[@]}" -demo -outlet "Merlin’in Kazanı"; shot 03-merlin 12
   # An outlet that comes through Google News, so the link has to be decoded first.
   launch "${TR[@]}" -demo -outlet T24; shot 03-google-news 15

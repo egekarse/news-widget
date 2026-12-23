@@ -164,6 +164,67 @@ final class LogicTests: XCTestCase {
         XCTAssertLessThan(seconds, 15)
     }
 
+    func testHiddenOutletsAndWords() {
+        var s = AppSettings()
+        s.setMuted("Sözcü", true)
+        s.mutedWords = ["TOGG"]
+        let f = StoryFilter(s)
+        XCTAssertFalse(f.shows(a("Meclis toplandı", "Sözcü")))
+        XCTAssertFalse(f.shows(a("Meclis toplandı", "Sozcu.com.tr")))
+        XCTAssertFalse(f.shows(a("Togg'un yeni modeli tanıtıldı", "Hürriyet")))
+        XCTAssertTrue(f.shows(a("Meclis toplandı", "Hürriyet")))
+        // Another outlet still carries it, so the story stays with that outlet's headline.
+        let kept = f.apply([Story(items: [a("Meclis toplandı", "Sözcü"), a("Meclis bugün toplandı", "Hürriyet")]), Story(items: [a("Kanun çıktı", "Sözcü")])])
+        XCTAssertEqual(kept.map(\.lead.source), ["Hürriyet"])
+        s.setMuted("Sözcü", false)
+        XCTAssertTrue(s.muted.isEmpty)
+    }
+
+    func testFollowedWordsStandAlone() {
+        XCTAssertTrue(Breaking.follows("Van'da kar yağışı", "van"))
+        XCTAssertFalse(Breaking.follows("Vandalizm arttı, Tavan fiyat", "Van"))
+        XCTAssertTrue(Breaking.follows("Merkez Bankası faizi açıkladı", "merkez bankası"))
+        XCTAssertTrue(Breaking.follows("İSTANBUL için uyarı", "İstanbul"))
+        XCTAssertFalse(Breaking.follows("Herhangi bir başlık", " "))
+    }
+
+    func testAddingWords() {
+        XCTAssertEqual(AppSettings.adding("  Merkez   Bankası ", to: []), ["Merkez Bankası"])
+        XCTAssertEqual(AppSettings.adding("İSTANBUL", to: ["istanbul"]), ["istanbul"])
+        XCTAssertEqual(AppSettings.adding("a", to: []), [])
+    }
+
+    func testTypedSites() {
+        XCTAssertEqual(Feeds.typedHost(" https://www.Reuters.com/world?x=1 "), "reuters.com")
+        XCTAssertNil(Feeds.typedHost("reuters"))
+        XCTAssertNil(Feeds.typedHost("ege@ornek.com"))
+        XCTAssertEqual(Feeds.suggestedRegion("lemonde.fr"), .france)
+        XCTAssertEqual(Feeds.suggestedRegion("ornek.co.uk"), .uk)
+        XCTAssertNil(Feeds.suggestedRegion("bilinmeyen-site.com"))
+    }
+
+    func testOwnOutletsJoinTheirCountry() {
+        var s = AppSettings()
+        s.customOutlets = [CustomOutlet(region: .spain, name: "Örnek", url: "https://ornek.es/feed")]
+        s.theme = .black
+        s.followed = ["Van"]
+        Feeds.use(s)
+        XCTAssertTrue(Feeds.outlets(.spain).contains { $0.name == "Örnek" })
+        XCTAssertFalse(Feeds.outlets(.italy).contains { $0.name == "Örnek" })
+        Feeds.use(AppSettings())
+        XCTAssertFalse(Feeds.outlets(.spain).contains { $0.name == "Örnek" })
+        XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s)), s)
+    }
+
+    func testNightStoriesOnlyCountForAlerts() {
+        AppGroup.defaults.removeObject(forKey: "alerts.sent")
+        let st = a("Konya'da beş katlı bina çöktü, ekipler bölgede", "NTV")
+        Store.remember(st, kind: Store.quietKind)
+        XCTAssertTrue(Store.alreadySent(st))
+        XCTAssertFalse(Store.alreadySent(st, countingQuiet: false))
+        AppGroup.defaults.removeObject(forKey: "alerts.sent")
+    }
+
     func testSnapshotRoundTrip() {
         let s = Story(items: [a("Başlık", "Kaynak")])
         Store.saveSnapshot(.init(stories: [s], updated: Date(), region: .turkiye, topic: "TOP"))

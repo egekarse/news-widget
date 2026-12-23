@@ -12,6 +12,9 @@ struct SettingsView: View {
             Form {
                 Group {
                 Section("settings.general") {
+                    Picker("settings.theme", selection: $model.settings.theme) {
+                        ForEach(AppTheme.allCases, id: \.self) { Text(LocalizedStringKey("theme." + $0.rawValue)).tag($0) }
+                    }
                     Picker("settings.text_size", selection: $model.settings.textScale) {
                         Text("size.small").tag(0.88)
                         Text("size.normal").tag(1.0)
@@ -24,6 +27,11 @@ struct SettingsView: View {
                 Section {
                     NavigationLink("settings.categories") { CategoriesView() }
                     NavigationLink("settings.countries") { CountriesView() }
+                    NavigationLink { SourcesView() } label: {
+                        LabeledContent("sources.title", value: model.settings.muted.isEmpty ? "" :
+                            String(format: NSLocalizedString("sources.hidden_count", comment: ""), model.settings.muted.count))
+                    }
+                    NavigationLink { WordsView(kind: .hidden) } label: { LabeledContent("words.hidden", value: count(model.settings.mutedWords)) }
                     Toggle("settings.world_international", isOn: $model.settings.internationalWorld)
                 } header: { Text("settings.personal") }
 
@@ -31,12 +39,18 @@ struct SettingsView: View {
                     Toggle("settings.breaking", isOn: $model.settings.breaking)
                     Toggle("settings.digest", isOn: $model.settings.digest)
                     Toggle("settings.highlights", isOn: $model.settings.highlights)
+                    NavigationLink { WordsView(kind: .followed) } label: { LabeledContent("words.followed", value: count(model.settings.followed)) }
+                    Toggle("settings.quiet_nights", isOn: $model.settings.quietNights)
                     if notificationsDenied {
                         Button("settings.notifications_open") {
                             if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) }
                         }
                     }
                 } header: { Text("settings.notifications") } footer: { Text("settings.notifications_footer") }
+
+                Section {
+                    Toggle("settings.offline_daily", isOn: $model.settings.offlineDaily)
+                } header: { Text("settings.offline") } footer: { Text("settings.offline_footer") }
 
                 Section("settings.widget") {
                     Picker("settings.widget_country", selection: $model.settings.widgetCountry) {
@@ -82,6 +96,8 @@ struct SettingsView: View {
         .tint(Color("AccentColor"))
     }
 }
+
+private func count(_ list: [String]) -> String { list.isEmpty ? "" : String(list.count) }
 
 struct CategoriesView: View {
     @EnvironmentObject private var model: AppModel
@@ -175,10 +191,25 @@ struct LicensesView: View {
     }
 }
 
+private struct BlackPageKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// The "Black" theme: the dark theme on a pure black page.
+    var blackPage: Bool {
+        get { self[BlackPageKey.self] }
+        set { self[BlackPageKey.self] = newValue }
+    }
+}
+
+struct PageBackground: View {
+    @Environment(\.blackPage) private var black
+    var body: some View { black ? Color.black : Color("Paper") }
+}
+
 extension View {
     /// Gözet's page and panel colours in place of the system's greys.
     func paperList() -> some View {
-        scrollContentBackground(.hidden).background(Color("Paper").ignoresSafeArea())
+        scrollContentBackground(.hidden).background(PageBackground().ignoresSafeArea())
     }
 }
 

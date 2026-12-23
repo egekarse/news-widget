@@ -28,6 +28,21 @@ enum Breaking {
         markerRx.matches(norm(title).trimmingCharacters(in: .whitespaces))
     }
 
+    /// The word stands alone in the headline: "Van" is not in "Vandalizm", and is in "Van'da".
+    static func follows(_ title: String, _ word: String) -> Bool {
+        let term = norm(word).trimmingCharacters(in: .whitespaces)
+        guard !term.isEmpty else { return false }
+        let text = norm(title)
+        var from = text.startIndex
+        while let r = text.range(of: term, range: from..<text.endIndex) {
+            let before = r.lowerBound == text.startIndex ? nil : text[text.index(before: r.lowerBound)]
+            let after = r.upperBound == text.endIndex ? nil : text[r.upperBound]
+            if before.map({ $0.isLetter || $0.isNumber }) != true && after.map({ $0.isLetter || $0.isNumber }) != true { return true }
+            from = text.index(after: r.lowerBound)
+        }
+        return false
+    }
+
     private static let parties: Set<String> = ["mhp", "chp", "dem", "akp", "bbp", "ysp", "hdp"]
     private static let shortNames = parties.union(["tff", "abd", "bm", "ysk", "msb"])
     private static let changes: Set<String> = ["ertele", "iptal", "değişt", "seçild", "sonuçl"]

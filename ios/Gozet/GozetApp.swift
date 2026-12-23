@@ -16,12 +16,17 @@ struct GozetApp: App {
                         .task {
                             if !AppModel.demo { await Alerts.requestPermission() }
                             Alerts.schedule()
+                            Offline.schedule()
+                            model.resume()
                         }
                 } else {
                     WelcomeView()
                 }
             }
             .environmentObject(model)
+            .environment(\.blackPage, model.settings.theme == .black)
+            .onAppear { model.applyTheme() }
+            .onReceive(NotificationCenter.default.publisher(for: .gozetDaily)) { _ in model.dailyArrived() }
             .onOpenURL { model.handle($0) }
             .onReceive(NotificationCenter.default.publisher(for: .gozetOpen)) { _ in
                 if let url = AppDelegate.pending { AppDelegate.pending = nil; model.handle(url) }
@@ -30,8 +35,10 @@ struct GozetApp: App {
                 if let url = AppDelegate.pending { AppDelegate.pending = nil; model.handle(url) }
             }
             .onChange(of: phase) { _, p in
+                if p == .active, model.settings.hasAccepted { model.resume() }
                 if p == .background {
                     Alerts.schedule()
+                    Offline.schedule()
                     if model.settings.digest, case .stories(let s)? = model.feeds[model.key(model.settings.home, Topic.top)] {
                         Task { await Alerts.prepareDigest(s) }
                     }
@@ -50,6 +57,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     func application(_ app: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Alerts.register()
+        Offline.register()
         UNUserNotificationCenter.current().delegate = self
         return true
     }

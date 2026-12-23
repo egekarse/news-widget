@@ -4,7 +4,16 @@ import Foundation
 enum Feeds {
     static let userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Gozet"
 
-    static func outlets(_ r: Region) -> [Publisher] { PUBLISHERS[r] ?? [] }
+    private static let customLock = NSLock()
+    nonisolated(unsafe) private static var customByRegion: [Region: [Publisher]] = [:]
+
+    /// The reader's own outlets. Set before loading, in the app, the widget and background passes.
+    static func use(_ s: AppSettings) {
+        let map = Dictionary(grouping: s.customOutlets, by: \.region).mapValues { $0.map { Publisher(name: $0.name, url: $0.url) } }
+        customLock.withLock { customByRegion = map }
+    }
+
+    static func outlets(_ r: Region) -> [Publisher] { (PUBLISHERS[r] ?? []) + customLock.withLock { customByRegion[r] ?? [] } }
 
     private static func loc(_ r: Region) -> String {
         let p = r.params
@@ -44,7 +53,15 @@ enum Feeds {
         return URLSession(configuration: c)
     }()
 
+    #if DEBUG
+    /// For the UI test of offline reading: every download fails.
+    static let offline = ProcessInfo.processInfo.arguments.contains("-offline")
+    #else
+    static let offline = false
+    #endif
+
     static func get(_ url: String) async throws -> Data {
+        if offline { throw URLError(.notConnectedToInternet) }
         guard let u = URL(string: url) else { throw URLError(.badURL) }
         let (data, response) = try await session.data(from: u)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
@@ -174,6 +191,51 @@ enum Feeds {
         var out: [Article] = []
         for i in 0..<n { for f in feeds where i < f.count { out.append(f[i]) } }
         return distinctByLink(out)
+    }
+
+    /// The last week's stories about the followed words, newest first.
+    static func following(_ words: [String], _ r: Region) async -> [Article] {
+        let lists = await searches(words, r, window: "7d")
+        return distinctByLink(lists.flatMap(\.stories)).sorted { $0.time > $1.time }
+    }
+
+    /// One search per word, three at a time.
+    static func searches(_ words: [String], _ r: Region, window: String) async -> [(word: String, stories: [Article])] {
+        await withTaskGroup(of: (Int, [Article]).self) { group in
+            var next = 0
+            func add() {
+                guard next < words.count else { return }
+                let (i, w) = (next, words[next].replacingOccurrences(of: "\"", with: ""))
+                next += 1
+                group.addTask { (i, (try? await search(r, "\"\(w)\"", window: window)) ?? []) }
+            }
+            for _ in 0..<3 { add() }
+            var out = Array(repeating: [Article](), count: words.count)
+            while let (i, list) = await group.next() { out[i] = list; add() }
+            return zip(words, out).map { ($0, $1) }
+        }
+    }
+
+    /// The country a site most likely belongs to, for the "add an outlet" form (Setup.kt suggestedRegion).
+    static func suggestedRegion(_ input: String) -> Region? {
+        guard let host = typedHost(input) else { return nil }
+        let matches = Region.allCases.filter { r in (PUBLISHERS[r] ?? []).contains { (siteScope($0) ?? outletHost($0.url)) == host } }
+        if matches.count == 1, let r = matches.first, r != .world { return r }
+        if host.hasSuffix(".ct.tr") { return .kktc }
+        let suffix = host.split(separator: ".").last.map(String.init) ?? ""
+        if suffix == "uk" { return .uk }
+        return Region.countries.first { $0.params.gl.lowercased() == suffix }
+    }
+
+    /// "https://www.Reuters.com/world" as "reuters.com"; nil when it isn't a site address.
+    static func typedHost(_ input: String) -> String? {
+        var h = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        for p in ["https://", "http://"] where h.hasPrefix(p) { h.removeFirst(p.count) }
+        h = String(h.prefix { !"/?#:".contains($0) })
+        if h.hasPrefix("www.") { h.removeFirst(4) }
+        while h.hasSuffix(".") { h.removeLast() }
+        guard h.contains("."), !h.hasPrefix("."), h.contains(where: \.isLetter), h.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" }) else { return nil }
+        return h
     }
 
     // MARK: Publisher scope (PublisherSelection.kt)

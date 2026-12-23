@@ -11,6 +11,8 @@ struct FeedView: View {
     var body: some View {
         Group {
             switch state {
+            case .stories(let stories) where stories.isEmpty:
+                ContentUnavailableView("feed.hidden", systemImage: "eye.slash", description: Text("feed.hidden.detail"))
             case .stories(let stories):
                 List {
                     if topic == Topic.top { header }
@@ -19,12 +21,15 @@ struct FeedView: View {
                             if i == 0 && !story.picture.isEmpty { HeroCard(story: story) } else { StoryRow(story: story) }
                         }
                         .buttonStyle(.plain)
+                        .contextMenu { StoryActions(story: story) }
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
                     }
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                // The pages run under the tab bar, so the last story needs room above it.
+                .contentMargins(.bottom, 96, for: .scrollContent)
                 .refreshable { await model.load(region, topic, force: true) }
             case .failed:
                 ContentUnavailableView {

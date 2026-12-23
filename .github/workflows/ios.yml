@@ -53,9 +53,11 @@ jobs:
           TOKEN: ${{ github.token }}
         run: bash tools/publish_shots.sh
       - name: The real widget on the Home Screen
+        env:
+          TESTS: ${{ contains(github.event.head_commit.message, '[features]') && 'GozetUITests/FeatureTests' || 'GozetUITests' }}
         if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip widget]') }}
         timeout-minutes: 15
-        run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests -retry-tests-on-failure -test-iterations 2
+        run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:$TESTS -retry-tests-on-failure -test-iterations 2
       - name: Publish the Home Screen pictures
         if: always()
         env:

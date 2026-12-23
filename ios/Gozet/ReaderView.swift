@@ -6,6 +6,8 @@ struct ReaderView: View {
     @EnvironmentObject private var model: AppModel
     let story: Story
     let home: Region
+    /// Saved stories always open here, also when stories normally open in the browser.
+    var here = false
 
     @State private var shown: Article?
     @State private var result: ReadResult?
@@ -41,7 +43,7 @@ struct ReaderView: View {
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .background(Color("Paper").ignoresSafeArea())
+        .background(PageBackground().ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -53,29 +55,41 @@ struct ReaderView: View {
                 }
                 Button { safari = URL(string: article.link) } label: { Image(systemName: "safari") }
                     .accessibilityLabel(Text("reader.open_site"))
+                Button { model.toggleSaved(story) } label: { Image(systemName: model.isSaved(story.lead) ? "bookmark.fill" : "bookmark") }
+                    .accessibilityLabel(Text(model.isSaved(story.lead) ? LocalizedStringKey("saved.remove") : LocalizedStringKey("saved.save")))
                 Menu {
+                    StoryActions(story: story.with(article), inReader: true)
                     Picker("reader.text_size", selection: $model.settings.textScale) {
                         Text("size.small").tag(0.88)
                         Text("size.normal").tag(1.0)
                         Text("size.large").tag(1.15)
                         Text("size.huge").tag(1.3)
                     }
-                } label: { Image(systemName: "textformat.size") }
-                    .accessibilityLabel(Text("reader.text_size"))
-                if let url = URL(string: article.link) {
-                    ShareLink(item: url, subject: Text(article.title)) { Image(systemName: "square.and.arrow.up") }
-                }
+                    .pickerStyle(.menu)
+                } label: { Image(systemName: "ellipsis.circle") }
+                    .accessibilityLabel(Text("common.more"))
             }
         }
+        .toolbar(.hidden, for: .tabBar)
         .sheet(item: $safari) { SafariView(url: $0).ignoresSafeArea() }
         .task(id: story.id) {
-            if model.settings.openInBrowser, !GoogleLinks.isGoogle(story.lead.link) {
+            let browser = model.settings.openInBrowser && !here
+            if browser, !GoogleLinks.isGoogle(story.lead.link) {
                 safari = URL(string: story.lead.link)
             }
-            let (a, r) = await Reader.loadBest(story.lead, alternatives: Array(story.items.dropFirst()), home: home)
+            let (a, r): (Article, ReadResult)
+            if let kept = TextCache.get(story.lead.link) {
+                (a, r) = kept
+            } else {
+                (a, r) = await Reader.loadBest(story.lead, alternatives: Array(story.items.dropFirst()), home: home)
+                if case .text(let blocks) = r {
+                    TextCache.put(story.lead.link, shown: a, blocks)
+                    model.refreshReady()
+                }
+            }
             shown = a
             result = r
-            if model.settings.openInBrowser, safari == nil, GoogleLinks.isGoogle(story.lead.link) { safari = URL(string: a.link) }
+            if browser, safari == nil, GoogleLinks.isGoogle(story.lead.link) { safari = URL(string: a.link) }
         }
         .onDisappear { speech.stop() }
     }
@@ -115,7 +129,9 @@ struct ReaderView: View {
                         .textSelection(.enabled)
                 case .img(let u):
                     AsyncImage(url: URL(string: u)) { phase in
-                        if let image = phase.image { image.resizable().scaledToFit() } else { Color("Ink").opacity(0.06).frame(height: 180) }
+                        if let image = phase.image { image.resizable().scaledToFit() }
+                        // Without a connection the text stands alone, with no grey boxes.
+                        else if phase.error == nil { Color("Ink").opacity(0.06).frame(height: 180) }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     .accessibilityHidden(true)
@@ -153,6 +169,16 @@ struct ReaderView: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+}
+
+private extension Story {
+    /// The story as shown: a Google News link gives way to the outlet's own address for sharing.
+    func with(_ shown: Article) -> Story {
+        var s = self
+        if GoogleLinks.isGoogle(lead.link) || lead.title.isEmpty { s.items[0].link = shown.link }
+        if lead.title.isEmpty { s.items[0].title = shown.title }
+        return s
     }
 }
 
