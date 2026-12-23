@@ -147,7 +147,7 @@ fi
 adb shell input keyevent 4
 sleep 2
 # The account block now sits at the top of Settings.
-tap_text "Sync your saved stories" || exit 1
+tap_text "^Sign in" || exit 1
 sleep 3; shot 07d-settings-account
 if tap_text "Sign in with email"; then
   sleep 1; shot 07d-login
