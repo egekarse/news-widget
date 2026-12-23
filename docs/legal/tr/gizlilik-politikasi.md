@@ -93,7 +93,7 @@ Kişisel verileriniz, veri işleyen sıfatıyla Google LLC’ye (ABD) aktarılı
 Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğrudan cihazınızdan ilgili hizmete bağlanarak alır. Bu bağlantılarda IP adresiniz ve cihazınızın standart bağlantı bilgileri ilgili hizmete ulaşır ve bu hizmetler kendi gizlilik politikalarına tabidir:
 
 - Yayın logoları için Google’a (Google LLC) yayının alan adı iletilir. Bu istek haber bağlantısını veya başlığını içermez. Google bağlantı sırasında IP adresinizi görebilir.
-- Google Haberler (Google LLC): haber listeleri alınırken. Takip ettiğiniz konular ve bildirim için belirlediğiniz anahtar kelimeler, ilgili haberlerin bulunması için arama terimi olarak Google Haberlere iletilir.
+- Google Haberler (Google LLC): haber listeleri alınırken. Takip ettiğiniz konular, bildirim için belirlediğiniz anahtar kelimeler ve uygulama içi aramaya yazdığınız kelimeler, ilgili haberlerin bulunması için arama terimi olarak Google Haberlere iletilir. Gözet bu arama terimlerini kendi sunucularında saklamaz.
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri alınırken ve bir haber Uygulama İçi Tarayıcıda açıldığında.
 - GitHub (GitHub, Inc.): Gözet'in cihazda çalışan seslendirme modelleri indirilirken.
 - Reklam engelleme listeleri için EasyList ve AdGuard sunucularına bağlanılabilir. Telefonun seslendirme motoru seçildiğinde metin bu motora iletilir. Motor, ayarlarına göre ağ bağlantısı kullanabilir.
