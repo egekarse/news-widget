@@ -33,12 +33,12 @@ if has store; then
   launch "${TR[@]}" -demo; shot store-1-gundem 18
   launch "${TR[@]}" -demo -reader; shot store-2-okuyucu 18
   launch "${TR[@]}" -demo -topic WORLD; shot store-3-dunya 18
-  launch "${TR[@]}" -demo -categories; shot store-4-kategoriler 12
-  launch "${TR[@]}" -demo -settings; shot store-5-ayarlar 12
+  launch "${TR[@]}" -demo -tab-following; shot store-4-takip 18
+  launch "${TR[@]}" -demo -sources; shot store-5-kaynaklar 12
+  launch "${TR[@]}" -demo -categories; shot store-6-kategoriler 12
+  launch "${TR[@]}" -demo -settings; shot store-7-ayarlar 12
   launch "${TR[@]}" -demo -widget; shot check-widget 18
-  xcrun simctl ui "$SIM" appearance dark
-  launch "${TR[@]}" -demo; shot store-6-koyu-tema 18
-  xcrun simctl ui "$SIM" appearance light
+  launch "${TR[@]}" -demo -black; shot store-8-siyah-tema 18
 fi
 if has dark; then
   xcrun simctl ui "$SIM" appearance dark

@@ -34,6 +34,9 @@ struct RootView: View {
 }
 
 struct NewsView: View {
+    #if DEBUG
+    @MainActor private static var argumentsUsed = false
+    #endif
     @EnvironmentObject private var model: AppModel
     @State private var screen = Topic.top
     @State private var region: Region = Store.load().home
@@ -93,6 +96,9 @@ struct NewsView: View {
                 .environmentObject(model)
             }
             .task {
+                // Coming back from the reader runs this again: the arguments count once.
+                guard !Self.argumentsUsed else { return }
+                Self.argumentsUsed = true
                 let args = ProcessInfo.processInfo.arguments
                 if let i = args.firstIndex(of: "-topic"), i + 1 < args.count { screen = args[i + 1] }
                 if let i = args.firstIndex(of: "-outlet"), i + 1 < args.count,

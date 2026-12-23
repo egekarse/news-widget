@@ -62,7 +62,7 @@ final class AppModel: ObservableObject {
             s.acceptedAt = Date()
             if !args.contains("-keep") { LocalFiles.saved = []; LocalFiles.daily = nil; saved = []; daily = nil }
             debugScreen = ["widget", "settings", "categories", "countries", "legal", "sources"].first { args.contains("-" + $0) }
-            if args.contains("-tab-following") { s.followed = ["Merkez Bankası", "İstanbul"]; tab = .following }
+            if args.contains("-tab-following") { s.followed = ["Merkez Bankası", "TÜBİTAK"]; tab = .following }
             if args.contains("-tab-saved") { tab = .saved }
             if args.contains("-black") { s.theme = .black }
             Store.save(s)
