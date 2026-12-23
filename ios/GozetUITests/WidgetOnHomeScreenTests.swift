@@ -94,6 +94,8 @@ final class WidgetOnHomeScreenTests: XCTestCase {
             shot("09-centre")
         }
         tap(banner, "notification")
+        // In Notification Centre the first tap only opens the stack.
+        if !app.wait(for: .runningForeground, timeout: 4) { tap(banner, "notification-in-stack") }
         storyIsOpen(app, "09-opened")
     }
 
