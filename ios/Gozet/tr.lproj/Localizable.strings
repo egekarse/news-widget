@@ -12,6 +12,7 @@
 "feed.failed" = "Haberler yüklenemedi";
 "feed.failed.detail" = "İnternet bağlantını kontrol edip tekrar dene.";
 "feed.loading" = "Yükleniyor";
+"feed.now" = "az önce";
 "feed.outlets" = "+%d kaynak";
 "feed.retry" = "Tekrar dene";
 "legal.imprint" = "Künye";

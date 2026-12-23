@@ -74,6 +74,7 @@ Metinler aşağıda. Ayrıca:
 - **Keywords (100):** son dakika,gazete,manşet,widget,dünya,ekonomi,siyaset,teknoloji,spor,bilim,sağlık,haberler
 - **Promotional text (170):** Günün önemli haberleri tek sade akışta. Aynı haber tekrar etmez, başlıklar ana ekran widget'ında.
 - **Support URL:** https://gozet.web.app
+- **Ekran görüntüleri (6,9 inç, 1320 × 2868):** /mnt/project-files/gozet/app-store/ içinde altı görüntü hazır
 - **Description:**
 
 Gözet, gündemin özünü sade bir akışta sunar.

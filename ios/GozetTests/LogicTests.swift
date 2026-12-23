@@ -120,6 +120,12 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(Feeds.googleURL(.turkiye, Topic.of("s:economy")!).contains("q=ekonomi%20when%3A2d"))
     }
 
+    func testTimesAheadOfTheClockReadAsNow() {
+        XCTAssertEqual(timeAgo(nowMillis() + 5 * 60_000), timeAgo(nowMillis()))
+        XCTAssertNotEqual(timeAgo(nowMillis() - 5 * 60_000), timeAgo(nowMillis()))
+        XCTAssertEqual(timeAgo(0), "")
+    }
+
     func testSiteArticle() {
         XCTAssertEqual(SiteArticle.api("https://www.merlininkazani.com/10-dakikalik-yeni-tomb-raider-oynanis-videosu-haber-265286")?.absoluteString,
                        "https://www.merlininkazani.com/api/article/265286?includeBody=true")

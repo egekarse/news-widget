@@ -12,6 +12,7 @@
 "feed.failed" = "Couldn't load the news";
 "feed.failed.detail" = "Check your connection and try again.";
 "feed.loading" = "Loading";
+"feed.now" = "just now";
 "feed.outlets" = "+%d outlets";
 "feed.retry" = "Try again";
 "legal.imprint" = "Imprint";

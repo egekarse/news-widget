@@ -27,6 +27,7 @@ UI = {
     "feed.failed.detail": ("İnternet bağlantını kontrol edip tekrar dene.", "Check your connection and try again."),
     "feed.retry": ("Tekrar dene", "Try again"),
     "feed.loading": ("Yükleniyor", "Loading"),
+    "feed.now": ("az önce", "just now"),
     "feed.outlets": ("+%d kaynak", "+%d outlets"),
     "legal.terms": ("Kullanım koşulları", "Terms of use"),
     "legal.privacy": ("Gizlilik politikası", "Privacy policy"),

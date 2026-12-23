@@ -136,6 +136,8 @@ func nowMillis() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
 func timeAgo(_ t: Int64) -> String {
     guard t > 0 else { return "" }
+    // Some outlets date a story a few minutes ahead: never "in 5 minutes".
+    if t > nowMillis() - 60_000 { return NSLocalizedString("feed.now", comment: "") }
     let f = RelativeDateTimeFormatter()
     f.unitsStyle = .abbreviated
     return f.localizedString(for: Date(timeIntervalSince1970: TimeInterval(t) / 1000), relativeTo: Date())
