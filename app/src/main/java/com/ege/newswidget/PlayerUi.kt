@@ -1,5 +1,6 @@
 package com.ege.newswidget
 
+import kotlinx.coroutines.flow.map
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -170,7 +171,17 @@ private fun PlayerSheet(onClose: () -> Unit) {
                     Text(if (b.loading) stringResource(R.string.player_making) else clock(b.durMs), style = MaterialTheme.typography.labelSmall)
                 }
             } else {
-                Text(stringResource(R.string.player_phone_voice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // A natural voice was chosen but isn't on the phone yet: say why the phone's voice reads.
+                val chosen by remember { context.appStore.data.map { it.appSettings().voice } }.collectAsState(initial = VoiceEngine.PHONE)
+                val pack by remember(chosen) { VoicePacks.status(context, chosen) }.collectAsState(initial = VoicePacks.Status.Ready)
+                val name = stringResource(chosen.labelRes)
+                val note = when {
+                    chosen == VoiceEngine.PHONE || pack == VoicePacks.Status.Ready -> stringResource(R.string.player_phone_voice)
+                    pack == VoicePacks.Status.WaitingForWifi -> stringResource(R.string.voice_pending_wifi, name)
+                    pack is VoicePacks.Status.Downloading -> stringResource(R.string.voice_pending_player, name)
+                    else -> stringResource(R.string.voice_missing_player, name)
+                }
+                Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(12.dp))
 

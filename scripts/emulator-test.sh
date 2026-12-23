@@ -86,6 +86,14 @@ tap_text "Compact" || exit 1
 sleep 2; shot 00c-onboarding-compact
 tap_text "Balanced" || exit 1
 sleep 2
+# The fourth step: theme and listening voice, with a download button for each natural voice.
+tap_text "Next" || exit 1
+sleep 2; shot 00d-onboarding-voice
+if tap_text "Download Ekin"; then
+  sleep 2
+  tap_text "Download now" || true
+  sleep 20; shot 00e-voice-downloading
+fi
 adb shell am force-stop $PKG
 timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 25; shot 01-news
@@ -138,10 +146,19 @@ if tap_text "Times"; then
 fi
 adb shell input keyevent 4
 sleep 2
-tap_text "account"
+# The account block now sits at the top of Settings.
+tap_text "Sync your saved stories" || exit 1
 sleep 3; shot 07d-settings-account
 if tap_text "Sign in with email"; then
   sleep 1; shot 07d-login
+  # A wrong password shows the reason and no wait for the first tries.
+  tap_text "^Email$" && adb shell input text "smoke-test@example.org"
+  tap_text "^Password$" && adb shell input text "wrongpass1"
+  adb shell input keyevent BACK; sleep 1
+  tap_text "^Sign in$" || true
+  sleep 8; shot 07d-login-wrong
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  if adb exec-out cat /sdcard/ui.xml | grep -q "Try again in"; then echo "Wait shown after one wrong password"; exit 1; fi
   adb shell input keyevent BACK; sleep 2
 fi
 if tap_text "Create account"; then
@@ -165,8 +182,8 @@ if tap_text "Search settings"; then
   sleep 2; adb shell input text "theme"
   sleep 1; shot 07-search-theme
   # Tap the destination label, not the identical text in the focused search field.
-  tap_text "General"
-  sleep 2; shot 07-general
+  tap_text "Appearance"
+  sleep 2; shot 07-appearance
   adb shell input keyevent BACK; sleep 2
 fi
 adb shell input swipe 500 1600 500 400 300

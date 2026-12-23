@@ -216,7 +216,7 @@ object Morning {
         }
         parts += Part(ctx.getString(R.string.morning), ctx.getString(R.string.morning_outro))
         // The natural voice: downloaded once, on Wi-Fi, so the briefing can use it.
-        if (EmaVoice.unmetered(ctx)) Speech.ensure(ctx, s)
+        VoicePacks.resume(ctx, s.voice)
         Script(today(), parts, minutes, chosen.size, 0).also { save(ctx, it) }
     }
 

@@ -218,7 +218,7 @@
     <string name="set_topics">Categories and personalisation</string>
     <string name="set_topics_sub">Categories and muted words</string>
     <string name="set_reading">Appearance</string>
-    <string name="set_reading_sub">How stories open, pictures, reading mode</string>
+    <string name="set_reading_sub">Theme, text size, how stories open</string>
     <string name="set_audio">Listening</string>
     <string name="set_audio_sub">Speed, how much the briefing reads</string>
     <string name="set_notifications">Notifications</string>
@@ -282,7 +282,7 @@
     <string name="err_wrong_login">The email or password is wrong.</string>
     <string name="set_reading_sub2">How stories open, AI summary, ad blocking, listening</string>
     <string name="set_general">General</string>
-    <string name="set_general_sub">Language, theme, downloads and battery</string>
+    <string name="set_general_sub">Language, downloads and background</string>
     <string name="name">Name</string>
     <string name="password_new">Create a password</string>
     <string name="password_again">Password again</string>
@@ -451,7 +451,7 @@
     <string name="follow_done">Added to following</string>
     <string name="follow_word">Name or topic</string>
     <string name="sector_hint">Muting an outlet hides it across topics.</string>
-    <string name="voice_download_hint">Voice packs download over Wi-Fi.</string>
+    <string name="voice_download_hint">Natural voices download to your phone once. If you\'re not on Wi-Fi, we ask before downloading.</string>
     <string name="revisit_setup">Revisit setup and tour</string>
     <string name="tour_library">Find your saved stories here.</string>
     <string name="skip_tour">Skip</string>
@@ -468,7 +468,7 @@
     <string name="shorten_title">Collapse headline</string>
     <string name="group_feed">Your feed</string>
     <string name="group_app">App</string>
-    <string name="group_account">Account and more</string>
+    <string name="group_account">More</string>
     <string name="selected_credit">AI · %1$s</string>
     <string name="verify_owner">Verify identity</string>
     <string name="delete_google_info">Select this Google account again to verify your identity. You will confirm deletion separately.</string>
@@ -564,4 +564,22 @@
     <string name="play_update_available">A new version of Gözet is out</string>
     <string name="play_update_ready">Update downloaded</string>
     <string name="update_restart">Restart</string>
+    <string name="voice_size">%1$d MB</string>
+    <string name="voice_downloading">Downloading, %1$d%%</string>
+    <string name="voice_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="voice_failed">Download failed, try again</string>
+    <string name="voice_not_downloaded">Not downloaded</string>
+    <string name="voice_download">Download %1$s</string>
+    <string name="voice_mobile_title">Download %1$s over mobile data?</string>
+    <string name="voice_mobile_text">The voice pack is %1$d MB. You\'re not on Wi-Fi now. If you like, it downloads by itself once you\'re on Wi-Fi.</string>
+    <string name="voice_download_now">Download now</string>
+    <string name="voice_wait_wifi">Wait for Wi-Fi</string>
+    <string name="voice_pending_player">%1$s is downloading. Until it\'s ready, your phone\'s voice reads.</string>
+    <string name="voice_pending_wifi">%1$s downloads once you\'re on Wi-Fi. Until then, your phone\'s voice reads.</string>
+    <string name="pick_voice">Choose listening and look</string>
+    <string name="pick_voice_hint">Pick a voice for listening to stories. The natural voices run on your phone without internet; download one now or later in Settings. You can skip this step.</string>
+    <string name="account_sign_in_title">Sign in</string>
+    <string name="account_sign_in_sub">Sync your saved stories and settings across devices</string>
+    <string name="account_manage">Manage your account</string>
+    <string name="voice_missing_player">%1$s isn\'t on this phone yet, so your phone\'s voice reads. You can download it in Settings > Listening.</string>
 </resources>
