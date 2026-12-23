@@ -77,7 +77,7 @@ internal object Distribution {
                 refresh(context)
             }
         }
-        if (!canShow) return
+        if (!canShow || Demo.content != null) return
         val progress by Installer.progress.collectAsState()
         val ready by Installer.ready.collectAsState()
         val failed by Installer.failed.collectAsState()

@@ -57,14 +57,13 @@ tap_text "Okumaya başla"; sleep 3
 adb shell am force-stop $PKG; demo
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 25; shot 1-gundem
-adb shell input swipe 900 1100 150 1100 250; sleep 10; shot 1b-sekme
-timeout 90 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true
+adb shell am force-stop $PKG; timeout 90 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true
 sleep 8
 tap_text "Yapay zekâ özeti" && sleep 3
 tap_text "Özeti göster|Göster" ; sleep 10
 shot 2-okuyucu-ozet
 adb shell input keyevent BACK; sleep 2
-timeout 90 adb shell am start -W -n $PKG/.MainActivity --es screen settings
+adb shell am force-stop $PKG; timeout 90 adb shell am start -W -n $PKG/.MainActivity --es screen settings
 sleep 5; tap_text "^Bildirimler$"; sleep 4; shot 4-bildirim-ayarlari
 adb shell input keyevent 3; sleep 2
 timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true
@@ -76,6 +75,6 @@ sleep 45; shot 3-widget
 adb shell cmd uimode night yes; sleep 3
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 15; shot 6-koyu-tema
-timeout 90 adb shell am start -W -n $PKG/.MainActivity --es screen settings
+adb shell am force-stop $PKG; timeout 90 adb shell am start -W -n $PKG/.MainActivity --es screen settings
 sleep 5; shot 7-ayarlar-koyu
 ls -la store
