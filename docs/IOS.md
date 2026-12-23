@@ -69,58 +69,98 @@ Metinler aşağıda. Ayrıca:
 
 ## Mağaza metni · Türkçe
 
+Ege'nin 23 Aralık'ta seçtiği Play metninden uyarlandı. iPhone sürümünde olmayanlar (yapay zekâ özeti, hesap, eşitleme, duvar kâğıdı rengi) çıkarıldı. Haberlerin tekrar etmediği söylenmez.
+
 - **Name (30):** Gözet: Haber ve Gündem Özeti
-- **Subtitle (30):** Gündemin özü, ana ekranında
-- **Keywords (100):** son dakika,gazete,manşet,widget,dünya,ekonomi,siyaset,teknoloji,spor,bilim,sağlık,haberler
-- **Promotional text (170):** Günün önemli haberleri tek sade akışta. Aynı haber tekrar etmez, başlıklar ana ekran widget'ında.
+- **Subtitle (30):** Son dakika ve haber widget'ı
+- **Keywords (100):** gazete,manşet,haberler,dünya,ekonomi,siyaset,teknoloji,spor,bilim,sağlık,magazin,bildirim,kktc
+- **Promotional text (170):** Son dakika haber bildirimleri, gündem, kelime takibi ve haber widget'ı. Günün öne çıkan haberleri 200'den fazla kaynaktan tek uygulamada.
 - **Support URL:** https://gozet.web.app
-- **Ekran görüntüleri (6,9 inç, 1320 × 2868):** /mnt/project-files/gozet/app-store/ içinde sekiz görüntü hazır
-- **Description:**
+- **Ekran görüntüleri (6,9 inç, 1320 × 2868):** /mnt/project-files/gozet/app-store/ içinde dokuz görüntü hazır. Haberler, kaynak adları ve çizimler uydurmadır, gerçek yayıncı veya kişi yoktur.
+- **Description (4000):**
 
-Gözet, gündemin özünü sade bir akışta sunar.
+```
+Gündemi takip etmek için on ayrı siteyi gezmene gerek yok. Gözet, son dakika haberlerini ve günün önemli gelişmelerini 200'den fazla kaynaktan toplar. Bir olayı başka hangi kaynakların yazdığını haberin altında görür, istediğinden okursun.
 
-Gündem'de yalnızca günün önemli gelişmeleri var. Aynı haberi veren kaynaklar tek kartta toplanır, tekrar eden haberlerle uğraşmazsın. Ülkeleri ve konuları seçerek kendi akışını oluştur. Bana Özel, en çok okuduğun konu ve kaynakları öne alır.
+ÖNEMLİ BİR ŞEY OLURSA HABERİN OLUR
+• Son dakika: Birçok kaynağın aynı anda duyurduğu önemli gelişmeler
+• Günün Özeti: Öğlen ve akşam, günün öne çıkan üç haberi
+• Öne çıkanlar: Günde en fazla üç haber
+• Kelime takibi: Takımın, şehrin ya da merak ettiğin herhangi bir konu
+İstemediğin bildirimi kapatır, geceleri hepsini sessize alırsın.
 
-Ana ekran widget'ı üç boyda, seçtiğin ülke ve bölümün başlıklarını gösterir.
+GÜNDEM, KALABALIK OLMADAN
+Gündem sekmesinde o gün öne çıkan haberler var. Dünya haberlerini takip edebilir, ABD, Almanya, Birleşik Krallık ve KKTC gibi ülkeler ekleyebilirsin.
 
-Bildirimleri kendine göre ayarla:
-• Son dakika: birçok kaynağın aynı anda verdiği önemli gelişmeler
-• Günün Özeti: öğlen ve akşam günün üç önemli haberi
-• Öne çıkanlar: günde en fazla üç dikkat çeken haber
+HABERLER ANA EKRANINDA
+Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ının boyutunu, ülkesini ve bölümünü sen seçersin.
 
-Haberi kaydet, metni internetsizken de okunsun. İstersen günün ilk on haberi her gün Wi-Fi ile insin.
+SANA GÖRE BİR HABER AKIŞI
+Ekonomi, spor, teknoloji, bilim, sağlık, magazin... İlgilendiğin konuları ve güvendiğin kaynakları seç, istersen kendi kaynağını ekle. Görmek istemediğin kaynakları ve kelimeleri gizle. Bana Özel sekmesi, okudukça sana daha uygun haberler getirir.
 
-İstediğin kaynağı kapat, kendi kaynağını ekle. Takip ettiğin isim ve konular tek listede toplanır, görmek istemediğin kelimeler gizlenir.
+RAHAT OKU, İSTERSEN DİNLE
+Okuma modu sayfadaki kalabalığı kaldırır, geriye haber kalır. Yazı boyutunu ayarla, koyu ya da siyah temaya geç, haberi sesli dinle. Kaydettiğin haberleri internet yokken de okuyabilirsin.
 
-Okuyucuda haberi sade biçimde oku, yazı boyutunu ayarla veya sesli dinle. Açık, koyu ve siyah temadan birini seç. Ücretli içeriklerde yalnızca yayıncının ücretsiz sunduğu kısım gösterilir.
+SIK SORULANLAR
 
-Gözet ücretsizdir, reklam içermez, hesap istemez ve verilerini toplamaz.
+Gözet nedir?
+Gözet, Türkiye ve dünya haberlerini farklı kaynaklardan bir araya getiren ve ana ekran widget'ı sunan bir haber uygulamasıdır.
+
+Haberleri Gözet mi yazıyor?
+Hayır. Haberler yayıncılara aittir. Her haberin kaynağı yazar, haberin aslını kaynağın kendi sitesinde açabilirsin.
+
+Üye olmam gerekiyor mu?
+Hayır. Uygulamayı kurup hemen okumaya başlayabilirsin. Ayarların ve kaydettiğin haberler telefonunda kalır.
+
+Ücretli haberleri okuyabilir miyim?
+Abonelik isteyen haberlerde yalnızca yayıncının herkese açtığı bölüm görünür.
+
+Önerilerini aegeanworks.studio@gmail.com adresine yazabilirsin. Gözet, Aegean Works tarafından Türkiye'de geliştiriliyor.
+```
 
 ## Store listing · English
 
 - **Name (30):** Gözet: News Digest & Headlines
-- **Subtitle (30):** The gist, on your Home Screen
-- **Keywords (100):** breaking,newspaper,widget,world,economy,politics,technology,sports,science,health,turkey
-- **Description:**
+- **Subtitle (30):** Breaking news and a widget
+- **Keywords (100):** newspaper,world,economy,politics,technology,sports,science,health,turkey,alerts,reader,offline
+- **Promotional text (170):** Breaking news alerts, top stories, followed topics and a Home Screen widget. The day's main news from more than 200 outlets in one app.
+- **Description (4000):**
 
-Gözet brings you the gist of the news in a clean feed.
+```
+You don't need ten sites to follow the news. Gözet gathers breaking news and the day's main stories from more than 200 outlets. Under a story you can see which other outlets carry it and read the one you like.
 
-Top stories shows only the day's important news. Outlets carrying the same story share one card, so you don't wade through repeats. Pick countries and topics to build your own feed. For You puts the topics and outlets you read most first.
-
-The Home Screen widget comes in three sizes and shows headlines from the country and section you choose.
-
-Choose your notifications:
+KNOW WHEN SOMETHING IMPORTANT HAPPENS
 • Breaking news: major developments many outlets report at once
 • Gözet Daily: the day's top three stories at noon and in the evening
-• Highlights: up to three notable stories a day
+• Highlights: up to three stories a day
+• Followed words: your team, your city or any topic you care about
+Turn off the alerts you don't want, and silence them all at night.
 
-Save a story and read its text offline. If you like, the day's top ten stories download over Wi-Fi every day.
+TOP STORIES WITHOUT THE CLUTTER
+Top stories shows the day's main news. Follow world news too, and add countries such as the US, Germany, the UK and Northern Cyprus.
 
-Turn off any source or add your own. Names and topics you follow get their own list, and words you mute stay out.
+NEWS ON YOUR HOME SCREEN
+See the headlines as soon as you unlock your phone. Choose the widget's size, country and section.
 
-Read stories in a clean reader, adjust the text size or listen to them. Pick the light, dark or black theme. Paywalled stories only show what the publisher offers for free.
+A FEED THAT SUITS YOU
+Pick the topics you care about and the outlets you trust, or add your own. Hide outlets and words you don't want to see. For You brings more fitting stories as you read.
 
-Gözet is free, has no ads, needs no account and doesn't collect your data.
+READ COMFORTABLY, OR LISTEN
+The reader leaves just the story. Set the text size, switch to the dark or black theme, or listen. Saved stories open without a connection.
+
+FREQUENTLY ASKED
+
+Does Gözet write the news?
+No. Stories belong to their publishers. Each one names its outlet, and you can open the original on the outlet's own site.
+
+Do I need an account?
+No. Install the app and start reading. Your settings and saved stories stay on your phone.
+
+Can I read paywalled stories?
+For stories that need a subscription, only the part the publisher offers to everyone is shown.
+
+Send your suggestions to aegeanworks.studio@gmail.com. Gözet is made in Türkiye by Aegean Works.
+```
 
 ## Android'de olup iPhone'da olmayanlar
 
