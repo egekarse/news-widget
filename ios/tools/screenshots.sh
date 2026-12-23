@@ -43,6 +43,8 @@ if has store; then
   touch /tmp/store-widget
   LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests/StoreWidgetTests -retry-tests-on-failure -test-iterations 2
   rm -f /tmp/store-widget
+  # The test runner's own icon would show on the Home Screen.
+  xcrun simctl listapps "$SIM" | grep -o 'com[A-Za-z.]*xctrunner' | sort -u | while read -r r; do xcrun simctl uninstall "$SIM" "$r"; done
   xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array tr
   xcrun simctl spawn "$SIM" defaults write -g AppleLocale tr_TR
   xcrun simctl shutdown "$SIM"; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b >/dev/null
