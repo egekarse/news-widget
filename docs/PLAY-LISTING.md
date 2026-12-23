@@ -69,21 +69,27 @@ Gözet is free and has no ads. You can start without an account.
 - Dijital satın alma: Hayır.
 - Sınırsız internet erişimi: Evet, uygulama içi tarayıcı haber sitelerini açar.
 
-### Veri güvenliği formu için yanıt önerisi
+### Veri güvenliği formu (23 Aralık 2026, koda ve gizlilik politikasına göre kontrol edildi)
 
-Formu doldurmadan önce [LEGAL-AUDIT.md](LEGAL-AUDIT.md) bölüm 6'daki tabloyu ve avukat görüşünü esas al. Kısa özet:
+Hiçbir veri türü "paylaşılan" olarak işaretlenmez: Firebase hizmet sağlayıcıdır; Google Haberler'e giden arama terimleri kullanıcının kendi başlattığı arama ve takip ettiği kelimeler içindir. Aktarımda şifreleme: Evet. Silme: uygulama içinde ve https://gozet.web.app/hesap-silme üzerinden.
 
-| Veri türü | Toplanıyor mu | Neden | Zorunlu mu |
+| Veri türü | Toplanıyor mu | Amaç | Zorunlu mu |
 |---|---|---|---|
-| Ad, e-posta, kullanıcı kimliği | Evet, yalnız hesap açılırsa | Hesap yönetimi | İsteğe bağlı |
-| Uygulama etkileşimi ve tercihler (kaydedilen haberler, ayarlar, ilgi puanları) | Evet, yalnız hesap açılırsa eşitlenir | Uygulama işlevi, kişiselleştirme | İsteğe bağlı |
-| Kullanıcı iletisi (geri bildirim formu) | Evet, gönderilirse | Destek | İsteğe bağlı |
-| Cihaz veya diğer kimlikler (Firebase kurulum kimliği, App Check) | Evet | Güvenlik, dolandırıcılık önleme | Zorunlu |
-| Konum, rehber, fotoğraf, mikrofon, finans, sağlık | Hayır | | |
+| Ad, e-posta | Evet, yalnız hesap açılırsa | Hesap yönetimi | İsteğe bağlı |
+| Kullanıcı kimlikleri | Evet, yalnız hesap açılırsa | Hesap yönetimi, uygulama işlevi | İsteğe bağlı |
+| Uygulama etkileşimleri (kaydedilen haberler, ayarlar, ilgi puanları) | Evet, yalnız hesap açılırsa eşitlenir | Uygulama işlevi, kişiselleştirme | İsteğe bağlı |
+| Uygulama içi arama geçmişi (aranan kelime, takip edilen ve bildirim kelimeleri) | Evet, Google Haberler'e arama terimi olarak gider; Gözet saklamaz | Uygulama işlevi | İsteğe bağlı |
+| Diğer kullanıcı içeriği (geri bildirim iletisi) | Evet, gönderilirse; 12 ay saklanır | Uygulama işlevi | İsteğe bağlı |
+| Cihaz veya diğer kimlikler (Firebase kurulum kimliği, App Check / Play Integrity) | Evet | Güvenlik, uygulama işlevi | Zorunlu |
+| Konum, rehber, fotoğraf, mikrofon, finans, sağlık, tanılama, reklam kimliği | Hayır | | |
 
-- Paylaşım: Yok. Firebase hizmet sağlayıcıdır; Gemini'ye yalnızca haber metni gider, kullanıcı verisi gitmez. Reklam ya da satış amaçlı paylaşım yok.
-- Aktarımda şifreleme: Evet (HTTPS).
-- Silme talebi: Evet, uygulama içinde ve web sayfası üzerinden.
+- Yapay zekâ özetleri: Gemini'ye yalnızca haberin metni gider, kullanıcıya ait veri gitmez; bu yüzden formda ayrı bir satır yok.
+- Başlık çevirisi: bu sürümde yok (ML Kit derlemeden çıkarıldı), cihaz dışına bir şey göndermiyor.
+- Tanılama: Crashlytics ve Analytics yok.
+
+### Uygulama erişimi
+
+"Uygulamanın tamamı ya da bir kısmı kısıtlı" seçilir. Hesap özellikleri (eşitleme, hesap silme) için inceleme ekibine bir test hesabı verilir: e-posta ve şifre yalnızca Play Console'daki forma yazılır, hiçbir dosyaya veya mesaja yazılmaz. Haber akışı, okuyucu ve widget hesap olmadan çalışır.
 
 ## Görseller
 

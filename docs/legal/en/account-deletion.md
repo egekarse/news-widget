@@ -9,7 +9,7 @@ This page explains how you can delete your Gözet Account and the data linked to
 ## Deleting from the Gözet app
 
 1. Open Gözet.
-2. Go to Settings > Account.
+2. Open Settings and tap your account at the top (your name or email). In earlier versions this is under Settings > Account.
 3. Tap **Delete my account**.
 4. Verify your identity. Deletion only begins when you tap **Delete** on the next screen.
 

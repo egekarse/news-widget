@@ -39,6 +39,8 @@ require(playAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) &&
 
 android {
     namespace = "com.ege.newswidget"
+    // The Play bundle workflow passes the runner's NDK so native libraries can be stripped and their symbols kept.
+    providers.gradleProperty("ndkVersion").orNull?.let { ndkVersion = it }
     compileSdk = 36
 
     defaultConfig {
@@ -92,6 +94,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Play uses these to read native crash reports. Libraries shipped already stripped add nothing.
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
         // GitHub has release-mode rendering but keeps the updater.
         create("github") {

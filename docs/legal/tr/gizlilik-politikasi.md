@@ -93,7 +93,7 @@ Kişisel verileriniz, veri işleyen sıfatıyla Google LLC’ye (ABD) aktarılı
 Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğrudan cihazınızdan ilgili hizmete bağlanarak alır. Bu bağlantılarda IP adresiniz ve cihazınızın standart bağlantı bilgileri ilgili hizmete ulaşır ve bu hizmetler kendi gizlilik politikalarına tabidir:
 
 - Yayın logoları için Google’a (Google LLC) yayının alan adı iletilir. Bu istek haber bağlantısını veya başlığını içermez. Google bağlantı sırasında IP adresinizi görebilir.
-- Google Haberler (Google LLC): haber listeleri alınırken. Takip ettiğiniz konular ve bildirim için belirlediğiniz anahtar kelimeler, ilgili haberlerin bulunması için arama terimi olarak Google Haberlere iletilir.
+- Google Haberler (Google LLC): haber listeleri alınırken. Takip ettiğiniz konular, bildirim için belirlediğiniz anahtar kelimeler ve uygulama içi aramaya yazdığınız kelimeler, ilgili haberlerin bulunması için arama terimi olarak Google Haberlere iletilir. Gözet bu arama terimlerini kendi sunucularında saklamaz.
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri alınırken ve bir haber Uygulama İçi Tarayıcıda açıldığında.
 - GitHub (GitHub, Inc.): Gözet'in cihazda çalışan seslendirme modelleri indirilirken.
 - Reklam engelleme listeleri için EasyList ve AdGuard sunucularına bağlanılabilir. Telefonun seslendirme motoru seçildiğinde metin bu motora iletilir. Motor, ayarlarına göre ağ bağlantısı kullanabilir.
@@ -190,7 +190,7 @@ iletebilirsiniz. Başvuru formu https://gozet.web.app/kvkk-basvuru adresindedir.
 
 16.4. Başvurunuzun reddedilmesi, verilen cevabın yetersiz bulunması veya süresinde cevap verilmemesi hâlinde; cevabı öğrendiğiniz tarihten itibaren 30 gün ve her hâlde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz.
 
-16.5. Hesabınızı ve Senkronize Verilerinizi başvuru yapmadan Gözet'te Ayarlar > Hesap > Hesabımı sil yoluyla kendiniz silebilirsiniz.
+16.5. Hesabınızı ve Senkronize Verilerinizi başvuru yapmadan Gözet'te Ayarlar'ın en üstündeki hesabınıza dokunup Hesabımı sil seçeneğiyle (eski sürümlerde Ayarlar > Hesap > Hesabımı sil) kendiniz silebilirsiniz.
 
 ## 17. Yürürlük ve güncelleme
 

@@ -92,10 +92,10 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
                         Wordmark()
-                        Text("${step + 1} / 3", style = MaterialTheme.typography.labelLarge,
+                        Text("${step + 1} / 4", style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    val titles = listOf(R.string.welcome_title, R.string.pick_sources, R.string.pick_style)
+                    val titles = listOf(R.string.welcome_title, R.string.pick_sources, R.string.pick_style, R.string.pick_voice)
                     Text(stringResource(titles[step]), style = MaterialTheme.typography.headlineSmall)
                     when (step) {
                     0 -> {
@@ -142,6 +142,18 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                             }
                         }
                     }
+                    3 -> {
+                        Hint(stringResource(R.string.pick_voice_hint))
+                        PreferenceGroup {
+                            PreferenceChoice(stringResource(R.string.theme), AppThemeMode.entries, s.theme,
+                                { stringResource(it.labelRes) }) { v -> edit { it.copy(theme = v) } }
+                        }
+                        PreferenceGroup {
+                            SectionTitle(stringResource(R.string.voice_title))
+                            VoiceChoices(s.voice) { voice -> edit { it.copy(voice = voice) } }
+                            Hint(stringResource(R.string.voice_download_hint))
+                        }
+                    }
                     }
                 } }
                 androidx.compose.material3.HorizontalDivider()
@@ -149,9 +161,9 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) TextButton(onClick = { step-- }) { Text(stringResource(R.string.back)) }
                     Button(enabled = !requesting, onClick = {
-                        if (step < 2) step++ else startReading()
+                        if (step < 3) step++ else startReading()
                     }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
-                        Text(stringResource(if (step == 2) R.string.start_reading else R.string.next))
+                        Text(stringResource(if (step == 3) R.string.start_reading else R.string.next))
                     }
                 }
             }

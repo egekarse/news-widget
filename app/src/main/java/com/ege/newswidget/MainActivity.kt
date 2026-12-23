@@ -207,6 +207,8 @@ class MainActivity : ComponentActivity() {
             val settings by flow.collectAsState(initial = null)
             settings?.let { s ->
                 Feeds.custom = remember(s.customOutlets) { s.customMap() }
+                // A natural voice that is selected but not on the phone (a reinstall) comes back on Wi-Fi.
+                LaunchedEffect(s.voice, s.onboarded) { if (s.onboarded) VoicePacks.resume(applicationContext, s.voice) }
                 AdBlock.enabled = s.adBlock
                 AiSummary.enabled = s.aiSummary
                 Interests.enabled = s.personalize
@@ -645,6 +647,20 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
         LaunchedEffect(waitUntil) { while (System.currentTimeMillis() < waitUntil) { kotlinx.coroutines.delay(1000); now = System.currentTimeMillis() } }
         val waiting = now < waitUntil
         fun cooled(block: suspend () -> Unit) { waitUntil = System.currentTimeMillis() + 30_000; now = System.currentTimeMillis(); runEmail(creating, block) }
+        // Password sign-in: five tries a minute without waiting, then only until the oldest try is a minute old.
+        val signIns = remember { AttemptWindow() }
+        // Only failed tries count, so a correct password never shows a wait.
+        fun limited(block: suspend () -> Unit) {
+            busy = true; note = null
+            scope.launch {
+                runCatching { block() }.onFailure { e ->
+                    note = context.getString(Account.reason(e))
+                    val t = System.currentTimeMillis()
+                    signIns.record(t); now = t; waitUntil = t + signIns.waitFor(t)
+                }
+                busy = false
+            }
+        }
         if (emailOpen) {
             if (!finishing) TextButton(enabled = !busy, onClick = { emailOpen = false; note = null; password = ""; again = "" }) {
                 Text(stringResource(R.string.account_methods))
@@ -708,10 +724,10 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
                 }
                 Button(enabled = ready, modifier = Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 52.dp), onClick = {
                     if (creating) cooled { Account.sendRegistration(context, email) }
-                    else cooled { Account.signInEmail(context, email, password) }
+                    else limited { Account.signInEmail(context, email, password) }
                 }) { Text(stringResource(if (creating) R.string.send_link else R.string.sign_in)) }
             }
-            if (waiting) {
+            if (waiting && !busy) {
                 val seconds = ((waitUntil - now + 999) / 1000).toInt()
                 Hint(androidx.compose.ui.res.pluralStringResource(R.plurals.wait_seconds, seconds, seconds))
             }
@@ -726,10 +742,6 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
         }
         if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
         note?.let { Hint(it) }
-        if (!creating || !emailOpen) {
-            Spacer(Modifier.height(12.dp))
-            DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
-        }
     } else {
         PreferenceGroup {
             Row(Modifier.fillMaxWidth().padding(vertical = 16.dp),
@@ -754,8 +766,6 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
         }
         if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
         note?.let { Hint(it) }
-        Spacer(Modifier.height(12.dp))
-        DocumentList(Legal.TERMS, Legal.NOTICE, Legal.PRIVACY)
         if (Account.deletionPending(context)) Hint(stringResource(R.string.delete_pending))
         TextButton(enabled = !busy, onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
             Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error)
@@ -2291,6 +2301,9 @@ private fun AppSettingsScreen(
                 }
                 if (page == "READING") {
                     PreferenceGroup {
+                        PreferenceChoice(stringResource(R.string.theme), AppThemeMode.entries, s.theme,
+                            { stringResource(it.labelRes) }) { v -> edit { it.copy(theme = v) } }
+                        PreferenceDivider()
                         AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } }
                         PreferenceDivider()
                         LayoutPreview(s)
@@ -2337,7 +2350,7 @@ private fun AppSettingsScreen(
                         VoiceChoices(s.voice) { voice ->
                             scope.launch {
                                 context.editApp { it.copy(voice = voice) }
-                                if (voice != VoiceEngine.PHONE) Speech.scheduleDownload(context)
+                                if (voice != VoiceEngine.PHONE) VoicePacks.download(context, voice, mobileData = false)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
@@ -2354,16 +2367,11 @@ private fun AppSettingsScreen(
                 }
                 if (page == "NOTIFICATIONS") NotificationSettings(s) { edit(it) }
                 if (page == "GENERAL") {
-                    PreferenceGroup {
-                        if (Build.VERSION.SDK_INT >= 33) {
-                            val lang = appLanguage(context).take(2)
-                            PreferenceChoice(stringResource(R.string.language), listOf("", "en", "tr"), lang,
-                                { if (it.isEmpty()) stringResource(R.string.lang_phone) else if (it == "en") "English" else "Türkçe" }
-                            ) { setAppLanguage(context, it) }
-                            PreferenceDivider()
-                        }
-                        PreferenceChoice(stringResource(R.string.theme), AppThemeMode.entries, s.theme,
-                            { stringResource(it.labelRes) }) { v -> edit { it.copy(theme = v) } }
+                    if (Build.VERSION.SDK_INT >= 33) PreferenceGroup {
+                        val lang = appLanguage(context).take(2)
+                        PreferenceChoice(stringResource(R.string.language), listOf("", "en", "tr"), lang,
+                            { if (it.isEmpty()) stringResource(R.string.lang_phone) else if (it == "en") "English" else "Türkçe" }
+                        ) { setAppLanguage(context, it) }
                     }
                     val power = remember { context.getSystemService(PowerManager::class.java) }
                     var unlimited by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
@@ -2481,7 +2489,6 @@ private val settingsGroups = listOf(
         "GENERAL" to R.string.set_general,
     ),
     R.string.group_account to listOf(
-        "ACCOUNT" to R.string.set_account,
         "ABOUT" to R.string.set_about,
         "FEEDBACK" to R.string.feedback_title,
     ),
@@ -2492,7 +2499,7 @@ private val aboutRows = listOfNotNull(
     "LEGAL" to R.string.legal_title,
     "LICENSES" to R.string.licenses,
 )
-private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + listOfNotNull(("PREMIUM" to R.string.ad_free_title).takeIf { monetization != null })).toMap()
+private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + ("ACCOUNT" to R.string.set_account) + listOfNotNull(("PREMIUM" to R.string.ad_free_title).takeIf { monetization != null })).toMap()
 
 /** Animate only the incoming surface so outgoing screens cannot keep collecting or handling back. */
 @Composable
@@ -2527,12 +2534,46 @@ private fun SettingsMenu(onOpen: (String) -> Unit) {
             }
         }
     }
+    AccountSummary { onOpen("ACCOUNT") }
     settingsGroups.forEach { (group, pages) ->
         Text(stringResource(group), Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp),
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
         val available = if (testDistribution || BuildConfig.FEEDBACK_DEPLOYMENT.isNotBlank()) pages
             else pages.filterNot { it.first == "FEEDBACK" }
         SettingsRows(available, onOpen)
+    }
+}
+
+/** The account at the top of Settings: who is signed in and when it last synced, or a way to sign in. */
+@Composable
+private fun AccountSummary(onOpen: () -> Unit) {
+    val user by Account.user.collectAsState()
+    val synced by Account.lastSync.collectAsState()
+    val u = user
+    Surface(onClick = onOpen, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                Icon(painterResource(R.drawable.ic_person), null, Modifier.padding(10.dp).size(22.dp),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (u == null) {
+                    Text(stringResource(R.string.account_sign_in_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.account_sign_in_sub), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Text(u.name.ifBlank { u.email }, style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    val sync = if (synced > 0) stringResource(R.string.last_synced,
+                        java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(synced)))
+                        else stringResource(R.string.account_manage)
+                    Text(sync, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

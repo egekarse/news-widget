@@ -33,22 +33,48 @@ internal fun VoiceChoices(selected: VoiceEngine, select: (VoiceEngine) -> Unit) 
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    var askMobile by remember { mutableStateOf<VoiceEngine?>(null) }
+    askMobile?.let { voice ->
+        AppAlertDialog(
+            onDismissRequest = { askMobile = null },
+            title = { Text(stringResource(R.string.voice_mobile_title, stringResource(voice.labelRes))) },
+            text = { Text(stringResource(R.string.voice_mobile_text, VoicePacks.megabytes(voice))) },
+            confirmButton = {
+                TextButton(onClick = { VoicePacks.download(ctx, voice, mobileData = true); askMobile = null }) {
+                    Text(stringResource(R.string.voice_download_now))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { VoicePacks.download(ctx, voice, mobileData = false); askMobile = null }) {
+                    Text(stringResource(R.string.voice_wait_wifi))
+                }
+            },
+        )
+    }
     VoiceEngine.entries.forEach { voice ->
         val active = voice == playing
         val label = stringResource(voice.labelRes)
-        val size = when (voice) {
-            VoiceEngine.YAZGI -> YazgiFiles.MEGABYTES
-            VoiceEngine.EMA -> 35
-            VoiceEngine.PHONE -> null
-        }
+        val status by remember(voice) { VoicePacks.status(ctx, voice) }
+            .collectAsState(initial = if (VoicePacks.ready(ctx, voice)) VoicePacks.Status.Ready else VoicePacks.Status.Missing)
         Row(Modifier.fillMaxWidth().heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).selectable(voice == selected, role = Role.RadioButton) { select(voice) }
                 .heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(selected = voice == selected, onClick = null, modifier = Modifier.padding(12.dp))
                 Column {
                     Text(label, style = MaterialTheme.typography.titleMedium)
-                    if (size != null) Text("$size MB", style = MaterialTheme.typography.bodySmall,
+                    if (voice != VoiceEngine.PHONE) Text(voiceStatus(voice, status), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (voice != VoiceEngine.PHONE) when (val st = status) {
+                VoicePacks.Status.Ready -> Icon(painterResource(R.drawable.ic_check_circle),
+                    stringResource(R.string.voice_ready), Modifier.padding(12.dp), tint = MaterialTheme.colorScheme.primary)
+                is VoicePacks.Status.Downloading -> CircularProgressIndicator(progress = { st.percent / 100f },
+                    modifier = Modifier.padding(12.dp).size(24.dp), strokeWidth = 3.dp)
+                else -> IconButton(onClick = {
+                    if (EmaVoice.unmetered(ctx)) VoicePacks.download(ctx, voice, mobileData = false) else askMobile = voice
+                }) {
+                    Icon(painterResource(R.drawable.ic_download), stringResource(R.string.voice_download, label))
                 }
             }
             FilledTonalIconButton(onClick = {
@@ -110,4 +136,17 @@ internal fun VoiceChoices(selected: VoiceEngine, select: (VoiceEngine) -> Unit) 
             tts?.shutdown()
         }
     }
+}
+
+@Composable
+private fun voiceStatus(voice: VoiceEngine, status: VoicePacks.Status): String {
+    val size = stringResource(R.string.voice_size, VoicePacks.megabytes(voice))
+    val state = when (status) {
+        VoicePacks.Status.Ready -> stringResource(R.string.voice_ready)
+        is VoicePacks.Status.Downloading -> stringResource(R.string.voice_downloading, status.percent)
+        VoicePacks.Status.WaitingForWifi -> stringResource(R.string.voice_waiting_wifi)
+        VoicePacks.Status.Failed -> stringResource(R.string.voice_failed)
+        VoicePacks.Status.Missing -> stringResource(R.string.voice_not_downloaded)
+    }
+    return "$size · $state"
 }

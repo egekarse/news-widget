@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * Picks the voice that reads a text and splits texts into the pieces that are made one after another, so playback
@@ -66,28 +67,48 @@ object Speech {
     /** The breath after a piece: longer after a full stop. */
     fun pauseAfter(piece: String) = if (piece.trimEnd().lastOrNull() in listOf('.', '!', '?', '…')) 0.35f else 0.2f
 
-    /** Downloads the chosen natural voice (and EMA as the lighter fallback) once, on Wi-Fi. */
-    fun scheduleDownload(ctx: Context) {
-        val req = OneTimeWorkRequestBuilder<VoiceDownloadWorker>()
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).setRequiresStorageNotLow(true).build())
-            .build()
-        WorkManager.getInstance(ctx).enqueueUniqueWork("voice-download", ExistingWorkPolicy.KEEP, req)
-    }
-
-    suspend fun ensure(ctx: Context, s: AppSettings) {
-        if (s.voice == VoiceEngine.PHONE) return
-        runCatching { EmaVoice.ensure(ctx) }
-        if (s.voice == VoiceEngine.YAZGI) runCatching { YazgiVoice.ensure(ctx) }
+    /** Downloads the selected natural voice once, on Wi-Fi. */
+    fun scheduleDownload(ctx: Context, voice: VoiceEngine? = null) {
+        val chosen = voice ?: return
+        VoicePacks.download(ctx, chosen, mobileData = false)
     }
 }
 
 class VoiceDownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
-        if (!Decisions.current(applicationContext)) return Result.success()
-        val s = applicationContext.appStore.data.first().appSettings()
-        Speech.ensure(applicationContext, s)
-        val done = s.voice == VoiceEngine.PHONE ||
-            (EmaVoice.ready(applicationContext) && (s.voice != VoiceEngine.YAZGI || YazgiVoice.ready(applicationContext)))
-        return if (done || runAttemptCount >= 3) Result.success() else Result.retry()
+        val voice = inputData.getString(VOICE)?.let { name -> VoiceEngine.entries.firstOrNull { it.name == name } }
+            ?: applicationContext.appStore.data.first().appSettings().voice
+        // An automatic download waits for the person's agreement; a download they started is their own choice.
+        if (!inputData.getBoolean(CHOSEN, false) && !Decisions.current(applicationContext)) return Result.retry()
+        if (voice == VoiceEngine.PHONE) return Result.success()
+        // The download reports bytes from its own thread; progress goes to WorkManager twice a second.
+        val bytes = java.util.concurrent.atomic.AtomicLong(0L)
+        val report: (Long) -> Unit = { done -> bytes.set(done) }
+        val ok = kotlinx.coroutines.coroutineScope {
+            val ticker = launch {
+                while (true) {
+                    setProgress(androidx.work.workDataOf(DONE to bytes.get()))
+                    kotlinx.coroutines.delay(500)
+                }
+            }
+            val done = when (voice) {
+                VoiceEngine.YAZGI -> YazgiVoice.ensure(applicationContext, report)
+                VoiceEngine.EMA -> EmaVoice.ensure(applicationContext, report)
+                VoiceEngine.PHONE -> true
+            }
+            ticker.cancel()
+            done
+        }
+        return when {
+            ok -> Result.success()
+            runAttemptCount >= 3 -> Result.failure()
+            else -> Result.retry()
+        }
+    }
+
+    companion object {
+        const val VOICE = "voice"
+        const val CHOSEN = "chosen"
+        const val DONE = "done"
     }
 }

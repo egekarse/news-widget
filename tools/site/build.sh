@@ -1,4 +1,5 @@
 #!/bin/sh
+export LC_ALL=C.UTF-8 LANG=C.UTF-8
 # Builds the public legal pages for gozet.web.app from docs/legal (the same texts the app ships).
 # Usage: sh tools/site/build.sh   (needs pandoc). Output goes to hosting/public; deploy is Ege's step.
 set -eu
@@ -24,3 +25,4 @@ page en imprint en/kunye "Gözet Imprint"
 mkdir -p "$out/gizlilik" "$out/en/gizlilik"
 printf '%s\n' '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/legal.css"><title>Gözet Gizlilik Politikası arşivi</title></head><body><main><h1>Önceki sürümler</h1><p>Gizlilik Politikasının şu an yürürlükte olan sürümü ilk sürümdür. <a href="/gizlilik">Güncel sürüm</a></p></main></body></html>' > "$out/gizlilik/arsiv.html"
 printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/legal.css"><title>Gözet Privacy Policy archive</title></head><body><main><h1>Earlier versions</h1><p>The Privacy Policy now in force is the first version. <a href="/en/gizlilik">Current version</a></p></main></body></html>' > "$out/en/gizlilik/arsiv.html"
+mkdir -p hosting/auth/.well-known && cp "$out/.well-known/assetlinks.json" hosting/auth/.well-known/assetlinks.json

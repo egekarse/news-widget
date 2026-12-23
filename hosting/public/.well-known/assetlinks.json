@@ -1,10 +1,17 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.ege.newswidget",
-    "sha256_cert_fingerprints": [
-      "C8:1A:07:FE:FD:D7:76:8C:5C:70:0C:A8:19:91:96:AE:E4:8B:F3:99:DC:9C:20:21:80:C8:39:CA:14:84:2A:58"
-    ]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ege.newswidget",
+      "sha256_cert_fingerprints": [
+        "C8:1A:07:FE:FD:D7:76:8C:5C:70:0C:A8:19:91:96:AE:E4:8B:F3:99:DC:9C:20:21:80:C8:39:CA:14:84:2A:58",
+        "F6:02:BE:EC:07:70:53:1E:EA:37:0A:DE:28:90:1D:A9:F6:67:5C:B0:D1:63:9F:2D:58:7E:28:A0:49:53:CB:1E",
+        "12:89:0F:2A:A3:AD:80:E1:44:91:61:A4:4B:62:B2:20:37:7A:76:FF:27:E5:76:25:E3:A6:7F:7A:95:E8:D5:83",
+        "F1:CC:16:89:18:EB:51:66:A3:61:A7:EF:7C:6F:1F:AA:E5:EF:EE:BD:50:C7:E9:25:3F:C4:CA:21:9E:A7:7D:B8"
+      ]
+    }
   }
-}]
+]

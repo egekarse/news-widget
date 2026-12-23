@@ -95,7 +95,7 @@ Your personal data is transferred to Google LLC (USA), acting as data processor.
 Gözet retrieves news and files by connecting directly from your device to the relevant service, not through the Developer's server. In these connections, your IP address and your device's standard connection information reach the relevant service, and these services are subject to their own privacy policies:
 
 - To retrieve publisher icons, Gözet sends the publisher domain to Google (Google LLC). This request does not include the story URL or headline. Google can see your IP address when you connect.
-- Google News (Google LLC): when news lists are retrieved. The topics you follow and the keywords you specify for notifications are passed to Google News as search terms so that the relevant news can be found.
+- Google News (Google LLC): when news lists are retrieved. The topics you follow, the keywords you specify for notifications and the words you type into the in-app search are passed to Google News as search terms so that the relevant news can be found. Gözet does not store these search terms on its own servers.
 - Source websites: when news lists, images and news texts are retrieved and when a news item is opened in the In-App Browser.
 - GitHub (GitHub, Inc.): when the voice models that run on the device are downloaded for Gözet.
 - The browser may retrieve filter lists from EasyList and AdGuard. If the phone’s speech engine is used, it receives the text and may use a network connection depending on its settings.
@@ -190,7 +190,7 @@ The application form is available at https://gozet.web.app/en/kvkk-basvuru.
 
 16.4. If your application is rejected, the response given is found insufficient or no response is given in time, you may lodge a complaint with the Personal Data Protection Board within 30 days of the date on which you learn of the response and, in any event, within 60 days of the date of application.
 
-16.5. You can delete your Account and Synced Data yourself, without submitting an application, in Gözet via Settings > Account > Delete my account.
+16.5. You can delete your Account and Synced Data yourself, without submitting an application, in Gözet by tapping your account at the top of Settings and choosing Delete my account (in earlier versions, Settings > Account > Delete my account).
 
 ## 17. Entry into force and updates
 

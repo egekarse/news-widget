@@ -45,12 +45,14 @@ object YazgiVoice {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
-    suspend fun ensure(ctx: Context): Boolean = withContext(Dispatchers.IO) {
+    /** [progress] gets the bytes in place so far, finished files included. */
+    suspend fun ensure(ctx: Context, progress: (Long) -> Unit = {}): Boolean = withContext(Dispatchers.IO) {
+        var done = 0L
         runCatching {
             for ((name, sum) in FILES) {
                 val f = File(dir(ctx), name)
                 if (f.exists()) {
-                    if (runCatching { sha(f) == sum }.getOrDefault(false)) continue
+                    if (runCatching { sha(f) == sum }.getOrDefault(false)) { done += f.length(); progress(done); continue }
                     // Do not keep a truncated or stale voice/model file; it can sound badly degraded.
                     check(f.delete())
                 }
@@ -60,10 +62,12 @@ object YazgiVoice {
                 c.connectTimeout = 15_000; c.readTimeout = 30_000
                 try {
                     if (c.responseCode != 200) error("HTTP ${c.responseCode}")
-                    c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+                    val start = done
+                    c.inputStream.use { i -> tmp.outputStream().use { o -> VoicePacks.copy(i, o) { progress(start + it) } } }
                 } finally { c.disconnect() }
                 if (sha(tmp) != sum) { tmp.delete(); error("checksum $name") }
                 check(tmp.renameTo(f))
+                done += f.length()
             }
         }.onFailure { android.util.Log.w("PulseVoice", "yazgi download", it) }.isSuccess && ready(ctx)
     }

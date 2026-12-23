@@ -218,7 +218,7 @@
     <string name="set_topics">Kategoriler ve kişiselleştirme</string>
     <string name="set_topics_sub">Menüdeki kategoriler ve gizlediğin kelimeler</string>
     <string name="set_reading">Görünüm</string>
-    <string name="set_reading_sub">Haberler nasıl açılır, resimler, okuma modu</string>
+    <string name="set_reading_sub">Tema, yazı boyutu, haberlerin nasıl açılacağı</string>
     <string name="set_audio">Dinleme</string>
     <string name="set_audio_sub">Ses hızı ve bülten uzunluğu</string>
     <string name="set_notifications">Bildirimler</string>
@@ -262,7 +262,9 @@
     <string name="delete_account_text">Hesabın ve hesabındaki veriler kalıcı olarak silinir. Cihazdaki ayarların korunur. Google Play aboneliğin otomatik olarak iptal edilmez.</string>
     <string name="delete">Sil</string>
     <string name="cancel">Vazgeç</string>
-    <string name="account_failed">İşlemi tamamlayamadık. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="account_failed">İşlemi tamamlayamadık. Biraz sonra tekrar dene.</string>
+    <string name="err_network">Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.</string>
+    <string name="err_unavailable">E-postayla giriş şu an kullanılamıyor. Google ile giriş yapabilir ya da aegeanworks.studio@gmail.com adresine yazabilirsin.</string>
     <string name="privacy">Gizlilik</string>
     <string name="privacy_note">Okuma geçmişin bu cihazda kalır. Hesabınla giriş yaptığında profil bilgilerin, ayarların, kaydettiğin haberler ve ilgi puanların Firebase ile eşitlenebilir. Hesabını buradan silebilirsin. Reklam ve yapay zekâ hizmetleri giriş yapmadan da veri işleyebilir. Veriler Türkiye dışında işlenebilir. Yapay zekâ özetlerinde hata olabilir, asıl haberi kontrol et.</string>
     <string name="ai_summary">Yapay zekâ özeti</string>
@@ -280,7 +282,7 @@
     <string name="err_wrong_login">E-posta ya da şifre yanlış.</string>
     <string name="set_reading_sub2">Okuma modu, ses ve yapay zekâ</string>
     <string name="set_general">Genel</string>
-    <string name="set_general_sub">Dil, tema, indirmeler ve arka plan</string>
+    <string name="set_general_sub">Dil, indirmeler ve arka plan</string>
     <string name="name">Ad</string>
     <string name="password_new">Şifre oluştur</string>
     <string name="password_again">Şifreni tekrar gir</string>
@@ -449,7 +451,7 @@
     <string name="follow_done">Takip ettiklerine eklendi</string>
     <string name="follow_word">Kişi veya konu</string>
     <string name="sector_hint">Kapattığın yayın tüm kategorilerde gizlenir.</string>
-    <string name="voice_download_hint">Ses paketleri Wi-Fi üzerinden indirilir.</string>
+    <string name="voice_download_hint">Doğal sesler telefonuna bir kez iner. Wi-Fi\'de değilsen indirmeden önce sorarız.</string>
     <string name="revisit_setup">İlk kurulumu ve turu yeniden aç</string>
     <string name="tour_library">Kaydettiğin haberleri burada bulabilirsin.</string>
     <string name="skip_tour">Atla</string>
@@ -466,7 +468,7 @@
     <string name="shorten_title">Başlığı daralt</string>
     <string name="group_feed">Haber akışın</string>
     <string name="group_app">Uygulama</string>
-    <string name="group_account">Hesap ve diğer ayarlar</string>
+    <string name="group_account">Diğer</string>
     <string name="selected_credit">YZ · %1$s</string>
     <string name="verify_owner">Kimliğini doğrula</string>
     <string name="delete_google_info">Hesabını silmeden önce bu Google hesabını yeniden seç. Doğrulamadan sonra son kez onayını isteyeceğiz.</string>
@@ -562,4 +564,22 @@
     <string name="play_update_available">Gözet’in yeni sürümü var</string>
     <string name="play_update_ready">Güncelleme indirildi</string>
     <string name="update_restart">Yeniden başlat</string>
+    <string name="voice_size">%1$d MB</string>
+    <string name="voice_downloading">İndiriliyor, %%%1$d</string>
+    <string name="voice_waiting_wifi">Wi-Fi bekleniyor</string>
+    <string name="voice_failed">İndirilemedi, tekrar dene</string>
+    <string name="voice_not_downloaded">İndirilmedi</string>
+    <string name="voice_download">%1$s sesini indir</string>
+    <string name="voice_mobile_title">%1$s mobil veriyle indirilsin mi?</string>
+    <string name="voice_mobile_text">Ses paketi %1$d MB. Şu an Wi-Fi\'de değilsin. İstersen Wi-Fi\'ye bağlanınca kendiliğinden iner.</string>
+    <string name="voice_download_now">Şimdi indir</string>
+    <string name="voice_wait_wifi">Wi-Fi\'yi bekle</string>
+    <string name="voice_pending_player">%1$s indiriliyor. O hazır olana kadar telefonun sesi okuyor.</string>
+    <string name="voice_pending_wifi">%1$s Wi-Fi\'ye bağlanınca inecek. O zamana kadar telefonun sesi okuyor.</string>
+    <string name="pick_voice">Sesli okumayı ve görünümü seç</string>
+    <string name="pick_voice_hint">Haberleri sesli dinlemek için bir ses seç. Doğal sesler telefonunda internetsiz çalışır; istersen şimdi indir, istersen sonra Ayarlar\'dan. Bu adımı geçebilirsin.</string>
+    <string name="account_sign_in_title">Giriş yap</string>
+    <string name="account_sign_in_sub">Kayıtların ve ayarların cihazlar arasında eşitlensin</string>
+    <string name="account_manage">Hesabını yönet</string>
+    <string name="voice_missing_player">%1$s henüz bu telefonda değil, telefonun sesi okuyor. Ayarlar > Dinleme bölümünden indirebilirsin.</string>
 </resources>

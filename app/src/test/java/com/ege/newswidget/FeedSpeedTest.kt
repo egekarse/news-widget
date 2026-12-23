@@ -106,7 +106,8 @@ class FeedSpeedTest {
         } + story.copy(title = "Kısa")
         val expected = mutableListOf<MutableList<Article>>()
         for (a in articles) {
-            val group = expected.firstOrNull { Breaking.sameStory(a, it.first()) }
+            val terms = Breaking.words(a.title)
+            val group = expected.firstOrNull { g -> terms.size >= 2 && Breaking.joins(terms, g.map { Breaking.words(it.title) }) }
             if (group == null) expected.add(mutableListOf(a)) else group.add(a)
         }
         assertEquals(expected, Breaking.cluster(articles, keepAll = true))

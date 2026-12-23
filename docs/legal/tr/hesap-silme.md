@@ -7,7 +7,7 @@ Bu sayfa, Gözet Hesabınızı ve Hesabınıza bağlı verileri nasıl silebilec
 ## Gözet uygulamasından silme
 
 1. Gözet'i açın.
-2. Ayarlar > Hesap bölümüne gidin.
+2. Ayarlar'ı açın ve en üstteki hesabınıza (adınız ya da e-postanız) dokunun. Daha eski sürümlerde bu bölüm Ayarlar > Hesap altındadır.
 3. **Hesabımı sil** seçeneğine dokunun.
 4. Kimliğinizi doğrulayın. Silme işlemi ancak sonraki ekranda **Sil** düğmesine dokunduğunuzda başlar.
 

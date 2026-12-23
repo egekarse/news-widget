@@ -3,6 +3,9 @@ name: Reader probe
 on:
   workflow_dispatch:
     inputs:
+      titles:
+        description: Print current headlines that mention this term
+        required: false
       dump:
         description: One story URL to print the structure of
         required: false
@@ -23,5 +26,6 @@ jobs:
       - env:
           ONLY: ${{ inputs.only }}
           DUMP: ${{ inputs.dump }}
+          TITLES: ${{ inputs.titles }}
         run: |
-          if [ -n "$DUMP" ]; then python3 tools/probe/dump_page.py "$DUMP"; else python3 tools/probe/reader_probe.py $ONLY; fi
+          if [ -n "$TITLES" ]; then python3 tools/probe/titles.py "$TITLES"; elif [ -n "$DUMP" ]; then python3 tools/probe/dump_page.py "$DUMP"; else python3 tools/probe/reader_probe.py $ONLY; fi

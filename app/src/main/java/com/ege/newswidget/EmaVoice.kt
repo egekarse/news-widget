@@ -51,25 +51,28 @@ object EmaVoice {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private fun fetch(url: String, to: File) {
+    private fun fetch(url: String, to: File, progress: (Long) -> Unit = {}) {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 15_000; c.readTimeout = 30_000
         try {
             if (c.responseCode != 200) error("HTTP ${c.responseCode}")
-            c.inputStream.use { i -> to.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+            c.inputStream.use { i -> to.outputStream().use { o -> VoicePacks.copy(i, o, progress) } }
         } finally { c.disconnect() }
     }
 
-    /** Downloads the model once (about 35 MB). True when it's ready. */
-    suspend fun ensure(ctx: Context): Boolean = withContext(Dispatchers.IO) {
+    /** Downloads the model once (about 35 MB). True when it's ready. [progress] gets the bytes in place so far. */
+    suspend fun ensure(ctx: Context, progress: (Long) -> Unit = {}): Boolean = withContext(Dispatchers.IO) {
         if (ready(ctx)) return@withContext true
+        var done = 0L
         runCatching {
             val d = dir(ctx).apply { mkdirs() }
             for ((name, sum) in FILES) {
                 val f = File(d, name)
-                if (f.exists() && f.length() > 1_000_000) continue
+                if (f.exists() && f.length() > 1_000_000) { done += f.length(); progress(done); continue }
                 val tmp = File(d, "$name.part")
-                fetch(BASE + name, tmp)
+                val start = done
+                fetch(BASE + name, tmp) { progress(start + it) }
+                done += tmp.length()
                 if (sha(tmp) != sum) { tmp.delete(); error("checksum") }
                 tmp.renameTo(f)
             }
