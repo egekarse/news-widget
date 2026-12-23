@@ -15,8 +15,9 @@ d = ImageDraw.Draw(img)
 # Wordmark from the approved lockup, without its background.
 svg = open(os.path.join(HERE, "../../docs/brand/gozet-lockup-light.svg")).read()
 svg = re.sub(r'<rect width="250" height="130"[^>]*/>', "", svg, count=1)
-svg = svg.replace('viewBox="0 0 250 130"', 'viewBox="20 34 188 64"').replace('width="250" height="130"', 'width="188" height="64"')
-mark = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(), output_width=190))).convert("RGBA")
+full = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(), output_width=1000))).convert("RGBA")
+full = full.crop(full.getchannel("A").getbbox())  # the whole lettering, nothing cut
+mark = full.resize((190, int(full.height * 190 / full.width)), Image.LANCZOS)
 x0 = 140
 img.paste(mark, (x0, 142), mark)
 tf = font("InterDisplay-Bold.otf", 46)
