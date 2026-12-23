@@ -18,8 +18,13 @@ defaults:
     working-directory: ios
 jobs:
   app:
-    # Arm only: the simulator is too slow on the Intel image. If no Mac is free the job fails; run it again.
-    runs-on: macos-26
+    # Arm only: the simulator is too slow on the Intel image. Free Macs are scarce, so two images try; one result is
+    # enough, and the last one to finish leaves its screenshots.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
       BRANCH: ios-screenshots
@@ -27,6 +32,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - if: matrix.os == 'macos-15'
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
       - run: bash tools/ci_setup.sh
       - name: Build
         run: LOCAL_SIGN=1 bash tools/xcb.sh build-for-testing -destination "id=$SIM"
