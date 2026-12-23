@@ -1,0 +1,7 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.55; }
+body { margin: 0; padding: 24px 16px 48px; }
+main, footer { max-width: 760px; margin: 0 auto; }
+table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+th, td { border: 1px solid #8884; padding: 6px 8px; text-align: left; vertical-align: top; }
+footer { margin-top: 40px; font-size: 14px; opacity: .8; }
+a { color: #c0392b; }

@@ -178,6 +178,13 @@ object Account {
         auth().sendPasswordResetEmail(email.trim()).await()
     }
 
+    /** Errors that mean the sign-in method isn't set up on our side, not a problem with the person's phone. */
+    internal val SETUP_ERRORS = setOf(
+        "ERROR_OPERATION_NOT_ALLOWED", "ERROR_UNAUTHORIZED_DOMAIN", "ERROR_INVALID_CONTINUE_URI",
+        "ERROR_MISSING_CONTINUE_URI", "ERROR_INVALID_HOSTING_LINK_DOMAIN", "ERROR_INVALID_DYNAMIC_LINK_DOMAIN",
+        "ERROR_MISSING_ANDROID_PACKAGE_NAME", "ERROR_APP_NOT_AUTHORIZED", "ERROR_INTERNAL_ERROR",
+    )
+
     /** A plain reason for a failed sign-in, as a string resource. */
     fun reason(e: Throwable): Int = when (e) {
         is com.google.firebase.auth.FirebaseAuthWeakPasswordException -> R.string.err_weak_password
@@ -185,6 +192,9 @@ object Account {
         is com.google.firebase.auth.FirebaseAuthInvalidCredentialsException -> R.string.err_wrong_login
         is com.google.firebase.auth.FirebaseAuthInvalidUserException -> R.string.err_wrong_login
         is com.google.firebase.FirebaseTooManyRequestsException -> R.string.err_too_many
+        is com.google.firebase.FirebaseNetworkException -> R.string.err_network
+        is com.google.firebase.auth.FirebaseAuthException ->
+            if (e.errorCode in SETUP_ERRORS) R.string.err_unavailable else R.string.account_failed
         else -> R.string.account_failed
     }
 

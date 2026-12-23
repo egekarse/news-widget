@@ -262,7 +262,9 @@
     <string name="delete_account_text">Your account and its data will be permanently deleted. Your device settings will stay. Deleting your account does not cancel a Google Play subscription.</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
-    <string name="account_failed">That didn\'t work. Check your connection and try again.</string>
+    <string name="account_failed">We couldn\'t complete that. Please try again in a moment.</string>
+    <string name="err_network">Couldn\'t connect. Check your internet and try again.</string>
+    <string name="err_unavailable">Email sign-in isn\'t available right now. You can sign in with Google or write to aegeanworks.studio@gmail.com.</string>
     <string name="privacy">Privacy</string>
     <string name="privacy_note">Reading history stays on this device. When you sign in, your profile, settings, saved stories and interest scores may sync with Firebase. You can delete your account here. Ads and AI services may process data even when signed out. Data may be processed outside Türkiye. AI summaries can contain errors. Check the original story.</string>
     <string name="ai_summary">AI summary</string>
