@@ -1,0 +1,4 @@
+page 200 news.google.com 612575 characters
+answer )]}'
+
+[["wrb.fr","Fbv4je","[\"garturlres\",\"https://t24.com.tr/gundem/bursada-bir-ogrenci-okula-balta-ve-bicakla-girerken-yakalandi,1365518\",1]",null,null,null,"generic"],["di",19],["af.httprm",19,"-8072286127773712651",75]]
