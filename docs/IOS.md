@@ -128,6 +128,7 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme, haber kaydetme ve ç
 ## Yayın öncesi riskler
 
 - **İçerik hakkı (App Review 5.2):** Okuyucu haber metnini uygulama içinde gösterir. Apple yayıncı izni sorabilir. En güvenli geri adım: okuyucuyu kapatıp haberi yayıncının sitesinde açmak ("Haberleri tarayıcıda aç" varsayılan yapılır).
+- **Mağaza görüntüleri (App Review 2.3):** Görüntülerde gerçek haber fotoğrafları ve mecra adları var. Apple bunların kullanım hakkını sorabilir. Sorarsa akış görüntüleri yerine ayarlar ve kategoriler öne alınabilir.
 - **Google Haberler RSS:** Google bu akışları kişisel ve ticari olmayan kullanım için sunar. Aynı durum Android için de geçerlidir.
 - **Hukuki metinler:** Ana metinler Android'e göre yazıldı. Fark, `ios/legal-ios` altındaki taslak "iPhone sürümü eki" ile kapatıldı. Ege onaylamadan yayımlanmaz. Onaydan sonra gozet.web.app'e de konmalıdır.
 

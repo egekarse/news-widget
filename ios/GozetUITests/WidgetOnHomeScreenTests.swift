@@ -80,24 +80,24 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         if allow.waitForExistence(timeout: 25) { allow.tap() }
         // Only an app with news can send an alert, and the simulator's network isn't always there at once.
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' ago'")).firstMatch.waitForExistence(timeout: 60), "Gündem did not load")
-        sleep(3)
-        shot("09-breaking")
-        sleep(6)
-        shot("09-digest")
         let banner = board.descendants(matching: .any).matching(identifier: "NotificationShortLookView").firstMatch
-        if !banner.waitForExistence(timeout: 1) {
+        let live = banner.waitForExistence(timeout: 15)
+        shot("09-breaking")
+        if live { banner.tap() }
+        let opened = app.navigationBars.buttons.matching(NSPredicate(format: "label == 'Open site'")).firstMatch
+        if !live || !opened.waitForExistence(timeout: 10) {
             // Banners go away after a few seconds: open Notification Centre instead.
             XCUIDevice.shared.press(.home)
+            sleep(2)
             let top = board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0))
             top.press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
-            sleep(2)
+            sleep(3)
             shot("09-centre")
-        }
-        tap(banner, "notification")
-        // In Notification Centre the first tap only opens the stack, and a tap while the stack still moves is lost.
-        for _ in 0..<3 where !app.wait(for: .runningForeground, timeout: 5) {
-            sleep(2)
-            if banner.exists { banner.tap() }
+            // The first tap may only open a stack, and the simulator loses taps while the sheet still moves.
+            for _ in 0..<4 where !opened.exists {
+                if banner.exists { banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+                sleep(5)
+            }
         }
         storyIsOpen(app, "09-opened")
     }
