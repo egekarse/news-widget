@@ -141,4 +141,4 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme, haber kaydetme ve ç
 
 ## Yükleme
 
-`.github/workflows/ios-testflight.yml` App Store derlemesini yapar, imzalar ve TestFlight'a yükler. İncelemeye göndermez. Sırlar yoksa yalnızca arşivi yapar ve durur. Dosya ana dala girene kadar şöyle başlar: `git push origin ios/gozet:ios/testflight`. Yapı numarası çalışma numarasıdır, kendiliğinden artar. 22 Aralık'ta sırlar olmadan denendi: arşiv, kimlikler, App Group ve gizlilik dosyaları doğru; imzalama ve yükleme Apple anahtarı olmadan denenemedi.
+`.github/workflows/ios-testflight.yml` App Store derlemesini yapar, imzalar ve TestFlight'a yükler. İncelemeye göndermez. Sırlar yoksa yalnızca arşivi yapar ve durur. Dosya ana dala girene kadar şöyle başlar: `git push origin ios/gozet:ios/testflight`. Yapı numarası çalışma numarasıdır, kendiliğinden artar. 23 Aralık'ta sırlar olmadan denendi: arşiv, kimlikler, App Group ve gizlilik dosyaları doğru; imzalama ve yükleme Apple anahtarı olmadan denenemedi.
