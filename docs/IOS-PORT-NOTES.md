@@ -14,3 +14,8 @@ Changes made on `main` for Android that the iPhone version (branch `ios/gozet`) 
 - **Google News pages are never a story:** the reader never reads a news.google.com page as the story. Same-story Google links are decoded to the outlet's address first and skipped if that fails (`ArticleText.isStoryPage`).
 - **Merlin'in Kazanı:** its pages are filled in the browser. Read `https://www.merlininkazani.com/api/article/{id}?includeBody=true` (`body` is a list of HTML strings, `bodyAvailable` must be true), the same address the outlet's own page uses (`ArticleText.siteApi`).
 - **PressReader removed:** when the text can't be shown, offer to open the story on the outlet's own site instead.
+
+## Dec 23: followed words, duplicate pictures, widget repeats
+- Followed words (alertWords): the followed-words screen and alerts for followed stories skip the category filter. Muted sources and muted words still hide them. Android: `AppSettings.allows`, `showsStory`, `FeedView(followed = true)`.
+- Reader pictures: one picture per image even when the page carries it in several sizes. Key = host + path without size folders (`w_600`, `1200x800`, `thumbs`…) + file name without size suffixes (`-300x200`, `@2x`, `-scaled`) and without query. Android: `ArticleText.imageKey`, `withLead`.
+- Widget: gathers three times the headline count, then keeps the first headline of each story (`Feeds.onePerStory`, same clustering as the feed).
