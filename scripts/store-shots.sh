@@ -34,6 +34,14 @@ adb shell am broadcast -a com.android.systemui.demo -e command notifications -e 
 timeout 120 adb install -r gozet.apk || exit 1
 adb shell cmd locale set-app-locales $PKG --locales tr-TR
 sleep 60
+demo() {
+  adb shell am broadcast -a com.android.systemui.demo -e command enter
+  adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+  adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
+  adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4
+  adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+}
+demo
 adb shell run-as $PKG mkdir -p no_backup
 adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
@@ -46,7 +54,7 @@ tap_text "^Sonraki$"; sleep 3
 tap_text "Ekin sesini indir" && { sleep 2; tap_text "Şimdi indir"; sleep 40; }
 shot 5-ses-ve-tema
 tap_text "Okumaya başla"; sleep 3
-tap_text "Daha sonra|Şimdi değil|Ayarlar" >/dev/null 2>&1; adb shell input keyevent BACK; sleep 2
+adb shell am force-stop $PKG; demo
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 25; shot 1-gundem
 adb shell input swipe 900 1100 150 1100 250; sleep 10; shot 1b-sekme
@@ -65,14 +73,6 @@ tap_text "add|ekle|Ekle"
 sleep 4
 adb shell input keyevent 3
 sleep 45; shot 3-widget
-adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible true
-timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_breaking true >/dev/null
-sleep 25
-adb shell input keyevent 3; sleep 2
-adb shell cmd statusbar expand-notifications; sleep 3
-timeout 40 adb exec-out screencap -p > store/4b-bildirim.png
-adb shell cmd statusbar collapse
-adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
 adb shell cmd uimode night yes; sleep 3
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 15; shot 6-koyu-tema

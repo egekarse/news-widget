@@ -11,47 +11,47 @@ internal object StoreDemo : DemoContent {
     private val stories = listOf(
         Story("ruzgar", "ruzgar", 12, listOf(
             "Rüzgârdan elektrik üretiminde yeni rekor",
-            "Rüzgâr santralleri dün tüketimin üçte birini karşıladı",
-            "Rüzgâr enerjisinde günlük üretim rekoru kırıldı"),
+            "Rüzgâr elektrik üretiminde rekor kırdı",
+            "Elektrik üretiminde rüzgâr rekoru"),
             "Rüzgâr santralleri dün günlük üretimde yeni bir rekor kırdı."),
         Story("tren", "tren", 34, listOf(
             "Hızlı tren hattında sefer sayısı artırılıyor",
-            "Hızlı trende ocak ayından itibaren ek seferler",
-            "Hızlı tren seferleri günde 12'ye çıkıyor"),
+            "Hızlı tren hattında sefer sayısı artıyor",
+            "Hızlı tren seferlerinin sayısı artırılıyor"),
             "Hızlı tren hattında günlük sefer sayısı ocak ayından itibaren artıyor."),
         Story("kopru", "kopru", 58, listOf(
             "Köprüdeki bakım çalışması hafta sonu tamamlanıyor",
-            "Köprü bakımında sona gelindi: şeritler pazartesi açılıyor"),
+            "Köprüdeki bakım çalışması hafta sonu bitiyor"),
             "Köprüdeki bakım çalışması hafta sonu bitiyor."),
         Story("gunes", "gunes", 75, listOf(
-            "Çatı tipi güneş panellerine başvuru süresi uzatıldı",
-            "Güneş paneli desteğinde başvurular şubat sonuna kadar sürecek",
-            "Çatıya güneş paneli kuracaklara ek süre"),
+            "Güneş paneli desteğinde başvuru süresi uzatıldı",
+            "Güneş paneli desteği için başvuru süresi uzatıldı",
+            "Güneş paneli başvurularında süre uzatıldı"),
             "Çatı tipi güneş paneli desteğine başvuru süresi uzatıldı."),
         Story("kitap", "kitap", 96, listOf(
             "Şehir kütüphaneleri hafta sonu gece yarısına kadar açık",
-            "Kütüphanelerde sınav dönemi için uzun çalışma saatleri"),
+            "Kütüphaneler hafta sonu gece yarısına kadar açık kalacak"),
             "Şehir kütüphaneleri sınav dönemi boyunca geç saate kadar açık kalacak."),
         Story("uydu", "uydu", 130, listOf(
             "Yeni hava gözlem uydusu yörüngeye yerleşti",
-            "Hava tahminlerini iyileştirecek uydu görevine başladı",
-            "Gözlem uydusundan ilk görüntüler geldi"),
+            "Hava gözlem uydusu yörüngesine yerleşti",
+            "Yeni gözlem uydusu yörüngeye ulaştı"),
             "Yeni hava gözlem uydusu yörüngesine yerleşti ve ilk görüntüleri gönderdi."),
         Story("gol", "gol", 160, listOf(
             "Göl kıyısındaki yürüyüş yolu yeniden ziyarete açıldı",
-            "Yenilenen göl kıyısı yürüyüş yolu ziyaretçilerini bekliyor"),
+            "Göl kıyısı yürüyüş yolu yeniden ziyarete açıldı"),
             "Göl kıyısındaki yürüyüş yolu yenilenerek yeniden açıldı."),
         Story("saha", "saha", 190, listOf(
             "Haftanın maçında üç gol, iki kırmızı kart",
-            "Derbide gol düellosu: maç 2-1 bitti"),
+            "Haftanın maçında üç gol ve iki kırmızı kart"),
             "Haftanın maçı 2-1 sona erdi."),
         Story("fener", "fener", 230, listOf(
-            "Kıyıdaki tarihi deniz feneri müze olarak açılıyor",
-            "Tarihi fener restorasyonun ardından ziyarete açılacak"),
+            "Tarihi deniz feneri müze olarak açılıyor",
+            "Tarihi deniz feneri müzeye dönüşüyor"),
             "Kıyıdaki tarihi deniz feneri restorasyonun ardından müze oluyor."),
         Story("sehir", "sehir", 270, listOf(
-            "Akıllı ulaşım kartında aktarmalar ücretsiz oluyor",
-            "Toplu taşımada 60 dakika içindeki aktarmalar ücretsiz"),
+            "Toplu taşımada aktarmalar ücretsiz oluyor",
+            "Toplu taşımada aktarmalar artık ücretsiz"),
             "Toplu taşımada 60 dakika içindeki aktarmalar ücretsiz oluyor."),
     )
 

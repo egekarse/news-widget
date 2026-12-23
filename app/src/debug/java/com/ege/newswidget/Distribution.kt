@@ -112,6 +112,7 @@ internal object Distribution {
 
     @Composable
     fun Prompt(s: AppSettings) {
+        if (Demo.content != null) return  // Store screenshots show no update prompt.
         val context = LocalContext.current
         LaunchedEffect(Unit) { refresh(context) }
         UpdatePrompt(s, available)
