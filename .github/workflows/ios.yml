@@ -25,6 +25,8 @@ jobs:
         os: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    env:
+      BRANCH: ${{ matrix.os == 'macos-26' && 'ios-screenshots' || 'ios-screenshots-intel' }}
     permissions:
       contents: write
     steps:
@@ -40,20 +42,17 @@ jobs:
         if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip screens]') }}
         timeout-minutes: 15
         run: bash -x tools/screenshots.sh
+      - name: Publish the screenshots
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash tools/publish_shots.sh
       - name: The real widget on the Home Screen
         if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip widget]') }}
         timeout-minutes: 15
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests -retry-tests-on-failure -test-iterations 2
-      - name: Publish the screenshots
+      - name: Publish the Home Screen pictures
         if: always()
         env:
-          BRANCH: ${{ matrix.os == 'macos-26' && 'ios-screenshots' || 'ios-screenshots-intel' }}
-        run: |
-          ls /tmp/shots/*.png || exit 0
-          sips --resampleWidth 603 /tmp/shots/*.png >/dev/null
-          cd /tmp/shots && git init -q -b "$BRANCH"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          echo "$GITHUB_SHA" > commit.txt
-          git add -A && git commit -qm "Screenshots of ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$BRANCH"
+          TOKEN: ${{ github.token }}
+        run: bash tools/publish_shots.sh
