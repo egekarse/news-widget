@@ -24,6 +24,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 
 internal object Distribution {
+    /** Sample content for store screenshots, only on a debug build with the emulator's marker file. */
+    fun demo(context: android.content.Context): DemoContent? =
+        StoreDemo.takeIf { java.io.File(context.noBackupFilesDir, "store-demo").isFile }
+
     /**
      * GitHub builds aren't installed from Play, so Play Integrity can't vouch for them. They use the
      * debug provider: its secret must be added in Firebase > App Check > Manage debug tokens (Ege's step).
@@ -73,7 +77,7 @@ internal object Distribution {
                 refresh(context)
             }
         }
-        if (!canShow) return
+        if (!canShow || Demo.content != null) return
         val progress by Installer.progress.collectAsState()
         val ready by Installer.ready.collectAsState()
         val failed by Installer.failed.collectAsState()
@@ -108,6 +112,7 @@ internal object Distribution {
 
     @Composable
     fun Prompt(s: AppSettings) {
+        if (Demo.content != null) return  // Store screenshots show no update prompt.
         val context = LocalContext.current
         LaunchedEffect(Unit) { refresh(context) }
         UpdatePrompt(s, available)

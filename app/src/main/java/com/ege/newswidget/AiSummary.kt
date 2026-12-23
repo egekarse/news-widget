@@ -222,6 +222,7 @@ object AiSummary {
     }
 
     suspend fun article(link: String, title: String, text: String, original: String? = null, language: String = "", preview: (String) -> Unit): String? {
+        Demo.content?.summary(link)?.let { return it }
         if (!enabled) return null
         val target = summaryLanguage(language) ?: SummaryLanguage.ORIGINAL
         fun id(url: String) = summaryKey(url, target)
