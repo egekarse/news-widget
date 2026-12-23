@@ -45,7 +45,7 @@ jobs:
         env:
           SETS: ${{ contains(github.event.head_commit.message, '[store]') && 'store' || contains(github.event.head_commit.message, '[full]') && 'main dark extra' || 'main' }}
         if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip screens]') }}
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: bash -x tools/screenshots.sh
       - name: Publish the screenshots
         if: always()

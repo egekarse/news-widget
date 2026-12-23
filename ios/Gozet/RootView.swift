@@ -110,6 +110,7 @@ struct NewsView: View {
                     await Alerts.requestPermission()
                     await Alerts.check()
                 }
+                if StoreDemo.on && args.contains("-reader") { model.open(StoreDemo.readerStory, topic: nil); return }
                 guard args.contains("-reader") || args.contains("-alerts") else { return }
                 for _ in 0..<120 {
                     if case .stories(let s)? = model.feeds[model.key(region, Topic.top)], let first = s.first {

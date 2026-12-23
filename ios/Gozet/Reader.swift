@@ -22,6 +22,9 @@ enum Reader {
     private static let paywallLD = Rx(#""isAccessibleForFree"\s*:\s*"?(false|False|FALSE)"?"#)
 
     static func loadBest(_ a: Article, alternatives: [Article], home: Region) async -> (Article, ReadResult) {
+        #if DEBUG
+        if StoreDemo.on, let t = StoreDemo.text(a.link) { return (a, .text([.img(t.image)] + t.paragraphs.map(Block.para))) }
+        #endif
         var direct: Article? = a
         if GoogleLinks.isGoogle(a.link) {
             if let url = await GoogleLinks.decode(a.link) { direct!.link = url } else { direct = nil }

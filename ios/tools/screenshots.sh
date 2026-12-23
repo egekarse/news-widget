@@ -30,15 +30,29 @@ if has main; then
   launch "${TR[@]}" -demo -outlet T24; shot 03-google-news 15
 fi
 if has store; then
-  launch "${TR[@]}" -demo; shot store-1-gundem 18
-  launch "${TR[@]}" -demo -outlet Arkeofili; shot store-2-okuyucu 18
-  launch "${TR[@]}" -demo -topic WORLD; shot store-3-dunya 18
-  launch "${TR[@]}" -demo -tab-following; shot store-4-takip 18
-  launch "${TR[@]}" -demo -sources; shot store-5-kaynaklar 12
-  launch "${TR[@]}" -demo -categories; shot store-6-kategoriler 12
-  launch "${TR[@]}" -demo -settings; shot store-7-ayarlar 12
-  launch "${TR[@]}" -demo -widget; shot check-widget 18
-  launch "${TR[@]}" -demo -black -topic TECHNOLOGY; shot store-8-siyah-tema 18
+  # Invented stories, outlets and drawn pictures only (StoreDemo): no publisher's name, photo or real person in the store.
+  launch "${TR[@]}" -demo -store; shot store-1-gundem 18
+  launch "${TR[@]}" -demo -store -reader; shot store-3-okuyucu 12
+  launch "${TR[@]}" -demo -store -tab-following; shot store-4-takip 12
+  launch "${TR[@]}" -demo -store -tab-saved; shot store-5-kayitlar 12
+  launch "${TR[@]}" -demo -store -sources; shot store-6-kaynaklar 8
+  launch "${TR[@]}" -demo -store -categories; shot store-7-kategoriler 8
+  launch "${TR[@]}" -demo -store -black; shot store-8-siyah-tema 12
+  launch "${TR[@]}" -demo -store -settings; shot store-9-ayarlar 8
+  # The real widget: a UI test adds it while the simulator speaks English, then the simulator restarts in Turkish.
+  touch /tmp/store-widget
+  LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests/StoreWidgetTests -retry-tests-on-failure -test-iterations 2
+  rm -f /tmp/store-widget
+  xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array tr
+  xcrun simctl spawn "$SIM" defaults write -g AppleLocale tr_TR
+  xcrun simctl shutdown "$SIM"; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b >/dev/null
+  xcrun simctl status_bar "$SIM" override --time 09:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+  sleep 20
+  launch "${TR[@]}" -demo -store; sleep 15
+  xcrun simctl terminate "$SIM" $ID; shot store-2-widget 20
+  xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array en
+  xcrun simctl spawn "$SIM" defaults write -g AppleLocale en_US
+  xcrun simctl shutdown "$SIM"; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b >/dev/null
 fi
 if has dark; then
   xcrun simctl ui "$SIM" appearance dark

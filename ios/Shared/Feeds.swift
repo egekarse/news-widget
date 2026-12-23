@@ -71,6 +71,9 @@ enum Feeds {
     private static let cache = FeedCache()
 
     static func rss(_ url: String, google: Bool) async throws -> [Article] {
+        #if DEBUG
+        if StoreDemo.on { return StoreDemo.feed() }
+        #endif
         try await cache.load(url) {
             let data = try await get(url)
             let list = FeedParser.parse(data, google: google, limit: google ? 100 : 60)
@@ -90,6 +93,9 @@ enum Feeds {
     }
 
     static func publisher(_ p: Publisher) async throws -> [Article] {
+        #if DEBUG
+        if StoreDemo.on { return StoreDemo.feed() }
+        #endif
         let scope = siteScope(p)
         let stories = try await rss(p.url, google: p.url.hasPrefix("https://news.google.com/"))
         return stories.filter { a in
@@ -173,6 +179,9 @@ enum Feeds {
     }
 
     static func search(_ r: Region, _ q: String, window: String? = nil) async throws -> [Article] {
+        #if DEBUG
+        if StoreDemo.on { return StoreDemo.search(q) }
+        #endif
         let term = window.map { "\(q) when:\($0)" } ?? q
         return try await rss("https://news.google.com/rss/search?q=" + enc(term) + "&" + loc(r), google: true)
     }

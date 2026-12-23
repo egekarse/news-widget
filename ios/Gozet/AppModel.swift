@@ -62,7 +62,10 @@ final class AppModel: ObservableObject {
             s.acceptedAt = Date()
             if !args.contains("-keep") { LocalFiles.saved = []; LocalFiles.daily = nil; saved = []; daily = nil }
             debugScreen = ["widget", "settings", "categories", "countries", "legal", "sources"].first { args.contains("-" + $0) }
-            if args.contains("-tab-following") { s.followed = ["Merkez Bankası", "TÜBİTAK"]; tab = .following }
+            // -store shows invented stories (StoreDemo), here and in the widget.
+            AppGroup.defaults.set(StoreDemo.on, forKey: StoreDemo.flag)
+            if StoreDemo.on { LocalFiles.saved = StoreDemo.saved; saved = StoreDemo.saved }
+            if args.contains("-tab-following") { s.followed = StoreDemo.on ? StoreDemo.followed : ["Merkez Bankası", "TÜBİTAK"]; tab = .following }
             if args.contains("-tab-saved") { tab = .saved }
             if args.contains("-black") { s.theme = .black }
             // -check runs a real background pass for followed words, also at night.

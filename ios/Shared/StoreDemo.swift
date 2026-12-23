@@ -1,0 +1,79 @@
+#if DEBUG
+import Foundation
+
+/// Android's StoreDemo.kt: invented Turkish stories, outlets and plain drawn pictures for the store screenshots.
+/// Debug builds only, with the launch argument -store (the widget is told through the app group).
+enum StoreDemo {
+    static let flag = "store.demo"
+    static let on: Bool = ProcessInfo.processInfo.arguments.contains("-store")
+        || (Bundle.main.bundlePath.hasSuffix(".appex") && AppGroup.defaults.bool(forKey: flag))
+    /// Starts the feed in the middle, so two pictures don't show the same top story.
+    private static let turned = ProcessInfo.processInfo.arguments.contains("-black")
+
+    private static let images = "https://raw.githubusercontent.com/egekarse/news-widget/main/docs/store-demo/img/"
+    private static let host = "https://ornek.gozet.web.app/"
+    private static let outlets = ["Kent Postası", "Günlük Bülten", "Haber Masası", "Yeni Satır", "Ortak Gazete"]
+    private static let minutes = [12, 34, 58, 75, 96, 130, 160, 190, 230, 270]
+
+    private static let stories: [(slug: String, titles: [String], summary: String)] = [
+        ("ruzgar", ["Rüzgârdan elektrik üretiminde yeni rekor", "Rüzgâr elektrik üretiminde rekor kırdı", "Elektrik üretiminde rüzgâr rekoru"],
+         "Rüzgâr santralleri dün günlük üretimde yeni bir rekor kırdı."),
+        ("tren", ["Hızlı tren hattında sefer sayısı artırılıyor", "Hızlı tren hattında sefer sayısı artıyor", "Hızlı tren seferlerinin sayısı artırılıyor"],
+         "Hızlı tren hattında günlük sefer sayısı ocak ayından itibaren artıyor."),
+        ("kopru", ["Köprüdeki bakım çalışması hafta sonu tamamlanıyor", "Köprüdeki bakım çalışması hafta sonu bitiyor"],
+         "Köprüdeki bakım çalışması hafta sonu bitiyor."),
+        ("gunes", ["Güneş paneli desteğinde başvuru süresi uzatıldı", "Güneş paneli desteği için başvuru süresi uzatıldı", "Güneş paneli başvurularında süre uzatıldı"],
+         "Çatı tipi güneş paneli desteğine başvuru süresi uzatıldı."),
+        ("kitap", ["Şehir kütüphaneleri hafta sonu gece yarısına kadar açık", "Kütüphaneler hafta sonu gece yarısına kadar açık kalacak"],
+         "Şehir kütüphaneleri sınav dönemi boyunca geç saate kadar açık kalacak."),
+        ("uydu", ["Yeni hava gözlem uydusu yörüngeye yerleşti", "Hava gözlem uydusu yörüngesine yerleşti", "Yeni gözlem uydusu yörüngeye ulaştı"],
+         "Yeni hava gözlem uydusu yörüngesine yerleşti ve ilk görüntüleri gönderdi."),
+        ("gol", ["Göl kıyısındaki yürüyüş yolu yeniden ziyarete açıldı", "Göl kıyısı yürüyüş yolu yeniden ziyarete açıldı"],
+         "Göl kıyısındaki yürüyüş yolu yenilenerek yeniden açıldı."),
+        ("saha", ["Haftanın maçında üç gol, iki kırmızı kart", "Haftanın maçında üç gol ve iki kırmızı kart"],
+         "Haftanın maçı 2-1 sona erdi."),
+        ("fener", ["Tarihi deniz feneri müze olarak açılıyor", "Tarihi deniz feneri müzeye dönüşüyor"],
+         "Kıyıdaki tarihi deniz feneri restorasyonun ardından müze oluyor."),
+        ("sehir", ["Toplu taşımada aktarmalar ücretsiz oluyor", "Toplu taşımada aktarmalar artık ücretsiz"],
+         "Toplu taşımada 60 dakika içindeki aktarmalar ücretsiz oluyor."),
+    ]
+
+    /// Every story's first headline, then the other outlets' ones.
+    static func feed() -> [Article] {
+        let now = nowMillis()
+        let order = turned ? Array(stories[5...] + stories[..<5]) : stories
+        return (0..<3).flatMap { j in
+            order.enumerated().compactMap { i, s in
+                guard j < s.titles.count else { return nil }
+                return Article(title: s.titles[j], link: "\(host)\(s.slug)-\(j)", source: outlets[(i + j) % outlets.count],
+                               time: now - Int64(minutes[i] + j * 7) * 60_000, summary: s.summary, image: images + s.slug + ".jpg")
+            }
+        }
+    }
+
+    static func search(_ q: String) -> [Article] {
+        let turkish = Locale(identifier: "tr")
+        let word = q.replacingOccurrences(of: "\"", with: "").lowercased(with: turkish)
+        return feed().filter { $0.title.lowercased(with: turkish).contains(word) }
+    }
+
+    static let followed = ["Hızlı tren", "Güneş paneli", "Kütüphane", "Rüzgâr", "Köprü"]
+
+    static var saved: [Article] { ["kitap", "uydu", "gol", "fener", "gunes"].compactMap { s in feed().first { $0.link == "\(host)\(s)-0" } } }
+
+    static var readerStory: Story { Story(items: feed().filter { $0.link.contains("/ruzgar-") }) }
+
+    static func text(_ link: String) -> ReadText? {
+        guard link.hasPrefix(host), let s = stories.first(where: { link.hasPrefix(host + $0.slug + "-") }) else { return nil }
+        let body = s.slug == "ruzgar" ? [
+            "Rüzgâr santralleri dün gün boyunca toplam elektrik tüketiminin üçte birini karşılayarak yeni bir günlük üretim rekoru kırdı.",
+            "Kuvvetli ve kesintisiz esen rüzgâr, kıyı bölgelerindeki santrallerin neredeyse tam kapasiteyle çalışmasını sağladı. Önceki rekor geçen yılın şubat ayında kırılmıştı.",
+            "Enerji uzmanları, yeni kurulan türbinlerin ve iletim hatlarındaki iyileştirmelerin bu sonuçta önemli rol oynadığını belirtiyor. Şebekeye verilen fazla elektrik, depolama tesislerinde biriktirildi.",
+            "Önümüzdeki yıl devreye girmesi planlanan yeni santrallerle rüzgârın toplam üretimdeki payının daha da artması bekleniyor.",
+        ] : [s.summary]
+        return ReadText(image: images + s.slug + ".jpg", paragraphs: body)
+    }
+
+    struct ReadText { let image: String; let paragraphs: [String] }
+}
+#endif
