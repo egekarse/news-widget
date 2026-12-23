@@ -74,7 +74,7 @@ enum Feeds {
         #if DEBUG
         if StoreDemo.on { return StoreDemo.feed() }
         #endif
-        try await cache.load(url) {
+        return try await cache.load(url) {
             let data = try await get(url)
             let list = FeedParser.parse(data, google: google, limit: google ? 100 : 60)
             // A page in place of the feed (a busy or blocked service) is a failure, not an empty list.

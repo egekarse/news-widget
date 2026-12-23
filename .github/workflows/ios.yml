@@ -38,13 +38,14 @@ jobs:
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
       - run: bash tools/ci_setup.sh
       - name: Build
+        id: build
         run: LOCAL_SIGN=1 bash tools/xcb.sh build-for-testing -destination "id=$SIM"
       - name: Unit tests
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetTests
       - name: Screenshots
         env:
           SETS: ${{ contains(github.event.head_commit.message, '[store]') && 'store' || contains(github.event.head_commit.message, '[full]') && 'main dark extra' || 'main' }}
-        if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip screens]') }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[skip screens]') }}
         timeout-minutes: 25
         run: bash -x tools/screenshots.sh
       - name: Publish the screenshots
@@ -55,7 +56,7 @@ jobs:
       - name: The real widget on the Home Screen
         env:
           TESTS: ${{ contains(github.event.head_commit.message, '[features]') && 'GozetUITests/FeatureTests' || 'GozetUITests' }}
-        if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip widget]') }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[skip widget]') }}
         timeout-minutes: 28
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:$TESTS -retry-tests-on-failure -test-iterations 2
       - name: Publish the Home Screen pictures
