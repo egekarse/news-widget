@@ -50,7 +50,7 @@ In this Agreement and in the other texts relating to Gözet, the following terms
 
 6.3. The User is obliged to keep their Account login details confidential and to notify the Developer upon becoming aware that an action has been taken in their Account without their knowledge. Each Account may be used by one person only.
 
-6.4. The User may delete their Account at any time in Gözet via Settings > Account > Delete my account, or by the method described on the page at https://gozet.web.app/en/hesap-silme. After identity verification and successful deletion, Synced Data is removed from active systems. Backup retention and records kept for legal obligations are described in the Privacy Policy and the account deletion notice. Clear app data or uninstall Gözet to remove local copies.
+6.4. The User may delete their Account at any time in Gözet by tapping their account at the top of Settings and choosing Delete my account, or by the method described on the page at https://gozet.web.app/en/hesap-silme. After identity verification and successful deletion, Synced Data is removed from active systems. Backup retention and records kept for legal obligations are described in the Privacy Policy and the account deletion notice. Clear app data or uninstall Gözet to remove local copies.
 
 6.5. Accounts that have not been logged into at all for 24 months, and email Accounts that have not been verified within 30 days of being opened, are deleted in the periodic deletion process set out in the Privacy Policy.
 

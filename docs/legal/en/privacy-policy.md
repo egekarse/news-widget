@@ -190,7 +190,7 @@ The application form is available at https://gozet.web.app/en/kvkk-basvuru.
 
 16.4. If your application is rejected, the response given is found insufficient or no response is given in time, you may lodge a complaint with the Personal Data Protection Board within 30 days of the date on which you learn of the response and, in any event, within 60 days of the date of application.
 
-16.5. You can delete your Account and Synced Data yourself, without submitting an application, in Gözet via Settings > Account > Delete my account.
+16.5. You can delete your Account and Synced Data yourself, without submitting an application, in Gözet by tapping your account at the top of Settings and choosing Delete my account (in earlier versions, Settings > Account > Delete my account).
 
 ## 17. Entry into force and updates
 

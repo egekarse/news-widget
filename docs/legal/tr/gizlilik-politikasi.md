@@ -190,7 +190,7 @@ iletebilirsiniz. Başvuru formu https://gozet.web.app/kvkk-basvuru adresindedir.
 
 16.4. Başvurunuzun reddedilmesi, verilen cevabın yetersiz bulunması veya süresinde cevap verilmemesi hâlinde; cevabı öğrendiğiniz tarihten itibaren 30 gün ve her hâlde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz.
 
-16.5. Hesabınızı ve Senkronize Verilerinizi başvuru yapmadan Gözet'te Ayarlar > Hesap > Hesabımı sil yoluyla kendiniz silebilirsiniz.
+16.5. Hesabınızı ve Senkronize Verilerinizi başvuru yapmadan Gözet'te Ayarlar'ın en üstündeki hesabınıza dokunup Hesabımı sil seçeneğiyle (eski sürümlerde Ayarlar > Hesap > Hesabımı sil) kendiniz silebilirsiniz.
 
 ## 17. Yürürlük ve güncelleme
 
