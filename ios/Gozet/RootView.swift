@@ -68,7 +68,7 @@ struct RootView: View {
                     model.open(Story(items: [a]), topic: nil)
                 }
                 guard args.contains("-reader") || args.contains("-alerts") else { return }
-                for _ in 0..<40 {
+                for _ in 0..<120 {
                     if case .stories(let s)? = model.feeds[model.key(region, Topic.top)], let first = s.first {
                         if args.contains("-alerts") { await Alerts.demo(s) } else { model.open(first, topic: nil) }
                         return

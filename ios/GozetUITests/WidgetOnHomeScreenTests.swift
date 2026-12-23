@@ -40,6 +40,21 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         storyIsOpen(app, "10-deep-link")
     }
 
+    func testFeedComesBackAfterChangingSettings() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo"]
+        app.launch()
+        let story = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' ago'")).firstMatch
+        XCTAssertTrue(story.waitForExistence(timeout: 60))
+        app.buttons["Settings"].firstMatch.tap()
+        let toggle = app.switches["International outlets in World"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(story.waitForExistence(timeout: 60), "the feed stayed empty")
+        shot("11-after-settings")
+    }
+
     func testFirstRunNeedsBothBoxes() {
         let app = XCUIApplication()
         app.launchArguments = ["-fresh"]
@@ -63,6 +78,8 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         // Asked only once per install: an earlier test may have left the question open or answered it.
         let allow = board.buttons["Allow"].firstMatch
         if allow.waitForExistence(timeout: 25) { allow.tap() }
+        // Only an app with news can send an alert, and the simulator's network isn't always there at once.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' ago'")).firstMatch.waitForExistence(timeout: 60), "Gündem did not load")
         sleep(3)
         shot("09-breaking")
         sleep(6)

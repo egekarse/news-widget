@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FeedView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.scenePhase) private var phase
     let region: Region
     let topic: String
 
@@ -38,6 +39,9 @@ struct FeedView: View {
             }
         }
         .task(id: model.key(region, topic)) { await model.load(region, topic) }
+        // Changing sections or countries in Settings empties the lists while this screen stays up.
+        .onChange(of: state == nil) { _, empty in if empty { Task { await model.load(region, topic) } } }
+        .onChange(of: phase) { _, p in if p == .active { Task { await model.load(region, topic) } } }
     }
 
     private var header: some View {

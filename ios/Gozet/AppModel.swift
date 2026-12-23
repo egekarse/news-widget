@@ -57,11 +57,13 @@ final class AppModel: ObservableObject {
     func key(_ r: Region, _ topic: String) -> String { r.rawValue + "|" + topic }
 
     private var loads: [String: Task<Void, Never>] = [:]
+    private var loadedAt: [String: Date] = [:]
 
     /// Swiping past a section cancels the view's task, so the download runs on its own and is shared.
     func load(_ r: Region, _ topic: String, force: Bool = false) async {
         let k = key(r, topic)
-        if !force, case .stories = feeds[k] { return }
+        // News older than ten minutes is refreshed behind the list when the reader comes back to it.
+        if !force, case .stories = feeds[k], Date().timeIntervalSince(loadedAt[k] ?? .distantPast) < 600 { return }
         if let running = loads[k] { await running.value; return }
         if feeds[k] == nil || feeds[k] == .failed { feeds[k] = .loading }
         let task = Task { await download(r, topic, key: k) }
@@ -72,7 +74,12 @@ final class AppModel: ObservableObject {
 
     private func download(_ r: Region, _ topic: String, key k: String) async {
         let s = settings
-        let found = (try? await Self.fetch(r, topic, settings: s))?.filter { !Classify.hidden($0.lead, topics: s.filterTopics) } ?? []
+        var found: [Story] = []
+        for attempt in 0..<2 where found.isEmpty {
+            // A phone that has just woken up often has no connection for a moment.
+            if attempt > 0 { try? await Task.sleep(for: .seconds(2)) }
+            found = (try? await Self.fetch(r, topic, settings: s))?.filter { !Classify.hidden($0.lead, topics: s.filterTopics) } ?? []
+        }
         // Settings changed meanwhile: these stories may not fit them any more.
         if s.topics != settings.topics || s.internationalWorld != settings.internationalWorld {
             await download(r, topic, key: k)
@@ -84,6 +91,7 @@ final class AppModel: ObservableObject {
             return
         }
         feeds[k] = .stories(found)
+        loadedAt[k] = Date()
         if topic == Topic.top && r == s.home {
             Store.saveSnapshot(.init(stories: found, updated: Date(), region: r, topic: topic))
             WidgetCenter.shared.reloadAllTimelines()
