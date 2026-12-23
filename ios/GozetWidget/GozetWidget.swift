@@ -38,6 +38,10 @@ struct Provider: TimelineProvider {
             }
             let shown = Array(StoryFilter(s).apply(stories).prefix(count))
             let thumbs = context.family == .systemSmall ? [:] : await WidgetImages.thumbs(for: shown)
+            #if DEBUG
+            // The status bar of the store pictures says 9:41.
+            if StoreDemo.on { updated = Calendar.current.date(bySettingHour: 9, minute: 38, second: 0, of: .now) }
+            #endif
             let entry = NewsEntry(date: .now, updated: updated, title: label(s), stories: shown, thumbs: thumbs)
             completion(Timeline(entries: [entry], policy: .after(Date(timeIntervalSinceNow: 30 * 60))))
         }

@@ -61,6 +61,8 @@ struct NewsWidgetView: View {
             ForEach(Array(entry.stories.prefix(count).enumerated()), id: \.element.id) { i, st in
                 if i > 0 { Divider().opacity(0.5) }
                 Link(destination: st.lead.deepLink ?? URL(string: "gozet://")!) { row(st) }
+                    // A full large widget shares its spare height between the rows instead of leaving it at the bottom.
+                    .frame(maxHeight: family == .systemLarge && count >= 4 && entry.stories.count >= 4 ? .infinity : nil)
             }
         }
     }
