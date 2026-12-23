@@ -18,15 +18,11 @@ defaults:
     working-directory: ios
 jobs:
   app:
-    # Arm Macs are often busy, so the slower Intel image runs too; either result is enough.
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-26, macos-26-intel]
-    runs-on: ${{ matrix.os }}
+    # Arm only: the simulator is too slow on the Intel image. If no Mac is free the job fails; run it again.
+    runs-on: macos-26
     timeout-minutes: 60
     env:
-      BRANCH: ${{ matrix.os == 'macos-26' && 'ios-screenshots' || 'ios-screenshots-intel' }}
+      BRANCH: ios-screenshots
     permissions:
       contents: write
     steps:
