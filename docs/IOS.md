@@ -6,14 +6,14 @@ Kod `ios/` klasöründe, `ios/gozet` dalında. Android koduna dokunmaz. Ortak ve
 
 | Alan | Değer | Durum |
 |---|---|---|
-| Uygulama kimliği (Bundle ID) | `com.aegeanworks.gozet` | Öneri, Ege onaylamadı. İlk yüklemeden sonra değişmez |
-| Widget kimliği | `com.aegeanworks.gozet.widget` | Öneri |
-| App Group | `group.com.aegeanworks.gozet` | Öneri |
+| Uygulama kimliği (Bundle ID) | `com.aegeanworks.gozet` | Ege onayladı, 23 Aralık. İlk yüklemeden sonra değişmez |
+| Widget kimliği | `com.aegeanworks.gozet.widget` | Uygulama kimliğine bağlı |
+| App Group | `group.com.aegeanworks.gozet` | Uygulama kimliğine bağlı |
 | SKU | `gozet-ios` | Öneri |
 | Mağaza adı | Gözet: Haber ve Gündem Özeti | Ege, 22 Aralık |
 | En düşük iOS | 17.0, yalnızca iPhone | |
 
-Kimlik değişirse şu dosyalarda değişir: `ios/project.yml`, `ios/Shared/Store.swift` (App Group), `ios/Gozet/Alerts.swift` (arka plan görevi), `ios/tools/screenshots.sh`.
+Kimlik değişirse şu dosyalarda değişir: `ios/project.yml`, `ios/Shared/Store.swift` (App Group), `ios/Gozet/Alerts.swift` ve `ios/Gozet/Offline.swift` (arka plan görevleri), `ios/tools/screenshots.sh`.
 
 ## Ege'nin adımları (sırayla)
 
@@ -88,7 +88,11 @@ Bildirimleri kendine göre ayarla:
 • Günün Özeti: öğlen ve akşam günün üç önemli haberi
 • Öne çıkanlar: günde en fazla üç dikkat çeken haber
 
-Okuyucuda haberi sade biçimde oku, yazı boyutunu ayarla veya sesli dinle. Ücretli içeriklerde yalnızca yayıncının ücretsiz sunduğu kısım gösterilir.
+Haberi kaydet, metni internetsizken de okunsun. İstersen günün ilk on haberi her gün Wi-Fi ile insin.
+
+İstediğin kaynağı kapat, kendi kaynağını ekle. Takip ettiğin isim ve konular tek listede toplanır, görmek istemediğin kelimeler gizlenir.
+
+Okuyucuda haberi sade biçimde oku, yazı boyutunu ayarla veya sesli dinle. Açık, koyu ve siyah temadan birini seç. Ücretli içeriklerde yalnızca yayıncının ücretsiz sunduğu kısım gösterilir.
 
 Gözet ücretsizdir, reklam içermez, hesap istemez ve verilerini toplamaz.
 
@@ -110,13 +114,25 @@ Choose your notifications:
 • Gözet Daily: the day's top three stories at noon and in the evening
 • Highlights: up to three notable stories a day
 
-Read stories in a clean reader, adjust the text size or listen to them. Paywalled stories only show what the publisher offers for free.
+Save a story and read its text offline. If you like, the day's top ten stories download over Wi-Fi every day.
+
+Turn off any source or add your own. Names and topics you follow get their own list, and words you mute stay out.
+
+Read stories in a clean reader, adjust the text size or listen to them. Pick the light, dark or black theme. Paywalled stories only show what the publisher offers for free.
 
 Gözet is free, has no ads, needs no account and doesn't collect your data.
 
 ## Android'de olup iPhone'da olmayanlar
 
-Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme, haber kaydetme ve çevrimdışı okuma, bildirim kutusu ve oylama, takip edilen ve sessize alınan kelimeler, kaynak seçme ve ekleme, uygulama içi tema seçimi ve duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici.
+Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk sürümde yok), haber arama ve tek kaynağın sayfası, bildirim kutusu, haberi beğenme ve azaltma, liste sıralaması, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, okuyucuda yazı tipi ve satır aralığı, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
+
+## Android'den farklı çalışanlar
+
+- **Günlük indirme:** Android'de saat seçilir. iPhone'da indirme 05.00'ten sonra iOS'un izin verdiği anda (çoğu zaman telefon şarjdayken) veya uygulama açılınca yapılır.
+- **Takip bildirimi:** Kelimeler her arka plan geçişinde aranır. Geçişlerin arası uzayabildiği için son altı saate kadar bakılır.
+- **Takip listesi:** Kategorisi kapalı olsa da takip edilen konunun haberleri görünür (Android'de spor kapalıyken spor haberleri takip listesinde de gizlenir).
+- **Tema:** Uygulama içindir. Widget telefonun açık veya koyu görünümünü izler.
+- **Kaynak ekleme:** iOS yalnızca güvenli (https) akışları açar.
 
 ## iPhone'a özgü sınırlar
 

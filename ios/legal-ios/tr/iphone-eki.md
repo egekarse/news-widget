@@ -1,6 +1,6 @@
 # Gözet iPhone Sürümü Eki
 
-Sürüm 1.0 · Taslak · 22 Aralık 2026
+Sürüm 1.0 · Taslak · 23 Aralık 2026
 
 Bu Ek; Gözet Kullanım Koşullarının, Gizlilik Politikasının ve KVKK Aydınlatma Metninin iPhone sürümüne nasıl uygulandığını açıklar. Bu metinlerle Ek arasında fark varsa iPhone sürümü için Ek uygulanır.
 
@@ -15,16 +15,17 @@ iPhone sürümünde şunlar yoktur: Gözet Hesabı ve eşitleme, Yapay Zekâ Öz
 ## 3. Kişisel veriler
 
 - iPhone sürümü Geliştiriciye kişisel veri göndermez ve analiz ya da izleme yazılımı içermez.
-- Ayarlar, en çok okunan kaynak ve kategorilerin sayısı, gönderilen bildirimlerin kısa geçmişi, widget'ta gösterilen son haberler ile yaş beyanı ve koşulların kabul kaydı yalnızca cihazda tutulur. Cihaz yedeklemesi açıksa bu bilgiler Apple'ın yedekleme hizmetindeki kendi yedeğinizde yer alabilir.
-- Okuma geçmişi Ayarlar > Gizlilik ve hukuki metinler > Okuma geçmişini sil yoluyla, diğer bilgiler Gözet cihazdan kaldırılarak silinir.
+- Ayarlar, takip edilen ve gizlenen kelimeler, gizlenen ve eklenen kaynaklar, kaydedilen haberler, en çok okunan kaynak ve kategorilerin sayısı, gönderilen bildirimlerin kısa geçmişi, widget'ta gösterilen son haberler ile yaş beyanı ve koşulların kabul kaydı yalnızca cihazda tutulur. Cihaz yedeklemesi açıksa bu bilgiler Apple'ın yedekleme hizmetindeki kendi yedeğinizde yer alabilir.
+- Çevrimdışı okuma için haber metinleri cihazda saklanır: kaydedilen haberlerin metni kayıttan çıkarılana kadar, günlük indirilen gündem yenisi inene veya özellik kapatılana kadar, açılan diğer haberlerin metni yaklaşık üç gün. Süresi dolan metinler Gözet'in bir sonraki açılışında silinir. Bu metinler cihaz yedeklemesine alınmaz.
+- Kaydedilen haberler, kelimeler ve kaynaklar uygulama içinde tek tek silinebilir. Okuma geçmişi Ayarlar > Gizlilik ve hukuki metinler > Okuma geçmişini sil yoluyla, diğer bilgiler Gözet cihazdan kaldırılarak silinir.
 - Geliştiriciye e-posta gönderirseniz yazışmanız Gizlilik Politikasında açıklandığı şekilde işlenir.
 
 ## 4. Cihazın doğrudan bağlandığı hizmetler
 
 Haberler Geliştiricinin sunucusundan geçmeden alınır. Bu bağlantılarda IP adresiniz ve standart bağlantı bilgileriniz ilgili hizmete ulaşır:
 
-- Google Haberler (Google LLC): haber listeleri ve haber bağlantılarının çözülmesi. Seçtiğiniz konular arama terimi olarak iletilir.
-- Kaynak siteleri: haber listeleri, görseller ve haber metinleri.
+- Google Haberler (Google LLC): haber listeleri ve haber bağlantılarının çözülmesi. Seçtiğiniz konular ve takip ettiğiniz kelimeler arama terimi olarak iletilir. Takip ettiğiniz kelimeler, son dakika bildirimleri açıkken arka planda da aranır. Bu nedenle sağlık gibi hassas bir bilginizi ortaya koyan kelimeler eklememenizi öneririz.
+- Kaynak siteleri: haber listeleri, görseller ve haber metinleri. Kaynak eklediğinizde yazdığınız siteye bağlanılır, site kendi akışını sunmuyorsa alan adı Google Haberler'de aranır.
 - Google (Google LLC): görseli olmayan haberlerde yayının simgesi. Yalnızca yayının alan adı iletilir.
 
 "Sitede aç" ile açılan sayfalar Apple'ın Safari görünümünde gösterilir. Gözet bu sayfalardaki etkinliğinizi göremez.

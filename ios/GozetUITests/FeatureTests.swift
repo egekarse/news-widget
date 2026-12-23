@@ -35,7 +35,10 @@ final class FeatureTests: XCTestCase {
         save.tap()
         need(app.buttons["Remove from saved"].firstMatch, app, "saved")
         app.navigationBars.buttons.firstMatch.tap()
-        app.buttons["Saved"].firstMatch.tap()
+        let tab = app.tabBars.buttons["Saved"].firstMatch
+        need(tab, app, "tab-after-reader")
+        shot("12-back-on-feed")
+        tab.tap()
         need(label(app.descendants(matching: .any), "CONTAINS", "Ready offline"), app, "ready")
         shot("12-saved")
         app.terminate()
@@ -84,5 +87,43 @@ final class FeatureTests: XCTestCase {
         need(app.buttons["Remove Ankara"].firstMatch, app, "word")
         need(label(app.staticTexts, "CONTAINS", " ago"), app, "news", wait: 40)
         shot("14-following")
+    }
+
+    func testHiddenWordLeavesTheFeed() {
+        let app = launch()
+        need(label(app.staticTexts, "CONTAINS", " ago"), app, "feed", wait: 60)
+        // The first headline: the longest text in the first story that isn't its source line.
+        let cell = app.cells.containing(NSPredicate(format: "label CONTAINS ' ago'")).firstMatch
+        let title = cell.staticTexts.allElementsBoundByIndex.map(\.label).filter { !$0.contains(" ago") }.max { $0.count < $1.count } ?? ""
+        let word = title.split { !$0.isLetter }.map(String.init).max { $0.count < $1.count } ?? ""
+        XCTAssertGreaterThan(word.count, 3, title)
+
+        app.buttons["Settings"].firstMatch.tap()
+        let row = label(app.buttons, "BEGINSWITH", "Muted words")
+        need(row, app, "muted-words")
+        row.tap()
+        let field = app.textFields.firstMatch
+        need(field, app, "word-field")
+        field.tap()
+        field.typeText(word + "\n")
+        need(app.staticTexts[word].firstMatch, app, "word-row")
+        shot("15-muted-words")
+        app.navigationBars.buttons.firstMatch.tap()
+        need(app.buttons["Done"].firstMatch, app, "done")
+        app.buttons["Done"].firstMatch.tap()
+        sleep(2)
+        shot("15-feed-without-word")
+        XCTAssertFalse(app.staticTexts[title].exists, "\(word) is still in the feed: \(title)")
+    }
+
+    func testAddingAnOutlet() {
+        let app = launch("-sources")
+        let field = app.textFields["Website, e.g. reuters.com"].firstMatch
+        for _ in 0..<8 where !(field.exists && field.isHittable) { app.swipeUp() }
+        need(field, app, "site-field")
+        field.tap()
+        field.typeText("webrazzi.com\n")
+        need(label(app.staticTexts, "BEGINSWITH", "Added "), app, "added", wait: 60)
+        shot("16-added-outlet")
     }
 }
