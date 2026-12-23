@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # CI only: checks the generated files, creates the Xcode project and picks a simulator ($SIM).
 set -euo pipefail
+mkdir -p /tmp/shots
 python3 tools/gen_publishers.py --check
 python3 tools/gen_strings.py --check
 xcodebuild -version
