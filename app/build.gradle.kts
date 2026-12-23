@@ -39,6 +39,8 @@ require(playAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) &&
 
 android {
     namespace = "com.ege.newswidget"
+    // The Play bundle workflow passes the runner's NDK so native libraries can be stripped and their symbols kept.
+    providers.gradleProperty("ndkVersion").orNull?.let { ndkVersion = it }
     compileSdk = 36
 
     defaultConfig {

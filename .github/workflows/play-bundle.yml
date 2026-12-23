@@ -34,7 +34,9 @@ jobs:
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: |
           # Play version codes start at 1000 and rise with each run of this workflow.
-          ./gradlew testDebugUnitTest assembleRelease bundleRelease -PversionCode=$((1000 + ${{ github.run_number }}))
+          ndk=$(ls "$ANDROID_HOME/ndk" | sort -V | tail -1)
+          echo "NDK $ndk"
+          ./gradlew testDebugUnitTest assembleRelease bundleRelease -PversionCode=$((1000 + ${{ github.run_number }})) -PndkVersion=$ndk
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
           # The signing certificate's fingerprints are public (Firebase App Check, Play); printed for setup.
           keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E "SHA(1|256):" || true
