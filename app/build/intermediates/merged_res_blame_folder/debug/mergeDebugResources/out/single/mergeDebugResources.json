@@ -1,0 +1,270 @@
+[
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a60.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a60.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_refresh.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_refresh.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_search.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_search.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_edit.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_edit.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a30.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a30.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a90.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a90.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_saved.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_saved.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_layout.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_layout.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_save.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_save.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_back.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_back.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_feedback.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_feedback.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_stop.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_stop.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/xml_locales_config.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/xml/locales_config.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/layout_widget_preview.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/layout/widget_preview.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_timer.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_timer.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_widget_preview_thumb.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/widget_preview_thumb.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_sort.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_sort.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_notification.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_notification.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_forward.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_forward.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_more.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_more.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_bell.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_bell.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_launcher_fg.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_launcher_fg.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_replay.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_replay.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_mail_verify.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_mail_verify.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_add.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_add.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a70.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a70.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_listen.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_listen.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_close.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_close.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_less.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_less.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_share.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_share.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/xml_automotive_app_desc.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/xml/automotive_app_desc.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_widget_preview_bg.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/widget_preview_bg.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable-xxxhdpi_google_sign_in.png.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable-xxxhdpi/google_sign_in.png"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/xml_news_widget_info.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/xml/news_widget_info.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_menu.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_menu.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_feed.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_feed.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/raw_sample_ema.mp3.flat",
+        "source": "com.ege.newswidget.app-main-72:/raw/sample_ema.mp3"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_skip_previous.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_skip_previous.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a50.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a50.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/raw_sample_yazgi.mp3.flat",
+        "source": "com.ege.newswidget.app-main-72:/raw/sample_yazgi.mp3"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_reorder.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_reorder.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_location.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_location.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/xml_file_paths.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_person.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_person.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a40.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a40.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_more_like_filled.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_more_like_filled.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a80.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a80.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_settings.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_settings.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_kesit_wordmark_light.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/kesit_wordmark_light.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_play.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_play.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_check_circle.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_check_circle.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_external.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_external.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_pause.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_pause.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_skip_next.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_skip_next.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a10.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a10.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_info.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_info.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/xml_data_extraction_rules.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/xml/data_extraction_rules.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_kesit_wordmark_dark.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/kesit_wordmark_dark.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a0.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a0.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_globe.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_globe.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_more_like.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_more_like.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_download.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_download.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/color_widget_wp_bg_a20.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/color/widget_wp_bg_a20.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_launcher_mono.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_launcher_mono.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_focus.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_focus.xml"
+    },
+    {
+        "merged": "com.ege.newswidget.app-debug-70:/drawable_ic_less_filled.xml.flat",
+        "source": "com.ege.newswidget.app-main-72:/drawable/ic_less_filled.xml"
+    }
+]

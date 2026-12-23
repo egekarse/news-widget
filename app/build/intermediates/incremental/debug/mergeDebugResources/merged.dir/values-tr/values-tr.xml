@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="more_outlets">
+        <item quantity="one">%1$d kaynak daha</item>
+        <item quantity="other">%1$d kaynak daha</item>
+    </plurals>
+    <plurals name="wait_seconds">
+        <item quantity="one">%1$d saniye sonra tekrar dene.</item>
+        <item quantity="other">%1$d saniye sonra tekrar dene.</item>
+    </plurals>
+    <string name="about">Hakkında</string>
+    <string name="accept_plan">Abonelik koşullarını ve cayma hakkıyla ilgili açıklamayı okudum. Hizmetin hemen başlamasını istiyorum.</string>
+    <string name="accept_terms">Kullanım koşullarını okudum ve kabul ediyorum.</string>
+    <string name="account_failed">İşlemi tamamlayamadık. Biraz sonra tekrar dene.</string>
+    <string name="account_manage">Hesabını yönet</string>
+    <string name="account_methods">‹ Diğer giriş seçenekleri</string>
+    <string name="account_sign_in_sub">Kayıtların ve ayarların cihazlar arasında eşitlensin</string>
+    <string name="account_sign_in_title">Giriş yap</string>
+    <string name="active_sources">%1$d/%2$d kaynak</string>
+    <string name="ad_allow">Kabul ediyorum</string>
+    <string name="ad_block">Site reklamlarını engelle</string>
+    <string name="ad_choice_no">Kişiselleştirmeyi kapattın.</string>
+    <string name="ad_choice_yes">Kişiselleştirmeye izin verdin.</string>
+    <string name="ad_decline">Kabul etmiyorum</string>
+    <string name="ad_free_active">Reklamsız Gözet aboneliğin aktif</string>
+    <string name="ad_free_monthly">Aylık</string>
+    <string name="ad_free_title">Reklamsız Gözet</string>
+    <string name="ad_free_unavailable">Şu anda yeni abonelik başlatılamıyor.</string>
+    <string name="ad_free_yearly">Yıllık</string>
+    <string name="ad_label">Reklam</string>
+    <string name="ad_personal">Kişiselleştirilmiş reklamlar</string>
+    <string name="ad_privacy">Reklam tercihleri</string>
+    <string name="add">Ekle</string>
+    <string name="add_country">Ülke ekle</string>
+    <string name="add_country_none">Sunulan tüm ülkeler zaten ekli.</string>
+    <string name="add_keyword">Bir isim veya konu yaz</string>
+    <string name="add_outlet">Kaynak ekle</string>
+    <string name="add_time">Saat ekle</string>
+    <string name="ads_blocked">%1$d engellendi</string>
+    <string name="adult_declaration">18 yaşımı doldurdum.</string>
+    <string name="ahead15">15 saniye ileri</string>
+    <string name="ai_summary">Yapay zekâ özeti</string>
+    <string name="ai_summary_switch">Yapay zeka özetleri</string>
+    <string name="ai_unavailable">Şu anda özet oluşturulamıyor.</string>
+    <string name="alert_sensitivity">Bildirim sıklığı</string>
+    <string name="alert_words">Bildirim alacağın kelimeler</string>
+    <string name="alerts_per_hour">Saatlik bildirim sınırı</string>
+    <string name="allow_notifications">Bildirimlere izin ver</string>
+    <string name="allow_personal">Kişiselleştirilmiş reklamlara izin ver</string>
+    <string msgid="8397015543330865059" name="android.credentials.TYPE_PASSWORD_CREDENTIAL">"Şifre"</string>
+    <string msgid="3929015085059320822" name="androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL">"Şifre anahtarı"</string>
+    <string name="any_time">Her zaman</string>
+    <string name="app_name">Gözet</string>
+    <string name="article_view">Haber</string>
+    <string name="back">Geri</string>
+    <string name="back15">15 saniye geri</string>
+    <string name="background">Arka plan</string>
+    <string name="background_toggle">Arka planda çalışmaya izin ver</string>
+    <string name="balanced">Dengeli</string>
+    <string name="battery_button">Pil ayarlarını aç</string>
+    <string name="battery_prompt_no">Şimdi değil</string>
+    <string name="battery_prompt_text">Pil tasarrufu haber uyarılarını ve indirmeleri geciktirebilir. İstersen telefonunun pil ayarlarından Gözet’e arka planda çalışma izni verebilirsin.</string>
+    <string name="battery_prompt_title">Gözet güncel kalsın mı?</string>
+    <string name="battery_prompt_yes">Pil ayarlarını aç</string>
+    <string name="before_start">Gözet’i kullanmak için 18 yaşını doldurmuş olman gerekiyor. Başlamadan önce kullanım koşullarını incele.</string>
+    <string name="brand_slogan">Gündemin özü.</string>
+    <string name="breaking_alerts">Son dakika bildirimleri</string>
+    <string name="breaking_countries">Takip edilen ülkeler</string>
+    <string name="breaking_news">Son dakika</string>
+    <string name="briefing">Sesli bülten</string>
+    <string name="briefing_length">Bülten okuma şekli</string>
+    <string msgid="881409763997275156" name="call_notification_answer_action">"Yanıtla"</string>
+    <string msgid="8793775615905189152" name="call_notification_answer_video_action">"Video"</string>
+    <string msgid="3229508546291798546" name="call_notification_decline_action">"Reddet"</string>
+    <string msgid="2659457946726154263" name="call_notification_hang_up_action">"Kapat"</string>
+    <string msgid="6107532579223922871" name="call_notification_incoming_text">"Gelen arama"</string>
+    <string msgid="8623827134497363134" name="call_notification_ongoing_text">"Devam eden arama"</string>
+    <string msgid="59049573811482460" name="call_notification_screening_text">"Gelen arama süzülüyor"</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="cancel_subscription">Aboneliğimi iptal et</string>
+    <string name="check_updates">Güncellemeleri denetle</string>
+    <string name="checking">Kontrol ediliyor…</string>
+    <string name="clear_preferences">Temizle</string>
+    <string name="clear_search">Aramayı temizle</string>
+    <string msgid="406453423630273620" name="close_drawer">"Gezinme menüsünü kapat"</string>
+    <string msgid="7573152094250666567" name="close_sheet">"Sayfayı kapat"</string>
+    <string msgid="2523291102206661146" name="common_google_play_services_enable_button">Etkinleştir</string>
+    <string msgid="227660514972886228" name="common_google_play_services_enable_text">Google Play hizmetlerini etkinleştirmezseniz %1$s çalışmaz.</string>
+    <string msgid="5122002158466380389" name="common_google_play_services_enable_title">Google Play hizmetlerini etkinleştirin</string>
+    <string msgid="7153882981874058840" name="common_google_play_services_install_button">Yükle</string>
+    <string name="common_google_play_services_install_text">%1$s, şu anda cihazınızda bulunmayan Google Play hizmetleri olmadan çalışmaz.</string>
+    <string msgid="7215213145546190223" name="common_google_play_services_install_title">Google Play hizmetlerini edinin</string>
+    <string name="common_google_play_services_notification_channel_name">Google Play hizmetlerinin kullanılabilirliği</string>
+    <string name="common_google_play_services_notification_ticker">Google Play Hizmetleri hatası</string>
+    <string name="common_google_play_services_unknown_issue">%1$s, Google Play hizmetleriyle ilgili sorun yaşıyor. Lütfen tekrar deneyin.</string>
+    <string name="common_google_play_services_unsupported_text">%1$s, Google Play hizmetleri olmadan çalışmaz ve bu hizmetler cihazınız tarafından desteklenmiyor.</string>
+    <string msgid="6556509956452265614" name="common_google_play_services_update_button">Güncelle</string>
+    <string msgid="9053896323427875356" name="common_google_play_services_update_text">Google Play hizmetlerini güncellemezseniz %1$s çalışmayacak.</string>
+    <string msgid="6006316683626838685" name="common_google_play_services_update_title">Google Play hizmetlerini güncelleyin</string>
+    <string name="common_google_play_services_updating_text">%1$s, şu anda güncellenmekte olan Google Play hizmetleri olmadan çalışmaz.</string>
+    <string name="common_google_play_services_wear_update_text">Google Play hizmetlerinin yeni sürümü gerekiyor. Kendisini kısa süre içinde güncelleyecektir.</string>
+    <string name="common_open_on_phone">Telefonda aç</string>
+    <string name="common_signin_button_text">Oturum aç</string>
+    <string name="common_signin_button_text_long">Google\'da oturum aç</string>
+    <string name="compact">Kompakt</string>
+    <string name="complete_registration">Üyeliği tamamla</string>
+    <string name="continue_monthly">Devam et · Aylık %s</string>
+    <string name="continue_yearly">Devam et · Yıllık %s</string>
+    <string msgid="3260749812566568062" name="copy_toast_msg">"Bağlantı panoya kopyalandı"</string>
+    <string name="couldnt_load_region">%1$s yüklenemedi. Tekrar denemek için yenile\'ye dokun.</string>
+    <string name="countries">Ülkeler</string>
+    <string name="coverage_update">Yeni kaynak</string>
+    <string name="create_account">Hesap oluştur</string>
+    <string name="current_password">Mevcut şifre</string>
+    <string name="daily_description">Öne çıkanlar tek bildirimde.</string>
+    <string name="daily_tab">İndirilen gündem</string>
+    <string msgid="8038256446254964252" name="default_error_message">"Geçersiz giriş"</string>
+    <string msgid="6312721426453364202" name="default_popup_window_title">"Pop-up Pencere"</string>
+    <string name="delete">Sil</string>
+    <string name="delete_account">Hesabımı sil</string>
+    <string name="delete_account_text">Hesabın ve hesabındaki veriler kalıcı olarak silinir. Cihazdaki ayarların korunur. Google Play aboneliğin otomatik olarak iptal edilmez.</string>
+    <string name="delete_google_info">Hesabını silmeden önce bu Google hesabını yeniden seç. Doğrulamadan sonra son kez onayını isteyeceğiz.</string>
+    <string name="delete_password_info">Devam etmek için şifreni gir. Hesabın ancak sonraki adımda onay verirsen silinir.</string>
+    <string name="delete_pending">Hesap silme işlemi tamamlanamadı. Bu cihazda eşitleme durdu. Silmeyi tamamlamak için tekrar kimliğini doğrula.</string>
+    <string name="delete_without_plan">Hesabın ve hesabındaki veriler kalıcı olarak silinir. Cihazdaki ayarların korunur.</string>
+    <string name="density">Haber görünümü</string>
+    <string name="digest">Günün Özeti</string>
+    <string name="digest_country">Ülke</string>
+    <string name="digest_times">Saatler</string>
+    <string name="digest_title">Günün Özeti</string>
+    <string name="done_legal">Kapat</string>
+    <string name="download_offline">İnternetsiz okumak için indir</string>
+    <string name="download_time">İndirme saati</string>
+    <string name="downloading">Öne çıkan haberler çevrimdışı okuma için indiriliyor…</string>
+    <string name="drag_country">Sıralamak için basılı tut ve sürükle</string>
+    <string name="drawer_more">Diğer</string>
+    <string msgid="1890207353314751437" name="dropdown_menu">"Açılır menü"</string>
+    <string name="edit_categories">Kategorileri düzenle</string>
+    <string name="edit_choice">Değiştir</string>
+    <string name="edit_countries">Düzenle</string>
+    <string name="edit_sources">Kaynakları düzenle</string>
+    <string name="ema_voice">Doğal Türkçe ses (EMA Lightning)</string>
+    <string name="ema_voice_hint">Türkçe metinler telefonundaki 35 MB\'lık bir ses modeliyle, internetsiz okunur. Model bir kez Wi-Fi\'de iner; o zamana kadar ya da başka dillerde telefonun kendi sesi okur. EMA Lightning, Canberk Aslan, Apache 2.0 lisansı.</string>
+    <string name="email">E-posta</string>
+    <string name="email_login">E-postayla giriş yap</string>
+    <string name="entry_account">Giriş yap veya hesap oluştur</string>
+    <string name="entry_continue">Devam et</string>
+    <string name="entry_guest">Giriş yapmadan devam et</string>
+    <string name="entry_title">Başlamadan önce</string>
+    <string name="err_email_used">Bu e-postayla zaten bir Gözet hesabı var. Giriş yap ya da Şifremi unuttum\'a dokun. Bu adresle Google ile girdiysen Google ile giriş yap\'ı kullan.</string>
+    <string name="err_mismatch">İki şifre aynı değil.</string>
+    <string name="err_network">Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.</string>
+    <string name="err_too_many">Çok fazla deneme oldu. Birkaç dakika bekleyip tekrar dene.</string>
+    <string name="err_unavailable">E-postayla giriş şu an kullanılamıyor. Google ile giriş yapabilir ya da aegeanworks.studio@gmail.com adresine yazabilirsin.</string>
+    <string name="err_weak_password">Şifren en az 8 karakter olmalı, harf ve rakam içermeli.</string>
+    <string name="err_wrong_login">E-posta ya da şifre yanlış.</string>
+    <string name="exit_app">Uygulamadan çık</string>
+    <string msgid="4566929209979330987" name="fallback_menu_item_copy_link">"Bağlantıyı kopyala"</string>
+    <string msgid="3413186855122069269" name="fallback_menu_item_open_in_browser">"Tarayıcıda aç"</string>
+    <string msgid="7145444925855055364" name="fallback_menu_item_share_link">"Bağlantıyı paylaş"</string>
+    <string name="feed_topics">Takip ettiğin kategoriler</string>
+    <string name="feedback_bug">Sorun</string>
+    <string name="feedback_bug_prompt">Sorunu anlat…</string>
+    <string name="feedback_clear">Taslağı sil</string>
+    <string name="feedback_failed">Gönderim doğrulanamadı. Lütfen daha sonra tekrar dene.</string>
+    <string name="feedback_idea">Öneri</string>
+    <string name="feedback_idea_prompt">Önerini yaz…</string>
+    <string name="feedback_privacy">Kişisel bilgi paylaşmayın.</string>
+    <string name="feedback_send">Gönder</string>
+    <string name="feedback_sending">Gönderiliyor…</string>
+    <string name="feedback_sent">Mesaj gönderildi</string>
+    <string name="feedback_title">Öneri veya sorun bildir</string>
+    <string name="feedback_unavailable">Şu anda mesaj gönderilemiyor.</string>
+    <string name="follow_done">Takip ettiklerine eklendi</string>
+    <string name="follow_hint">Son dakika bildirimleri açıksa ilgili haberler için uyarı alırsın.</string>
+    <string name="follow_story">Konuyu takip et</string>
+    <string name="follow_word">Kişi veya konu</string>
+    <string name="font">Yazı tipi</string>
+    <string name="font_sans">Düz</string>
+    <string name="font_serif">Tırnaklı</string>
+    <string name="forgot_password">Şifremi unuttum</string>
+    <string name="foryou_hint">Seçtiğin kategoriler Bana Özel akışını şekillendirir.</string>
+    <string name="frequency_summary">%1$s · en fazla %2$d/saat</string>
+    <string name="full_title">Başlığın tamamını göster</string>
+    <string msgid="2863935784364843033" name="glance_error_layout_text">"Hatanın tam olarak ne olduğunu bulmak için "<b><tt>"adb logcat"</tt></b>"\'i kullanarak "<b><tt>"GlanceAppWidget"</tt></b>" araması yapın."</string>
+    <string msgid="5191168365305634625" name="glance_error_layout_text_v2">"İçerik gösterilemiyor"</string>
+    <string msgid="3631961919234443531" name="glance_error_layout_title"><b>"Glance App Widget Hatası"</b></string>
+    <string name="google_continue">Google ile devam et</string>
+    <string name="google_first_signin">Seçtiğin Google hesabıyla Gözet’e giriş yaparsın. Henüz hesabın yoksa senin için bir hesap oluşturulur.</string>
+    <string name="google_no_account">Bu telefonda kullanılabilir bir Google hesabı bulunamadı. E-postanla giriş yapabilirsin.</string>
+    <string name="google_privacy">Google reklam seçenekleri</string>
+    <string name="group_account">Diğer</string>
+    <string name="group_app">Uygulama</string>
+    <string name="group_feed">Haber akışın</string>
+    <string name="guest_continue">Hesap oluşturmadan devam et</string>
+    <string name="have_account">Hesabın var mı? Giriş yap</string>
+    <string name="header_hint">Üst satır kapalıyken bu ayarları açmak için widget\'a uzun bas.</string>
+    <string name="headline_ai">Yapay zekâ seçimi · Asıl başlık</string>
+    <string name="headlines_per_country">Ülke başına manşet</string>
+    <string name="hidden_keywords">Gizlenen kelimeler</string>
+    <string name="hidden_sources">Gizlenen kaynaklar</string>
+    <string name="hide_source">%1$s kaynağını gizle</string>
+    <string name="highlights">Öne çıkan</string>
+    <string name="highlights_title">Öne çıkanlar</string>
+    <string name="home_country">Ana ülke</string>
+    <string msgid="6827826412747255547" name="in_progress">"Devam ediyor"</string>
+    <string name="inbox_empty">Henüz bildirim yok</string>
+    <string name="inbox_today">Bugün</string>
+    <string name="inbox_yesterday">Dün</string>
+    <string msgid="7933458017204019916" name="indeterminate">"Kısmi olarak kontrol edildi"</string>
+    <string name="international_sources">Dünya haberlerine yabancı kaynakları ekle</string>
+    <string name="keyword_setting">Anahtar kelimeler</string>
+    <string name="lang_phone">Sistem dili</string>
+    <string name="language">Dil</string>
+    <string name="last_synced">Son eşitleme · %1$s</string>
+    <string name="later">Sonra</string>
+    <string name="layout">Düzen</string>
+    <string name="layout_cards">Kartlar</string>
+    <string name="layout_compact">Kompakt</string>
+    <string name="layout_featured">Öne çıkan</string>
+    <string name="layout_list">Liste</string>
+    <string name="layout_numbered">Numaralı</string>
+    <string name="layout_preview_compact">Kompakt görünüm, görselsiz kısa kart</string>
+    <string name="layout_preview_image">Dengeli görünüm, sağda haber görseli</string>
+    <string name="layout_preview_text">Dengeli görünüm, geniş metin alanı</string>
+    <string name="legal_ads">Reklamlar için açık rıza metni</string>
+    <string name="legal_delete">Hesabını ve verilerini silme</string>
+    <string name="legal_imprint">Künye ve iletişim</string>
+    <string name="legal_notice">KVKK aydınlatma metni</string>
+    <string name="legal_plan">Abonelik koşulları ve ön bilgilendirme</string>
+    <string name="legal_privacy">Gizlilik politikası</string>
+    <string name="legal_request">KVKK başvuru formu</string>
+    <string name="legal_sub">Koşullar, gizlilik ve iletişim</string>
+    <string name="legal_terms">Kullanım koşulları</string>
+    <string name="legal_title">Hukuki metinler</string>
+    <string name="length_full">Haberin tamamı</string>
+    <string name="length_headlines">Başlıklar</string>
+    <string name="length_short">Kısa özet</string>
+    <string name="less_like_this">Bu tür haberleri azalt</string>
+    <string name="less_notice">Benzer haberleri daha az göreceksin.</string>
+    <string name="less_relevant_hide">Diğer haberleri gizle (%1$d)</string>
+    <string name="less_relevant_show">Diğer haberleri göster (%1$d)</string>
+    <string name="licenses">Lisanslar</string>
+    <string name="like_story">Haberi beğen</string>
+    <string name="line_spacing">Satır aralığı</string>
+    <string name="link_expired">Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.</string>
+    <string name="link_invalid">Bağlantı geçersiz. E-postadaki bağlantıyı kopyalayıp tekrar dene.</string>
+    <string name="link_unavailable">Bağlantı açılamadı.</string>
+    <string name="listen_speed">Dinleme hızı</string>
+    <string name="load_failed">Haberleri getiremedik. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="loading">Yükleniyor</string>
+    <string msgid="2988463736136100848" name="m3c_bottom_sheet_collapse_description">"Alt sayfayı daralt"</string>
+    <string msgid="1555567894577437024" name="m3c_bottom_sheet_dismiss_description">"Alt sayfayı kapat"</string>
+    <string msgid="8403354765404029791" name="m3c_bottom_sheet_drag_handle_description">"Sürükleme tutamacı"</string>
+    <string msgid="6670819569745899763" name="m3c_bottom_sheet_expand_description">"Alt sayfayı genişlet"</string>
+    <string msgid="3010635850035863127" name="m3c_bottom_sheet_pane_title">"Alt Sayfa"</string>
+    <string msgid="8166741421776570875" name="m3c_date_input_headline">"Girilen tarih"</string>
+    <string msgid="229313757840775812" name="m3c_date_input_headline_description">"Girilen tarih: %1$s"</string>
+    <string msgid="6116910750161463197" name="m3c_date_input_invalid_for_pattern">"Tarih, istenen biçimle eşleşmiyor: %1$s"</string>
+    <string msgid="2521768508935305279" name="m3c_date_input_invalid_not_allowed">"Tarihe izin verilmiyor: %1$s"</string>
+    <string msgid="7052898923934555305" name="m3c_date_input_invalid_year_range">"Tarih, istenen %1$s-%2$s yıl aralığının dışında"</string>
+    <string msgid="2895559812010326913" name="m3c_date_input_label">"Tarih"</string>
+    <string msgid="1237013946323089826" name="m3c_date_input_no_input_description">"Yok"</string>
+    <string msgid="7306227249789210568" name="m3c_date_input_title">"Tarih seç"</string>
+    <string msgid="7605002211875882969" name="m3c_date_picker_headline">"Seçilen tarih"</string>
+    <string msgid="3664277305226978227" name="m3c_date_picker_headline_description">"Geçerli seçim: %1$s"</string>
+    <string msgid="8436650776581492840" name="m3c_date_picker_navigate_to_year_description">"%1$s yılına gidin"</string>
+    <string msgid="5811000998184572395" name="m3c_date_picker_no_selection_description">"Yok"</string>
+    <string msgid="7813882352367152251" name="m3c_date_picker_scroll_to_earlier_years">"Önceki yılları göstermek için kaydırın"</string>
+    <string msgid="5727367015496556177" name="m3c_date_picker_scroll_to_later_years">"Sonraki yılları göstermek için kaydırın"</string>
+    <string msgid="1804346892470238807" name="m3c_date_picker_switch_to_calendar_mode">"Takvim giriş moduna geç"</string>
+    <string msgid="395627960681594326" name="m3c_date_picker_switch_to_day_selection">"Kaydırarak bir yıl seçin veya gün seçme bölümüne geri dönmek için dokunun"</string>
+    <string msgid="2219746470065162704" name="m3c_date_picker_switch_to_input_mode">"Metin giriş moduna geç"</string>
+    <string msgid="7142101321095356500" name="m3c_date_picker_switch_to_next_month">"Sonraki aya değiştir"</string>
+    <string msgid="228438865139394590" name="m3c_date_picker_switch_to_previous_month">"Önceki aya değiştir"</string>
+    <string msgid="791651718641787594" name="m3c_date_picker_switch_to_year_selection">"Yıl seçimine geç"</string>
+    <string msgid="7430790972741451689" name="m3c_date_picker_title">"Tarih seç"</string>
+    <string msgid="3199387177749801575" name="m3c_date_picker_today_description">"Bugün"</string>
+    <string msgid="2068382232816991922" name="m3c_date_picker_year_picker_pane_title">"Yıl seçici görünür durumda"</string>
+    <string msgid="3190049423327661366" name="m3c_date_range_input_invalid_range_input">"Geçersiz tarih aralığı girişi"</string>
+    <string msgid="3148384720560189467" name="m3c_date_range_input_title">"Tarihleri girin"</string>
+    <string msgid="2138321128465719402" name="m3c_date_range_picker_day_in_range">"Aralıkta"</string>
+    <string msgid="4947636797751277713" name="m3c_date_range_picker_end_headline">"Bitiş tarihi"</string>
+    <string msgid="602077859540990149" name="m3c_date_range_picker_scroll_to_next_month">"Sonraki ayı göstermek için kaydırın"</string>
+    <string msgid="4592174524846109496" name="m3c_date_range_picker_scroll_to_previous_month">"Önceki ayı göstermek için kaydırın"</string>
+    <string msgid="4665981448952749820" name="m3c_date_range_picker_start_headline">"Başlangıç tarihi"</string>
+    <string msgid="3134165431120340385" name="m3c_date_range_picker_title">"Tarihleri seçin"</string>
+    <string msgid="7617233117134790350" name="m3c_dialog">"Dialog"</string>
+    <string msgid="3177828188723359358" name="m3c_dropdown_menu_collapsed">"Daraltıldı"</string>
+    <string msgid="2360841780724299882" name="m3c_dropdown_menu_expanded">"Genişletildi"</string>
+    <string msgid="8687821690726149911" name="m3c_dropdown_menu_toggle">"Açılır menüyü açın/kapatın"</string>
+    <string msgid="6152806324422087846" name="m3c_search_bar_search">"Arama"</string>
+    <string msgid="6152755701819882931" name="m3c_snackbar_dismiss">"Kapat"</string>
+    <string msgid="7655536806087401899" name="m3c_suggestions_available">"Önerileri aşağıda bulabilirsiniz"</string>
+    <string msgid="2786685010796619560" name="m3c_time_picker_am">"ÖÖ"</string>
+    <string msgid="2349193472625211372" name="m3c_time_picker_hour">"Saat"</string>
+    <string msgid="9179527532316922345" name="m3c_time_picker_hour_24h_suffix">"%1$d saat"</string>
+    <string msgid="8876759303332837035" name="m3c_time_picker_hour_selection">"Saat seçin"</string>
+    <string msgid="3458167507790628988" name="m3c_time_picker_hour_suffix">"Saat %1$d"</string>
+    <string msgid="6973808109666874069" name="m3c_time_picker_hour_text_field">"saat"</string>
+    <string msgid="4313071914266462005" name="m3c_time_picker_minute">"Dakika"</string>
+    <string msgid="4699133535056739733" name="m3c_time_picker_minute_selection">"Dakikayı seçin"</string>
+    <string msgid="5064177921781937179" name="m3c_time_picker_minute_suffix">"%1$d dakika"</string>
+    <string msgid="7661234488295443182" name="m3c_time_picker_minute_text_field">"dakika"</string>
+    <string msgid="5865171949528594571" name="m3c_time_picker_period_toggle_description">"ÖÖ veya ÖS\'yi seçin"</string>
+    <string msgid="6616362054113087709" name="m3c_time_picker_pm">"ÖS"</string>
+    <string msgid="1805687647081129904" name="m3c_tooltip_long_press_label">"Araç ipucunu göster"</string>
+    <string msgid="5460405025248574620" name="m3c_tooltip_pane_description">"İpucu"</string>
+    <string name="manage_failed">Google Play’i açamadık. Play Store’da Ödemeler ve abonelikler bölümüne git.</string>
+    <string name="manage_plan">Aboneliği yönet</string>
+    <string name="menu">Menü</string>
+    <string name="minutes_n">%d dk</string>
+    <string name="minutes_read">%1$d dk okuma</string>
+    <string name="minutes_short">%d dk</string>
+    <string name="more">Diğer</string>
+    <string name="more_today">Diğer gelişmeler</string>
+    <string name="morning">Sabah gündemi</string>
+    <string name="morning_followed">Önce takip ettiklerinle başlayalım.</string>
+    <string name="morning_intro">Günaydın! Bugün %1$s. Son 24 saatten senin için %2$d haber var, yaklaşık %3$d dakika.</string>
+    <string name="morning_keyword">Takip ettiğin %s ile ilgili.</string>
+    <string name="morning_length">Süre</string>
+    <string name="morning_listen">Dinle</string>
+    <string name="morning_next1">Sıradaki haber.</string>
+    <string name="morning_next2">Devam edelim.</string>
+    <string name="morning_next3">Bir diğer gelişme.</string>
+    <string name="morning_next4">Bir başka habere geçelim.</string>
+    <string name="morning_next5">Bir de şu var.</string>
+    <string name="morning_none">Şu an gündeme alınacak haber bulunamadı.</string>
+    <string name="morning_outro">Sabah gündemi bu kadar. İyi yolculuklar, güzel bir gün geçir.</string>
+    <string name="morning_preparing">Sabah gündemin hazırlanıyor…</string>
+    <string name="morning_ready">Sabah gündemin hazır</string>
+    <string name="morning_ready_text">%1$d haber, yaklaşık %2$d dakika</string>
+    <string name="morning_saved">Kaydettiğin bir haberde yeni gelişme var.</string>
+    <string name="morning_source">%1$s bildiriyor: %2$s.</string>
+    <string name="morning_switch">Her sabah sesli gündem özeti</string>
+    <string name="morning_time">Hazır olma saati</string>
+    <string name="morning_top">Şimdi günün öne çıkan diğer haberleri.</string>
+    <string name="morning_top_only">Önce günün öne çıkan haberleri.</string>
+    <string name="morning_topic">Şimdi %s haberleri.</string>
+    <string name="move_region_down">%1$s sekmesini aşağı taşı</string>
+    <string name="move_region_up">%1$s sekmesini yukarı taşı</string>
+    <string name="muted_notice">Kaynak gizlendi. Ayarlardan geri alabilirsin.</string>
+    <string name="muted_words">Bu kelimeleri içeren haberleri gizle</string>
+    <string name="name">Ad</string>
+    <string name="nav_news">Akış</string>
+    <string name="nav_saved">Kayıtlar</string>
+    <string msgid="542007171693138492" name="navigation_menu">"Gezinme menüsü"</string>
+    <string name="next">Sonraki</string>
+    <string name="next_open_with">Sonraki haberler nerede açılsın?</string>
+    <string name="no_account">Hesabın yok mu? Oluştur</string>
+    <string name="no_matches">Takip ettiğin kelimelerle ilgili bu hafta yeni haber yok.</string>
+    <string name="no_news">Bu seçimlerle gösterebileceğimiz haber yok. Farklı bir konu veya ülke seçebilirsin.</string>
+    <string name="no_outlet_news">Bu kaynaktan gösterilecek yeni haber yok.</string>
+    <string name="no_personal">Şimdilik yeni haber yok. Biraz sonra tekrar bak.</string>
+    <string name="no_settings">Bu aramayla eşleşen ayar yok.</string>
+    <string name="not_now">Şimdi değil</string>
+    <string msgid="6610465462668679431" name="not_selected">"Seçili değil"</string>
+    <string name="notice_summary">Hesap açmadan da haberleri okuyabilirsin. Haber ve güvenlik hizmetleri için cihazından yurt dışına veri aktarılabilir. Ayrıntılar KVKK aydınlatma metninde.</string>
+    <string name="notification_less">Daha az</string>
+    <string name="notification_more">Daha fazla</string>
+    <string name="notifications">Bildirimler</string>
+    <string name="notifications_disabled">Sistem bildirimleri kapalı</string>
+    <string name="notifications_off">Gözet için bildirimler kapalı. Uyarı almak için telefon ayarlarından aç.</string>
+    <string name="off">Kapalı</string>
+    <string name="offline">çevrimdışı</string>
+    <string name="offline_auto">Gündemi her gün Wi-Fi ile indir</string>
+    <string name="ok">Tamam</string>
+    <string name="opacity">Arka plan opaklığı: %%%1$d</string>
+    <string name="open_browser">Harici tarayıcı</string>
+    <string name="open_in_app">Haberleri uygulama içinde aç</string>
+    <string name="open_in_app_browser">Uygulama içi tarayıcı</string>
+    <string name="open_reader">Gözet okuyucusu</string>
+    <string name="open_with">Haberler nerede açılsın?</string>
+    <string name="or_email">Ya da e-postayla</string>
+    <string name="outlet_added">%1$s eklendi.</string>
+    <string name="outlet_news">%s haberleri</string>
+    <string name="outlet_not_found">Haber akışını bulamadık. Site adresini kontrol edip tekrar dene.</string>
+    <string name="outlet_site">Web sitesi, ör. reuters.com</string>
+    <string name="outlets_count">%1$d kaynak</string>
+    <string name="password">Şifre</string>
+    <string name="password_again">Şifreni tekrar gir</string>
+    <string name="password_new">Şifre oluştur</string>
+    <string name="past_day">Son 24 saat</string>
+    <string name="past_week">Son 7 gün</string>
+    <string name="paste_link">Onay bağlantısını yapıştır</string>
+    <string name="pause">Duraklat</string>
+    <string name="personalize_switch">Okuduklarıma göre önerileri düzenle</string>
+    <string name="pick_sources">Hangi yayınları takip ediyorsun?</string>
+    <string name="pick_sources_hint">Seçtiğin kategorilere göre sektör yayınları da eklenir.</string>
+    <string name="pick_style">Nasıl okumak istersin?</string>
+    <string name="pick_voice">Sesli okumayı ve görünümü seç</string>
+    <string name="pick_voice_hint">Haberleri sesli dinlemek için bir ses seç. Doğal sesler telefonunda internetsiz çalışır; istersen şimdi indir, istersen sonra Ayarlar\'dan. Bu adımı geçebilirsin.</string>
+    <string name="plan_error">Google Play’e bağlanılamadı. Biraz sonra tekrar dene.</string>
+    <string name="plan_loading">Google Play’e bağlanılıyor…</string>
+    <string name="plan_none">Bu Google Play hesabında etkin abonelik bulunamadı.</string>
+    <string name="plan_pending">Ödeme onaylanınca aboneliğin başlayacak.</string>
+    <string name="plan_saving">10 ay fiyatına 12 ay</string>
+    <string name="plan_sub">Abonelik seçenekleri ve işlemleri</string>
+    <string name="plan_title">Sadece habere odaklan</string>
+    <string name="play_sample">%1$s sesini dinle</string>
+    <string name="play_update_available">Gözet’in yeni sürümü var</string>
+    <string name="play_update_ready">Güncelleme indirildi</string>
+    <string name="playback_failed">Seslendirme başlatılamadı. Ayarlar’dan başka bir ses seçebilirsin.</string>
+    <string name="player_close">Durdur ve kapat</string>
+    <string name="player_making">Hazırlanıyor…</string>
+    <string name="player_phone_voice">Telefonun sesi kullanılıyor.</string>
+    <string name="player_sleep">Uyku zamanlayıcı</string>
+    <string name="player_sleep_end">Haber bitince</string>
+    <string name="player_sleep_end_on">Bu haber bitince duraklar</string>
+    <string name="player_sleep_in">%s sonra duraklar</string>
+    <string name="player_speed">Hız</string>
+    <string name="player_stop">Durdur</string>
+    <string name="previous">Önceki</string>
+    <string name="privacy">Gizlilik</string>
+    <string name="privacy_note">Okuma geçmişin bu cihazda kalır. Hesabınla giriş yaptığında profil bilgilerin, ayarların, kaydettiğin haberler ve ilgi puanların Firebase ile eşitlenebilir. Hesabını buradan silebilirsin. Reklam ve yapay zekâ hizmetleri giriş yapmadan da veri işleyebilir. Veriler Türkiye dışında işlenebilir. Yapay zekâ özetlerinde hata olabilir, asıl haberi kontrol et.</string>
+    <string name="publisher_brand">Aegean Works</string>
+    <string name="quiet_hours">23.00–07.00</string>
+    <string name="quiet_label">Gece sessize al</string>
+    <string name="quiet_nights">Gece bildirimlerini sessize al (23.00–07.00)</string>
+    <string msgid="5941395253238309765" name="range_end">"Aralık sonu"</string>
+    <string msgid="7097486360902471446" name="range_start">"Aralık başlangıcı"</string>
+    <string name="reader_alternative">%1$s açılamadı, aynı haber %2$s üzerinden gösteriliyor</string>
+    <string name="reader_listen">Dinle</string>
+    <string name="reader_open_site">%1$s sitesinde aç</string>
+    <string name="reader_paywall">Haberin tamamı abonelere özel.</string>
+    <string name="reader_settings">Okuma ayarları</string>
+    <string name="reader_site">Haber sitesinde aç</string>
+    <string name="reader_stop">Durdur</string>
+    <string name="reader_theme">Okuyucu renkleri</string>
+    <string name="reader_unavailable">Haberin tamamı yüklenemedi.</string>
+    <string name="reading">Okuma</string>
+    <string name="reading_default">Okuyucuda yalnızca metin göster</string>
+    <string name="reading_mode">Okuma modu</string>
+    <string name="refresh">Yenile</string>
+    <string name="refreshing_news">Yenileniyor</string>
+    <string name="region_austria">Avusturya</string>
+    <string name="region_belgium">Belçika</string>
+    <string name="region_france">Fransa</string>
+    <string name="region_germany">Almanya</string>
+    <string name="region_italy">İtalya</string>
+    <string name="region_kktc">KKTC</string>
+    <string name="region_netherlands">Hollanda</string>
+    <string name="region_spain">İspanya</string>
+    <string name="region_sweden">İsveç</string>
+    <string name="region_turkiye">Türkiye</string>
+    <string name="region_uk">Birleşik Krallık</string>
+    <string name="region_usa">ABD</string>
+    <string name="region_world">Dünya</string>
+    <string name="remove_ads">Reklamları kaldır</string>
+    <string name="remove_region">%1$s sekmesini kaldır</string>
+    <string name="remove_time">%1$s saatini kaldır</string>
+    <string name="removed_notice">Haber kayıtlardan çıkarıldı</string>
+    <string name="renewal_note">İptal etmediğin sürece seçtiğin plan her dönem yenilenir. Google Play üzerinden istediğin zaman iptal edebilirsin.</string>
+    <string name="replace_home">Yeni ana ülkeni seç</string>
+    <string name="replace_home_hint">%1$s yerine bir ana ülke seç.</string>
+    <string name="reset_confirm">Sıfırla</string>
+    <string name="reset_learning">Öğrenilen tercihleri temizlemek istediğine emin misin?</string>
+    <string name="reset_learning_detail">Kaydedip uyguladığında kaynak seçimlerin ve öğrenilen tercihlerin silinir. Kayıtların ve okuma geçmişin korunur.</string>
+    <string name="reset_sent">Yeni şifre belirlemen için %1$s adresine bir bağlantı gönderdik.</string>
+    <string name="reset_setup">Kurulumu sıfırla</string>
+    <string name="reset_setup_detail">Ülkeler, kategoriler, yayın seçimleri ve okuma görünümü varsayılana döner. İlk kurulum yeniden açılır. Hesabın, kayıtların, eklediğin yayınlar ve izinlerin korunur.</string>
+    <string name="restore_plan">Aboneliği geri yükle</string>
+    <string name="resume">Devam</string>
+    <string name="revisit_setup">İlk kurulumu ve turu yeniden aç</string>
+    <string name="rtheme_app">Uygulama</string>
+    <string name="sample_error">Ses örneği oynatılamadı.</string>
+    <string name="sample_text">Günaydın! Bugün 17 Aralık Perşembe.</string>
+    <string name="save">Kaydet</string>
+    <string name="save_apply">Kaydet ve uygula</string>
+    <string name="save_article">Kaydet</string>
+    <string name="saved">Kaydedilenler</string>
+    <string name="saved_empty">Haber kaydetmek için yer imine dokun.</string>
+    <string name="saved_hint">Tam metnine erişebildiğimiz haberleri çevrimdışı okuyabilmen için kaydediyoruz.</string>
+    <string name="saved_notice">Haber kaydedildi</string>
+    <string name="search">Ara</string>
+    <string name="search_empty">Haber bulunamadı. Farklı kelimelerle ara veya tarih aralığını genişlet.</string>
+    <string name="search_news">Haber veya kaynak ara</string>
+    <string name="search_settings">Ayarlarda ara</string>
+    <string name="sector_hint">Kapattığın yayın tüm kategorilerde gizlenir.</string>
+    <string msgid="6043586758067023" name="selected">"Seçili"</string>
+    <string name="selected_count">%1$d seçili</string>
+    <string name="selected_credit">YZ · %1$s</string>
+    <string name="selected_text">Haberdeki cümleyi göster</string>
+    <string name="selection_summary">%1$s +%2$d</string>
+    <string name="send_link">Onay bağlantısı gönder</string>
+    <string name="sens_high">Sık</string>
+    <string name="sens_low">Az</string>
+    <string name="sens_normal">Normal</string>
+    <string name="set_about">Hakkında</string>
+    <string name="set_about_sub">Sürüm, gizlilik, hukuki metinler ve lisanslar</string>
+    <string name="set_account">Hesap</string>
+    <string name="set_account_sub">Giriş ve hesap işlemleri</string>
+    <string name="set_audio">Dinleme</string>
+    <string name="set_audio_sub">Ses hızı ve bülten uzunluğu</string>
+    <string name="set_general">Genel</string>
+    <string name="set_general_sub">Dil, indirmeler ve arka plan</string>
+    <string name="set_look">Görünüm ve dil</string>
+    <string name="set_look_sub">Tema, uygulama dili</string>
+    <string name="set_notifications">Bildirimler</string>
+    <string name="set_notifications_sub">Son dakika ve günlük haber özetleri</string>
+    <string name="set_offline">Çevrimdışı ve pil</string>
+    <string name="set_offline_sub">Wi-Fi\'da indirme, arka planda çalışma</string>
+    <string name="set_outlets">Ülkeler ve kaynaklar</string>
+    <string name="set_outlets_sub">Ülke sekmeleri, takip ettiğin ve gizlediğin kaynaklar</string>
+    <string name="set_personal">Kişiselleştirme</string>
+    <string name="set_personal_sub">İlgi alanların ve okuma tercihlerin</string>
+    <string name="set_reading">Görünüm</string>
+    <string name="set_reading_sub">Tema, yazı boyutu, haberlerin nasıl açılacağı</string>
+    <string name="set_reading_sub2">Okuma modu, ses ve yapay zekâ</string>
+    <string name="set_topics">Kategoriler ve kişiselleştirme</string>
+    <string name="set_topics_sub">Menüdeki kategoriler ve gizlediğin kelimeler</string>
+    <string name="set_widget">Widget</string>
+    <string name="set_widget_sub">Ana ekranındaki haberler</string>
+    <string name="settings">Ayarlar</string>
+    <string name="share">Paylaş</string>
+    <string name="shorten_title">Başlığı daralt</string>
+    <string name="show">Göster</string>
+    <string name="show_country_names">Ülke adları</string>
+    <string name="show_header">Logo ve düğmeler</string>
+    <string name="show_images">Listelerde görseller</string>
+    <string name="show_source">Haber kaynağı</string>
+    <string name="show_summary">Özeti göster</string>
+    <string name="show_thumbs">Haber görselleri</string>
+    <string name="show_time">Ne kadar önce</string>
+    <string name="sign_in">Giriş yap</string>
+    <string name="sign_in_google">Google ile giriş yap</string>
+    <string name="sign_in_menu">Giriş yap</string>
+    <string name="sign_out">Çıkış yap</string>
+    <string name="signed_in_as">%1$s olarak giriş yapıldı</string>
+    <string name="since_visit">Son ziyaretinden beri %1$d yeni gelişme</string>
+    <string name="single_breaking">Tek kaynaktan gelen haberleri de bildir</string>
+    <string name="size_huge">Çok büyük</string>
+    <string name="size_large">Büyük</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_small">Küçük</string>
+    <string name="skip_tour">Atla</string>
+    <string name="sort">Sırala</string>
+    <string name="sort_popular">Çok konuşulanlar</string>
+    <string name="sort_recent">Önce en yeniler</string>
+    <string name="sort_relevant">En ilgili sonuçlar</string>
+    <string name="sort_top">Öne çıkanlar</string>
+    <string name="source_empty">Kaynak bulunamadı.</string>
+    <string name="source_search">Kaynak ara</string>
+    <string name="sources">Kaynaklar</string>
+    <string name="spacing_normal">Normal</string>
+    <string name="spacing_tight">Sık</string>
+    <string name="spacing_wide">Geniş</string>
+    <string name="specialists">Sektör yayınları</string>
+    <string name="stale_news">Haberler güncellenemedi. Tekrar denemek için dokun.</string>
+    <string name="start_reading">Okumaya başla</string>
+    <string msgid="4139871816613051306" name="state_empty">"Boş"</string>
+    <string msgid="5834637030682409883" name="state_off">"Kapalı"</string>
+    <string msgid="1490883874751719580" name="state_on">"Açık"</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+    <string name="stop_sample">%1$s örneğini durdur</string>
+    <string name="subscribe_monthly">Abone ol · Aylık %s</string>
+    <string name="subscribe_yearly">Abone ol · Yıllık %s</string>
+    <string name="summary_language">Özet dili</string>
+    <string name="summary_language_hint">Seçimin sonraki özetlerde de geçerli olacak. Ayarlardan değiştirebilirsin.</string>
+    <string name="summary_original">Haberin özgün dili</string>
+    <string msgid="2561197295334830845" name="switch_role">"Anahtar"</string>
+    <string msgid="1672349317127674378" name="tab">"Sekme"</string>
+    <string msgid="5946805113151406391" name="template_percent">"Yüzde <ns1:g id="PERCENTAGE">%1$d</ns1:g>."</string>
+    <string name="text_size">Yazı boyutu</string>
+    <string name="text_size_example">Hafta sonu için beş yürüyüş rotası</string>
+    <string name="thanks">Anlaşıldı</string>
+    <string name="theme">Tema</string>
+    <string name="theme_black">Siyah</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_forest">Orman</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_midnight">Gece mavisi</string>
+    <string name="theme_paper">Kâğıt</string>
+    <string name="theme_rose">Gül</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_wallpaper">Duvar kağıdı renkleri</string>
+    <string name="title">Başlık</string>
+    <string msgid="3765533235322692011" name="tooltip_description">"ipucu"</string>
+    <string msgid="3124740595719787496" name="tooltip_label">"ipucunu göster"</string>
+    <string name="topic_ai">Yapay zeka</string>
+    <string name="topic_aviation">Havacılık ve Uzay</string>
+    <string name="topic_business">İş dünyası</string>
+    <string name="topic_cars">Otomobil</string>
+    <string name="topic_climate">İklim</string>
+    <string name="topic_crypto">Kripto</string>
+    <string name="topic_culture">Kültür sanat</string>
+    <string name="topic_defense">Savunma sanayii</string>
+    <string name="topic_economy">Ekonomi</string>
+    <string name="topic_energy">Enerji</string>
+    <string name="topic_entertainment">Magazin</string>
+    <string name="topic_football">Futbol</string>
+    <string name="topic_foryou">Bana Özel</string>
+    <string name="topic_gaming">Oyun</string>
+    <string name="topic_health">Sağlık</string>
+    <string name="topic_latest">Son haberler</string>
+    <string name="topic_logistics">Lojistik</string>
+    <string name="topic_marketing">Pazarlama</string>
+    <string name="topic_nation">Ulusal</string>
+    <string name="topic_politics">Siyaset</string>
+    <string name="topic_science">Bilim</string>
+    <string name="topic_sports">Spor</string>
+    <string name="topic_startups">Girişimcilik</string>
+    <string name="topic_technology">Teknoloji</string>
+    <string name="topic_top">Gündem</string>
+    <string name="topic_travel">Seyahat</string>
+    <string name="topic_world">Dünya</string>
+    <string name="topics">Kategoriler</string>
+    <string name="tour_library">Kaydettiğin haberleri burada bulabilirsin.</string>
+    <string name="tour_like">Benzer haberleri daha sık görmek için kalbe dokun.</string>
+    <string name="tour_save">Daha sonra okumak istediğin haberleri kaydetmek için bu simgeye dokun.</string>
+    <string name="tour_sources">Kategorilerini bu menüden seçip düzenleyebilirsin.</string>
+    <string name="tour_tabs">Ülke eklemek veya kaldırmak için + düğmesine dokun.</string>
+    <string name="tracking">Takip ettiklerim</string>
+    <string name="tracking_empty">Takip ettiğin konuların son 7 gündeki haberleri burada görünür. Son dakika bildirimleri açıksa ilgili haberler için uyarı alırsın.</string>
+    <string name="trending">Çok konuşulan</string>
+    <string name="try_again">Tekrar dene</string>
+    <string name="undo_less">“Daha az göster” seçimini geri al</string>
+    <string name="unlike_story">Beğeniyi geri al</string>
+    <string name="unsave_article">Kaydedilenlerden çıkar</string>
+    <string name="up_next">Sıradaki</string>
+    <string name="up_to_date">En son sürümü kullanıyorsun.</string>
+    <string name="update">Güncelle</string>
+    <string name="update_available">Kullandığın sürüm %1$d. Yeni sürüm %2$d indirilmeye hazır.</string>
+    <string name="update_check_failed">Güncelleme kontrol edilemedi. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="update_downloaded">Gözet güncellemesi indirildi</string>
+    <string name="update_downloading">Güncelleme indiriliyor…</string>
+    <string name="update_failed">Güncelleme indirilemedi. Ayarlar’dan tekrar deneyebilirsin.</string>
+    <string name="update_install">Yükle</string>
+    <string name="update_later">Daha sonra</string>
+    <string name="update_latest">Gözet güncel (sürüm %1$d).</string>
+    <string name="update_now">Şimdi güncelle</string>
+    <string name="update_prompt_text">Gözet 1.%1$d sürümüne geçmek ister misin? Ayarların ve kayıtların korunur.</string>
+    <string name="update_prompt_title">Gözet’in yeni sürümü hazır</string>
+    <string name="update_ready">Sürüm %1$d yüklenmeye hazır.</string>
+    <string name="update_ready_text">Şimdi yüklensin mi? Ayarların ve kaydettiklerin olduğu gibi kalır.</string>
+    <string name="update_restart">Yeniden başlat</string>
+    <string name="update_short">Gözet 1.%1$d hazır</string>
+    <string name="update_size">İndirme boyutu: %1$s</string>
+    <string name="update_tap_install">Yüklemek için dokun.</string>
+    <string name="updated_at">Güncellendi: %1$s</string>
+    <string name="updates_channel">Güncellemeler</string>
+    <string name="verify_done">Onayladım</string>
+    <string name="verify_google">Google ile doğrula</string>
+    <string name="verify_needed">E-postanı onayla</string>
+    <string name="verify_not_yet">Henüz onaylanmamış. Önce e-postadaki bağlantıyı aç.</string>
+    <string name="verify_open">Üyeliğini tamamlamak için bu adrese gönderdiğimiz bağlantıyı aç.</string>
+    <string name="verify_owner">Kimliğini doğrula</string>
+    <string name="verify_owner_error">Doğrulama başarısız oldu. Hesabın silinmedi.</string>
+    <string name="verify_resend">Bağlantıyı tekrar gönder</string>
+    <string name="verify_sent">Bağlantıyı %1$s adresine tekrar gönderdik.</string>
+    <string name="version">Sürüm %1$s</string>
+    <string name="voice_download">%1$s sesini indir</string>
+    <string name="voice_download_hint">Doğal sesler telefonuna bir kez iner. Wi-Fi\'de değilsen indirmeden önce sorarız.</string>
+    <string name="voice_download_now">Şimdi indir</string>
+    <string name="voice_downloading">İndiriliyor, %%%1$d</string>
+    <string name="voice_ema">Ekin</string>
+    <string name="voice_failed">İndirilemedi, tekrar dene</string>
+    <string name="voice_missing_player">%1$s henüz bu telefonda değil, telefonun sesi okuyor. Ayarlar > Dinleme bölümünden indirebilirsin.</string>
+    <string name="voice_mobile_text">Ses paketi %1$d MB. Şu an Wi-Fi\'de değilsin. İstersen Wi-Fi\'ye bağlanınca kendiliğinden iner.</string>
+    <string name="voice_mobile_title">%1$s mobil veriyle indirilsin mi?</string>
+    <string name="voice_not_downloaded">İndirilmedi</string>
+    <string name="voice_pending_player">%1$s indiriliyor. O hazır olana kadar telefonun sesi okuyor.</string>
+    <string name="voice_pending_wifi">%1$s Wi-Fi\'ye bağlanınca inecek. O zamana kadar telefonun sesi okuyor.</string>
+    <string name="voice_phone">Sistem</string>
+    <string name="voice_ready">Bu telefonda hazır</string>
+    <string name="voice_size">%1$d MB</string>
+    <string name="voice_title">Ses</string>
+    <string name="voice_wait_wifi">Wi-Fi\'yi bekle</string>
+    <string name="voice_waiting">Wi-Fi ağına bağlanınca indirilecek</string>
+    <string name="voice_waiting_wifi">Wi-Fi bekleniyor</string>
+    <string name="voice_yazgi">Duru</string>
+    <string name="welcome_title">Hangi haberleri görmek istersin?</string>
+    <string name="where_i_am">Bulunduğum yer</string>
+    <string name="widget">Widget</string>
+    <string name="widget_countries_hint">Her ülke widget\'ta kendi bölümünü alır.</string>
+    <string name="widget_description">Seçtiğin ülke ve kategorilerden öne çıkan haberler</string>
+    <string name="widget_preview_1">Seçtiğin kategorilerden öne çıkan haberler</string>
+    <string name="widget_preview_2">Gündemin özü, tek bakışta</string>
+    <string name="widget_preview_3">Habere dokun, okuyucuda aç</string>
+    <string name="widget_preview_meta">Kaynak · 5 dk önce</string>
+    <string name="widget_preview_time">Güncellendi: 09:41</string>
+    <string name="widget_refreshing">Güncelleniyor…</string>
+    <string name="widget_settings">Widget ayarları</string>
+    <string name="widget_topics_hint">Birden fazla kategori seçersen haberler sırayla gösterilir.</string>
+    <string name="world_international">Uluslararası kaynakları da göster</string>
+    <string name="you_like">Çok okuduğun kaynaklar</string>
+    <string name="your_outlets">Eklediğin kaynaklar</string>
+</resources>

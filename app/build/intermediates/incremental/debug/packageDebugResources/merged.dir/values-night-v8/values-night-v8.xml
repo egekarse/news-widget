@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_background">#111317</color>
+    <color name="widget_accent">#FF997B</color>
+    <color name="widget_line">#33F4F1EA</color>
+    <color name="widget_sub">#CAC4BD</color>
+    <color name="widget_text">#F4F1EA</color>
+    <color name="widget_thumb">#26F4F1EA</color>
+    <color name="widget_wp_accent">#FFFF997B</color>
+    <color name="widget_wp_bg">#FF111317</color>
+    <color name="widget_wp_card">#FF23262B</color>
+    <color name="widget_wp_sub">#FFCAC4BD</color>
+    <color name="widget_wp_text">#FFF4F1EA</color>
+    <item name="widget_brand" type="drawable">@drawable/kesit_wordmark_dark</item>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/brand_background</item>
+        <item name="android:windowSplashScreenBackground">@color/brand_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+</resources>

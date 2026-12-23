@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_wp_accent">@android:color/system_accent1_200</color>
+    <color name="widget_wp_bg">@android:color/system_accent1_800</color>
+    <color name="widget_wp_card">@android:color/system_accent1_700</color>
+    <color name="widget_wp_sub">@android:color/system_accent2_200</color>
+    <color name="widget_wp_text">@android:color/system_accent1_50</color>
+</resources>
