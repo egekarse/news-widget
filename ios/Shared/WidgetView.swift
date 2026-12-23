@@ -44,7 +44,7 @@ struct NewsWidgetView: View {
                     list(max(n - 1, 1))
                     list(max(n - 2, 1))
                 }
-                Spacer(minLength: 0)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
         }
         .multilineTextAlignment(.leading)
