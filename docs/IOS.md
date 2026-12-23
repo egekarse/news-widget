@@ -137,7 +137,7 @@ KNOW WHEN SOMETHING IMPORTANT HAPPENS
 Turn off the alerts you don't want, and silence them all at night.
 
 TOP STORIES WITHOUT THE CLUTTER
-Top stories shows the day's main news. Follow world news too, and add countries such as the US, Germany, the UK and Northern Cyprus.
+Top stories shows the day's main news. Follow world news too, and add countries such as the US, Germany and the UK.
 
 NEWS ON YOUR HOME SCREEN
 See the headlines as soon as you unlock your phone. Choose the widget's size, country and section.
