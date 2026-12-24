@@ -124,6 +124,15 @@ internal object AlertPriority {
         """taslak|hazırl|çalışma|gündem|masada|gelecek|getirilecek|edilecek|olacak|planlan|sinyal|iddia|bekleniyor|ne zaman|""" +
             """nasıl|ne olacak|(?<!\p{L})m[iıuü](?!\p{L})|\?"""
     )
+    // What a decision did, not that there is one ("yeni düzenleme", "yeni dönem", "yeni karar" alone).
+    private val statedDecision = Regex(
+        """yürürlükten kaldır|kaldırdı|kaldırıldı|yasakladı|yasaklandı|yasak getir|sınır(?:lama)? getir|zorunlu hale|""" +
+            """düşürdü|düşürüldü|artırdı|artırıldı|indirdi|indirildi|yükseltti|uzattı|uzatıldı|erteledi|ertelendi|iptal etti|durdurdu"""
+    )
+
+    /** A regulator's decision whose headline says what changed; the alert prefers it to a vague one from the same story. */
+    fun statesRegulation(title: String) = regulation(title) && statedDecision.containsMatchIn(Breaking.norm(Breaking.cleanTitle(title)))
+
     fun regulation(title: String) = Breaking.norm(Breaking.cleanTitle(title)).let {
         regulator.containsMatchIn(it) && publicMatter.containsMatchIn(it) && ruled.containsMatchIn(it) &&
             !unsettled.containsMatchIn(it) && !routine.containsMatchIn(it)

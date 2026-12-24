@@ -75,6 +75,10 @@ class DigestChoiceTest {
                 "https://www.haberturk.com/ekonomi/bddk-kredi-karti-limitlerinin-gelirle-uyumlu-hale-getirilmesi-icin-bankalara-sure-verdi-3937649", 0.27),
         )
         assertEquals(1, Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).size)
+        // The line says what BDDK did, not "yeni düzenleme".
+        val story = Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).single()
+        assertEquals("BDDK, kredi kartlarının kullanılmayan limitlerinin azaltılmasına ilişkin hükümleri yürürlükten kaldırdı",
+            kotlinx.coroutines.runBlocking { Breaking.alertLine(story, Region.TURKIYE) }?.second)
         assertFalse(AlertPriority.regulation("Kredi kartı limitleri düşecek mi? BDDK yeni kararını açıkladı"))
         assertFalse(AlertPriority.regulation("Hazine ve Maliye Bakanlığı vergi düzenlemesi için çalışma başlattı"))
         assertFalse(AlertPriority.regulation("AKP’li Savcı Sayan’dan Hazine ve Maliye Bakanlığı’na: ‘BDDK Başkanı Şahap Kavcıoğlu’nu kim koruyor?’"))
