@@ -25,6 +25,12 @@ def fields(b):
         else: raise ValueError(t)
         yield f, t, v
 
+class Long(int):
+    pass
+
+class Raw(bytes):
+    pass
+
 def read(path):
     out = {}
     for f, t, entry in fields(open(path, 'rb').read()):
@@ -33,12 +39,14 @@ def read(path):
             if ef == 1: k = ev.decode()
             elif ef == 2:
                 for vf, vt, vv in fields(ev):
-                    v = {1: lambda x: bool(x), 3: lambda x: x if x < 2**31 else x - 2**32, 4: lambda x: x,
-                         5: lambda x: x.decode()}.get(vf, lambda x: repr(x))(vv)
+                    v = {1: lambda x: bool(x), 3: lambda x: x if x < 2**31 else x - 2**32, 4: lambda x: Long(x),
+                         5: lambda x: x.decode()}.get(vf, lambda x: Raw(ev))(vv)
         out[k] = v
     return out
 
 def value(v):
+    if isinstance(v, Raw): return bytes(v)
+    if isinstance(v, Long): return b'\x20' + enc_varint(v if v >= 0 else v + 2**64)
     if isinstance(v, bool): return b'\x08' + enc_varint(int(v))
     if isinstance(v, int): return b'\x18' + enc_varint(v & 0xffffffff if v >= 0 else v + 2**32)
     s = v.encode(); return b'\x2a' + enc_varint(len(s)) + s
@@ -52,6 +60,6 @@ def write(path, prefs):
     open(path, 'wb').write(out)
 
 if __name__ == '__main__':
-    if sys.argv[1] == 'read': print(json.dumps(read(sys.argv[2]), ensure_ascii=False, indent=1))
+    if sys.argv[1] == 'read': print(json.dumps({k: (repr(v) if isinstance(v, Raw) else v) for k, v in read(sys.argv[2]).items()}, ensure_ascii=False, indent=1))
     else:
         p = read(sys.argv[2]); p.update(json.loads(sys.argv[3])); write(sys.argv[2], p)
