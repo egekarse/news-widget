@@ -62,19 +62,23 @@ class DigestChoiceTest {
     }
 
     @Test fun aRegulatorsDecisionForThePublicAlerts() {
-        // 24 December 2026, 21:44 to 21:59: Bundle sent it at 22:20.
+        // 24 December 2026, 21:44 to 21:59, with the outlets' own links: Bundle sent it at 22:20.
+        fun r(title: String, source: String, link: String, ago: Double) = Article(title, link, source, now - (ago * hour).toLong())
         val reports = listOf(
-            a("Kredi kartı limitlerinde yeni dönem", "Habertürk", 0.27),
-            a("BDDK’dan kredi kartı limitlerine ilişkin yeni karar: Limit düşürme uygulaması kaldırıldı", "Karar", 0.22),
-            a("BDDK, kredi kartlarının kullanılmayan limitlerinin azaltılmasına ilişkin hükümleri yürürlükten kaldırdı", "Anadolu Ajansı", 0.08),
-            a("BDDK'dan kredi kartı limitlerine yeni düzenleme", "Bloomberg HT", 0.02),
+            r("Kredi kartı limitlerinde yeni dönem", "Habertürk",
+                "https://www.haberturk.com/ekonomi/bddk-kredi-karti-limitlerinin-gelirle-uyumlu-hale-getirilmesi-icin-bankalara-sure-verdi-3937649", 0.27),
+            r("BDDK’dan kredi kartı limitlerine ilişkin yeni karar: Limit düşürme uygulaması kaldırıldı", "Karar",
+                "https://www.karar.com/ekonomi-haberleri/bddkdan-kredi-karti-limitlerine-iliskin-yeni-karar-limit-dusurme-2092380", 0.22),
+            r("BDDK, kredi kartlarının kullanılmayan limitlerinin azaltılmasına ilişkin hükümleri yürürlükten kaldırdı", "Anadolu Ajansı",
+                "https://www.aa.com.tr/tr/ekonomi/bddk-kredi-kartlarinin-kullanilmayan-limitlerinin-azaltilmasina-iliskin-hukumleri-yururlukten-kaldirdi/3798000", 0.08),
+            r("BDDK'dan kredi kartı limitlerine yeni düzenleme", "Bloomberg HT",
+                "https://www.bloomberght.com/bddk-dan-kredi-karti-limitlerine-yeni-duzenleme-3798793", 0.02),
         )
-        val why = Breaking.cluster(reports, keepAll = true).joinToString(" // ") { g -> g.joinToString(" + ") {
-            "${it.source}:${AlertPriority.regulation(it.title)}:${Gundem.sourceKey(it)}:${Breaking.usableLine(Breaking.cleanTitle(it.title))}" } }
-        assertEquals(why, 1, Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).size)
+        assertEquals(1, Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).size)
         assertFalse(AlertPriority.regulation("Kredi kartı limitleri düşecek mi? BDDK yeni kararını açıkladı"))
         assertFalse(AlertPriority.regulation("Hazine ve Maliye Bakanlığı vergi düzenlemesi için çalışma başlattı"))
         assertFalse(AlertPriority.regulation("AKP’li Savcı Sayan’dan Hazine ve Maliye Bakanlığı’na: ‘BDDK Başkanı Şahap Kavcıoğlu’nu kim koruyor?’"))
+        assertTrue(AlertPriority.regulation("BDDK'dan kredi kartı limitlerine yeni düzenleme"))
         assertTrue(Breaking.candidates(emptyList(), reports.take(2), emptyList(), AppSettings(onboarded = true), now).isEmpty())
     }
 
