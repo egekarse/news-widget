@@ -19,13 +19,13 @@ Gündemi takip etmek için on ayrı siteyi gezmene gerek yok. Gözet, son dakika
 İstemediğin bildirimi kapatır, geceleri hepsini sessize alırsın.
 
 GÜNDEM, KALABALIK OLMADAN
-Gündem sekmesinde o gün öne çıkan haberler var. Bir haberi kaç kaynağın verdiğini görür, istediğinden okursun. Dünya haberlerini takip edebilir, ABD, Almanya, Birleşik Krallık ve KKTC gibi sekmeler ekleyebilirsin.
+Gündem sekmesinde o gün öne çıkan haberler var. Bir haberi kaç kaynağın verdiğini görür, istediğinden okursun. Dünya ve KKTC haberlerini de birer kategori olarak ekleyebilirsin.
 
 UZUN HABERİN KISASI
 Vaktin yoksa yapay zekâ özetini aç, haberi birkaç maddede öğren. Merak ettiysen devamı bir dokunuş uzağında. Özetler zaman zaman hata yapabilir, önemli konularda haberin aslına da göz at.
 
 HABERLER ANA EKRANINDA
-Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ının boyutunu, temasını, ülkesini ve konularını sen seçersin. İstersen renkleri duvar kâğıdına uyar.
+Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ının boyutunu, temasını ve konularını sen seçersin. İstersen renkleri duvar kâğıdına uyar.
 
 SANA GÖRE BİR HABER AKIŞI
 Ekonomi, spor, teknoloji, bilim, sağlık, magazin... İlgilendiğin konuları ve güvendiğin kaynakları seç. Görmek istemediğin kaynakları ve kelimeleri gizle. Bana Özel sekmesi, okudukça sana daha uygun haberler getirir.
@@ -58,9 +58,9 @@ Abonelik isteyen haberlerde yalnızca yayıncının herkese açtığı bölüm g
 
 Gözet brings you the gist of the news in a clean feed.
 
-Gündem shows only the day's important stories. Compare the same story across outlets without wading through repeats. Pick countries, topics and outlets to build your own feed. For You surfaces stories based on what you read.
+Gündem shows only the day's important stories. Compare the same story across outlets without wading through repeats. Pick topics and outlets to build your own feed, with World and Northern Cyprus news as categories. For You surfaces stories based on what you read.
 
-The home screen widget shows top headlines from the countries and topics you choose, with themes that include your wallpaper colours.
+The home screen widget shows top headlines from the topics you choose, with themes that include your wallpaper colours.
 
 Choose your notifications:
 • Breaking news: major developments many outlets report at once
