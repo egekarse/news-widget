@@ -7,10 +7,12 @@
   <sy:updatePeriod>hourly</sy:updatePeriod>
   <sy:updateFequency>4</sy:updateFequency>
   <sy:updateBase>2002-05-01T00:00:00Z</sy:updateBase>
-  <dc:date>2026-12-24T17:59:48Z</dc:date>
+  <dc:date>2026-12-24T19:47:19Z</dc:date>
   <image rdf:resource="https://rss.dw.com/images/DW-L-RGB_whitebg.png"/>
   <items>
    <rdf:Seq>
+    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-afd-li-bakandan-partililer-için-silah-ruhsatı-hamlesi/a-80293242?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/koronavirüs-ve-grip-yayılıyor-almanya-ve-türkiye-de-artış/a-80293247?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/almanya-zor-zamanda-bile-bağışlar-yüksek-seviyede/a-80292968?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/kapanacak-ford-fabrikası-yerine-i̇srailli-silah-şirketi-mi-geliyor/a-80292709?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/lübnan-şii-hizbullah-noel-de-eylemlerine-ara-veriyor/a-80292557?maca=tur-rss-tur-all-1495-rdf"/>
@@ -24,8 +26,6 @@
     <rdf:li rdf:resource="https://www.dw.com/tr/bm-tarihinde-bir-ilk-catherine-pollard-geçici-genel-sekreter-oldu/a-80290879?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/spacex-ukrayna-ordusunun-internet-hızını-düşürdüğünü-kabul-etti/a-80290672?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/alman-otomotiv-sektörü-elektrikli-araç-yarışında-geride-mi-kalıyor/a-80227790?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/trump-gündeme-getirdi-i̇srail-ordusu-suriye-den-çekilecek-mi/a-80289806?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/casusluk-davası-i̇mamoğlu-duruşmada-ne-söyledi/a-80275617?maca=tur-rss-tur-all-1495-rdf"/>
    </rdf:Seq>
   </items>
  </channel>
@@ -35,6 +35,24 @@
   <title>DW</title>
   <description>News, Analysis and Service from Germany and Europe - in 30 Languages</description>
  </image>
+ <item rdf:about="https://www.dw.com/tr/almanya-afd-li-bakandan-partililer-için-silah-ruhsatı-hamlesi/a-80293242?maca=tur-rss-tur-all-1495-rdf">
+  <title>Almanya: AfD&apos;li bakandan partililer için silah ruhsatı hamlesi</title>
+  <link>https://www.dw.com/tr/almanya-afd-li-bakandan-partililer-için-silah-ruhsatı-hamlesi/a-80293242?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Saksonya-Anhalt eyaletinin aşırı sağcı AfD&apos;li içişleri bakanı, parti arkadaşlarının silah ruhsatlarını iptal eden uygulamayı durduruyor. Bakan Büttner, amacının silah sahiplerini &quot;rahatlatmak&quot; olduğunu belirtti.</description>
+  <dc:date>2026-12-24T18:50:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80293242</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/koronavirüs-ve-grip-yayılıyor-almanya-ve-türkiye-de-artış/a-80293247?maca=tur-rss-tur-all-1495-rdf">
+  <title>Koronavirüs ve grip yayılıyor: Almanya ve Türkiye&apos;de artış</title>
+  <link>https://www.dw.com/tr/koronavirüs-ve-grip-yayılıyor-almanya-ve-türkiye-de-artış/a-80293247?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya&apos;da Covid-19 vakaları bir haftada belirgin biçimde arttı. Yeni koronavirüs varyantları yayılırken Türkiye&apos;de de grip ve Covid-19 vakalarında artış yaşanıyor. Peki mevcut aşılar ne kadar koruyor?</description>
+  <dc:date>2026-12-24T18:41:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80293247</dwsyn:contentID>
+ </item>
  <item rdf:about="https://www.dw.com/tr/almanya-zor-zamanda-bile-bağışlar-yüksek-seviyede/a-80292968?maca=tur-rss-tur-all-1495-rdf">
   <title>Almanya: Zor zamanda bile bağışlar yüksek seviyede</title>
   <link>https://www.dw.com/tr/almanya-zor-zamanda-bile-bağışlar-yüksek-seviyede/a-80292968?maca=tur-rss-tur-all-1495-rdf</link>
@@ -151,23 +169,5 @@
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
   <dwsyn:contentID>80227790</dwsyn:contentID>
- </item>
- <item rdf:about="https://www.dw.com/tr/trump-gündeme-getirdi-i̇srail-ordusu-suriye-den-çekilecek-mi/a-80289806?maca=tur-rss-tur-all-1495-rdf">
-  <title>Trump gündeme getirdi: İsrail ordusu Suriye&apos;den çekilecek mi?</title>
-  <link>https://www.dw.com/tr/trump-gündeme-getirdi-i̇srail-ordusu-suriye-den-çekilecek-mi/a-80289806?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>ABD Başkanı Trump, Esad&apos;ın devrilmesinden sonra Suriye&apos;de askeri kontrolünü genişleten İsrail&apos;in bu bölgeleri Şam&apos;a devredeceğini söyledi. İsrail&apos;den ise &quot;şu anda mümkün değil&quot; yanıtı geldi.</description>
-  <dc:date>2026-12-23T18:42:00Z</dc:date>
-  <dc:subject>GÜNDEM</dc:subject>
-  <dc:language>tr</dc:language>
-  <dwsyn:contentID>80289806</dwsyn:contentID>
- </item>
- <item rdf:about="https://www.dw.com/tr/casusluk-davası-i̇mamoğlu-duruşmada-ne-söyledi/a-80275617?maca=tur-rss-tur-all-1495-rdf">
-  <title>Casusluk davası: İmamoğlu duruşmada ne söyledi?</title>
-  <link>https://www.dw.com/tr/casusluk-davası-i̇mamoğlu-duruşmada-ne-söyledi/a-80275617?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Ekrem İmamoğlu hakkındaki casusluk davasında dördüncü duruşma yapıldı. Peki suçlamalara MİT ne dedi? İmamoğlu savunmasında ne söyledi?</description>
-  <dc:date>2026-12-23T17:04:00Z</dc:date>
-  <dc:subject>GÜNDEM</dc:subject>
-  <dc:language>tr</dc:language>
-  <dwsyn:contentID>80275617</dwsyn:contentID>
  </item>
 </rdf:RDF>

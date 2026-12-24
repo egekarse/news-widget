@@ -1,15 +1,15 @@
 HTTP/2 200 
-date: Thu, 24 Dec 2026 18:02:30 GMT
+date: Thu, 24 Dec 2026 19:50:06 GMT
 content-type: text/xml; charset=utf-8
 server: cloudflare
 cache-control: max-age=30, no-store
-expires: Thu, 24 Dec 2026 18:03:00 GMT
+expires: Thu, 24 Dec 2026 19:50:20 GMT
 x-lb-cache: HIT
 x-platform: desktop
 x-cf-platform: mobile
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-last-modified: Thu, 24 Dec 2026 18:02:30 GMT
-cf-cache-status: EXPIRED
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=vQX1vt9Im%2FcvOGbeis6LP1sUiXS%2B2LUmX0r08Yo5l0R72adUhhv2LHVtFwVG28GT2%2FEugIdos2dpe7UbCPFmHQMofIN%2FKBX7j8UoJue%2FBy4AzNasetk0BSiwUsQVFIE%3D"}]}
-cf-ray: a6f184763d011321-SJC
+last-modified: Thu, 24 Dec 2026 19:50:06 GMT
+cf-cache-status: HIT
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=BjClewl8EkCj%2F%2FZ96nZ%2FycWQwZSFNd4QZbbuSVOL0WZxrgWtyfW1kWLJdzomwo3b5GF1batdkmYdCy9wEomt%2B7eL9d9GSDGckwAVoJC4Dy2bFN5x07lJU4KgDxxQN9Q%3D"}]}
+cf-ray: a6f222142eabcc13-IAD
 

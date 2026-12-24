@@ -1,32 +1,32 @@
 HTTP/2 308 
-date: Thu, 24 Dec 2026 18:02:30 GMT
+date: Thu, 24 Dec 2026 19:50:05 GMT
 content-length: 12
 location: /turkiye.rss
 refresh: 0;url=/turkiye.rss
 cache-control: no-cache, no-store
 age: 0
-x-cache: MISS_01
+x-cache: MISS_02
 grace: 
 healthy: true
 cf-cache-status: DYNAMIC
-set-cookie: _cfuvid=X7z3ZmsHAYB7Dz.AwzIZR96UOZa77aXz.m_xev8NhD0-1798135349.8387015-1.0.1.1-PuJWNckO9ipmb9OzbjWLu9osVWif89J2D0x3Du97AQ8; HttpOnly; SameSite=None; Secure; Path=/; Domain=ntv.com.tr
+set-cookie: _cfuvid=rsGXeMaqviqaS0NxakfCAiFOckzSz0qrrIMqq.hxqkE-1798141805.8615775-1.0.1.1-i7W5LcZBCUnFzRa_5W7C7dK9Qz62I5sIaGlTJcFh7i0; HttpOnly; SameSite=None; Secure; Path=/; Domain=ntv.com.tr
 server: cloudflare
-cf-ray: a6f1847079b27ac8-SJC
+cf-ray: a6f2220e9bc48dd2-IAD
 alt-svc: h3=":443"; ma=86400
 
 HTTP/2 200 
-date: Thu, 24 Dec 2026 18:02:30 GMT
+date: Thu, 24 Dec 2026 19:50:06 GMT
 content-type: application/xml
 vary: Accept-Encoding
 expires: 32.000
 cache-control: max-age=32
-age: 24
+age: 71
 x-cache: HIT_02
-grace: none
+grace: limited ttl: -0.002
 healthy: true
 cf-cache-status: DYNAMIC
-set-cookie: _cfuvid=8z0BbmHIHNpB6nn161H.8Iocp6Z54zdY7Zuq2nP.E6M-1798135350.0122464-1.0.1.1-cD_yEXB1vUvgV8Zf79sysdnz5mBbzbncOrk_584Iddo; HttpOnly; SameSite=None; Secure; Path=/; Domain=ntv.com.tr
+set-cookie: _cfuvid=jTV1qCnk93ucDTcpw0TcUVud9K3j8RJmjbZlvOt48Io-1798141805.9670224-1.0.1.1-Geo2KzPj8ZvesGAN7oSuMfdySavKqZkjk_KFnfUCtm0; HttpOnly; SameSite=None; Secure; Path=/; Domain=ntv.com.tr
 server: cloudflare
-cf-ray: a6f184718af67ac8-SJC
+cf-ray: a6f2220f48158dd2-IAD
 alt-svc: h3=":443"; ma=86400
 

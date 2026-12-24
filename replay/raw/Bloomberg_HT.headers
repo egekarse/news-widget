@@ -1,51 +1,51 @@
 HTTP/2 301 
-date: Thu, 24 Dec 2026 18:02:29 GMT
+date: Thu, 24 Dec 2026 19:50:05 GMT
 content-type: text/html; charset=utf-8
 location: /rss/tum-haberler.xml
-set-cookie: XSRF-TOKEN=eyJpdiI6IlNHZFJvY0VpYklYT1Q4RlJZbFhackE9PSIsInZhbHVlIjoiNCt5NzRQb2xjRDJHZTZ6RVRjQWlYNXBwaitnZVA3azJPamFtVVJoQTFJVEtYUkNDWVk1cnBZekdYQ0FZTmR3eWc0S0N4ZnBsMGZhb1hWS3kyM1BIZVBET3QzTFhzRnErL1hhVlZwUUN5K0lEdVE1aHBmcU5Vb2FqM2RhQzA5Q1UiLCJtYWMiOiIyMWMzYjk3Y2U5Nzg3ZDc5ZmFjN2Y3N2NjODdhOTFiNzFiMzY3ZWIwN2Q0OGFhODRjM2UwOGFlNjljMmNlMGMyIiwidGFnIjoiIn0%3D; expires=Thu, 24 Dec 2026 19:45:49 GMT; Max-Age=7200; path=/; samesite=lax
-set-cookie: bloomberght_session=eyJpdiI6IjdlYVJJOFl3elg2N2JqQkVrbHAyOXc9PSIsInZhbHVlIjoiMnplNkdTQzdISlpDbEFHS2c1NTlQOXdXV3QvZk5YS1pJM25tWCtsNUU1SXVScUd1VzBQbnY0b2NoUy9Oc1lYWTlRL0VvcUdvU205d1NZdTV6VVFkeUhFcUFyUCs3ZlFpeTRxQnMzVDUzQ01PRmJOc255Zy9ubEVkbGZPK1Ric3YiLCJtYWMiOiIyYjRmOWEwZmQ5M2Q0ZDg5NWFjMWM5ZWEwYjFjNWJhM2JkMjcwNjQzZDhkMmQxMjRiNzMxYzcxZTMwNzNhZDA2IiwidGFnIjoiIn0%3D; expires=Thu, 24 Dec 2026 19:45:49 GMT; Max-Age=7200; path=/; httponly; samesite=lax
-x-main-sys: main-18
-x-sub-sys: sub-dd589d5d8-5zhd9
+set-cookie: XSRF-TOKEN=eyJpdiI6IlNHQUcweUFNYTdrSkhTbTVoMEVBQ3c9PSIsInZhbHVlIjoidHVCSDlWNGRnV3BtM1Rrb2UyRmhGaWwzZVNoMUxRNUN6aHRNYzBOZm5na0NQUEFGM20xNXVtK2p5UnRzTGJuY0FLQklMZG1GQjQ2SDUzSEpPY2J5c0tJS1VJaDltbENWTVdXNTlxZlFBZzFkcE1TOWVpWjRsY0NhZS80cmdUTG0iLCJtYWMiOiI5MjZiZDE4MTk2MjBmYzYzMWY0ODEwNWEwMmMxZWEyMmZhYWU1Y2I0Y2JhNDYwM2U1ZWM3ZmVlNWY5ZjBlNzNhIiwidGFnIjoiIn0%3D; expires=Thu, 24 Dec 2026 21:49:36 GMT; Max-Age=7200; path=/; samesite=lax
+set-cookie: bloomberght_session=eyJpdiI6IlZmVWMzUGozTndGWEROM3NpSmlRUVE9PSIsInZhbHVlIjoiNXNsZXU0cjZzRWtiazFDL2lPSVp1eGFHWHNrQ3V0VW83SmVwTjk2Y3E5MTZuSHdyanhWWUxLR3BkYnMrREFiTlA4Yy9UOGVsNXREVWIyV1JBY1JKekF4cVdMMmsyNnRpNG56dzR6T2tteHV1RlhreDdsOWViU2Q4enhWWUtBQ0YiLCJtYWMiOiIyMGI2OTcwNzczOWU5YmFlYzdlZjQ1YTdiOTlmN2E4MDc2NzdkZDcyMDg4NWE5OTk3NmIwOTkwZWM3YWI4MjdhIiwidGFnIjoiIn0%3D; expires=Thu, 24 Dec 2026 21:49:36 GMT; Max-Age=7200; path=/; httponly; samesite=lax
+x-main-sys: main-20
+x-sub-sys: sub-dd589d5d8-9qzkv
 cbglayer: PF
 content-security-policy: frame-ancestors 'self' https://*.gleams.dev
 x-frame-options: SAMEORIGIN
 x-cache-sys: GyieJP12
 x-l1-cache: MISS
-x-l1-cache-time: Thu, 24 Dec 2026 17:45:49 GMT
+x-l1-cache-time: Thu, 24 Dec 2026 19:49:36 GMT
 x-content-type-options: nosniff
 x-frame-options: SAMEORIGIN
 strict-transport-security: max-age=31536000; includeSubDomains; preload
 x-midtier: nl-naw4-ws-s35
-x-cache-status: STALE
+x-cache-status: HIT
 via: HTTP/2.0 Merlin CDN
-age: 1000
-x-edge: us-vga-ovc-s07
+age: 29
+x-edge: us-vga-ovc-s06
 server: MerlinCDN
 allow: GET, HEAD, OPTIONS, POST
 cache-control: max-age=30
 
 HTTP/2 200 
-date: Thu, 24 Dec 2026 18:02:29 GMT
+date: Thu, 24 Dec 2026 19:50:05 GMT
 content-type: application/xml; charset=UTF-8
-content-length: 54733
-age: 400
+content-length: 54956
+age: 34
 via: HTTP/2.0 Merlin CDN
-etag: "KXADCFAPHHSOPYYSN"
+etag: "KXADCFAPHHYXUMVQN"
 vary: Accept-Encoding
-x-main-sys: main-06
-x-sub-sys: sub-dd589d5d8-cthbn
+x-main-sys: main-09
+x-sub-sys: sub-dd589d5d8-7jtwf
 cbglayer: PF
 content-security-policy: frame-ancestors 'self' https://*.gleams.dev
 x-frame-options: SAMEORIGIN
-x-cache-sys: mdEFRW01
-x-l1-cache: HIT
-x-l1-cache-time: Thu, 24 Dec 2026 17:55:26 GMT
+x-cache-sys: YN4EHm10
+x-l1-cache: STALE
+x-l1-cache-time: Thu, 24 Dec 2026 19:42:25 GMT
 x-content-type-options: nosniff
 x-frame-options: SAMEORIGIN
 strict-transport-security: max-age=31536000; includeSubDomains; preload
-x-midtier: nl-naw4-ws-s35
-x-cache-status: STALE
-x-edge: us-vga-ovc-s07
+x-midtier: de-fra-dp-s05
+x-cache-status: HIT
+x-edge: us-vga-ovc-s06
 server: MerlinCDN
 allow: GET, HEAD, OPTIONS, POST
 cache-control: max-age=30

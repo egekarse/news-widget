@@ -1,9 +1,8 @@
 HTTP/1.1 200 OK
 Content-Type: text/xml; charset=UTF-8
 Access-Control-Allow-Origin: *
-Cache-Control: private, max-age=60
-Date: Thu, 24 Dec 2026 18:02:27 GMT
-Content-Length: 14955
+Cache-Control: private, max-age=29
+Date: Thu, 24 Dec 2026 19:50:01 GMT
+Content-Length: 15085
 Connection: keep-alive
-Set-Cookie: SERVERID=s2; path=/
 

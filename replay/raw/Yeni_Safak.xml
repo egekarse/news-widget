@@ -4,17 +4,83 @@
     <title>Yenisafak.com</title>
     <description>RSS Feed</description>
     <link>https://www.yenisafak.com</link>
-    <atom:link rel="self" type="application/rss+xml" href="https://www.yenisafak.com/rss?category=gundem" />
+    <atom:link rel="self" type="application/rss+xml" href="https://www.yenisafak.com/rss?category=gundem&amp;_=29969029" />
     <atom:link rel="hub" href="https://pubsubhubbub.appspot.com/" />
     <copyright>(c) 2026, Yenisafak.com</copyright>
-    <lastBuildDate>Thu, 24 Dec 2026 21:00:03 +0300</lastBuildDate>
-    <pubDate>Thu, 24 Dec 2026 21:00:03 +0300</pubDate>
+    <lastBuildDate>Thu, 24 Dec 2026 22:45:43 +0300</lastBuildDate>
+    <pubDate>Thu, 24 Dec 2026 22:45:43 +0300</pubDate>
     <language>tr-TR</language>
     <image>
       <title>Yenisafak.com</title>
       <url>https://assets.yenisafak.com/yenisafak/wwwroot/images/site-icon/yenisafak.png</url>
       <link>https://www.yenisafak.com/</link>
     </image>
+    <item>
+      <title>Pakistan'da cenaze namazına terör saldırısı: Türkiye'den kınama ve taziye mesajı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/pakistanda-cenaze-namazina-teror-saldirisi-turkiyeden-kinama-ve-taziye-mesaji-4885837</guid>
+      <description>Pakistan'ın Hayber Pahtunhva eyaletinde cenaze namazı sırasında düzenlenen terör saldırısına Türkiye'den tepki geldi. Dışişleri Bakanlığı, saldırıyı en güçlü biçimde kınarken hayatını kaybedenler için başsağlığı, yaralılar için acil şifa dileklerini iletti. Bakanlık, terörle mücadelede Pakistan'la dayanışma içinde olunduğunu vurguladı.</description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/gundem/pakistanda-cenaze-namazina-teror-saldirisi-turkiyeden-kinama-ve-taziye-mesaji-4885837</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/592703ed-pakistanda-cenaze-namazina-teror-saldirisi.webp" />
+      <pubDate>Thu, 24 Dec 2026 22:45:43 +0300</pubDate>
+    </item>
+    <item>
+      <title>MSB'den KAAN mesajı: Türk milletinin güçlü yarınlarına havalandı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/msbden-kaan-mesaji-turk-milletinin-guclu-yarinlarina-havalandi-4885836</guid>
+      <description>Millî Savunma Bakanlığı (MSB), Türkiye'nin millî muharip uçağı KAAN'ın seri üretime esas teşkil edecek ilk prototipinin başarılı test uçuşuna ilişkin paylaşımda bulundu. Uçuşun millî havacılık ve savunma sanayisi açısından tarihî bir dönüm noktası olduğunu vurgulayan Bakanlık, "KAAN bugün gökyüzüne değil, Türk milletinin güçlü yarınlarına havalandı." ifadelerini kullandı.</description>
+      <category>Gündem</category>
+      <category>Türkiye</category>
+      <link>https://www.yenisafak.com/video/gundem/msbden-kaan-mesaji-turk-milletinin-guclu-yarinlarina-havalandi-4885836</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/5ff16dc3-msbden-kaan-mesaji-turk-milletinin-guclu.webp" />
+      <pubDate>Thu, 24 Dec 2026 22:37:32 +0300</pubDate>
+    </item>
+    <item>
+      <title>Durdurulan otomobilde uyuşturucu madde ele geçirildi: İki kişi gözaltına alındı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/durdurulan-otomobilde-uyusturucu-madde-ele-gecirildi-iki-kisi-gozaltina-alindi-4885832</guid>
+      <description>BURSA’nın İnegöl ilçesinde polis tarafından durdurulan araçta yapılan aramada 33 gram metamfetamin maddesi ele geçirilirken, iki şüpheli gözaltına alındı. </description>
+      <category>Gündem</category>
+      <category>Bursa</category>
+      <link>https://www.yenisafak.com/gundem/durdurulan-otomobilde-uyusturucu-madde-ele-gecirildi-iki-kisi-gozaltina-alindi-4885832</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/1d2a35c1-durdurulan-otomobilde-uyusturucu-madde-ele.webp" />
+      <pubDate>Thu, 24 Dec 2026 22:06:32 +0300</pubDate>
+    </item>
+    <item>
+      <title>Kastamonu'da otomobil ile traktörün çarpıştığı kazada dört kişi yaralandı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/kastamonuda-otomobil-ile-traktorun-carpistigi-kazada-dort-kisi-yaralandi-4885826</guid>
+      <description>Kastamonu'nun Hanönü ilçesinde traktör ile otomobilin çarpıştığı kazada 4 kişi yaralandı.</description>
+      <category>Gündem</category>
+      <category>Kastamonu</category>
+      <link>https://www.yenisafak.com/galeri/gundem/kastamonuda-otomobil-ile-traktorun-carpistigi-kazada-dort-kisi-yaralandi-4885826</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/20581624-kastamonuda-otomobil-ile-traktorun-carpistigi.webp" />
+      <pubDate>Thu, 24 Dec 2026 21:34:18 +0300</pubDate>
+    </item>
+    <item>
+      <title>İddialar resmiyet kazandı: Suat Kılıç Yeniden Refah Partisi'nden istifa etti</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/iddialar-resmiyet-kazandi-suat-kilic-yeniden-refah-partisinden-istifa-etti-4885824</guid>
+      <description>Yeniden Refah Partisi'nde iki gün içinde ikinci istifa yaşandı. Konya Milletvekili Ali Yüksel'in ardından bu kez Siyasi İşler Başkanı Suat Kılıç, hem görevinden hem de parti üyeliğinden ayrıldığını açıkladı. Yeniden Refah Partisi Kurucular Kurulu Üyesi ve Konya Milletvekili Ali Yüksel dün istifa etmiş, Kılıç'ın da yaşanan gelişmenin ardından genel merkezdeki odasını boşalttığı iddia edilmişti.</description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/gundem/iddialar-resmiyet-kazandi-suat-kilic-yeniden-refah-partisinden-istifa-etti-4885824</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/a31bb364-iddialar-resmiyet-kazandi-suat-kilic-yeniden-refah.webp" />
+      <pubDate>Thu, 24 Dec 2026 21:10:40 +0300</pubDate>
+    </item>
+    <item>
+      <title>Öğrenci ve tedavi vizesine 3 günlük mesai</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/ogrenci-ve-tedavi-vizesine-3-gunluk-mesai-4885823</guid>
+      <description>Türkiye’nin hizmet ihracatını artırmak ve nitelikli göçü teşvik etmek için yeni adımlar atıldı. Uluslararası öğrenciler ile sağlık turizmi kapsamında Türkiye’ye gelecek yabancıların vize ve ikamet işlemleri kolaylaştırıldı. Göç İdaresi Başkanlığı'nın onayına sunulan öğrenci ve tedavi vizesi başvuruları 3 gün içinde cevaplandırılıyor. Yabancı öğrencilerin ikamet izni uzatma başvuruları belge istenmeden mobil uygulama üzerinden alınıyor. Tedavi vizesi işlemlerinin hızlandırılması için ise özel bir çalışma grubu oluşturuldu.</description>
+      <category>Gündem</category>
+      <category>Ankara</category>
+      <link>https://www.yenisafak.com/gundem/ogrenci-ve-tedavi-vizesine-3-gunluk-mesai-4885823</link>
+      <dc:creator><![CDATA[Oğuzhan Ürüşan ]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/93988e5c-ogrenci-ve-tedavi-vizesine-3-gunluk-mesai.webp" />
+      <pubDate>Thu, 24 Dec 2026 21:06:22 +0300</pubDate>
+    </item>
     <item>
       <title>İletişim Başkanı Duran'dan KAAN mesajı: Gök Vatan'ın güvenliği güçlenecek</title>
       <guid isPermaLink="true">https://www.yenisafak.com/gundem/iletisim-baskani-durandan-kaan-mesaji-gok-vatanin-guvenligi-guclenecek-4885821</guid>
@@ -609,72 +675,6 @@
       <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
       <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/f8099d70-nedim-senerden-canli-yayinda-chpdeki-arinma.webp" />
       <pubDate>Thu, 24 Dec 2026 11:59:37 +0300</pubDate>
-    </item>
-    <item>
-      <title>İstanbul'da ramazan öncesi indirim müjdesi! Yüzde 30'a kadar düşecek</title>
-      <guid isPermaLink="true">https://www.yenisafak.com/gundem/istanbulda-ramazan-oncesi-indirim-mujdesi-yuzde-30a-kadar-dusecek-4885689</guid>
-      <description>İstanbul Valisi Davut Gül, ramazan ayı öncesinde esnaf ve iş dünyasıyla ortaklaşa indirim kampanyaları düzenleneceğini açıkladı. Kent genelinde hayata geçirilecek kampanya kapsamında sektörlerin imkânlarına göre yüzde 10 ila 30 arasında indirim yapılacak.</description>
-      <category>Gündem</category>
-      <category>İstanbul</category>
-      <link>https://www.yenisafak.com/gundem/istanbulda-ramazan-oncesi-indirim-mujdesi-yuzde-30a-kadar-dusecek-4885689</link>
-      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
-      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/374ab64e-istanbulda-ramazan-oncesi-indirim-mujdesi-yuzde.webp" />
-      <pubDate>Thu, 24 Dec 2026 11:43:46 +0300</pubDate>
-    </item>
-    <item>
-      <title>Bakan Çiftçi'den önemli açıklamalar: 'Terörsüz Türkiye' hedefi önümüzde açılan tarihi bir ufuktur</title>
-      <guid isPermaLink="true">https://www.yenisafak.com/gundem/bakan-ciftciden-onemli-aciklamalar-terorsuz-turkiye-hedefi-onumuzde-acilan-tarihi-bir-ufuktur-4885688</guid>
-      <description>İçişleri Bakanı Mustafa Çiftçi, "Bizler 'Terörsüz Türkiye' hedefini konuşabildiğimiz bir noktaya gelmişsek bunda kahraman jandarmamızın cesareti, gayreti ve büyük fedakarlıkları vardır" dedi.</description>
-      <category>Gündem</category>
-      <category>Politika ve Siyaset</category>
-      <link>https://www.yenisafak.com/gundem/bakan-ciftciden-onemli-aciklamalar-terorsuz-turkiye-hedefi-onumuzde-acilan-tarihi-bir-ufuktur-4885688</link>
-      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
-      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/6f6d52d8-bakan-ciftciden-onemli-aciklamalar-terorsuz.webp" />
-      <pubDate>Thu, 24 Dec 2026 11:37:40 +0300</pubDate>
-    </item>
-    <item>
-      <title>Özgür Özel merhum tarihçi Kadir Mısıroğlu'na hakaretler savurdu</title>
-      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/ozgur-ozel-merhum-tarihci-kadir-misirogluna-hakaretler-savurdu-4885684</guid>
-      <description>Yeni Parti Genel Başkanı Özgür Özel, NOW TV'de İlker Karagöz'ün sorularını yanıtlarken eski CHP Genel Başkanı Kemal Kılıçdaroğlu'nu hedef alan açıklamalarda bulundu. Kılıçdaroğlu'na yönelik eleştirisinde merhum tarihçi Kadir Mısıroğlu'ndan "Fesli Deli Kadir" diye söz eden Özel, Mısıroğlu'nun cenazesine gönderilen temsilcileri de gündeme getirdi. Özel, Kılıçdaroğlu'nun Atatürk'ün partisini işgal ettiğini savundu.</description>
-      <category>Gündem</category>
-      <category>Politika ve Siyaset</category>
-      <link>https://www.yenisafak.com/video/gundem/ozgur-ozel-merhum-tarihci-kadir-misirogluna-hakaretler-savurdu-4885684</link>
-      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
-      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/50c7e971-ozgur-ozel-merhum-tarihci-kadir-misirogluna.webp" />
-      <pubDate>Thu, 24 Dec 2026 11:31:27 +0300</pubDate>
-    </item>
-    <item>
-      <title>Aile bağlarını güçlendirecek, kadın istihdamını destekleyecek üç önemli protokol imzalandı</title>
-      <guid isPermaLink="true">https://www.yenisafak.com/hayat/aile-baglarini-guclendirecek-kadin-istihdamini-destekleyecek-uc-onemli-protokol-imzalandi-4885682</guid>
-      <description>Aile ve Sosyal Hizmetler Bakanı Mahinur Özdemir Göktaş ile Kültür ve Turizm Bakanı Mehmet Nuri Ersoy, aile bağlarının kültür ve sanat yoluyla güçlendirilmesi, geleneksel sanatların gelecek kuşaklara aktarılması ve kadınların turizm sektöründe istihdamının desteklenmesine yönelik üç önemli iş birliği protokolüne imza attı. İş birliği kapsamında meydanlardan müzelere, kütüphanelerden kültür merkezlerine kadar pek çok mekânda farklı kuşaklar kültür ve sanatla buluşturulacak. Türkiye genelindeki 699 Aile Destek Merkezi ve Sosyal Dayanışma Merkezinin eğitim ve üretim imkânları geleneksel sanatlarla zenginleştirilecek. Şiddet Önleme ve İzleme Merkezleri ile kadın konukevlerinden hizmet alan kadınlara ise turizm sektöründe yeni istihdam fırsatları sunulacak.</description>
-      <category>Hayat</category>
-      <category>Kültür Sanat</category>
-      <link>https://www.yenisafak.com/hayat/aile-baglarini-guclendirecek-kadin-istihdamini-destekleyecek-uc-onemli-protokol-imzalandi-4885682</link>
-      <dc:creator><![CDATA[Seren Som]]></dc:creator>
-      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/7cffcde5-aile-baglarini-guclendirecek-kadin-istihdamini.webp" />
-      <pubDate>Thu, 24 Dec 2026 11:27:22 +0300</pubDate>
-    </item>
-    <item>
-      <title>Ekrem İmamoğlu YÖK üyelerini hedef gösterdiği iddiasıyla hakim karşısına çıkacak</title>
-      <guid isPermaLink="true">https://www.yenisafak.com/gundem/ekrem-imamoglu-yok-uyelerini-hedef-gosterdigi-iddiasiyla-hakim-karsisina-cikacak-4885677</guid>
-      <description>İstanbul Büyükşehir Belediye Başkanlığı görevinden uzaklaştırılarak tutuklanan Ekrem İmamoğlu, tutuklanmadan önce, belediye binası önünde düzenlenen mitingde, sahte diploma davasına ilişkin YÖK denetleme kurulu üyelerinin isimlerini açıkça paylaştığı iddiasıyla 7 yıla kadar hapis cezası talebiyle yarın ilk kez hakim karşısına çıkacak.</description>
-      <category>Gündem</category>
-      <category>İstanbul</category>
-      <link>https://www.yenisafak.com/gundem/ekrem-imamoglu-yok-uyelerini-hedef-gosterdigi-iddiasiyla-hakim-karsisina-cikacak-4885677</link>
-      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
-      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/9c1b489c-ekrem-imamoglu-yok-uyelerini-hedef-gosterdigi.webp" />
-      <pubDate>Thu, 24 Dec 2026 11:13:51 +0300</pubDate>
-    </item>
-    <item>
-      <title>Mehmetçik’ten sınır gözetleme görevi: Helikopterlerin havadaki hareketleri göz doldurdu</title>
-      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/mehmetcikten-sinir-gozetleme-gorevi-helikopterlerin-havadaki-hareketleri-goz-doldurdu-4885676</guid>
-      <description>Şırnak'ta sınır gözetlemeden gelen askeri helikopterlerin kırsal alanda birbirini beklemesi ve havada durması görenleri gururlandırdı. Vatandaşların çektiği görüntüler sosyal medyada binlerce kez tıklandı.</description>
-      <category>Gündem</category>
-      <category>Türkiye</category>
-      <link>https://www.yenisafak.com/video/gundem/mehmetcikten-sinir-gozetleme-gorevi-helikopterlerin-havadaki-hareketleri-goz-doldurdu-4885676</link>
-      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
-      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/d9ae1d43-mehmetcikten-sinir-gozetleme-gorevi.webp" />
-      <pubDate>Thu, 24 Dec 2026 11:09:49 +0300</pubDate>
     </item>
   </channel>
 </rss>
