@@ -1,18 +1,12 @@
-observatory telescope night sky stars -diagram
-telescope dome sunset
-offshore wind farm sea
-wind turbines field sunset
-flamingos water
-Cappadocia hot air balloons
-hot air balloon festival sunrise
-lighthouse sunset coast
-aurora borealis landscape
-library reading room shelves
-train viaduct landscape
-sea turtle reef
-Earth from International Space Station night
-Istanbul Bosphorus ferry
-spiral staircase
-snow leopard
-lavender field
-coral reef fish
+intitle:unsplash lighthouse
+flamingo
+intitle:unsplash aurora
+intitle:unsplash library
+intitle:unsplash train
+sea turtle
+intitle:unsplash balloon
+intitle:unsplash Istanbul
+intitle:unsplash bridge
+intitle:unsplash stairs
+intitle:unsplash museum
+intitle:unsplash lavender

@@ -28,10 +28,14 @@ def text(meta, key):
 out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 found = {}
 for n, q in enumerate(l.strip() for l in open(sys.argv[1]) if l.strip()):
-    params = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=15, gsrqiprofile="popular_inclinks",
+    params = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=15,
                   gsrsearch=f"{q} haslicense:unrestricted filetype:bitmap filew:>2000", prop="imageinfo",
                   iiprop="url|size|extmetadata", iiurlwidth=500)
-    try: pages = json.loads(get(API + urllib.parse.urlencode(params))).get("query", {}).get("pages", {})
+    try:
+        time.sleep(4)
+        answer = json.loads(get(API + urllib.parse.urlencode(params)))
+        if "query" not in answer: print(q, "no result:", json.dumps(answer)[:300])
+        pages = answer.get("query", {}).get("pages", {})
     except Exception as e: print(q, "failed", e); continue
     items = []
     for p in sorted(pages.values(), key=lambda p: p["index"]):
