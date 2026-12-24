@@ -86,8 +86,9 @@ Kontrol tarihi: 24 Aralık 2026. Her dosyanın Wikimedia Commons sayfası (açı
 - Unsplash kökenli beş fotoğraf, Unsplash'ın lisansını değiştirdiği Haziran 2017'den önce CC0 ile yayımlandı. Commons bu tarihteki sayfaların arşiv kopyalarını da veriyor. CC0 geri alınamaz.
 - ABD kurumlarının eserleri kurumun Gözet'i desteklediği izlenimi vermeden kullanılabilir. Görsellerde kurum adı ya da logosu geçmiyor.
 - Haber başlıkları, yayın adları (Yelkovan Bülteni, Mavi Satır, Ihlamur Defteri, Rıhtım Sayfası, Poyraz Bülteni) ve metinler uydurmadır. Görsellerin üstünde "Örnek içerik" yazar.
+- Commons, Unsplash kökenli bazı dosyaları hâlâ "lisans incelemesi bekliyor" kategorisinde tutuyor. Dosya sayfalarında CC0 beyanı ve arşiv bağlantısı duruyor.
 - Balonlu fotoğrafta uzakta balon işletmecilerinin yazıları var, bu yüzden yalnız küçük resim olarak kullanıldı, orada okunmuyor.
-- Fotoğraflar yalnız kırpıldı ve küçültüldü.
+- Fotoğraflar kırpıldı ve küçültüldü. 5. görselde başlığın arkasına düz gökyüzü gelsin diye fotoğraf üstte kendi gökyüzü renginde bir zemine karışıyor. Başka rötuş, ekleme ya da silme yok.
 
 ## Yazı tipi
 - Inter ve Inter Display, SIL Open Font License 1.1, https://github.com/rsms/inter
