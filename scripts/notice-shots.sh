@@ -4,6 +4,8 @@
 PKG=com.ege.newswidget
 mkdir -p shots
 timeout 120 adb install -r gozet.apk || exit 1
+# The emulator's launcher can stall on a slow runner; its "not responding" dialog would cover the pictures.
+adb shell settings put global hide_error_dialogs 1
 adb shell cmd locale set-app-locales $PKG --locales tr-TR
 adb shell run-as $PKG mkdir -p no_backup
 adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
@@ -14,7 +16,7 @@ take() { # name mode state
   adb shell cmd uimode night $2; sleep 2
   adb shell am force-stop $PKG
   timeout 60 adb shell am start -W -n $PKG/.MainActivity --es notice_preview $3
-  sleep 12; adb shell cmd statusbar collapse; sleep 1
+  sleep 12; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell cmd statusbar collapse; sleep 1
   timeout 40 adb exec-out screencap -p > "shots/$1.png"
 }
 for mode in no yes; do
