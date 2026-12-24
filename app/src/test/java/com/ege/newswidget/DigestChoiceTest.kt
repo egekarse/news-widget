@@ -81,4 +81,23 @@ class DigestChoiceTest {
         val lines = Digest.choose(bus + update + update2 + other, noon, evening, digest = true).map { it.line }
         assertTrue(lines.toString(), lines.none { it.startsWith("Van'da yolcu otobüsü buzlanan") })
     }
+
+    @Test fun atMostOneAccidentOrCrimeAmongTheThree() {
+        // The 24 Dec 15:29 feeds: three accident stories, each from three outlets, ahead of S-400.
+        fun story(title: String, vararg sources: String) = sources.mapIndexed { i, s -> a(title.replace(":", if (i == 0) ":" else " -"), s, 0.5 + i * 0.1) }
+        val ranked = story("11 kişinin öldüğü zincirleme kazada karar: İki otobüs şoförüne 7,5 yıl hapis", "Sabah", "NTV", "Habertürk") +
+            story("Artvin'de iş cinayeti: Otel inşaatındaki iskele çöktü, 2 işçi hayatını kaybetti", "BirGün", "Sözcü", "Cumhuriyet") +
+            story("Tekirdağ'da kamyon ile otomobil kafa kafaya çarpıştı: 1 ölü", "Hürriyet", "Milliyet", "A Haber") +
+            story("Kalkınma Yolu'nda tarihi imza", "TRT Haber", "Anadolu Ajansı") +
+            story("MSB: S-400'lerin sahipliğinden çıkma sürecini başlattık", "Yeni Şafak", "Karar")
+        val lines = Digest.choose(ranked, AppSettings(onboarded = true), now, digest = true).map { it.line }
+        assertEquals(lines.toString(), 1, lines.count { Digest.incident(it) })
+        assertTrue(lines.toString(), lines.none { "zincirleme kazada karar" in it })
+        assertTrue(lines.toString(), lines.any { "S-400" in it })
+        // Five outlets, or three or more dead in the accident itself, pass the limit.
+        val big = story("Ankara'da zincirleme kaza: 4 kişi hayatını kaybetti", "Sabah", "NTV", "Habertürk")
+        val both = Digest.choose(big + story("Tekirdağ'da kamyon ile otomobil kafa kafaya çarpıştı: 1 ölü", "Hürriyet", "Milliyet", "A Haber") +
+            story("Kalkınma Yolu'nda tarihi imza", "TRT Haber", "Anadolu Ajansı"), AppSettings(onboarded = true), now, digest = true).map { it.line }
+        assertEquals(both.toString(), 2, both.count { Digest.incident(it) })
+    }
 }
