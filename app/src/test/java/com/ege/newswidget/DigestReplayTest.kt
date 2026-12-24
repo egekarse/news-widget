@@ -12,6 +12,10 @@ import java.util.TimeZone
  * Runs only when REPLAY_DIR is set; prints what each pick would have been at 12:00 and 21:00 Istanbul time.
  */
 class DigestReplayTest {
+    // The digest's own call. The replay workflow removes the marked argument when it runs main, which lacks it.
+    private fun choose(ranked: List<Article>, s: AppSettings, now: Long): List<Digest.Entry> =
+        Digest.choose(ranked, s, now /*DIGEST*/, digest = true)
+
     @Test fun replay() {
         val dir = System.getenv("REPLAY_DIR")?.let(::File)
         assumeTrue(dir != null && dir.isDirectory)
@@ -34,15 +38,15 @@ class DigestReplayTest {
                 val t = front.filter { it.time == 0L || it.time <= now }.filterNot { Gundem.filler(it.title) }
                 val o = outlets.filter { it.time <= now }
                 val ranked = Gundem.rank(t, o, now)
-                val digest = Digest.choose(ranked, AppSettings(onboarded = true), now)
+                val digest = choose(ranked, AppSettings(onboarded = true), now)
                 out.append("== ").append(ist.format(now)).append(" (feeds ").append(stamp).append(")\n")
                 digest.forEach { out.append("  • ").append(it.line).append("   [").append(it.article.source).append(", ")
                     .append(Gundem.sourceCount(it.related)).append(" kaynak]\n") }
-                // As on a phone that already sent the bus crash and the İmamoğlu case as breaking alerts.
-                val sent = ranked.filter { Breaking.norm(it.title).let { t -> ("van" in t && "otobüs" in t) || "imamoğlu'na bir dava" in t } }
+                // As on a phone that already sent the bus crash, the İmamoğlu case and Yanardağ as breaking alerts.
+                val sent = ranked.filter { Breaking.norm(it.title).let { t -> ("van" in t && "otobüs" in t) || "imamoğlu'na bir dava" in t || "yanardağ" in t } }
                     .flatMap(Breaking::alertKeys)
-                val after = Digest.choose(ranked, AppSettings(onboarded = true, notified = sent), now)
-                out.append("  (iki son dakika gönderilmişse)\n")
+                val after = choose(ranked, AppSettings(onboarded = true, notified = sent), now)
+                out.append("  (otobüs, İmamoğlu ve Yanardağ son dakika olarak gönderilmişse)\n")
                 after.forEach { out.append("  • ").append(it.line).append("   [").append(it.article.source).append("]\n") }
                 out.append("  Gündem ilk 8: ").append(ranked.take(8).joinToString(" | ") { Breaking.cleanTitle(it.title) }).append('\n')
             }

@@ -43,6 +43,7 @@ jobs:
         run: |
           git checkout origin/main -- app/src/main
           ls app/src/test/java/com/ege/newswidget/*.kt | grep -v DigestReplayTest | xargs rm
+          sed -i 's|/\*DIGEST\*/, digest = true||' app/src/test/java/com/ege/newswidget/DigestReplayTest.kt
           REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/old.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
           git checkout HEAD -- app/src/main app/src/test
       - name: This branch

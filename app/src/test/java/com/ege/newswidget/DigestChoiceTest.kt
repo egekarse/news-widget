@@ -60,4 +60,25 @@ class DigestChoiceTest {
         val two = reports.take(2)
         assertTrue(Breaking.candidates(emptyList(), two, emptyList(), AppSettings(onboarded = true), now).isEmpty())
     }
+
+    @Test fun digestCarriesWhatAnAlertSentButNotWhatAnEarlierDigestSaid() {
+        val bus = listOf(
+            a("Van'da yolcu otobüsü buzlanan yolda devrildi: 1'i ağır 12 yaralı", "Yeni Şafak", 1.0),
+            a("Van'da yolcu otobüsü devrildi: 13 kişi yaralandı", "NTV", 1.1),
+        )
+        val other = listOf(a("Hızlı tren hattında sefer sayısı artırılıyor", "Kent Postası", 1.0),
+            a("Hızlı tren seferlerinin sayısı artırılıyor", "Günlük Bülten", 1.1))
+        val alerted = AppSettings(onboarded = true, notified = bus.flatMap(Breaking::alertKeys))
+        // Son dakika sent the bus crash: the digest still carries it, Öne çıkanlar' picker does not.
+        assertTrue(Digest.choose(bus + other, alerted, now, digest = true).any { "otobüs" in it.line })
+        assertTrue(Digest.choose(bus + other, alerted, now).none { "otobüs" in it.line })
+        // The noon digest carried it: 21:00 doesn't repeat it, but a new headline in the story can come back.
+        val noon = AppSettings(onboarded = true, digestSeen = bus.flatMap(Breaking::alertKeys))
+        val evening = now + 9 * hour
+        assertTrue(Digest.choose(bus + other, noon, evening - 8 * hour, digest = true).none { "otobüs" in it.line })
+        val update = a("Van'daki otobüs kazasında ölü sayısı 3'e yükseldi, sürücü gözaltına alındı", "Habertürk", -8.5)
+        val update2 = a("Van otobüs kazası: hayatını kaybedenlerin sayısı 3 oldu", "Sözcü", -8.6)
+        val lines = Digest.choose(bus + update + update2 + other, noon, evening, digest = true).map { it.line }
+        assertTrue(lines.toString(), lines.none { it.startsWith("Van'da yolcu otobüsü buzlanan") })
+    }
 }
