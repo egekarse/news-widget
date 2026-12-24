@@ -89,18 +89,15 @@ Kaynakların verdiği yayın saatleriyle günün haberleri dakika dakika yeniden
 | Hız kuralı (`FAST_RULE`) | 12.00 | 0 |
 | 1017'deki resmî açıklama kuralı (artık ana dalda) | 12.00 | 0 |
 
+Akış düzeltmelerinden sonra 15.29'a kadarki haberlerle yinelendi: S-400 11.59'da seçildi. Hız kuralı 13.37'de "Erdoğan, Aliyev ile görüştü" haberini de seçti, bu bir yanlış alarm sayılır. Hız kuralı kapalıyken seçilmezdi.
+
 Bundle 12.14'te bildirdi. Haberin akışa düşmesi yayın saatinden genellikle 1–5 dakika sonra, bu yüzden gerçek gönderim 12.02–12.05 arası beklenir.
 
 Doğru şekilde elenenler: Hazine atamaları (gece 4 kaynak), Van'daki otobüs kazası (12 yaralı, 4 kaynak), Fenerbahçe'nin reform çağrısı (spor), Sağlık Vadisi ilanı.
 
-### Uygulamanın kendi akış okumasında da bulunan sorunlar
+### Kaynaklar
 
-- **CNN Türk** saatini üç saat ileri veriyor. Uygulama gelecekteki haberi atıyor, bu yüzden CNN Türk hiçbir listeye ve sayıma girmiyor.
-- **Milliyet** haber adresini yalnızca `atom:link` içinde veriyor. Uygulama bunu okumuyor, Milliyet boş kalıyor.
-- **Hürriyet ve Milliyet** tarihleri çıplak "Z" ile bitiyor. Android'de nasıl okunduğu denenmeli; tarih okunamazsa haber son dakika sayımına giremez.
-- **Halk TV** sunuculara bot denetimi gösteriyor (403), atlanıyor.
-
-Sunucu ilk üçünü düzeltir (`Rss.kt`). Uygulamadaki `Feeds.kt` aynı düzeltmeyi ister.
+Uygulamanın akış okuması 1018'de düzeldi, sunucuyla aynı 26 kaynağı okuyor. Sunucunun kendi okuyucusu `Rss.kt` içinde. **Halk TV** sunuculara bot denetimi gösteriyor (403), atlanıyor.
 
 ## Kurulum
 
@@ -110,7 +107,21 @@ Cloud Shell'de, depo klasöründe:
 bash server/kur.sh
 ```
 
-Dört hizmet açar (Cloud Run, Cloud Scheduler, Artifact Registry, Cloud Storage), iki kimlik, bir kapalı kova, bir servis ve bir zamanlanmış iş oluşturur. Tekrar çalıştırmak yalnızca yeni sürümü kurar. Dinleme kipindedir.
+Dört hizmet açar (Cloud Run, Cloud Scheduler, Cloud Storage, IAM), iki kimlik, bir kapalı kova, bir servis ve bir zamanlanmış iş oluşturur. Dinleme kipindedir. Yarıda kalırsa yeniden çalıştırılır: olanı atlar, eksiği tamamlar. Takılan adım süresi dolunca durur ve adını yazar.
+
+İmaj indirilmez ve derlenmez. 24 Aralık'ta Cloud Shell'in bağlantısı büyük imaj katmanlarında iki kez takıldı (5 dakikada 1–2 MB), bu yüzden yol değişti:
+
+1. `server-package.yml` testleri GitHub'da çalıştırır, programı 2,3 MB'lık pakete çevirir, Cloud Run'ın kendi Java 21 ortamında bir dakika gerçek akışlarla dener ve `server-package` dalına koyar. Google Cloud'a erişimi yoktur.
+2. `kur.sh` paketi indirir. SHA-256'sı `server/paket.sha256` ile aynı değilse kurmaz.
+3. `gcloud beta run deploy --no-build` paketi Cloud Run'a yükler. Google bu özelliğe henüz ön izleme diyor.
+
+Kurallar değişince iş akışı yeni parmak izini söyler; `paket.sha256` güncellenir ve `kur.sh` yeniden çalıştırılır. Depo gizli yapılırsa paketin adresi açılmaz, o zaman paket başka bir yere taşınmalı.
+
+| Yol | Cloud Shell'den geçen | Ek izin ve hizmet |
+|---|---|---|
+| **Hazır paket, `--no-build`** | 2,3 MB iner, 2,3 MB yüklenir | Yok. Artifact Registry de gerekmez |
+| Cloud Build | yalnızca kaynak kod | Cloud Build ve Artifact Registry. Yeni projelerde Compute Engine'in varsayılan kimliğiyle derler, ona derleme rolü gerekir. Ayda 2.500 dakika ücretsiz |
+| GitHub Actions'tan imaj göndermek | yok | GitHub'a kayıt deposuna yazma rolü ve Artifact Registry |
 
 - Seçilenleri görmek: `bash server/liste.sh 3` (son 3 gün)
 - Durdurmak: `gcloud scheduler jobs pause gozet-son-dakika --location europe-west1`
