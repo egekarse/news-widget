@@ -250,6 +250,8 @@ fun MutablePreferences.put(s: WidgetSettings) {
     this[Keys.count] = s.count
     this[Keys.layout] = s.layout.name
     this[Keys.theme] = s.theme.name
+    // The widget's own, local list: Türkiye now, so a legacy World choice is not read again.
+    this[Keys.regions] = s.regions.joinToString(",") { it.name }
     this[Keys.textSize] = s.textSize.name
     this[Keys.opacity] = s.opacity
     this[Keys.showHeader] = s.showHeader

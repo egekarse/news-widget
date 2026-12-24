@@ -169,6 +169,7 @@ private object AK {
     // The shared design's smaller type (OLCULER.md): new keys on this phone only, the old ones stay for older versions.
     val appTextSizeV2 = stringPreferencesKey("app_text_size_v2")
     val readerScaleV2 = intPreferencesKey("reader_scale_v2")
+    val sharedDesign = booleanPreferencesKey("shared_design_v1")
     val openMode = stringPreferencesKey("open_mode")
     val openModeV2 = booleanPreferencesKey("open_mode_v2")
     val mutedWords = stringPreferencesKey("muted_words")
@@ -261,7 +262,8 @@ fun Preferences.appSettings(): AppSettings {
     return AppSettings(
         home = home,
         regions = listOf(home),
-        topics = if (hadWorld && WORLD_TOPIC !in topics) topics + WORLD_TOPIC else topics,
+        // A World country choice became the World category; after the shared design's one-time step it is written.
+        topics = if (hadWorld && this[AK.sharedDesign] != true && WORLD_TOPIC !in topics) topics + WORLD_TOPIC else topics,
         international = this[AK.international] ?: false,
         theme = enumOr(this[AK.theme], d.theme),
         appTextSize = appTextSize(),

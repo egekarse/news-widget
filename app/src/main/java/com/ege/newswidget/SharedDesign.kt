@@ -24,7 +24,8 @@ internal object SharedDesign {
         if (prefs[done] == true) return
         // Countries are gone: someone who read Northern Cyprus keeps it as the KKTC category.
         val hadKktc = prefs[stringPreferencesKey("regions")].orEmpty().split(',').any { it == Region.KKTC.name }
-        if (hadKktc) context.editApp { if (KKTC_TOPIC in it.topics) it else it.copy(topics = it.topics + KKTC_TOPIC) }
+        // Writing the settings once also keeps a World country choice as the World category for good.
+        context.editApp { if (!hadKktc || KKTC_TOPIC in it.topics) it else it.copy(topics = it.topics + KKTC_TOPIC) }
         context.appStore.edit {
             it.remove(stringPreferencesKey("downloaded_daily"))
             it[done] = true
