@@ -425,6 +425,13 @@ tap_text "Sonraki" || exit 1
 sleep 2; shot 22o-balanced-tr
 tap_text "Kompakt" || exit 1
 sleep 1; shot 22p-compact-tr
+# The reading step is not always the last one (theme and voice follow): move on until the last button shows.
+for attempt in 1 2 3; do
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml | grep -q 'Okumaya başla' && break
+  tap_text "Sonraki" || break
+  sleep 2
+done
 tap_text "Okumaya başla" || exit 1
 sleep 3; capture_screen 22q-notification-permission
 tap_text "Allow|İzin ver" || exit 1
