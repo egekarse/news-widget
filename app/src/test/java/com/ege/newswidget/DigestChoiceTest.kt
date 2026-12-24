@@ -61,6 +61,21 @@ class DigestChoiceTest {
         assertTrue(Breaking.candidates(emptyList(), two, emptyList(), AppSettings(onboarded = true), now).isEmpty())
     }
 
+    @Test fun aRegulatorsDecisionForThePublicAlerts() {
+        // 24 December 2026, 21:44 to 21:59: Bundle sent it at 22:20.
+        val reports = listOf(
+            a("Kredi kartı limitlerinde yeni dönem", "Habertürk", 0.27),
+            a("BDDK’dan kredi kartı limitlerine ilişkin yeni karar: Limit düşürme uygulaması kaldırıldı", "Karar", 0.22),
+            a("BDDK, kredi kartlarının kullanılmayan limitlerinin azaltılmasına ilişkin hükümleri yürürlükten kaldırdı", "Anadolu Ajansı", 0.08),
+            a("BDDK'dan kredi kartı limitlerine yeni düzenleme", "Bloomberg HT", 0.02),
+        )
+        assertEquals(1, Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).size)
+        assertFalse(AlertPriority.regulation("Kredi kartı limitleri düşecek mi? BDDK yeni kararını açıkladı"))
+        assertFalse(AlertPriority.regulation("Hazine ve Maliye Bakanlığı vergi düzenlemesi için çalışma başlattı"))
+        assertFalse(AlertPriority.regulation("AKP’li Savcı Sayan’dan Hazine ve Maliye Bakanlığı’na: ‘BDDK Başkanı Şahap Kavcıoğlu’nu kim koruyor?’"))
+        assertTrue(Breaking.candidates(emptyList(), reports.take(2), emptyList(), AppSettings(onboarded = true), now).isEmpty())
+    }
+
     @Test fun digestCarriesWhatAnAlertSentButNotWhatAnEarlierDigestSaid() {
         val bus = listOf(
             a("Van'da yolcu otobüsü buzlanan yolda devrildi: 1'i ağır 12 yaralı", "Yeni Şafak", 1.0),
