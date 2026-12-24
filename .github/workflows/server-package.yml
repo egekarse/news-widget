@@ -34,7 +34,9 @@ jobs:
           docker logs srv
           test "$(curl -s -o /dev/null -w "%{http_code}" localhost:8080/)" = 404
           mkdir -m 777 /tmp/out; docker run --rm "${IN[@]}" -v /tmp/out:/out $IMG "${ARGS[@]}" listen 1 40 /out
-          cat /tmp/out/rounds.tsv; cut -f1,4,8 /tmp/out/feeds.tsv
+          cat /tmp/out/rounds.tsv; cut -f1,4,8,11 /tmp/out/feeds.tsv
+          # Every outlet but Halk TV (it turns servers away) must give stories with a time.
+          awk -F"\t" 'NR>1 && $1!="Halk TV" && ($8==0 || $11=="") {print "::warning::" $1 " gave no stories"}' /tmp/out/feeds.tsv
           awk -F'\t' 'NR>1 && $6<100 {bad=1} END {exit bad}' /tmp/out/rounds.tsv
       - name: Keep it on the server-package branch
         run: |
