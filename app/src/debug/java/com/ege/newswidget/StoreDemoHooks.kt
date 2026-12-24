@@ -61,10 +61,10 @@ internal object StoreDemoHooks {
         if (intent.getBooleanExtra("demo_notices", false)) activity.lifecycleScope.launch {
             app.getSystemService(android.app.NotificationManager::class.java).cancelAll()
             val groups = StoreDemo.groups()
-            // Follows what the app really sends: sport comes through a followed word, a closed strait as breaking.
-            Digest.post(app, listOf(0, 2, 4).map { groups[it] }.map { g -> Digest.Entry(g.first(), g.first().title, g) })
+            // Follows what the app really sends: sport comes through a followed word, a story every outlet carries as breaking.
+            Digest.post(app, listOf(0, 2, 3).map { groups[it] }.map { g -> Digest.Entry(g.first(), g.first().title, g) })
             Breaking.notify(app, groups[1], following = true)
-            Breaking.notify(app, groups[5])
+            Breaking.notify(app, groups[4])
         }
     }
 }

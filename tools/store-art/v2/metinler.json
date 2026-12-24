@@ -8,7 +8,7 @@
         "özü."
       ],
       "alt": "Günün önemli gelişmeleri tek akışta.",
-      "altMetin": "Gözet'in Gündem ekranı: günün haberleri fotoğrafları ve kaynaklarıyla tek akışta sıralanıyor."
+      "altMetin": "Gözet'in Gündem ekranı: günün haberleri fotoğrafları ve kaynaklarıyla tek akışta, arkada İstanbul'da gün batımı."
     },
     {
       "ad": "2-widget",
@@ -17,7 +17,7 @@
         "ana ekranında."
       ],
       "alt": "Uygulamayı açmadan gündemi takip et.",
-      "altMetin": "Kuzey ışıklı bir ana ekranda Gözet haber widget'ı, beş manşet ve kaynak adlarıyla."
+      "altMetin": "Ana ekranda Gözet haber widget'ı: trafik, milli takım, enerji, ekonomi ve uzaydan beş örnek manşet."
     },
     {
       "ad": "3-ozet",
@@ -26,7 +26,7 @@
         "kısası."
       ],
       "alt": "Önemli noktaları birkaç maddede öğren.",
-      "altMetin": "Bir haberin üstünde yapay zekâ özeti: gelişmenin üç maddelik kısa hali."
+      "altMetin": "Trafik ışıklarını yapay zekânın yönettiği örnek haberin üç maddelik yapay zekâ özeti."
     },
     {
       "ad": "4-kaynaklar",
@@ -35,7 +35,7 @@
         "yazmış?"
       ],
       "alt": "Aynı haberi farklı kaynaklardan oku.",
-      "altMetin": "Aynı haberin beş farklı kaynaktaki başlıkları koyu temada alt alta açılmış."
+      "altMetin": "Aynı örnek haberin beş farklı kaynaktaki başlıkları koyu temada alt alta açılmış."
     },
     {
       "ad": "5-dinle",
@@ -47,7 +47,7 @@
         "Haberler sesli okunurken",
         "işine devam et."
       ],
-      "altMetin": "Haber sesli okunurken açık duran oynatıcı: ilerleme çubuğu, 15 saniye atlama ve hız seçenekleri."
+      "altMetin": "Rüzgâr enerjisi haberi sesli okunurken açık duran oynatıcı: ilerleme çubuğu, 15 saniye atlama ve hız seçenekleri."
     },
     {
       "ad": "6-bildirimler",
@@ -59,7 +59,7 @@
         "Son dakika, Günün Özeti",
         "ve takip ettiğin kelimeler."
       ],
-      "altMetin": "Gözet'in son dakika, takip edilen kelime ve Günün Özeti bildirimleri."
+      "altMetin": "Örnek bildirimler: sis nedeniyle kapanan Boğaz son dakika, milli takım takip edilen kelime, altında Günün Özeti."
     },
     {
       "ad": "7-secimler",
@@ -77,7 +77,7 @@
         "rahat."
       ],
       "alt": "Yazı boyutunu, yazı tipini ve temayı seç.",
-      "altMetin": "Koyu temada okuma ekranı: deniz kaplumbağası fotoğrafı ve büyük, rahat okunan metin."
+      "altMetin": "Koyu temada okuma ekranı: Ay'a iniş haberi, Ay yüzeyi fotoğrafı ve büyük, rahat okunan metin."
     }
   ],
   "oneCikan": {
@@ -85,6 +85,6 @@
       "Gündemin",
       "özü."
     ],
-    "altMetin": "Gözet logosu, Gündemin özü. sloganı ve uygulamanın haber akışı, yıldızlı gökyüzü altında bir gözlemevi."
+    "altMetin": "Gözet logosu, Gündemin özü. sloganı ve uygulamanın haber akışı, arkada İstanbul'da gün batımı."
   }
 }

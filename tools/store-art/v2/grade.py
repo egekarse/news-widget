@@ -31,9 +31,9 @@ def neutral(im, warm=.35, strength=1.0):
 
 # Backgrounds: full size, on the ramp. Story photos: crop (left, top, right, bottom as parts of the photo), cool tints removed.
 GROUNDS = {"trafik": ("kiremit", .85, 1.0), "vapur": ("kiremit", .85, 1.0), "kopru": ("kiremit", .9, .9), "kumul": ("obsidyen", 1, 1.0), "yol": ("kiremit", .55, 1.3), "ruzgar": ("krem", .8, 1.0)}
-STORIES = {"trafik": ("yol", (0, 0, 1, 1)), "milli-takim": ("milli-takim", (0, .1, 1, 1)), "ruzgar": ("ruzgar", (0, 0, 1, 1)), "ihracat": ("ihracat", (.1, 0, .95, .97)),
-           "ay": ("ay", (.145, 0, .70, 1)), "sis": ("sis", (0, .12, 1, 1)), "kar": ("kar", (0, .18, 1, .72)), "batarya": ("batarya", (.08, .1, .95, .66))}
-LEAN = {"milli-takim": .8, "ihracat": .7}
+STORIES = {"trafik": ("yol", (0, 0, 1, 1)), "milli-takim": ("milli-takim", (0, .1, 1, 1)), "ruzgar": ("ruzgar", (0, 0, 1, 1)), "liman": ("ihracat", (.1, 0, .95, .97)),
+           "ay": ("ay", (.145, .2, .70, 1)), "vapur": ("sis", (0, .12, 1, 1)), "kar": ("kar", (0, .18, 1, .72)), "batarya": ("batarya", (.08, .1, .95, .66))}
+LEAN = {"milli-takim": .8, "liman": .7}
 if __name__ == "__main__":
     src, out, app = sys.argv[1:]; os.makedirs(out, exist_ok=True); os.makedirs(app, exist_ok=True)
     for n, (ramp, amount, gamma) in GROUNDS.items(): grade(Image.open(f"{src}/{n}.jpg"), ramp, amount, gamma=gamma).save(f"{out}/{n}.jpg", quality=95, subsampling=0)

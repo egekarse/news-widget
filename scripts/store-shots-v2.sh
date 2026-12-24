@@ -91,7 +91,7 @@ adb shell input keyevent 3; sleep 2
 run --ez pin_widget true; sleep 4
 tap_text "^add|ekle"; sleep 4
 i=0
-for spec in DARK,FEATURED,6 LIGHT,FEATURED,6; do
+for spec in DARK,FEATURED,5 LIGHT,FEATURED,5; do
   run --es demo_widget $spec; sleep 3
   adb shell input keyevent 3; sleep 18; i=$((i+1)); shot 3-widget-$i
 done

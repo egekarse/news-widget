@@ -15,11 +15,11 @@ const fontFiles = ['InterDisplay-SemiBold.otf', 'InterDisplay-Medium.otf', 'Inte
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 let uid = 0
 
-/** Headline lines, left aligned. A trailing mark (. or ?) is drawn in Kiremit: the "öz", the one accent of the campaign. */
-export function title(lines, { x = 72, y, size = 140, fill, lead = 0.99, track = -0.042, anchor = 'start' }) {
+/** Headline lines, left aligned. A trailing mark (. or ?) is drawn in Kiremit: the "öz", the one accent of the campaign. On a Kiremit ground it is Obsidyen. */
+export function title(lines, { x = 72, y, size = 140, fill, lead = 0.99, track = -0.042, anchor = 'start', mark = C.kiremit }) {
   return lines.map((l, i) => {
     const m = i === lines.length - 1 && l.match(/^(.*?)([.?])$/)
-    const body = m ? `${esc(m[1])}<tspan fill="${C.kiremit}">${m[2]}</tspan>` : esc(l)
+    const body = m ? `${esc(m[1])}<tspan fill="${mark}">${m[2]}</tspan>` : esc(l)
     return `<text x="${x}" y="${Math.round(y + i * size * lead)}" font-family="Inter Display" font-weight="600" font-size="${size}" letter-spacing="${(size * track).toFixed(2)}" fill="${fill}" text-anchor="${anchor}">${body}</text>`
   }).join('\n')
 }
@@ -29,10 +29,11 @@ export function line(text, { x = 72, y, size = 42, fill, weight = 500, anchor = 
 
 const brand = path.join(here, '../../../docs/brand')
 const inner = f => fs.readFileSync(path.join(brand, f), 'utf8').replace(/<\/?svg[^>]*>/g, '')
-/** The approved symbol, straight from docs/brand. Only its ink colour changes, as in the brand's own dark file. */
-export function symbol(x, y, h, ink = C.obsidyen) {
+/** The approved symbol, straight from docs/brand. Only its ink colour changes, as in the brand's own dark file. mono = one colour, as in the brand's monochrome icon, for a Kiremit ground. */
+export function symbol(x, y, h, ink = C.obsidyen, mono = false) {
   const k = h / 100
-  return `<g transform="translate(${x} ${y}) scale(${k})">${inner('gozet-symbol.svg').replaceAll('#111317', ink)}</g>`
+  const art = inner('gozet-symbol.svg').replaceAll('#111317', ink)
+  return `<g transform="translate(${x} ${y}) scale(${k})">${mono ? art.replaceAll(C.kiremit, ink) : art}</g>`
 }
 /** The approved lockup without its background plate. Artwork box in the 250 x 130 source: x 21.6–224.5, y 36.5–95.9. */
 export function lockup(x, y, w, ink = C.obsidyen) {
