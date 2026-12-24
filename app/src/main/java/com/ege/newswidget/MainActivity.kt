@@ -382,6 +382,8 @@ class MainActivity : ComponentActivity() {
             val a = Article("Merkez Bankası faiz kararını açıkladı", "https://example.com/test", "Test Haber", System.currentTimeMillis())
             Briefing.readArticle(this, a, listOf("Merkez Bankası bugün politika faizini yüzde kırk beşte sabit tuttu. Karar piyasalarda beklentilere uygun karşılandı.", "Ekonomistler, enflasyondaki düşüşün sürmesi halinde ilk indirimin şubatta gelebileceğini söylüyor."))
         }
+        // Debug screenshots of a notice over the feed.
+        if (BuildConfig.DEBUG) intent?.getStringExtra("notice_preview")?.let { NoticePreview.state.value = it }
         // Lets automated tests go straight to the news.
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
             lifecycleScope.launch {
@@ -1077,6 +1079,9 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     }
 
     Distribution.Startup(s, screen == Screen.NEWS && opened == null && digestTarget == null && tour == null && !showPlans && drawer.isClosed)
+    if (BuildConfig.DEBUG && NoticePreview.state.value != null) androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) {
+        NoticePreview.Show(Modifier.navigationBarsPadding().padding(bottom = 80.dp))
+    }
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
@@ -1223,12 +1228,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     }
                 }
                 androidx.compose.material3.SnackbarHost(muteHost, Modifier.align(Alignment.BottomCenter)) { data ->
-                    androidx.compose.material3.Snackbar(
-                        modifier = Modifier.padding(12.dp).clickable { data.performAction() },
-                        action = { TextButton(onClick = { data.performAction() }) {
-                            Text(stringResource(R.string.settings), color = MaterialTheme.colorScheme.inversePrimary)
-                        } }
-                    ) { Text(data.visuals.message) }
+                    FloatingNotice(data.visuals.message, R.drawable.ic_info, stringResource(R.string.settings),
+                        onPrimary = { data.performAction() }, filled = false, modifier = Modifier.padding(bottom = 4.dp))
                 }
             }
             if (spot != null) FeedGuide(spot, drawer.isOpen) { tour = it }

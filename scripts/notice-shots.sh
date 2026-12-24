@@ -1,0 +1,28 @@
+#!/bin/bash
+# Screenshots of the floating notices (update available, update downloaded, muted story, and the old bar) over the
+# feed with sample stories, in light and dark, and at a large font on a narrow phone.
+PKG=com.ege.newswidget
+mkdir -p shots
+timeout 120 adb install -r gozet.apk || exit 1
+adb shell cmd locale set-app-locales $PKG --locales tr-TR
+adb shell run-as $PKG mkdir -p no_backup
+adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
+sleep 25
+take() { # name mode state
+  adb shell cmd uimode night $2; sleep 2
+  adb shell am force-stop $PKG
+  timeout 60 adb shell am start -W -n $PKG/.MainActivity --es notice_preview $3
+  sleep 12; adb shell cmd statusbar collapse; sleep 1
+  timeout 40 adb exec-out screencap -p > "shots/$1.png"
+}
+for mode in no yes; do
+  t=$([ $mode = yes ] && echo koyu || echo acik)
+  for st in old available ready muted; do take "$t-$st" $mode $st; done
+done
+adb shell settings put system font_scale 1.3
+adb shell wm size 720x1520; adb shell wm density 320
+take buyuk-yazi-dar-available yes available
+take buyuk-yazi-dar-ready yes ready
+ls -la shots

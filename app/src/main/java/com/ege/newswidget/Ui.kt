@@ -398,3 +398,81 @@ internal fun kesitColors(dark: Boolean, black: Boolean = false): androidx.compos
         surfaceContainerHighest = tone(0xFFE7E3DC, 0xFF34373D),
     )
 }
+
+/**
+ * A short notice that floats over the bottom of the feed, in Gözet's card style: the app's raised surface with a hairline
+ * border, the message on its own line, and the actions under it on the right, the main one filled. It reads the same in
+ * every theme, and the actions wrap under each other at large font sizes.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun FloatingNotice(
+    message: String, icon: Int, primary: String, onPrimary: () -> Unit,
+    secondary: String? = null, onSecondary: () -> Unit = {}, filled: Boolean = true,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    androidx.compose.material3.Surface(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+        color = colors.surfaceContainerHigh, contentColor = colors.onSurface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
+        shadowElevation = 6.dp,
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Surface(shape = CircleShape, color = colors.primaryContainer) {
+                    Icon(painterResource(icon), null, Modifier.padding(7.dp).size(18.dp), tint = colors.onPrimaryContainer)
+                }
+                androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
+                Text(message, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            }
+            FlowRow(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (secondary != null) androidx.compose.material3.TextButton(onClick = onSecondary) {
+                    Text(secondary, color = colors.onSurfaceVariant)
+                }
+                if (filled) androidx.compose.material3.Button(onClick = onPrimary) { Text(primary) }
+                else androidx.compose.material3.TextButton(onClick = onPrimary) { Text(primary, color = colors.primary) }
+            }
+        }
+    }
+}
+
+/** Play's update bar: a new version is out, or it is downloaded and waits for a restart. */
+@Composable
+internal fun UpdateNotice(ready: Boolean, onLater: () -> Unit, onUpdate: () -> Unit, modifier: Modifier = Modifier) =
+    FloatingNotice(
+        message = androidx.compose.ui.res.stringResource(if (ready) R.string.play_update_ready else R.string.play_update_available),
+        icon = if (ready) R.drawable.ic_refresh else R.drawable.ic_download,
+        primary = androidx.compose.ui.res.stringResource(if (ready) R.string.update_restart else R.string.update_now), onPrimary = onUpdate,
+        secondary = if (ready) null else androidx.compose.ui.res.stringResource(R.string.update_later), onSecondary = onLater,
+        modifier = modifier,
+    )
+
+/** Debug builds only: shows one notice state over the feed for screenshots (notice_preview extra). */
+internal object NoticePreview {
+    val state = androidx.compose.runtime.mutableStateOf<String?>(null)
+
+    @Composable
+    fun Show(modifier: Modifier) {
+        when (state.value) {
+            "available" -> UpdateNotice(false, {}, {}, modifier)
+            "ready" -> UpdateNotice(true, {}, {}, modifier)
+            "old" -> androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.inverseSurface, modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()) {
+                Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(androidx.compose.ui.res.stringResource(R.string.play_update_available), Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = {}) { Text(androidx.compose.ui.res.stringResource(R.string.update_later), color = MaterialTheme.colorScheme.inverseOnSurface) }
+                    TextButton(onClick = {}) { Text(androidx.compose.ui.res.stringResource(R.string.update_now), color = MaterialTheme.colorScheme.inversePrimary) }
+                }
+            }
+            "muted" -> FloatingNotice(androidx.compose.ui.res.stringResource(R.string.muted_notice), R.drawable.ic_info,
+                androidx.compose.ui.res.stringResource(R.string.settings), {}, filled = false, modifier = modifier)
+        }
+    }
+}
