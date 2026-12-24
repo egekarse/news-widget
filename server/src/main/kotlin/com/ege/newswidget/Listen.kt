@@ -32,9 +32,9 @@ internal object Listen {
             }
             first = false
             rounds.appendText("$now\t$asked\t${System.currentTimeMillis() - now}\t${(cpu.processCpuTime - c0) / 1_000_000}\t${total(sources) - b0}\t${outlets.size}\t${decisions.size}\n")
-            File(dir, "feeds.tsv").writeText("name\tasked\tunchanged\tstatus\tfailures\tkb\tslowest_ms\tarticles\tetag\tmodified\tnewest\n" +
+            File(dir, "feeds.tsv").writeText("name\tasked\tunchanged\tstatus\tfailures\tkb\tslowest_ms\tarticles\tetag\tmodified\tnewest\terror\n" +
                 (listOf(sources.top) + sources.outlets).joinToString("\n") { s ->
-                    "${s.name}\t${s.asked}\t${s.unchanged}\t${s.status}\t${s.failures}\t${s.bytes / 1024}\t${s.slowest}\t${s.articles.size}\t${s.etag.isNotEmpty()}\t${s.modified.isNotEmpty()}\t${Replay.time(s.newest)}" })
+                    "${s.name}\t${s.asked}\t${s.unchanged}\t${s.status}\t${s.failures}\t${s.bytes / 1024}\t${s.slowest}\t${s.articles.size}\t${s.etag.isNotEmpty()}\t${s.modified.isNotEmpty()}\t${Replay.time(s.newest)}\t${s.error}" })
             File(dir, "told.json").writeText(engine.told.joinToString("\n") { it.json().toString() })
             Thread.sleep((everySeconds * 1000L - (System.currentTimeMillis() - now)).coerceAtLeast(0))
         }

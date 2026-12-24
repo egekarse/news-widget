@@ -106,6 +106,16 @@ class ServerTest {
         assertEquals("Haber - Son", g.title); assertEquals("https://www.ntv.com.tr", g.site)
     }
 
+    @Test fun `two outlets' odd clocks are put right`() {
+        assertEquals("2026-12-24T09:28:33Z", java.time.Instant.ofEpochMilli(Rss.date("Thu, 24 Dec 2026 09:28:33 Z")).toString())
+        assertEquals("2026-12-24T09:52:18Z", java.time.Instant.ofEpochMilli(Rss.date("Thu, 24 Dec 2026 09:52:18  Z")).toString())
+        // 12:37 in Istanbul, labelled 12:37 GMT.
+        val cnn = listOf(at("a", "CNN Türk", 180 + 37), at("b", "CNN Türk", 180 + 20))
+        assertEquals(listOf(noon + 37 * 60_000L, noon + 20 * 60_000L), Rss.corrected(cnn, noon + 60 * 60_000L).map { it.time })
+        val right = listOf(at("a", "NTV", 59))
+        assertEquals(right, Rss.corrected(right, noon + 60 * 60_000L))
+    }
+
     @Test fun `a failing feed is asked less and less often`() {
         val s = Source("x", "https://x.example/rss")
         val waits = (1..7).map { s.failed(0, 500, 0); (s.next + 5_000) / 60_000 }
