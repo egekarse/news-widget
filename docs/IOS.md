@@ -1,6 +1,6 @@
 # Gözet iPhone sürümü
 
-Kod `ios/` klasöründe, `ios/gozet` dalında. Android koduna dokunmaz. Ortak veriler (yayıncı listesi, ülke ve kategori adları, hukuki metinler) Android kaynaklarından üretilir.
+Kod `ios/` klasöründe, `ios/gozet` dalında. Android koduna dokunmaz. Ortak veriler (yayıncı listesi, kategori adları, hukuki metinler) Android kaynaklarından üretilir.
 
 ## Değerler
 
@@ -13,7 +13,7 @@ Kod `ios/` klasöründe, `ios/gozet` dalında. Android koduna dokunmaz. Ortak ve
 | Mağaza adı | Gözet: Haber ve Gündem Özeti | Ege, 22 Aralık |
 | En düşük iOS | 17.0, yalnızca iPhone | |
 
-Kimlik değişirse şu dosyalarda değişir: `ios/project.yml`, `ios/Shared/Store.swift` (App Group), `ios/Gozet/Alerts.swift` ve `ios/Gozet/Offline.swift` (arka plan görevleri), `ios/tools/screenshots.sh`.
+Kimlik değişirse şu dosyalarda değişir: `ios/project.yml`, `ios/Shared/Store.swift` (App Group), `ios/Gozet/Alerts.swift` (arka plan görevi), `ios/tools/screenshots.sh`.
 
 ## Ege'nin adımları (sırayla)
 
@@ -90,19 +90,19 @@ Gündemi takip etmek için on ayrı siteyi gezmene gerek yok. Gözet, son dakika
 İstemediğin bildirimi kapatır, geceleri hepsini sessize alırsın.
 
 GÜNDEM, KALABALIK OLMADAN
-Gündem sekmesinde o gün öne çıkan haberler var. Dünya haberlerini takip edebilir, ABD, Almanya, Birleşik Krallık ve KKTC gibi ülkeler ekleyebilirsin.
+Gündem sekmesinde o gün öne çıkan haberler var. En üstte, son saatlerde en çok kaynağın yazdığı haber durur. Dünya haberlerini ve KKTC gündemini de takip edebilirsin.
 
 HABERLER ANA EKRANINDA
-Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ının boyutunu, ülkesini ve bölümünü sen seçersin.
+Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ının boyutunu ve bölümünü sen seçersin.
 
 SANA GÖRE BİR HABER AKIŞI
-Ekonomi, spor, teknoloji, bilim, sağlık, magazin... İlgilendiğin konuları ve güvendiğin kaynakları seç, istersen kendi kaynağını ekle. Görmek istemediğin kaynakları ve kelimeleri gizle. Bana Özel sekmesi, okudukça sana daha uygun haberler getirir.
+Ekonomi, spor, teknoloji, bilim, sağlık, magazin... İlgilendiğin konuları ve güvendiğin kaynakları seç, istersen kendi kaynağını ekle. Görmek istemediğin kaynakları ve kelimeleri gizle. Bana Özel sekmesi, okudukça sana daha uygun haberler getirir. Bir haberde Daha çok ya da Daha az diyerek yolu sen de gösterirsin.
 
 ARADIĞINI BUL
 Merak ettiğin konuyu haberlerde ara. Sonuçları son 24 saat ya da son 7 günle sınırla, en yenileri öne al. Sevdiğin kaynağın adını yaz, son haberlerini tek listede gör.
 
 RAHAT OKU, İSTERSEN DİNLE
-Okuma modu sayfadaki kalabalığı kaldırır, geriye haber kalır. Yazı boyutunu ayarla, koyu ya da siyah temaya geç, haberi sesli dinle. Kaydettiğin haberleri internet yokken de okuyabilirsin.
+Okuma modu sayfadaki kalabalığı kaldırır, geriye haber kalır. Yazı boyutunu, yazı tipini ve sayfa rengini ayarla, koyu ya da siyah temaya geç, haberi sesli dinle. Kaydettiğin haberleri internet yokken de okuyabilirsin.
 
 SIK SORULANLAR
 
@@ -140,19 +140,19 @@ KNOW WHEN SOMETHING IMPORTANT HAPPENS
 Turn off the alerts you don't want, and silence them all at night.
 
 TOP STORIES WITHOUT THE CLUTTER
-Top stories shows the day's main news. Follow world news too, and add countries such as the US, Germany and the UK.
+Top stories shows the day's main news, led by the story most outlets have covered in the last few hours. Follow world news too.
 
 NEWS ON YOUR HOME SCREEN
-See the headlines as soon as you unlock your phone. Choose the widget's size, country and section.
+See the headlines as soon as you unlock your phone. Choose the widget's size and section.
 
 A FEED THAT SUITS YOU
-Pick the topics you care about and the outlets you trust, or add your own. Hide outlets and words you don't want to see. For You brings more fitting stories as you read.
+Pick the topics you care about and the outlets you trust, or add your own. Hide outlets and words you don't want to see. For You brings more fitting stories as you read, and you can steer it with More and Less on any story.
 
 FIND WHAT YOU'RE LOOKING FOR
 Search the news for any topic. Narrow the results to the past 24 hours or week, or put the newest first. Type an outlet's name to see its latest stories in one list.
 
 READ COMFORTABLY, OR LISTEN
-The reader leaves just the story. Set the text size, switch to the dark or black theme, or listen. Saved stories open without a connection.
+The reader leaves just the story. Set the text size, typeface and page colour, switch to the dark or black theme, or listen. Saved stories open without a connection.
 
 FREQUENTLY ASKED
 
@@ -170,11 +170,12 @@ Send your suggestions to aegeanworks.studio@gmail.com. Gözet is made in Türkiy
 
 ## Android'de olup iPhone'da olmayanlar
 
-Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk sürümde yok), haberin kaynağına dokununca açılan kaynak sayfası, bildirim kutusu, haberi beğenme ve azaltma, liste sıralaması, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, okuyucuda yazı tipi ve satır aralığı, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
+Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk sürümde yok), ayarlarda arama, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, dinleme ayarları, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
 
 ## Android'den farklı çalışanlar
 
-- **Günlük indirme:** Android'de saat seçilir. iPhone'da indirme 05.00'ten sonra iOS'un izin verdiği anda (çoğu zaman telefon şarjdayken) veya uygulama açılınca yapılır.
+- **Yazı:** Android'de Inter, iPhone'da sistem yazısı (San Francisco, haberde New York). Boyutlar ortak ölçü notundan gelir ve telefonun yazı ayarını izler.
+- **Bildirimler listesi:** iPhone'da Bugün, Dün ve tarih başlıkları altında son 50 bildirim durur. Yalnızca telefonda tutulur.
 - **Arama:** Android'de kapalı kategorilerin haberleri (ör. spor kapalıyken maç haberi) aramada da gizlenir, iPhone'da görünür. Gizlenen kaynaklar ve kelimeler iki uygulamada da aramaya girmez. Arama geçmişi tutulmaz.
 - **Takip bildirimi:** Kelimeler her arka plan geçişinde aranır. Geçişlerin arası uzayabildiği için son altı saate kadar bakılır.
 - **Tema:** Uygulama içindir. Widget telefonun açık veya koyu görünümünü izler.
@@ -189,7 +190,7 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk
 
 ## Yayın öncesi riskler
 
-- **İçerik hakkı (App Review 5.2):** Okuyucu haber metnini uygulama içinde gösterir. Apple yayıncı izni sorabilir. En güvenli geri adım: okuyucuyu kapatıp haberi yayıncının sitesinde açmak ("Haberleri tarayıcıda aç" varsayılan yapılır).
+- **İçerik hakkı (App Review 5.2):** Okuyucu haber metnini uygulama içinde gösterir. Apple yayıncı izni sorabilir. En güvenli geri adım: okuyucuyu kapatıp haberi yayıncının sitesinde açmak ("Haberler nerede açılsın?" ayarında Tarayıcı varsayılan yapılır).
 - **Mağaza görüntüleri (App Review 2.3):** Görüntülerde gerçek haber fotoğrafları ve mecra adları var. Apple bunların kullanım hakkını sorabilir. Sorarsa akış görüntüleri yerine ayarlar ve kategoriler öne alınabilir.
 - **Google Haberler RSS:** Google bu akışları kişisel ve ticari olmayan kullanım için sunar. Aynı durum Android için de geçerlidir.
 - **Hukuki metinler:** Ana metinler Android'e göre yazıldı. Fark, `ios/legal-ios` altındaki taslak "iPhone sürümü eki" ile kapatıldı. Ege onaylamadan yayımlanmaz. Onaydan sonra gozet.web.app'e de konmalıdır.
@@ -197,7 +198,7 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk
 ## Derleme ve test
 
 - `.github/workflows/ios.yml`: `ios/**` dallarına her gönderimde derler, birim testlerini çalıştırır, simülatör görüntülerini `ios-screenshots` dalına koyar. İmza ve yükleme yoktur.
-- Commit mesajında `[skip screens]` görüntüleri, `[skip widget]` ana ekran testini atlar; `[full]` bütün ekranları, `[store]` mağaza için iPhone Pro Max boyunda (1320 × 2868) görüntüleri çeker.
+- Commit mesajında `[skip screens]` görüntüleri, `[skip widget]` ana ekran testini atlar; `[full]` bütün ekranları, `[ortak]` ortak tasarımın ekranlarını çizimlerdeki uydurma haberlerle açık ve koyu, `[store]` mağaza için iPhone Pro Max boyunda (1320 × 2868) görüntüleri çeker.
 - Mac çalıştırıcıları ücretsiz ama bazen dolu. İş "not acquired" ile düşerse yeniden başlatmak yeterli.
 - Mac'te elle: `brew install xcodegen && cd ios && xcodegen generate && open Gozet.xcodeproj`.
 - Depo gizli yapılırsa macOS dakikaları ücretsiz kotadan 10 kat sayılır.

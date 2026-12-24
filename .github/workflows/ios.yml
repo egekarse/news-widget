@@ -50,7 +50,7 @@ jobs:
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetTests
       - name: Screenshots
         env:
-          SETS: ${{ contains(github.event.head_commit.message, '[store]') && 'store' || contains(github.event.head_commit.message, '[full]') && 'main dark extra' || 'main' }}
+          SETS: ${{ contains(github.event.head_commit.message, '[store]') && 'store' || contains(github.event.head_commit.message, '[ortak]') && 'ortak' || contains(github.event.head_commit.message, '[full]') && 'main dark extra' || 'main' }}
         if: ${{ !cancelled() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[skip screens]') }}
         timeout-minutes: 25
         run: bash -x tools/screenshots.sh

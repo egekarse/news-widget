@@ -40,6 +40,7 @@ enum StoreDemo {
 
     /// Every story's first headline, then the other outlets' ones.
     static func feed() -> [Article] {
+        if ProcessInfo.processInfo.arguments.contains("-hard") { return hard() }
         let now = nowMillis()
         let order = turned ? Array(stories[5...] + stories[..<5]) : stories
         return (0..<3).flatMap { j in
@@ -47,6 +48,24 @@ enum StoreDemo {
                 guard j < s.titles.count else { return nil }
                 return Article(title: s.titles[j], link: "\(host)\(s.slug)-\(j)", source: outlets[(i + j) % outlets.count],
                                time: now - Int64(minutes[i] + j * 7) * 60_000, summary: s.summary, image: images + s.slug + ".jpg")
+            }
+        }
+    }
+
+    /// The drawings' difficult cases: many outlets, long names and headlines, no picture.
+    private static func hard() -> [Article] {
+        let more = (1...12).map { "Örnek Gazete \($0)" }
+        let list: [(String, String, [String], Int)] = [
+            ("Boğaz’da yoğun sis nedeniyle gemi geçişleri iki yönlü olarak durduruldu", "", ["Kent Postası"] + more, 4),
+            ("Deprem bölgesinde kalıcı konutların ikinci etabı için kura çekimi tarihi belli oldu", "sehir", ["Anadolu Postası"] + more.prefix(11), 12),
+            ("Merkez kütüphanede bulunan 400 yıllık el yazması harita, restorasyonun ardından ilk kez sergilenecek", "kitap", ["Güneydoğu Ekspres", "Kent Postası"], 58),
+            ("Asgari ücret toplantısının tarihi değişti", "", ["Cumhur Gazetesi", "Kent Postası", "Günlük Bülten"], 75),
+            ("Hızlı tren hattında sefer sayısı artırılıyor", "tren", ["Günlük Bülten", "Kent Postası"], 96),
+        ]
+        return list.enumerated().flatMap { i, s in
+            s.2.enumerated().map { j, outlet in
+                Article(title: s.0, link: "\(host)zor-\(i)-\(j)", source: outlet, time: nowMillis() - Int64(s.3 + j) * 60_000,
+                        image: s.1.isEmpty ? "" : images + s.1 + ".jpg")
             }
         }
     }

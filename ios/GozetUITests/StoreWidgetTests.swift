@@ -16,7 +16,7 @@ final class StoreWidgetTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demo", "-store"]
         app.launch()
-        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 40))
+        XCTAssertTrue(app.buttons["story"].firstMatch.waitForExistence(timeout: 40))
         XCUIDevice.shared.press(.home)
         sleep(1)
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(forDuration: 2)

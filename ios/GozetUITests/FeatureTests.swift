@@ -1,6 +1,6 @@
 import XCTest
 
-/// Saving and offline reading, hiding a source, following a topic, the black theme.
+/// Saving and offline reading, the card's panel, hiding a source, following a topic, search, notifications.
 final class FeatureTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
@@ -27,30 +27,43 @@ final class FeatureTests: XCTestCase {
         q.matching(NSPredicate(format: "label \(format) %@", value)).firstMatch
     }
 
+    /// The system's own back button; the reader has one of its own.
     private func back(_ app: XCUIApplication) {
+        let own = app.buttons["back"].firstMatch
+        if own.exists && own.isHittable { own.tap(); return }
         let button = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'BackButton' OR label == 'Back'")).firstMatch
         if button.waitForExistence(timeout: 5) { button.tap() }
         else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1)).tap() }
     }
 
+    private func type(_ text: String, in field: XCUIElement, _ app: XCUIApplication) {
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
+        field.typeText(text)
+    }
+
     func testSavedStoryOpensWithoutAConnection() {
         var app = launch("-outlet", "Merlin’in Kazanı")
         let save = app.buttons["Save"].firstMatch
-        need(save, app, "save", wait: 40)
+        need(app.buttons["site"].firstMatch, app, "reader", wait: 40)
         need(label(app.staticTexts, "CONTAINS", "min read"), app, "text", wait: 40)
+        need(save, app, "save")
         save.tap()
-        need(app.buttons["Remove from saved"].firstMatch, app, "saved")
-        back(app)
-        let tab = app.tabBars.buttons["Saved"].firstMatch
+        // Swiping from the edge goes back too.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        XCTAssertTrue(app.buttons["site"].firstMatch.waitForNonExistence(timeout: 10), "the swipe did not go back")
+        let tab = app.buttons["Saved"].firstMatch
         need(tab, app, "tab-after-reader")
-        shot("12-back-on-feed")
         tab.tap()
-        need(label(app.descendants(matching: .any), "CONTAINS", "Ready offline"), app, "ready")
+        need(app.buttons["Remove from saved"].firstMatch, app, "saved-row")
+        // The text is downloaded by itself.
+        sleep(5)
         shot("12-saved")
         app.terminate()
 
         app = launch("-keep", "-offline", "-tab-saved")
-        let row = app.cells.containing(NSPredicate(format: "label CONTAINS 'Ready offline'")).firstMatch
+        let row = app.buttons["story"].firstMatch
         need(row, app, "row-offline")
         row.tap()
         need(label(app.staticTexts, "CONTAINS", "min read"), app, "text-offline")
@@ -59,17 +72,15 @@ final class FeatureTests: XCTestCase {
 
     func testSearchFindsOutletsAndNews() {
         let app = launch()
-        let tab = app.tabBars.buttons["Search"].firstMatch
+        let tab = app.buttons["Search"].firstMatch
         need(tab, app, "tab-search")
         tab.tap()
-        let field = app.searchFields.firstMatch
+        let field = app.textFields["search"].firstMatch
         need(field, app, "search-field")
-        let story = label(app.staticTexts, "CONTAINS", " ago")
+        let story = app.buttons.matching(identifier: "story").matching(NSPredicate(format: "hittable == true")).firstMatch
 
         // Outlets while typing, without Turkish letters; its own page has its stories.
-        field.tap()
-        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
-        field.typeText("sozcu")
+        type("sozcu", in: field, app)
         let outlet = label(app.buttons, "CONTAINS", "Sözcü")
         need(outlet, app, "search-outlet")
         shot("19-search-outlets")
@@ -81,42 +92,43 @@ final class FeatureTests: XCTestCase {
 
         // News after pressing Search, then a narrower range, another order and a story.
         need(field, app, "search-field-again")
-        let clear = app.searchFields.buttons.firstMatch
-        if clear.waitForExistence(timeout: 5) { clear.tap() }
-        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
-        field.typeText("Ankara\n")
+        app.buttons["Clear search"].firstMatch.tap()
+        type("Ankara\n", in: field, app)
+        need(app.buttons["Past week"].firstMatch, app, "search-chips")
         need(story, app, "search-results", wait: 60)
         shot("19-search-results")
         app.buttons["Past week"].firstMatch.tap()
         need(story, app, "search-week", wait: 60)
-        app.buttons["Sort"].firstMatch.tap()
+        app.buttons.matching(identifier: "sort").matching(NSPredicate(format: "hittable == true")).firstMatch.tap()
         need(app.buttons["Newest first"].firstMatch, app, "search-sort")
         app.buttons["Newest first"].firstMatch.tap()
         need(story, app, "search-sorted")
         shot("19-search-newest")
         story.tap()
-        let site = app.buttons["Open site"].firstMatch
-        need(site, app, "search-story", wait: 40)
+        need(app.buttons["site"].firstMatch, app, "search-story", wait: 40)
         back(app)
         need(story, app, "search-list-kept", wait: 5)
     }
 
     func testHiddenSourceLeavesTheFeedAndComesBack() {
         let app = launch()
-        let story = label(app.staticTexts, "CONTAINS", " ago")
-        need(story, app, "feed", wait: 60)
-        let name = story.label.components(separatedBy: " · ")[0]
-        story.press(forDuration: 1.5)
+        let outlet = app.buttons["outlet"].firstMatch
+        need(outlet, app, "feed", wait: 60)
+        let name = outlet.label
+        app.buttons["story"].firstMatch.press(forDuration: 1)
         let hide = app.buttons["Hide " + name].firstMatch
         need(hide, app, "hide")
-        shot("13-story-menu")
+        need(app.buttons["More stories like this"].firstMatch, app, "more-like")
+        sleep(1)
+        shot("13-story-panel")
         hide.tap()
         sleep(3)
         shot("13-hidden")
-        XCTAssertFalse(label(app.staticTexts, "BEGINSWITH", name + " · ").exists, "\(name) is still in the feed")
+        XCTAssertFalse(app.buttons.matching(identifier: "outlet").matching(NSPredicate(format: "label == %@", name)).firstMatch.exists,
+                       "\(name) is still in the feed")
 
         app.buttons["Settings"].firstMatch.tap()
-        let sources = app.staticTexts["Sources"].firstMatch
+        let sources = label(app.buttons, "BEGINSWITH", "Sources")
         need(sources, app, "sources")
         sources.tap()
         let again = app.buttons[name].firstMatch
@@ -126,46 +138,74 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Hidden sources"].waitForNonExistence(timeout: 5))
     }
 
+    /// "Daha çok" and "Daha az" exclude each other and stay chosen; the outlets' panel opens a story.
+    func testMoreLessAndTheOutletsPanel() {
+        let app = launch("-store")
+        let story = app.buttons["story"].firstMatch
+        need(story, app, "feed", wait: 60)
+        story.tap()
+        let more = app.buttons["More"].firstMatch, less = app.buttons["Less"].firstMatch
+        need(more, app, "more")
+        more.tap()
+        XCTAssertTrue(more.isSelected)
+        less.tap()
+        XCTAssertTrue(less.isSelected)
+        XCTAssertFalse(more.isSelected)
+        shot("20-less")
+        back(app)
+        need(app.buttons["outlets"].firstMatch, app, "outlets")
+        app.buttons["outlets"].firstMatch.tap()
+        let title = label(app.staticTexts, "CONTAINS", "outlets with this story")
+        need(title, app, "outlets-panel")
+        shot("20-outlets")
+        app.swipeDown(velocity: .fast)
+        app.buttons["bell"].firstMatch.tap()
+        need(app.buttons["notice"].firstMatch, app, "notice")
+        shot("20-notices")
+        app.buttons["notice"].firstMatch.tap()
+        need(app.buttons["site"].firstMatch, app, "notice-story")
+    }
+
     func testFollowedTopicHasItsNews() {
         let app = launch()
-        need(app.buttons["Following"].firstMatch, app, "tab")
-        app.buttons["Following"].firstMatch.tap()
+        need(app.buttons["For you"].firstMatch, app, "for-you")
+        app.buttons["For you"].firstMatch.tap()
+        let plus = app.buttons["Add a name or topic"].firstMatch
+        need(plus, app, "plus")
+        plus.tap()
         let field = app.textFields.firstMatch
         need(field, app, "field")
-        field.tap()
-        field.typeText("Ankara\n")
-        need(app.buttons["Remove Ankara"].firstMatch, app, "word")
-        let retry = app.buttons["Try again"].firstMatch
-        if retry.waitForExistence(timeout: 20) { shot("14-following-failed"); sleep(10); retry.tap() }
-        need(label(app.staticTexts, "CONTAINS", " ago"), app, "news", wait: 40)
+        type("Ankara\n", in: field, app)
+        let word = app.buttons["Ankara"].firstMatch
+        need(word, app, "word")
+        word.tap()
+        XCTAssertTrue(word.isSelected)
+        need(app.buttons.matching(identifier: "story").matching(NSPredicate(format: "hittable == true")).firstMatch, app, "news", wait: 60)
         shot("14-following")
     }
 
     func testHiddenWordLeavesTheFeed() {
         let app = launch()
-        need(label(app.staticTexts, "CONTAINS", " ago"), app, "feed", wait: 60)
-        // The first headline: the longest text in the first story that isn't its source line.
-        let cell = app.cells.containing(NSPredicate(format: "label CONTAINS ' ago'")).firstMatch
-        let title = cell.staticTexts.allElementsBoundByIndex.map(\.label).filter { !$0.contains(" ago") }.max { $0.count < $1.count } ?? ""
+        let first = app.buttons["story"].firstMatch
+        need(first, app, "feed", wait: 60)
+        let title = first.label
         let word = title.split { !$0.isLetter }.map(String.init).max { $0.count < $1.count } ?? ""
         XCTAssertGreaterThan(word.count, 3, title)
 
         app.buttons["Settings"].firstMatch.tap()
-        let row = app.staticTexts["Muted words"].firstMatch
+        let row = label(app.buttons, "BEGINSWITH", "Muted words")
         need(row, app, "muted-words")
         row.tap()
-        let field = app.textFields.firstMatch
+        let field = app.textFields["Add a name or topic"].firstMatch
         need(field, app, "word-field")
-        field.tap()
-        field.typeText(word + "\n")
+        type(word + "\n", in: field, app)
         need(app.staticTexts[word].firstMatch, app, "word-row")
         shot("15-muted-words")
         back(app)
-        need(app.buttons["Done"].firstMatch, app, "done")
-        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Feed"].firstMatch.tap()
         sleep(2)
         shot("15-feed-without-word")
-        XCTAssertFalse(app.staticTexts[title].exists, "\(word) is still in the feed: \(title)")
+        XCTAssertFalse(app.buttons[title].exists, "\(word) is still in the feed: \(title)")
     }
 
     func testAddingAnOutlet() {
@@ -173,30 +213,9 @@ final class FeatureTests: XCTestCase {
         let field = app.textFields["Website, e.g. reuters.com"].firstMatch
         for _ in 0..<8 where !(field.exists && field.isHittable) { app.swipeUp() }
         need(field, app, "site-field")
-        field.tap()
-        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
-        field.typeText("webrazzi.com\n")
+        type("webrazzi.com\n", in: field, app)
         need(label(app.staticTexts, "BEGINSWITH", "Added "), app, "added", wait: 60)
         shot("16-added-outlet")
-    }
-
-    func testDailyDownloadFillsTheSavedTab() {
-        let app = launch()
-        need(app.buttons["Settings"].firstMatch, app, "settings-button")
-        app.buttons["Settings"].firstMatch.tap()
-        let toggle = app.switches["Download top stories daily over Wi-Fi"].firstMatch
-        for _ in 0..<5 where !(toggle.exists && toggle.isHittable) { app.swipeUp() }
-        need(toggle, app, "daily-toggle")
-        toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
-        app.buttons["Done"].firstMatch.tap()
-        let tab = app.tabBars.buttons["Saved"].firstMatch
-        need(tab, app, "saved-tab")
-        tab.tap()
-        let daily = app.buttons["Downloaded"].firstMatch
-        need(daily, app, "downloaded", wait: 120)
-        daily.tap()
-        need(label(app.descendants(matching: .any), "CONTAINS", "Ready offline"), app, "daily-ready")
-        shot("17-daily")
     }
 
     /// The same pass iOS starts in the background: followed words become alerts.

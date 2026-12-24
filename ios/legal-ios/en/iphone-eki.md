@@ -15,9 +15,9 @@ The iPhone version has no Gözet Account or sync, AI Summaries (Gemini), Firebas
 ## 3. Personal data
 
 - The iPhone version sends no personal data to the Developer and has no analytics or tracking software.
-- Settings, followed and muted words, hidden and added outlets, saved stories, counts of the outlets and categories you read most, a short history of alerts sent, the last headlines shown in the widget, and the record of your age statement and acceptance stay on the device. If device backup is on, they may be part of your own backup with Apple.
-- Article texts are kept on the device for offline reading: a saved story's text until you remove it, the daily download until the next one arrives or you turn the feature off, and other stories you open for about three days. Texts past that time are deleted the next time Gözet opens. These texts are left out of device backup.
-- You can delete saved stories, words and outlets one by one in the app. Delete reading history in Settings > Privacy and legal > Clear reading history. Delete the rest by removing Gözet from the device.
+- Settings, followed and muted words, hidden and added outlets, saved stories, the outlet, category and word scores For you learned from what you read, your More and Less choices, the addresses of the stories you opened lately (up to 600), a history of the alerts sent with their headlines (up to 50), the last headlines shown in the widget, and the record of your age statement and acceptance stay on the device. If device backup is on, they may be part of your own backup with Apple.
+- Article texts are kept on the device for offline reading: a saved story's text until you remove it, and other stories you open for about three days. Texts past that time are deleted the next time Gözet opens. These texts are left out of device backup.
+- You can delete saved stories, words and outlets one by one in the app. Delete what For you learned, your More and Less choices and the list of opened stories in Settings > About and privacy > Clear reading history, where learning can also be turned off. Delete the alert history on the Notifications page. Delete the rest by removing Gözet from the device.
 - If you email the Developer, your message is processed as the Privacy Policy describes.
 
 ## 4. Services the device connects to directly
@@ -26,9 +26,9 @@ News doesn't pass through a server of the Developer. The service you connect to 
 
 - Google News (Google LLC): headline lists and resolving story links. The topics you choose, the words you follow and what you search for on the Search screen are sent as search terms. Gözet keeps no search history. Followed words are also searched in the background while breaking news alerts are on, so we suggest not searching for or following words that reveal something sensitive about you, such as your health.
 - Outlets' sites: headline lists, pictures and article text. When you add an outlet, the app connects to the site you typed; if the site offers no feed, its domain is searched on Google News.
-- Google (Google LLC): the outlet's icon for stories without a picture. Only the outlet's domain is sent.
+- Google (Google LLC): the outlet's icon shown beside a story. Only the outlet's domain is sent.
 
-Pages opened with "Open on site" are shown in Apple's Safari view. Gözet can't see what you do there.
+Pages opened with the site button in a story are shown in Apple's Safari view. Gözet can't see what you do there.
 
 ## 5. Listening
 

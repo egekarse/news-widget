@@ -15,9 +15,9 @@ iPhone sürümünde şunlar yoktur: Gözet Hesabı ve eşitleme, Yapay Zekâ Öz
 ## 3. Kişisel veriler
 
 - iPhone sürümü Geliştiriciye kişisel veri göndermez ve analiz ya da izleme yazılımı içermez.
-- Ayarlar, takip edilen ve gizlenen kelimeler, gizlenen ve eklenen kaynaklar, kaydedilen haberler, en çok okunan kaynak ve kategorilerin sayısı, gönderilen bildirimlerin kısa geçmişi, widget'ta gösterilen son haberler ile yaş beyanı ve koşulların kabul kaydı yalnızca cihazda tutulur. Cihaz yedeklemesi açıksa bu bilgiler Apple'ın yedekleme hizmetindeki kendi yedeğinizde yer alabilir.
-- Çevrimdışı okuma için haber metinleri cihazda saklanır: kaydedilen haberlerin metni kayıttan çıkarılana kadar, günlük indirilen gündem yenisi inene veya özellik kapatılana kadar, açılan diğer haberlerin metni yaklaşık üç gün. Süresi dolan metinler Gözet'in bir sonraki açılışında silinir. Bu metinler cihaz yedeklemesine alınmaz.
-- Kaydedilen haberler, kelimeler ve kaynaklar uygulama içinde tek tek silinebilir. Okuma geçmişi Ayarlar > Gizlilik ve hukuki metinler > Okuma geçmişini sil yoluyla, diğer bilgiler Gözet cihazdan kaldırılarak silinir.
+- Ayarlar, takip edilen ve gizlenen kelimeler, gizlenen ve eklenen kaynaklar, kaydedilen haberler, Bana Özel'in okuduklarınızdan öğrendiği kaynak, kategori ve kelime puanları, Daha çok ve Daha az seçimleriniz, son açtığınız haberlerin adresleri (en çok 600), gönderilen bildirimlerin başlıklarıyla geçmişi (en çok 50), widget'ta gösterilen son haberler ile yaş beyanı ve koşulların kabul kaydı yalnızca cihazda tutulur. Cihaz yedeklemesi açıksa bu bilgiler Apple'ın yedekleme hizmetindeki kendi yedeğinizde yer alabilir.
+- Çevrimdışı okuma için haber metinleri cihazda saklanır: kaydedilen haberlerin metni kayıttan çıkarılana kadar, açılan diğer haberlerin metni yaklaşık üç gün. Süresi dolan metinler Gözet'in bir sonraki açılışında silinir. Bu metinler cihaz yedeklemesine alınmaz.
+- Kaydedilen haberler, kelimeler ve kaynaklar uygulama içinde tek tek silinebilir. Bana Özel'in öğrendikleri, Daha çok ve Daha az seçimleri ve açılan haberlerin listesi Ayarlar > Hakkında ve gizlilik > Okuma geçmişini sil yoluyla, bildirim geçmişi Bildirimler sayfasından silinir. Öğrenme aynı sayfadan kapatılabilir. Diğer bilgiler Gözet cihazdan kaldırılarak silinir.
 - Geliştiriciye e-posta gönderirseniz yazışmanız Gizlilik Politikasında açıklandığı şekilde işlenir.
 
 ## 4. Cihazın doğrudan bağlandığı hizmetler
@@ -26,9 +26,9 @@ Haberler Geliştiricinin sunucusundan geçmeden alınır. Bu bağlantılarda IP 
 
 - Google Haberler (Google LLC): haber listeleri ve haber bağlantılarının çözülmesi. Seçtiğiniz konular, takip ettiğiniz kelimeler ve Ara ekranında yazıp aradığınız ifadeler arama terimi olarak iletilir. Gözet arama geçmişinizi saklamaz. Takip ettiğiniz kelimeler, son dakika bildirimleri açıkken arka planda da aranır. Bu nedenle sağlık gibi hassas bir bilginizi ortaya koyan kelimeleri aramamanızı ve takip etmemenizi öneririz.
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri. Kaynak eklediğinizde yazdığınız siteye bağlanılır, site kendi akışını sunmuyorsa alan adı Google Haberler'de aranır.
-- Google (Google LLC): görseli olmayan haberlerde yayının simgesi. Yalnızca yayının alan adı iletilir.
+- Google (Google LLC): haberin yanında gösterilen yayın simgesi. Yalnızca yayının alan adı iletilir.
 
-"Sitede aç" ile açılan sayfalar Apple'ın Safari görünümünde gösterilir. Gözet bu sayfalardaki etkinliğinizi göremez.
+Haber ekranındaki site düğmesiyle açılan sayfalar Apple'ın Safari görünümünde gösterilir. Gözet bu sayfalardaki etkinliğinizi göremez.
 
 ## 5. Sesli dinleme
 

@@ -19,9 +19,9 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         e.tap()
     }
 
-    /// The reader is up: its own toolbar has more than the feed's single button.
+    /// The reader is up: only it has the button to the outlet's site.
     private func storyIsOpen(_ app: XCUIApplication, _ name: String) {
-        let safari = app.navigationBars.buttons.matching(NSPredicate(format: "label == 'Open site'")).firstMatch
+        let safari = app.buttons["site"].firstMatch
         let ok = safari.waitForExistence(timeout: 60)
         if ok { sleep(5) }
         shot(name)
@@ -34,7 +34,7 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demo"]
         app.launch()
-        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 40))
+        XCTAssertTrue(app.buttons["story"].firstMatch.waitForExistence(timeout: 40))
         app.terminate()
         app.open(URL(string: "gozet://article?link=https://www.bbc.com/turkce&title=Deneme%20ba%C5%9Fl%C4%B1k&source=BBC&time=0&image=")!)
         storyIsOpen(app, "10-deep-link")
@@ -44,17 +44,19 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demo"]
         app.launch()
-        let story = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' ago'")).firstMatch
+        let story = app.buttons["story"].firstMatch
         if !story.waitForExistence(timeout: 60) {
             shot("fail-first-feed")
             try? app.debugDescription.write(toFile: "/tmp/shots/fail-first-feed.txt", atomically: true, encoding: .utf8)
             XCTFail("the feed did not load")
         }
         app.buttons["Settings"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sources'")).firstMatch, "sources")
         let toggle = app.switches["International outlets in World"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
-        app.buttons["Done"].firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Feed"].firstMatch.tap()
         XCTAssertTrue(story.waitForExistence(timeout: 60), "the feed stayed empty")
         shot("11-after-settings")
     }
@@ -72,13 +74,13 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         XCTAssertTrue(start.isEnabled)
         start.tap()
         // The permission question may cover the feed; the feed loads behind it.
-        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 40))
+        XCTAssertTrue(app.buttons["story"].firstMatch.waitForExistence(timeout: 40))
     }
 
     func testAlertsArriveAndOpenTheStory() {
         let app = XCUIApplication()
         let banner = board.descendants(matching: .any).matching(identifier: "NotificationShortLookView").firstMatch
-        let opened = app.navigationBars.buttons.matching(NSPredicate(format: "label == 'Open site'")).firstMatch
+        let opened = app.buttons["site"].firstMatch
         // Each launch sends the alerts anew. The simulator can miss a banner's few seconds, and iOS 26.2's ignores taps
         // in Notification Centre, so a missed banner means another launch.
         for _ in 0..<4 where !opened.exists {
@@ -100,7 +102,7 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demo"]
         app.launch()
-        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 40), "Gündem did not load")
+        XCTAssertTrue(app.buttons["story"].firstMatch.waitForExistence(timeout: 40), "Gündem did not load")
 
         for (i, size) in ["small", "medium", "large"].enumerated() {
             XCUIDevice.shared.press(.home)

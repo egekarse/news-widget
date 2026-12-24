@@ -13,8 +13,32 @@ shot() { sleep "${2:-3}"; xcrun simctl io "$SIM" screenshot "$OUT/$1.png" >/dev/
 TR=(-AppleLanguages "(tr)" -AppleLocale tr_TR)
 launch() { xcrun simctl terminate "$SIM" $ID 2>/dev/null; xcrun simctl launch "$SIM" $ID "$@" >/dev/null || echo "LAUNCH FAILED: $*"; }
 
-has() { [[ " ${SETS:-main dark extra} " == *" $1 "* ]]; }
+# The screens of the shared design with the drawings' invented stories, light and dark: ortak-<screen>-<acik|koyu>.
+ortak() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  launch "${TR[@]}" "${D[@]}"; shot "ortak-akis-$1" 9
+  launch "${TR[@]}" "${D[@]}" -scroll; shot "ortak-kaymis-$1" 11
+  launch "${TR[@]}" "${D[@]}" -menu; shot "ortak-satirmenu-$1" 9
+  launch "${TR[@]}" "${D[@]}" -outlets; shot "ortak-kaynaklar-$1" 9
+  launch "${TR[@]}" "${D[@]}" -topic FORYOU; shot "ortak-banaozel-$1" 9
+  launch "${TR[@]}" "${D[@]}" -reader; shot "ortak-haber-$1" 9
+  launch "${TR[@]}" "${D[@]}" -reader -aa; shot "ortak-aa-$1" 11
+  launch "${TR[@]}" "${D[@]}" -reader -more; shot "ortak-diger-$1" 11
+  launch "${TR[@]}" "${D[@]}" -search "hafta sonu"; shot "ortak-ara-$1" 8
+  launch "${TR[@]}" "${D[@]}" -tab-saved; shot "ortak-kayitlar-$1" 7
+  launch "${TR[@]}" "${D[@]}" -settings; shot "ortak-ayarlar-$1" 6
+  launch "${TR[@]}" "${D[@]}" -notices; shot "ortak-bildirimler-$1" 7
+  launch "${TR[@]}" "${D[@]}" -hard; shot "ortak-sinama-$1" 9
+  xcrun simctl ui "$SIM" appearance light
+}
 
+has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
+
+if has ortak; then
+  ortak acik light
+  ortak koyu dark
+fi
 if has main; then
   launch "${TR[@]}"; shot 01-welcome 6
   launch "${TR[@]}" -demo; shot 02-gundem 15
@@ -22,7 +46,7 @@ if has main; then
   launch "${TR[@]}" -demo -widget; shot 03-widget 15
   launch "${TR[@]}" -demo -settings; shot 03-settings 5
   launch "${TR[@]}" -demo -sources; shot 03-sources 5
-  launch "${TR[@]}" -demo -tab-following; shot 03-following 15
+  launch "${TR[@]}" -demo -followed -topic FORYOU; shot 03-foryou 15
   launch "${TR[@]}" -demo -tab-saved; shot 03-saved-empty 5
   launch "${TR[@]}" -demo -black; shot 03-black 15
   launch "${TR[@]}" -demo -outlet "Merlin’in Kazanı"; shot 03-merlin 12
@@ -34,7 +58,7 @@ if has store; then
   launch "${TR[@]}" -demo -store; shot store-1-gundem 18
   launch "${TR[@]}" -demo -store -reader; shot store-3-okuyucu 12
   launch "${TR[@]}" -demo -store -search "hafta sonu"; shot store-4-arama 12
-  launch "${TR[@]}" -demo -store -tab-following; shot store-5-takip 12
+  launch "${TR[@]}" -demo -store -topic FORYOU; shot store-5-bana-ozel 12
   launch "${TR[@]}" -demo -store -tab-saved; shot store-6-kayitlar 12
   launch "${TR[@]}" -demo -store -sources; shot store-7-kaynaklar 8
   launch "${TR[@]}" -demo -store -categories; shot store-8-kategoriler 8
@@ -64,7 +88,7 @@ if has dark; then
   xcrun simctl ui "$SIM" appearance light
 fi
 if has extra; then
-  for s in categories countries legal; do launch "${TR[@]}" -demo "-$s"; shot "04-$s" 4; done
+  for s in categories notifications textsize about legal; do launch "${TR[@]}" -demo "-$s"; shot "04-$s" 4; done
   for t in FORYOU LATEST WORLD s:economy; do launch "${TR[@]}" -demo -topic "$t"; shot "04-${t//:/-}" 12; done
   xcrun simctl ui "$SIM" content_size accessibility-large
   launch "${TR[@]}" -demo; shot 06-large-text 12

@@ -288,16 +288,17 @@ final class LogicTests: XCTestCase {
         XCTAssertNil(Feeds.suggestedRegion("bilinmeyen-site.com"))
     }
 
-    func testOwnOutletsJoinTheirCountry() {
+    func testOwnOutletsJoinTheFeed() {
         var s = AppSettings()
         s.customOutlets = [CustomOutlet(region: .spain, name: "Örnek", url: "https://ornek.es/feed")]
         s.theme = .black
         s.followed = ["Van"]
         Feeds.use(s)
-        XCTAssertTrue(Feeds.outlets(.spain).contains { $0.name == "Örnek" })
-        XCTAssertFalse(Feeds.outlets(.italy).contains { $0.name == "Örnek" })
-        Feeds.use(AppSettings())
+        // Also one an older version kept under another country.
+        XCTAssertTrue(Feeds.outlets(.turkiye).contains { $0.name == "Örnek" })
         XCTAssertFalse(Feeds.outlets(.spain).contains { $0.name == "Örnek" })
+        Feeds.use(AppSettings())
+        XCTAssertFalse(Feeds.outlets(.turkiye).contains { $0.name == "Örnek" })
         XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s)), s)
     }
 
