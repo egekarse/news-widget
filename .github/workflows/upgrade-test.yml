@@ -1,0 +1,50 @@
+name: Update test
+# From main to the shared design with old settings in place (scripts/upgrade-test.sh); results to design-shots/upgrade.
+on:
+  push:
+    branches: ["design/**"]
+permissions:
+  contents: write
+jobs:
+  upgrade:
+    if: contains(github.event.head_commit.message, '[upgrade]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Both builds with the same debug key
+        run: |
+          ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk new.apk
+          git worktree add /tmp/old origin/main
+          (cd /tmp/old && ./gradlew assembleDebug) && cp /tmp/old/app/build/outputs/apk/debug/app-debug.apk old.apk
+          ./gradlew --stop
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none -feature -Vulkan
+          script: bash scripts/upgrade-test.sh
+      - name: Keep the results
+        if: always()
+        run: |
+          mkdir -p /tmp/up && cp -r shots/* /tmp/up/ 2>/dev/null || true
+          git config user.name "Gozet CI"; git config user.email "ci@users.noreply.github.com"
+          git fetch -q origin design-shots && git checkout -q -B design-shots origin/design-shots
+          rm -rf upgrade && mkdir upgrade && cp -r /tmp/up/* upgrade/ && git add upgrade && git commit -qm "Update test ${{ github.run_number }}" && git push -q origin design-shots
