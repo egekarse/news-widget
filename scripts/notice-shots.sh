@@ -1,6 +1,6 @@
 #!/bin/bash
 # Screenshots of the floating notices (update available, update downloaded, muted story) over the
-# feed with sample stories, in light and dark, and at a large font on a narrow phone.
+# feed with sample stories, in light and dark, and at a large font on a narrow phone. Then the Turkish case check.
 PKG=com.ege.newswidget
 mkdir -p shots
 timeout 120 adb install -r gozet.apk || exit 1
