@@ -45,7 +45,7 @@ struct TopicBar: View {
     @ScaledMetric(relativeTo: .body) private var below = 5.5
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 2) {
+        HStack(alignment: .bottom, spacing: 8) {
             // The logo stands on the sections' own text line: 10 points of room under them and what is below the letters.
             Logo(letters: !folded).padding(.bottom, 10 + below - 0.6)
             ScrollViewReader { proxy in
@@ -55,7 +55,7 @@ struct TopicBar: View {
                         Button { model.path.append(.settings(.categories)) } label: { label("feed.edit", on: false) }
                             .buttonStyle(.plain)
                     }
-                    .padding(.leading, 16)
+                    .padding(.leading, 10)
                     .padding(.trailing, 28)
                     .background(GeometryReader { g in
                         Color.clear.preference(key: BarOffset.self, value: g.frame(in: .named("topics")).minX)
@@ -70,7 +70,7 @@ struct TopicBar: View {
             }
             .mask(alignment: .leading) {
                 HStack(spacing: 0) {
-                    LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 16)
+                    LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 10)
                     Color.black
                     LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 28)
                 }

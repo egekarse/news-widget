@@ -21,7 +21,7 @@
 "feed.hidden.detail" = "The stories here are from categories, sources or words you turned off.";
 "feed.loading" = "Loading";
 "feed.now" = "just now";
-"feed.outlets" = "+%d outlets";
+"feed.outlets" = "+%d more";
 "feed.retry" = "Try again";
 "following.detail" = "New stories show up in For you";
 "following.done" = "Added to following";
@@ -49,7 +49,7 @@
 "notices.kind.highlight" = "Highlight";
 "notices.new" = "New notifications";
 "notices.title" = "Notifications";
-"outlets.more" = "%d more outlets";
+"outlets.more" = "Other outlets: %d";
 "outlets.title" = "%d outlets with this story";
 "rate.less" = "Less";
 "rate.less_like" = "Fewer stories like this";
