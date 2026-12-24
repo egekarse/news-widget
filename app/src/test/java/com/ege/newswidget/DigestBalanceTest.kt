@@ -45,6 +45,17 @@ class DigestBalanceTest {
                         .append(" + başlık ").append(variants).append(" + sonuç ").append(rel)
                         .append(if (isIncident(e.line)) "  [olay]" else "").append(" | ").append(e.line).append('\n')
                 }
+                System.getenv("REPLAY_TOPIC")?.let { word ->
+                    val wide = Digest.choose(ranked, s, now, limit = 40)
+                    val common = Digest.commonWords(wide)
+                    out.append("  common: ").append(common.sorted().joinToString(" ")).append('\n')
+                    val hits = wide.filter { word in Breaking.norm(it.line) }
+                    hits.forEach { e -> out.append("  [").append(e.line).append("]\n")
+                        e.related.forEach { r -> out.append("      ").append(r.source).append(": ").append(r.title).append("  ")
+                            .append(Breaking.words(Breaking.cleanTitle(r.title)).sorted().joinToString(",")).append('\n') } }
+                    for (i in hits.indices) for (j in i + 1 until hits.size)
+                        out.append("  sameTopic ").append(i).append('-').append(j).append(": ").append(Digest.sameTopic(hits[i], hits[j], common)).append('\n')
+                }
                 out.append("  Sınırsız: ").append(Digest.oneLinePerTopic(all, 3).joinToString(" | ") { it.line }).append('\n')
                 out.append("  Gönderilen: ").append(Digest.choose(ranked, s, now, digest = true).joinToString(" | ") { it.line }).append('\n')
             }

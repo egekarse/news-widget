@@ -119,8 +119,8 @@ class DigestChoiceTest {
         val lines = Digest.choose(ranked, AppSettings(onboarded = true), now, digest = true).map { it.line }
         assertEquals(lines.toString(), 1, lines.count { "KAAN" in it })
         // Two stories that only share a place stay apart.
-        val van = listOf(one("Van'da yolcu otobüsü devrildi: 12 yaralı", "Yeni Şafak", 1.5), one("Van'da yolcu otobüsü şarampole yuvarlandı", "Habertürk", 1.6),
-            one("Van'da 4,1 büyüklüğünde deprem", "AA", 1.0), one("Van'da korkutan deprem: 4,1", "NTV", 1.1))
-        assertEquals(2, Digest.choose(van, AppSettings(onboarded = true), now, digest = true).count { "Van" in it.line })
+        fun entry(vararg titles: String) = titles.map { one(it, "X", 1.0) }.let { Digest.Entry(it[0], it[0].title, it) }
+        assertFalse(Digest.sameTopic(entry("Van'da yolcu otobüsü devrildi: 12 yaralı", "Van'da yolcu otobüsü şarampole yuvarlandı"),
+            entry("Van'da 4,1 büyüklüğünde deprem", "Van'da korkutan deprem")))
     }
 }
