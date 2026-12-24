@@ -19,8 +19,8 @@ jobs:
         run: |
           docker build -q -f server/Dockerfile -t gozet-server .
           docker images gozet-server --format "{{.Size}}"
-          docker run -d --name s -p 8080:8080 -e PROJECT=x -e BUCKET=x gozet-server; sleep 3
-          test "$(curl -s -o /dev/null -w "%{http_code}" localhost:8080/)" = 404; docker logs s
+          docker run -d --name srv -p 8080:8080 -e PROJECT=x -e BUCKET=x gozet-server; sleep 3
+          test "$(curl -s -o /dev/null -w "%{http_code}" localhost:8080/)" = 404; docker logs srv
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 30
