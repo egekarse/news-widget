@@ -9,7 +9,7 @@ Google Play için sekiz ekran görseli, öne çıkan grafik ve simge. Kampanyan�
 - **Çerçeve yok.** Açık ekranlar krem zeminde kâğıt gibi duruyor. Koyu ekranlarda uygulamanın kendi zemini de #111317, ekran zemine karışıyor.
 - **Tek palet.** Bütün zeminler ve fotoğraflar Obsidyen, Krem ve Kiremit ailesinde. `grade.py` fotoğrafın ışığını koruyup rengini bu tonlara çekiyor. İlk görsel İstanbul'da gün batımı, widget'ın duvar kâğıdı obsidyen gökyüzü altında krem kumul, dinleme ekranının arkası krem gökyüzünde rüzgâr türbinleri.
 - **Ritim.** Kiremit, obsidyen, krem, obsidyen, krem, obsidyen, krem, obsidyen. Yan yana iki görsel aynı zeminde değil.
-- **Türkiye gündemi.** Örnek haberler gerçek bir ön sayfanın karışımında: trafik ve teknoloji, spor, enerji, ekonomi, uzay, ulaşım, hava. Kişi, parti, kulüp, şirket ve kurum adı yok, öfke ya da korku üzerinden çarpıcılık yok. Son dakika kartındaki haber (Boğaz'ın gemi trafiğine kapanması) uygulamanın gerçekten son dakika saydığı türden. Spor haberi takip edilen kelimeyle geliyor, çünkü uygulama sporu son dakika olarak göndermiyor.
+- **Türkiye gündemi.** Örnek haberler gerçek bir ön sayfanın karışımında: trafik, spor, enerji, limanlar, uzay, ulaşım, teknoloji. Kişi, parti, kulüp, şirket ve kurum adı yok, öfke ya da korku üzerinden çarpıcılık yok. Belli bir gün ve yer için gerçek sanılabilecek haber de yok (kapanan yol, tatil, zam, uyarı gibi). Son dakika kartındaki Ay'a iniş, bütün kaynakların aynı anda verdiği türden bir haber. Spor haberi takip edilen kelimeyle geliyor, çünkü uygulama sporu son dakika olarak göndermiyor.
 - **Dürüst ekran.** Bütün arayüzler Android uygulamasının emülatörden alınmış gerçek ekranları. Haberler ve yayın adları örnek, görsellerde "Örnek içerik" yazıyor.
 
 ## Yönün seçimi

@@ -59,7 +59,7 @@ Kontrol tarihi: 24 Aralık 2026. Her dosyanın Wikimedia Commons sayfası (açı
 - Lisans: CC0 1.0 (kamu malına bırakılmış): ticari kullanım ve değişiklik serbest, atıf gerekmiyor
 - Çekim / yayın tarihi: 2 January 2006, 02:13:32 (UTC)
 - Orijinal SHA-1: 0d691aa61f4fdfc68aa1a369b00ebc4a75a0aeae
-- Kullanım: ihracat haberinin fotoğrafı
+- Kullanım: liman haberinin fotoğrafı
 
 ## ay.jpg
 - Eser: Apollo 17 Harrison H. Schmitt and Tracy's Rock - AS17-140-21493+AS17-140-21497 2025.jpg
@@ -78,7 +78,7 @@ Kontrol tarihi: 24 Aralık 2026. Her dosyanın Wikimedia Commons sayfası (açı
 - Lisans: CC0 1.0 (kamu malına bırakılmış): ticari kullanım ve değişiklik serbest, atıf gerekmiyor
 - Çekim / yayın tarihi: 2018-01-04
 - Orijinal SHA-1: 3de0b9d101c36892fe6d63f85478d7d1604db348
-- Kullanım: sis haberinin fotoğrafı, yalnız ham ekranlarda
+- Kullanım: elektrikli vapur haberinin fotoğrafı, yalnız ham ekranlarda
 
 ## kar.jpg
 - Eser: Snow on the streets of Sapporo at night.jpg

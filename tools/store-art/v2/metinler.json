@@ -17,7 +17,7 @@
         "ana ekranında."
       ],
       "alt": "Uygulamayı açmadan gündemi takip et.",
-      "altMetin": "Ana ekranda Gözet haber widget'ı: trafik, milli takım, enerji, ekonomi ve uzaydan beş örnek manşet."
+      "altMetin": "Ana ekranda Gözet haber widget'ı: trafik, milli takım, enerji, limanlar ve uzaydan beş örnek manşet."
     },
     {
       "ad": "3-ozet",
@@ -47,7 +47,7 @@
         "Haberler sesli okunurken",
         "işine devam et."
       ],
-      "altMetin": "Rüzgâr enerjisi haberi sesli okunurken açık duran oynatıcı: ilerleme çubuğu, 15 saniye atlama ve hız seçenekleri."
+      "altMetin": "Rüzgâr santrali haberi sesli okunurken açık duran oynatıcı: ilerleme çubuğu, 15 saniye atlama ve hız seçenekleri."
     },
     {
       "ad": "6-bildirimler",
@@ -59,7 +59,7 @@
         "Son dakika, Günün Özeti",
         "ve takip ettiğin kelimeler."
       ],
-      "altMetin": "Örnek bildirimler: sis nedeniyle kapanan Boğaz son dakika, milli takım takip edilen kelime, altında Günün Özeti."
+      "altMetin": "Örnek bildirimler: Ay'a iniş son dakika haberi, takip edilen milli takım haberi ve altında Günün Özeti."
     },
     {
       "ad": "7-secimler",
