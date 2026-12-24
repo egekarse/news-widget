@@ -325,6 +325,10 @@ sleep 150
 adb pull /sdcard/Android/data/$PKG/files/ema-test.wav shots/ema-test.wav >/dev/null 2>&1 || true
 # Waits up to $2 seconds for a PulseTest log line.
 wait_log() { for _ in $(seq 1 $(( $2 / 5 ))); do require_device; timeout 15 adb logcat -d | grep -q "PulseTest.*$1" && return 0; sleep 5; done; return 1; }
+# Turkish capitals in case-insensitive patterns, as Android's own regex engine reads them.
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_turkish_case true >/dev/null
+wait_log "turkish case done" 60 || echo "turkish case check timed out"
+if timeout 15 adb logcat -d | grep -q "PulseTest.*turkish case FAIL"; then adb logcat -d | grep "turkish case"; exit 1; fi
 timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_gundem true >/dev/null
 sleep 30
 # The yazgı voice on the device: download, timing, and a sample.

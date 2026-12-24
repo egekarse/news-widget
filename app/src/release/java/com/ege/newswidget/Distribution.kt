@@ -1,15 +1,8 @@
 package com.ege.newswidget
 
 import android.content.Intent
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,26 +81,15 @@ internal object Distribution {
         val info by offer
         if (!canShow || (!ready && info == null)) return
         Popup(alignment = Alignment.BottomCenter) {
-            Surface(
-                shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.inverseSurface,
-                modifier = Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 88.dp).fillMaxWidth(),
-            ) {
-                Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(if (ready) R.string.play_update_ready else R.string.play_update_available),
-                        Modifier.weight(1f), color = MaterialTheme.colorScheme.inverseOnSurface,
-                        style = MaterialTheme.typography.bodyMedium)
-                    if (!ready) TextButton(onClick = { declined = true; offer.value = null }) {
-                        Text(stringResource(R.string.update_later), color = MaterialTheme.colorScheme.inverseOnSurface)
-                    }
-                    TextButton(onClick = {
-                        if (ready) manager?.completeUpdate()
-                        else info?.let { offer.value = null; start(it, AppUpdateType.FLEXIBLE) }
-                    }) {
-                        Text(stringResource(if (ready) R.string.update_restart else R.string.update_now),
-                            color = MaterialTheme.colorScheme.inversePrimary)
-                    }
-                }
-            }
+            UpdateNotice(
+                ready = ready,
+                onLater = { declined = true; offer.value = null },
+                onUpdate = {
+                    if (ready) manager?.completeUpdate()
+                    else info?.let { offer.value = null; start(it, AppUpdateType.FLEXIBLE) }
+                },
+                modifier = Modifier.navigationBarsPadding().padding(bottom = 80.dp),
+            )
         }
     }
 

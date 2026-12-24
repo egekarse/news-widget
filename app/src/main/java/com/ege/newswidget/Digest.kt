@@ -86,7 +86,8 @@ object Digest {
      */
     internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
                         preferences: NotificationPreferences = NotificationPreferences.NONE,
-                        interest: (Article) -> Float = { 0f }, language: String = "tr", digest: Boolean = false): List<Entry> {
+                        interest: (Article) -> Float = { 0f }, language: String = "tr", digest: Boolean = false,
+                        limit: Int = 3): List<Entry> {
         val seen = (if (digest) s.digestSeen else s.digestSeen + s.notified).toHashSet()
         val recent = if (digest) s.digestSeen.filterNot { it.startsWith("url:") }.takeLast(12).map { Breaking.words(Breaking.cleanTitle(it)) }
             else Breaking.recentStories(s)
@@ -124,14 +125,43 @@ object Digest {
             val personal = if (s.personalize) (interest(entry.article) / 2f).toInt().coerceIn(-2, 3) else 0
             val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference + personal
             score to entry
-        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.let(::oneLinePerTopic)
+        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }
+            .let { if (digest) balanced(oneLinePerTopic(it, limit + 5)).take(limit) else oneLinePerTopic(it, limit) }
     }
+
+    private val incidentWords = Regex(
+        """kaza|devril|çarpış|şarampole|yaralı|cinayet|öldürül|bıçakl|silahlı saldırı|kurşunla|yangın|patlama|""" +
+            """hayatını kaybetti|cansız bedeni|boğul|göçük|enkaz"""
+    )
+    private val toll = Regex("""(?<!\d)(?:[3-9]|[1-9]\d+) (?:\p{L}+ )?(?:öl|hayatını kaybet)|(?:can kaybı|ölü sayısı) (?:[3-9]|[1-9]\d+)""")
+
+    /** An accident or a crime: these score high on their own, and on a quiet afternoon could fill all three lines. */
+    internal fun incident(line: String) = AlertPriority.disaster(line) || incidentWords.containsMatchIn(Breaking.norm(line))
+
+    /**
+     * Günün Özeti carries at most one accident or crime story among its three lines, unless five or more outlets
+     * carry it or it names three or more dead, and a court ruling on an accident comes after the other stories
+     * (Ege, Dec 24). The ones held back move after the remaining stories.
+     */
+    internal fun balanced(entries: List<Entry>): List<Entry> {
+        // A court ruling on an old accident is not the accident: its death toll doesn't put it ahead (Ege, Dec 24).
+        fun ruling(e: Entry) = incident(e.line) && verdict.containsMatchIn(Breaking.norm(e.line))
+        fun strong(e: Entry) = Gundem.sourceCount(e.related) >= 5 || (!ruling(e) && toll.containsMatchIn(Breaking.norm(e.line)))
+        val out = mutableListOf<Entry>(); val later = mutableListOf<Entry>()
+        for (e in entries) {
+            val held = incident(e.line) && !strong(e) && (out.any { incident(it.line) } || ruling(e))
+            if (out.size < 3 && held) later += e else out += e
+        }
+        // A held ruling still fills a place that no other story can.
+        return out + later
+    }
+    private val verdict = Regex("""karar|hapis|dava|duruşma|mahkeme|ceza|sanık""")
 
     /**
      * Three different subjects: two lines that share two or more key words (like "asgari ücret") count as one,
      * unless each names places or people the other doesn't (an earthquake in Van and another in İzmir).
      */
-    internal fun oneLinePerTopic(entries: List<Entry>): List<Entry> {
+    internal fun oneLinePerTopic(entries: List<Entry>, limit: Int = 3): List<Entry> {
         val picked = mutableListOf<Entry>()
         for (e in entries) {
             val words = Breaking.words(e.line)
@@ -140,7 +170,7 @@ object Digest {
                     Breaking.words(other.line).count { it in words } >= 2 &&
                         !(names.isNotEmpty() && names(other.line).let { it.isNotEmpty() && it.none(names::contains) })
                 }) picked += e
-            if (picked.size == 3) break
+            if (picked.size == limit) break
         }
         return picked
     }
