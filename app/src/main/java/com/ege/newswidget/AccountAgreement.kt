@@ -23,8 +23,8 @@ internal class AccountAgreement private constructor(
 ) {
     companion object {
         const val TERMS = "1.5"
-        const val NOTICE = "1.2"
-        const val PRIVACY = "1.4"
+        const val NOTICE = "1.3"
+        const val PRIVACY = "1.5"
 
         fun recent(ctx: android.content.Context): AccountAgreement? {
             if (!Decisions.current(ctx)) return null

@@ -1,6 +1,6 @@
 # Gözet Gizlilik Politikası
 
-Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.4 · Son güncelleme: 21 Aralık 2026
+Kişisel Verilerin Korunması ve İşlenmesi Politikası · Sürüm 1.5 · Son güncelleme: [YAYIN TARİHİ]
 
 ## 1. Veri sorumlusu
 
@@ -27,6 +27,7 @@ Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel 
 ## 4. Kısaca
 
 - Gözet’i hesap açmadan kullanabilirsiniz. Bu durumda tercihleriniz ve kayıtlı haberleriniz bir Gözet hesabıyla eşitlenmez. Üçüncü taraflarla bağlantılar 8. bölümde açıklanır.
+- Son dakika bildirimleri açıksa Google'ın Firebase Cloud Messaging hizmeti, bildirimi telefonunuza ulaştırmak için uygulama kurulumunuza rastgele bir kimlik verir. Bu kimlik adınızla, e-posta adresinizle veya Hesabınızla eşleştirilmez (5.3).
 - Hesap açarsanız adınız, e-posta adresiniz ve Senkronize Verileriniz, cihaz değiştirdiğinizde geri yüklenebilmesi için Google'ın Firebase hizmetinde saklanır.
 - Gözet reklam gösterebilir. İlgi alanınıza göre reklam yalnızca açık rızanızla gösterilir (8.4). Gözet ödeme bilgisi toplamaz.
 - Gözet kişisel verilerinizi satmaz. Hizmet sağlayıcıların teknik verileri nasıl işlediği aşağıda açıklanır.
@@ -41,6 +42,7 @@ Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel 
 | İletişim | E-posta adresi | Hesap sahipleri; başvuru ve bildirim yapanlar |
 | Müşteri işlem | Senkronize Veriler: Gözet ayarları (seçilen ülke ve konular, eklenen Kaynaklar, sessize alınan kelime ve Kaynaklar, bildirim için belirlenen anahtar kelimeler, bildirim, görünüm ve okuma tercihleri), kaydedilen haberler, Gözet'in cihazda oluşturduğu ilgi alanı puanları; Hesabın oluşturulma ve son giriş tarihleri, e-posta doğrulama durumu | Hesap sahipleri |
 | İşlem güvenliği | Firebase kullanıcı kimliği, giriş yöntemi, Google hesabı kimliği ve profil fotoğrafı bağlantısı (Google ile girişte); cihaz ve uygulama bütünlüğü doğrulama sonucu | Tüm Kullanıcılar |
+| İşlem güvenliği (bildirim iletimi) | Firebase kurulum kimliği ve ona bağlı bildirim adresi, uygulama sürümü, bildirim grubu: ülke, bildirim sıklığı (Az, Normal, Sık) ve gece bildirimi tercihi | Son dakika bildirimleri açık olan Kullanıcılar |
 | Talep / şikâyet yönetimi | Başvuru ve yazışma içerikleri; KVKK başvurularında başvuru sahibinin kimliğini doğrulamak için gereken bilgiler | Başvuru ve bildirim yapanlar |
 
 Şifre ile girişte doğrulamayı Firebase Authentication yapar. Gözet şifrenizi hesap ayarlarına kaydetmez.
@@ -53,12 +55,21 @@ Okuma geçmişi, son 50 haber bildirimi ve bu bildirimlere verdiğiniz oylar, ç
 
 Cihazda koşulların kabulü, yaş beyanı ve bilgilendirmenin sunumu için sürüm ve zaman bilgileriyle yerel kayıt tutulur. Yeni hesapta kayıt işlemiyle ilişkili ek kayıt, bu cihazdaki kullanıcı kimliğiyle eşleştirilir. Uygulama verilerini temizlediğinizde bu kayıtlar silinir.
 
+### 5.3. Son dakika bildirimleri nasıl gönderilir
+
+Önemli gelişmeler, Kaynakların herkese açık haber listelerinden Geliştiricinin sunucusunda seçilir. Seçimde hiçbir Kullanıcının verisi kullanılmaz. Sunucu haberi tek tek kişilere değil, ülke, bildirim sıklığı ve gece bildirimi tercihinden oluşan gruplara gönderir. Hangi telefonun hangi grupta olduğunu yalnızca Google'ın Firebase Cloud Messaging hizmeti bilir; Geliştiricinin sunucusunda telefonların veya Kullanıcıların listesi tutulmaz.
+
+Haber telefonunuza ulaştığında gösterilip gösterilmeyeceğine Gözet cihazınızda karar verir. Takip ettiğiniz ve sessize aldığınız kelimeler, gizlediğiniz Kaynaklar ve kapattığınız kategoriler bu amaçla sunucuya veya Firebase Cloud Messaging'e gönderilmez.
+
+Son dakika bildirimlerini Ayarlar > Bildirimler bölümünden kapattığınızda telefonunuz gruplardan çıkar, bildirim adresi ve kurulum kimliği için silme isteği gönderilir. İstek o anda iletilemezse Gözet sonraki açılışta yeniden dener.
+
 ## 6. İşleme amaçları ve hukuki sebepler
 
 | Amaç | Veri kategorileri | Hukuki sebep (KVKK md. 5/2) |
 |---|---|---|
 | Hesap açılması, girişin sağlanması, e-posta adresinin doğrulanması, şifre sıfırlama | Kimlik, iletişim, işlem güvenliği | (c) Sözleşmenin kurulması veya ifası |
 | Senkronize Verilerin saklanması ve yeni cihazda geri yüklenmesi | Müşteri işlem | (c) Sözleşmenin kurulması veya ifası |
+| Açık olan son dakika bildirimlerinin telefona iletilmesi | İşlem güvenliği (bildirim iletimi) | (c) Sözleşmenin ifası |
 | Yapay Zekâ Özetlerine erişimin sağlanması ve ücretsiz kullanım kotasının kötüye kullanılmasının önlenmesi | İşlem güvenliği | (c) Sözleşmenin ifası; (f) Meşru menfaat |
 | Gözet'in ve sunucu hizmetlerinin güvenliğinin sağlanması, değiştirilmiş veya yetkisiz uygulama sürümlerinin engellenmesi | İşlem güvenliği | (f) Meşru menfaat |
 | Başvuru, şikâyet, destek ve hak sahibi bildirimlerinin yanıtlanması | Kimlik, iletişim, talep/şikâyet yönetimi | (ç) Hukuki yükümlülük (KVKK md. 13, 5651 sayılı Kanun, 6502 sayılı Kanun); (c) Sözleşmenin ifası |
@@ -78,6 +89,7 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 | Alıcı | Aktarılan veriler | Amaç | Konum |
 |---|---|---|---|
 | Google LLC (Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase Hosting), veri işleyen sıfatıyla | Kimlik, iletişim, müşteri işlem, işlem güvenliği | Barındırma, kimlik doğrulama, Senkronize Verilerin saklanması, güvenlik | ABD; Senkronize Veriler Avrupa Birliğinde (eur3 yapılandırmasında Belçika ve Hollanda, tanık bölge Finlandiya) |
+| Google LLC (Firebase Cloud Messaging, Firebase Installations), veri işleyen sıfatıyla | İşlem güvenliği (bildirim iletimi), bağlantı sırasında IP adresi | Son dakika bildirimlerinin iletilmesi | ABD ve Google'ın hizmet verdiği diğer ülkeler |
 | E-posta hizmet sağlayıcısı, veri işleyen sıfatıyla | Kimlik, iletişim, talep/şikâyet yönetimi | Destek ve başvuru yazışmalarının yürütülmesi | ABD (Google LLC, Gmail) |
 | Yetkili kamu kurum ve kuruluşları ile yargı mercileri | Talebin gerektirdiği veriler | Kanuni yükümlülüklerin yerine getirilmesi | Türkiye |
 | Hukuk ve mali müşavirler | Uyuşmazlığın veya işin gerektirdiği veriler | Hukuki ve mali danışmanlık, vergi yükümlülükleri | Türkiye |
@@ -86,11 +98,11 @@ Kişisel verileriniz; Gözet'e girdiğiniz bilgilerden, Gözet'i kullanırken ci
 
 ### 8.2. Yurt dışına aktarım
 
-Kişisel verileriniz, veri işleyen sıfatıyla Google LLC’ye (ABD) aktarılır. Google bu verileri, Geliştiricinin kabul ettiği Google Cloud Veri İşleme Ek Sözleşmesi (Cloud Data Processing Addendum) uyarınca yalnızca Geliştiricinin talimatıyla işler ve sözleşmedeki teknik ve idari güvenlik önlemlerini uygular. Firestore’daki Senkronize Veriler Avrupa Birliğindeki veri merkezlerinde tutulur. Google, KVKK’nın 9. maddesi kapsamındaki standart sözleşmeyi bu ek sözleşmeye göre sunduğunda Geliştirici sözleşmeyi imzalayarak beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirecek ve bu bölümü güncelleyecektir. Destek ve başvuru amacıyla Geliştiriciye gönderdiğiniz e-postalar Google LLC’nin Gmail hizmetinde saklanır. Bu aktarım, talebinizin yanıtlanması için zorunlu olduğundan ve arızi nitelikte olduğundan KVKK’nın 9. maddesinin 6. fıkrasının (b) bendine dayanır.
+Kişisel verileriniz, veri işleyen sıfatıyla Google LLC’ye (ABD) aktarılır. Google bu verileri, Geliştiricinin kabul ettiği Google Cloud Veri İşleme Ek Sözleşmesi (Cloud Data Processing Addendum) uyarınca yalnızca Geliştiricinin talimatıyla işler ve sözleşmedeki teknik ve idari güvenlik önlemlerini uygular. Firestore’daki Senkronize Veriler Avrupa Birliğindeki veri merkezlerinde tutulur. Google, KVKK’nın 9. maddesi kapsamındaki standart sözleşmeyi bu ek sözleşmeye göre sunduğunda Geliştirici sözleşmeyi imzalayarak beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirecek ve bu bölümü güncelleyecektir. Firebase Cloud Messaging ve Firebase Installations, Google’ın Firebase Veri İşleme ve Güvenlik Şartlarına tabidir. Bu hizmetler için KVKK’nın 9. maddesi kapsamında bir standart sözleşme sunulduğunda aynı yol izlenecektir. Destek ve başvuru amacıyla Geliştiriciye gönderdiğiniz e-postalar Google LLC’nin Gmail hizmetinde saklanır. Bu aktarım, talebinizin yanıtlanması için zorunlu olduğundan ve arızi nitelikte olduğundan KVKK’nın 9. maddesinin 6. fıkrasının (b) bendine dayanır.
 
 ### 8.3. Cihazınızın doğrudan bağlandığı hizmetler
 
-Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğrudan cihazınızdan ilgili hizmete bağlanarak alır. Bu bağlantılarda IP adresiniz ve cihazınızın standart bağlantı bilgileri ilgili hizmete ulaşır ve bu hizmetler kendi gizlilik politikalarına tabidir:
+Gözet, sunucudan gönderilen son dakika bildirimleri (5.3) dışında, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğrudan cihazınızdan ilgili hizmete bağlanarak alır. Bu bağlantılarda IP adresiniz ve cihazınızın standart bağlantı bilgileri ilgili hizmete ulaşır ve bu hizmetler kendi gizlilik politikalarına tabidir:
 
 - Yayın logoları için Google’a (Google LLC) yayının alan adı iletilir. Bu istek haber bağlantısını veya başlığını içermez. Google bağlantı sırasında IP adresinizi görebilir.
 - Google Haberler (Google LLC): haber listeleri alınırken. Takip ettiğiniz konular, bildirim için belirlediğiniz anahtar kelimeler ve uygulama içi aramaya yazdığınız kelimeler, ilgili haberlerin bulunması için arama terimi olarak Google Haberlere iletilir. Gözet bu arama terimlerini kendi sunucularında saklamaz.
@@ -121,6 +133,7 @@ Gözet, haberleri ve dosyaları Geliştiricinin sunucusu üzerinden değil, doğ
 | Önceki sürümlerin oluşturduğu anonim kimlikler | Oluşturulmasından itibaren 30 gün sonra ilk periyodik silme işleminde silinir. Gözet artık anonim kimlik oluşturmaz. |
 | Başvuru, destek ve hak sahibi bildirimi yazışmaları | Talebin sonuçlandığı tarihten itibaren 3 yıl. |
 | Uygulama içinden gönderilen öneri ve sorun bildirimleri | Gönderimden itibaren 12 ay. |
+| Bildirim adresi, kurulum kimliği ve bildirim grubu | Son dakika bildirimleri kapatılana kadar. Kapatıldığında silme isteği hemen gönderilir ve Google verileri en geç 180 gün içinde yedekleri dahil siler. Bildirim adresi, telefon 270 gün boyunca hiç bağlanmazsa Google tarafından geçersiz kılınır. Gözet’i kaldırmadan önce bildirimleri kapatmanız, silme isteğinin gönderilmesini sağlar. |
 | Yalnızca cihazınızda kalan veriler | Gözet cihazdan kaldırılana veya verileri siz silene kadar. |
 
 Saklama süresi dolan veriler, üç ayda bir yapılan periyodik silme işleminde, Kişisel Verilerin Silinmesi, Yok Edilmesi veya Anonim Hale Getirilmesi Hakkında Yönetmelik uyarınca silinir. Silinen veriler Google'ın yedekleme sistemlerinden, Google ile yapılan veri işleme sözleşmesinde öngörülen süre içinde kalıcı olarak silinir.

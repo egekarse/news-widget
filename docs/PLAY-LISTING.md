@@ -106,7 +106,7 @@ Hiçbir veri türü "paylaşılan" olarak işaretlenmez: Firebase hizmet sağlay
 | Uygulama etkileşimleri (kaydedilen haberler, ayarlar, ilgi puanları) | Evet, yalnız hesap açılırsa eşitlenir | Uygulama işlevi, kişiselleştirme | İsteğe bağlı |
 | Uygulama içi arama geçmişi (aranan kelime, takip edilen ve bildirim kelimeleri) | Evet, Google Haberler'e arama terimi olarak gider; Gözet saklamaz | Uygulama işlevi | İsteğe bağlı |
 | Diğer kullanıcı içeriği (geri bildirim iletisi) | Evet, gönderilirse; 12 ay saklanır | Uygulama işlevi | İsteğe bağlı |
-| Cihaz veya diğer kimlikler (Firebase kurulum kimliği, App Check / Play Integrity) | Evet | Güvenlik, uygulama işlevi | Zorunlu |
+| Cihaz veya diğer kimlikler (Firebase kurulum kimliği ve son dakika bildirimleri için FCM bildirim adresi, App Check / Play Integrity) | Evet | Güvenlik, uygulama işlevi | Zorunlu |
 | Konum, rehber, fotoğraf, mikrofon, finans, sağlık, tanılama, reklam kimliği | Hayır | | |
 
 - Yapay zekâ özetleri: Gemini'ye yalnızca haberin metni gider, kullanıcıya ait veri gitmez; bu yüzden formda ayrı bir satır yok.
