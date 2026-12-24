@@ -9,8 +9,8 @@
     <category><![CDATA[Tüm Haberler]]></category>
     <generator>Bloomberg HT</generator>
     <docs>https://www.rssboard.org/rss-specification</docs>
-    <lastBuildDate>Thu, 24 Dec 2026 12:01:41 GMT</lastBuildDate>
-    <pubDate>Thu, 24 Dec 2026 12:01:41 GMT</pubDate>
+    <lastBuildDate>Thu, 24 Dec 2026 12:17:38 GMT</lastBuildDate>
+    <pubDate>Thu, 24 Dec 2026 12:17:38 GMT</pubDate>
     <ttl>5</ttl>
     <atom:link href="https://www.bloomberght.com/rss/tum-haberler.xml" rel="self" type="application/rss+xml"/>
     <image>
@@ -20,6 +20,17 @@
       <width>144</width>
       <height>144</height>
     </image>
+    <item>
+      <title><![CDATA[Asgari ücretteki artış hangi ödeme kalemlerini etkileyecek?]]></title>
+      <description><![CDATA[Asgari ücretin yüzde 30,08 artışla brüt 42 bin 966 lira, net 36 bin 521 lira 10 kuruş olarak belirlenmesiyle, bu ücretin esas alındığı birçok ödeme kalemi de güncellenecek. İşte asgari ücret artışıyla etkilenecek kalemler...]]></description>
+      <link>https://www.bloomberght.com/asgari-ucretteki-artis-hangi-odeme-kalemlerini-etkileyecek-3798739</link>
+      <guid isPermaLink="true">https://www.bloomberght.com/asgari-ucretteki-artis-hangi-odeme-kalemlerini-etkileyecek-3798739</guid>
+      <pubDate>Thu, 24 Dec 2026 12:00:19 GMT</pubDate>
+      <category><![CDATA[Haberler]]></category>
+      <media:content url="https://geoim.bloomberght.com/l/2026/12/24/ver1798113643/3798739/jpg/1280x720" type="image/jpeg" medium="image"/>
+      <media:thumbnail url="https://geoim.bloomberght.com/l/2026/12/24/ver1798113643/3798739/jpg/320x180"/>
+      <enclosure url="https://geoim.bloomberght.com/l/2026/12/24/ver1798113643/3798739/jpg/1280x720" type="image/jpeg"/>
+    </item>
     <item>
       <title><![CDATA[TCMB rezervlerinde iki hafta sonra yine gerileme]]></title>
       <description><![CDATA[Türkiye Cumhuriyet Merkez Bankası'nın (TCMB) brüt rezervleri 18 Aralık haftasında 143,3 milyar dolara geriledi.]]></description>
@@ -552,17 +563,6 @@
       <media:content url="https://geoim.bloomberght.com/l/2026/12/23/ver1798029972/3798619/jpg/1280x720" type="image/jpeg" medium="image"/>
       <media:thumbnail url="https://geoim.bloomberght.com/l/2026/12/23/ver1798029972/3798619/jpg/320x180"/>
       <enclosure url="https://geoim.bloomberght.com/l/2026/12/23/ver1798029972/3798619/jpg/1280x720" type="image/jpeg"/>
-    </item>
-    <item>
-      <title><![CDATA[Rus petrolünde canlanma sinyali]]></title>
-      <description><![CDATA[Rusya Başbakan Yardımcısı Novak, Ukrayna'nın rafinerilere yönelik saldırılarının azalmasıyla petrol üretiminin aralık ayında artmasını beklediklerini söyledi.]]></description>
-      <link>https://www.bloomberght.com/rus-petrolunde-canlanma-sinyali-3798618</link>
-      <guid isPermaLink="true">https://www.bloomberght.com/rus-petrolunde-canlanma-sinyali-3798618</guid>
-      <pubDate>Wed, 23 Dec 2026 12:38:35 GMT</pubDate>
-      <category><![CDATA[Haberler]]></category>
-      <media:content url="https://geoim.bloomberght.com/l/2026/12/23/ver1798029564/3798618/jpg/1280x720" type="image/jpeg" medium="image"/>
-      <media:thumbnail url="https://geoim.bloomberght.com/l/2026/12/23/ver1798029564/3798618/jpg/320x180"/>
-      <enclosure url="https://geoim.bloomberght.com/l/2026/12/23/ver1798029564/3798618/jpg/1280x720" type="image/jpeg"/>
     </item>
   </channel>
 </rss>

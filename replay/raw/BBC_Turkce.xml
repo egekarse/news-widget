@@ -9,7 +9,7 @@
             <link>https://www.bbc.co.uk/turkce</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Thu, 24 Dec 2026 12:06:53 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 24 Dec 2026 12:24:56 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/turkce/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Telif Hakları BBC'ye aittir ]]></copyright>
         <language><![CDATA[tr]]></language>
@@ -23,12 +23,12 @@
             <media:thumbnail width="240" height="159" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/3671/live/2e2ca930-ff88-11f1-83aa-1be806eb3ef7.jpg"/>
         </item>
         <item>
-            <title><![CDATA[MSB: S-400'lerin sahipliğinden çıkma sürecini başlattık]]></title>
-            <description><![CDATA[Milli Savunma Bakanlığı'nda (MSB) düzenlenen haftalık basın bilgilendirme toplantısında S-400'lerin sahipliğinden çıkma sürecinin başlatıldığı açıklandı.]]></description>
-            <link>https://www.bbc.com/turkce/articles/cr1554l0j4y8o?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cr1554l0j4y8o#0</guid>
-            <pubDate>Thu, 24 Dec 2026 09:59:21 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/aa44/live/8aa40310-ff7f-11f1-8061-f1fe7bbd3e63.jpg"/>
+            <title><![CDATA[İki önemli istifanın gündeme geldiği Yeniden Refah Partisi'nde neler oluyor?]]></title>
+            <description><![CDATA[Yeniden Refah Partisi'nde Ali Yüksel'in istifa kararı ve Suat Kılıç'ın da görevinden ayrılabileceği iddiaları parti yönetiminde krize yol açtı. Anlaşmazlığın merkezinde Kılıç ile Doğan Bekin arasındaki tartışmalar bulunurken, Genel Başkan Fatih Erbakan tarafları uzlaştırmaya çalışıyor.]]></description>
+            <link>https://www.bbc.com/turkce/articles/cqz00m8ded18o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cqz00m8ded18o#0</guid>
+            <pubDate>Thu, 24 Dec 2026 11:31:38 GMT</pubDate>
+            <media:thumbnail width="240" height="160" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/2e8c/live/7d0b0fd0-ff8b-11f1-b462-6bbda1ac84cb.jpg"/>
         </item>
         <item>
             <title><![CDATA[Türkiye'de 'Made in EU' tasarısına alternatif arayışı: 7 maddelik yol haritası, 'Türk Devletleri' önerisi]]></title>
@@ -55,12 +55,12 @@
             <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/e99b/live/c909f320-f21a-11f1-99a1-253766e7ad8b.jpg"/>
         </item>
         <item>
-            <title><![CDATA[İki önemli istifanın gündeme geldiği Yeniden Refah Partisi'nde neler oluyor?]]></title>
-            <description><![CDATA[Yeniden Refah Partisi'nde Ali Yüksel'in istifa kararı ve Suat Kılıç'ın da görevinden ayrılabileceği iddiaları parti yönetiminde krize yol açtı. Anlaşmazlığın merkezinde Kılıç ile Doğan Bekin arasındaki tartışmalar bulunurken, Genel Başkan Fatih Erbakan tarafları uzlaştırmaya çalışıyor.]]></description>
-            <link>https://www.bbc.com/turkce/articles/cqz00m8ded18o?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cqz00m8ded18o#1</guid>
-            <pubDate>Thu, 24 Dec 2026 11:31:38 GMT</pubDate>
-            <media:thumbnail width="240" height="160" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/2e8c/live/7d0b0fd0-ff8b-11f1-b462-6bbda1ac84cb.jpg"/>
+            <title><![CDATA[MSB: S-400'lerin sahipliğinden çıkma sürecini başlattık]]></title>
+            <description><![CDATA[Milli Savunma Bakanlığı'nda (MSB) düzenlenen haftalık basın bilgilendirme toplantısında S-400'lerin sahipliğinden çıkma sürecinin başlatıldığı açıklandı.]]></description>
+            <link>https://www.bbc.com/turkce/articles/cr1554l0j4y8o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cr1554l0j4y8o#1</guid>
+            <pubDate>Thu, 24 Dec 2026 09:59:21 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/aa44/live/8aa40310-ff7f-11f1-8061-f1fe7bbd3e63.jpg"/>
         </item>
         <item>
             <title><![CDATA[İmamoğlu'na yeni dava: YÖK üyelerinin kişisel bilgilerini yaymakla suçlanıyor]]></title>
@@ -69,14 +69,6 @@
             <guid isPermaLink="false">https://www.bbc.com/turkce/articles/c83vvldve99po#1</guid>
             <pubDate>Thu, 24 Dec 2026 08:56:57 GMT</pubDate>
             <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/30db/live/d3df1680-ff77-11f1-8061-f1fe7bbd3e63.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[Ukrayna ile Rusya arasında iki günlük Noel ateşkesi başladı]]></title>
-            <description><![CDATA[Rusya Savunma Bakanlığı, Perşembe günü erken saatlerde yaptığı açıklamada, Ukrayna ile savaşta Noel ve yılbaşı dönemi için kararlaştırılan üç ateşkesin ilkinin yürürlüğe girdiğini ve Rus güçlerinin ateşkese uyduğunu duyurdu]]></description>
-            <link>https://www.bbc.com/turkce/articles/crq88vvlj2eeo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/crq88vvlj2eeo#1</guid>
-            <pubDate>Wed, 23 Dec 2026 22:14:58 GMT</pubDate>
-            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/b654/live/b9467050-ff6f-11f1-a488-855f30e7abab.jpg"/>
         </item>
         <item>
             <title><![CDATA[Güney Kore'de 'yüzyılın boşanması': Mahkeme 706 milyon dolar ödemeyi onayladı]]></title>

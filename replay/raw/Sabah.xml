@@ -6,7 +6,7 @@
     <atom:link href="https://www.sabah.com.tr/rss/gundem.xml" rel="self" type="application/rss+xml" />
     <description>Türkiye'nin en iyi Gazetesi</description>
     <language>tr-TR</language>
-    <lastBuildDate>Thu, 24 Dec 2026 14:59:41 +0300</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 15:19:09 +0300</lastBuildDate>
     <generator>SABAH Software Team</generator>
     <image>
       <url>https://isbh.tmgrup.com.tr/sbh/site/v3/i/sabah-logo-170x71.png</url>
@@ -14,6 +14,14 @@
       <link>https://www.sabah.com.tr</link>
     </image>
     <copyright>Copyright © 2003-2026 TURKUVAZ HABERLEŞME VE YAYINCILIK A.Ş</copyright>
+    <item>
+      <title><![CDATA[Türkiye'den 'Made in EU' planı! 4 boyutlu kritik süreç AB'nin tepki çeken kararının arkasında ne yatıyor?]]></title>
+      <link>https://www.sabah.com.tr/gundem/2026/12/24/turkiyeden-made-in-eu-plani-4-boyutlu-kritik-surec-abnin-tepki-ceken-kararinin-arkasinda-ne-yatiyor</link>
+      <description><![CDATA[Avrupa Birliği’nin stratejik sektörlerde AB menşeli ürünlere öncelik vermeyi hedefleyen "Made in EU" düzenlemesinde, Türkiye'nin kapsam dışında tutulma planı Ankara'nın büyük tepkisini çekiyor. Ticaret...<a href="https://www.sabah.com.tr/gundem/2026/12/24/turkiyeden-made-in-eu-plani-4-boyutlu-kritik-surec-abnin-tepki-ceken-kararinin-arkasinda-ne-yatiyor">Devamı için tıklayınız</a>]]></description>
+      <guid>https://www.sabah.com.tr/gundem/2026/12/24/turkiyeden-made-in-eu-plani-4-boyutlu-kritik-surec-abnin-tepki-ceken-kararinin-arkasinda-ne-yatiyor</guid>
+      <category><![CDATA[Gündem]]></category>
+      <pubDate>Thu, 24 Dec 2026 15:18:29 +0300</pubDate>
+    </item>
     <item>
       <title><![CDATA[SON DAKİKA! Başkan Erdoğan Azerbaycan Cumhurbaşkanı Aliyev ile görüştü!]]></title>
       <link>https://www.sabah.com.tr/gundem/2026/12/24/son-dakika-baskan-erdogan-azerbaycan-cumhurbaskani-aliyev-ile-gorustu</link>
@@ -103,16 +111,6 @@
       <media:content url="https://iasbh.tmgrup.com.tr/174140/1200/675/0/0/960/540?u=https://isbh.tmgrup.com.tr/sbh/2026/12/24/bakan-ciftciden-suc-orgutu-elebasi-camgozun-turkiyeye-iadesine-iliskin-tesekkur-mesaji-1798096927648.jpeg" type="image/jpeg" />
       <category><![CDATA[Gündem]]></category>
       <pubDate>Thu, 24 Dec 2026 10:22:57 +0300</pubDate>
-    </item>
-    <item>
-      <title><![CDATA[“Jet dosya”da son perde Moskova’dan “evet” geldi]]></title>
-      <link>https://www.sabah.com.tr/yazarlar/betul_usta/2026/12/24/jet-dosyada-son-perde-moskovadan-evet-geldi</link>
-      <description><![CDATA[Bu yazılara başlarken okuyucularıma bir taahhüdüm vardı. Türkiye'nin öncelikli savunma ve dış politika meselelerinde arka plan bilgileri milli menfaatlerimizi de gözeterek sizlerle paylaşmakamp;hellip;
-
-Bugün...<a href="https://www.sabah.com.tr/yazarlar/betul_usta/2026/12/24/jet-dosyada-son-perde-moskovadan-evet-geldi">Devamı için tıklayınız</a>]]></description>
-      <guid>https://www.sabah.com.tr/yazarlar/betul_usta/2026/12/24/jet-dosyada-son-perde-moskovadan-evet-geldi</guid>
-      <category><![CDATA[Gündem]]></category>
-      <pubDate>Thu, 24 Dec 2026 07:03:15 +0300</pubDate>
     </item>
   </channel>
 </rss>

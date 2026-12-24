@@ -1,24 +1,24 @@
 HTTP/2 301 
-date: Thu, 24 Dec 2026 12:07:01 GMT
+date: Thu, 24 Dec 2026 12:25:09 GMT
 content-type: text/html
 content-length: 166
 location: https://www.milliyet.com.tr/rss/rssnew/sondakikarss.xml
-x-edge: us-vga-ovc-s06
+x-edge: us-vga-ovc-s05
 server: MerlinCDN
 via: HTTP/2.0 Merlin CDN
 
 HTTP/2 200 
-date: Thu, 24 Dec 2026 12:07:02 GMT
+date: Thu, 24 Dec 2026 12:25:09 GMT
 content-type: application/xml
-content-length: 125498
-last-modified: Thu, 24 Dec 2026 12:05:05 GMT
-etag: "b827517bdbbae9f79935edae06dd402f"
-x-amz-request-id: tx0000059d2e372e15afaf9-006b2d0ae6-324c7439-eu-tr
+content-length: 119321
+last-modified: Thu, 24 Dec 2026 12:23:10 GMT
+etag: "82405ac12a0100c53bb391e100206e8d"
+x-amz-request-id: tx0000006c285e7fec0b5a5-006b2d0ef2-325743f9-eu-tr
 x-midtier: de-fra-lea-s02
-x-cache-status: EXPIRED
+x-cache-status: HIT
 via: HTTP/2.0 Merlin CDN
-age: 0
-x-edge: us-vga-ovc-s06
+age: 23
+x-edge: us-vga-ovc-s05
 server: MerlinCDN
 allow: GET, HEAD, POST
 cache-control: max-age=30
