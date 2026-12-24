@@ -27,14 +27,18 @@ g storage buckets add-iam-policy-binding gs://$B --member serviceAccount:$RUN --
 step "4/6 Hazır program indiriliyor (yaklaşık 2 MB)"
 # GitHub'da testlerden geçip derlenen paket. Parmak izi paket.sha256 ile aynı değilse kullanılmaz.
 SUM=$(cut -c1-64 paket.sha256)
-curl -fsSL --connect-timeout 15 --speed-limit 1000 --speed-time 20 --max-time 120 --retry 3 --retry-all-errors \
-  -o "$WORK/paket.tar.gz" "https://raw.githubusercontent.com/egekarse/news-widget/server-package/$SUM.tar.gz"
+# Yavaş hatta kaldığı yerden sürer; 30 saniye neredeyse hiç veri gelmezse yeniden bağlanır, 5 denemeden sonra durur.
+for i in 1 2 3 4 5; do
+  if curl -fL --progress-bar --connect-timeout 15 --speed-limit 500 --speed-time 30 --max-time 300 -C - \
+    -o "$WORK/paket.tar.gz" "https://raw.githubusercontent.com/egekarse/news-widget/server-package/$SUM.tar.gz"; then break; fi
+  [ $i -lt 5 ]; echo "Bağlantı koptu, kaldığı yerden sürüyor ($i)"; sleep 3
+done
 echo "$SUM  $WORK/paket.tar.gz" | sha256sum --check --quiet
 mkdir "$WORK/app"; tar -xzf "$WORK/paket.tar.gz" -C "$WORK/app"
 
 step "5/6 Servis kuruluyor (dinleme modu)"
 # İmaj derlenmez ve indirilmez: Google programı kendi hazır Java 21 ortamında çalıştırır (--no-build).
-T=600 g beta run deploy $S --source "$WORK/app" --no-build --base-image java21 \
+T=900 g beta run deploy $S --source "$WORK/app" --no-build --base-image java21 \
   --command=java --args="$(grep -v "^#" baslat.txt | paste -sd,)" \
   --region $R --service-account $RUN --no-allow-unauthenticated --ingress internal \
   --cpu 1 --memory 512Mi --concurrency 1 --min-instances 0 --max-instances 1 --timeout 30 --cpu-throttling --no-cpu-boost \

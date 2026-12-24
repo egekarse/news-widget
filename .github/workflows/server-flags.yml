@@ -13,6 +13,7 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
         with: { install_components: beta }
       - run: |
+          echo "127.0.0.1 europe-west1-127.0.0.1" | sudo tee -a /etc/hosts >/dev/null
           python3 server/mock-run.py 2>/tmp/log & sleep 1; mkdir -p /tmp/app/lib; echo x > /tmp/app/lib/a.jar
           export CLOUDSDK_AUTH_ACCESS_TOKEN=fake CLOUDSDK_CORE_PROJECT=ornek-proje CLOUDSDK_CORE_DISABLE_PROMPTS=1 CLOUDSDK_CORE_DISABLE_USAGE_REPORTING=1
           for a in RUN SERVICEUSAGE CLOUDRESOURCEMANAGER STORAGE ARTIFACTREGISTRY CLOUDBUILD; do export CLOUDSDK_API_ENDPOINT_OVERRIDES_$a=http://127.0.0.1:8099/; done
