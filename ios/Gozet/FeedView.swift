@@ -111,9 +111,7 @@ struct HeroCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            AsyncImage(url: URL(string: story.picture)) { phase in
-                if let image = phase.image { image.resizable().scaledToFill() } else { Color("Ink").opacity(0.08) }
-            }
+            ListImage(url: story.picture)
             .frame(maxWidth: .infinity)
             .frame(height: 200)
             .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -127,6 +125,28 @@ struct HeroCard: View {
     }
 }
 
+/// AsyncImage gives up after one failure and stays grey; this one tries a few more times (a phone just back online).
+struct ListImage: View {
+    let url: String
+    @State private var attempt = 0
+
+    var body: some View {
+        AsyncImage(url: URL(string: url)) { phase in
+            if let image = phase.image {
+                image.resizable().scaledToFill()
+            } else if phase.error != nil && attempt < 4 {
+                Color("Ink").opacity(0.06).task {
+                    try? await Task.sleep(for: .seconds(2 << attempt))
+                    if !Task.isCancelled { attempt += 1 }
+                }
+            } else {
+                Color("Ink").opacity(0.06)
+            }
+        }
+        .id(attempt)
+    }
+}
+
 struct Thumb: View {
     let url: String
     var icon = false
@@ -135,13 +155,7 @@ struct Thumb: View {
         if url.isEmpty {
             EmptyView()
         } else {
-            AsyncImage(url: URL(string: url)) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFill()
-                } else {
-                    Color("Ink").opacity(0.06)
-                }
-            }
+            ListImage(url: url)
             .frame(width: icon ? 32 : 84, height: icon ? 32 : 84)
             .clipShape(RoundedRectangle(cornerRadius: icon ? 6 : 10))
             .accessibilityHidden(true)
