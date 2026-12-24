@@ -68,7 +68,7 @@ class DigestReplayTest {
                 val o = outlets.filter { it.time <= now && it.time >= now - 3_600_000L }
                 for (g in Breaking.cluster(o, keepAll = true).filter { g -> g.any { word in Breaking.norm(it.title) } }) {
                     out.append("== Neden ").append(ist.format(now)).append(", grup ").append(g.size).append('\n')
-                    g.forEach { a -> out.append("  ").append(a.source).append(" | official=").append(AlertPriority.official(a.title))
+                    g.forEach { a -> out.append("  ").append(a.source).append(" | ").append(java.text.SimpleDateFormat("HH:mm").apply { timeZone = ist.timeZone }.format(a.time))
                         .append(" class=").append(Classify.of(a)).append(" usable=").append(Breaking.usableLine(Breaking.cleanTitle(a.title)))
                         .append(" key=").append(Gundem.sourceKey(a)).append(" | ").append(a.title.take(80)).append('\n') }
                 }
