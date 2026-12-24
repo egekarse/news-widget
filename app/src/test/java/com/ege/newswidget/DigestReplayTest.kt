@@ -38,6 +38,12 @@ class DigestReplayTest {
                 out.append("== ").append(ist.format(now)).append(" (feeds ").append(stamp).append(")\n")
                 digest.forEach { out.append("  • ").append(it.line).append("   [").append(it.article.source).append(", ")
                     .append(Gundem.sourceCount(it.related)).append(" kaynak]\n") }
+                // As on a phone that already sent the bus crash and the İmamoğlu case as breaking alerts.
+                val sent = ranked.filter { Breaking.norm(it.title).let { t -> ("van" in t && "otobüs" in t) || "imamoğlu'na bir dava" in t } }
+                    .flatMap(Breaking::alertKeys)
+                val after = Digest.choose(ranked, AppSettings(onboarded = true, notified = sent), now)
+                out.append("  (iki son dakika gönderilmişse)\n")
+                after.forEach { out.append("  • ").append(it.line).append("   [").append(it.article.source).append("]\n") }
                 out.append("  Gündem ilk 8: ").append(ranked.take(8).joinToString(" | ") { Breaking.cleanTitle(it.title) }).append('\n')
             }
             // Breaking alerts every 5 minutes around midday on the day the feeds were saved.
@@ -49,6 +55,22 @@ class DigestReplayTest {
                 val c = Breaking.candidates(t, o, emptyList(), AppSettings(onboarded = true), now)
                 out.append("  ").append(ist.format(now)).append(": ")
                     .append(if (c.isEmpty()) "-" else c.joinToString(" | ") { Breaking.cleanTitle(it.first().title) }).append('\n')
+            }
+        }
+        // Every 10 minutes over the saved 48 hours: which stories would have sent a breaking alert.
+        out.append("== Son dakika, 48 saat\n")
+        for (top in dir.listFiles { f -> f.name.endsWith("-top.tsv") }!!.sorted()) {
+            val stamp = top.name.removeSuffix("-top.tsv")
+            val taken = fmt.parse(stamp)!!.time
+            val outlets = decode(File(dir, "$stamp-outlets.tsv").readText())
+            val sent = HashSet<String>()
+            for (now in (taken - 48 * 3_600_000L..taken step 10 * 60_000L)) {
+                val o = outlets.filter { it.time <= now }
+                for (g in Breaking.candidates(emptyList(), o, emptyList(), AppSettings(onboarded = true), now)) {
+                    val line = Breaking.cleanTitle(g.first().title)
+                    if (g.none { Breaking.alertKeys(it).any(sent::contains) }) out.append("  ").append(ist.format(now)).append(": ").append(line).append('\n')
+                    g.flatMapTo(sent, Breaking::alertKeys)
+                }
             }
         }
         println(out)

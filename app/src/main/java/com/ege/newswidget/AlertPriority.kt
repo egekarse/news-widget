@@ -96,6 +96,14 @@ internal object AlertPriority {
 
     fun local(title: String) = localWords.containsMatchIn(Breaking.norm(title))
 
+    // A state body's own announcement ("MSB açıkladı: ...", "Dışişleri'nden açıklama"), not the weekly routine briefing.
+    private val officialWords = Regex(
+        """(?<!\p{L})(?:msb|milli savunma bakanlığı|dışişleri(?: bakanlığı)?|cumhurbaşkanlığı|iletişim başkanlığı|genelkurmay)""" +
+            """(?:'|’)?(?:dan|den|tan|ten|nın|nin|ın|in|ı|i)?(?!\p{L}).{0,40}?(?:açıkladı|duyurdu|açıklama|:)"""
+    )
+    private val routine = Regex("""etkisiz|haftalık|basın bilgilendirme|terörist|kaçak|yakalandı|gözaltı|tatbikat|anma|taziye|kutlama|tebrik""")
+    fun official(title: String) = Breaking.norm(title).let { officialWords.containsMatchIn(it) && !routine.containsMatchIn(it) }
+
     /** A nationwide outage or a market crash is news, unlike the daily outage notices and market openings. */
     private val beyondFiller = Regex("""(?:türkiye|ülke) genelinde|ülke çapında|devre kesici|sert düş|çöktü""")
     fun overridesFiller(title: String) = beyondFiller.containsMatchIn(Breaking.norm(title))
@@ -131,6 +139,10 @@ internal object AlertPriority {
             Sensitivity.HIGH -> 2
         }
         if (Gundem.sourceCount(reports) < required) return emptyList()
+        // An official announcement that three outlets carry within half an hour needn't wait for Google's front page.
+        val announced = reports.filter { official(it.title) && now - it.time in 0..30 * 60_000L }
+        if (Gundem.sourceCount(announced) >= 3 && announced.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 2)
+            return announced
         // A late Google News edition should not block independent urgent reports.
         val leading = reports.any { it.link in front }
         if (!leading && (settings.sensitivity == Sensitivity.LOW ||

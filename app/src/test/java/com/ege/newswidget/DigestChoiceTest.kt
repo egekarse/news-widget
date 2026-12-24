@@ -47,4 +47,17 @@ class DigestChoiceTest {
         assertTrue(lines.count { "asgari" in Breaking.norm(it) } <= 1)
         assertTrue(lines.none { Gundem.vague(it) })
     }
+
+    @Test fun officialAnnouncementAlertsWithoutTheFrontPage() {
+        val reports = listOf(
+            a("SON DAKİKA | MSB açıkladı: S-400'lerin sahipliğinden çıkılma süreci başladı!", "Sabah", 0.02),
+            a("MSB'den açıklama! S-400'lerde sahiplikten çıkış süreci başladı: ABD ile gemi görüşmesi sürüyor", "A Haber", 0.02),
+            a("MSB’den S-400 açıklaması: S-400’lerin sahipliğinden çıkma sürecini başlattık", "Yeni Şafak", 0.0),
+        )
+        assertEquals(1, Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).size)
+        assertTrue(AlertPriority.official("MSB'den S-400, F-35 ve CAATSA açıklaması"))
+        assertFalse(AlertPriority.official("MSB: Son bir haftada 23 terörist etkisiz hale getirildi"))
+        val two = reports.take(2)
+        assertTrue(Breaking.candidates(emptyList(), two, emptyList(), AppSettings(onboarded = true), now).isEmpty())
+    }
 }
