@@ -52,24 +52,20 @@ internal object StoreDemo : DemoContent {
                 "Dalgıçlar bu yıl resiflerin çevresinde geçen yıldan daha çok kaplumbağa gördü. Araştırmacılar, deniz çayırlarının yeniden yayılmasını bu artışın ana nedeni sayıyor.",
                 "Koylarda tekne hızı sınırlı tutuluyor ve demirleme yalnızca belirlenen noktalarda yapılıyor. Kıyıdaki ışıklar da yavruların yönünü şaşırmaması için geceleri kısılıyor.",
                 "Ekipler sayımı ilkbaharda tekrarlayacak. Sonuçlar, yeni koruma alanlarının sınırları çizilirken kullanılacak.")),
-        Story("kuzey-isiklari", 74, listOf(
+        Story("kutuphane", 74, listOf(
+            "Tarihi kütüphane gece yarısına kadar açık kalacak",
+            "Tarihi kütüphanenin okuma salonu gece yarısına kadar açık"),
+            listOf("Tarihi kütüphanenin okuma salonu, sınav dönemi boyunca gece yarısına kadar açık kalacak.")),
+        Story("kuzey-isiklari", 96, listOf(
             "Kuzey ışıkları göl kıyısında geceyi renklendirdi",
             "Kuzey ışıkları göl kıyısında bütün gece göründü",
             "Göl kıyısında kuzey ışıkları nöbeti"),
             listOf("Kuzey ışıkları, göl kıyısında toplanan gökyüzü meraklılarına yeşil ve mor tonlarda bir gece yaşattı.",
                 "Işıklar suyun yüzeyine de yansıdı. Gözlemciler, açık havanın ve şehir ışıklarından uzaklığın görüntüyü belirginleştirdiğini söyledi.")),
-        Story("kutuphane", 96, listOf(
-            "Tarihi kütüphane gece yarısına kadar açık kalacak",
-            "Tarihi kütüphanenin okuma salonu gece yarısına kadar açık"),
-            listOf("Tarihi kütüphanenin okuma salonu, sınav dönemi boyunca gece yarısına kadar açık kalacak.")),
         Story("gece", 128, listOf(
             "Uzaydan çekilen fotoğraf şehirlerin gece ışıklarını gösterdi",
             "Şehirlerin gece ışıkları uzaydan çekilen fotoğrafta"),
             listOf("Yörüngeden çekilen bir gece fotoğrafı, kıyı boyunca uzanan şehirlerin ışıklarını tek karede topladı.")),
-        Story("flamingo", 160, listOf(
-            "Flamingolar sulak alana bu yıl erken geldi",
-            "Sulak alanda flamingolar bu yıl erken göründü"),
-            listOf("Flamingolar sulak alana geçen yıldan iki hafta önce ulaştı.")),
         Story("merdiven", 205, listOf(
             "Yüz yıllık sarmal merdiven aslına uygun onarıldı",
             "Sarmal merdivenin onarımı bitti: Yüz yıllık basamaklar yerinde"),
