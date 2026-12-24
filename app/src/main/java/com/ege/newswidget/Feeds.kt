@@ -426,7 +426,8 @@ object Feeds {
                     "source" -> { site = p.getAttributeValue(null, "url").orEmpty(); source = p.nextText() }
                     "pubDate", "dc:date" -> if (date.isEmpty()) date = p.nextText()
                     "description" -> desc = runCatching { p.nextText() }.getOrDefault("")
-                    "content:encoded" -> body = runCatching { p.nextText() }.getOrDefault("")
+                    // content:encoded is not read: Android never matched it, and TRT Haber puts only a teaser there,
+                    // which the reader would show as the whole story. The reader opens the page instead.
                 }
             } else if (ev == XmlPullParser.END_TAG && name == "item") {
                 inItem = false
