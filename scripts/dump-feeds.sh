@@ -10,3 +10,4 @@ stamp=$(date -u +%Y%m%d-%H%M)
 adb exec-out run-as $PKG cat files/replay-top.tsv > replay/$stamp-top.tsv
 adb exec-out run-as $PKG cat files/replay-outlets.tsv > replay/$stamp-outlets.tsv
 wc -l replay/*
+# run 0903

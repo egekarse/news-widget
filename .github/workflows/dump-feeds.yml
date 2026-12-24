@@ -2,6 +2,9 @@ name: Dump feeds
 # Saves today's raw Türkiye feeds from the app on an emulator, to the replay-data branch. Started by hand.
 on:
   workflow_dispatch:
+  push:
+    branches: ["fix/**"]
+    paths: ["scripts/dump-feeds.sh"]
 permissions:
   contents: write
 jobs:
