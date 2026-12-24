@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["fix/**"]
-    paths: ["scripts/dump-feeds.sh"]
+    paths: ["scripts/dump-feeds.sh", "scripts/raw-feeds.sh"]
 permissions:
   contents: write
 jobs:
@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Raw feeds
+        run: bash scripts/raw-feeds.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -42,5 +44,5 @@ jobs:
           git fetch origin replay-data && git checkout replay-data || git checkout --orphan replay-data
           git rm -rfq --cached . >/dev/null 2>&1 || true
           find . -maxdepth 1 ! -name .git ! -name . ! -name replay -exec rm -rf {} +
-          mkdir -p replay && cp /tmp/replay/* replay/
+          mkdir -p replay && cp -r /tmp/replay/* replay/
           git add replay && git commit -qm "Feeds ${{ github.run_number }}" && git push -q origin replay-data
