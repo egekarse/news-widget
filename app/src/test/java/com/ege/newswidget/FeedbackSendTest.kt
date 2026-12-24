@@ -1,7 +1,5 @@
 package com.ege.newswidget
 
-import com.google.firebase.firestore.FirebaseFirestoreException
-import com.google.firebase.firestore.FirebaseFirestoreException.Code
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -11,15 +9,14 @@ import java.util.UUID
 /** Stands in for Firestore with the same rules: create once, identical repeat allowed, anything else refused. */
 private class RulesStore(var refuseAll: Boolean = false, var loseAnswer: Boolean = false) : FeedbackStore {
     val docs = HashMap<String, Pair<String, String>>()
-    private fun denied() = FirebaseFirestoreException("denied", Code.PERMISSION_DENIED)
-    override suspend fun create(id: String, data: Map<String, Any>) {
-        if (refuseAll || id in docs) throw denied()
+    override suspend fun create(id: String, data: Map<String, Any>): Boolean {
+        if (refuseAll || id in docs) return false
         docs[id] = data["k"] as String to data["m"] as String
         if (loseAnswer) delay(60_000)  // stored, but the answer never comes back
+        return true
     }
-    override suspend fun confirm(id: String, kind: String, message: String) {
-        if (refuseAll || docs[id] != (kind to message)) throw denied()
-    }
+    override suspend fun confirm(id: String, kind: String, message: String) =
+        !refuseAll && docs[id] == (kind to message)
 }
 
 class FeedbackSendTest {

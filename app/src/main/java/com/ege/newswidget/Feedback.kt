@@ -34,18 +34,23 @@ internal fun feedbackData(issue: Boolean, message: String): Map<String, Any>? {
 /** Result of one send: sent only when Firestore has confirmed this message under this id. */
 internal enum class FeedbackResult { SENT, FAILED }
 
-/** The writes a send makes, so tests can stand in for Firestore. */
+/** The writes a send makes, so tests can stand in for Firestore. Each returns false when the rules refuse it. */
 internal interface FeedbackStore {
     /** Creates feedback/{id}. */
-    suspend fun create(id: String, data: Map<String, Any>)
+    suspend fun create(id: String, data: Map<String, Any>): Boolean
     /** Writes the same kind and text again over feedback/{id}, changing nothing. The rules allow it only when they match. */
-    suspend fun confirm(id: String, kind: String, message: String)
+    suspend fun confirm(id: String, kind: String, message: String): Boolean
 }
 
 internal object FirestoreFeedback : FeedbackStore {
     private fun doc(id: String) = FirebaseFirestore.getInstance().collection("feedback").document(id)
-    override suspend fun create(id: String, data: Map<String, Any>) { doc(id).set(data).await() }
-    override suspend fun confirm(id: String, kind: String, message: String) {
+    private suspend fun allowed(write: suspend () -> Unit): Boolean = try {
+        write(); true
+    } catch (e: FirebaseFirestoreException) {
+        if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) false else throw e
+    }
+    override suspend fun create(id: String, data: Map<String, Any>) = allowed { doc(id).set(data).await() }
+    override suspend fun confirm(id: String, kind: String, message: String) = allowed {
         doc(id).set(mapOf("k" to kind, "m" to message), com.google.firebase.firestore.SetOptions.merge()).await()
     }
 }
@@ -61,18 +66,8 @@ internal suspend fun submitFeedback(issue: Boolean, message: String, id: UUID,
     val data = feedbackData(issue, message) ?: return FeedbackResult.FAILED
     val key = id.toString()
     return withTimeoutOrNull(timeoutMs) {
-        try {
-            store.create(key, data)
-            FeedbackResult.SENT
-        } catch (e: FirebaseFirestoreException) {
-            if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
-            try {
-                store.confirm(key, data["k"] as String, data["m"] as String)
-                FeedbackResult.SENT
-            } catch (again: FirebaseFirestoreException) {
-                if (again.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) FeedbackResult.FAILED else throw again
-            }
-        }
+        if (store.create(key, data) || store.confirm(key, data["k"] as String, data["m"] as String)) FeedbackResult.SENT
+        else FeedbackResult.FAILED
     } ?: FeedbackResult.FAILED
 }
 
