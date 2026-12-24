@@ -69,7 +69,9 @@ class DigestChoiceTest {
             a("BDDK, kredi kartlarının kullanılmayan limitlerinin azaltılmasına ilişkin hükümleri yürürlükten kaldırdı", "Anadolu Ajansı", 0.08),
             a("BDDK'dan kredi kartı limitlerine yeni düzenleme", "Bloomberg HT", 0.02),
         )
-        assertEquals(1, Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).size)
+        val why = Breaking.cluster(reports, keepAll = true).joinToString(" // ") { g -> g.joinToString(" + ") {
+            "${it.source}:${AlertPriority.regulation(it.title)}:${Gundem.sourceKey(it)}:${Breaking.usableLine(Breaking.cleanTitle(it.title))}" } }
+        assertEquals(why, 1, Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).size)
         assertFalse(AlertPriority.regulation("Kredi kartı limitleri düşecek mi? BDDK yeni kararını açıkladı"))
         assertFalse(AlertPriority.regulation("Hazine ve Maliye Bakanlığı vergi düzenlemesi için çalışma başlattı"))
         assertFalse(AlertPriority.regulation("AKP’li Savcı Sayan’dan Hazine ve Maliye Bakanlığı’na: ‘BDDK Başkanı Şahap Kavcıoğlu’nu kim koruyor?’"))
