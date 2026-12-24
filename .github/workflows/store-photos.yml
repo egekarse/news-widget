@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet pillow
-      - run: python3 tools/store-art/v2/find_photos.py tools/store-art/v2/queries.txt /tmp/found
+      - run: timeout 1200 python3 tools/store-art/v2/find_photos.py tools/store-art/v2/queries.txt /tmp/found || true
       - run: |
           git config user.name "Gozet CI"
           git config user.email "ci@users.noreply.github.com"
