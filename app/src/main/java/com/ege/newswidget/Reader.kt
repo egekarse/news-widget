@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.em
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenuItem
@@ -526,7 +529,7 @@ fun ReaderScreen(
         }
         LazyColumn(
             Modifier.padding(padding).fillMaxSize().background(bg),
-            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             // Only when the text really comes from another outlet. The same outlet can be spelled
@@ -542,14 +545,23 @@ fun ReaderScreen(
             }
             item {
                 val minutes = (result as? ReadResult.Text)?.let { r -> (r.length / 1100).coerceAtLeast(1) }
-                val meta = listOfNotNull(
-                    shown.source, timeAgo(shown.time), minutes?.let { stringResource(R.string.minutes_read, it) },
-                ).filter { it.isNotBlank() }.joinToString(" · ")
-                // The site link lives in the top bar, so a long outlet name can use the whole line.
-                Text(meta, style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = .78f))
+                val others = alternatives.map { Gundem.sourceKey(it) }.filter { it.isNotEmpty() && it != Gundem.sourceKey(shown) }.distinct().size
+                val rest = listOfNotNull(timeAgo(shown.time), minutes?.let { stringResource(R.string.minutes_read, it) },
+                    others.takeIf { it > 0 }?.let { stringResource(R.string.more_sources_short, it) }).filter { it.isNotBlank() }
+                // Logo, outlet in the accent colour, time, reading time and other outlets; the site link is in the top bar.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (shown.source.isNotBlank()) { OutletLogo(shown, s.showImages); Spacer(Modifier.width(6.dp)) }
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        withStyle(type.storySource.toSpanStyle().copy(color = MaterialTheme.colorScheme.secondary)) { append(shown.source) }
+                        if (rest.isNotEmpty()) withStyle(type.storyMeta.toSpanStyle().copy(color = fg.copy(alpha = .72f))) {
+                            append((if (shown.source.isBlank()) "" else " · ") + rest.joinToString(" · "))
+                        }
+                    }, style = type.storyMeta, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                }
                 Text(
                     showTitle,
-                    style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * (spacing + .30f)).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),
+                    style = TextStyle(fontSize = (size * type.storyTitleRatio).sp, lineHeight = (size * type.storyTitleRatio * 30f / 23f).sp,
+                        fontFamily = family, fontWeight = FontWeight.Bold, letterSpacing = (-0.008).em, color = fg),
                 )
             }
             if (summaryText != null) run {

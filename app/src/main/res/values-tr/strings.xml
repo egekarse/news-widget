@@ -587,4 +587,5 @@
     <string name="less_like_this_short">Daha az</string>
     <string name="more_options">Diğer seçenekler</string>
     <string name="follow_this_story">Bu konuyu takip et</string>
+    <string name="more_sources_short">+%1$d kaynak</string>
 </resources>
