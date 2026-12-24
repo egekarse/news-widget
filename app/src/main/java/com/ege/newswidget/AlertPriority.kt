@@ -33,7 +33,7 @@ internal object AlertPriority {
             """(?:ticaret anlaşması|made in eu|gümrük birliği|ab üyelik).{0,40}(?:askıya alındı|iptal edildi|yürürlüğe girdi)|""" +
             """(?:central bank|fed\b|ecb\b).{0,32}(?:cuts|raises|holds) (?:interest )?rates"""
     )
-    private val major = Regex(
+    internal val major = Regex(
         """(?:tbmm|meclis genel kurulu|anayasa mahkemesi|ysk|bm güvenlik konseyi).{0,60}(?:kabul edildi|iptal etti|karar verdi|onayladı)|""" +
             """erken seçim kararı|yaptırım paketi|anayasa değişikliği|askeri harekât|sınır ötesi operasyon|""" +
             """(?:uçağı|uçak|helikopteri?|jeti?) düştü|(?:uçağı|uçak).{0,40}(?:pistten çıktı|kaza kırıma uğradı|gövde üstü)|""" +
@@ -65,7 +65,7 @@ internal object AlertPriority {
     fun disaster(title: String) = disasterWords.containsMatchIn(Breaking.norm(title))
 
     // Money matters that reach nearly every household. Statements and plans count here, not only decisions.
-    private val publicTopic = Regex(
+    internal val publicTopic = Regex(
         """asgari ücret|emekli maaş|memur maaş|en düşük emekli|vergi|enflasyon|(?:faiz|politika faizi) karar|""" +
             """(?:akaryakıt|benzin|motorin|doğal ?gaz|elektrik|köprü ve otoyol)(?:\p{L}*)? (?:zam|indirim)"""
     )
