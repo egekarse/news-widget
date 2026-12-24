@@ -139,8 +139,10 @@ object Digest {
         return picked
     }
 
-    // Capitalised words after the first, without their suffix: Van'da -> van.
-    private fun names(line: String): Set<String> = line.split(Regex("""[^\p{L}'’]+""")).drop(1)
+    // Capitalised words without their suffix (Van'da -> van). The first word counts only with a suffix,
+    // since any headline starts with a capital.
+    private fun names(line: String): Set<String> = line.split(Regex("""[^\p{L}'’]+""")).filter { it.isNotEmpty() }
+        .filterIndexed { i, w -> i > 0 || '\'' in w || '’' in w }
         .filter { it.length >= 2 && it[0].isUpperCase() && it.drop(1).any(Char::isLowerCase) }
         .mapTo(HashSet()) { Breaking.norm(it.substringBefore('\'').substringBefore('’')) }
 
