@@ -12,7 +12,7 @@ UA = {"User-Agent": "store-art-photo-search/1.0 (python-urllib)"}
 
 def get(url):
     """One request at a time, slowly, and waits as long as the site asks when it says 429."""
-    time.sleep(1)
+    time.sleep(0.6)
     for turn in range(4):
         try:
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40).read()
@@ -28,7 +28,7 @@ def text(meta, key):
 out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 found = {}
 for n, q in enumerate(l.strip() for l in open(sys.argv[1]) if l.strip()):
-    params = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=15,
+    params = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=15, gsrqiprofile="popular_inclinks",
                   gsrsearch=f"{q} haslicense:unrestricted filetype:bitmap filew:>2000", prop="imageinfo",
                   iiprop="url|size|extmetadata", iiurlwidth=500)
     try: pages = json.loads(get(API + urllib.parse.urlencode(params))).get("query", {}).get("pages", {})
