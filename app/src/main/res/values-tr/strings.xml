@@ -440,7 +440,7 @@
     <string name="pick_sources_hint">Seçtiğin kategorilere göre sektör yayınları da eklenir.</string>
     <string name="pick_style">Nasıl okumak istersin?</string>
     <string name="tour_tabs">Ülke eklemek veya kaldırmak için + düğmesine dokun.</string>
-    <string name="tour_sources">Kategorilerini bu menüden seçip düzenleyebilirsin.</string>
+    <string name="tour_sources">Kategoriler arasında kaydırarak ya da dokunarak geçebilirsin. Satırın sonundaki Düzenle ile değiştirirsin.</string>
     <string name="tour_save">Daha sonra okumak istediğin haberleri kaydetmek için bu simgeye dokun.</string>
     <string name="tour_like">Benzer haberleri daha sık görmek için kalbe dokun.</string>
     <string name="follow_story">Konuyu takip et</string>
