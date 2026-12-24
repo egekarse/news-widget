@@ -22,8 +22,8 @@ internal object StoreDemoHooks {
         if (intent.getBooleanExtra("demo_settings", false)) activity.lifecycleScope.launch {
             app.editApp {
                 it.copy(
-                    alertWords = listOf("uzay", "deniz feneri", "Kapadokya"),
-                    saved = StoreDemo.leads().take(6),
+                    alertWords = listOf("Kapadokya", "gözlemevi", "deniz kaplumbağası"),
+                    saved = listOf(StoreDemo.lead("ruzgar"), StoreDemo.lead("kutuphane")),
                     voice = VoiceEngine.EMA,
                     readerTheme = ReaderTheme.APP,
                     read = emptyList(),

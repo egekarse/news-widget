@@ -33,12 +33,16 @@ demo() {
 }
 article() { run --es demo_open "$1"; }
 
+# The emulator's launcher can be slow after the size change; its error dialog must not cover the app.
+adb shell settings put global hide_error_dialogs 1
+adb shell cmd alarm set-timezone Europe/Istanbul
 adb shell wm size 1440x2880
 adb shell wm density 560
 timeout 120 adb install -r gozet.apk || exit 1
 adb shell cmd locale set-app-locales $PKG --locales tr-TR
 sleep 45
 demo
+tap_text "^(Wait|Bekle)$"
 adb shell run-as $PKG mkdir -p no_backup
 adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
@@ -83,7 +87,7 @@ adb shell input keyevent 3; sleep 2
 run --ez pin_widget true; sleep 4
 tap_text "^add|ekle"; sleep 4
 i=0
-for spec in DARK,FEATURED,5 LIGHT,FEATURED,5 WALLPAPER,LIST,5 PAPER,CARDS,4; do
+for spec in DARK,FEATURED,7 LIGHT,FEATURED,7 DARK,LIST,7; do
   run --es demo_widget $spec; sleep 3
   adb shell input keyevent 3; sleep 18; i=$((i+1)); shot 3-widget-$i
 done

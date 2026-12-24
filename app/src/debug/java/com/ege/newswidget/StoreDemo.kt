@@ -78,7 +78,6 @@ internal object StoreDemo : DemoContent {
     }
 
     fun groups(): List<List<Article>> { val now = System.currentTimeMillis(); return stories.mapIndexed { i, s -> articles(i, s, now) } }
-    fun leads() = groups().map { it.first() }
     fun lead(slug: String) = groups()[stories.indexOfFirst { it.slug == slug }].first()
 
     override fun feed(): List<Article> = groups().flatten()
