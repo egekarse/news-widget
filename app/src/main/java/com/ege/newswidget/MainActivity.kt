@@ -1169,6 +1169,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                                         onShare = actions::share, onSave = { actions.toggleSave(it) },
                                         next = next?.first(),
                                         onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
+                                        onHideSource = { source -> actions.mute(source); screen = backTo },
                                     )
                                 }
                             }

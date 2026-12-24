@@ -4,6 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -364,7 +370,7 @@ internal fun ReaderAppearance(theme: ReaderTheme, content: @Composable () -> Uni
 fun ReaderScreen(
     article: Article, alternatives: List<Article>, s: AppSettings, saved: Boolean,
     onBack: () -> Unit, onOpenSite: (Article) -> Unit, onShare: (Article) -> Unit, onSave: (Article) -> Unit,
-    next: Article? = null, onNext: () -> Unit = {},
+    next: Article? = null, onNext: () -> Unit = {}, onHideSource: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -430,16 +436,16 @@ fun ReaderScreen(
     Scaffold(
         containerColor = bg,
         bottomBar = {
+            // Four equal cells on the app's bottom-bar grid: Daha çok, Daha az, Kaydet, Paylaş (OLCULER.md, "Alt satır").
             Surface(color = bg, contentColor = fg) {
                 Column(Modifier.navigationBarsPadding()) {
                     HorizontalDivider(color = fg.copy(alpha = .12f))
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
-                        if (s.personalize && original.title.isNotBlank()) ReaderFeedback(original)
-                        IconButton(enabled = original.title.isNotBlank(), onClick = { onSave(original) }) {
-                            Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), stringResource(if (saved) R.string.unsave_article else R.string.save_article))
-                        }
-                        IconButton(onClick = { onShare(shown) }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
+                    Row(Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp)) {
+                        val ready = original.title.isNotBlank()
+                        if (s.personalize && ready) ReaderFeedback(original)
+                        StoryCell(if (saved) R.drawable.ic_saved else R.drawable.ic_save,
+                            stringResource(if (saved) R.string.saved_short else R.string.save_short), saved, ready) { onSave(original) }
+                        StoryCell(R.drawable.ic_share, stringResource(R.string.share), false) { onShare(shown) }
                     }
                 }
             }
@@ -468,6 +474,20 @@ fun ReaderScreen(
                         val label = stringResource(R.string.reader_settings)
                         Text("Aa", color = fg, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clearAndSetSemantics { contentDescription = label })
+                    }
+                    // Two choices only: follow this subject, hide the outlet (shared design).
+                    Box {
+                        var more by remember { mutableStateOf(false) }
+                        var follow by remember { mutableStateOf(false) }
+                        IconButton(onClick = { more = true }) { Icon(painterResource(R.drawable.ic_more_horiz), stringResource(R.string.more_options)) }
+                        DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.follow_this_story)) },
+                                onClick = { more = false; follow = true })
+                            if (onHideSource != null && shown.source.isNotBlank()) DropdownMenuItem(
+                                text = { Text(stringResource(R.string.hide_source, shown.source)) },
+                                onClick = { more = false; onHideSource(shown.source) })
+                        }
+                        if (follow) FollowDialog(shown) { follow = false }
                     }
                 },
             )
@@ -663,20 +683,33 @@ private fun ArticleSkeleton(ink: Color, size: Float) {
     }
 }
 
+/** Daha çok and Daha az: one cancels the other, a second tap takes it back (the old like and "less" logic). */
 @Composable
-private fun ReaderFeedback(article: Article) {
+private fun RowScope.ReaderFeedback(article: Article) {
     val context = LocalContext.current
-    val reduced by Interests.less.collectAsState()
-    val selected = remember(article.link) { heartId(article.link) } in reduced
-    ArticleHeart(article)
-    IconToggleButton(checked = selected, onCheckedChange = {
-        Interests.rate(context, article, if (it) Interests.Signal.DISLIKE else null)
-    }) {
-        Icon(
-            painterResource(if (selected) R.drawable.ic_less_filled else R.drawable.ic_less),
-            stringResource(if (selected) R.string.undo_less else R.string.less_like_this),
-            tint = if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onBackground,
-        )
+    val id = remember(article.link) { heartId(article.link) }
+    val liked = id in Interests.liked.collectAsState().value
+    val reduced = id in Interests.less.collectAsState().value
+    StoryCell(if (liked) R.drawable.ic_thumb_up_filled else R.drawable.ic_thumb_up, stringResource(R.string.more_like_this_short), liked) {
+        Interests.rate(context, article, if (liked) null else Interests.Signal.LIKE)
+    }
+    StoryCell(if (reduced) R.drawable.ic_thumb_down_filled else R.drawable.ic_thumb_down, stringResource(R.string.less_like_this_short), reduced) {
+        Interests.rate(context, article, if (reduced) null else Interests.Signal.DISLIKE)
+    }
+}
+
+/** One cell of the story's bottom row: a 24 dp icon 9 dp from the top, its name 3 dp under it. */
+@Composable
+private fun RowScope.StoryCell(icon: Int, label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    val type = LocalGozetType.current
+    val ink = androidx.compose.material3.LocalContentColor.current
+    val tint = if (on) MaterialTheme.colorScheme.secondary else ink
+    Column(Modifier.weight(1f).fillMaxHeight().clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+        .padding(top = 9.dp).alpha(if (enabled) 1f else .4f),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(painterResource(icon), null, Modifier.size(24.dp), tint = tint)
+        Spacer(Modifier.height(3.dp))
+        Text(label, style = if (on) type.storyBarLabelSelected else type.storyBarLabel, color = if (on) tint else ink, maxLines = 1)
     }
 }
 

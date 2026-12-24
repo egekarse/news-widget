@@ -581,4 +581,10 @@
     <string name="update_sheet_title">A new version of Gözet is ready</string>
     <string name="update_sheet_body">You can keep reading while it updates.</string>
     <string name="update_ready_title">Update ready</string>
+    <string name="saved_short">Saved</string>
+    <string name="save_short">Save</string>
+    <string name="more_like_this_short">More</string>
+    <string name="less_like_this_short">Less</string>
+    <string name="more_options">More options</string>
+    <string name="follow_this_story">Follow this subject</string>
 </resources>

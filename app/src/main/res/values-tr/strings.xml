@@ -581,4 +581,10 @@
     <string name="update_sheet_title">Gözet’in yeni sürümü hazır</string>
     <string name="update_sheet_body">Güncellenirken okumaya devam edebilirsin.</string>
     <string name="update_ready_title">Güncelleme hazır</string>
+    <string name="saved_short">Kayıtlı</string>
+    <string name="save_short">Kaydet</string>
+    <string name="more_like_this_short">Daha çok</string>
+    <string name="less_like_this_short">Daha az</string>
+    <string name="more_options">Diğer seçenekler</string>
+    <string name="follow_this_story">Bu konuyu takip et</string>
 </resources>
