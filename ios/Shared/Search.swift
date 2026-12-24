@@ -46,13 +46,17 @@ extension Feeds {
             for await l in group { out.append(l) }
             return out
         }
-        var found = lists.compactMap { $0 }.flatMap { $0 }
-            .filter { $0.time == 0 || ($0.time >= now - 7 * 86_400_000 && $0.time <= now + 900_000) }
+        let recent: ClosedRange<Int64> = (now - 7 * 86_400_000)...(now + 900_000)
+        var found: [Article] = []
+        for list in lists { found += (list ?? []).filter { $0.time == 0 || recent.contains($0.time) } }
         if found.isEmpty {
-            let host = feeds.lazy.map { siteScope($0) ?? outletHost($0.url) }.first { !$0.isEmpty }
-            let list = try await search(r, host.map { "site:" + $0 } ?? "\"\(name)\"", window: "7d")
-            found = list.filter { a in host.map { fromSite(a, $0) } ?? (a.source == name) }
+            if let host = feeds.map({ siteScope($0) ?? outletHost($0.url) }).first(where: { !$0.isEmpty }) {
+                found = try await search(r, "site:" + host, window: "7d").filter { fromSite($0, host) }
+            } else {
+                found = try await search(r, "\"" + name + "\"", window: "7d").filter { $0.source == name }
+            }
         }
-        return distinctByLink(found).sorted { $0.time > $1.time }.prefix(100).map { var a = $0; a.source = name; return a }
+        let newest = distinctByLink(found).sorted { $0.time > $1.time }.prefix(100)
+        return newest.map { (story: Article) -> Article in var a = story; a.source = name; return a }
     }
 }

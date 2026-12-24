@@ -181,10 +181,15 @@ private struct OutletRow: View {
     let url: String
     let open: (String) -> Void
 
+    private var icon: String {
+        let host = Feeds.siteScope(Publisher(name: name, url: url)) ?? Feeds.outletHost(url)
+        return Article(title: "", link: "https://" + host, source: name, time: 0).icon
+    }
+
     var body: some View {
         Button { open(name) } label: {
             HStack(spacing: 12) {
-                Thumb(url: Article(title: "", link: "https://" + (Feeds.siteScope(Publisher(name: name, url: url)) ?? Feeds.outletHost(url)), source: name, time: 0).icon, icon: true)
+                Thumb(url: icon, icon: true)
                 Text(verbatim: name).foregroundStyle(Color("Ink"))
                 Spacer()
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color("Ink").opacity(0.35))

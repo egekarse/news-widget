@@ -59,8 +59,11 @@ enum StoreDemo {
 
     /// Only for the search picture ("hafta sonu").
     private static func more() -> [Article] {
-        [("Hafta sonu hava güneşli geçecek", "gunes", 210), ("Göl çevresinde hafta sonu yürüyüş etkinliği", "gol", 250),
-         ("Müzeler hafta sonu ücretsiz gezilecek", "fener", 290)].enumerated().map { i, s in
+        let extra: [(String, String, Int)] = [
+            ("Hafta sonu hava güneşli geçecek", "gunes", 210), ("Göl çevresinde hafta sonu yürüyüş etkinliği", "gol", 250),
+            ("Müzeler hafta sonu ücretsiz gezilecek", "fener", 290),
+        ]
+        return extra.enumerated().map { i, s in
             Article(title: s.0, link: "\(host)ek-\(i)", source: outlets[(i + 2) % outlets.count],
                     time: nowMillis() - Int64(s.2) * 60_000, summary: s.0, image: images + s.1 + ".jpg")
         }
