@@ -33,7 +33,7 @@ internal object AlertPriority {
             """(?:ticaret anlaşması|made in eu|gümrük birliği|ab üyelik).{0,40}(?:askıya alındı|iptal edildi|yürürlüğe girdi)|""" +
             """(?:central bank|fed\b|ecb\b).{0,32}(?:cuts|raises|holds) (?:interest )?rates"""
     )
-    private val major = Regex(
+    internal val major = Regex(
         """(?:tbmm|meclis genel kurulu|anayasa mahkemesi|ysk|bm güvenlik konseyi).{0,60}(?:kabul edildi|iptal etti|karar verdi|onayladı)|""" +
             """erken seçim kararı|yaptırım paketi|anayasa değişikliği|askeri harekât|sınır ötesi operasyon|""" +
             """(?:uçağı|uçak|helikopteri?|jeti?) düştü|(?:uçağı|uçak).{0,40}(?:pistten çıktı|kaza kırıma uğradı|gövde üstü)|""" +
@@ -65,7 +65,7 @@ internal object AlertPriority {
     fun disaster(title: String) = disasterWords.containsMatchIn(Breaking.norm(title))
 
     // Money matters that reach nearly every household. Statements and plans count here, not only decisions.
-    private val publicTopic = Regex(
+    internal val publicTopic = Regex(
         """asgari ücret|emekli maaş|memur maaş|en düşük emekli|vergi|enflasyon|(?:faiz|politika faizi) karar|""" +
             """(?:akaryakıt|benzin|motorin|doğal ?gaz|elektrik|köprü ve otoyol)(?:\p{L}*)? (?:zam|indirim)"""
     )
@@ -104,6 +104,40 @@ internal object AlertPriority {
     private val routine = Regex("""etkisiz|haftalık|basın bilgilendirme|terörist|kaçak|yakalandı|gözaltı|tatbikat|anma|taziye|kutlama|tebrik""")
     fun official(title: String) = Breaking.norm(title).let { officialWords.containsMatchIn(it) && !routine.containsMatchIn(it) }
 
+    // A regulator's or ministry's own decision that changes something for many people ("BDDK, kredi kartlarında
+    // kullanılmayan limitlerin düşürülmesi kararını kaldırdı"), not its statements, plans, drafts or questions about them.
+    private val regulator = Regex(
+        """(?<!\p{L})(?:bddk|spk|epdk|btk|rtük|rekabet kurumu|gelir idaresi|sgk|ösym|yök|merkez bankası|tcmb|resmi gazete|""" +
+            """\p{L}+ bakanlığı)(?:['’]?\p{L}{0,5})?(?!\p{L})"""
+    )
+    private val publicMatter = Regex(
+        """kredi|kart|limit|taksit|mevduat|faiz|vergi|harç|kdv|ötv|zam|fiyat|ücret|emekli|maaş|asgari|kira|konut|""" +
+            """akaryakıt|benzin|motorin|elektrik|doğal ?gaz|ilaç|okul|sınav|tatil|ehliyet|pasaport|vize|trafik cezası|""" +
+            """sosyal medya|erişim|internet|prim|aidat|yatırımcı|borsa|döviz"""
+    )
+    private val ruled = Regex(
+        """yürürlükten kaldır|kaldırdı|kaldırıldı|yasakladı|yasaklandı|yasak getir|düzenleme|yeni karar|karar(?:ı|ını)? (?:aldı|verdi)|""" +
+            """sınır(?:lama)? getir|zorunlu hale|düşürdü|artırdı|indirdi|yükseltti|uzattı|uzatıldı|erteledi|ertelendi|iptal etti|""" +
+            """durdurdu|serbest bırak"""
+    )
+    private val unsettled = Regex(
+        """taslak|hazırl|çalışma|gündem|masada|gelecek|getirilecek|edilecek|olacak|planlan|sinyal|iddia|bekleniyor|ne zaman|""" +
+            """nasıl|ne olacak|(?<!\p{L})m[iıuü](?!\p{L})|\?"""
+    )
+    // What a decision did, not that there is one ("yeni düzenleme", "yeni dönem", "yeni karar" alone).
+    private val statedDecision = Regex(
+        """yürürlükten kaldır|kaldırdı|kaldırıldı|yasakladı|yasaklandı|yasak getir|sınır(?:lama)? getir|zorunlu hale|""" +
+            """düşürdü|düşürüldü|artırdı|artırıldı|indirdi|indirildi|yükseltti|uzattı|uzatıldı|erteledi|ertelendi|iptal etti|durdurdu"""
+    )
+
+    /** A regulator's decision whose headline says what changed; the alert prefers it to a vague one from the same story. */
+    fun statesRegulation(title: String) = regulation(title) && statedDecision.containsMatchIn(Breaking.norm(Breaking.cleanTitle(title)))
+
+    fun regulation(title: String) = Breaking.norm(Breaking.cleanTitle(title)).let {
+        regulator.containsMatchIn(it) && publicMatter.containsMatchIn(it) && ruled.containsMatchIn(it) &&
+            !unsettled.containsMatchIn(it) && !routine.containsMatchIn(it)
+    }
+
     /** A nationwide outage or a market crash is news, unlike the daily outage notices and market openings. */
     private val beyondFiller = Regex("""(?:türkiye|ülke) genelinde|ülke çapında|devre kesici|sert düş|çöktü""")
     fun overridesFiller(title: String) = beyondFiller.containsMatchIn(Breaking.norm(title))
@@ -132,9 +166,9 @@ internal object AlertPriority {
         if (settings.singleBreaking && count == 1 && Gundem.sourceCount(group) == 1 &&
             confirmed.any { Breaking.isMarked(it.title) && now - it.time <= 40 * 60_000L }) return confirmed
 
-        // An official announcement that three outlets carry within half an hour needn't wait for Google's front page.
+        // An official announcement, or a regulator's decision for the public, that three outlets carry within half an hour needn't wait for Google's front page.
         // A long or labelled headline still counts as one of the three; the alert uses a usable one.
-        val announced = group.filter { official(it.title) && now - it.time in 0..30 * 60_000L && Gundem.sourceKey(it).isNotEmpty() }
+        val announced = group.filter { (official(it.title) || regulation(it.title)) && now - it.time in 0..30 * 60_000L && Gundem.sourceKey(it).isNotEmpty() }
         if (Gundem.sourceCount(announced) >= 3 && reports.any { it in announced } &&
             announced.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 2)
             return reports.filter { it in announced } + announced.filterNot { it in reports }

@@ -48,6 +48,19 @@ class DigestReplayTest {
                 val after = choose(ranked, AppSettings(onboarded = true, notified = sent), now)
                 out.append("  (otobüs, İmamoğlu ve Yanardağ son dakika olarak gönderilmişse)\n")
                 after.forEach { out.append("  • ").append(it.line).append("   [").append(it.article.source).append("]\n") }
+                // As on a phone that got the noon digest from the same feeds, the way the phone keeps it.
+                if (ist.format(now).endsWith("21:00") || now == taken) {
+                    val noon = (day.clone() as java.util.Calendar).apply { set(java.util.Calendar.HOUR_OF_DAY, 12); set(java.util.Calendar.MINUTE, 0) }.timeInMillis
+                    if (noon < now) {
+                        val nr = Gundem.rank(front.filter { it.time == 0L || it.time <= noon }.filterNot { Gundem.filler(it.title) },
+                            outlets.filter { it.time <= noon }, noon)
+                        val first = choose(nr, AppSettings(onboarded = true), noon)
+                        val keys = first.flatMap { it.related }.flatMap(Breaking::alertKeys) + first.map { Breaking.norm(it.line) }
+                        val evening = choose(ranked, AppSettings(onboarded = true, digestSeen = keys.distinct(), lastDigestAt = noon), now)
+                        out.append("  (öğlen özetini almış telefon: ").append(first.joinToString(" | ") { it.line }).append(")\n")
+                        evening.forEach { out.append("  • ").append(it.line).append("   [").append(it.article.source).append("]\n") }
+                    }
+                }
                 out.append("  Gündem ilk 8: ").append(ranked.take(8).joinToString(" | ") { Breaking.cleanTitle(it.title) }).append('\n')
             }
             // Breaking alerts every 5 minutes around midday on the day the feeds were saved.
@@ -88,7 +101,7 @@ class DigestReplayTest {
             for (now in (taken - 48 * 3_600_000L..taken step 10 * 60_000L)) {
                 val o = outlets.filter { it.time <= now }
                 for (g in Breaking.candidates(emptyList(), o, emptyList(), AppSettings(onboarded = true), now)) {
-                    val line = Breaking.cleanTitle(g.first().title)
+                    val line = kotlinx.coroutines.runBlocking { Breaking.alertLine(g, Region.TURKIYE) }?.second ?: Breaking.cleanTitle(g.first().title)
                     if (g.none { Breaking.alertKeys(it).any(sent::contains) }) out.append("  ").append(ist.format(now)).append(": ").append(line).append('\n')
                     g.flatMapTo(sent, Breaking::alertKeys)
                 }
