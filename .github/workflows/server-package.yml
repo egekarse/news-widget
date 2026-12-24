@@ -1,0 +1,45 @@
+name: Server package
+# Tests and builds the breaking-news server, runs it in the same base image Cloud Run uses, and keeps the package on the
+# server-package branch, named by its SHA-256. It has no access to any cloud project. server/kur.sh installs the one in paket.sha256.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["server/src/main/**", "server/*.kts", "server/paket.*", "server/baslat.txt", ".github/workflows/server-package.yml",
+      "app/src/main/java/com/ege/newswidget/**"]
+permissions:
+  contents: write
+concurrency: { group: server-package }
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: gradle -p server test installDist --console=plain
+      - name: Pack
+        run: |
+          bash server/paket.sh /tmp/p.tar.gz; ls -l /tmp/p.tar.gz
+          echo "SUM=$(sha256sum /tmp/p.tar.gz | cut -c1-64)" | tee -a "$GITHUB_ENV"
+      - name: Run it as Cloud Run would
+        run: |
+          mkdir /tmp/app && tar -xzf /tmp/p.tar.gz -C /tmp/app
+          IMG=europe-west1-docker.pkg.dev/serverless-runtimes/google-22/runtimes/java21
+          docker pull -q $IMG; docker inspect -f '{{.Config.User}} | {{.Config.WorkingDir}} | {{.Config.Entrypoint}} | {{.Config.Env}}' $IMG
+          mapfile -t ARGS < <(grep -v '^#' server/baslat.txt)
+          IN=(--cpus=1 --memory=512m -v /tmp/app:/workspace:ro -w /workspace --entrypoint java)
+          docker run -d --name srv "${IN[@]}" -p 8080:8080 -e PROJECT=x -e BUCKET=x $IMG "${ARGS[@]}"; sleep 4
+          docker logs srv
+          test "$(curl -s -o /dev/null -w "%{http_code}" localhost:8080/)" = 404
+          mkdir -m 777 /tmp/out; docker run --rm "${IN[@]}" -v /tmp/out:/out $IMG "${ARGS[@]}" listen 1 40 /out
+          cat /tmp/out/rounds.tsv; cut -f1,4,8 /tmp/out/feeds.tsv
+          awk -F'\t' 'NR>1 && $6<100 {bad=1} END {exit bad}' /tmp/out/rounds.tsv
+      - name: Keep it on the server-package branch
+        run: |
+          git config user.name "Gozet CI"; git config user.email "ci@users.noreply.github.com"
+          PIN=$(cut -c1-64 server/paket.sha256)
+          git fetch -q origin server-package && git checkout -qf server-package || { git checkout -q --orphan server-package; git rm -rfq . ; }
+          if [ ! -f "$SUM.tar.gz" ]; then cp /tmp/p.tar.gz "$SUM.tar.gz"; git add "$SUM.tar.gz"; git commit -qm "Server package from ${GITHUB_SHA::7}"; git push -q origin server-package; fi
+          [ "$SUM" = "$PIN" ] || { echo "::error::server/paket.sha256 should be $SUM"; exit 1; }

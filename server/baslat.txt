@@ -1,0 +1,9 @@
+# java arguments of the service, one per line, relative to the unpacked package (kur.sh and the package workflow use them)
+-XX:+UseSerialGC
+-XX:MaxRAMPercentage=70
+-XX:TieredStopAtLevel=1
+-Dstdout.encoding=UTF-8
+-Dfile.encoding=UTF-8
+-cp
+lib/*
+com.ege.newswidget.MainKt

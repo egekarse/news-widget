@@ -58,3 +58,6 @@ java { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaV
 application { mainClass.set("com.ege.newswidget.MainKt")
     applicationDefaultJvmArgs = listOf("-Dstdout.encoding=UTF-8", "-Dfile.encoding=UTF-8", "-XX:+UseSerialGC", "-XX:MaxRAMPercentage=70", "-XX:TieredStopAtLevel=1") }
 tasks.test { useJUnit(); testLogging { events("failed"); showStandardStreams = true } }
+
+// Same source, same bytes: kur.sh installs a package only if its SHA-256 is the one in paket.sha256.
+tasks.withType<AbstractArchiveTask>().configureEach { isPreserveFileTimestamps = false; isReproducibleFileOrder = true }
