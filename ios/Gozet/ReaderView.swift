@@ -90,7 +90,7 @@ struct ReaderView: View {
             Spacer()
             if case .text(let blocks) = result {
                 button(speech.speaking ? "stop.circle" : "headphones", speech.speaking ? "reader.stop" : "reader.listen") {
-                    if !speech.speaking { model.record(story.lead, Interests.listen) }
+                    if !speech.speaking { model.record(story.lead, Interests.Signal.listen) }
                     speech.toggle(title: article.title, paragraphs: blocks.compactMap { if case .para(let t) = $0 { return t }; return nil })
                 }
             }
