@@ -377,6 +377,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        // Android's regex engine folds case differently from the JVM's: checks Turkish capitals on the device.
+        if (BuildConfig.DEBUG && intent?.getBooleanExtra("test_turkish_case", false) == true) {
+            TurkishCase.probes().forEach { (name, ok) -> android.util.Log.i("PulseTest", "turkish case ${if (ok) "ok" else "FAIL"} $name") }
+            android.util.Log.i("PulseTest", "turkish case done")
+        }
         // The player: an article read aloud in the background, with the bar at the bottom.
         if (intent?.getBooleanExtra("test_player", false) == true) {
             val a = Article("Merkez Bankası faiz kararını açıkladı", "https://example.com/test", "Test Haber", System.currentTimeMillis())

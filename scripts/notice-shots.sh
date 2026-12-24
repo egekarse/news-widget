@@ -26,3 +26,8 @@ adb shell wm size 720x1520; adb shell wm density 320
 take buyuk-yazi-dar-available yes available
 take buyuk-yazi-dar-ready yes ready
 ls -la shots
+adb shell wm size reset; adb shell wm density reset; adb shell settings put system font_scale 1.0
+adb logcat -c
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_turkish_case true >/dev/null
+sleep 10
+adb logcat -d | grep "turkish case" | tee shots/turkish-case.txt
