@@ -1,7 +1,7 @@
 import Foundation
 
 /// Android's SortMode, for search results.
-enum SearchSort: String, CaseIterable, Identifiable {
+enum SearchSort: String, Codable, CaseIterable, Identifiable {
     case relevant, popular, recent
     var id: String { rawValue }
 
@@ -38,7 +38,11 @@ extension Feeds {
     /// An outlet's last week from all its feeds, or from Google News for its site when they give nothing (Outlet.kt latest).
     static func latest(of name: String, _ r: Region) async throws -> [Article] {
         var urls = Set<String>()
-        let feeds = (outlets(r) + TRADE_FEEDS.values.flatMap { $0 }).filter { $0.name == name && urls.insert($0.url).inserted }
+        // Google News spells some outlets differently ("Sozcu.com.tr").
+        func key(_ n: String) -> String { Gundem.sourceKey(Article(title: "", link: "", source: n, time: 0)) }
+        let wanted = key(name)
+        let feeds = (outlets(r) + outlets(.kktc) + outlets(.world) + TRADE_FEEDS.values.flatMap { $0 })
+            .filter { ($0.name == name || key($0.name) == wanted) && urls.insert($0.url).inserted }
         let now = nowMillis()
         let lists: [[Article]?] = await withTaskGroup(of: [Article]?.self) { group in
             for p in feeds { group.addTask { try? await publisher(p) } }
@@ -53,7 +57,7 @@ extension Feeds {
             if let host = feeds.map({ siteScope($0) ?? outletHost($0.url) }).first(where: { !$0.isEmpty }) {
                 found = try await search(r, "site:" + host, window: "7d").filter { fromSite($0, host) }
             } else {
-                found = try await search(r, "\"" + name + "\"", window: "7d").filter { $0.source == name }
+                found = try await search(r, "\"" + name + "\"", window: "7d").filter { key($0.source) == wanted }
             }
         }
         let newest = distinctByLink(found).sorted { $0.time > $1.time }.prefix(100)

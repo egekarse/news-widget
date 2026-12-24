@@ -92,10 +92,42 @@ enum AlertPriority {
         return officialWords.matches(text) && !routine.matches(text)
     }
 
-    /// An official announcement that three outlets carry within half an hour needn't wait for more. A long or labelled
+    /// A regulator's or ministry's own decision that changes something for many people ("BDDK, kredi kartlarında
+    /// kullanılmayan limitlerin düşürülmesi kararını kaldırdı"), not its statements, plans, drafts or questions about them.
+    private static let regulator = Rx(
+        #"(?<!\p{L})(?:bddk|spk|epdk|btk|rtük|rekabet kurumu|gelir idaresi|sgk|ösym|yök|merkez bankası|tcmb|resmi gazete|"# +
+        #"\p{L}+ bakanlığı)(?:['’]?\p{L}{0,5})?(?!\p{L})"#)
+    private static let publicMatter = Rx(
+        #"kredi|kart|limit|taksit|mevduat|faiz|vergi|harç|kdv|ötv|zam|fiyat|ücret|emekli|maaş|asgari|kira|konut|"# +
+        #"akaryakıt|benzin|motorin|elektrik|doğal ?gaz|ilaç|okul|sınav|tatil|ehliyet|pasaport|vize|trafik cezası|"# +
+        #"sosyal medya|erişim|internet|prim|aidat|yatırımcı|borsa|döviz"#)
+    private static let ruled = Rx(
+        #"yürürlükten kaldır|kaldırdı|kaldırıldı|yasakladı|yasaklandı|yasak getir|düzenleme|yeni karar|karar(?:ı|ını)? (?:aldı|verdi)|"# +
+        #"sınır(?:lama)? getir|zorunlu hale|düşürdü|artırdı|indirdi|yükseltti|uzattı|uzatıldı|erteledi|ertelendi|iptal etti|"# +
+        #"durdurdu|serbest bırak"#)
+    private static let unsettled = Rx(
+        #"taslak|hazırl|çalışma|gündem|masada|gelecek|getirilecek|edilecek|olacak|planlan|sinyal|iddia|bekleniyor|ne zaman|"# +
+        #"nasıl|ne olacak|(?<!\p{L})m[iıuü](?!\p{L})|\?"#)
+    /// What a decision did, not that there is one ("yeni düzenleme", "yeni dönem", "yeni karar" alone).
+    private static let statedDecision = Rx(
+        #"yürürlükten kaldır|kaldırdı|kaldırıldı|yasakladı|yasaklandı|yasak getir|sınır(?:lama)? getir|zorunlu hale|"# +
+        #"düşürdü|düşürüldü|artırdı|artırıldı|indirdi|indirildi|yükseltti|uzattı|uzatıldı|erteledi|ertelendi|iptal etti|durdurdu"#)
+
+    static func regulation(_ title: String) -> Bool {
+        let text = Breaking.norm(Breaking.cleanTitle(title))
+        return regulator.matches(text) && publicMatter.matches(text) && ruled.matches(text) &&
+            !unsettled.matches(text) && !routine.matches(text)
+    }
+
+    /// A regulator's decision whose headline says what changed; the alert prefers it to a vague one from the same story.
+    static func statesRegulation(_ title: String) -> Bool {
+        regulation(title) && statedDecision.matches(Breaking.norm(Breaking.cleanTitle(title)))
+    }
+
+    /// An official announcement, or a regulator's decision for the public, that three outlets carry within half an hour needn't wait for more. A long or labelled
     /// headline still counts as one of the three; the alert uses a usable one.
     static func announced(_ items: [Article], now: Int64 = nowMillis()) -> [Article] {
-        let told = items.filter { official($0.title) && (0...30 * 60_000).contains(now - $0.time) && !Gundem.sourceKey($0).isEmpty }
+        let told = items.filter { (official($0.title) || regulation($0.title)) && (0...30 * 60_000).contains(now - $0.time) && !Gundem.sourceKey($0).isEmpty }
         guard Gundem.sourceCount(told) >= 3, Set(told.map { Breaking.words(Breaking.cleanTitle($0.title)) }).count >= 2,
               told.contains(where: { Breaking.usableLine($0.title) && Classify.of($0) == nil }) else { return [] }
         return told

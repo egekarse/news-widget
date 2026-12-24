@@ -75,6 +75,18 @@ enum StoreDemo {
 
     static var saved: [Article] { ["kitap", "uydu", "gol", "fener", "gunes"].compactMap { s in feed().first { $0.link == "\(host)\(s)-0" } } }
 
+    private static func first(_ slug: String) -> Article { feed().first { $0.link == "\(host)\(slug)-0" }! }
+
+    /// Opened before, so its card shows how a read story looks.
+    static var read: Set<String> { [first("gunes").link] }
+
+    static var notices: [Notice] {
+        func at(_ hours: Double) -> Date { Date().addingTimeInterval(-hours * 3600) }
+        func line(_ slug: String) -> Notice.Line { let a = first(slug); return .init(article: a, line: a.title) }
+        return [Notice(at: at(0.4), kind: .breaking, lines: [line("ruzgar")]), Notice(at: at(2.5), kind: .following, lines: [line("tren")]),
+                Notice(at: at(26), kind: .digest, lines: [line("uydu"), line("kitap"), line("sehir")])]
+    }
+
     static var readerStory: Story { Story(items: feed().filter { $0.link.contains("/ruzgar-") }) }
 
     static func text(_ link: String) -> ReadText? {

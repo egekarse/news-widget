@@ -36,11 +36,13 @@ enum Breaking {
         return !t.isEmpty && !bait.matches(t) && !Gundem.isFiller(t) && (!headline || !Gundem.vague(t))
     }
 
-    /// The line of an alert and the story it comes from: a public outcome first, then any headline that tells the news,
+    /// The line of an alert and the story it comes from: a public outcome first, then a regulator's headline that says what
+    /// changed, then any headline that tells the news,
     /// then a sentence of the summary. Nil when there is none.
     static func alertLine(_ items: [Article], _ language: String) -> Digest.Entry? {
         let usable = items.filter { usableLine($0.title) && !Gundem.foreign($0.title, language) }
-        if let a = usable.first(where: { Gundem.publicOutcome(cleanTitle($0.title)) }) ?? usable.first {
+        if let a = usable.first(where: { Gundem.publicOutcome(cleanTitle($0.title)) }) ??
+            usable.first(where: { AlertPriority.statesRegulation($0.title) }) ?? usable.first {
             return Digest.Entry(article: a, line: cleanTitle(a.title), related: items)
         }
         for a in items {

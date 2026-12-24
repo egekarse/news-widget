@@ -31,6 +31,7 @@ enum Alerts {
         let s = Store.load()
         guard s.hasAccepted else { return }
         Feeds.use(s)
+        let interests = s.personalize ? LocalFiles.interests : Interests()
         async let about = s.breaking ? followedPicks(s) : []
         guard let stories = try? await Feeds.gundem(s.home) else { return }
         let shown = StoryFilter(s).apply(stories)
@@ -53,7 +54,7 @@ enum Alerts {
                 await post(.init(article: st.lead, line: Breaking.cleanTitle(st.lead.title), related: st.items), kind: "following", word: word)
                 room -= 1
             }
-            if s.highlights, breaking == nil, followed.isEmpty, let entry = highlightPick(shown, language) { await post(entry, kind: "highlight") }
+            if s.highlights, breaking == nil, followed.isEmpty, let entry = highlightPick(shown, language, interests: interests) { await post(entry, kind: "highlight") }
         }
         if s.digest { await prepareDigest(shown, s) }
     }
@@ -119,15 +120,16 @@ enum Alerts {
     }
 
     /// The best story not yet sent in any notification, carried by several outlets in the last hours.
-    static func highlightPick(_ stories: [Story], _ language: String, now: Date = Date()) -> Digest.Entry? {
+    static func highlightPick(_ stories: [Story], _ language: String, now: Date = Date(), interests: Interests = Interests()) -> Digest.Entry? {
         let hour = Calendar.current.component(.hour, from: now)
         guard (9..<22).contains(hour) else { return nil }
         let today = Store.sent().filter { $0.kind == "highlight" && Calendar.current.isDate($0.at, inSameDayAs: now) }
         guard today.count < 3, today.allSatisfy({ now.timeIntervalSince($0.at) >= 2 * 3600 }) else { return nil }
         let at = Int64(now.timeIntervalSince1970 * 1000)
         return Digest.choose(stories, language: language, lastDigest: Store.digests().map(\.at).filter { $0 <= now }.max(), now: at,
-                             said: { Store.alreadySent($0, now: now) }).first { e in
-            Gundem.sourceCount(e.related) >= 3 && e.related.contains { (0...4 * 3_600_000).contains(at - $0.time) }
+                             said: { Store.alreadySent($0, now: now) }, interest: interests.score).first { e in
+            // One the reader would rather not see is skipped.
+            Gundem.sourceCount(e.related) >= 3 && interests.score(e.article) > -2 && e.related.contains { (0...4 * 3_600_000).contains(at - $0.time) }
         }
     }
 
@@ -147,6 +149,7 @@ enum Alerts {
         do {
             try await UNUserNotificationCenter.current().add(req)
             Store.remember(e.article, kind: kind, related: e.related)
+            await note(.init(at: Date(), kind: Notice.Kind(rawValue: kind) ?? .breaking, lines: [.init(article: e.article, line: e.line)]))
         } catch {}
     }
 
@@ -171,7 +174,16 @@ enum Alerts {
         do {
             try await UNUserNotificationCenter.current().add(req)
             Store.remember(Store.Bulletin(at: slot, entries: picked))
+            await note(.init(at: slot, kind: .digest, lines: picked.map { .init(article: $0.article, line: $0.line) }))
         } catch {}
+    }
+
+    /// Kept only when the phone may show notifications: the list is what the reader was sent.
+    private static func note(_ n: Notice) async {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        guard status == .authorized || status == .provisional else { return }
+        LocalFiles.notices = Notice.adding(n, to: LocalFiles.notices)
+        await MainActor.run { NotificationCenter.default.post(name: .gozetNotice, object: nil) }
     }
 
     private static func digestContent(_ picked: [Digest.Entry]) -> UNMutableNotificationContent {
@@ -198,6 +210,7 @@ enum Alerts {
 
     static func cancelDigest() {
         Store.forgetWaitingDigests()
+        LocalFiles.notices = LocalFiles.notices.filter { $0.at <= Date() }
         UNUserNotificationCenter.current().getPendingNotificationRequests { list in
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: list.map(\.identifier).filter { $0.hasPrefix("digest-") })
         }

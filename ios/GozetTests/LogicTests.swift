@@ -141,7 +141,7 @@ final class LogicTests: XCTestCase {
     func testSettingsSurviveNewAndUnknownFields() throws {
         let old = #"{"home":"SPAIN","topics":["SPORTS"],"breaking":false,"acceptedTerms":"2026-12-22","removed":1,"textScale":"bad"}"#
         let s = try JSONDecoder().decode(AppSettings.self, from: Data(old.utf8))
-        XCTAssertEqual(s.home, .spain)
+        XCTAssertEqual(s.home, .turkiye)
         XCTAssertEqual(s.topics, ["SPORTS"])
         XCTAssertFalse(s.breaking)
         XCTAssertTrue(s.digest)

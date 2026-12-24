@@ -1,6 +1,35 @@
 import SwiftUI
 import WidgetKit
 
+/// The screens opened over the four tabs.
+enum Route: Hashable {
+    /// `here` keeps a saved story in Gözet also when stories normally open in the browser.
+    case story(Story, here: Bool)
+    case outlet(String)
+    case notices
+    case settings(SettingsPage)
+}
+
+/// The panels that rise from the bottom.
+enum AppSheet: Identifiable {
+    case actions(Story)
+    /// The reader's own three dots: follow and hide only.
+    case more(Story)
+    case outlets(Story)
+    case follow(Article?)
+    case reading
+
+    var id: String {
+        switch self {
+        case .actions(let s): "actions" + s.id
+        case .more(let s): "more" + s.id
+        case .outlets(let s): "outlets" + s.id
+        case .follow(let a): "follow" + (a?.link ?? "")
+        case .reading: "reading"
+        }
+    }
+}
+
 /// Loaded screens and settings. One per app.
 @MainActor
 final class AppModel: ObservableObject {
@@ -9,41 +38,46 @@ final class AppModel: ObservableObject {
             guard settings != oldValue else { return }
             Store.save(settings)
             if settings.customOutlets != oldValue.customOutlets { Feeds.use(settings) }
-            if settings.topics != oldValue.topics || settings.countries != oldValue.countries ||
-                settings.internationalWorld != oldValue.internationalWorld || settings.customOutlets != oldValue.customOutlets {
+            if settings.topics != oldValue.topics || settings.internationalWorld != oldValue.internationalWorld ||
+                settings.customOutlets != oldValue.customOutlets {
                 feeds.removeAll()
                 raw.removeAll()
-            } else if settings.followed != oldValue.followed {
-                for k in feeds.keys where k.hasSuffix("|" + Topic.forYou) { feeds[k] = nil; raw[k] = nil }
+            } else if settings.followed != oldValue.followed || settings.personalize != oldValue.personalize {
+                feeds[Topic.forYou] = nil
+                raw[Topic.forYou] = nil
             }
             // Hiding an outlet or a word needs no download: the lists on screen are filtered again.
             if settings.muted != oldValue.muted || settings.mutedWords != oldValue.mutedWords { filterAgain() }
-            if settings.theme != oldValue.theme { applyTheme() }
-            if settings.offlineDaily != oldValue.offlineDaily { offlineDailyChanged() }
+            if settings.theme != oldValue.theme || settings.readerTheme != oldValue.readerTheme { applyTheme() }
             WidgetCenter.shared.reloadAllTimelines()
         }
     }
     @Published var feeds: [String: FeedState] = [:]
-    @Published var opened: Story?
     @Published var tab = Tab.news
+    /// The section open in Akış.
+    @Published var section = Topic.top
+    @Published var path: [Route] = [] {
+        didSet { if case .story? = path.last { readerOpen = true } else { readerOpen = false } }
+    }
+    @Published var sheet: AppSheet?
     @Published var saved: [Article] = LocalFiles.saved
-    @Published var daily: LocalFiles.Daily? = LocalFiles.daily
-    /// Texts on the phone, so the saved list can say which stories open without a connection.
-    @Published var ready: Set<String> = []
+    /// What Bana Özel learned. Only on the phone.
+    @Published private(set) var interests = LocalFiles.interests
+    /// Addresses of the stories opened lately; their headlines are paler in the lists.
+    @Published private(set) var read = Set(LocalFiles.opened)
+    @Published private(set) var notices: [Notice] = LocalFiles.notices
+    @Published private(set) var noticesSeen = AppGroup.defaults.object(forKey: "notices.seen") as? Date ?? .distantPast
+    /// Counts taps on the tab already open: its list goes back to the top.
+    @Published var topTaps = 0
     /// A short confirmation at the bottom of the screen.
     @Published var notice: String?
-    /// The story whose topic the reader is about to follow.
-    @Published var following: Article?
 
-    enum Tab: Hashable { case news, search, following, saved }
+    enum Tab: Hashable, CaseIterable { case news, search, saved, settings }
 
     /// Loaded lists before the reader's hidden outlets and words are taken out.
     private var raw: [String: [Story]] = [:]
-    /// Test hooks for CI screenshots, debug builds only (launch arguments, see tools/screenshots.sh):
-    /// -fresh forgets the settings; -demo skips the first-run screen and the permission question; -widget, -settings, -categories, -countries,
-    /// -legal and -reader open that screen; -topic ID starts on that section;
-    /// -outlet NAME opens that outlet's newest story.
-    @Published var debugScreen: String?
+    /// The story chosen for the top of each list when it was loaded, with its best headline first.
+    private var featured: [String: (id: Story.ID, story: Story)] = [:]
 
     enum FeedState: Equatable {
         case loading
@@ -60,13 +94,28 @@ final class AppModel: ObservableObject {
             s = AppSettings()
             s.acceptedTerms = AppSettings.termsVersion
             s.acceptedAt = Date()
-            if !args.contains("-keep") { LocalFiles.saved = []; LocalFiles.daily = nil; saved = []; daily = nil }
-            debugScreen = ["widget", "settings", "categories", "countries", "legal", "sources"].first { args.contains("-" + $0) }
+            if !args.contains("-keep") {
+                LocalFiles.saved = []; LocalFiles.notices = []; LocalFiles.opened = []; LocalFiles.interests = Interests()
+                saved = []; notices = []; read = []; interests = Interests()
+            }
             // -store shows invented stories (StoreDemo), here and in the widget.
             AppGroup.defaults.set(StoreDemo.on, forKey: StoreDemo.flag)
-            if StoreDemo.on { LocalFiles.saved = StoreDemo.saved; saved = StoreDemo.saved }
-            if args.contains("-tab-following") { s.followed = StoreDemo.on ? StoreDemo.followed : ["Merkez Bankası", "TÜBİTAK"]; tab = .following }
+            if StoreDemo.on {
+                LocalFiles.saved = StoreDemo.saved
+                saved = StoreDemo.saved
+                s.followed = StoreDemo.followed
+                notices = StoreDemo.notices
+                read = StoreDemo.read
+            }
+            // Debug launch arguments for CI pictures (tools/screenshots.sh).
+            if args.contains("-followed") { s.followed = StoreDemo.on ? StoreDemo.followed : ["Merkez Bankası", "TÜBİTAK"] }
             if args.contains("-tab-saved") { tab = .saved }
+            if args.contains("-tab-settings") || args.contains("-settings") { tab = .settings }
+            let pages: [(String, Route)] = [("-categories", .settings(.categories)), ("-sources", .settings(.sources)),
+                                            ("-notifications", .settings(.notifications)), ("-about", .settings(.about)),
+                                            ("-legal", .settings(.legal(LegalDoc.privacy.id))), ("-textsize", .settings(.textSize)),
+                                            ("-notices", .notices), ("-widget", .settings(.widgetPreview))]
+            path = pages.filter { args.contains($0.0) }.map(\.1)
             if args.contains("-search") { tab = .search }
             if args.contains("-black") { s.theme = .black }
             // -check runs a real background pass for followed words, also at night.
@@ -81,7 +130,7 @@ final class AppModel: ObservableObject {
         #endif
         settings = s
         Feeds.use(s)
-        refreshReady()
+        LocalFiles.removeDaily()
     }
 
     static var demo: Bool {
@@ -95,64 +144,104 @@ final class AppModel: ObservableObject {
     /// The screens of the menu, in order: Bana Özel, Gündem, Son haberler, then the reader's sections.
     var screens: [String] { [Topic.forYou, Topic.top, Topic.latest] + settings.topics.filter { Topic.of($0) != nil } }
 
-    func key(_ r: Region, _ topic: String) -> String { r.rawValue + "|" + topic }
-
     private var loads: [String: Task<Void, Never>] = [:]
     private var loadedAt: [String: Date] = [:]
 
     /// Swiping past a section cancels the view's task, so the download runs on its own and is shared.
-    func load(_ r: Region, _ topic: String, force: Bool = false) async {
-        let k = key(r, topic)
+    func load(_ topic: String, force: Bool = false) async {
         // News older than ten minutes is refreshed behind the list when the reader comes back to it.
-        if !force, case .stories = feeds[k], Date().timeIntervalSince(loadedAt[k] ?? .distantPast) < 600 { return }
-        if let running = loads[k] { await running.value; return }
-        if feeds[k] == nil || feeds[k] == .failed { feeds[k] = .loading }
-        let task = Task { await download(r, topic, key: k) }
-        loads[k] = task
+        if !force, case .stories = feeds[topic], Date().timeIntervalSince(loadedAt[topic] ?? .distantPast) < 600 {
+            if topic == Topic.forYou && forYouStale { rankForYou() }
+            return
+        }
+        if let running = loads[topic] { await running.value; return }
+        if feeds[topic] == nil || feeds[topic] == .failed { feeds[topic] = .loading }
+        let task = Task { await download(topic) }
+        loads[topic] = task
         await task.value
-        loads[k] = nil
+        loads[topic] = nil
     }
 
-    private func download(_ r: Region, _ topic: String, key k: String) async {
+    private func download(_ topic: String) async {
         let s = settings
         var found: [Story] = []
         for attempt in 0..<2 where found.isEmpty {
             // A phone that has just woken up often has no connection for a moment.
             if attempt > 0 { try? await Task.sleep(for: .seconds(2)) }
-            do { found = try await Self.fetch(r, topic, settings: s) } catch { Self.trace("\(k): \(error)") }
+            do {
+                if topic == Topic.forYou {
+                    let (pool, reached) = await Self.forYouPool(s)
+                    forYouPool = pool
+                    found = await Self.rank(pool, s, interests, read)
+                    // Everything read or hidden is an empty list, not a lost connection.
+                    if reached && found.isEmpty { break }
+                    if !reached { throw URLError(.cannotLoadFromNetwork) }
+                } else {
+                    found = try await Self.fetch(topic, settings: s)
+                }
+            } catch { Self.trace("\(topic): \(error)") }
         }
         // Settings changed meanwhile: these stories may not fit them any more.
         if s.topics != settings.topics || s.internationalWorld != settings.internationalWorld ||
-            s.customOutlets != settings.customOutlets || (topic == Topic.forYou && s.followed != settings.followed) {
-            await download(r, topic, key: k)
+            s.customOutlets != settings.customOutlets ||
+            (topic == Topic.forYou && (s.followed != settings.followed || s.personalize != settings.personalize)) {
+            await download(topic)
             return
         }
-        if found.isEmpty {
-            if case .stories = feeds[k] { return }
-            feeds[k] = .failed
+        if found.isEmpty && !(topic == Topic.forYou && (!forYouPool.isEmpty || !s.personalize)) {
+            if case .stories = feeds[topic] { return }
+            feeds[topic] = .failed
             return
         }
-        raw[k] = found
-        found = StoryFilter(settings).apply(found)
-        feeds[k] = .stories(found)
-        loadedAt[k] = Date()
-        if topic == Topic.top && r == s.home {
-            Store.saveSnapshot(.init(stories: found, updated: Date(), region: r, topic: topic))
-            WidgetCenter.shared.reloadAllTimelines()
-        }
+        if topic == Topic.forYou { forYouStale = false }
+        loadedAt[topic] = Date()
+        put(topic, found)
+        if topic == Topic.top { saveWidgetStories() }
     }
 
-    nonisolated static func fetch(_ r: Region, _ topic: String, settings: AppSettings) async throws -> [Story] {
+    /// Shows a loaded list: hidden outlets and words taken out, the story for the top chosen.
+    private func put(_ topic: String, _ stories: [Story]) {
+        raw[topic] = stories
+        let list = StoryFilter(settings).apply(stories)
+        featured[topic] = nil
+        if topic != Topic.latest, topic != Topic.forYou, let f = Gundem.featured(list) {
+            var items = f.items
+            if let best = Gundem.headline(items, Region.turkiye.params.lang), let i = items.firstIndex(of: best), i > 0 {
+                items.remove(at: i)
+                items.insert(best, at: 0)
+            }
+            featured[topic] = (f.id, Story(items: items))
+        }
+        feeds[topic] = .stories(list)
+    }
+
+    private func saveWidgetStories() {
+        guard case .stories(let list)? = feeds[Topic.top] else { return }
+        Store.saveSnapshot(.init(stories: list, updated: loadedAt[Topic.top] ?? Date(), region: .turkiye, topic: Topic.top))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// The list in the reader's order. The chosen story leads, except where the order is by time or Bana Özel's own.
+    func arranged(_ topic: String, _ list: [Story]) -> [Story] {
+        var out = settings.sort.order(list)
+        if settings.sort != .recent, let f = featured[topic], let i = out.firstIndex(where: { $0.id == f.id }) {
+            out.remove(at: i)
+            out.insert(f.story, at: 0)
+        }
+        return out
+    }
+
+    nonisolated static func fetch(_ topic: String, settings: AppSettings) async throws -> [Story] {
         switch topic {
         case Topic.top:
-            return try await Feeds.gundem(r)
-        case Topic.forYou:
-            return await forYou(r, settings: settings)
+            return try await Feeds.gundem(.turkiye)
+        case Topic.kktc:
+            return try await Feeds.gundem(.kktc)
         case Topic.latest:
-            return try await Feeds.fetchLatest(r).prefix(120).map { Story(items: [$0]) }
+            return try await Feeds.fetchLatest(.turkiye).prefix(120).map { Story(items: [$0]) }
         default:
             guard let t = Topic.of(topic) else { return [] }
-            let list = try await Feeds.fetchTopic(r, t, international: settings.internationalWorld)
+            let list = try await Feeds.fetchTopic(.turkiye, t, international: settings.internationalWorld)
             return group(Feeds.fresh(list))
         }
     }
@@ -165,42 +254,139 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Bana Özel: the sections the reader opens most, then the rest, with outlets they read first.
-    nonisolated static func forYou(_ r: Region, settings: AppSettings) async -> [Story] {
-        let reads = Store.readTopics()
-        let sources = Store.readSources()
-        let ordered = settings.topics.sorted { (reads[$0] ?? 0) > (reads[$1] ?? 0) }
-        async let mixed = Feeds.mix(r, topicIDs: Array(ordered.prefix(6)), count: 80) { !Gundem.isFiller($0.title) }
-        async let found = Feeds.searches(Array(settings.followed.prefix(8)), r, window: "2d")
-        let about = await found.flatMap { ($0.stories ?? []).prefix(8) }
-        let own = Set(settings.customOutlets.map(\.name))
-        let stories = group(Feeds.distinctByLink(await mixed + about))
-        func score(_ i: Int, _ st: Story) -> Double {
-            var n = Double(sources[Gundem.sourceKey(st.lead)] ?? 0) * 0.3 - Double(i) * 0.05
-            if own.contains(st.lead.source) { n += 1 }
-            // Followed topics come near the top, the newest first, without filling it.
-            if settings.followed.contains(where: { w in st.items.contains { Breaking.follows($0.title, w) } }) {
-                n += 3 - min(Double(max(0, nowMillis() - st.lead.time)) / 3_600_000, 48) * 0.1 + min(Double(i) * 0.05, 4)
+    // MARK: Bana Özel
+
+    private var forYouPool: [ForYou.Candidate] = []
+    /// A mark or a followed word changed what the list should hold; it is put in order again on the next visit.
+    private var forYouStale = false
+
+    /// Candidates from the followed words, the reader's sections and the outlets (ForYou.kt). With learning off, only from
+    /// the followed words. Also says whether anything could be reached.
+    nonisolated private static func forYouPool(_ s: AppSettings) async -> (pool: [ForYou.Candidate], reached: Bool) {
+        let own = Set(s.customOutlets.map(\.name))
+        async let found = Feeds.searches(Array(s.followed.prefix(8)), .turkiye, window: "2d")
+        var pool: [ForYou.Candidate] = []
+        var reached = !s.personalize && s.followed.isEmpty
+        if s.personalize {
+            async let outlets = try? Feeds.fetchLatest(.turkiye)
+            await withTaskGroup(of: [ForYou.Candidate]?.self) { group in
+                for id in s.topics {
+                    guard let t = Topic.of(id) else { continue }
+                    group.addTask {
+                        guard let list = try? await Feeds.fetchTopic(.turkiye, t, international: s.internationalWorld) else { return nil }
+                        return list.prefix(12).map { .init(article: $0, score: 2.5, why: "t:" + id) }
+                    }
+                }
+                for await part in group { if let part { reached = true; pool += part } }
             }
-            return n
+            if let list = await outlets {
+                reached = true
+                pool += list.prefix(60).map { .init(article: $0, score: own.contains($0.source) ? 3 : 0, why: "o") }
+            }
         }
-        return stories.enumerated().map { (score($0.offset, $0.element), $0.element) }.sorted { $0.0 > $1.0 }.map(\.1)
+        for (_, list) in await found {
+            guard let list else { continue }
+            reached = true
+            pool += list.prefix(8).map { .init(article: $0, score: 6, why: "k") }
+        }
+        return (pool.filter { !Gundem.isFiller($0.article.title) }, reached)
     }
 
-    func open(_ s: Story, topic: String?) {
-        Store.noteRead(s.lead, topic: topic)
-        opened = s
+    nonisolated private static func rank(_ pool: [ForYou.Candidate], _ s: AppSettings, _ interests: Interests, _ read: Set<String>) async -> [Story] {
+        await Task.detached(priority: .userInitiated) {
+            ForYou.rank(pool, filter: StoryFilter(s), read: read, followed: s.followed) { s.personalize ? interests.score($0) : 0 }
+        }.value
+    }
+
+    private func rankForYou() {
+        guard !forYouPool.isEmpty else { return }
+        forYouStale = false
+        Task {
+            let list = await Self.rank(forYouPool, settings, interests, read)
+            withAnimation { put(Topic.forYou, list) }
+        }
+    }
+
+    private static let files = DispatchQueue(label: "gozet.files", qos: .utility)
+
+    func record(_ a: Article, _ signal: Interests.Signal) {
+        guard settings.personalize else { return }
+        interests.record(a, signal)
+        saveInterests()
+    }
+
+    private func saveInterests() {
+        let value = interests
+        Self.files.async { LocalFiles.interests = value }
+    }
+
+    /// "Daha çok" or "Daha az"; the same choice again takes it back.
+    func rate(_ a: Article, _ r: Interests.Rating) {
+        let undo = interests.rating(a) == r
+        interests.rate(a, undo ? nil : r)
+        saveInterests()
+        forYouStale = true
+        if undo { return }
+        say(r == .more ? "rate.more_notice" : "rate.less_notice")
+        // "Daha az" should show at once.
+        if r == .less { rankForYou() }
+    }
+
+    func forgetReading() {
+        interests = Interests()
+        read = []
+        saveInterests()
+        Self.files.async { LocalFiles.opened = [] }
+        feeds[Topic.forYou] = nil
+    }
+
+    // MARK: Opening
+
+    func open(_ s: Story, here: Bool = false) {
+        record(s.lead, .open)
+        markRead(s.lead)
+        path.append(.story(s, here: here))
+    }
+
+    private func markRead(_ a: Article) {
+        guard !a.link.isEmpty, read.insert(a.link).inserted else { return }
+        Self.files.async { LocalFiles.opened = LocalFiles.opened + [a.link] }
+    }
+
+    func openOutlet(_ name: String) {
+        guard !name.isEmpty, path.last != .outlet(name) else { return }
+        path.append(.outlet(name))
+    }
+
+    func share(_ a: Article) {
+        guard let url = URL(string: a.link) else { return }
+        ShareSheet.present([url]) { [weak self] in self?.record(a, .share) }
+    }
+
+    // MARK: Notices
+
+    func refreshNotices() { notices = LocalFiles.notices }
+
+    /// Sent ones; a Günün Özeti waits for its hour.
+    var sentNotices: [Notice] { notices.filter { $0.at <= Date() } }
+    var hasNewNotices: Bool { sentNotices.contains { $0.at > noticesSeen } }
+
+    func seeNotices() {
+        noticesSeen = Date()
+        AppGroup.defaults.set(noticesSeen, forKey: "notices.seen")
+    }
+
+    func clearNotices() {
+        // A bulletin still waiting for its hour stays.
+        LocalFiles.notices = LocalFiles.notices.filter { $0.at > Date() }
+        refreshNotices()
     }
 
     // MARK: Hidden outlets and words
 
     private func filterAgain() {
-        let f = StoryFilter(settings)
-        for (k, list) in raw where feeds[k] != nil { feeds[k] = .stories(f.apply(list)) }
-        let k = key(settings.home, Topic.top)
-        if case .stories(let list)? = feeds[k] {
-            Store.saveSnapshot(.init(stories: list, updated: loadedAt[k] ?? Date(), region: settings.home, topic: Topic.top))
-        }
+        for (topic, list) in raw where feeds[topic] != nil { put(topic, list) }
+        saveWidgetStories()
     }
 
     func hide(_ outlet: String) {
@@ -218,15 +404,11 @@ final class AppModel: ObservableObject {
             say("saved.removed")
         } else {
             saved.insert(st.lead, at: 0)
+            record(st.lead, .save)
             say("saved.added")
         }
         LocalFiles.saved = saved
         fillSaved(st)
-    }
-
-    func removeSaved(at offsets: IndexSet) {
-        saved.remove(atOffsets: offsets)
-        LocalFiles.saved = saved
     }
 
     private var filling: Task<Void, Never>?
@@ -238,37 +420,17 @@ final class AppModel: ObservableObject {
             await before?.value
             let list = saved.map { a in story.flatMap { $0.lead.link == a.link ? $0 : nil } ?? Story(items: [a]) }
             await Offline.fill(list, home: settings.home)
-            refreshReady()
         }
-    }
-
-    func refreshReady() {
-        ready = Set((saved + (daily?.stories ?? [])).map(\.link).filter(TextCache.has))
     }
 
     /// When the app comes to the front.
     func resume() {
-        TextCache.cleanup(keep: (saved + (daily?.stories ?? [])).map(\.link))
+        TextCache.cleanup(keep: saved.map(\.link))
         fillSaved()
-        Task { await Offline.daily() }
+        refreshNotices()
     }
 
-    func dailyArrived() {
-        daily = LocalFiles.daily
-        refreshReady()
-    }
-
-    private func offlineDailyChanged() {
-        if settings.offlineDaily {
-            Task { await Offline.daily() }
-        } else {
-            LocalFiles.daily = nil
-            daily = nil
-        }
-        Offline.schedule()
-    }
-
-    // MARK: Notices and theme
+    // MARK: Messages and theme
 
     private var noticeTask: Task<Void, Never>?
 
@@ -283,15 +445,25 @@ final class AppModel: ObservableObject {
 
     /// Set on the windows, so sheets, alerts and Safari follow it too.
     func applyTheme() {
-        let style: UIUserInterfaceStyle = switch settings.theme {
+        var style: UIUserInterfaceStyle = switch settings.theme {
         case .system: .unspecified
         case .light: .light
         case .dark, .black: .dark
+        }
+        if readerOpen {
+            switch settings.readerTheme {
+            case .app: break
+            case .paper: style = .light
+            case .dark, .black: style = .dark
+            }
         }
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
             for w in scene.windows { w.overrideUserInterfaceStyle = style }
         }
     }
+
+    /// The story screen can have its own colours, status bar included.
+    var readerOpen = false { didSet { if readerOpen != oldValue { applyTheme() } } }
 
     private var rootReady = false
     private var waiting: Story?
@@ -299,7 +471,11 @@ final class AppModel: ObservableObject {
     /// A story from the widget or an alert can arrive while the app is still starting. Pushing it before the first
     /// screen is up leaves the window empty, so it waits (also behind the first-run screen).
     private func show(_ s: Story) {
-        if rootReady { tab = .news; following = nil; opened = s } else { waiting = s }
+        guard rootReady else { waiting = s; return }
+        tab = .news
+        sheet = nil
+        path = []
+        open(s)
     }
 
     /// CI only: seconds from the start of the process to the first screen, next to the screenshots.
@@ -327,12 +503,47 @@ final class AppModel: ObservableObject {
         #endif
     }
 
+    #if DEBUG
+    /// Debug launch arguments that need the lists or the pages to be there first, for CI pictures (tools/screenshots.sh).
+    func runArguments() async {
+        let args = ProcessInfo.processInfo.arguments
+        func after(_ n: String) -> String? { args.firstIndex(of: n).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
+        if let t = after("-topic") { section = t }
+        if let name = after("-outlet"),
+           let p = (PUBLISHERS.values.flatMap { $0 } + TRADE_FEEDS.values.flatMap { $0 }).first(where: { $0.name == name }),
+           let a = try? await Feeds.publisher(p).first {
+            open(Story(items: [a]))
+        }
+        if args.contains("-check") {
+            await Alerts.requestPermission()
+            await Alerts.check()
+        }
+        guard !Set(args).isDisjoint(with: ["-reader", "-alerts", "-menu", "-outlets"]) else { return }
+        for _ in 0..<120 {
+            if case .stories(let all)? = feeds[Topic.top], let first = arranged(Topic.top, all).first {
+                if args.contains("-alerts") { await Alerts.demo(all) }
+                if args.contains("-menu") { sheet = .actions(arranged(Topic.top, all).dropFirst().first ?? first) }
+                if args.contains("-outlets") { sheet = .outlets(all.first { $0.outletCount > 2 } ?? first) }
+                if args.contains("-reader") {
+                    let story = StoreDemo.on ? StoreDemo.readerStory : first
+                    open(story)
+                    try? await Task.sleep(for: .seconds(3))
+                    if args.contains("-aa") { sheet = .reading }
+                    if args.contains("-more") { sheet = .more(story) }
+                }
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+    }
+    #endif
+
     func rootAppeared() async {
         guard !rootReady else { return }
         Self.traceLaunch()
         try? await Task.sleep(for: .milliseconds(300))
         rootReady = true
-        if let s = waiting { waiting = nil; tab = .news; opened = s }
+        if let s = waiting { waiting = nil; show(s) }
     }
 
     /// gozet://article?link=…&title=…&source=…

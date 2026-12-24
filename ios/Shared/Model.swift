@@ -24,10 +24,6 @@ enum Region: String, CaseIterable, Codable, Hashable, Identifiable {
         }
     }
 
-    var label: String { NSLocalizedString("region_" + rawValue.lowercased(), comment: "") }
-
-    /// WORLD stays a feed namespace, never a country choice.
-    static let countries: [Region] = allCases.filter { $0 != .world }
 }
 
 struct Topic: Hashable, Identifiable {
@@ -38,6 +34,7 @@ struct Topic: Hashable, Identifiable {
 
     var label: String {
         if let keyword { return keyword }
+        if id == Topic.kktc { return NSLocalizedString("region_kktc", comment: "") }
         let key = "topic_" + id.replacingOccurrences(of: "s:", with: "").lowercased()
         return NSLocalizedString(key, comment: "")
     }
@@ -46,6 +43,8 @@ struct Topic: Hashable, Identifiable {
     static let top = "TOP"
     static let latest = "LATEST"
     static let world = "WORLD"
+    /// The news of KKTC's own outlets, as a section.
+    static let kktc = "KKTC"
 
     private static func q(_ en: String, _ tr: String, _ es: String, _ de: String, _ fr: String, _ it: String) -> [String: String] {
         ["en": en, "tr": tr, "es": es, "de": de, "fr": fr, "it": it]
@@ -78,6 +77,7 @@ struct Topic: Hashable, Identifiable {
         Topic(id: "s:logistics", queries: ["tr": "Lojistik", "en": "Logistics"]),
         Topic(id: "s:marketing", queries: ["tr": "Pazarlama", "en": "Marketing"]),
         Topic(id: "s:culture", queries: q("culture", "kültür sanat", "cultura", "Kultur", "culture", "cultura")),
+        Topic(id: kktc),
     ]
 
     /// Sections a reader can turn on and off (the fixed screens are always there).
@@ -130,6 +130,17 @@ struct Story: Hashable, Identifiable, Codable {
     var lead: Article { items[0] }
     var picture: String { items.first(where: { !$0.image.isEmpty })?.image ?? "" }
     var outletCount: Int { Set(items.map { Gundem.sourceKey($0) }).count }
+}
+
+/// "12 dk", "3 sa", "2 gün": short enough for a card's source line.
+func shortAgo(_ t: Int64, now: Int64 = nowMillis()) -> String {
+    guard t > 0 else { return "" }
+    let minutes = Int(max(0, now - t) / 60_000)
+    func s(_ key: String, _ n: Int) -> String { String(format: NSLocalizedString(key, comment: ""), n) }
+    if minutes < 1 { return NSLocalizedString("feed.now", comment: "") }
+    if minutes < 60 { return s("time.minutes", minutes) }
+    if minutes < 24 * 60 { return s("time.hours", minutes / 60) }
+    return s("time.days", minutes / (24 * 60))
 }
 
 func nowMillis() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }

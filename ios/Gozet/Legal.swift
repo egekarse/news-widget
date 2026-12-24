@@ -35,7 +35,7 @@ struct LegalView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 if doc != .iphone && doc != .imprint && doc != .request {
-                    NavigationLink { LegalView(doc: .iphone) } label: {
+                    NavigationLink(value: Route.settings(.legal(LegalDoc.iphone.id))) {
                         Label("legal.iphone_note", systemImage: "iphone")
                             .font(.subheadline.weight(.semibold))
                             .multilineTextAlignment(.leading)
@@ -133,6 +133,7 @@ struct WelcomeView: View {
             }
             .background(PageBackground().ignoresSafeArea())
             .navigationDestination(item: $reading) { LegalView(doc: $0) }
+            .navigationDestination(for: Route.self) { if case .settings(let p) = $0 { p.view } }
         }
         .tint(Color("AccentColor"))
         .interactiveDismissDisabled()

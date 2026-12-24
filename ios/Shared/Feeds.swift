@@ -9,8 +9,9 @@ enum Feeds {
 
     /// The reader's own outlets. Set before loading, in the app, the widget and background passes.
     static func use(_ s: AppSettings) {
-        let map = Dictionary(grouping: s.customOutlets, by: \.region).mapValues { $0.map { Publisher(name: $0.name, url: $0.url) } }
-        customLock.withLock { customByRegion = map }
+        // Türkiye is the only edition: an outlet the reader added is part of it, wherever it is from.
+        let own = s.customOutlets.map { Publisher(name: $0.name, url: $0.url) }
+        customLock.withLock { customByRegion = [.turkiye: own] }
     }
 
     static func outlets(_ r: Region) -> [Publisher] { (PUBLISHERS[r] ?? []) + customLock.withLock { customByRegion[r] ?? [] } }
@@ -88,6 +89,7 @@ enum Feeds {
     static func fetchTopic(_ r: Region, _ t: Topic, international: Bool = false) async throws -> [Article] {
         if t.id == Topic.world { return try await world(international: international) }
         if t.id == Topic.latest { return try await fetchLatest(r) }
+        if t.id == Topic.kktc { return try await gundem(.kktc).flatMap(\.items) }
         if r == .turkiye, TRADE_FEEDS[t.id] != nil { return try await sector(r, t) }
         return try await rss(googleURL(r, t), google: true)
     }
@@ -256,7 +258,7 @@ enum Feeds {
         if host.hasSuffix(".ct.tr") { return .kktc }
         let suffix = host.split(separator: ".").last.map(String.init) ?? ""
         if suffix == "uk" { return .uk }
-        return Region.countries.first { $0.params.gl.lowercased() == suffix }
+        return Region.allCases.first { $0 != .world && $0.params.gl.lowercased() == suffix }
     }
 
     /// "https://www.Reuters.com/world" as "reuters.com"; nil when it isn't a site address.

@@ -5,138 +5,169 @@ struct SearchView: View {
     @EnvironmentObject private var model: AppModel
     @State private var text = ""
     @State private var submitted = ""
-    @State private var region: Region = Store.load().home
     @State private var window = ""
     @State private var sort = SearchSort.relevant
-    @State private var path = NavigationPath()
+    @FocusState private var focused: Bool
 
-    private var countries: [Region] { model.settings.countries }
-    private var outlets: [Publisher] { Feeds.matching(text, in: Feeds.directory(region)) }
-
-    private var sortMenu: some View {
-        Menu {
-            Picker("search.sort", selection: $sort) {
-                Text("search.sort.relevant").tag(SearchSort.relevant)
-                Text("search.sort.popular").tag(SearchSort.popular)
-                Text("search.sort.recent").tag(SearchSort.recent)
-            }
-        } label: {
-            Image(systemName: "arrow.up.arrow.down")
-                .fontWeight(.semibold)
-                .foregroundStyle(sort == .relevant ? Color("Ink") : Color("AccentColor"))
-                .frame(width: 36, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("search.sort"))
-    }
+    private var outlets: [Publisher] { Feeds.matching(text, in: Feeds.directory(.turkiye)) }
+    private var follows: Bool { model.settings.followed.contains { Breaking.norm($0) == Breaking.norm(submitted) } }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            List {
-                if countries.count > 1 {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(countries) { r in Chip(title: r.label, on: r == region) { region = r } }
-                        }
-                    }
-                    .plainRow()
-                }
-                if submitted.isEmpty {
-                    if !outlets.isEmpty {
-                        Text("sources.title").font(.subheadline.weight(.semibold)).foregroundStyle(Color("AccentColor")).plainRow()
-                    } else {
-                        Text("search.press").foregroundStyle(Color("Ink").opacity(0.65)).plainRow()
-                    }
-                    ForEach(outlets, id: \.name) { OutletRow(name: $0.name, url: $0.url) { path.append(OutletPage(name: $0, region: region)) } }
-                } else {
-                    // The bar's own buttons are hidden while the search field is in use, so the order is set here.
-                    HStack(spacing: 14) {
-                        Picker("search.when", selection: $window) {
-                            Text("search.any").tag("")
-                            Text("search.day").tag("1d")
-                            Text("search.week").tag("7d")
-                        }
-                        .pickerStyle(.segmented)
-                        sortMenu
-                    }
-                    .plainRow()
-                    if let p = outlets.first(where: { Gundem.outletQuery($0.name) == Gundem.outletQuery(submitted) }) {
-                        OutletRow(name: p.name, url: p.url) { path.append(OutletPage(name: $0, region: region)) }
-                    }
-                    StoryResults(id: "\(region.rawValue)|\(window)|\(submitted)", sort: sort, empty: "search.none",
-                                 filter: StoryFilter(model.settings)) { [region, submitted, window] in
-                        try await Feeds.search(region, submitted, window: window.isEmpty ? nil : window)
-                    } open: { path.append($0) }
-                }
+        VStack(spacing: 0) {
+            HStack(spacing: 14) {
+                Logo()
+                field
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .contentMargins(.bottom, 24, for: .scrollContent)
-            .background(PageBackground().ignoresSafeArea())
-            .navigationTitle(Text("tab.search"))
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("search.prompt"))
-            .autocorrectionDisabled()
-            .onSubmit(of: .search) { submitted = text.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .onChange(of: text) { _, t in
-                if t.trimmingCharacters(in: .whitespacesAndNewlines) != submitted { submitted = "" }
-            }
-            .navigationDestination(for: Story.self) { ReaderView(story: $0, home: region) }
-            .navigationDestination(for: OutletPage.self) { page in
-                OutletView(page: page) { path.append($0) }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 50)
+            .hairline()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Color.clear.frame(height: 0).id("top")
+                        if submitted.isEmpty { directory } else { results }
+                    }
+                    .padding(.bottom, 16)
+                }
+                .scrollDismissesKeyboard(.immediately)
+                .onChange(of: model.topTaps) { _, _ in
+                    guard model.tab == .search else { return }
+                    withAnimation { proxy.scrollTo("top", anchor: .top) }
+                    if submitted.isEmpty { focused = true }
+                }
             }
         }
-        .onChange(of: countries) { _, list in if !list.contains(region) { region = list.first ?? .turkiye } }
         #if DEBUG
         .task {
-            // -search WORDS opens the results, for the store pictures.
+            // -search WORDS opens the results, for the pictures.
             let args = ProcessInfo.processInfo.arguments
             if text.isEmpty, let i = args.firstIndex(of: "-search"), i + 1 < args.count { text = args[i + 1]; submitted = text }
         }
         #endif
     }
-}
 
-struct OutletPage: Hashable {
-    let name: String
-    let region: Region
+    private var field: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .medium)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
+            TextField(text: $text, prompt: Text("search.prompt").foregroundColor(Color("Muted"))) { Text("search.prompt") }
+                .font(.system(size: 16))
+                .foregroundStyle(Color("Ink"))
+                .focused($focused)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onSubmit { submitted = text.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .onChange(of: text) { _, t in
+                    if t.trimmingCharacters(in: .whitespacesAndNewlines) != submitted { submitted = "" }
+                }
+                .accessibilityIdentifier("search")
+            if !text.isEmpty {
+                Button { text = ""; focused = true } label: {
+                    Image(systemName: "xmark").font(.system(size: 14, weight: .medium)).foregroundStyle(Color("Muted"))
+                        .frame(width: 32, height: 40).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("search.clear"))
+            }
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, text.isEmpty ? 12 : 6)
+        .frame(minHeight: 40)
+        .background(Color("Card"), in: RoundedRectangle(cornerRadius: 14))
+        .onTapGesture { focused = true }
+    }
+
+    @ViewBuilder private var directory: some View {
+        if outlets.isEmpty {
+            Text("search.press").typo(15, 21).foregroundStyle(Color("Muted")).multilineTextAlignment(.center)
+                .padding(.horizontal, 32).padding(.vertical, 40)
+        } else {
+            Text("sources.title").typo(13, 20, .medium).foregroundStyle(Color("Muted"))
+                .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading).padding(.horizontal, 16)
+                .accessibilityAddTraits(.isHeader)
+            LazyVStack(spacing: 0) { ForEach(outlets, id: \.name) { OutletRow(outlet: $0) } }
+        }
+    }
+
+    @ViewBuilder private var results: some View {
+        HStack(spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach([("", "search.any"), ("1d", "search.day"), ("7d", "search.week")], id: \.0) { value, name in
+                        Pill(title: NSLocalizedString(name, comment: ""), on: window == value) { window = value }
+                    }
+                }
+                .padding(.leading, 16)
+            }
+            SortMenu(order: $sort).padding(.trailing, 3)
+        }
+        .frame(minHeight: 56)
+        .hairline()
+        if !follows {
+            HStack(spacing: 12) {
+                Text(verbatim: String(format: NSLocalizedString("search.follow", comment: ""), submitted))
+                    .typo(15, 21, .medium).foregroundStyle(Color("Ink")).lineLimit(1)
+                Spacer(minLength: 0)
+                Button {
+                    model.settings.followed = AppSettings.adding(submitted, to: model.settings.followed)
+                    model.say("following.done")
+                } label: { Text("search.follow_button").typo(15, 21, .semibold).foregroundStyle(Color("AccentColor")).touch(10, 12) }
+                    .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 46)
+            RowLine()
+        }
+        if let p = outlets.first(where: { Gundem.outletQuery($0.name) == Gundem.outletQuery(submitted) }) { OutletRow(outlet: p) }
+        StoryResults(id: "\(window)|\(submitted)", sort: sort, empty: "search.none", filter: StoryFilter(model.settings)) { [submitted, window] in
+            try await Feeds.search(.turkiye, submitted, window: window.isEmpty ? nil : window)
+        }
+    }
 }
 
 /// One outlet's own stories, newest first. Opening a hidden outlet here doesn't unhide it.
-private struct OutletView: View {
+struct OutletView: View {
     @EnvironmentObject private var model: AppModel
-    let page: OutletPage
-    let open: (Story) -> Void
+    let name: String
 
     private var filter: StoryFilter {
         var s = model.settings
-        s.setMuted(page.name, false)
+        s.setMuted(name, false)
         return StoryFilter(s)
     }
 
     var body: some View {
-        List {
-            StoryResults(id: page.name, sort: .recent, empty: "search.outlet_none", filter: filter) {
-                try await Feeds.latest(of: page.name, page.region)
-            } open: { open($0) }
+        ScrollView {
+            StoryResults(id: name, sort: .recent, empty: "search.outlet_none", filter: filter) {
+                try await Feeds.latest(of: name, .turkiye)
+            }
+            .padding(.bottom, 16)
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
         .background(PageBackground().ignoresSafeArea())
-        .navigationTitle(Text(verbatim: page.name))
+        .navigationTitle(Text(verbatim: name))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !model.settings.isMuted(name) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button(role: .destructive) { model.hide(name) } label: {
+                            Label(String(format: NSLocalizedString("sources.hide", comment: ""), name), systemImage: "eye.slash")
+                        }
+                    } label: { Image(systemName: "ellipsis") }
+                        .accessibilityLabel(Text("common.more"))
+                }
+            }
+        }
     }
 }
 
-/// Rows of a list that loads its stories: loading, failed with a retry, nothing found, or the stories.
-private struct StoryResults: View {
+/// A list that loads its own stories: loading, failed with a retry, nothing found, or the cards.
+struct StoryResults: View {
     let id: String
     let sort: SearchSort
     let empty: LocalizedStringKey
     let filter: StoryFilter
+    var hero = false
     let load: () async throws -> [Article]
-    let open: (Story) -> Void
 
     private enum Loaded { case loading, failed, stories([Story]) }
     @State private var state = Loaded.loading
@@ -147,26 +178,14 @@ private struct StoryResults: View {
         Group {
             switch state {
             case .loading:
-                ProgressView().frame(maxWidth: .infinity).padding(.vertical, 24).plainRow()
+                ProgressView().frame(maxWidth: .infinity).padding(.vertical, 48)
             case .failed:
-                VStack(spacing: 12) {
-                    Text("feed.failed").font(.headline)
-                    Text("feed.failed.detail").font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    Button("feed.retry") { attempt += 1 }.buttonStyle(InkButton())
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 24)
-                .plainRow()
+                EmptyNote(icon: "wifi.exclamationmark", title: "feed.failed", detail: "feed.failed.detail") { attempt += 1 }
             case .stories(let all):
                 // Asked for by the reader, so a category they turned off doesn't hide these.
                 let shown = sort.order(filter.apply(all, categories: false))
-                if shown.isEmpty { Text(empty).foregroundStyle(Color("Ink").opacity(0.65)).plainRow() }
-                ForEach(shown) { st in
-                    Button { open(st) } label: { StoryRow(story: st) }
-                        .buttonStyle(.plain)
-                        .contextMenu { StoryActions(story: st) }
-                        .listRowBackground(Color.clear)
-                }
+                if shown.isEmpty { EmptyNote(icon: "magnifyingglass", title: empty) }
+                StoryList(stories: shown, hero: hero)
             }
         }
         .task(id: "\(id)#\(attempt)") {
@@ -185,46 +204,27 @@ private struct StoryResults: View {
 }
 
 private struct OutletRow: View {
-    let name: String
-    let url: String
-    let open: (String) -> Void
+    @EnvironmentObject private var model: AppModel
+    let outlet: Publisher
 
     private var icon: String {
-        let host = Feeds.siteScope(Publisher(name: name, url: url)) ?? Feeds.outletHost(url)
-        return Article(title: "", link: "https://" + host, source: name, time: 0).icon
+        let host = Feeds.siteScope(outlet) ?? Feeds.outletHost(outlet.url)
+        return Article(title: "", link: "https://" + host, source: outlet.name, time: 0).icon
     }
 
     var body: some View {
-        Button { open(name) } label: {
-            HStack(spacing: 12) {
-                Thumb(url: icon, icon: true)
-                Text(verbatim: name).foregroundStyle(Color("Ink"))
-                Spacer()
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color("Ink").opacity(0.35))
-                    .accessibilityHidden(true)
+        Button { model.openOutlet(outlet.name) } label: {
+            HStack(spacing: 14) {
+                OutletBadge(name: outlet.name, icon: icon, size: 28)
+                Text(verbatim: outlet.name).typo(16, 22, .medium).foregroundStyle(Color("Ink"))
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
             }
-            .frame(minHeight: 36)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
-    }
-}
-
-private struct Chip: View {
-    let title: String
-    let on: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title).font(.subheadline.weight(on ? .semibold : .regular))
-                .foregroundStyle(on ? Color("Paper") : Color("Ink"))
-                .padding(.horizontal, 14)
-                .frame(minHeight: 36)
-                .background(on ? Color("Ink") : Color("Card"), in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .overlay(alignment: .bottom) { RowLine() }
     }
 }

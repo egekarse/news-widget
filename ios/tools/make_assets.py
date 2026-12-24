@@ -38,6 +38,17 @@ def catalog(base: Path):
         "Paper": ("#FFFEFA", "#111317"),
         "Card": ("#F4F1EA", "#23262B"),
     }
+    if base.parent.name == "Gozet":
+        colors |= {
+            "Muted": ("#56514B", "#CAC4BD"),
+            "ReadTitle": ("#56514B", "#99938D"),
+            "Line": ("#DEDAD3", "#414349"),
+            "RowLine": ("#EEECE7", "#292B30"),
+            "Selected": ("#FFE6DC", "#47261F"),
+            "Chip": ("#EEEAE3", "#2B2E33"),
+            "Track": ("#E7E3DC", "#34373D"),
+            "Brand": ("#EB4E2D", "#EB4E2D"),
+        }
     for name, (light, dark) in colors.items():
         def comp(hexv):
             r, g, b = (int(hexv[i:i + 2], 16) / 255 for i in (1, 3, 5))
@@ -47,6 +58,8 @@ def catalog(base: Path):
         dark_entry["appearances"] = [{"appearance": "luminosity", "value": "dark"}]
         write_json(base / f"{name}.colorset", {"colors": [comp(light), dark_entry], **INFO})
 
+
+def wordmark(base: Path):
     wm = base / "Wordmark.imageset"
     wm.mkdir(parents=True, exist_ok=True)
     images = []
@@ -62,11 +75,68 @@ def catalog(base: Path):
     write_json(wm, {"images": images, **INFO})
 
 
+# Drawn for Gözet's own cards and reader; everything else in the app is an SF Symbol.
+THUMB = ("M7.7,10.7 L11.1,4.3 Q11.6,3.3 12.7,3.6 C14.2,4 15,5.3 14.7,6.8 L14.2,9.3 H18.3 C19.9,9.3 21,10.8 20.6,12.3 "
+         "L18.9,18.2 C18.5,19.6 17.4,20.4 16,20.4 H7.7ZM7.7,10.7H4.9Q3.4,10.7 3.4,12.2V18.9Q3.4,20.4 4.9,20.4H7.7")
+THUMB_FILLED = ("M8.9,10.7 L11.1,4.3 Q11.6,3.3 12.7,3.6 C14.2,4 15,5.3 14.7,6.8 L14.2,9.3 H18.3 C19.9,9.3 21,10.8 20.6,12.3 "
+                "L18.9,18.2 C18.5,19.6 17.4,20.4 16,20.4 H8.9Z")
+STROKE = 'fill="none" stroke="#000000" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"'
+UP = f'<path d="{THUMB}" {STROKE}/>'
+UP_FILLED = (f'<path d="{THUMB_FILLED}" fill="#000000" stroke="#000000" stroke-width="1.85" stroke-linejoin="round"/>'
+             '<rect x="2.5" y="9.8" width="3.9" height="11.5" rx="1.6" fill="#000000"/>')
+ICONS = {
+    "More": UP, "MoreFilled": UP_FILLED,
+    "Less": f'<g transform="rotate(180 12 12)">{UP}</g>', "LessFilled": f'<g transform="rotate(180 12 12)">{UP_FILLED}</g>',
+    "Sort": f'<path d="M4,7H20M4,12H15M4,17H10" {STROKE}/>',
+}
+
+
+def vector(base: Path, name: str, files: list, template=False):
+    """One vector drawing, or a light and a dark one."""
+    d = base / f"{name}.imageset"
+    d.mkdir(parents=True, exist_ok=True)
+    images = []
+    for i, svg in enumerate(files):
+        fname = f"{name.lower()}{'-dark' if i else ''}.pdf"
+        cairosvg.svg2pdf(bytestring=svg.encode(), write_to=str(d / fname))
+        e = {"filename": fname, "idiom": "universal"}
+        if i:
+            e["appearances"] = [{"appearance": "luminosity", "value": "dark"}]
+        images.append(e)
+    props = {"preserves-vector-representation": True}
+    if template:
+        props["template-rendering-intent"] = "template"
+    write_json(d, {"images": images, **INFO, "properties": props})
+
+
+def logo_parts():
+    """The G and the letters after it, so the letters can fold away while reading."""
+    g, letters = [], []
+    for src in ("gozet-lockup-light.svg", "gozet-lockup-dark.svg"):
+        svg = re.sub(r'<rect[^>]*/>', "", (BRAND / src).read_text(), count=1)
+        body = svg[svg.index(">") + 1:svg.rindex("</svg>")]
+        cut = body.index('<g fill="')
+        def page(x, w, inner):
+            # 0.4 points a unit: 24 points high in the top bar.
+            return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w * 0.4:.2f}" height="24" viewBox="{x} 36.5 {w} 60">{inner}</svg>')
+        g.append(page(21.6, 60.5, body[:cut]))
+        letters.append(page(82.1, 142.5, body[cut:]))
+    return g, letters
+
+
 def main():
     app = ROOT / "ios/Gozet/Assets.xcassets"
     widget = ROOT / "ios/GozetWidget/Assets.xcassets"
     catalog(app)
     catalog(widget)
+    wordmark(app)
+    wordmark(widget)
+    g, letters = logo_parts()
+    vector(app, "LogoG", g)
+    vector(app, "LogoLetters", letters)
+    for name, body in ICONS.items():
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">{body}</svg>'
+        vector(app, name, [svg], template=True)
     icon = app / "AppIcon.appiconset"
     icon.mkdir(parents=True, exist_ok=True)
     entries = []

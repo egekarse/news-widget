@@ -12,7 +12,7 @@ struct Provider: TimelineProvider {
             return
         }
         let s = Store.load()
-        let snap = Store.snapshot(s.widgetCountry, s.widgetTopic)
+        let snap = Store.snapshot(s.home, s.widgetTopic)
         completion(NewsEntry(date: .now, updated: snap?.updated, title: label(s), stories: Array(Self.shown(snap?.stories ?? [], s).prefix(Self.count(for: context.family))), thumbs: [:]))
     }
 
@@ -23,7 +23,7 @@ struct Provider: TimelineProvider {
             let count = Self.count(for: context.family)
             var stories: [Story] = []
             var updated: Date? = nil
-            let snap = Store.snapshot(s.widgetCountry, s.widgetTopic)
+            let snap = Store.snapshot(s.home, s.widgetTopic)
             if let snap, !snap.stories.isEmpty, Date().timeIntervalSince(snap.updated) < 600, snap.updated > Store.refreshAsked {
                 // The app or another widget has just loaded these: no second download.
                 stories = snap.stories
@@ -31,7 +31,7 @@ struct Provider: TimelineProvider {
             } else if let fetched = try? await Self.fetch(s), !fetched.isEmpty {
                 stories = fetched
                 updated = Date()
-                Store.saveSnapshot(.init(stories: stories, updated: Date(), region: s.widgetCountry, topic: s.widgetTopic))
+                Store.saveSnapshot(.init(stories: stories, updated: Date(), region: s.home, topic: s.widgetTopic))
             } else if let snap {
                 stories = snap.stories
                 updated = snap.updated
@@ -48,21 +48,22 @@ struct Provider: TimelineProvider {
     }
 
     private func label(_ s: AppSettings) -> String {
-        let section = Topic.of(s.widgetTopic)?.label ?? ""
-        return s.countries.count > 1 || s.widgetCountry != s.home ? "\(s.widgetCountry.label) · \(section)" : section
+        Topic.of(s.widgetTopic)?.label ?? ""
     }
 
     /// What the reader's choices leave, without an outlet's English headlines in the Türkiye widget.
     static func shown(_ stories: [Story], _ s: AppSettings) -> [Story] {
-        Gundem.inLanguage(StoryFilter(s).apply(stories), s.widgetCountry.params.lang)
+        Gundem.inLanguage(StoryFilter(s).apply(stories), s.home.params.lang)
     }
 
     static func fetch(_ s: AppSettings) async throws -> [Story] {
         let list: [Story]
         if s.widgetTopic == Topic.top {
-            list = try await Feeds.gundem(s.widgetCountry)
+            list = try await Feeds.gundem(s.home)
+        } else if s.widgetTopic == Topic.kktc {
+            list = try await Feeds.gundem(.kktc)
         } else if let t = Topic.of(s.widgetTopic) {
-            let articles = try await Feeds.fetchTopic(s.widgetCountry, t)
+            let articles = try await Feeds.fetchTopic(s.home, t)
             list = Feeds.onePerStory(Feeds.fresh(articles))
         } else {
             list = []

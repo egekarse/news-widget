@@ -1,173 +1,283 @@
 import AVFoundation
+import NaturalLanguage
 import SafariServices
 import SwiftUI
 
+/// The page and text colours of the story screen; "app" follows the theme.
+struct ReaderColors {
+    var page: Color? = nil
+    var ink = Color("Ink")
+    var muted = Color("Muted")
+    var line = Color("Line")
+
+    init(_ t: ReaderTheme) {
+        switch t {
+        case .app: break
+        case .paper:
+            page = Color(red: 0xF4 / 255, green: 0xEC / 255, blue: 0xD8 / 255)
+            ink = Color(red: 0x3B / 255, green: 0x2F / 255, blue: 0x2F / 255)
+            muted = ink.opacity(0.82)
+            line = ink.opacity(0.18)
+        case .dark: page = Color("Paper")
+        case .black: page = .black
+        }
+    }
+}
+
 struct ReaderView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.dismiss) private var dismiss
     let story: Story
-    let home: Region
     /// Saved stories always open here, also when stories normally open in the browser.
     var here = false
 
     @State private var shown: Article?
     @State private var result: ReadResult?
     @State private var safari: URL?
+    @State private var opened = Date()
     @StateObject private var speech = Speech()
     /// Follow the phone's own text size, then the app's setting on top.
-    @ScaledMetric(relativeTo: .title) private var titleSize = 26.0
-    @ScaledMetric(relativeTo: .body) private var bodySize = 18.0
+    @ScaledMetric(relativeTo: .body) private var titleSize = 26.0
+    @ScaledMetric(relativeTo: .body) private var bodySize = 17.0
 
     private var article: Article { shown ?? story.lead }
     private var scale: Double { model.settings.textScale }
+    private var colors: ReaderColors { ReaderColors(model.settings.readerTheme) }
+    private var design: Font.Design { model.settings.readerSerif ? .serif : .default }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(story.lead.title.isEmpty ? article.title : story.lead.title)
-                    .font(.system(size: titleSize * scale, weight: .bold, design: .serif))
-                    .foregroundStyle(Color("Ink"))
-                    .textSelection(.enabled)
-                meta
-                if let shown, shown.link != story.lead.link, !shown.source.isEmpty,
-                   Gundem.sourceKey(shown) != Gundem.sourceKey(story.lead) {
-                    Text(String(format: NSLocalizedString("reader.alternative", comment: ""), story.lead.source, shown.source))
-                        .font(.footnote)
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color("AccentColor").opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
-                }
-                content
-                if story.items.count > 1 { others }
-            }
-            .padding(20)
-            .frame(maxWidth: 720, alignment: .leading)
-            .frame(maxWidth: .infinity)
-        }
-        .background(PageBackground().ignoresSafeArea())
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                if case .text(let blocks) = result {
-                    Button {
-                        speech.toggle(title: article.title, paragraphs: blocks.compactMap { if case .para(let t) = $0 { return t }; return nil }, language: home.params.lang)
-                    } label: { Image(systemName: speech.speaking ? "stop.circle" : "headphones") }
-                        .accessibilityLabel(Text(speech.speaking ? LocalizedStringKey("reader.stop") : LocalizedStringKey("reader.listen")))
-                }
-                Button { safari = URL(string: article.link) } label: { Image(systemName: "safari") }
-                    .accessibilityLabel(Text("reader.open_site"))
-                Button { model.toggleSaved(story) } label: { Image(systemName: model.isSaved(story.lead) ? "bookmark.fill" : "bookmark") }
-                    .accessibilityLabel(Text(model.isSaved(story.lead) ? LocalizedStringKey("saved.remove") : LocalizedStringKey("saved.save")))
-                Menu {
-                    StoryActions(story: story.with(article), inReader: true)
-                    Picker("reader.text_size", selection: $model.settings.textScale) {
-                        Text("size.small").tag(0.88)
-                        Text("size.normal").tag(1.0)
-                        Text("size.large").tag(1.15)
-                        Text("size.huge").tag(1.3)
+        VStack(spacing: 0) {
+            topRow
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    headline
+                    meta.padding(.top, 8)
+                    if let shown, shown.link != story.lead.link, !shown.source.isEmpty,
+                       Gundem.sourceKey(shown) != Gundem.sourceKey(story.lead) {
+                        Text(String(format: NSLocalizedString("reader.alternative", comment: ""), story.lead.source, shown.source))
+                            .typo(13, 18)
+                            .foregroundStyle(colors.muted)
+                            .padding(.top, 10)
                     }
-                    .pickerStyle(.menu)
-                } label: { Image(systemName: "ellipsis.circle") }
-                    .accessibilityLabel(Text("common.more"))
+                    content.padding(.top, 12)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 28)
+                .frame(maxWidth: 720, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
+            bottomRow
         }
-        .toolbar(.hidden, for: .tabBar)
+        .background { page.ignoresSafeArea() }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $safari) { SafariView(url: $0).ignoresSafeArea() }
-        .task(id: story.id) {
-            let browser = model.settings.openInBrowser && !here
-            if browser, !GoogleLinks.isGoogle(story.lead.link) {
-                safari = URL(string: story.lead.link)
-            }
-            let (a, r): (Article, ReadResult)
-            if let kept = TextCache.get(story.lead.link) {
-                (a, r) = kept
-            } else {
-                (a, r) = await Reader.loadBest(story.lead, alternatives: Array(story.items.dropFirst()), home: home)
-                if case .text(let blocks) = r {
-                    TextCache.put(story.lead.link, shown: a, blocks)
-                    model.refreshReady()
+        .task(id: story.id) { await load() }
+        .onAppear { opened = Date() }
+        .onDisappear {
+            speech.stop()
+            let seconds = Date().timeIntervalSince(opened)
+            if seconds >= 40 { model.record(story.lead, .read) } else if seconds < 5 { model.record(story.lead, .backOut) }
+        }
+    }
+
+    @ViewBuilder private var page: some View { if let p = colors.page { p } else { PageBackground() } }
+
+    // MARK: Rows above and below
+
+    private var topRow: some View {
+        HStack(spacing: 0) {
+            button("chevron.left", "common.back") { dismiss() }.accessibilityIdentifier("back")
+            Spacer()
+            if case .text(let blocks) = result {
+                button(speech.speaking ? "stop.circle" : "headphones", speech.speaking ? "reader.stop" : "reader.listen") {
+                    if !speech.speaking { model.record(story.lead, Interests.listen) }
+                    speech.toggle(title: article.title, paragraphs: blocks.compactMap { if case .para(let t) = $0 { return t }; return nil })
                 }
             }
-            shown = a
-            result = r
-            if browser, safari == nil, GoogleLinks.isGoogle(story.lead.link) { safari = URL(string: a.link) }
+            Button { openSite() } label: { icon("arrow.up.right.square") }
+                .accessibilityLabel(Text(siteLabel))
+                .accessibilityIdentifier("site")
+            Button { model.sheet = .reading } label: {
+                Text(verbatim: "Aa").font(.system(size: 18, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text("reader.settings"))
+            .accessibilityIdentifier("reading")
+            button("ellipsis", "common.more") { model.sheet = .more(story.with(article)) }.accessibilityIdentifier("more")
         }
-        .onDisappear { speech.stop() }
+        .buttonStyle(.plain)
+        .foregroundStyle(colors.ink)
+        // The arrow and the dots end on the text's own edges.
+        .padding(.horizontal, 7)
+        .frame(height: 50)
+    }
+
+    private func button(_ name: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) { icon(name) }.accessibilityLabel(Text(label))
+    }
+
+    private func icon(_ name: String) -> some View {
+        Image(systemName: name).font(.system(size: 19, weight: .medium)).frame(width: 44, height: 44).contentShape(Rectangle())
+    }
+
+    private var bottomRow: some View {
+        let rating = model.interests.rating(story.lead)
+        let saved = model.isSaved(story.lead)
+        return HStack(spacing: 0) {
+            if model.settings.personalize {
+                cell("rate.more", on: rating == .more) { Image(rating == .more ? "MoreFilled" : "More").resizable() } action: { model.rate(story.lead, .more) }
+                cell("rate.less", on: rating == .less) { Image(rating == .less ? "LessFilled" : "Less").resizable() } action: { model.rate(story.lead, .less) }
+            }
+            cell("saved.save", on: saved) {
+                Image(systemName: saved ? "bookmark.fill" : "bookmark").font(.system(size: 19, weight: .medium))
+            } action: { model.toggleSaved(story) }
+            cell("common.share", on: false) {
+                Image(systemName: "square.and.arrow.up").font(.system(size: 19, weight: .medium))
+            } action: { model.share(story.with(article).lead) }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 8)
+        .frame(height: 58, alignment: .top)
+        .overlay(alignment: .top) { Rectangle().fill(colors.line).frame(height: 1) }
+    }
+
+    private func cell(_ name: LocalizedStringKey, on: Bool, @ViewBuilder icon: () -> some View, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                icon().frame(width: 24, height: 24).foregroundStyle(on ? Color("AccentColor") : colors.ink)
+                Text(name).font(.system(size: 11, weight: .medium)).foregroundStyle(on ? Color("AccentColor") : colors.muted).lineLimit(1)
+            }
+            .padding(.top, 9)
+            .frame(maxWidth: .infinity)
+            .frame(height: 58, alignment: .top)
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private var siteLabel: String {
+        let name = article.source
+        return name.isEmpty ? NSLocalizedString("reader.site", comment: "") : String(format: NSLocalizedString("reader.open_site", comment: ""), name)
+    }
+
+    private func openSite() { safari = URL(string: article.link) }
+
+    // MARK: The story
+
+    private var headline: some View {
+        let size = titleSize * scale
+        return Text(verbatim: story.lead.title.isEmpty ? article.title : story.lead.title)
+            .font(.system(size: size, weight: .bold, design: design))
+            .tracking(-0.008 * size)
+            .lineSpacing(size * (34.0 / 26 - 1.193))
+            .foregroundStyle(colors.ink)
+            .textSelection(.enabled)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, 8)
+    }
+
+    private var facts: String {
+        var parts: [String] = []
+        if story.lead.time > 0 { parts.append(shortAgo(story.lead.time)) }
+        if case .text(let b) = result {
+            let words = b.reduce(0) { if case .para(let t) = $1 { return $0 + t.split(separator: " ").count }; return $0 }
+            parts.append(String(format: NSLocalizedString("reader.minutes", comment: ""), max(1, words / 200)))
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var meta: some View {
-        HStack(spacing: 6) {
-            Text(article.source.isEmpty ? story.lead.source : article.source).fontWeight(.semibold)
-            if story.lead.time > 0 { Text("·"); Text(timeAgo(story.lead.time)) }
-            if case .text(let b) = result {
-                let words = b.reduce(0) { if case .para(let t) = $1 { return $0 + t.split(separator: " ").count }; return $0 }
-                Text("·")
-                Text(String(format: NSLocalizedString("reader.minutes", comment: ""), max(1, words / 200)))
-            }
+        HStack(spacing: 8) {
+            OutletName(article: article.source.isEmpty ? story.lead : article).layoutPriority(-1)
+            if !facts.isEmpty { Text(verbatim: facts).typo(12.5, 20).foregroundStyle(colors.muted).fixedSize() }
+            if story.outletCount > 1 { MoreOutlets(count: story.outletCount - 1) { model.sheet = .outlets(story) } }
         }
-        .font(.footnote)
-        .foregroundStyle(Color("Ink").opacity(0.65))
+        .frame(minHeight: 20)
+    }
+
+    private func paragraph(_ t: String) -> some View {
+        let size = bodySize * scale
+        return Text(verbatim: t)
+            .font(.system(size: size, design: design))
+            .lineSpacing(size * (27.0 / 17 - 1.193))
+            .foregroundStyle(colors.ink)
+            .textSelection(.enabled)
     }
 
     @ViewBuilder private var content: some View {
         switch result {
         case nil:
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 ForEach(0..<6, id: \.self) { i in
                     RoundedRectangle(cornerRadius: 4).frame(height: 14).frame(maxWidth: i % 3 == 2 ? 220 : .infinity)
                 }
             }
-            .foregroundStyle(Color("Ink").opacity(0.07))
+            .foregroundStyle(colors.ink.opacity(0.07))
+            .accessibilityElement()
             .accessibilityLabel(Text("feed.loading"))
         case .text(let blocks)?:
-            ForEach(Array(blocks.enumerated()), id: \.offset) { _, b in
-                switch b {
-                case .para(let t):
-                    Text(t)
-                        .font(.system(size: bodySize * scale, design: .serif))
-                        .lineSpacing(5)
-                        .foregroundStyle(Color("Ink"))
-                        .textSelection(.enabled)
-                case .img(let u):
-                    AsyncImage(url: URL(string: u)) { phase in
-                        if let image = phase.image { image.resizable().scaledToFit() }
-                        // Without a connection the text stands alone, with no grey boxes.
-                        else if phase.error == nil { Color("Ink").opacity(0.06).frame(height: 180) }
+            VStack(alignment: .leading, spacing: 16) {
+                ForEach(Array(blocks.enumerated()), id: \.offset) { _, b in
+                    switch b {
+                    case .para(let t): paragraph(t)
+                    case .img(let u): if !model.settings.readerTextOnly { StoryPicture(url: u) }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .accessibilityHidden(true)
                 }
             }
         case .paywalled?, .unavailable?:
-            VStack(alignment: .leading, spacing: 14) {
-                if !article.summary.isEmpty {
-                    Text(article.summary).font(.system(size: bodySize * scale, design: .serif)).foregroundStyle(Color("Ink"))
-                }
+            VStack(alignment: .leading, spacing: 16) {
+                if !article.summary.isEmpty { paragraph(article.summary) }
                 Text(result == .paywalled ? LocalizedStringKey("reader.paywall") : LocalizedStringKey("reader.unavailable"))
-                    .font(.callout)
-                    .foregroundStyle(Color("Ink").opacity(0.7))
-                Button { safari = URL(string: article.link) } label: {
-                    Label("reader.open_site", systemImage: "safari").frame(maxWidth: .infinity)
+                    .typo(14.5, 21)
+                    .foregroundStyle(colors.muted)
+                Button { openSite() } label: {
+                    Label(siteLabel, systemImage: "arrow.up.right.square").lineLimit(1).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(InkButton())
             }
         }
     }
 
-    private var others: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Divider().padding(.vertical, 8)
-            Text("reader.other_outlets").font(.headline).foregroundStyle(Color("Ink"))
-            ForEach(story.items.dropFirst(), id: \.link) { a in
-                Button { safari = URL(string: a.link) } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(a.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
-                        Text(a.source).font(.caption).foregroundStyle(Color("Ink").opacity(0.6))
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
+    private func load() async {
+        let browser = model.settings.openInBrowser && !here
+        if browser, !GoogleLinks.isGoogle(story.lead.link) { safari = URL(string: story.lead.link) }
+        let (a, r): (Article, ReadResult)
+        if let kept = TextCache.get(story.lead.link) {
+            (a, r) = kept
+        } else {
+            (a, r) = await Reader.loadBest(story.lead, alternatives: Array(story.items.dropFirst()), home: .turkiye)
+            if case .text(let blocks) = r { TextCache.put(story.lead.link, shown: a, blocks) }
+        }
+        shown = a
+        result = r
+        if browser, safari == nil, GoogleLinks.isGoogle(story.lead.link) { safari = URL(string: a.link) }
+    }
+}
+
+/// A picture in the text, at its own shape. Without a connection the text stands alone, with no grey boxes.
+private struct StoryPicture: View {
+    let url: String
+    @State private var image: UIImage?
+    @State private var failed = false
+
+    init(url: String) {
+        self.url = url
+        _image = State(initialValue: Pictures.ready(url, 1200))
+    }
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFit()
+            } else if !failed {
+                Color("Card").aspectRatio(16 / 9, contentMode: .fit)
             }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .accessibilityHidden(true)
+        .task {
+            guard image == nil else { return }
+            image = await Pictures.load(url, 1200)
+            failed = image == nil
         }
     }
 }
@@ -209,13 +319,15 @@ final class Speech: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         synth.delegate = self
     }
 
-    func toggle(title: String, paragraphs: [String], language: String) {
+    func toggle(title: String, paragraphs: [String]) {
         if speaking { stop(); return }
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
         try? AVAudioSession.sharedInstance().setActive(true)
-        let voice = AVSpeechSynthesisVoice(language: language == "tr" ? "tr-TR" : language)
-        for text in [title] + paragraphs {
-            let u = AVSpeechUtterance(string: text)
+        // World stories can be in another language.
+        let text = NLLanguageRecognizer.dominantLanguage(for: ([title] + paragraphs.prefix(3)).joined(separator: " "))?.rawValue ?? "tr"
+        let voice = AVSpeechSynthesisVoice(language: text == "tr" ? "tr-TR" : text) ?? AVSpeechSynthesisVoice(language: "tr-TR")
+        for part in [title] + paragraphs {
+            let u = AVSpeechUtterance(string: part)
             u.voice = voice
             u.postUtteranceDelay = 0.25
             synth.speak(u)

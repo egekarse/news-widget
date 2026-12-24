@@ -1,16 +1,14 @@
 import SwiftUI
 
-/// Android's "Ülkeler ve kaynaklar": which outlets the news comes from, and outlets the reader adds.
+/// Android's "Kaynaklar": which outlets the news comes from, and outlets the reader adds.
 struct SourcesView: View {
     @EnvironmentObject private var model: AppModel
     @State private var query = ""
 
-    private var countries: [Region] { model.settings.countries }
+    private var general: [String] { names(Feeds.outlets(.turkiye)) }
 
-    /// Topic outlets are Turkish ones, except World.
     private var sectors: [Topic] {
-        let local = countries.contains(.turkiye)
-        let list = Topic.presets.filter { TRADE_FEEDS[$0.id] != nil && (local || $0.id == Topic.world) }
+        let list = Topic.presets.filter { TRADE_FEEDS[$0.id] != nil }
         return list.filter { model.settings.topics.contains($0.id) } + list.filter { !model.settings.topics.contains($0.id) }
     }
 
@@ -25,7 +23,7 @@ struct SourcesView: View {
 
     private var matches: [String] {
         let q = Gundem.outletQuery(query)
-        let all = countries.flatMap(Feeds.outlets) + sectors.flatMap { TRADE_FEEDS[$0.id] ?? [] }
+        let all = Feeds.outlets(.turkiye) + Feeds.outlets(.kktc) + sectors.flatMap { TRADE_FEEDS[$0.id] ?? [] }
         return names(all).filter { Gundem.outletQuery($0).contains(q) }
     }
 
@@ -49,15 +47,19 @@ struct SourcesView: View {
                         }
                     }
                     Section {
-                        ForEach(countries) { r in OutletGroup(title: r.label, names: names(Feeds.outlets(r))) }
-                    } header: { Text("settings.countries") } footer: { Text("sources.footer") }
+                        OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: general)
+                        if model.settings.topics.contains(Topic.kktc), let t = Topic.of(Topic.kktc) {
+                            OutletGroup(title: t.label, names: names(Feeds.outlets(.kktc)))
+                        }
+                        Toggle("settings.world_international", isOn: $model.settings.internationalWorld)
+                    } footer: { Text("sources.footer") }
                     Section("sources.sectors") {
                         ForEach(sectors) { t in OutletGroup(title: t.label, names: outlets(t)) }
                     }
                     if !model.settings.customOutlets.isEmpty {
                         Section("sources.yours") {
                             ForEach(model.settings.customOutlets) { o in
-                                LabeledContent(o.name, value: o.region.label)
+                                Text(o.name)
                             }
                             .onDelete { model.settings.customOutlets.remove(atOffsets: $0) }
                         }
@@ -102,11 +104,8 @@ private struct OutletGroup: View {
 private struct AddOutletSection: View {
     @EnvironmentObject private var model: AppModel
     @State private var site = ""
-    @State private var region: Region?
     @State private var busy = false
     @State private var note: String?
-
-    private var country: Region { region ?? Feeds.suggestedRegion(site) ?? model.settings.home }
 
     var body: some View {
         Section {
@@ -116,9 +115,6 @@ private struct AddOutletSection: View {
                 .keyboardType(.URL)
                 .submitLabel(.done)
                 .onSubmit(add)
-            Picker("countries.home_of", selection: Binding(get: { country }, set: { region = $0 })) {
-                ForEach(Region.countries) { Text($0.label).tag($0) }
-            }
             Button(action: add) {
                 HStack {
                     Text("sources.add")
@@ -132,7 +128,8 @@ private struct AddOutletSection: View {
 
     private func add() {
         guard !busy, Feeds.typedHost(site) != nil else { return }
-        let (input, r) = (site, country)
+        // The feed is looked for in the site's own country; the outlet's stories go with the rest.
+        let (input, r) = (site, Feeds.suggestedRegion(site) ?? .turkiye)
         busy = true
         note = nil
         Task {
@@ -141,10 +138,8 @@ private struct AddOutletSection: View {
             guard let p else { note = NSLocalizedString("sources.not_found", comment: ""); return }
             let o = CustomOutlet(region: r, name: p.name, url: p.url)
             model.settings.customOutlets = model.settings.customOutlets.filter { $0.id != o.id } + [o]
-            if !model.settings.countries.contains(r) { model.settings.countries.append(r) }
             note = String(format: NSLocalizedString("sources.added", comment: ""), p.name)
             site = ""
-            region = nil
         }
     }
 }

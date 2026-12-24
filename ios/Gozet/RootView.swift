@@ -1,19 +1,35 @@
 import SwiftUI
 import WidgetKit
 
-/// The feed, the followed topics and the saved stories.
+/// The four tabs, with stories, outlets, notifications and settings pages opening over them.
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    /// A tab is built on its first visit and then keeps its place.
+    @State private var visited: Set<AppModel.Tab> = []
 
     var body: some View {
-        TabView(selection: $model.tab) {
-            NewsView().tabItem { Label("tab.news", systemImage: "newspaper") }.tag(AppModel.Tab.news)
-            SearchView().tabItem { Label("tab.search", systemImage: "magnifyingglass") }.tag(AppModel.Tab.search)
-            FollowingView().tabItem { Label("tab.following", systemImage: "bell") }.tag(AppModel.Tab.following)
-            SavedView().tabItem { Label("tab.saved", systemImage: "bookmark") }.tag(AppModel.Tab.saved)
+        NavigationStack(path: $model.path) {
+            VStack(spacing: 0) {
+                ZStack {
+                    ForEach(AppModel.Tab.allCases, id: \.self) { tab in
+                        if tab == model.tab || visited.contains(tab) {
+                            screen(tab)
+                                .opacity(tab == model.tab ? 1 : 0)
+                                .allowsHitTesting(tab == model.tab)
+                                .accessibilityHidden(tab != model.tab)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                BottomBar()
+            }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            .background(PageBackground().ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Route.self, destination: page)
         }
         .tint(Color("AccentColor"))
-        .sheet(item: $model.following) { FollowSheet(article: $0).environmentObject(model) }
+        .sheet(item: $model.sheet) { SheetView(sheet: $0).environmentObject(model).environment(\.blackPage, model.settings.theme == .black) }
         .overlay(alignment: .bottom) {
             if let notice = model.notice {
                 Text(notice)
@@ -24,155 +40,124 @@ struct RootView: View {
                     .padding(.vertical, 12)
                     .background(Color("Ink"), in: RoundedRectangle(cornerRadius: 14))
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 72)
+                    .padding(.bottom, 70)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
         }
         .animation(.easeOut(duration: 0.2), value: model.notice)
         .onChange(of: model.notice) { _, n in if let n { AccessibilityNotification.Announcement(n).post() } }
+        .onChange(of: model.tab, initial: true) { _, t in visited.insert(t) }
+        .task { await model.rootAppeared() }
+        #if DEBUG
+        .task { await model.runArguments() }
+        #endif
+    }
+
+    @ViewBuilder private func screen(_ tab: AppModel.Tab) -> some View {
+        switch tab {
+        case .news: NewsView()
+        case .search: SearchView()
+        case .saved: SavedView()
+        case .settings: SettingsView()
+        }
+    }
+
+    @ViewBuilder private func page(_ route: Route) -> some View {
+        switch route {
+        case .story(let s, let here): ReaderView(story: s, here: here)
+        case .outlet(let name): OutletView(name: name)
+        case .notices: NoticesView()
+        case .settings(let p): p.view
+        }
     }
 }
 
-struct NewsView: View {
-    #if DEBUG
-    @MainActor private static var argumentsUsed = false
-    #endif
+/// Swiping from the left edge goes back also where Gözet draws its own top row.
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+
+    public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool { viewControllers.count > 1 }
+}
+
+/// Four equal cells on a flat bar. Tapping the open tab again takes its list to the top.
+struct BottomBar: View {
     @EnvironmentObject private var model: AppModel
-    @State private var screen = Topic.top
-    @State private var region: Region = Store.load().home
-    @State private var showSettings = false
+
+    private let tabs: [(AppModel.Tab, LocalizedStringKey, String)] = [
+        (.news, "tab.news", "newspaper"), (.search, "tab.search", "magnifyingglass"),
+        (.saved, "tab.saved", "bookmark"), (.settings, "settings.title", "slider.horizontal.3"),
+    ]
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                TopicBar(screens: model.screens, selection: $screen)
-                TabView(selection: $screen) {
-                    ForEach(model.screens, id: \.self) { topic in
-                        FeedView(region: region, topic: topic).tag(topic)
+        HStack(spacing: 0) {
+            ForEach(tabs, id: \.0) { tab, name, icon in
+                let on = model.tab == tab
+                Button {
+                    if on { model.topTaps += 1 } else { model.tab = tab }
+                } label: {
+                    VStack(spacing: 2) {
+                        Image(systemName: icon)
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(on ? Color("AccentColor") : Color("Muted"))
+                            .frame(width: 56, height: 28)
+                            .background(on ? Color("Selected") : .clear, in: Capsule())
+                        Text(name)
+                            .font(.system(size: 11, weight: on ? .semibold : .medium))
+                            .foregroundStyle(on ? Color("Ink") : Color("Muted"))
+                            .lineLimit(1)
+                            .frame(height: 16)
                     }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 54)
+                    .contentShape(Rectangle())
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .ignoresSafeArea(edges: .bottom)
-            }
-            .background(PageBackground().ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Image("Wordmark").resizable().scaledToFit().frame(height: 24)
-                        .accessibilityLabel("Gözet")
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    if model.settings.countries.count > 1 {
-                        Menu {
-                            Picker("menu.country", selection: $region) {
-                                ForEach(model.settings.countries) { Text($0.label).tag($0) }
-                            }
-                        } label: {
-                            Label(region.label, systemImage: "globe").labelStyle(.titleAndIcon).font(.subheadline.weight(.semibold))
-                        }
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
-                        .accessibilityLabel(Text("settings.title"))
-                }
-            }
-            .navigationDestination(item: $model.opened) { story in
-                ReaderView(story: story, home: region)
-            }
-            .sheet(isPresented: $showSettings) { SettingsView().environmentObject(model) }
-            #if DEBUG
-            .sheet(item: Binding(get: { model.debugScreen.map(DebugScreen.init) }, set: { model.debugScreen = $0?.id })) { d in
-                Group {
-                    switch d.id {
-                    case "settings": SettingsView()
-                    case "categories": NavigationStack { CategoriesView() }
-                    case "countries": NavigationStack { CountriesView() }
-                    case "legal": NavigationStack { LegalView(doc: .privacy) }
-                    case "sources": NavigationStack { SourcesView() }
-                    default: WidgetPreviewScreen()
-                    }
-                }
-                .environmentObject(model)
-            }
-            .task {
-                // Coming back from the reader runs this again: the arguments count once.
-                guard !Self.argumentsUsed else { return }
-                Self.argumentsUsed = true
-                let args = ProcessInfo.processInfo.arguments
-                if let i = args.firstIndex(of: "-topic"), i + 1 < args.count { screen = args[i + 1] }
-                if let i = args.firstIndex(of: "-outlet"), i + 1 < args.count,
-                   let p = (PUBLISHERS.values.flatMap { $0 } + TRADE_FEEDS.values.flatMap { $0 }).first(where: { $0.name == args[i + 1] }),
-                   let a = try? await Feeds.publisher(p).first {
-                    model.open(Story(items: [a]), topic: nil)
-                }
-                if args.contains("-check") {
-                    await Alerts.requestPermission()
-                    await Alerts.check()
-                }
-                if StoreDemo.on && args.contains("-reader") { model.open(StoreDemo.readerStory, topic: nil); return }
-                guard args.contains("-reader") || args.contains("-alerts") else { return }
-                for _ in 0..<120 {
-                    if case .stories(let s)? = model.feeds[model.key(region, Topic.top)], let first = s.first {
-                        if args.contains("-alerts") { await Alerts.demo(s) } else { model.open(first, topic: nil) }
-                        return
-                    }
-                    try? await Task.sleep(for: .milliseconds(500))
-                }
-            }
-            #endif
-            .task { await model.rootAppeared() }
-            // A story from an alert or the widget comes in front of the settings.
-            .onChange(of: model.opened) { _, s in if s != nil { showSettings = false } }
-            .onChange(of: model.settings.countries) { _, list in
-                if !list.contains(region) { region = list.first ?? .turkiye }
-            }
-            .onChange(of: model.screens) { _, list in
-                if !list.contains(screen) { screen = Topic.top }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityShowsLargeContentViewer { Label(name, systemImage: icon) }
             }
         }
+        .padding(.horizontal, 8)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isTabBar)
+        .hairline(.top)
+        .background(Color("Card").ignoresSafeArea(edges: .bottom))
     }
 }
 
-/// The sections as a scrolling row with the selected one underlined.
-struct TopicBar: View {
-    let screens: [String]
-    @Binding var selection: String
+/// Pages under Ayarlar and the ones other screens open straight away.
+enum SettingsPage: Hashable {
+    case categories, sources, notifications, followed, hidden, theme, textSize, openIn, widget, about, licenses
+    case legal(String)
+    #if DEBUG
+    case widgetPreview
+    #endif
 
-    var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 18) {
-                    ForEach(screens, id: \.self) { id in
-                        Button {
-                            withAnimation(.easeOut(duration: 0.2)) { selection = id }
-                        } label: {
-                            VStack(spacing: 6) {
-                                Text(Topic.of(id)?.label ?? id)
-                                    .font(.subheadline.weight(selection == id ? .semibold : .regular))
-                                    .foregroundStyle(selection == id ? Color("Ink") : Color("Ink").opacity(0.6))
-                                Capsule().fill(selection == id ? Color("AccentColor") : .clear).frame(height: 3)
-                            }
-                            .fixedSize()
-                            .frame(minHeight: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .id(id)
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
-            .onChange(of: selection) { _, id in withAnimation { proxy.scrollTo(id, anchor: .center) } }
+    @ViewBuilder @MainActor var view: some View {
+        switch self {
+        case .categories: CategoriesView()
+        case .sources: SourcesView()
+        case .notifications: NotificationSettings()
+        case .followed: WordsView(kind: .followed)
+        case .hidden: WordsView(kind: .hidden)
+        case .theme: ThemePage()
+        case .textSize: TextSizePage()
+        case .openIn: OpenInPage()
+        case .widget: WidgetPage()
+        case .about: AboutPage()
+        case .licenses: LicensesView()
+        case .legal(let id): LegalView(doc: LegalDoc.all.first { $0.id == id } ?? .privacy)
+        #if DEBUG
+        case .widgetPreview: WidgetPreviewScreen()
+        #endif
         }
-        .background(PageBackground())
-        .overlay(alignment: .bottom) { Divider() }
     }
 }
 
 #if DEBUG
-struct DebugScreen: Identifiable { let id: String }
-
 /// Draws the Home Screen widget in its three sizes with today's headlines, for CI screenshots.
 struct WidgetPreviewScreen: View {
     @State private var entry: NewsEntry?
@@ -199,8 +184,7 @@ struct WidgetPreviewScreen: View {
         }
         .background(Color.gray.opacity(0.3))
         .task {
-            let s = Store.load()
-            let stories = (try? await Feeds.gundem(s.home)) ?? []
+            let stories = (try? await Feeds.gundem(.turkiye)) ?? []
             let thumbs = await WidgetImages.thumbs(for: Array(stories.prefix(5)))
             entry = NewsEntry(date: .now, updated: .now, title: "Gündem", stories: stories, thumbs: thumbs)
         }

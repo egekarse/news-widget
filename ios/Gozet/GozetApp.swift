@@ -1,4 +1,3 @@
-import BackgroundTasks
 import SwiftUI
 import UserNotifications
 
@@ -16,7 +15,6 @@ struct GozetApp: App {
                         .task {
                             if !AppModel.demo { await Alerts.requestPermission() }
                             Alerts.schedule()
-                            Offline.schedule()
                             model.resume()
                         }
                 } else {
@@ -26,7 +24,7 @@ struct GozetApp: App {
             .environmentObject(model)
             .environment(\.blackPage, model.settings.theme == .black)
             .onAppear { model.applyTheme() }
-            .onReceive(NotificationCenter.default.publisher(for: .gozetDaily)) { _ in model.dailyArrived() }
+            .onReceive(NotificationCenter.default.publisher(for: .gozetNotice)) { _ in model.refreshNotices() }
             .onOpenURL { model.handle($0) }
             .onReceive(NotificationCenter.default.publisher(for: .gozetOpen)) { _ in
                 if let url = AppDelegate.pending { AppDelegate.pending = nil; model.handle(url) }
@@ -38,8 +36,7 @@ struct GozetApp: App {
                 if p == .active, model.settings.hasAccepted { model.resume() }
                 if p == .background {
                     Alerts.schedule()
-                    Offline.schedule()
-                    if model.settings.digest, case .stories(let s)? = model.feeds[model.key(model.settings.home, Topic.top)] {
+                    if model.settings.digest, case .stories(let s)? = model.feeds[Topic.top] {
                         Task { await Alerts.prepareDigest(s, model.settings) }
                     }
                 }
@@ -50,6 +47,7 @@ struct GozetApp: App {
 
 extension Notification.Name {
     static let gozetOpen = Notification.Name("gozet.open")
+    static let gozetNotice = Notification.Name("gozet.notice")
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
@@ -57,7 +55,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     func application(_ app: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Alerts.register()
-        Offline.register()
         UNUserNotificationCenter.current().delegate = self
         return true
     }

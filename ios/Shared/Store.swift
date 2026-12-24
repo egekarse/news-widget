@@ -6,6 +6,11 @@ enum AppGroup {
     static let defaults: UserDefaults = UserDefaults(suiteName: id) ?? .standard
 }
 
+/// The colours of the story screen; "app" follows the theme.
+enum ReaderTheme: String, Codable, CaseIterable {
+    case app, paper, dark, black
+}
+
 enum AppTheme: String, Codable, CaseIterable {
     case system, light, dark, black
 }
@@ -19,14 +24,20 @@ struct CustomOutlet: Codable, Hashable, Identifiable {
 }
 
 struct AppSettings: Codable, Equatable {
-    var home: Region = .turkiye
-    /// Country tabs, the home country first.
-    var countries: [Region] = [.turkiye]
+    /// The only edition. The countries an older version kept are not read.
+    var home: Region { .turkiye }
     /// Sections shown after Gündem and Son haberler.
     var topics: [String] = ["WORLD", "s:economy", "s:politics", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS"]
     var internationalWorld = false
     var textScale: Double = 1.0
     var openInBrowser = false
+    var readerSerif = true
+    var readerTheme: ReaderTheme = .app
+    /// Reading mode: the text without pictures.
+    var readerTextOnly = false
+    var sort: SearchSort = .relevant
+    /// Bana Özel learns from what the reader opens. Off, it shows only the followed words.
+    var personalize = true
     var theme: AppTheme = .system
 
     /// Outlets turned off, by name.
@@ -36,8 +47,6 @@ struct AppSettings: Codable, Equatable {
     /// Followed names and topics: their own screen, a place in Bana Özel, and alerts.
     var followed: [String] = []
     var customOutlets: [CustomOutlet] = []
-    /// Downloads the day's top stories on Wi-Fi.
-    var offlineDaily = false
 
     var breaking = true
     var digest = true
@@ -49,7 +58,6 @@ struct AppSettings: Codable, Equatable {
     var acceptedTerms: String? = nil
     var acceptedAt: Date? = nil
 
-    var widgetCountry: Region = .turkiye
     var widgetTopic: String = Topic.top
 
     static let termsVersion = "2026-12-22"
@@ -62,18 +70,19 @@ struct AppSettings: Codable, Equatable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func v<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
-        home = v(.home, home); countries = v(.countries, countries); topics = v(.topics, topics)
+        topics = v(.topics, topics)
         internationalWorld = v(.internationalWorld, internationalWorld)
         textScale = v(.textScale, textScale); openInBrowser = v(.openInBrowser, openInBrowser)
-        theme = v(.theme, theme)
+        theme = v(.theme, theme); sort = v(.sort, sort); personalize = v(.personalize, personalize)
+        readerSerif = v(.readerSerif, readerSerif); readerTheme = v(.readerTheme, readerTheme)
+        readerTextOnly = v(.readerTextOnly, readerTextOnly)
         muted = v(.muted, muted); mutedWords = v(.mutedWords, mutedWords); followed = v(.followed, followed)
-        customOutlets = v(.customOutlets, customOutlets); offlineDaily = v(.offlineDaily, offlineDaily)
+        customOutlets = v(.customOutlets, customOutlets)
         breaking = v(.breaking, breaking); digest = v(.digest, digest); highlights = v(.highlights, highlights)
         quietNights = v(.quietNights, quietNights)
         acceptedTerms = try? c.decodeIfPresent(String.self, forKey: .acceptedTerms)
         acceptedAt = try? c.decodeIfPresent(Date.self, forKey: .acceptedAt)
-        widgetCountry = v(.widgetCountry, widgetCountry); widgetTopic = v(.widgetTopic, widgetTopic)
-        if countries.isEmpty { countries = [home] }
+        widgetTopic = v(.widgetTopic, widgetTopic)
     }
 
     /// Topics used to filter sports and showbiz everywhere.
@@ -179,27 +188,6 @@ enum Store {
     static var refreshAsked: Date {
         get { AppGroup.defaults.object(forKey: "widget.refresh") as? Date ?? .distantPast }
         set { AppGroup.defaults.set(newValue, forKey: "widget.refresh") }
-    }
-
-    // MARK: Reading history (for Bana Özel; on the phone only)
-
-    static func noteRead(_ a: Article, topic: String?) {
-        var sources = AppGroup.defaults.dictionary(forKey: "read.sources") as? [String: Int] ?? [:]
-        let key = Gundem.sourceKey(a)
-        if !key.isEmpty { sources[key, default: 0] += 1 }
-        AppGroup.defaults.set(sources, forKey: "read.sources")
-        if let topic, !["TOP", "LATEST", "FORYOU"].contains(topic) {
-            var topics = AppGroup.defaults.dictionary(forKey: "read.topics") as? [String: Int] ?? [:]
-            topics[topic, default: 0] += 1
-            AppGroup.defaults.set(topics, forKey: "read.topics")
-        }
-    }
-
-    static func readTopics() -> [String: Int] { AppGroup.defaults.dictionary(forKey: "read.topics") as? [String: Int] ?? [:] }
-    static func readSources() -> [String: Int] { AppGroup.defaults.dictionary(forKey: "read.sources") as? [String: Int] ?? [:] }
-
-    static func clearHistory() {
-        for k in ["read.sources", "read.topics"] { AppGroup.defaults.removeObject(forKey: k) }
     }
 
     // MARK: Alert history, shared by breaking news, highlights and the digest

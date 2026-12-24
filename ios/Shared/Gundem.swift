@@ -116,6 +116,32 @@ enum Gundem {
         Set(stories.map(sourceKey)).filter { !$0.isEmpty }.count
     }
 
+    /// The headline that says the news best: not vague, not in another language.
+    static func headline(_ group: [Article], _ language: String) -> Article? {
+        func cost(_ a: Article) -> Int {
+            let wrong = (foreign(a.title, language) ? 20 : 0) + (vague(a.title) ? 10 : 0)
+            return wrong + (publicOutcome(a.title) ? -4 : 0) + (a.summary.isEmpty ? 1 : 0) +
+                (a.time == 0 ? 1 : 0) + (Breaking.cleanTitle(a.title) != a.title ? 2 : 0)
+        }
+        return group.map { (cost($0), $0) }.min { $0.0 < $1.0 }?.1
+    }
+
+    /// The story at the top of a list: the one most outlets wrote about in the last two hours (three at least), else in the
+    /// last day (two at least), the newest on a tie. Nil when none qualifies: the list keeps its own first story.
+    /// Nobody's reading is counted, so this is never called "most read".
+    static func featured(_ stories: [Story], now: Int64 = nowMillis()) -> Story? {
+        func pick(_ hours: Int64, atLeast: Int) -> Story? {
+            var best: (count: Int, newest: Int64, story: Story)?
+            for st in stories where !isFiller(st.lead.title) {
+                let count = sourceCount(st.items.filter { $0.time > 0 && $0.time >= now - hours * 3_600_000 })
+                let newest = st.items.map(\.time).max() ?? 0
+                if count >= atLeast, best.map({ (count, newest) > ($0.count, $0.newest) }) ?? true { best = (count, newest, st) }
+            }
+            return best?.story
+        }
+        return pick(2, atLeast: 3) ?? pick(24, atLeast: 2)
+    }
+
     /// Ranks Google's top list (t) together with the country's own outlets (o) into stories.
     static func rank(_ t: [Article], _ o: [Article], now: Int64 = nowMillis(), language: String = "tr") -> [Story] {
         var order: [String: Int] = [:]
@@ -129,12 +155,7 @@ enum Gundem {
             let sources = sourceCount(group)
             let pos = group.map { order[$0.link] ?? Int.max }.min() ?? Int.max
             if pos >= 12 && sources < 2 { return nil }
-            func headlineCost(_ a: Article) -> Int {
-                let wrong = (foreign(a.title, language) ? 20 : 0) + (vague(a.title) ? 10 : 0)
-                return wrong + (publicOutcome(a.title) ? -4 : 0) + (a.summary.isEmpty ? 1 : 0) +
-                    (a.time == 0 ? 1 : 0) + (Breaking.cleanTitle(a.title) != a.title ? 2 : 0)
-            }
-            guard let headline = group.min(by: { headlineCost($0) < headlineCost($1) }) else { return nil }
+            guard let headline = Gundem.headline(group, language) else { return nil }
             let publicInterest = highImpact(headline.title)
             let nicheStory = Classify.of(headline) != nil
             if nicheStory && sources < 4 { return nil }

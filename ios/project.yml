@@ -61,8 +61,8 @@ targets:
           UIColorName: Paper
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
-        UIBackgroundModes: [fetch, processing, audio]
-        BGTaskSchedulerPermittedIdentifiers: [com.aegeanworks.gozet.refresh, com.aegeanworks.gozet.daily]
+        UIBackgroundModes: [fetch, audio]
+        BGTaskSchedulerPermittedIdentifiers: [com.aegeanworks.gozet.refresh]
         CFBundleURLTypes:
           - CFBundleURLName: com.aegeanworks.gozet
             CFBundleURLSchemes: [gozet]
