@@ -31,20 +31,44 @@ internal fun feedbackData(issue: Boolean, message: String): Map<String, Any>? {
     return mapOf("k" to if (issue) "issue" else "idea", "m" to body, "at" to FieldValue.serverTimestamp())
 }
 
+/** Result of one send: sent only when Firestore has confirmed this message under this id. */
+internal enum class FeedbackResult { SENT, FAILED }
+
+/** The writes a send makes, so tests can stand in for Firestore. Each returns false when the rules refuse it. */
+internal interface FeedbackStore {
+    /** Creates feedback/{id}. */
+    suspend fun create(id: String, data: Map<String, Any>): Boolean
+    /** Writes the same kind and text again over feedback/{id}, changing nothing. The rules allow it only when they match. */
+    suspend fun confirm(id: String, kind: String, message: String): Boolean
+}
+
+internal object FirestoreFeedback : FeedbackStore {
+    private fun doc(id: String) = FirebaseFirestore.getInstance().collection("feedback").document(id)
+    private suspend fun allowed(write: suspend () -> Unit): Boolean = try {
+        write(); true
+    } catch (e: FirebaseFirestoreException) {
+        if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) false else throw e
+    }
+    override suspend fun create(id: String, data: Map<String, Any>) = allowed { doc(id).set(data).await() }
+    override suspend fun confirm(id: String, kind: String, message: String) = allowed {
+        doc(id).set(mapOf("k" to kind, "m" to message), com.google.firebase.firestore.SetOptions.merge()).await()
+    }
+}
+
 /**
- * Stores the message in Firestore (feedback/{id}); Ege reads it in the Firebase console. The rules allow
- * only a create, so a retry of a message that already arrived is refused. [retry] treats that as sent.
+ * Stores the message in Firestore (feedback/{id}); Ege reads it in the Firebase console. A create can be
+ * refused because the message already arrived on an earlier try whose answer was lost. Then a write of the
+ * same kind and text to the same id, which the rules accept only for an identical stored message, proves it
+ * arrived. Any other refusal is a failure: the draft and the id stay for the next try.
  */
-internal suspend fun submitFeedback(issue: Boolean, message: String, id: UUID, retry: Boolean): Boolean {
-    val data = feedbackData(issue, message) ?: return false
-    return withTimeoutOrNull(15_000) {
-        try {
-            FirebaseFirestore.getInstance().collection("feedback").document(id.toString()).set(data).await()
-            true
-        } catch (e: FirebaseFirestoreException) {
-            if (retry && e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) true else throw e
-        }
-    } ?: false
+internal suspend fun submitFeedback(issue: Boolean, message: String, id: UUID,
+                                    store: FeedbackStore = FirestoreFeedback, timeoutMs: Long = 15_000): FeedbackResult {
+    val data = feedbackData(issue, message) ?: return FeedbackResult.FAILED
+    val key = id.toString()
+    return withTimeoutOrNull(timeoutMs) {
+        if (store.create(key, data) || store.confirm(key, data["k"] as String, data["m"] as String)) FeedbackResult.SENT
+        else FeedbackResult.FAILED
+    } ?: FeedbackResult.FAILED
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -140,7 +164,6 @@ internal fun FeedbackPage() {
             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), onClick = {
                 if (busy) return@Button
                 focus.clearFocus()
-                val retry = id != null
                 val requestId = id?.let { runCatching { UUID.fromString(it) }.getOrNull() } ?: UUID.randomUUID()
                 id = requestId.toString()
                 // A timeout can occur after Firestore has stored the message. Manual retries must
@@ -151,7 +174,7 @@ internal fun FeedbackPage() {
                 notice = 0
                 scope.launch {
                     try {
-                        if (submitFeedback(issue, message, requestId, retry)) {
+                        if (submitFeedback(issue, message, requestId) == FeedbackResult.SENT) {
                             clear()
                             notice = R.string.feedback_sent
                         } else notice = R.string.feedback_failed
