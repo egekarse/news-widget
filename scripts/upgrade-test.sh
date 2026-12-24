@@ -24,7 +24,9 @@ adb push old.pb /data/local/tmp/app.pb
 adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
 python3 scripts/prefs.py read old.pb > shots/before.json
 timeout 120 adb install -r new.apk || exit 1
+adb logcat -c
 timeout 60 adb shell am start -W -n $PKG/.MainActivity; sleep 20
+adb logcat -d | grep -E -A30 "FATAL EXCEPTION|AndroidRuntime" | head -80 > shots/crash.txt
 adb exec-out screencap -p > shots/after-akis.png
 timeout 60 adb shell am start -W -n $PKG/.MainActivity --es screen saved; sleep 6
 adb exec-out screencap -p > shots/after-kayitlar.png
