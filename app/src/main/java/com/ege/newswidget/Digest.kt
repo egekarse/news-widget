@@ -126,7 +126,8 @@ object Digest {
             val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference + personal
             score to entry
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }
-            .let { if (digest) balanced(oneLinePerTopic(it, limit + 5)).take(limit) else oneLinePerTopic(it, limit) }
+            .let { val news = todaysNames(ranked, now)
+                if (digest) balanced(oneLinePerTopic(it, limit + 5, news)).take(limit) else oneLinePerTopic(it, limit, news) }
     }
 
     private val incidentWords = Regex(
@@ -161,11 +162,10 @@ object Digest {
      * Three different subjects: two lines that share two or more key words (like "asgari ücret") count as one,
      * unless each names places or people the other doesn't (an earthquake in Van and another in İzmir).
      */
-    internal fun oneLinePerTopic(entries: List<Entry>, limit: Int = 3): List<Entry> {
-        val common = commonWords(entries)
+    internal fun oneLinePerTopic(entries: List<Entry>, limit: Int = 3, news: Set<String> = emptySet()): List<Entry> {
         val picked = mutableListOf<Entry>()
         for (e in entries) {
-            if (picked.none { sameTopic(e, it, common) }) picked += e
+            if (picked.none { sameTopic(e, it, news) }) picked += e
             if (picked.size == limit) break
         }
         return picked
@@ -175,35 +175,40 @@ object Digest {
      * Two lines are one subject when they share two or more key words (like "asgari ücret"), unless each names places
      * or people the other doesn't (an earthquake in Van and another in İzmir). A reaction to the day's event often
      * shares only the event's name with it ("KAAN ilk uçuşunu yaptı" and "Erdoğan: Türkiye Yüzyılı KAAN'ın
-     * kanatlarında yükselecek"), so the other outlets' headlines in each story count too: when one of each story's
-     * headlines share two key words, the stories are the same subject.
+     * kanatlarında yükselecek"). So two lines are also one subject when both stories are about a name that is
+     * today's news ([news]): nearly all its mentions in the feeds are from the last hours, unlike a name that is in
+     * the news every day (Erdoğan, İmamoğlu, İstanbul), which alone never joins two stories.
      */
-    internal fun sameTopic(a: Entry, b: Entry, common: Set<String> = emptySet()): Boolean {
-        val names = names(a.line); val theirs = names(b.line)
-        if (names.isNotEmpty() && theirs.isNotEmpty() && names.none(theirs::contains)) return false
+    internal fun sameTopic(a: Entry, b: Entry, news: Set<String> = emptySet()): Boolean {
+        val mine = names(a.line); val theirs = names(b.line)
+        if (mine.isNotEmpty() && theirs.isNotEmpty() && mine.none(theirs::contains)) return false
         if (Breaking.words(a.line).count { it in Breaking.words(b.line) } >= 2) return true
-        fun key(t: String) = Breaking.words(Breaking.cleanTitle(t)) - common
-        val mine = a.related.map { key(it.title) }
-        return b.related.any { other -> val w = key(other.title); mine.any { m -> m.count { it in w } >= 2 } }
+        fun about(e: Entry, name: String) = e.related.count { name in names(Breaking.cleanTitle(it.title)) } * 2 >= e.related.size
+        return mine.any { it in theirs && it in news && about(a, it) && about(b, it) }
     }
 
-    /**
-     * Words in the headlines of many different stories that day ("cumhurbaşkanı", "erdoğan", "istanbul"): sharing
-     * them says nothing about two stories being one, so the comparison of other outlets' headlines leaves them out.
-     */
-    internal fun commonWords(entries: List<Entry>): Set<String> {
-        val counts = HashMap<String, Int>()
-        for (e in entries) e.related.flatMap { Breaking.words(Breaking.cleanTitle(it.title)) }.toSet().forEach { counts.merge(it, 1, Int::plus) }
-        val limit = maxOf(5, entries.size / 25)
-        return counts.filterValues { it >= limit }.keys
+    /** Names whose mentions in the feeds are nearly all from the last twelve hours: today's news, not a daily name. */
+    internal fun todaysNames(ranked: List<Article>, now: Long): Set<String> {
+        val total = HashMap<String, Int>(); val recent = HashMap<String, Int>()
+        for (a in ranked.distinctBy { it.link }) {
+            val fresh = a.time > now - 12 * 3600_000L
+            for (n in names(Breaking.cleanTitle(a.title))) { total.merge(n, 1, Int::plus); if (fresh) recent.merge(n, 1, Int::plus) }
+        }
+        return total.filter { (n, t) -> t >= 3 && (recent[n] ?: 0) >= t * 0.85 }.keys
     }
 
     // Capitalised words without their suffix (Van'da -> van). The first word counts only with a suffix,
     // since any headline starts with a capital.
-    private fun names(line: String): Set<String> = line.split(Regex("""[^\p{L}'’]+""")).filter { it.isNotEmpty() }
-        .filterIndexed { i, w -> i > 0 || '\'' in w || '’' in w }
-        .filter { it.length >= 2 && it[0].isUpperCase() && it.drop(1).any(Char::isLowerCase) }
-        .mapTo(HashSet()) { Breaking.norm(it.substringBefore('\'').substringBefore('’')) }
+    // Short capitals (KAAN, MSB, TBMM) count as names too, unless the whole headline is in capitals.
+    private fun names(line: String): Set<String> {
+        val letters = line.filter(Char::isLetter)
+        val shouting = letters.isNotEmpty() && letters.count(Char::isUpperCase) * 10 > letters.length * 6
+        return line.split(Regex("""[^\p{L}'’]+""")).filter { it.isNotEmpty() }
+            .filterIndexed { i, w -> i > 0 || '\'' in w || '’' in w }
+            .filter { w -> w.length >= 2 && w[0].isUpperCase() && (w.drop(1).any(Char::isLowerCase) ||
+                (!shouting && w.length <= 6 && w.all(Char::isUpperCase))) }
+            .mapTo(HashSet()) { Breaking.norm(it.substringBefore('\'').substringBefore('’')) }
+    }
 
     internal suspend fun post(context: Context, entries: List<Entry>) {
         if (entries.isEmpty()) return

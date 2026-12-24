@@ -47,12 +47,11 @@ class DigestBalanceTest {
                 }
                 System.getenv("REPLAY_TOPIC")?.let { word ->
                     val wide = Digest.choose(ranked, s, now, limit = 40)
-                    val common = Digest.commonWords(wide)
-                    out.append("  common: ").append(common.sorted().joinToString(" ")).append('\n')
+                    val common = Digest.todaysNames(ranked, now)
+                    out.append("  bugünün adları: ").append(common.sorted().joinToString(" ")).append('\n')
                     val hits = wide.filter { word in Breaking.norm(it.line) }
                     hits.forEach { e -> out.append("  [").append(e.line).append("]\n")
-                        e.related.forEach { r -> out.append("      ").append(r.source).append(": ").append(r.title).append("  ")
-                            .append(Breaking.words(Breaking.cleanTitle(r.title)).sorted().joinToString(",")).append('\n') } }
+                        e.related.forEach { r -> out.append("      ").append(r.source).append(": ").append(r.title).append('\n') } }
                     for (i in hits.indices) for (j in i + 1 until hits.size)
                         out.append("  sameTopic ").append(i).append('-').append(j).append(": ").append(Digest.sameTopic(hits[i], hits[j], common)).append('\n')
                 }
