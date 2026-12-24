@@ -13,64 +13,68 @@ internal object StoreDemo : DemoContent {
     private class Story(val slug: String, val minutes: Int, val titles: List<String>, val body: List<String>, val summary: List<String> = emptyList())
 
     private val stories = listOf(
-        Story("gozlemevi", 9, listOf(
-            "Gözlemevi kış gecelerinde ziyarete açılıyor",
-            "Gözlemevinde kış geceleri ziyaretçileri bekliyor",
-            "Gözlemevi geceleri Satürn'ü ziyaretçilere açıyor",
-            "Kış gecelerinde gözlemevi ziyareti nasıl geçiyor",
-            "Kış geceleri gözlemevinde: Ziyaretçiye açık kubbe"),
+        Story("trafik", 9, listOf(
+            "İstanbul'da trafik ışıkları yapay zekâya emanet",
+            "Yapay zekâ İstanbul'un trafik ışıklarında: Bekleme süresi yarıya iniyor",
+            "Uzmanlar temkinli: Yapay zekâ İstanbul'da trafik sorununu tek başına çözmez",
+            "Kırmızı ışıkta beklemeye son: İstanbul'da trafik yapay zekâda",
+            "İstanbul'un trafik ışıklarını yapay zekâ yönetecek"),
             listOf(
-                "Şehrin yakınındaki gözlemevi, kış boyunca her cumartesi gecesi ziyaretçilere kapılarını açıyor. Katılımcılar uzmanlar eşliğinde teleskopla gökyüzünü izleyebilecek.",
-                "Programda önce kısa bir sunum yapılıyor, ardından büyük teleskobun bulunduğu kubbeye geçiliyor. Hava açık olursa Satürn'ün halkaları ve Jüpiter'in uyduları görülebiliyor.",
-                "Her gece en fazla kırk kişi ağırlanacak. Kayıtlar gözlemevinin internet sitesinden yapılıyor, on yaşından küçükler bir yetişkinle katılabiliyor.",
-                "Yetkililer, kubbenin içi ısıtılmadığı için ziyaretçilere kalın giyinmelerini öneriyor. Bulutlu gecelerde program bir hafta ileri alınacak."),
+                "İstanbul'un en yoğun kavşaklarında trafik ışıklarının süresini artık yapay zekâ belirleyecek. Sistem, yoldaki araç sayısını kameralardan okuyup ışıkları anında ayarlıyor.",
+                "Denemelerin yapıldığı kavşaklarda kırmızı ışıkta bekleme süresi neredeyse yarıya indi. Ambulans ve itfaiye yaklaştığında ışıklar güzergâh boyunca kendiliğinden yeşile dönüyor.",
+                "Uzmanlar, uygulamanın olumlu olduğunu ama toplu taşıma büyümeden trafiğin kalıcı olarak rahatlamayacağını söylüyor.",
+                "Sistemin bir yıl içinde bütün ana arterlere yayılması planlanıyor."),
             listOf(
-                "Gözlemevi kış boyunca her cumartesi gecesi ziyarete açık.",
-                "Hava açıksa Satürn'ün halkaları ve Jüpiter'in uyduları teleskopla görülebiliyor.",
-                "Her gece en fazla 40 kişi katılabiliyor, kayıtlar internet sitesinden yapılıyor.")),
-        Story("balon", 21, listOf(
-            "Kapadokya'da balonlar karlı vadilerin üzerinde yükseldi",
-            "Karlı vadiler üzerinde balon turu: Kapadokya beyaza büründü",
-            "Kapadokya'da vadiler beyazladı, balonlar karlı tepeleri aştı",
-            "Balonlar karlı Kapadokya vadilerinde gün doğumunu bekledi"),
-            listOf("Kapadokya'da sabahın ilk ışıklarıyla havalanan balonlar, karla kaplı vadilerin üzerinde süzüldü.",
-                "Rüzgârın hafif olduğu saatlerde yapılan turlarda peribacaları beyaz örtünün altında kaldı. Fotoğraf meraklıları kareler için tepelerde yer tuttu.",
-                "Turlar hava koşullarına göre her sabah yeniden planlanıyor.")),
+                "Trafik ışıklarının süresi yoldaki yoğunluğa göre anında değişecek.",
+                "Denemelerde kırmızı ışıkta bekleme süresi neredeyse yarıya indi.",
+                "Uzmanlara göre kalıcı çözüm için toplu taşımanın da büyümesi gerekiyor.")),
+        Story("milli-takim", 21, listOf(
+            "Milli takım finalde: Uzatmada gelen gol turu getirdi",
+            "Uzatmada gelen gol milli takımı finale taşıdı",
+            "Milli takım finalde: Meydanlar sabaha kadar uyumadı",
+            "Uzatmada bir gol yetti, milli takım finalde"),
+            listOf("Milli takım, uzatmada bulduğu golle rakibini geçti ve adını finale yazdırdı.",
+                "Normal süresi golsüz biten maçta düğümü uzatmanın son dakikasında gelen kafa golü çözdü. Bitiş düdüğüyle birlikte taraftarlar meydanlara akın etti.",
+                "Final pazar akşamı oynanacak.")),
         Story("ruzgar", 38, listOf(
-            "Deniz üstü rüzgâr santrali günlük üretim rekoru kırdı",
-            "Deniz üstü rüzgârdan günlük elektrik üretiminde rekor",
-            "Rüzgâr santralinde günlük rekor: Bir şehre yetecek üretim",
-            "Rüzgâr santrali deniz üstünde günlük üretimini ikiye katladı"),
-            listOf("Kıyıdan açıkta kurulu rüzgâr santrali, bir günde şimdiye kadarki en yüksek üretimine ulaştı. Santralin türbinleri gün boyunca tam kapasiteye yakın çalıştı.",
-                "Üretilen elektrik deniz altı kablolarıyla şebekeye aktarıldı. Kontrol merkezindeki ekip, rekorun kesintisiz esen rüzgâr ve yeni bakım takvimi sayesinde geldiğini anlattı.",
-                "Santral, dalga boyunun yükseldiği saatlerde de çalışmayı sürdürdü. Türbinlerin kanat açısı rüzgârın hızına göre kendiliğinden ayarlanıyor.",
-                "Mühendisler, kış aylarında benzer günlerin artmasını bekliyor. Bahar aylarında sahaya iki yeni türbin eklenmesi planlanıyor.")),
-        Story("kaplumbaga", 55, listOf(
-            "Deniz kaplumbağaları koylara geri dönüyor",
-            "Korunan koylarda deniz kaplumbağası sayısı artıyor",
-            "Deniz kaplumbağaları için korunan koylar genişliyor"),
-            listOf("Yıllardır korunan koylarda yapılan sayımlar, deniz kaplumbağalarının bölgeye geri döndüğünü gösteriyor.",
-                "Dalgıçlar bu yıl resiflerin çevresinde geçen yıldan daha çok kaplumbağa gördü. Araştırmacılar, deniz çayırlarının yeniden yayılmasını bu artışın ana nedeni sayıyor.",
-                "Koylarda tekne hızı sınırlı tutuluyor ve demirleme yalnızca belirlenen noktalarda yapılıyor. Kıyıdaki ışıklar da yavruların yönünü şaşırmaması için geceleri kısılıyor.",
-                "Ekipler sayımı ilkbaharda tekrarlayacak. Sonuçlar, yeni koruma alanlarının sınırları çizilirken kullanılacak.")),
-        Story("kutuphane", 74, listOf(
-            "Tarihi kütüphane gece yarısına kadar açık kalacak",
-            "Tarihi kütüphanenin okuma salonu gece yarısına kadar açık"),
-            listOf("Tarihi kütüphanenin okuma salonu, sınav dönemi boyunca gece yarısına kadar açık kalacak.")),
-        Story("kuzey-isiklari", 96, listOf(
-            "Kuzey ışıkları göl kıyısında geceyi renklendirdi",
-            "Kuzey ışıkları göl kıyısında bütün gece göründü",
-            "Göl kıyısında kuzey ışıkları nöbeti"),
-            listOf("Kuzey ışıkları, göl kıyısında toplanan gökyüzü meraklılarına yeşil ve mor tonlarda bir gece yaşattı.",
-                "Işıklar suyun yüzeyine de yansıdı. Gözlemciler, açık havanın ve şehir ışıklarından uzaklığın görüntüyü belirginleştirdiğini söyledi.")),
-        Story("gece", 128, listOf(
-            "Uzaydan çekilen fotoğraf şehirlerin gece ışıklarını gösterdi",
-            "Şehirlerin gece ışıkları uzaydan çekilen fotoğrafta"),
-            listOf("Yörüngeden çekilen bir gece fotoğrafı, kıyı boyunca uzanan şehirlerin ışıklarını tek karede topladı.")),
-        Story("merdiven", 205, listOf(
-            "Yüz yıllık sarmal merdiven aslına uygun onarıldı",
-            "Sarmal merdivenin onarımı bitti: Yüz yıllık basamaklar yerinde"),
-            listOf("Yüz yıllık sarmal merdivenin onarımı tamamlandı.")),
+            "Elektrikte rüzgâr rekoru: Tüketimin yarısı karşılandı",
+            "Rüzgâr rekor kırdı: Elektrik tüketiminin yarısı türbinlerden",
+            "Rüzgâr türbinleri elektrik tüketiminin yarısını karşıladı",
+            "Elektrikte yeni rekor: Tüketimin yarısı rüzgâr enerjisinden"),
+            listOf("Rüzgâr santralleri, bir gün içinde tüketilen elektriğin yarısını tek başına karşıladı. Bu, şimdiye kadar ölçülen en yüksek pay.",
+                "Üretim özellikle gece saatlerinde arttı. Kıyıdan açıkta kurulu türbinler gün boyunca tam kapasiteye yakın çalıştı, fazla elektrik depolama tesislerine aktarıldı.",
+                "Enerji uzmanları, rekorun faturalara hemen yansımayacağını ama ithal yakıta duyulan ihtiyacı azaltacağını söylüyor.",
+                "Yeni türbinler devreye girdikçe benzer günlerin sıklaşması bekleniyor. Bahar aylarında iki yeni sahada kurulum başlayacak.")),
+        Story("ihracat", 47, listOf(
+            "İhracatta yeni rekor: Limanlar gece gündüz çalışıyor",
+            "Limanlar gece gündüz çalışıyor, ihracatta rekor geldi",
+            "İhracatta rekor kırıldı: Limanlar gece gündüz dolu"),
+            listOf("İhracatta aylık rekor kırıldı. Artan siparişlere yetişmek için limanlarda gece vardiyaları başladı.",
+                "En büyük artış makine ve otomotivde görüldü. Nakliye şirketleri yeni seferler ekliyor.")),
+        Story("ay", 55, listOf(
+            "Ay'a iniş başarılı: İlk görüntüler Dünya'ya ulaştı",
+            "Ay yüzeyine iniş başarılı, ilk görüntüler geldi",
+            "Ay'dan ilk görüntüler geldi: Başarılı iniş canlı izlendi"),
+            listOf("İnsansız uzay aracı Ay yüzeyine sorunsuz indi. Aracın gönderdiği ilk görüntüler, inişten yirmi dakika sonra Dünya'ya ulaştı.",
+                "Karelerde aracın indiği düzlük ve ufuktaki tepeler görülüyor. Kontrol merkezi, güneş panellerinin açıldığını ve bütün sistemlerin çalıştığını duyurdu.",
+                "Araç iki hafta boyunca yüzeyden örnek toplayacak ve toprağın altında buz arayacak. Bulgular, Ay'da kurulacak ilk üssün yerini belirlemeye yardım edecek.",
+                "Bir sonraki görevde toplanan örneklerin Dünya'ya getirilmesi planlanıyor.")),
+        Story("sis", 64, listOf(
+            "Yoğun sis: Boğaz gemi trafiğine kapatıldı",
+            "Boğaz yoğun sis nedeniyle gemi trafiğine kapatıldı",
+            "Boğaz'da yoğun sis: Gemi trafiği durduruldu, vapurlar iskelede"),
+            listOf("Boğaz, sabah saatlerinde bastıran yoğun sis nedeniyle gemi trafiğine çift yönlü kapatıldı.",
+                "Görüş mesafesinin yer yer yüz metrenin altına düştüğü Boğaz'da vapur seferlerine de ara verildi. Sisin öğleden sonra dağılması bekleniyor.")),
+        Story("kar", 96, listOf(
+            "Bu kış bol kar yağacak: Uzmanlar tahminini yeniledi",
+            "Uzmanlar kış tahminini yeniledi: Bol kar yağacak"),
+            listOf("Uzmanlar uzun dönem tahminini yeniledi. Yeni haritalara göre kış, son yılların en karlı mevsimi olacak.",
+                "Kar yağışının iç kesimlerden başlayıp kıyı kentlerine yayılması bekleniyor.")),
+        Story("batarya", 128, listOf(
+            "Elektrikli otomobilde 10 dakikada tam şarj dönemi",
+            "Elektrikli otomobil 10 dakikada şarj oldu"),
+            listOf("Yeni nesil batarya, elektrikli bir otomobili on dakikada tam şarj etti.",
+                "Araştırmacılar, bataryanın iki yıl içinde seri üretime geçeceğini söylüyor.")),
     )
 
     private fun articles(i: Int, s: Story, now: Long) = s.titles.mapIndexed { j, title ->

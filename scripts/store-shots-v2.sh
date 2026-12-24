@@ -66,14 +66,14 @@ if [ "$PART" != widget ]; then
   fresh --ez demo_unread true; sleep 22; shot 1-gundem-$M
   tap_text "^[0-9] kaynak daha"; sleep 3; shot 4-kaynaklar-$M
   fresh; sleep 6
-  article gozlemevi; sleep 8
+  article trafik; sleep 8
   tap_text "Yapay zekâ özeti"; sleep 3; tap_text "^Özeti göster$"; sleep 6; shot 2-ozet-$M
   article ruzgar; sleep 7
   tap_text "^Dinle$"; sleep 9; shot 5-oynatici-$M
   adb shell input tap 620 2620; sleep 3; shot 5-oynatici-tam-$M
   adb shell input keyevent BACK; sleep 1
   fresh --es demo_reader 115; sleep 5
-  article kaplumbaga; sleep 8; shot 8-okuma-$M
+  article ay; sleep 8; shot 8-okuma-$M
   tap_text "^Aa$"; sleep 5; shot 8-yazi-ayarlari-$M
   adb shell input keyevent BACK; sleep 1
   fresh --es demo_reader 100; sleep 4

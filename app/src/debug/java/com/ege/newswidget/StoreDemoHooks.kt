@@ -22,8 +22,8 @@ internal object StoreDemoHooks {
         if (intent.getBooleanExtra("demo_settings", false)) activity.lifecycleScope.launch {
             app.editApp {
                 it.copy(
-                    alertWords = listOf("Kapadokya", "gözlemevi", "deniz kaplumbağası"),
-                    saved = listOf(StoreDemo.lead("ruzgar"), StoreDemo.lead("kutuphane")),
+                    alertWords = listOf("milli takım", "yapay zekâ", "elektrikli otomobil"),
+                    saved = listOf(StoreDemo.lead("ruzgar"), StoreDemo.lead("batarya")),
                     voice = VoiceEngine.EMA,
                     readerTheme = ReaderTheme.APP,
                     read = emptyList(),
@@ -61,9 +61,10 @@ internal object StoreDemoHooks {
         if (intent.getBooleanExtra("demo_notices", false)) activity.lifecycleScope.launch {
             app.getSystemService(android.app.NotificationManager::class.java).cancelAll()
             val groups = StoreDemo.groups()
-            Digest.post(app, groups.drop(2).take(3).map { g -> Digest.Entry(g.first(), g.first().title, g) })
+            // Follows what the app really sends: sport comes through a followed word, a closed strait as breaking.
+            Digest.post(app, listOf(0, 2, 4).map { groups[it] }.map { g -> Digest.Entry(g.first(), g.first().title, g) })
             Breaking.notify(app, groups[1], following = true)
-            Breaking.notify(app, groups[0])
+            Breaking.notify(app, groups[5])
         }
     }
 }
