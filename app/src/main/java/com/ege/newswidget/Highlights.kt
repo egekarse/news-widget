@@ -52,9 +52,9 @@ object Highlights {
     /** The best story not yet sent in any notification, carried by several outlets in the last hours. */
     internal fun pick(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
                       preferences: NotificationPreferences = NotificationPreferences.NONE,
-                      interest: (Article) -> Float = { 0f }): Digest.Entry? =
+                      interest: (Article) -> Float = { 0f }, language: String = "tr"): Digest.Entry? =
         // Bana Özel's interests lift stories the reader tends to read; ones they'd rather not see are skipped.
-        Digest.choose(ranked, s, now, preferences, interest).firstOrNull { entry ->
+        Digest.choose(ranked, s, now, preferences, interest, language).firstOrNull { entry ->
             Gundem.sourceCount(entry.related) >= MIN_OUTLETS && entry.related.any { now - it.time in 0..FRESH } &&
                 (!s.personalize || interest(entry.article) > -2f)
         }
@@ -100,7 +100,7 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
                 if (!latest.onboarded || !latest.highlights || !Highlights.due(latest.highlightTimes)) return@withLock
                 Interests.enabled = latest.personalize
                 if (latest.personalize) Interests.load(ctx)
-                val entry = Highlights.pick(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize),
+                val entry = Highlights.pick(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize), language = region.lang,
                     interest = Interests::score)
                     ?: return@withLock
                 val now = System.currentTimeMillis()

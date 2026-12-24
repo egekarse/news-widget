@@ -1,0 +1,50 @@
+package com.ege.newswidget
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Headlines as Turkish outlets ran them on 23 and 24 December 2026. */
+class DigestChoiceTest {
+    private val now = 1798102800000L  // 24 Dec 2026, 12:00 Istanbul
+    private val hour = 3_600_000L
+    private fun a(title: String, source: String, ago: Double) =
+        Article(title, "https://ornek.example/" + title.hashCode(), source, now - (ago * hour).toLong())
+
+    @Test fun englishLineIsForeignInTurkish() {
+        assertTrue(Gundem.foreign("Merdan Yanardağ has been released", "tr"))
+        assertFalse(Gundem.foreign("Merdan Yanardağ tahliye edildi", "tr"))
+        assertFalse(Gundem.foreign("MSB: S-400'den çıkma süreci başladı", "tr"))
+        assertFalse(Gundem.foreign("Merdan Yanardağ has been released", "en"))
+    }
+
+    @Test fun teasersAreVague() {
+        assertTrue(Gundem.vague("Yeni asgari ücret birçok ödemeyi değiştirecek: İşte 2027 tutarları"))
+        assertTrue(Gundem.vague("İsa Karakaş asgari ücret zammı sonrası değişen 269 kalemi tek tek açıkladı"))
+        assertTrue(Gundem.vague("Asgari ücrette kimsenin bilmediği 70 bin TL'lik detay: 3 destek devreye girdi"))
+        assertFalse(Gundem.vague("Yeni asgari ücret belli oldu"))
+        assertFalse(Gundem.vague("MSB'den S-400, F-35 ve CAATSA açıklaması"))
+    }
+
+    @Test fun digestHasThreeSubjectsInTurkish() {
+        val ranked = listOf(
+            a("Merdan Yanardağ has been released", "BirGün", 2.5),
+            a("Merdan Yanardağ tahliye edildi", "Habertürk", 15.0),
+            a("Gazeteci Merdan Yanardağ 14 ayın ardından tahliye edildi", "T24", 13.6),
+            a("Yeni asgari ücret birçok ödemeyi değiştirecek: İşte 2027 tutarları", "BirGün", 2.2),
+            a("Asgari ücretle değişti: İşsizlik maaşı, kıdem tazminatı, GSS primi", "Diken", 1.6),
+            a("Asgari ücretle birlikte birçok ödeme kalemi değişti: İşte 2027'de yeni ödenekler", "Karar", 1.4),
+            a("MSB: S-400'den çıkma süreci başladı", "NTV", 0.1),
+            a("MSB'den S-400, F-35 ve CAATSA açıklaması", "Habertürk", 0.2),
+            a("MSB açıkladı: S-400'lerin sahipliğinden çıkılma süreci başladı", "Sabah", 0.2),
+            a("Hızlı tren hattında sefer sayısı artırılıyor", "Kent Postası", 1.0),
+            a("Hızlı tren seferlerinin sayısı artırılıyor", "Günlük Bülten", 1.1),
+        )
+        val lines = Digest.choose(ranked, AppSettings(onboarded = true), now).map { it.line }
+        assertEquals(3, lines.size)
+        assertTrue(lines.none { Gundem.foreign(it, "tr") })
+        assertTrue(lines.count { "asgari" in Breaking.norm(it) } <= 1)
+        assertTrue(lines.none { Gundem.vague(it) })
+    }
+}

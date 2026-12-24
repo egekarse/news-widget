@@ -81,7 +81,7 @@ object Digest {
     /** Keep Gündem order within each tier. Use source text only, never a generated status or placeholder. */
     internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
                         preferences: NotificationPreferences = NotificationPreferences.NONE,
-                        interest: (Article) -> Float = { 0f }): List<Entry> {
+                        interest: (Article) -> Float = { 0f }, language: String = "tr"): List<Entry> {
         val seen = (s.digestSeen + s.notified).toHashSet()
         val recent = Breaking.recentStories(s)
         val since = maxOf(now - 12 * 3600_000L, s.lastDigestAt - 30 * 60_000L)
@@ -96,15 +96,16 @@ object Digest {
             }) return@mapNotNull null
             val headline = group.mapNotNull { a ->
                 val line = Breaking.cleanTitle(a.title)
-                if (line.length in 12..95 && Breaking.usableLine(line)) Entry(a, line, group) else null
+                if (line.length in 12..95 && Breaking.usableLine(line) && !Gundem.foreign(line, language)) Entry(a, line, group) else null
             }.minByOrNull { if (Gundem.publicOutcome(it.line)) 0 else if (it.line.length <= 70) 1 else 2 }
             headline ?: group.firstNotNullOfOrNull { a ->
                 val line = Breaking.bestSentence(a, a.summary)
-                if (line.isBlank() || !s.shows(a.copy(title = line))) null else Entry(a, line, group)
+                if (line.isBlank() || Gundem.foreign(line, language) || !s.shows(a.copy(title = line))) null else Entry(a, line, group)
             }
         }
         return entries.filterNot { Breaking.norm(it.line) in seen }.map { entry ->
-            val fresh = entry.related.any { it.time > since }
+            // New since the last digest by when the story first appeared, not by a later reprint or translation.
+            val fresh = entry.related.mapNotNull { it.time.takeIf { t -> t > 0L } }.minOrNull()?.let { it > since } ?: false
             val coverage = Gundem.sourceCount(entry.related).coerceAtMost(6)
             val variants = entry.related.distinctBy { Breaking.norm(Breaking.cleanTitle(it.title)) }.size.coerceAtMost(minOf(3, coverage))
             val relevance = when {
@@ -117,7 +118,18 @@ object Digest {
             val personal = if (s.personalize) (interest(entry.article) / 2f).toInt().coerceIn(-2, 3) else 0
             val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference + personal
             score to entry
-        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.take(3)
+        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.let(::oneLinePerTopic)
+    }
+
+    /** Three different subjects: two lines that share two or more key words (like "asgari ücret") count as one. */
+    internal fun oneLinePerTopic(entries: List<Entry>): List<Entry> {
+        val picked = mutableListOf<Pair<Entry, Set<String>>>()
+        for (e in entries) {
+            val words = e.related.flatMapTo(HashSet()) { Breaking.words(Breaking.cleanTitle(it.title)) } + Breaking.words(e.line)
+            if (picked.none { (_, other) -> Breaking.words(e.line).count { it in other } >= 2 }) picked += e to words
+            if (picked.size == 3) break
+        }
+        return picked.map { it.first }
     }
 
     internal suspend fun post(context: Context, entries: List<Entry>) {
@@ -174,7 +186,7 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 val latest = ctx.appStore.data.first().appSettings()
                 if (!latest.digest || !latest.onboarded || !channelAllowed(ctx, "digest") ||
                     Digest.regionNow(ctx, latest) != region) return@withLock
-                val entries = Digest.choose(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize))
+                val entries = Digest.choose(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize), language = region.lang)
                 if (entries.isNotEmpty()) {
                     val keys = entries.flatMap { it.related }.flatMap(Breaking::alertKeys) +
                         entries.map { Breaking.norm(it.line) }
