@@ -17,11 +17,13 @@ class ResetTest {
             stringPreferencesKey("digest_region") to "WORLD",
         )
         val s = prefs.appSettings()
-        assertEquals(Region.FRANCE, s.home)
-        assertEquals(listOf(Region.FRANCE), s.tabs())
+        // No countries in the shared design: everyone reads Türkiye, the old choices stay stored and unread.
+        assertEquals(Region.TURKIYE, s.home)
+        assertEquals(listOf(Region.TURKIYE), s.tabs())
         assertEquals(listOf("TOP", WORLD_TOPIC), s.topics)
-        assertEquals(listOf(Region.GERMANY), s.breakingRegions)
-        assertEquals(Region.FRANCE, s.digestRegion)
+        assertEquals(listOf(Region.TURKIYE), s.breakingRegions)
+        assertEquals(null, s.digestRegion)
+        assertEquals("WORLD,FRANCE", prefs[stringPreferencesKey("regions")])
         assertFalse(s.international)
         assertFalse(Region.WORLD in COUNTRIES)
         prefs[stringPreferencesKey("home")] = "FRANCE"
@@ -38,8 +40,9 @@ class ResetTest {
             stringPreferencesKey("topics") to "TOP\nHEALTH",
         )
         val s = prefs.widgetSettings()
-        assertEquals(listOf(Region.TURKIYE, Region.FRANCE, Region.WORLD), s.sections)
-        assertEquals(listOf("TOP", "HEALTH"), s.topicsFor(Region.FRANCE))
+        // A widget that showed France shows Türkiye now.
+        assertEquals(listOf(Region.TURKIYE, Region.WORLD), s.sections)
+        assertEquals(listOf("TOP", "HEALTH"), s.topicsFor(Region.TURKIYE))
         assertEquals(listOf(WORLD_TOPIC), s.topicsFor(Region.WORLD))
         prefs[stringPreferencesKey("regions")] = "WORLD"
         assertEquals(listOf(WORLD_TOPIC, "HEALTH"), prefs.widgetSettings().topics)
