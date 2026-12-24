@@ -256,7 +256,7 @@ object Feeds {
         }
         // rank filters the outlet list on Default. Do not repeat that work on the UI thread.
         val o = local.await()
-        withContext(Dispatchers.Default) { Gundem.rank(t, o) }.ifEmpty { error("No news for ${r.name}") }
+        withContext(Dispatchers.Default) { Gundem.rank(t, o, language = r.lang) }.ifEmpty { error("No news for ${r.name}") }
     }
 
     /**

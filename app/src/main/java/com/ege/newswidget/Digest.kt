@@ -79,32 +79,39 @@ object Digest {
     internal data class Entry(val article: Article, val line: String, val related: List<Article>)
 
     /** Keep Gündem order within each tier. Use source text only, never a generated status or placeholder. */
+    /**
+     * [digest] is Günün Özeti: it may carry a story already sent as Son dakika or Öne çıkan, and leaves out only
+     * what an earlier digest said. A new headline in a story an earlier digest carried can still come back.
+     * Without it (Öne çıkanlar), nothing already sent in any notification comes back.
+     */
     internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
                         preferences: NotificationPreferences = NotificationPreferences.NONE,
-                        interest: (Article) -> Float = { 0f }): List<Entry> {
-        val seen = (s.digestSeen + s.notified).toHashSet()
-        val recent = Breaking.recentStories(s)
+                        interest: (Article) -> Float = { 0f }, language: String = "tr", digest: Boolean = false): List<Entry> {
+        val seen = (if (digest) s.digestSeen else s.digestSeen + s.notified).toHashSet()
+        val recent = if (digest) s.digestSeen.filterNot { it.startsWith("url:") }.takeLast(12).map { Breaking.words(Breaking.cleanTitle(it)) }
+            else Breaking.recentStories(s)
+        fun said(a: Article) = Breaking.alertKeys(a).any { it in seen } ||
+            Breaking.words(Breaking.cleanTitle(a.title)).let { w -> recent.any { Breaking.sameStory(w, it) } }
         val since = maxOf(now - 12 * 3600_000L, s.lastDigestAt - 30 * 60_000L)
         val groups = Breaking.cluster(ranked.filter { a ->
             a.link.isNotBlank() && a.time in (now - 24 * 3600_000L)..(now + 15 * 60_000L) && s.shows(a)
         }, keepAll = true)
-        val entries = groups.mapNotNull { group ->
-            if (group.any { a -> Breaking.alertKeys(a).any { it in seen } }) return@mapNotNull null
-            if (group.any { a ->
-                val words = Breaking.words(Breaking.cleanTitle(a.title))
-                recent.any { Breaking.sameStory(words, it) }
-            }) return@mapNotNull null
+        val entries = groups.mapNotNull { all ->
+            // The digest keeps a story's new headlines and drops the ones it already said; the others drop the story.
+            val group = if (digest) all.filterNot(::said) else all.takeUnless { it.any(::said) }.orEmpty()
+            if (group.isEmpty()) return@mapNotNull null
             val headline = group.mapNotNull { a ->
                 val line = Breaking.cleanTitle(a.title)
-                if (line.length in 12..95 && Breaking.usableLine(line)) Entry(a, line, group) else null
+                if (line.length in 12..95 && Breaking.usableLine(line) && !Gundem.foreign(line, language)) Entry(a, line, group) else null
             }.minByOrNull { if (Gundem.publicOutcome(it.line)) 0 else if (it.line.length <= 70) 1 else 2 }
             headline ?: group.firstNotNullOfOrNull { a ->
                 val line = Breaking.bestSentence(a, a.summary)
-                if (line.isBlank() || !s.shows(a.copy(title = line))) null else Entry(a, line, group)
+                if (line.isBlank() || Gundem.foreign(line, language) || !s.shows(a.copy(title = line))) null else Entry(a, line, group)
             }
         }
         return entries.filterNot { Breaking.norm(it.line) in seen }.map { entry ->
-            val fresh = entry.related.any { it.time > since }
+            // New since the last digest by when the story first appeared, not by a later reprint or translation.
+            val fresh = entry.related.mapNotNull { it.time.takeIf { t -> t > 0L } }.minOrNull()?.let { it > since } ?: false
             val coverage = Gundem.sourceCount(entry.related).coerceAtMost(6)
             val variants = entry.related.distinctBy { Breaking.norm(Breaking.cleanTitle(it.title)) }.size.coerceAtMost(minOf(3, coverage))
             val relevance = when {
@@ -117,8 +124,33 @@ object Digest {
             val personal = if (s.personalize) (interest(entry.article) / 2f).toInt().coerceIn(-2, 3) else 0
             val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference + personal
             score to entry
-        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.take(3)
+        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.let(::oneLinePerTopic)
     }
+
+    /**
+     * Three different subjects: two lines that share two or more key words (like "asgari ücret") count as one,
+     * unless each names places or people the other doesn't (an earthquake in Van and another in İzmir).
+     */
+    internal fun oneLinePerTopic(entries: List<Entry>): List<Entry> {
+        val picked = mutableListOf<Entry>()
+        for (e in entries) {
+            val words = Breaking.words(e.line)
+            val names = names(e.line)
+            if (picked.none { other ->
+                    Breaking.words(other.line).count { it in words } >= 2 &&
+                        !(names.isNotEmpty() && names(other.line).let { it.isNotEmpty() && it.none(names::contains) })
+                }) picked += e
+            if (picked.size == 3) break
+        }
+        return picked
+    }
+
+    // Capitalised words without their suffix (Van'da -> van). The first word counts only with a suffix,
+    // since any headline starts with a capital.
+    private fun names(line: String): Set<String> = line.split(Regex("""[^\p{L}'’]+""")).filter { it.isNotEmpty() }
+        .filterIndexed { i, w -> i > 0 || '\'' in w || '’' in w }
+        .filter { it.length >= 2 && it[0].isUpperCase() && it.drop(1).any(Char::isLowerCase) }
+        .mapTo(HashSet()) { Breaking.norm(it.substringBefore('\'').substringBefore('’')) }
 
     internal suspend fun post(context: Context, entries: List<Entry>) {
         if (entries.isEmpty()) return
@@ -174,7 +206,7 @@ class DigestWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 val latest = ctx.appStore.data.first().appSettings()
                 if (!latest.digest || !latest.onboarded || !channelAllowed(ctx, "digest") ||
                     Digest.regionNow(ctx, latest) != region) return@withLock
-                val entries = Digest.choose(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize))
+                val entries = Digest.choose(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize), language = region.lang, digest = true)
                 if (entries.isNotEmpty()) {
                     val keys = entries.flatMap { it.related }.flatMap(Breaking::alertKeys) +
                         entries.map { Breaking.norm(it.line) }
