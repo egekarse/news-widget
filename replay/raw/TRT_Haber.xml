@@ -1,22 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
 <channel>
-<lastBuildDate>Thu, 24 Dec 2026 15:21:01 +0300</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 21:00:01 +0300</lastBuildDate>
 <title>TRT Haber Manşet Haberleri</title>
 <description>Haber ve son dakika güncel gelişmeler, spor ve ekonomi haberleri, dünyadan haberler ile hava durumu Türkiye’nin güvenilir haber kaynağı TRT Haber`de.</description>
 <link>https://www.trthaber.com/</link>
 <language>tr-TR</language>
 <item>
+<guid>https://www.trthaber.com/haber/gundem/cumhurbaskani-erdogan-turkiye-yuzyili-kaanin-kanatlarinda-yukselisini-surdurecek-967800.html</guid>
+<pubDate>Thu, 24 Dec 2026 20:16:00 +0300</pubDate>
+<title>Cumhurbaşkanı Erdoğan: Türkiye Yüzyılı KAANın kanatlarında yükselişini sürdürecek</title>
+<description><![CDATA[<img src="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2512000/kaan-aa-2513043.jpg"/>Cumhurbaşkanı Recep Tayyip Erdoğan, "Türkiye Yüzyılı, inşallah KAAN’ın kanatlarında yükselişini sürdürecek." dedi.]]></description>
+<media:content url="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2512000/kaan-aa-2513043.jpg" type="image/jpeg" expression="full" width="1280" height="720"/>
+<enclosure url="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2512000/kaan-aa-2513043.jpg" length="51776" type="image/jpeg"/>
+<link>https://www.trthaber.com/haber/gundem/cumhurbaskani-erdogan-turkiye-yuzyili-kaanin-kanatlarinda-yukselisini-surdurecek-967800.html</link>
+<author>TRT Haber</author>
+<content:encoded><![CDATA[<article><header><img src="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2512000/kaan-aa-2513043.jpg" class="type:primaryImage"/><h2>Cumhurbaşkanı Recep Tayyip Erdoğan, "Türkiye Yüzyılı, inşallah KAAN’ın kanatlarında yükselişini sürdürecek." dedi.</h2><time class="op-published" dateTime="Thu, 24 Dec 2026 20:16:00 +0300">24/12/2026 20:16</time></header><footer><small>© TRT HABER</small></footer></article>]]></content:encoded></item>
+<item>
 <guid>https://www.trthaber.com/haber/gundem/cumhurbaskani-erdogan-azerbaycan-cumhurbaskani-aliyev-ile-gorustu-967764.html</guid>
 <pubDate>Thu, 24 Dec 2026 13:34:00 +0300</pubDate>
 <title>Cumhurbaşkanı Erdoğan, Azerbaycan Cumhurbaşkanı Aliyev ile görüştü</title>
-<description><![CDATA[<img src="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2496000/erdogan-aliyev-aa-2496664.jpg"/>Cumhurbaşkanı Recep Tayyip Erdoğan, Azerbaycan Cumhurbaşkanı İlham Aliyev ile telefonda görüştü.
+<description><![CDATA[<img src="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2496000/erdogan-aliyev-aa-2496664.jpg"/>Cumhurbaşkanı Recep Tayyip Erdoğan, Azerbaycan Cumhurbaşkanı İlham Aliyev ile telefonda görüştü. Görüşmede liderler, Türkiye-Azerbaycan ikili ilişkileri ile bölgesel ve küresel gelişmeleri ele aldı.
 ]]></description>
 <media:content url="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2496000/erdogan-aliyev-aa-2496664.jpg" type="image/jpeg" expression="full" width="1280" height="720"/>
 <enclosure url="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2496000/erdogan-aliyev-aa-2496664.jpg" length="58066" type="image/jpeg"/>
 <link>https://www.trthaber.com/haber/gundem/cumhurbaskani-erdogan-azerbaycan-cumhurbaskani-aliyev-ile-gorustu-967764.html</link>
 <author>TRT Haber-AA</author>
-<content:encoded><![CDATA[<article><header><img src="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2496000/erdogan-aliyev-aa-2496664.jpg" class="type:primaryImage"/><h2>Cumhurbaşkanı Recep Tayyip Erdoğan, Azerbaycan Cumhurbaşkanı İlham Aliyev ile telefonda görüştü.
+<content:encoded><![CDATA[<article><header><img src="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2496000/erdogan-aliyev-aa-2496664.jpg" class="type:primaryImage"/><h2>Cumhurbaşkanı Recep Tayyip Erdoğan, Azerbaycan Cumhurbaşkanı İlham Aliyev ile telefonda görüştü. Görüşmede liderler, Türkiye-Azerbaycan ikili ilişkileri ile bölgesel ve küresel gelişmeleri ele aldı.
 </h2><time class="op-published" dateTime="Thu, 24 Dec 2026 13:34:00 +0300">24/12/2026 13:34</time></header><footer><small>© TRT HABER</small></footer></article>]]></content:encoded></item>
 <item>
 <guid>https://www.trthaber.com/haber/gundem/abdnin-savas-gemileri-turk-tersanelerinde-insa-edilebilir-967756.html</guid>
@@ -38,16 +48,6 @@
 <link>https://www.trthaber.com/haber/gundem/kalkinma-yolunda-tarihi-imza-967733.html</link>
 <author>TRT Haber</author>
 <content:encoded><![CDATA[<article><header><img src="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2512000/ulastirma-mutabakat-2512961.jpg" class="type:primaryImage"/><h2>Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Kalkınma Yolu Projesi kapsamında inşaat ve finansman detaylarını içeren mutabakat zaptının imzalandığını açıkladı.</h2><time class="op-published" dateTime="Thu, 24 Dec 2026 10:05:00 +0300">24/12/2026 10:05</time></header><footer><small>© TRT HABER</small></footer></article>]]></content:encoded></item>
-<item>
-<guid>https://www.trthaber.com/haber/gundem/bakan-kacir-turkiyenin-otomotiv-sektoru-made-in-euya-hazir-967761.html</guid>
-<pubDate>Thu, 24 Dec 2026 12:55:00 +0300</pubDate>
-<title>Bakan Kacır: Türkiye'nin otomotiv sektörü Made in EUya hazır</title>
-<description><![CDATA[<img src="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2310000/mehmet-fatih-kaciraa-2310129.jpg"/>Sanayi ve Teknoloji Bakanı Mehmet Fatih Kacır, Made in Europe (AB Sanayi Hızlandırıcı Yasası) düzenlemesinde, Türkiye'nin kapsam içinde olması için diplomatik girişimlerini sürdüreceklerini belirtti.]]></description>
-<media:content url="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2310000/mehmet-fatih-kaciraa-2310129.jpg" type="image/jpeg" expression="full" width="1280" height="720"/>
-<enclosure url="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2310000/mehmet-fatih-kaciraa-2310129.jpg" length="68397" type="image/jpeg"/>
-<link>https://www.trthaber.com/haber/gundem/bakan-kacir-turkiyenin-otomotiv-sektoru-made-in-euya-hazir-967761.html</link>
-<author>AA</author>
-<content:encoded><![CDATA[<article><header><img src="https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2310000/mehmet-fatih-kaciraa-2310129.jpg" class="type:primaryImage"/><h2>Sanayi ve Teknoloji Bakanı Mehmet Fatih Kacır, Made in Europe (AB Sanayi Hızlandırıcı Yasası) düzenlemesinde, Türkiye'nin kapsam içinde olması için diplomatik girişimlerini sürdüreceklerini belirtti.</h2><time class="op-published" dateTime="Thu, 24 Dec 2026 12:55:00 +0300">24/12/2026 12:55</time></header><footer><small>© TRT HABER</small></footer></article>]]></content:encoded></item>
 <item>
 <guid>https://www.trthaber.com/haber/kultur-sanat/eski-istanbul-sokaklarina-dijital-yolculuk-967744.html</guid>
 <pubDate>Thu, 24 Dec 2026 11:00:00 +0300</pubDate>

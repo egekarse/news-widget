@@ -1,23 +1,23 @@
-Hürriyet	https://www.hurriyet.com.tr/rss/anasayfa	200	134800	application/rss+xml; charset=utf-8	https://www.hurriyet.com.tr/rss/anasayfa
-TRT Haber	https://www.trthaber.com/manset_articles.rss	200	104204	text/xml; charset:utf-8;;charset=UTF-8	https://www.trthaber.com/manset_articles.rss
-CNN Türk	https://www.cnnturk.com/feed/rss/all/news	200	25622	text/xml	https://www.cnnturk.com/feed/rss/all/news
-Habertürk	https://www.haberturk.com/rss/manset.xml	200	35815	application/xml	https://www.haberturk.com/rss/manset.xml
-BBC Türkçe	https://feeds.bbci.co.uk/turkce/rss.xml	200	15066	text/xml; charset=utf-8	https://feeds.bbci.co.uk/turkce/rss.xml
-Anadolu Ajansı	https://www.aa.com.tr/tr/rss/default?cat=guncel	200	22329	application/xml	https://www.aa.com.tr/tr/rss/default?cat=guncel
-Sözcü	https://www.sozcu.com.tr/feeds-rss-category-gundem	200	45729	text/xml; charset=utf-8	https://www.sozcu.com.tr/feeds-rss-category-gundem
-Milliyet	https://www.milliyet.com.tr/rss/rssnew/gundemrss.xml	200	119321	application/xml	https://www.milliyet.com.tr/rss/rssnew/sondakikarss.xml
-Sabah	https://www.sabah.com.tr/rss/gundem.xml	200	18230	text/xml; charset=utf-8	https://www.sabah.com.tr/rss/gundem.xml
-Cumhuriyet	https://www.cumhuriyet.com.tr/rss/son_dakika.xml	200	112889	application/rss+xml; charset=utf-8	https://www.cumhuriyet.com.tr/rss
-Yeni Şafak	https://www.yenisafak.com/rss?xml=gundem	200	70213	application/xml; charset=utf-8	https://www.yenisafak.com/rss?category=gundem
-DW Türkçe	https://rss.dw.com/rdf/rss-tur-all	200	15055	text/xml; charset=UTF-8	https://rss.dw.com/rdf/rss-tur-all
-Diken	https://www.diken.com.tr/feed/	200	35110	application/rss+xml; charset=UTF-8	https://www.diken.com.tr/feed/
-Karar	https://www.karar.com/service/rss.php	200	44616	text/xml; charset=UTF-8;	https://www.karar.com/service/rss.php
-A Haber	https://www.ahaber.com.tr/rss/gundem.xml	200	154104	application/xml	https://www.ahaber.com.tr/rss/gundem.xml
-Bloomberg HT	https://www.bloomberght.com/rss	200	54026	application/xml; charset=UTF-8	https://www.bloomberght.com/rss/tum-haberler.xml
-NTV	https://www.ntv.com.tr/gundem.rss	200	72514	application/xml	https://www.ntv.com.tr/turkiye.rss
-BirGün	https://www.birgun.net/rss/home	200	821369	text/xml; charset=utf-8	https://www.birgun.net/rss/home
-bianet	https://www.bianet.org/bianet.rss	200	410729	text/xml; charset=utf-8	https://bianet.org/rss/bianet
+Hürriyet	https://www.hurriyet.com.tr/rss/anasayfa	200	133757	application/rss+xml; charset=utf-8	https://www.hurriyet.com.tr/rss/anasayfa
+TRT Haber	https://www.trthaber.com/manset_articles.rss	200	104286	text/xml; charset:utf-8;;charset=UTF-8	https://www.trthaber.com/manset_articles.rss
+CNN Türk	https://www.cnnturk.com/feed/rss/all/news	200	30128	text/xml	https://www.cnnturk.com/feed/rss/all/news
+Habertürk	https://www.haberturk.com/rss/manset.xml	200	35208	application/xml	https://www.haberturk.com/rss/manset.xml
+BBC Türkçe	https://feeds.bbci.co.uk/turkce/rss.xml	200	15086	text/xml; charset=utf-8	https://feeds.bbci.co.uk/turkce/rss.xml
+Anadolu Ajansı	https://www.aa.com.tr/tr/rss/default?cat=guncel	200	22560	application/xml	https://www.aa.com.tr/tr/rss/default?cat=guncel
+Sözcü	https://www.sozcu.com.tr/feeds-rss-category-gundem	200	45090	text/xml; charset=utf-8	https://www.sozcu.com.tr/feeds-rss-category-gundem
+Milliyet	https://www.milliyet.com.tr/rss/rssnew/gundemrss.xml	200	130530	application/xml	https://www.milliyet.com.tr/rss/rssnew/sondakikarss.xml
+Sabah	https://www.sabah.com.tr/rss/gundem.xml	200	17217	text/xml; charset=utf-8	https://www.sabah.com.tr/rss/gundem.xml
+Cumhuriyet	https://www.cumhuriyet.com.tr/rss/son_dakika.xml	200	110213	application/rss+xml; charset=utf-8	https://www.cumhuriyet.com.tr/rss
+Yeni Şafak	https://www.yenisafak.com/rss?xml=gundem	200	70111	application/xml; charset=utf-8	https://www.yenisafak.com/rss?category=gundem
+DW Türkçe	https://rss.dw.com/rdf/rss-tur-all	200	14955	text/xml; charset=UTF-8	https://rss.dw.com/rdf/rss-tur-all
+Diken	https://www.diken.com.tr/feed/	200	34686	application/rss+xml; charset=UTF-8	https://www.diken.com.tr/feed/
+Karar	https://www.karar.com/service/rss.php	200	45355	text/xml; charset=UTF-8;	https://www.karar.com/service/rss.php
+A Haber	https://www.ahaber.com.tr/rss/gundem.xml	200	157029	application/xml	https://www.ahaber.com.tr/rss/gundem.xml
+Bloomberg HT	https://www.bloomberght.com/rss	200	54733	application/xml; charset=UTF-8	https://www.bloomberght.com/rss/tum-haberler.xml
+NTV	https://www.ntv.com.tr/gundem.rss	200	79596	application/xml	https://www.ntv.com.tr/turkiye.rss
+BirGün	https://www.birgun.net/rss/home	200	862742	text/xml; charset=utf-8	https://www.birgun.net/rss/home
+bianet	https://www.bianet.org/bianet.rss	200	401358	text/xml; charset=utf-8	https://bianet.org/rss/bianet
 Euronews Türkçe	https://tr.euronews.com/rss?level=theme&name=news	406	0	text/html; charset=utf-8	https://tr.euronews.com/rss?level=theme&name=news
-Halk TV	https://halktv.com.tr/service/rss.php	403	5065	text/html; charset=UTF-8	https://halktv.com.tr/service/rss.php
-Odatv	https://www.odatv.com/export/rss	200	52126	text/xml; charset=utf-8	https://www.odatv.com/export/rss
-TELE1	https://www.tele1.com.tr/rss	200	40796	text/xml; charset=utf-8	https://www.tele1.com.tr/rss
+Halk TV	https://halktv.com.tr/service/rss.php	403	5090	text/html; charset=UTF-8	https://halktv.com.tr/service/rss.php
+Odatv	https://www.odatv.com/export/rss	200	51197	text/xml; charset=utf-8	https://www.odatv.com/export/rss
+TELE1	https://www.tele1.com.tr/rss	200	40677	text/xml; charset=utf-8	https://www.tele1.com.tr/rss

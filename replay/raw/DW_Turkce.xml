@@ -7,12 +7,16 @@
   <sy:updatePeriod>hourly</sy:updatePeriod>
   <sy:updateFequency>4</sy:updateFequency>
   <sy:updateBase>2002-05-01T00:00:00Z</sy:updateBase>
-  <dc:date>2026-12-24T12:20:39Z</dc:date>
+  <dc:date>2026-12-24T17:59:48Z</dc:date>
   <image rdf:resource="https://rss.dw.com/images/DW-L-RGB_whitebg.png"/>
   <items>
    <rdf:Seq>
+    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-zor-zamanda-bile-bağışlar-yüksek-seviyede/a-80292968?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/kapanacak-ford-fabrikası-yerine-i̇srailli-silah-şirketi-mi-geliyor/a-80292709?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/lübnan-şii-hizbullah-noel-de-eylemlerine-ara-veriyor/a-80292557?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/noel-tatilinde-iş-yükü-kadınların-omzuna-biniyor/a-80292323?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/pakistan-da-cenaze-törenine-saldırı-27-ölü/a-80292048?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/gazeteci-tuğba-tekerek-hâkim-karşısında-savunmasında-ne-dedi/a-80291922?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/gazeteci-tuğba-tekerek-ve-kaos-gl-yöneticileri-hakkında-tahliye-kararı/a-80291922?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/almanya-da-noel-ailelere-yönelik-göç-kılavuzu-tepki-çekti/a-80291591?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/rusya-ve-ukrayna-arasında-noel-ateşkesi-barışa-ilk-adım-mı/a-80291598?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/almanya-şiddet-hükümlüsü-afd-li-adalet-bakanlığında-işe-alındı/a-80291490?maca=tur-rss-tur-all-1495-rdf"/>
@@ -22,10 +26,6 @@
     <rdf:li rdf:resource="https://www.dw.com/tr/alman-otomotiv-sektörü-elektrikli-araç-yarışında-geride-mi-kalıyor/a-80227790?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/trump-gündeme-getirdi-i̇srail-ordusu-suriye-den-çekilecek-mi/a-80289806?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/casusluk-davası-i̇mamoğlu-duruşmada-ne-söyledi/a-80275617?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/casusluk-davası-gazeteci-merdan-yanardağ-tahliye-edildi/a-80289549?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/i̇spanya-dan-eurovision-a-i̇srail-tepkisi-2027-de-de-yok/a-80289081?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/tesla-alman-robotik-şirketini-satın-alıyor/a-80288084?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/sırbistan-da-öğrenciler-başbakan-adaylarını-seçti-eski-mb-başkanı/a-80287892?maca=tur-rss-tur-all-1495-rdf"/>
    </rdf:Seq>
   </items>
  </channel>
@@ -35,6 +35,42 @@
   <title>DW</title>
   <description>News, Analysis and Service from Germany and Europe - in 30 Languages</description>
  </image>
+ <item rdf:about="https://www.dw.com/tr/almanya-zor-zamanda-bile-bağışlar-yüksek-seviyede/a-80292968?maca=tur-rss-tur-all-1495-rdf">
+  <title>Almanya: Zor zamanda bile bağışlar yüksek seviyede</title>
+  <link>https://www.dw.com/tr/almanya-zor-zamanda-bile-bağışlar-yüksek-seviyede/a-80292968?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya&apos;da enflasyon ve artan yaşam maliyetlerine rağmen yardım kuruluşlarına yapılan bağışlar yüksek seviyesini koruyor. Diakonie, Caritas ve Welthungerhilfe, halkın dayanışmasından memnun.</description>
+  <dc:date>2026-12-24T16:09:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80292968</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/kapanacak-ford-fabrikası-yerine-i̇srailli-silah-şirketi-mi-geliyor/a-80292709?maca=tur-rss-tur-all-1495-rdf">
+  <title>Kapanacak Ford fabrikası yerine İsrailli silah şirketi mi geliyor?</title>
+  <link>https://www.dw.com/tr/kapanacak-ford-fabrikası-yerine-i̇srailli-silah-şirketi-mi-geliyor/a-80292709?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya&apos;da Volkswagen&apos;in fabrikasından sonra, kapanacağı duyurulan Ford fabrikasında da silah üretilmesi planlanıyor.</description>
+  <dc:date>2026-12-24T14:19:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80292709</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/lübnan-şii-hizbullah-noel-de-eylemlerine-ara-veriyor/a-80292557?maca=tur-rss-tur-all-1495-rdf">
+  <title>Lübnan: Şii Hizbullah Noel&apos;de eylemlerine ara veriyor</title>
+  <link>https://www.dw.com/tr/lübnan-şii-hizbullah-noel-de-eylemlerine-ara-veriyor/a-80292557?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Lübnan&apos;da silahsızlandırılma planına karşı haftalardır protestolar düzenleyen Hizbullah, Noel boyunca &quot;bayramı kutlayan vatandaşlara saygıdan&quot; dolayı gösterilere ara verileceğini duyurdu.</description>
+  <dc:date>2026-12-24T13:35:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80292557</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/noel-tatilinde-iş-yükü-kadınların-omzuna-biniyor/a-80292323?maca=tur-rss-tur-all-1495-rdf">
+  <title>Noel tatilinde iş yükü kadınların omzuna biniyor</title>
+  <link>https://www.dw.com/tr/noel-tatilinde-iş-yükü-kadınların-omzuna-biniyor/a-80292323?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya&apos;da Noel, aile ve arkadaşların bir araya geldiği önemli bir dönem. Ancak araştırmalar, bayramda sorumlulukların orantısız bölümünün kadınların omuzlarına yüklendiğini gösteriyor.</description>
+  <dc:date>2026-12-24T12:29:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80292323</dwsyn:contentID>
+ </item>
  <item rdf:about="https://www.dw.com/tr/pakistan-da-cenaze-törenine-saldırı-27-ölü/a-80292048?maca=tur-rss-tur-all-1495-rdf">
   <title>Pakistan&apos;da cenaze törenine saldırı: 27 ölü</title>
   <link>https://www.dw.com/tr/pakistan-da-cenaze-törenine-saldırı-27-ölü/a-80292048?maca=tur-rss-tur-all-1495-rdf</link>
@@ -44,10 +80,10 @@
   <dc:language>tr</dc:language>
   <dwsyn:contentID>80292048</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/gazeteci-tuğba-tekerek-hâkim-karşısında-savunmasında-ne-dedi/a-80291922?maca=tur-rss-tur-all-1495-rdf">
-  <title>Gazeteci Tuğba Tekerek hâkim karşısında: Savunmasında ne dedi?</title>
-  <link>https://www.dw.com/tr/gazeteci-tuğba-tekerek-hâkim-karşısında-savunmasında-ne-dedi/a-80291922?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Tutuklu gazeteci Tuğba Tekerek ve KAOS GL yöneticilerinin arasında bulunduğu 17 sanık hâkim karşısına çıktı. Tekerek, bir haber nedeniyle yargılanmasının basın özgürlüğüne müdahale olduğunu söyledi.</description>
+ <item rdf:about="https://www.dw.com/tr/gazeteci-tuğba-tekerek-ve-kaos-gl-yöneticileri-hakkında-tahliye-kararı/a-80291922?maca=tur-rss-tur-all-1495-rdf">
+  <title>Gazeteci Tuğba Tekerek ve Kaos GL yöneticileri hakkında tahliye kararı</title>
+  <link>https://www.dw.com/tr/gazeteci-tuğba-tekerek-ve-kaos-gl-yöneticileri-hakkında-tahliye-kararı/a-80291922?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Gazeteci Tuğba Tekerek ve Kaos GL yöneticilerinin aralarında bulunduğu 17 kişinin yargılandığı davanın ilk duruşmasında tutuklu sanıkların tümünün tahliyesine karar verildi.</description>
   <dc:date>2026-12-24T11:20:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
@@ -133,41 +169,5 @@
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
   <dwsyn:contentID>80275617</dwsyn:contentID>
- </item>
- <item rdf:about="https://www.dw.com/tr/casusluk-davası-gazeteci-merdan-yanardağ-tahliye-edildi/a-80289549?maca=tur-rss-tur-all-1495-rdf">
-  <title>Casusluk davası: Gazeteci Merdan Yanardağ tahliye edildi</title>
-  <link>https://www.dw.com/tr/casusluk-davası-gazeteci-merdan-yanardağ-tahliye-edildi/a-80289549?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Ekrem İmamoğlu ile birlikte siyasi casusluk suçlamasıyla yargılanan gazeteci Merdan Yanardağ ev hapsiyle tahliye edildi.</description>
-  <dc:date>2026-12-23T16:56:00Z</dc:date>
-  <dc:subject>GÜNDEM</dc:subject>
-  <dc:language>tr</dc:language>
-  <dwsyn:contentID>80289549</dwsyn:contentID>
- </item>
- <item rdf:about="https://www.dw.com/tr/i̇spanya-dan-eurovision-a-i̇srail-tepkisi-2027-de-de-yok/a-80289081?maca=tur-rss-tur-all-1495-rdf">
-  <title>İspanya&apos;dan Eurovision&apos;a İsrail tepkisi: 2027&apos;de de yok</title>
-  <link>https://www.dw.com/tr/i̇spanya-dan-eurovision-a-i̇srail-tepkisi-2027-de-de-yok/a-80289081?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Bu yıl İsrail&apos;in yarışmasına izin verildiği için Eurovision Şarkı Yarışması&apos;nı boykot eden İspanya, aynı nedenden dolayı 2027&apos;de de yarışmaya katılmayacağını duyurdu.</description>
-  <dc:date>2026-12-23T16:23:00Z</dc:date>
-  <dc:subject>GÜNDEM</dc:subject>
-  <dc:language>tr</dc:language>
-  <dwsyn:contentID>80289081</dwsyn:contentID>
- </item>
- <item rdf:about="https://www.dw.com/tr/tesla-alman-robotik-şirketini-satın-alıyor/a-80288084?maca=tur-rss-tur-all-1495-rdf">
-  <title>Tesla Alman robotik şirketini satın alıyor</title>
-  <link>https://www.dw.com/tr/tesla-alman-robotik-şirketini-satın-alıyor/a-80288084?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>ABD&apos;li otomobil üreticisi Tesla&apos;nın Alman robotik uzmanı Emag&apos;ı satın almak için Federal Rekabet Kurumu&apos;na yaptığı başvuruya olumlu yanıt geldi. Tesla daha önce de bünyesine orta ölçekli bir Alman şirketini katmıştı.</description>
-  <dc:date>2026-12-23T14:22:00Z</dc:date>
-  <dc:subject>GÜNDEM</dc:subject>
-  <dc:language>tr</dc:language>
-  <dwsyn:contentID>80288084</dwsyn:contentID>
- </item>
- <item rdf:about="https://www.dw.com/tr/sırbistan-da-öğrenciler-başbakan-adaylarını-seçti-eski-mb-başkanı/a-80287892?maca=tur-rss-tur-all-1495-rdf">
-  <title>Sırbistan&apos;da öğrenciler başbakan adaylarını seçti: Eski MB Başkanı</title>
-  <link>https://www.dw.com/tr/sırbistan-da-öğrenciler-başbakan-adaylarını-seçti-eski-mb-başkanı/a-80287892?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Sırbistan&apos;da seçimleri kazanarak Vucic&apos;i koltuğundan indiren Öğrenci Hareketi, başbakan adayını belirledi: 59 yaşındaki ekonomi profesörü Şoşkiç. Profesör geçmişte Merkez Bankası Başkanlığı görevini yürütmüştü.</description>
-  <dc:date>2026-12-23T14:03:00Z</dc:date>
-  <dc:subject>GÜNDEM</dc:subject>
-  <dc:language>tr</dc:language>
-  <dwsyn:contentID>80287892</dwsyn:contentID>
  </item>
 </rdf:RDF>
