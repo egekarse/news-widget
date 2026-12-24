@@ -52,6 +52,7 @@
     <string name="size_normal">Normal</string>
     <string name="size_large">Büyük</string>
     <string name="size_huge">Çok büyük</string>
+    <string name="size_max">En büyük</string>
 
     <string name="loading">Yükleniyor</string>
     <string name="updated_at">Güncellendi: %1$s</string>

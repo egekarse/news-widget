@@ -52,6 +52,7 @@
     <string name="size_normal">Normal</string>
     <string name="size_large">Large</string>
     <string name="size_huge">Huge</string>
+    <string name="size_max">Largest</string>
 
     <string name="loading">Loading</string>
     <string name="updated_at">Updated %1$s</string>

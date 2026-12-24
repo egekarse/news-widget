@@ -73,7 +73,7 @@ data class AppSettings(
         "TOP", LATEST, "WORLD", "s:economy", "BUSINESS", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS", "ENTERTAINMENT",
     ),
     val theme: AppThemeMode = AppThemeMode.WALLPAPER,
-    val appTextSize: TextSize = TextSize.NORMAL,
+    val appTextSize: AppTextSize = AppTextSize.NORMAL,
     val openMode: OpenMode = OpenMode.IN_APP,
     val mutedWords: List<String> = emptyList(),
     val readerScale: Int = 100,
@@ -174,6 +174,9 @@ private object AK {
     val topics = stringPreferencesKey("topics")
     val theme = stringPreferencesKey("theme")
     val appTextSize = stringPreferencesKey("app_text_size")
+    // The shared design's smaller type (OLCULER.md): new keys on this phone only, the old ones stay for older versions.
+    val appTextSizeV2 = stringPreferencesKey("app_text_size_v2")
+    val readerScaleV2 = intPreferencesKey("reader_scale_v2")
     val openMode = stringPreferencesKey("open_mode")
     val openModeV2 = booleanPreferencesKey("open_mode_v2")
     val mutedWords = stringPreferencesKey("muted_words")
@@ -230,7 +233,28 @@ private object AK {
 
 private fun lines(s: String?) = s?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
 
-internal fun Preferences.appTextSize(): TextSize = enumOr(this[AK.appTextSize], TextSize.NORMAL)
+/**
+ * The app text size; from before the shared design it is converted once on phones narrower than 400 dp, so a chosen
+ * size looks the same on the new, smaller base (Küçük 15 -> Normal 15, Büyük 19,5 -> Çok büyük, Çok büyük -> En büyük).
+ */
+internal fun Preferences.appTextSize(): AppTextSize {
+    this[AK.appTextSizeV2]?.let { return enumOr(it, AppTextSize.NORMAL) }
+    val old = enumOr(this[AK.appTextSize], TextSize.NORMAL)
+    if (!ScreenClass.narrow) return enumOr(old.name, AppTextSize.NORMAL)
+    return when (old) {
+        TextSize.SMALL, TextSize.NORMAL -> AppTextSize.NORMAL
+        TextSize.LARGE -> AppTextSize.HUGE
+        TextSize.HUGE -> AppTextSize.MAX
+    }
+}
+
+/** The story text percentage on the new base (15,5 instead of 18); unchanged where the app size was converted. */
+internal fun Preferences.readerScale(): Int {
+    this[AK.readerScaleV2]?.let { return it.coerceIn(70, 210) }
+    val old = (this[AK.readerScale] ?: 100).coerceIn(70, 180)
+    val appWasNormal = enumOr(this[AK.appTextSize], TextSize.NORMAL) == TextSize.NORMAL
+    return if (old != 100 && appWasNormal) (Math.round(old * 1.16f / 5f) * 5).coerceIn(70, 210) else old
+}
 
 fun Preferences.appSettings(): AppSettings {
     val d = AppSettings()
@@ -251,7 +275,7 @@ fun Preferences.appSettings(): AppSettings {
         // Stories now open on the outlet's site by default; earlier installs move over once.
         openMode = if (this[AK.openModeV2] == true) enumOr(this[AK.openMode], d.openMode) else d.openMode,
         mutedWords = lines(this[AK.mutedWords]),
-        readerScale = (this[AK.readerScale] ?: d.readerScale).coerceIn(70, 180),
+        readerScale = readerScale(),
         speechRate = (this[AK.speechRate] ?: d.speechRate).coerceIn(50, 300),
         briefingLength = enumOr(this[AK.briefingLength], d.briefingLength),
         sort = enumOr(this[AK.sort], d.sort),
@@ -308,11 +332,11 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.regions] = s.regions.joinToString(",") { it.name }
     this[AK.topics] = s.topics.joinToString("\n")
     this[AK.theme] = s.theme.name
-    this[AK.appTextSize] = s.appTextSize.name
+    this[AK.appTextSizeV2] = s.appTextSize.name
     this[AK.openMode] = s.openMode.name
     this[AK.openModeV2] = true
     this[AK.mutedWords] = s.mutedWords.joinToString("\n")
-    this[AK.readerScale] = s.readerScale
+    this[AK.readerScaleV2] = s.readerScale
     this[AK.speechRate] = s.speechRate
     this[AK.briefingLength] = s.briefingLength.name
     this[AK.sort] = s.sort.name

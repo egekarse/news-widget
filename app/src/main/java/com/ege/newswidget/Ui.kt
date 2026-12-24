@@ -69,16 +69,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
-private fun storedTextSize(): TextSize {
+private fun storedTextSize(): AppTextSize {
     val context = LocalContext.current
     val sizes = remember(context) { context.appStore.data.map { it.appTextSize() }.distinctUntilChanged() }
-    return sizes.collectAsState(initial = TextSize.NORMAL).value
+    return sizes.collectAsState(initial = AppTextSize.NORMAL).value
 }
 
 @Composable
 fun AppTheme(
     mode: AppThemeMode = AppThemeMode.WALLPAPER,
-    textSize: TextSize = storedTextSize(),
+    textSize: AppTextSize = storedTextSize(),
     content: @Composable () -> Unit,
 ) {
     val dark = when (mode) {
@@ -90,10 +90,11 @@ fun AppTheme(
     // Keep Android's text preference and the original dp scale for layout and touch targets.
     val system = LocalDensity.current
     val adjusted = remember(system, textSize) {
-        if (textSize == TextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
+        if (textSize == AppTextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
     }
-    CompositionLocalProvider(LocalDensity provides adjusted) {
-        MaterialTheme(colorScheme = scheme, content = content)
+    val type = GozetType(wideScreen())
+    CompositionLocalProvider(LocalDensity provides adjusted, LocalGozetType provides type) {
+        MaterialTheme(colorScheme = scheme, typography = type.material, content = content)
     }
 }
 

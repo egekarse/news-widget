@@ -159,6 +159,12 @@ enum class WidgetTheme(val labelRes: Int, val swatch: Long?) {
     ROSE(R.string.theme_rose, 0xFFFFE0E7),
 }
 
+/** The app's own text size (app_text_size_v2); the widget keeps [TextSize]. */
+enum class AppTextSize(val labelRes: Int, val scale: Float) {
+    SMALL(R.string.size_small, 0.88f), NORMAL(R.string.size_normal, 1f),
+    LARGE(R.string.size_large, 1.15f), HUGE(R.string.size_huge, 1.3f), MAX(R.string.size_max, 1.47f),
+}
+
 enum class TextSize(val labelRes: Int, val scale: Float) {
     SMALL(R.string.size_small, 0.88f), NORMAL(R.string.size_normal, 1f),
     LARGE(R.string.size_large, 1.15f), HUGE(R.string.size_huge, 1.3f),

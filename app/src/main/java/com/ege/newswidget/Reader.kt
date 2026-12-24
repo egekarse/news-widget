@@ -413,7 +413,8 @@ fun ReaderScreen(
     val bg = MaterialTheme.colorScheme.background
     val fg = MaterialTheme.colorScheme.onBackground
     val family = if (s.readerFont == ReaderFont.SERIF) FontFamily.Serif else FontFamily.SansSerif
-    val size = 18f * s.readerScale / 100f
+    val type = LocalGozetType.current
+    val size = type.storyBodySize * s.readerScale / 100f
     val spacing = s.readerSpacing.factor
     val body = TextStyle(fontSize = size.sp, lineHeight = (size * spacing).sp, fontFamily = family, color = fg)
     val openSite = if (shown.source.isBlank()) stringResource(R.string.reader_site)
@@ -636,7 +637,7 @@ fun ReaderScreen(
                 Slider(
                     value = s.readerScale.toFloat(),
                     onValueChange = { v -> edit { it.copy(readerScale = (v / 5).toInt() * 5) } },
-                    valueRange = 70f..180f,
+                    valueRange = 70f..210f,
                 )
                 SectionTitle(stringResource(R.string.font))
                 ChoiceChips(ReaderFont.entries, s.readerFont, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerFont = v) } })
