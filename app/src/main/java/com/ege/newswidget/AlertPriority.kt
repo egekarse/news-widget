@@ -140,9 +140,11 @@ internal object AlertPriority {
         }
         if (Gundem.sourceCount(reports) < required) return emptyList()
         // An official announcement that three outlets carry within half an hour needn't wait for Google's front page.
-        val announced = reports.filter { official(it.title) && now - it.time in 0..30 * 60_000L }
-        if (Gundem.sourceCount(announced) >= 3 && announced.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 2)
-            return announced
+        // A long or labelled headline still counts as one of the three; the alert uses a usable one.
+        val announced = group.filter { official(it.title) && now - it.time in 0..30 * 60_000L && Gundem.sourceKey(it).isNotEmpty() }
+        if (Gundem.sourceCount(announced) >= 3 && reports.any { it in announced } &&
+            announced.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 2)
+            return reports.filter { it in announced } + announced.filterNot { it in reports }
         // A late Google News edition should not block independent urgent reports.
         val leading = reports.any { it.link in front }
         if (!leading && (settings.sensitivity == Sensitivity.LOW ||
