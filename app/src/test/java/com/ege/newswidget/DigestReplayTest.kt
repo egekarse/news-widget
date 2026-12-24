@@ -88,7 +88,7 @@ class DigestReplayTest {
             for (now in (taken - 48 * 3_600_000L..taken step 10 * 60_000L)) {
                 val o = outlets.filter { it.time <= now }
                 for (g in Breaking.candidates(emptyList(), o, emptyList(), AppSettings(onboarded = true), now)) {
-                    val line = Breaking.cleanTitle(g.first().title)
+                    val line = kotlinx.coroutines.runBlocking { Breaking.alertLine(g, Region.TURKIYE) }?.second ?: Breaking.cleanTitle(g.first().title)
                     if (g.none { Breaking.alertKeys(it).any(sent::contains) }) out.append("  ").append(ist.format(now)).append(": ").append(line).append('\n')
                     g.flatMapTo(sent, Breaking::alertKeys)
                 }

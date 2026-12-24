@@ -27,7 +27,7 @@ class BreakingWhyTest {
             val frontLinks = t.take(10).map { it.link }.toSet()
             val eligible = (t + o).distinctBy { it.link }.filter { it.time in (now - 3_600_000L)..(now + 300_000L) && it.link.isNotBlank() }
             val sent = Breaking.candidates(t, o, emptyList(), s, now).filter { g -> g.any { word in Breaking.norm(it.title) } }
-            out.append("== ").append(ist.format(now)).append(if (sent.isNotEmpty()) "  ALERT: " + Breaking.cleanTitle(sent.first().first().title) else "  no alert").append('\n')
+            out.append("== ").append(ist.format(now)).append(if (sent.isNotEmpty()) "  ALERT: " + kotlinx.coroutines.runBlocking { Breaking.alertLine(sent.first(), Region.TURKIYE) }?.second else "  no alert").append('\n')
             for (g in Breaking.cluster(eligible, keepAll = true).filter { g -> g.any { word in Breaking.norm(it.title) } }) {
                 out.append("  grup ").append(g.size).append(", kaynak ").append(Gundem.sourceCount(g)).append('\n')
                 g.forEach { a -> val c = Breaking.cleanTitle(a.title); val n = Breaking.norm(c)
