@@ -59,7 +59,8 @@ enum Reader {
         if !a.content.isEmpty, let feed = try? SwiftSoup.parse(a.content) {
             if isPaywalled(feed) { return .paywalled }
             let r = ReadResult.text(withLead(blocks(feed), a.image))
-            if r.length > 300 { return r }
+            // TRT Haber's feed carries only a teaser there, a few hundred letters long: the page has the whole story.
+            if r.length > 900 { return r }
         }
         if let api = SiteArticle.api(a.link), let json = await fetch(api), let html = SiteArticle.html(json), let doc = try? SwiftSoup.parse(html) {
             let r = ReadResult.text(withLead(blocks(doc), a.image))

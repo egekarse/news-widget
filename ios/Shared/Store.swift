@@ -208,6 +208,8 @@ enum Store {
         var words: [String]
         var at: Date
         var kind: String
+        /// The words of the story's other headlines, so it doesn't come again under another outlet's.
+        var others: [[String]]?
     }
 
     static func sent() -> [Sent] {
@@ -216,17 +218,59 @@ enum Store {
         return list
     }
 
-    static func remember(_ a: Article, kind: String) {
+    static func remember(_ a: Article, kind: String, related: [Article] = []) {
         var list = sent().filter { $0.at > Date().addingTimeInterval(-3 * 86_400) }
-        list.append(Sent(words: Array(Breaking.words(Breaking.cleanTitle(a.title))), at: Date(), kind: kind))
+        func terms(_ a: Article) -> [String] { Array(Breaking.words(Breaking.cleanTitle(a.title))) }
+        list.append(Sent(words: terms(a), at: Date(), kind: kind, others: related.filter { $0.link != a.link }.prefix(8).map(terms)))
         if let data = try? JSONEncoder().encode(Array(list.suffix(300))) { AppGroup.defaults.set(data, forKey: "alerts.sent") }
     }
 
     /// Kind of a story that came at night and was only noted, so the morning doesn't start with old alerts.
     static let quietKind = "quiet"
 
-    static func alreadySent(_ a: Article, countingQuiet: Bool = true) -> Bool {
+    /// In an alert, or in a Günün Özeti whose time has come.
+    static func alreadySent(_ a: Article, now: Date = Date()) -> Bool {
         let w = Breaking.words(Breaking.cleanTitle(a.title))
-        return sent().contains { (countingQuiet || $0.kind != quietKind) && Breaking.sameStory(Set($0.words), w) }
+        return sent().contains { s in ([s.words] + (s.others ?? [])).contains { Breaking.sameStory(Set($0), w) } } ||
+            digests().contains { $0.at <= now && $0.says(a) }
+    }
+
+    // MARK: What each Günün Özeti said
+
+    /// One bulletin. It is written anew until its time comes, since the bulletin itself is.
+    struct Bulletin: Codable {
+        var at: Date
+        var titles: [String]
+        var lines: [[String]]
+
+        init(at: Date, entries: [Digest.Entry]) {
+            self.at = at
+            titles = entries.flatMap { e in e.related.map { Breaking.norm(Breaking.cleanTitle($0.title)) } + [Breaking.norm(e.line)] }
+            lines = entries.map { Array(Breaking.words($0.line)) }
+        }
+
+        /// The same headline, or another one that tells the same.
+        func says(_ a: Article) -> Bool {
+            let title = Breaking.cleanTitle(a.title)
+            if titles.contains(Breaking.norm(title)) { return true }
+            let w = Breaking.words(title)
+            return lines.contains { Breaking.sameStory(Set($0), w) }
+        }
+    }
+
+    static func digests() -> [Bulletin] {
+        guard let data = AppGroup.defaults.data(forKey: "digest.said") else { return [] }
+        return (try? JSONDecoder().decode([Bulletin].self, from: data)) ?? []
+    }
+
+    static func remember(_ b: Bulletin) {
+        saveDigests(digests().filter { $0.at != b.at && $0.at > b.at.addingTimeInterval(-3 * 86_400) } + [b])
+    }
+
+    /// Bulletins that were waiting when the reader switched them off never came.
+    static func forgetWaitingDigests(now: Date = Date()) { saveDigests(digests().filter { $0.at <= now }) }
+
+    private static func saveDigests(_ list: [Bulletin]) {
+        if let data = try? JSONEncoder().encode(list) { AppGroup.defaults.set(data, forKey: "digest.said") }
     }
 }

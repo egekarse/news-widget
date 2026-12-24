@@ -97,11 +97,23 @@ enum Feeds {
         if StoreDemo.on { return StoreDemo.feed() }
         #endif
         let scope = siteScope(p)
-        let stories = try await rss(p.url, google: p.url.hasPrefix("https://news.google.com/"))
+        let stories = corrected(try await rss(p.url, google: p.url.hasPrefix("https://news.google.com/")), now: nowMillis())
         return stories.filter { a in
             (scope == nil || fromSite(a, scope!)) && !a.title.hasPrefix("Mobile-Video Haber Detay") &&
                 (p.name != "Defence Turkey" || localHeadline("s:defense", a))
         }.map { var a = $0; a.source = p.name; return a }
+    }
+
+    /// CNN Türk labels Türkiye's time as GMT, which puts all its news three hours ahead. A feed can't report the future.
+    static func corrected(_ list: [Article], now: Int64) -> [Article] {
+        let ahead: Int64 = 3 * 3_600_000
+        let limit = now + 15 * 60_000
+        guard let newest = list.map(\.time).max(), newest > limit, newest - ahead <= limit else { return list }
+        return list.map { a in
+            var a = a
+            if a.time != 0 { a.time -= ahead }
+            return a
+        }
     }
 
     /// Several outlet feeds at once; one that fails is skipped.
@@ -149,7 +161,7 @@ enum Feeds {
         async let local = (try? await fetchLatest(r)) ?? []
         let front = (try? await fetchTopic(r, Topic.of(Topic.top)!)) ?? []
         let t = fresh(front).filter { !Gundem.isFiller($0.title) }
-        let ranked = Gundem.rank(t, await local)
+        let ranked = Gundem.rank(t, await local, language: r.params.lang)
         if ranked.isEmpty { throw URLError(.cannotLoadFromNetwork) }
         return ranked
     }

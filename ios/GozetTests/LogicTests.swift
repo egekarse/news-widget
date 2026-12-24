@@ -301,12 +301,11 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s)), s)
     }
 
-    func testNightStoriesOnlyCountForAlerts() {
+    func testNightStoriesDoNotAlertInTheMorning() {
         AppGroup.defaults.removeObject(forKey: "alerts.sent")
         let st = a("Konya'da beş katlı bina çöktü, ekipler bölgede", "NTV")
         Store.remember(st, kind: Store.quietKind)
         XCTAssertTrue(Store.alreadySent(st))
-        XCTAssertFalse(Store.alreadySent(st, countingQuiet: false))
         AppGroup.defaults.removeObject(forKey: "alerts.sent")
     }
 

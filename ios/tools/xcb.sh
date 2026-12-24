@@ -6,9 +6,9 @@ xcodebuild "$1" -project Gozet.xcodeproj -scheme Gozet -derivedDataPath /tmp/dd 
   "${sign[@]}" COMPILER_INDEX_STORE_ENABLE=NO > /tmp/build.log 2>&1
 code=$?
 if [ $code -ne 0 ]; then
-  grep -E "error:|: error|failed|\*\* |Fatal" /tmp/build.log | sort -u | head -80
+  grep -E "error:|: error|failed|REPLAY |\*\* |Fatal" /tmp/build.log | sort -u | head -120
   tail -15 /tmp/build.log
 else
-  grep -E "warning: |RANKING |Executed |\*\* " /tmp/build.log | grep -v appintents | sort -u | head -40
+  grep -E "warning: |RANKING |REPLAY |Executed |\*\* " /tmp/build.log | grep -v appintents | sort -u | head -90
 fi
 exit $code

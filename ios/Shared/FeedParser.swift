@@ -11,6 +11,7 @@ final class FeedParser: NSObject, XMLParserDelegate {
     private var text = ""
     private var title = "", link = "", source = "", date = "", desc = "", body = "", image = "", site = ""
     private var atomLinks: [(href: String, rel: String, type: String)] = []
+    private var atomLink = ""
 
     private init(google: Bool, limit: Int) {
         self.google = google
@@ -26,9 +27,15 @@ final class FeedParser: NSObject, XMLParserDelegate {
         return Feeds.distinctByLink(p.out)
     }
 
-    /// Two otherwise valid publisher feeds ship malformed channel metadata (PublisherSelection.kt).
-    private static func normalize(_ data: Data) -> Data {
-        guard let head = String(data: data.prefix(1024), encoding: .utf8) else { return data }
+    /// Two otherwise valid publisher feeds ship malformed channel metadata (PublisherSelection.kt). Others start with a
+    /// byte order mark (Anadolu Ajansı, Cumhuriyet) or an empty line, which the parser may refuse.
+    private static func normalize(_ raw: Data) -> Data {
+        var rest = raw[...]
+        if rest.starts(with: [0xEF, 0xBB, 0xBF]) { rest = rest.dropFirst(3) }
+        rest = rest.drop { [0x20, 0x09, 0x0A, 0x0D].contains($0) }
+        let data = Data(rest)
+        // Not a strict reading: the first 1024 bytes can end in the middle of a letter.
+        let head = String(decoding: data.prefix(1024), as: UTF8.self)
         let media = "xmlns:media=\"http://search.yahoo.com/mrss/\""
         if head.contains("\(media) \(media)"), let s = String(data: data, encoding: .utf8) {
             return Data(s.replacingOccurrences(of: "\(media) \(media)", with: media).utf8)
@@ -49,7 +56,7 @@ final class FeedParser: NSObject, XMLParserDelegate {
             inItem = true
             atom = local == "entry"
             title = ""; link = ""; source = ""; date = ""; desc = ""; body = ""; image = ""; site = ""
-            atomLinks = []
+            atomLinks = []; atomLink = ""
         } else if inItem && Self.imageTags.contains(name) {
             let url = attributes["url"] ?? ""
             let type = (attributes["type"] ?? "") + (attributes["medium"] ?? "")
@@ -57,6 +64,10 @@ final class FeedParser: NSObject, XMLParserDelegate {
             if image.isEmpty && url.hasPrefix("https://") && isImage { image = url }
         } else if inItem && atom && local == "link" {
             atomLinks.append((attributes["href"] ?? "", attributes["rel"] ?? "", attributes["type"] ?? ""))
+        } else if inItem && !atom && name.hasSuffix(":link") {
+            // Milliyet gives the address only as an Atom link; TELE1's points to the feed itself.
+            let href = attributes["href"] ?? ""
+            if atomLink.isEmpty && ["", "alternate"].contains(attributes["rel"] ?? "") { atomLink = href }
         } else if inItem && name == "source" {
             site = attributes["url"] ?? ""
         }
@@ -74,7 +85,7 @@ final class FeedParser: NSObject, XMLParserDelegate {
         let local = name.split(separator: ":").last.map(String.init) ?? name
         switch name {
         case "title": title = text
-        case "link": if !atom { link = text }
+        case "link": if !atom && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { link = text }
         case "source": source = text
         case "pubDate", "dc:date", "published": if date.isEmpty { date = text }
         case "updated": if date.isEmpty { date = text }
@@ -97,6 +108,8 @@ final class FeedParser: NSObject, XMLParserDelegate {
                 image = atomLinks.first { $0.rel == "enclosure" && $0.type.hasPrefix("image/") && $0.href.hasPrefix("https://") }?.href ?? ""
             }
             if desc.isEmpty { desc = body }
+        } else if link.isEmpty {
+            link = atomLink
         }
         let t = TextTools.flat(TextTools.unescape(title))
         let l = link.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -141,8 +154,11 @@ enum DateParse {
     }()
     private static let lock = NSLock()
 
+    private static let bareZ = Rx(#"\s+Z$"#)
+
     static func millis(_ s: String) -> Int64 {
-        let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Hürriyet and Milliyet end their dates with a bare Z.
+        let t = bareZ.replace(s.trimmingCharacters(in: .whitespacesAndNewlines), with: " GMT")
         if t.isEmpty { return 0 }
         lock.lock(); defer { lock.unlock() }
         if let d = iso.date(from: t) ?? isoFraction.date(from: t) { return Int64(d.timeIntervalSince1970 * 1000) }

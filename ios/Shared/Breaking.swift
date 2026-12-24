@@ -31,9 +31,44 @@ enum Breaking {
     private static let bait = Rx(#"\b(işte detaylar|merak edilen|haberimizde|bakın ne|neler söyledi|ne dedi|you won't|here's why)\b|(?:tarihi belli oldu|tarihi açıklandı|açıklaması|açıklama yaptı|açıklamalarda bulundu|detaylar)[.!…]*$|…$|\.{2,}$|\?"#, ignoreCase: true)
 
     /// A headline that tells the news by itself: no question, teaser or service listing.
-    static func usableLine(_ title: String) -> Bool {
+    static func usableLine(_ title: String, headline: Bool = true) -> Bool {
         let t = cleanTitle(title)
-        return !t.isEmpty && !bait.matches(t) && !Gundem.isFiller(t) && !Gundem.vague(t)
+        return !t.isEmpty && !bait.matches(t) && !Gundem.isFiller(t) && (!headline || !Gundem.vague(t))
+    }
+
+    /// The line of an alert and the story it comes from: a public outcome first, then any headline that tells the news,
+    /// then a sentence of the summary. Nil when there is none.
+    static func alertLine(_ items: [Article], _ language: String) -> Digest.Entry? {
+        let usable = items.filter { usableLine($0.title) && !Gundem.foreign($0.title, language) }
+        if let a = usable.first(where: { Gundem.publicOutcome(cleanTitle($0.title)) }) ?? usable.first {
+            return Digest.Entry(article: a, line: cleanTitle(a.title), related: items)
+        }
+        for a in items {
+            let line = bestSentence(a, max: 165)
+            if !line.isEmpty && !Gundem.foreign(line, language) { return Digest.Entry(article: a, line: line, related: items) }
+        }
+        return nil
+    }
+
+    private static let sentenceEnd = Rx(#"(?<=[.!?])(?<!\d\.)\s+"#)
+    private static let digits = Rx(#"\d+"#)
+    private static let money = Rx(#"lira|tl|dolar|euro|avro|%|yüzde|milyon|milyar"#, ignoreCase: true)
+
+    /// The sentence of the summary that says the most. Only whole sentences short enough for a line; nothing is cut.
+    static func bestSentence(_ a: Article, max: Int = 95) -> String {
+        let title = norm(cleanTitle(a.title))
+        let titleWords = words(title)
+        var best = "", top = -1
+        for part in sentenceEnd.split(TextTools.flat(cleanTitle(a.summary))) {
+            let s = part.trimmingCharacters(in: .whitespaces)
+            guard (25...max).contains(s.count), let end = s.last, ".!”".contains(end), !title.contains(norm(s)),
+                  usableLine(s, headline: false) else { continue }
+            let names = s.split(separator: " ").dropFirst().filter { $0.first?.isUppercase == true }.count
+            let shared = words(s).intersection(titleWords).count
+            let score = digits.findAll(s).count * 2 + names + (money.matches(s) ? 2 : 0) + shared * 3
+            if score > top { top = score; best = s }
+        }
+        return best
     }
 
     /// The word stands alone in the headline: "Van" is not in "Vandalizm", and is in "Van'da".

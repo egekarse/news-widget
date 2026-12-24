@@ -51,8 +51,35 @@ enum Gundem {
         #"(?:detayları(?:nı)?|ayrıntıları(?:nı)?|perde arkasını|toplantıyı|görüşmeyi) (?:paylaştı|anlattı|açıkladı)[.!…]*$|"# +
         #"(?:gördü|beğendi).{0,60}dan istedi[.!…]*$|(?:tarihi belli oldu|ortak çağrı|geri sayım başladı)[.!…]*$"#, ignoreCase: true)
 
+    /// Service and teaser pieces: "...: İşte 2027 tutarları", "269 kalemi tek tek açıkladı", "kimsenin bilmediği detay".
+    private static let teaser = Rx(#"(?:^|[:!.,;–-]\s*)işte\b|tek tek (?:açıkladı|anlattı|sıraladı|hesapladı)|kimsenin bilmediği|bilinmeyen (?:detay|ayrıntı)"#, ignoreCase: true)
+
     static func vague(_ title: String) -> Bool {
-        title.count > 110 || bait.matches(title) || indirect.matches(title) || title.hasSuffix("?")
+        title.count > 110 || bait.matches(title) || indirect.matches(title) || teaser.matches(title) || title.hasSuffix("?")
+    }
+
+    private static let englishWords: Set<String> = [
+        "the", "has", "have", "been", "is", "are", "was", "were", "of", "and", "to", "in", "for",
+        "with", "after", "over", "says", "said", "will", "from", "on", "at", "by", "an", "a", "its", "his", "her", "their",
+    ]
+    private static let turkishWords: Set<String> = [
+        "ve", "ile", "bir", "için", "de", "da", "bu", "şu", "çok", "daha", "en", "gibi", "olarak", "sonra", "önce", "yeni",
+    ]
+    private static let notLetters = Rx(#"[^\p{L}]+"#)
+
+    /// A line in another language than the edition's, like an outlet's English story in the Türkiye feed.
+    static func foreign(_ line: String, _ language: String) -> Bool {
+        if language != "tr" { return false }
+        let words = notLetters.split(Breaking.norm(line)).filter { !$0.isEmpty }
+        return words.filter(englishWords.contains).count >= 2 && !words.contains(where: turkishWords.contains)
+    }
+
+    /// Stories without their headlines in another language (the widget).
+    static func inLanguage(_ stories: [Story], _ language: String) -> [Story] {
+        stories.compactMap { st in
+            let items = st.items.filter { !foreign($0.title, language) }
+            return items.isEmpty ? nil : Story(items: items)
+        }
     }
 
     /// Publisher names searchable on an ASCII keyboard (Outlet.kt outletQuery).
@@ -90,7 +117,7 @@ enum Gundem {
     }
 
     /// Ranks Google's top list (t) together with the country's own outlets (o) into stories.
-    static func rank(_ t: [Article], _ o: [Article], now: Int64 = nowMillis()) -> [Story] {
+    static func rank(_ t: [Article], _ o: [Article], now: Int64 = nowMillis(), language: String = "tr") -> [Story] {
         var order: [String: Int] = [:]
         for (i, a) in t.enumerated() where order[a.link] == nil { order[a.link] = i }
         var seen = Set<String>()
@@ -103,7 +130,8 @@ enum Gundem {
             let pos = group.map { order[$0.link] ?? Int.max }.min() ?? Int.max
             if pos >= 12 && sources < 2 { return nil }
             func headlineCost(_ a: Article) -> Int {
-                (vague(a.title) ? 10 : 0) + (publicOutcome(a.title) ? -4 : 0) + (a.summary.isEmpty ? 1 : 0) +
+                let wrong = (foreign(a.title, language) ? 20 : 0) + (vague(a.title) ? 10 : 0)
+                return wrong + (publicOutcome(a.title) ? -4 : 0) + (a.summary.isEmpty ? 1 : 0) +
                     (a.time == 0 ? 1 : 0) + (Breaking.cleanTitle(a.title) != a.title ? 2 : 0)
             }
             guard let headline = group.min(by: { headlineCost($0) < headlineCost($1) }) else { return nil }

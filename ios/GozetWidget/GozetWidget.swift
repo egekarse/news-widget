@@ -13,7 +13,7 @@ struct Provider: TimelineProvider {
         }
         let s = Store.load()
         let snap = Store.snapshot(s.widgetCountry, s.widgetTopic)
-        completion(NewsEntry(date: .now, updated: snap?.updated, title: label(s), stories: Array(StoryFilter(s).apply(snap?.stories ?? []).prefix(Self.count(for: context.family))), thumbs: [:]))
+        completion(NewsEntry(date: .now, updated: snap?.updated, title: label(s), stories: Array(Self.shown(snap?.stories ?? [], s).prefix(Self.count(for: context.family))), thumbs: [:]))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NewsEntry>) -> Void) {
@@ -36,7 +36,7 @@ struct Provider: TimelineProvider {
                 stories = snap.stories
                 updated = snap.updated
             }
-            let shown = Array(StoryFilter(s).apply(stories).prefix(count))
+            let shown = Array(Self.shown(stories, s).prefix(count))
             let thumbs = context.family == .systemSmall ? [:] : await WidgetImages.thumbs(for: shown)
             #if DEBUG
             // The status bar of the store pictures says 9:41.
@@ -50,6 +50,11 @@ struct Provider: TimelineProvider {
     private func label(_ s: AppSettings) -> String {
         let section = Topic.of(s.widgetTopic)?.label ?? ""
         return s.countries.count > 1 || s.widgetCountry != s.home ? "\(s.widgetCountry.label) · \(section)" : section
+    }
+
+    /// What the reader's choices leave, without an outlet's English headlines in the Türkiye widget.
+    static func shown(_ stories: [Story], _ s: AppSettings) -> [Story] {
+        Gundem.inLanguage(StoryFilter(s).apply(stories), s.widgetCountry.params.lang)
     }
 
     static func fetch(_ s: AppSettings) async throws -> [Story] {

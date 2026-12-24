@@ -40,7 +40,7 @@ struct GozetApp: App {
                     Alerts.schedule()
                     Offline.schedule()
                     if model.settings.digest, case .stories(let s)? = model.feeds[model.key(model.settings.home, Topic.top)] {
-                        Task { await Alerts.prepareDigest(s) }
+                        Task { await Alerts.prepareDigest(s, model.settings) }
                     }
                 }
             }

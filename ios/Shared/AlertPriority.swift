@@ -81,6 +81,26 @@ enum AlertPriority {
         #"asgari ücret|emekli maaş|memur maaş|en düşük emekli|vergi|enflasyon|(?:faiz|politika faizi) karar|"# +
         #"(?:akaryakıt|benzin|motorin|doğal ?gaz|elektrik|köprü ve otoyol)(?:\p{L}*)? (?:zam|indirim)"#)
 
+    /// A state body's own announcement ("MSB açıkladı: ...", "Dışişleri'nden açıklama"), not the weekly routine briefing.
+    private static let officialWords = Rx(
+        #"(?<!\p{L})(?:msb|milli savunma bakanlığı|dışişleri(?: bakanlığı)?|cumhurbaşkanlığı|iletişim başkanlığı|genelkurmay)"# +
+        #"(?:'|’)?(?:dan|den|tan|ten|nın|nin|ın|in|ı|i)?(?!\p{L}).{0,40}?(?:açıkladı|duyurdu|açıklama|:)"#)
+    private static let routine = Rx(#"etkisiz|haftalık|basın bilgilendirme|terörist|kaçak|yakalandı|gözaltı|tatbikat|anma|taziye|kutlama|tebrik"#)
+
+    static func official(_ title: String) -> Bool {
+        let text = Breaking.norm(title)
+        return officialWords.matches(text) && !routine.matches(text)
+    }
+
+    /// An official announcement that three outlets carry within half an hour needn't wait for more. A long or labelled
+    /// headline still counts as one of the three; the alert uses a usable one.
+    static func announced(_ items: [Article], now: Int64 = nowMillis()) -> [Article] {
+        let told = items.filter { official($0.title) && (0...30 * 60_000).contains(now - $0.time) && !Gundem.sourceKey($0).isEmpty }
+        guard Gundem.sourceCount(told) >= 3, Set(told.map { Breaking.words(Breaking.cleanTitle($0.title)) }).count >= 2,
+              told.contains(where: { Breaking.usableLine($0.title) && Classify.of($0) == nil }) else { return [] }
+        return told
+    }
+
     private static let beyondFiller = Rx(#"(?:türkiye|ülke) genelinde|ülke çapında|devre kesici|sert düş|çöktü"#)
 
     static func disaster(_ title: String) -> Bool { disasterWords.matches(Breaking.norm(title)) }

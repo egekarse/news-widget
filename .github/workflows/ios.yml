@@ -40,6 +40,12 @@ jobs:
       - name: Build
         id: build
         run: LOCAL_SIGN=1 bash tools/xcb.sh build-for-testing -destination "id=$SIM"
+      # [replay]: the parser and the picks also run on the Türkiye feeds saved on the replay-data branch.
+      - name: Saved feeds
+        if: ${{ contains(github.event.head_commit.message, '[replay]') }}
+        run: |
+          git fetch -q --depth 1 origin replay-data && git archive FETCH_HEAD:replay --prefix=replay/ | tar x -C /tmp
+          echo TEST_RUNNER_REPLAY_DIR=/tmp/replay >> "$GITHUB_ENV"
       - name: Unit tests
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetTests
       - name: Screenshots

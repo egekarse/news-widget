@@ -3,33 +3,41 @@ import Foundation
 /// A small wrapper so the Android regular expressions can be copied as they are (ICU and Java agree on the syntax used).
 struct Rx {
     let re: NSRegularExpression
+    private let ignoreCase: Bool
 
     init(_ pattern: String, ignoreCase: Bool = false) {
         // Patterns are constants. A bad one is a programming error caught by the unit tests.
+        self.ignoreCase = ignoreCase
         re = try! NSRegularExpression(pattern: pattern, options: ignoreCase ? [.caseInsensitive] : [])
     }
 
+    /// ICU's "ignore case" doesn't take İ for i, so "İşte" would slip past "işte". Both are one UTF-16 unit long: the
+    /// ranges found in this text fit the original.
+    private func folded(_ s: String) -> String {
+        ignoreCase && s.unicodeScalars.contains("\u{130}") ? s.replacingOccurrences(of: "\u{130}", with: "i", options: .literal) : s
+    }
+
     func matches(_ s: String) -> Bool {
-        re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
+        re.firstMatch(in: folded(s), range: NSRange(s.startIndex..., in: s)) != nil
     }
 
     /// The whole match and its groups, or nil.
     func find(_ s: String) -> [String]? {
-        guard let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
+        guard let m = re.firstMatch(in: folded(s), range: NSRange(s.startIndex..., in: s)) else { return nil }
         return (0..<m.numberOfRanges).map { i in
             Range(m.range(at: i), in: s).map { String(s[$0]) } ?? ""
         }
     }
 
     func findAll(_ s: String) -> [[String]] {
-        re.matches(in: s, range: NSRange(s.startIndex..., in: s)).map { m in
+        re.matches(in: folded(s), range: NSRange(s.startIndex..., in: s)).map { m in
             (0..<m.numberOfRanges).map { i in Range(m.range(at: i), in: s).map { String(s[$0]) } ?? "" }
         }
     }
 
     /// Start offset (in characters) of the first match, for "take the text before".
     func firstRange(_ s: String) -> Range<String.Index>? {
-        guard let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
+        guard let m = re.firstMatch(in: folded(s), range: NSRange(s.startIndex..., in: s)) else { return nil }
         return Range(m.range, in: s)
     }
 

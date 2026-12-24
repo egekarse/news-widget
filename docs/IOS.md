@@ -183,7 +183,7 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk
 ## iPhone'a özgü sınırlar
 
 - Arka plan yenilemesinin zamanını iOS belirler. Son dakika bildirimi gecikebilir veya uygulama uzun süre açılmazsa hiç gelmeyebilir. Bunu kesin çözmek sunucudan bildirim (APNs) gerektirir.
-- Günün Özeti, saatten önceki üç saat içinde taze haber alınabildiyse gelir.
+- Günün Özeti, saatten önceki üç saat içinde taze haber alınabildiyse gelir. Seçim kuralları Android'dekiyle aynıdır: üç farklı konu, yalnızca Türkçe satırlar, önceki özette söylenen haber tekrar edilmez, Son dakika olarak gelen haber özette yer alabilir.
 - Orta boy widget başlık uzunluğuna göre iki veya üç haber gösterir.
 - Widget en erken yarım saatte bir yenilenir ve uygulamanın az önce indirdiği haberleri yeniden indirmez. Sıklığa son kararı iOS verir. Yenile düğmesi hemen indirir.
 
