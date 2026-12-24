@@ -35,7 +35,11 @@ article() { run --es demo_open "$1"; }
 
 # The emulator's launcher can be slow after the size change; its error dialog must not cover the app.
 adb shell settings put global hide_error_dialogs 1
+# Noon in Istanbul, when Günün Özeti really goes out, so the times on the screens make sense.
+adb root; sleep 4; adb wait-for-device
 adb shell cmd alarm set-timezone Europe/Istanbul
+adb shell settings put global auto_time 0
+adb shell date $(date +%m%d)1200$(date +%Y).00
 adb shell wm size 1440x2880
 adb shell wm density 560
 timeout 120 adb install -r gozet.apk || exit 1
@@ -63,14 +67,14 @@ if [ "$PART" != widget ]; then
   tap_text "^[0-9] kaynak daha"; sleep 3; shot 4-kaynaklar-$M
   fresh; sleep 6
   article gozlemevi; sleep 8
-  tap_text "Yapay zekâ özeti"; sleep 4; shot 2-ozet-$M
+  tap_text "Yapay zekâ özeti"; sleep 3; tap_text "^Özeti göster$"; sleep 6; shot 2-ozet-$M
   article ruzgar; sleep 7
-  tap_text "^Dinle$"; sleep 14; shot 5-oynatici-$M
+  tap_text "^Dinle$"; sleep 9; shot 5-oynatici-$M
   adb shell input tap 620 2620; sleep 3; shot 5-oynatici-tam-$M
   adb shell input keyevent BACK; sleep 1
   fresh --es demo_reader 115; sleep 5
   article kaplumbaga; sleep 8; shot 8-okuma-$M
-  tap_text "^Aa$"; sleep 3; shot 8-yazi-ayarlari-$M
+  tap_text "^Aa$"; sleep 5; shot 8-yazi-ayarlari-$M
   adb shell input keyevent BACK; sleep 1
   fresh --es demo_reader 100; sleep 4
   run --ez demo_notices true; sleep 5
@@ -87,7 +91,7 @@ adb shell input keyevent 3; sleep 2
 run --ez pin_widget true; sleep 4
 tap_text "^add|ekle"; sleep 4
 i=0
-for spec in DARK,FEATURED,7 LIGHT,FEATURED,7 DARK,LIST,7; do
+for spec in DARK,FEATURED,6 LIGHT,FEATURED,6; do
   run --es demo_widget $spec; sleep 3
   adb shell input keyevent 3; sleep 18; i=$((i+1)); shot 3-widget-$i
 done

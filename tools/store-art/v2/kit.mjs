@@ -42,12 +42,13 @@ export function lockup(x, y, w, ink = C.obsidyen) {
 }
 
 const cache = new Map()
-async function dataUri(file, crop, outW, kind) {
-  const key = JSON.stringify([file, crop, outW, kind])
+async function dataUri(file, crop, outW, kind, blur) {
+  const key = JSON.stringify([file, crop, outW, kind, blur])
   if (!cache.has(key)) cache.set(key, (async () => {
     let s = sharp(file)
     if (crop) s = s.extract({ left: Math.round(crop[0]), top: Math.round(crop[1]), width: Math.round(crop[2]), height: Math.round(crop[3]) })
     if (outW) s = s.resize({ width: Math.round(outW), kernel: 'lanczos3' })
+    if (blur) s = sharp(await s.png().toBuffer()).blur(blur)
     const buf = kind === 'photo' ? await s.jpeg({ quality: 93, chromaSubsampling: '4:4:4' }).toBuffer() : await s.removeAlpha().png().toBuffer()
     return `data:image/${kind === 'photo' ? 'jpeg' : 'png'};base64,${buf.toString('base64')}`
   })())
@@ -57,14 +58,14 @@ async function dataUri(file, crop, outW, kind) {
  * Places part of a screen or a photo. crop = [x, y, w, h] in the source's pixels; the height follows from the width.
  * r = one radius or [top-left, top-right, bottom-right, bottom-left]. line = hairline colour round the edge.
  */
-export async function picture(file, { crop, x, y, w, h, r = 0, kind = 'ui', line: edge, shadow, opacity = 1 }) {
+export async function picture(file, { crop, x, y, w, h, r = 0, kind = 'ui', line: edge, shadow, opacity = 1, blur }) {
   const meta = await sharp(file).metadata()
   crop ||= [0, 0, meta.width, meta.height]
   h ||= w * crop[3] / crop[2]
   const R = Array.isArray(r) ? r : [r, r, r, r]
   const d = `M${x + R[0]} ${y}H${x + w - R[1]}a${R[1]} ${R[1]} 0 0 1 ${R[1]} ${R[1]}V${y + h - R[2]}a${R[2]} ${R[2]} 0 0 1 ${-R[2]} ${R[2]}H${x + R[3]}a${R[3]} ${R[3]} 0 0 1 ${-R[3]} ${-R[3]}V${y + R[0]}a${R[0]} ${R[0]} 0 0 1 ${R[0]} ${-R[0]}Z`
   const id = `k${++uid}`
-  const uri = await dataUri(file, crop, w, kind)
+  const uri = await dataUri(file, crop, w, kind, blur)
   return `${shadow ? `<filter id="s${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${shadow.blur}"/></filter><path d="${d}" transform="translate(0 ${shadow.dy})" fill="${shadow.color || '#1A120B'}" fill-opacity="${shadow.a}" filter="url(#s${id})"/>` : ''}
 <clipPath id="${id}"><path d="${d}"/></clipPath><image x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" href="${uri}" clip-path="url(#${id})" opacity="${opacity}"/>${edge ? `<path d="${d}" fill="none" stroke="${edge}" stroke-width="1.5"/>` : ''}`
 }

@@ -17,10 +17,10 @@ async function ui(name, [x0, y0, x1, y1], place) {
   return picture(file, { crop: [x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k], ...place })
 }
 /** Symbol, headline, one line of explanation and the sample note: the same skeleton on every picture. */
-function head(key, ink, { size = 148, y = 300, soft = ink === C.krem ? C.acikGri : C.gri, note = true } = {}) {
+function head(key, ink, { size = 134, y = 292, soft = ink === C.krem ? C.acikGri : C.gri, note = true } = {}) {
   const t = T[key], last = y + (t.baslik.length - 1) * size * 0.99
   return [symbol(M - 10, 62, 84, ink), note ? line(copy.not, { x: W - M, y: 116, size: 26, fill: soft, anchor: 'end' }) : '',
-    title(t.baslik, { y, size, fill: ink }), line(t.alt, { y: Math.round(last + 92), size: 42, fill: soft })].join('\n')
+    title(t.baslik, { y, size, fill: ink }), line(t.alt, { y: Math.round(last + 88), size: 42, fill: soft })].join('\n')
 }
 const slide = (name, parts) => save(name, W, H, parts.join('\n'), OUT)
 
@@ -66,16 +66,36 @@ async function widget(mode, x, y, w) {
   return ui(WIDGET[mode], widgetBox, { x, y, w, r: w * 0.066, shadow: { blur: 44, dy: 26, a: 0.42, color: '#05060A' } })
 }
 const first = name => (async () => slide(name, [
-  await cover(photo('gozlemevi'), { x: 0, y: 0, w: W, h: 1120, focus: [0.99, 1] }), head('1-gundem', C.krem, { size: 200, y: 340, soft: C.krem }),
-  await ui('1-gundem-acik', [0, 72, 1080, 1090], { x: 0, y: 936, w: W, r: [60, 60, 0, 0] })]))()
+  await cover(photo('gozlemevi'), { x: 0, y: 0, w: W, h: 1250, focus: [0.985, 1] }), head('1-gundem', C.krem, { size: 196, y: 332, soft: C.krem }),
+  await ui('1-gundem-acik', [0, 72, 1080, 1062], { x: 0, y: 960, w: W, r: [60, 60, 0, 0] })]))()
 const second = name => (async () => slide(name, [
-  await cover(photo('kuzey-isiklari'), { x: 0, y: 0, w: W, h: H, focus: [0.62, 0.5] }), head('2-widget', C.krem, { soft: C.krem }),
+  await cover(photo('kuzey-isiklari'), { x: 0, y: 0, w: W, h: H, focus: [0.62, 0.3], zoom: 1.16 }), head('2-widget', C.krem, { soft: C.krem }),
   await widget('koyu', 54, 640, 972)]))()
 
-async function set() {
-  await first('1-gundem'); await second('2-widget')
-  await slide('3-ozet', [rect(0, 0, W, H, C.krem), head('3-ozet', C.obsidyen),
-    await ui('2-ozet-acik', [0, 72, 1080, 1420], { x: M, y: 650, w: W - 2 * M, r: [44, 44, 0, 0], line: '#DEDAD3', shadow: { blur: 34, dy: 22, a: 0.1 } })])
+/** A light screen on cream: rounded on top, running off the lower edge. */
+const panel = (name, y0, top) => ui(name, [0, y0, 1080, y0 + (H - top) * 1080 / (W - 2 * M)], { x: M, y: top, w: W - 2 * M, r: [48, 48, 0, 0], line: '#DEDAD3', shadow: { blur: 34, dy: 22, a: 0.1 } })
+/** A dark screen on obsidian: the app's own background is the same #111317, so it needs no frame at all. */
+const melt = (name, y0, top) => ui(name, [0, y0, 1080, y0 + H - top], { x: 0, y: top, w: W })
+
+/** A photo set lower than the top edge; its own top rows are stretched upwards so the headline has plain sky. */
+async function sky(name, x0, y, h) {
+  const m = await sharp(photo(name)).metadata(), k = h / m.height
+  return [await picture(photo(name), { crop: [x0, 0, W / k, 14], x: 0, y: 0, w: W, h: y + 2, kind: 'photo', blur: 24 }),
+    await picture(photo(name), { crop: [x0, 0, W / k, m.height], x: 0, y, w: W, h, kind: 'photo' })].join('\n')
 }
+
+async function set() {
+  const cream = rect(0, 0, W, H, C.krem), night = rect(0, 0, W, H, C.obsidyen)
+  await first('1-gundem')
+  await second('2-widget')
+  await slide('3-ozet', [cream, head('3-ozet', C.obsidyen), await panel('2-ozet-acik', 72, 650)])
+  await slide('4-kaynaklar', [night, head('4-kaynaklar', C.krem), await melt('4-kaynaklar-koyu', 440, 640)])
+  await slide('5-dinle', [await sky('ruzgar', 500, 300, 1060), head('5-dinle', C.obsidyen),
+    await ui('5-oynatici-tam-acik', [0, PLAYER, 1080, 2160], { x: 0, y: H - (2160 - PLAYER) + 40, w: W, r: [73, 73, 0, 0] })])
+  await slide('6-bildirimler', [night, head('6-bildirimler', C.krem), await melt('6-gelen-kutusu-koyu', 250, 700)])
+  await slide('7-secimler', [cream, head('7-secimler', C.obsidyen, { note: false }), await panel('7-kategoriler', 285, 650)])
+  await slide('8-okuma', [night, head('8-okuma', C.krem), await melt('8-okuma-koyu', 225, 600)])
+}
+const PLAYER = 1200
 if (WHAT !== 'set') await directions()
 if (WHAT !== 'yonler') await set()

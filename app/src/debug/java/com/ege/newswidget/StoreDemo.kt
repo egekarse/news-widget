@@ -14,11 +14,11 @@ internal object StoreDemo : DemoContent {
 
     private val stories = listOf(
         Story("gozlemevi", 9, listOf(
-            "Gözlemevi kış gecelerinde ziyaretçilere kapılarını açıyor",
-            "Kış gecelerinde gözlemevi ziyareti: Yanına kalın mont al",
-            "Gözlemevi ziyaretçileri kış gecelerinde Satürn'ü izleyecek",
-            "Gözlemevinde kış geceleri başlıyor, ziyaretçiler teleskop başına",
-            "Teleskoplar halka açılıyor: Gözlemevi geceleri ziyaret edilecek"),
+            "Gözlemevi kış gecelerinde ziyarete açılıyor",
+            "Gözlemevinde kış geceleri ziyaretçileri bekliyor",
+            "Gözlemevi geceleri Satürn'ü ziyaretçilere açıyor",
+            "Kış gecelerinde gözlemevi ziyareti nasıl geçiyor",
+            "Kış geceleri gözlemevinde: Ziyaretçiye açık kubbe"),
             listOf(
                 "Şehrin yakınındaki gözlemevi, kış boyunca her cumartesi gecesi ziyaretçilere kapılarını açıyor. Katılımcılar uzmanlar eşliğinde teleskopla gökyüzünü izleyebilecek.",
                 "Programda önce kısa bir sunum yapılıyor, ardından büyük teleskobun bulunduğu kubbeye geçiliyor. Hava açık olursa Satürn'ün halkaları ve Jüpiter'in uyduları görülebiliyor.",
@@ -41,11 +41,12 @@ internal object StoreDemo : DemoContent {
             "Deniz üstü rüzgârdan günlük elektrik üretiminde rekor",
             "Rüzgâr santralinde günlük rekor: Bir şehre yetecek üretim",
             "Rüzgâr santrali deniz üstünde günlük üretimini ikiye katladı"),
-            listOf("Kıyıdan açıkta kurulu rüzgâr santrali, bir günde şimdiye kadarki en yüksek üretimine ulaştı.",
-                "Santralin türbinleri gün boyunca tam kapasiteye yakın çalıştı. Üretilen elektrik deniz altı kablolarıyla şebekeye aktarıldı.",
-                "Mühendisler, kış aylarında benzer günlerin artmasını bekliyor.")),
+            listOf("Kıyıdan açıkta kurulu rüzgâr santrali, bir günde şimdiye kadarki en yüksek üretimine ulaştı. Santralin türbinleri gün boyunca tam kapasiteye yakın çalıştı.",
+                "Üretilen elektrik deniz altı kablolarıyla şebekeye aktarıldı. Kontrol merkezindeki ekip, rekorun kesintisiz esen rüzgâr ve yeni bakım takvimi sayesinde geldiğini anlattı.",
+                "Santral, dalga boyunun yükseldiği saatlerde de çalışmayı sürdürdü. Türbinlerin kanat açısı rüzgârın hızına göre kendiliğinden ayarlanıyor.",
+                "Mühendisler, kış aylarında benzer günlerin artmasını bekliyor. Bahar aylarında sahaya iki yeni türbin eklenmesi planlanıyor.")),
         Story("kaplumbaga", 55, listOf(
-            "Deniz kaplumbağaları korunan koylara geri dönüyor",
+            "Deniz kaplumbağaları koylara geri dönüyor",
             "Korunan koylarda deniz kaplumbağası sayısı artıyor",
             "Deniz kaplumbağaları için korunan koylar genişliyor"),
             listOf("Yıllardır korunan koylarda yapılan sayımlar, deniz kaplumbağalarının bölgeye geri döndüğünü gösteriyor.",
