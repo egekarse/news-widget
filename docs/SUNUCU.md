@@ -1,6 +1,6 @@
 # Son dakika sunucusu
 
-Durum (24 Aralık 2026): kod hazır, hiçbir yerde çalışmıyor. Kurulum, birleştirme, yayımlama ve gönderimi açma Ege'nin onayını bekliyor.
+Durum (24 Aralık 2026): saat 15.52'de Ege tarafından dinleme kipinde kuruldu (sürüm `gozet-son-dakika-00001-skg`). Kimseye bildirim göndermiyor ve gönderme izni yok. Birleştirme, yayımlama ve gönderimi açma Ege'nin onayını bekliyor.
 
 ## Nasıl çalışır
 
