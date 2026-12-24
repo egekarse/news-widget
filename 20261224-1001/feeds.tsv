@@ -1,0 +1,29 @@
+name	asked	unchanged	status	failures	kb	slowest_ms	articles	etag	modified	newest
+Google	1	0	200	0	39	1388	34	false	false	24 Dec 12:09
+Hürriyet	2	1	200	0	259	1580	0	false	false	01 Jan 02:00
+TRT Haber	2	1	200	0	202	1573	26	false	false	24 Dec 12:00
+CNN Türk	1	0	200	0	8	1152	0	false	false	01 Jan 02:00
+Habertürk	2	1	200	0	19	1179	30	true	false	24 Dec 12:33
+BBC Türkçe	2	0	200	0	8	956	14	false	false	24 Dec 12:48
+Anadolu Ajansı	2	1	200	0	43	2585	30	false	false	24 Dec 12:50
+Sözcü	2	0	200	0	19	872	50	false	false	24 Dec 12:53
+Milliyet	2	0	0	2	73	1465	0	false	false	01 Jan 02:00
+Sabah	2	1	200	0	6	859	10	false	true	24 Dec 11:59
+Cumhuriyet	2	1	200	0	49	1250	50	false	false	24 Dec 12:57
+Yeni Şafak	2	0	200	0	30	1574	50	false	true	24 Dec 12:38
+DW Türkçe	2	1	200	0	6	1023	15	false	false	24 Dec 12:10
+Diken	1	0	200	0	5	2936	30	false	true	24 Dec 12:58
+Karar	2	0	200	0	21	1372	40	false	false	24 Dec 12:55
+A Haber	2	1	304	0	24	1257	50	true	true	24 Dec 12:34
+Bloomberg HT	2	1	304	0	10	1184	50	true	false	24 Dec 12:22
+NTV	2	0	200	0	41	1272	20	false	false	24 Dec 12:38
+BirGün	2	1	304	0	246	1465	50	false	true	24 Dec 11:55
+bianet	2	0	200	0	255	1759	50	false	true	24 Dec 12:54
+T24	1	0	200	0	31	1354	50	false	false	24 Dec 06:22
+DHA	1	0	200	0	22	1356	50	false	false	24 Dec 11:57
+İHA	1	0	200	0	23	1270	50	false	false	24 Dec 12:50
+Euronews Türkçe	2	1	304	0	10	768	50	true	true	24 Dec 12:40
+Halk TV	1	0	403	1	2	865	0	false	false	01 Jan 02:00
+Odatv	2	1	200	0	22	843	50	false	true	24 Dec 12:57
+TELE1	2	0	200	0	17	944	20	false	true	24 Dec 12:49
+Haber7	1	0	200	0	39	1455	50	false	false	24 Dec 10:40
