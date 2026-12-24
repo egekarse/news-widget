@@ -16,7 +16,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew testDebugUnitTest --tests "*Feedback*"
+      - run: ./gradlew testDebugUnitTest
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -25,3 +25,41 @@ jobs:
           npm i --no-save firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
           echo '{"emulators":{"firestore":{"port":8080}}}' > /tmp/firebase.json
           npx firebase emulators:exec --config /tmp/firebase.json --only firestore --project demo-gozet "node firestore/test/feedback.rules.test.mjs"
+  replay:
+    # Saved feeds (replay-data branch) through the digest and breaking rules: main first, then this branch.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: git clone -q --depth 1 -b replay-data https://github.com/${{ github.repository }} /tmp/rd
+      - name: Raw feeds as this branch reads them
+        # A second copy of the newest dump whose outlets are the raw feeds read by this branch, next to the
+        # emulator's own list, so the replay shows what the outlets the old reader lost change.
+        run: |
+          raw=/tmp/rd/replay/raw
+          cut -f1 $raw/index.tsv | while read -r name; do
+            printf '%s\t%s\n' "$(echo "$name" | tr ' ' '_' | iconv -f utf8 -t ascii//TRANSLIT | tr -cd 'A-Za-z0-9_')" "$name"; done > /tmp/names.tsv
+          RAW_DIR=$raw RAW_NAMES=/tmp/names.tsv RAW_OUT=/tmp/raw-read.tsv ./gradlew testDebugUnitTest --tests "*FeedParseTest*" -q
+          cat app/build/raw-feeds.tsv
+          last=$(ls /tmp/rd/replay/*-top.tsv | sort | tail -1); stamp=$(basename $last -top.tsv)
+          next=$(date -u -d "$(echo $stamp | sed 's/\(....\)\(..\)\(..\)-\(..\)\(..\)/\1-\2-\3 \4:\5/') + 1 minute" +%Y%m%d-%H%M)
+          cp $last /tmp/rd/replay/$next-top.tsv
+          { cat /tmp/rd/replay/$stamp-outlets.tsv; echo; cat /tmp/raw-read.tsv; } | awk -F'\t' 'NF>=4 && !seen[$2]++' > /tmp/rd/replay/$next-outlets.tsv
+          echo "replay $next: $(wc -l < /tmp/rd/replay/$next-outlets.tsv) outlet items"
+      - name: Main
+        run: |
+          git checkout origin/main -- app/src/main
+          ls app/src/test/java/com/ege/newswidget/*.kt | grep -v DigestReplayTest | xargs rm
+          sed -i 's|/\*DIGEST\*/, digest = true||' app/src/test/java/com/ege/newswidget/DigestReplayTest.kt
+          REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/old.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
+          git checkout HEAD -- app/src/main app/src/test
+      - name: This branch
+        run: REPLAY_WHY="msb@1205" REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/new.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
+      - run: echo "===== MAIN"; cat /tmp/old.txt; echo "===== BRANCH"; cat /tmp/new.txt

@@ -65,7 +65,7 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
                 s.sections.map { r ->
                     r to async {
                         runCatching { Feeds.fetchMix(r, s.topicsFor(r), s.count, app.international) {
-                            it.source !in app.muted && !Classify.hidden(it, s.topics)
+                            it.source !in app.muted && !Classify.hidden(it, s.topics) && !Gundem.foreign(it.title, r.lang)
                         } }
                     }
                 }.associate { (r, job) -> r to job.await() }

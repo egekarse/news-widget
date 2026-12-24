@@ -181,7 +181,7 @@ object Feeds {
 
     internal suspend fun publisher(p: Publisher): List<Article> {
         val scope = p.siteScope()
-        val stories = rss(p.url, google = p.url.startsWith("https://news.google.com/"))
+        val stories = corrected(rss(p.url, google = p.url.startsWith("https://news.google.com/")), System.currentTimeMillis())
         return stories.asSequence().filter { scope == null || it.fromSite(scope) }
             .filterNot { it.title.startsWith("Mobile-Video Haber Detay") }
             .map { if (Demo.content != null) it else it.copy(source = p.name) }
@@ -256,7 +256,7 @@ object Feeds {
         }
         // rank filters the outlet list on Default. Do not repeat that work on the UI thread.
         val o = local.await()
-        withContext(Dispatchers.Default) { Gundem.rank(t, o) }.ifEmpty { error("No news for ${r.name}") }
+        withContext(Dispatchers.Default) { Gundem.rank(t, o, language = r.lang) }.ifEmpty { error("No news for ${r.name}") }
     }
 
     /**
@@ -316,7 +316,8 @@ object Feeds {
     )
 
     private fun parseDate(s: String, formats: MutableMap<String, SimpleDateFormat>): Long {
-        val t = s.trim()
+        // Hürriyet and Milliyet end their dates with a bare Z, which no date pattern reads.
+        val t = s.trim().replace(bareZ, " GMT")
         if (t.isEmpty()) return 0L
         // ISO feeds used to throw on five RFC date patterns for every headline.
         if (t.getOrNull(4) == '-' && t.getOrNull(10) == 'T') {
@@ -327,6 +328,16 @@ object Feeds {
                 .getOrNull()?.let { return it }
         }
         return 0L
+    }
+
+    private val bareZ = Regex("""\s+Z$""")
+
+    /** CNN Türk labels Türkiye's time as GMT, which puts all its news three hours ahead. A feed can't report the future. */
+    internal fun corrected(list: List<Article>, now: Long): List<Article> {
+        val ahead = 3 * 3_600_000L
+        val newest = list.maxOfOrNull { it.time } ?: return list
+        return if (newest > now + 15 * 60_000L && newest - ahead <= now + 15 * 60_000L)
+            list.map { if (it.time == 0L) it else it.copy(time = it.time - ahead) } else list
     }
 
     private val atomRoot = Regex("""<(?:[\w.-]+:)?feed(?:\s|>)""")
@@ -363,33 +374,62 @@ object Feeds {
         }.distinctBy { it.link }.toList()
     }
 
+    /** Android's parser; tests put a plain JVM one with the same namespace handling here. */
+    internal var pullParser: () -> XmlPullParser = { Xml.newPullParser() }
+
+    private const val RSS1 = "http://purl.org/rss/1.0/"
+    private val prefixes = mapOf(
+        "http://purl.org/dc/elements/1.1/" to "dc", "http://purl.org/rss/1.0/modules/content/" to "content",
+        "http://www.w3.org/2005/Atom" to "atom", "http://search.yahoo.com/mrss/" to "media",
+    )
+
+    /**
+     * Android's parser reports names without their prefix, so media:title read as title and atom:link as link, and
+     * Hürriyet's titles, TELE1's links and DW's dates were lost. The name is put back together from the namespace.
+     */
+    private fun tag(p: XmlPullParser): String {
+        val ns = p.namespace.orEmpty()
+        return when {
+            ':' in p.name -> p.name
+            ns.isEmpty() || ns == RSS1 -> p.name
+            else -> (prefixes[ns] ?: "other") + ":" + p.name
+        }
+    }
+
     internal fun parse(xml: String, google: Boolean, limit: Int = Int.MAX_VALUE): List<Article> {
-        if (!google && atomRoot.containsMatchIn(xml.take(4096))) return atom(xml)
+        // Anadolu Ajansı and Cumhuriyet start with a byte order mark, which the parser refuses.
+        val text = xml.removePrefix("\uFEFF").trimStart()
+        if (!google && atomRoot.containsMatchIn(text.take(4096))) return atom(text)
         val formats = mutableMapOf<String, SimpleDateFormat>()
-        val p = Xml.newPullParser()
-        p.setInput(StringReader(normalizeFeedXml(xml.trimStart())))
+        val p = pullParser()
+        p.setInput(StringReader(normalizeFeedXml(text)))
         val out = mutableListOf<Article>()
         var inItem = false
         var title = ""; var link = ""; var source = ""; var date = ""; var desc = ""; var body = ""; var image = ""; var site = ""
         var ev = p.eventType
         while (ev != XmlPullParser.END_DOCUMENT) {
-            if (ev == XmlPullParser.START_TAG && p.name == "item") {
+            val name = if (ev == XmlPullParser.START_TAG || ev == XmlPullParser.END_TAG) tag(p) else ""
+            if (ev == XmlPullParser.START_TAG && name == "item") {
                 inItem = true; title = ""; link = ""; source = ""; date = ""; desc = ""; body = ""; image = ""; site = ""
-            } else if (ev == XmlPullParser.START_TAG && inItem && p.name in IMAGE_TAGS) {
+            } else if (ev == XmlPullParser.START_TAG && inItem && name in IMAGE_TAGS) {
                 val url = p.getAttributeValue(null, "url").orEmpty()
                 val type = p.getAttributeValue(null, "type").orEmpty() + p.getAttributeValue(null, "medium").orEmpty()
                 val isImage = type.isEmpty() || type.contains("image") || IMAGE_SUFFIX.containsMatchIn(url)
                 if (image.isEmpty() && url.startsWith("https://") && isImage) image = url
             } else if (ev == XmlPullParser.START_TAG && inItem) {
-                when (p.name) {
+                when (name) {
                     "title" -> title = p.nextText()
-                    "link" -> link = p.nextText()
+                    "link" -> p.nextText().takeIf { it.isNotBlank() }?.let { link = it }
+                    // Milliyet gives the address only as an Atom link.
+                    "atom:link" -> if (link.isBlank() && p.getAttributeValue(null, "rel").orEmpty() in setOf("", "alternate"))
+                        link = p.getAttributeValue(null, "href").orEmpty()
                     "source" -> { site = p.getAttributeValue(null, "url").orEmpty(); source = p.nextText() }
                     "pubDate", "dc:date" -> if (date.isEmpty()) date = p.nextText()
                     "description" -> desc = runCatching { p.nextText() }.getOrDefault("")
-                    "content:encoded" -> body = runCatching { p.nextText() }.getOrDefault("")
+                    // content:encoded is not read: Android never matched it, and TRT Haber puts only a teaser there,
+                    // which the reader would show as the whole story. The reader opens the page instead.
                 }
-            } else if (ev == XmlPullParser.END_TAG && p.name == "item") {
+            } else if (ev == XmlPullParser.END_TAG && name == "item") {
                 inItem = false
                 if (title.isNotBlank() && link.isNotBlank()) {
                     val src = flat(source)
@@ -414,7 +454,9 @@ object Feeds {
 
     fun plain(html: String): String =
         if ('<' !in html && '&' !in html) flat(html)
-        else flat(Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString().replace('\uFFFC', ' '))
+        else flat(htmlText(html).replace('\uFFFC', ' '))
+
+    internal var htmlText: (String) -> String = { Html.fromHtml(it, Html.FROM_HTML_MODE_LEGACY).toString() }
 
     /** Google adds " - Source" to every title. */
     private fun cleanTitle(t: String, source: String): String {
