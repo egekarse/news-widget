@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
@@ -399,59 +400,77 @@ internal fun kesitColors(dark: Boolean, black: Boolean = false): androidx.compos
     )
 }
 
-/**
- * A short notice that floats over the bottom of the feed, in Gözet's card style: the app's raised surface with a hairline
- * border, the message on its own line, and the actions under it on the right, the main one filled. It reads the same in
- * every theme, and the actions wrap under each other at large font sizes.
- */
-@OptIn(ExperimentalLayoutApi::class)
+/** Gözet's mark, in the ink of the current theme. */
 @Composable
-internal fun FloatingNotice(
-    message: String, icon: Int, primary: String, onPrimary: () -> Unit,
-    secondary: String? = null, onSecondary: () -> Unit = {}, filled: Boolean = true,
-    modifier: Modifier = Modifier,
-) {
+internal fun GozetMark(modifier: Modifier = Modifier) {
+    val dark = MaterialTheme.colorScheme.background.let { (it.red + it.green + it.blue) / 3f < 0.5f }
+    androidx.compose.foundation.Image(painterResource(if (dark) R.drawable.ic_gozet_mark_dark else R.drawable.ic_gozet_mark_light), null, modifier)
+}
+
+private val Kiremit = androidx.compose.ui.graphics.Color(0xFFEB4E2D)
+
+/**
+ * Play's update offer as a sheet: Gözet's mark, a headline, one line, the main button across the sheet and a quiet
+ * "Daha sonra". [ready] is the downloaded update waiting for a restart, with no "Daha sonra".
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun UpdateSheet(ready: Boolean, onUpdate: () -> Unit, onLater: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    androidx.compose.material3.Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-        color = colors.surfaceContainerHigh, contentColor = colors.onSurface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
-        shadowElevation = 6.dp,
-    ) {
-        Column(Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.Surface(shape = CircleShape, color = colors.primaryContainer) {
-                    Icon(painterResource(icon), null, Modifier.padding(7.dp).size(18.dp), tint = colors.onPrimaryContainer)
-                }
-                androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
-                Text(message, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+    AppSheet(onDismissRequest = onLater, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp)) {
+            Box(Modifier.size(56.dp).background(colors.primaryContainer, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center) { GozetMark(Modifier.size(40.dp)) }
+            androidx.compose.foundation.layout.Spacer(Modifier.size(16.dp))
+            Text(androidx.compose.ui.res.stringResource(if (ready) R.string.update_ready_title else R.string.update_sheet_title),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+            // The restart needs no explanation (Ege): mark, headline, button.
+            if (!ready) {
+                androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
+                Text(androidx.compose.ui.res.stringResource(R.string.update_sheet_body),
+                    style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
             }
-            FlowRow(
-                Modifier.fillMaxWidth().padding(top = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            androidx.compose.foundation.layout.Spacer(Modifier.size(if (ready) 24.dp else 28.dp))
+            androidx.compose.material3.Button(
+                onClick = onUpdate, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Kiremit, contentColor = androidx.compose.ui.graphics.Color.White),
             ) {
-                if (secondary != null) androidx.compose.material3.TextButton(onClick = onSecondary) {
-                    Text(secondary, color = colors.onSurfaceVariant)
-                }
-                if (filled) androidx.compose.material3.Button(onClick = onPrimary) { Text(primary) }
-                else androidx.compose.material3.TextButton(onClick = onPrimary) { Text(primary, color = colors.primary) }
+                Text(androidx.compose.ui.res.stringResource(if (ready) R.string.update_restart else R.string.update_now),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+            }
+            if (ready) androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
+            else TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                Text(androidx.compose.ui.res.stringResource(R.string.update_later), color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall)
             }
         }
     }
 }
 
-/** Play's update bar: a new version is out, or it is downloaded and waits for a restart. */
+/** While the update downloads: a thin Kiremit line along the top of the menu, over no story. */
 @Composable
-internal fun UpdateNotice(ready: Boolean, onLater: () -> Unit, onUpdate: () -> Unit, modifier: Modifier = Modifier) =
-    FloatingNotice(
-        message = androidx.compose.ui.res.stringResource(if (ready) R.string.play_update_ready else R.string.play_update_available),
-        icon = if (ready) R.drawable.ic_refresh else R.drawable.ic_download,
-        primary = androidx.compose.ui.res.stringResource(if (ready) R.string.update_restart else R.string.update_now), onPrimary = onUpdate,
-        secondary = if (ready) null else androidx.compose.ui.res.stringResource(R.string.update_later), onSecondary = onLater,
-        modifier = modifier,
-    )
+internal fun UpdateProgress(fraction: Float?, modifier: Modifier = Modifier) {
+    val track = MaterialTheme.colorScheme.outlineVariant
+    if (fraction == null) androidx.compose.material3.LinearProgressIndicator(modifier.fillMaxWidth().height(3.dp), color = Kiremit, trackColor = track)
+    else androidx.compose.material3.LinearProgressIndicator({ fraction }, modifier.fillMaxWidth().height(3.dp), color = Kiremit, trackColor = track,
+        drawStopIndicator = {})
+}
+
+/** A short notice that rises from the top of the menu, in the sheet's colour, with one quiet action. */
+@Composable
+internal fun QuietNotice(message: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    androidx.compose.material3.Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        color = colors.surfaceContainerLow, contentColor = colors.onSurface,
+    ) {
+        Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(message, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onAction) { Text(action, color = colors.secondary, style = MaterialTheme.typography.titleSmall) }
+        }
+    }
+}
 
 /** Debug builds only: shows one notice state over the feed for screenshots (notice_preview extra). */
 internal object NoticePreview {
@@ -460,10 +479,12 @@ internal object NoticePreview {
     @Composable
     fun Show(modifier: Modifier) {
         when (state.value) {
-            "available" -> UpdateNotice(false, {}, {}, modifier)
-            "ready" -> UpdateNotice(true, {}, {}, modifier)
-            "muted" -> FloatingNotice(androidx.compose.ui.res.stringResource(R.string.muted_notice), R.drawable.ic_info,
-                androidx.compose.ui.res.stringResource(R.string.settings), {}, filled = false, modifier = modifier)
+            "available" -> UpdateSheet(false, {}, {})
+            "ready" -> UpdateSheet(true, {}, {})
+            "downloading" -> androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) { UpdateProgress(0.42f, modifier) }
+            "muted" -> androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) {
+                QuietNotice(androidx.compose.ui.res.stringResource(R.string.muted_notice), androidx.compose.ui.res.stringResource(R.string.settings), {}, modifier)
+            }
         }
     }
 }

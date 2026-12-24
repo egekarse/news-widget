@@ -41,10 +41,24 @@ internal object Distribution {
     private var activity: java.lang.ref.WeakReference<MainActivity>? = null
     private val offer = mutableStateOf<AppUpdateInfo?>(null)
     private val downloaded = mutableStateOf(false)
+    /** Download progress from 0 to 1 while Play fetches the update; null when nothing is downloading. */
+    private val progress = mutableStateOf<Float?>(null)
     private var declined = false
+    private val restartLater = mutableStateOf(false)
+    private const val LATER_MS = 3 * 24 * 3_600_000L
     private val listener = InstallStateUpdatedListener { state ->
-        if (state.installStatus() == InstallStatus.DOWNLOADED) downloaded.value = true
+        when (state.installStatus()) {
+            InstallStatus.DOWNLOADED -> { downloaded.value = true; progress.value = null }
+            InstallStatus.DOWNLOADING, InstallStatus.PENDING -> progress.value =
+                state.totalBytesToDownload().takeIf { it > 0 }?.let { state.bytesDownloaded().toFloat() / it } ?: 0f
+            InstallStatus.FAILED, InstallStatus.CANCELED -> progress.value = null
+            else -> Unit
+        }
     }
+
+    // "Daha sonra" keeps the offer away for three days, across restarts.
+    private fun prefs(c: android.content.Context) = c.getSharedPreferences("play_update", android.content.Context.MODE_PRIVATE)
+    private fun laterUntil(c: android.content.Context) = prefs(c).getLong("later_at", 0L) + LATER_MS
 
     fun batterySettings(packageName: String) = Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
     fun pause() = Unit
@@ -62,7 +76,9 @@ internal object Distribution {
                 info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> start(info, AppUpdateType.IMMEDIATE)
                 info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE -> offer.value = null
                 info.updatePriority() >= CRITICAL && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) -> start(info, AppUpdateType.IMMEDIATE)
-                info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) && !declined -> offer.value = info
+                info.installStatus() == InstallStatus.DOWNLOADING -> progress.value = progress.value ?: 0f
+                info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) && !declined &&
+                    System.currentTimeMillis() >= laterUntil(activity) -> offer.value = info
             }
         }
     }
@@ -75,21 +91,28 @@ internal object Distribution {
     fun open(activity: MainActivity, intent: Intent?) = Unit
     fun test(activity: MainActivity) = Unit
 
-    /** The bar sits at the bottom of the feed only, never over a story opened from the widget or an alert. */
+    /**
+     * The offer is a sheet over the feed only, never over a story, the first-run screens or an opened alert. While
+     * Play downloads, a thin line runs along the top of the menu; once downloaded, the sheet asks for the restart.
+     */
     @Composable fun Startup(s: AppSettings, canShow: Boolean) {
         val ready by downloaded
         val info by offer
-        if (!canShow || (!ready && info == null)) return
-        Popup(alignment = Alignment.BottomCenter) {
-            UpdateNotice(
-                ready = ready,
-                onLater = { declined = true; offer.value = null },
-                onUpdate = {
-                    if (ready) manager?.completeUpdate()
-                    else info?.let { offer.value = null; start(it, AppUpdateType.FLEXIBLE) }
+        val loading by progress
+        if (!canShow || !s.onboarded) return
+        when {
+            ready && !restartLater.value -> UpdateSheet(ready = true, onUpdate = { manager?.completeUpdate() }, onLater = { restartLater.value = true })
+            info != null -> UpdateSheet(
+                ready = false,
+                onUpdate = { info?.let { offer.value = null; start(it, AppUpdateType.FLEXIBLE) } },
+                onLater = {
+                    declined = true; offer.value = null
+                    activity?.get()?.let { prefs(it).edit().putLong("later_at", System.currentTimeMillis()).apply() }
                 },
-                modifier = Modifier.navigationBarsPadding().padding(bottom = 80.dp),
             )
+            loading != null && !ready -> Popup(alignment = Alignment.BottomCenter) {
+                UpdateProgress(loading?.takeIf { it > 0f }, Modifier.navigationBarsPadding().padding(bottom = 80.dp))
+            }
         }
     }
 

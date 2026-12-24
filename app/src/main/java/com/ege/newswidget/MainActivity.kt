@@ -389,6 +389,9 @@ class MainActivity : ComponentActivity() {
         }
         // Debug screenshots of a notice over the feed.
         if (BuildConfig.DEBUG) intent?.getStringExtra("notice_preview")?.let { NoticePreview.state.value = it }
+        if (BuildConfig.DEBUG) intent?.getStringExtra("set_theme")?.let { name ->
+            AppThemeMode.entries.find { it.name == name }?.let { mode -> lifecycleScope.launch { editApp { it.copy(theme = mode) } } }
+        }
         // Lets automated tests go straight to the news.
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
             lifecycleScope.launch {
@@ -1084,9 +1087,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     }
 
     Distribution.Startup(s, screen == Screen.NEWS && opened == null && digestTarget == null && tour == null && !showPlans && drawer.isClosed)
-    if (BuildConfig.DEBUG && NoticePreview.state.value != null) androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) {
-        NoticePreview.Show(Modifier.navigationBarsPadding().padding(bottom = 80.dp))
-    }
+    if (BuildConfig.DEBUG && NoticePreview.state.value != null) NoticePreview.Show(Modifier.navigationBarsPadding().padding(bottom = 80.dp))
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
@@ -1233,8 +1234,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     }
                 }
                 androidx.compose.material3.SnackbarHost(muteHost, Modifier.align(Alignment.BottomCenter)) { data ->
-                    FloatingNotice(data.visuals.message, R.drawable.ic_info, stringResource(R.string.settings),
-                        onPrimary = { data.performAction() }, filled = false, modifier = Modifier.padding(bottom = 4.dp))
+                    QuietNotice(data.visuals.message, stringResource(R.string.settings), onAction = { data.performAction() })
                 }
             }
             if (spot != null) FeedGuide(spot, drawer.isOpen) { tour = it }
