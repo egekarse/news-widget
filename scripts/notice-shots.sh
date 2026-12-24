@@ -19,12 +19,17 @@ take() { # name mode state
 }
 for mode in no yes; do
   t=$([ $mode = yes ] && echo koyu || echo acik)
-  for st in available ready muted; do take "$t-$st" $mode $st; done
+  for st in available downloading ready muted; do take "$t-$st" $mode $st; done
 done
+# The black theme is the app's own setting.
+adb shell am force-stop $PKG
+timeout 60 adb shell am start -W -n $PKG/.MainActivity --es set_theme BLACK; sleep 8
+for st in available downloading ready muted; do take "siyah-$st" yes $st; done
+adb shell am force-stop $PKG
+timeout 60 adb shell am start -W -n $PKG/.MainActivity --es set_theme WALLPAPER; sleep 8
 adb shell settings put system font_scale 1.3
 adb shell wm size 720x1520; adb shell wm density 320
-take buyuk-yazi-dar-available yes available
-take buyuk-yazi-dar-ready yes ready
+for st in available ready muted; do take "buyuk-yazi-dar-$st" yes $st; done
 ls -la shots
 adb shell wm size reset; adb shell wm density reset; adb shell settings put system font_scale 1.0
 adb logcat -c

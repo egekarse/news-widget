@@ -582,4 +582,8 @@
     <string name="account_sign_in_sub">Sync your saved stories and settings across devices</string>
     <string name="account_manage">Manage your account</string>
     <string name="voice_missing_player">%1$s isn\'t on this phone yet, so your phone\'s voice reads. You can download it in Settings > Listening.</string>
+    <string name="update_sheet_title">A new version of Gözet is ready</string>
+    <string name="update_sheet_body">You can keep reading while it updates.</string>
+    <string name="update_ready_title">Update ready</string>
+    <string name="update_ready_body">Gözet reopens in a few seconds.</string>
 </resources>
