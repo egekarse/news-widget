@@ -74,9 +74,7 @@ class DigestChoiceTest {
             r("Kredi kartı limitlerinde yeni dönem", "Habertürk",
                 "https://www.haberturk.com/ekonomi/bddk-kredi-karti-limitlerinin-gelirle-uyumlu-hale-getirilmesi-icin-bankalara-sure-verdi-3937649", 0.27),
         )
-        val why = Breaking.cluster(reports, keepAll = true).joinToString(" // ") { g -> g.joinToString(" + ") {
-            "${it.source}:${AlertPriority.regulation(it.title)}:${Gundem.sourceKey(it)}:${Breaking.usableLine(Breaking.cleanTitle(it.title))}:${Classify.of(it)}:${AppSettings(onboarded = true).shows(it)}" } }
-        assertEquals(why, 1, Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).size)
+        assertEquals(1, Breaking.candidates(emptyList(), reports, emptyList(), AppSettings(onboarded = true), now).size)
         assertFalse(AlertPriority.regulation("Kredi kartı limitleri düşecek mi? BDDK yeni kararını açıkladı"))
         assertFalse(AlertPriority.regulation("Hazine ve Maliye Bakanlığı vergi düzenlemesi için çalışma başlattı"))
         assertFalse(AlertPriority.regulation("AKP’li Savcı Sayan’dan Hazine ve Maliye Bakanlığı’na: ‘BDDK Başkanı Şahap Kavcıoğlu’nu kim koruyor?’"))
