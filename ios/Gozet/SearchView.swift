@@ -13,6 +13,24 @@ struct SearchView: View {
     private var countries: [Region] { model.settings.countries }
     private var outlets: [Publisher] { Feeds.matching(text, in: Feeds.directory(region)) }
 
+    private var sortMenu: some View {
+        Menu {
+            Picker("search.sort", selection: $sort) {
+                Text("search.sort.relevant").tag(SearchSort.relevant)
+                Text("search.sort.popular").tag(SearchSort.popular)
+                Text("search.sort.recent").tag(SearchSort.recent)
+            }
+        } label: {
+            Image(systemName: "arrow.up.arrow.down")
+                .fontWeight(.semibold)
+                .foregroundStyle(sort == .relevant ? Color("Ink") : Color("AccentColor"))
+                .frame(width: 36, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("search.sort"))
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             List {
@@ -32,12 +50,16 @@ struct SearchView: View {
                     }
                     ForEach(outlets, id: \.name) { OutletRow(name: $0.name, url: $0.url) { path.append(OutletPage(name: $0, region: region)) } }
                 } else {
-                    Picker("search.when", selection: $window) {
-                        Text("search.any").tag("")
-                        Text("search.day").tag("1d")
-                        Text("search.week").tag("7d")
+                    // The bar's own buttons are hidden while the search field is in use, so the order is set here.
+                    HStack(spacing: 14) {
+                        Picker("search.when", selection: $window) {
+                            Text("search.any").tag("")
+                            Text("search.day").tag("1d")
+                            Text("search.week").tag("7d")
+                        }
+                        .pickerStyle(.segmented)
+                        sortMenu
                     }
-                    .pickerStyle(.segmented)
                     .plainRow()
                     if let p = outlets.first(where: { Gundem.outletQuery($0.name) == Gundem.outletQuery(submitted) }) {
                         OutletRow(name: p.name, url: p.url) { path.append(OutletPage(name: $0, region: region)) }
@@ -59,20 +81,6 @@ struct SearchView: View {
             .onSubmit(of: .search) { submitted = text.trimmingCharacters(in: .whitespacesAndNewlines) }
             .onChange(of: text) { _, t in
                 if t.trimmingCharacters(in: .whitespacesAndNewlines) != submitted { submitted = "" }
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    if !submitted.isEmpty {
-                        Menu {
-                            Picker("search.sort", selection: $sort) {
-                                Text("search.sort.relevant").tag(SearchSort.relevant)
-                                Text("search.sort.popular").tag(SearchSort.popular)
-                                Text("search.sort.recent").tag(SearchSort.recent)
-                            }
-                        } label: { Image(systemName: "arrow.up.arrow.down") }
-                            .accessibilityLabel(Text("search.sort"))
-                    }
-                }
             }
             .navigationDestination(for: Story.self) { ReaderView(story: $0, home: region) }
             .navigationDestination(for: OutletPage.self) { page in
