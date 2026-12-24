@@ -14,7 +14,7 @@ adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_bac
 adb shell cmd locale set-app-locales $PKG --locales tr-TR
 timeout 60 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true; sleep 15
 adb shell am force-stop $PKG
-adb exec-out run-as $PKG cat $F > old.pb
+for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat $F > old.pb; python3 scripts/prefs.py read old.pb > /dev/null && break; sleep 3; done
 cp old.pb shots/old-raw.pb; xxd old.pb | head -40 > shots/old-raw.txt
 SAVED=$(printf 'Kaydedilmiş haber\thttps://ornek.gozet.web.app/kayit-1\tKent Postası\t1798100000000\tKaydedilen haberin özeti\t\t')
 python3 scripts/prefs.py write old.pb "$(python3 -c "import json,sys; print(json.dumps({
