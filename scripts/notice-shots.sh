@@ -25,4 +25,4 @@ adb shell settings put system font_scale 1.3
 adb shell wm size 720x1520; adb shell wm density 320
 take buyuk-yazi-dar-available yes available
 take buyuk-yazi-dar-ready yes ready
-ls -la shots
+ls -la shots # 2
