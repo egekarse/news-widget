@@ -33,12 +33,13 @@ if has store; then
   # Invented stories, outlets and drawn pictures only (StoreDemo): no publisher's name, photo or real person in the store.
   launch "${TR[@]}" -demo -store; shot store-1-gundem 18
   launch "${TR[@]}" -demo -store -reader; shot store-3-okuyucu 12
-  launch "${TR[@]}" -demo -store -tab-following; shot store-4-takip 12
-  launch "${TR[@]}" -demo -store -tab-saved; shot store-5-kayitlar 12
-  launch "${TR[@]}" -demo -store -sources; shot store-6-kaynaklar 8
-  launch "${TR[@]}" -demo -store -categories; shot store-7-kategoriler 8
-  launch "${TR[@]}" -demo -store -black; shot store-8-siyah-tema 12
-  launch "${TR[@]}" -demo -store -settings; shot store-9-ayarlar 8
+  launch "${TR[@]}" -demo -store -search "hafta sonu"; shot store-4-arama 12
+  launch "${TR[@]}" -demo -store -tab-following; shot store-5-takip 12
+  launch "${TR[@]}" -demo -store -tab-saved; shot store-6-kayitlar 12
+  launch "${TR[@]}" -demo -store -sources; shot store-7-kaynaklar 8
+  launch "${TR[@]}" -demo -store -categories; shot store-8-kategoriler 8
+  launch "${TR[@]}" -demo -store -black; shot store-9-siyah-tema 12
+  launch "${TR[@]}" -demo -store -settings; shot store-10-ayarlar 8
   # The real widget: a UI test adds it while the simulator speaks English, then the simulator restarts in Turkish.
   touch /tmp/store-widget
   LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests/StoreWidgetTests -retry-tests-on-failure -test-iterations 2

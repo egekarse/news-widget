@@ -1,6 +1,6 @@
 # Gözet iPhone Addendum
 
-Version 1.0 · Draft · 23 December 2026
+Version 1.0 · Draft · 24 December 2026
 
 This Addendum explains how the Gözet Terms of Use, Privacy Policy and KVKK Information Notice apply to the iPhone version. Where they differ, this Addendum applies to the iPhone version. The Turkish text prevails.
 
@@ -24,7 +24,7 @@ The iPhone version has no Gözet Account or sync, AI Summaries (Gemini), Firebas
 
 News doesn't pass through a server of the Developer. The service you connect to receives your IP address and standard connection details:
 
-- Google News (Google LLC): headline lists and resolving story links. The topics you choose and the words you follow are sent as search terms. Followed words are also searched in the background while breaking news alerts are on, so we suggest not adding words that reveal something sensitive about you, such as your health.
+- Google News (Google LLC): headline lists and resolving story links. The topics you choose, the words you follow and what you search for on the Search screen are sent as search terms. Gözet keeps no search history. Followed words are also searched in the background while breaking news alerts are on, so we suggest not searching for or following words that reveal something sensitive about you, such as your health.
 - Outlets' sites: headline lists, pictures and article text. When you add an outlet, the app connects to the site you typed; if the site offers no feed, its domain is searched on Google News.
 - Google (Google LLC): the outlet's icon for stories without a picture. Only the outlet's domain is sent.
 

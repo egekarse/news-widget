@@ -8,6 +8,7 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $model.tab) {
             NewsView().tabItem { Label("tab.news", systemImage: "newspaper") }.tag(AppModel.Tab.news)
+            SearchView().tabItem { Label("tab.search", systemImage: "magnifyingglass") }.tag(AppModel.Tab.search)
             FollowingView().tabItem { Label("tab.following", systemImage: "bell") }.tag(AppModel.Tab.following)
             SavedView().tabItem { Label("tab.saved", systemImage: "bookmark") }.tag(AppModel.Tab.saved)
         }

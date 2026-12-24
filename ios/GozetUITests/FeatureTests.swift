@@ -57,6 +57,50 @@ final class FeatureTests: XCTestCase {
         shot("12-saved-offline")
     }
 
+    func testSearchFindsOutletsAndNews() {
+        let app = launch()
+        let tab = app.tabBars.buttons["Search"].firstMatch
+        need(tab, app, "tab-search")
+        tab.tap()
+        let field = app.searchFields.firstMatch
+        need(field, app, "search-field")
+        let story = label(app.staticTexts, "CONTAINS", " ago")
+
+        // Outlets while typing, without Turkish letters; its own page has its stories.
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
+        field.typeText("sozcu")
+        let outlet = label(app.buttons, "CONTAINS", "Sözcü")
+        need(outlet, app, "search-outlet")
+        shot("19-search-outlets")
+        outlet.tap()
+        need(app.navigationBars["Sözcü"].firstMatch, app, "outlet-page")
+        need(story, app, "outlet-stories", wait: 60)
+        shot("19-search-outlet-page")
+        back(app)
+
+        // News after pressing Search, then a narrower range, another order and a story.
+        need(field, app, "search-field-again")
+        let clear = app.searchFields.buttons.firstMatch
+        if clear.waitForExistence(timeout: 5) { clear.tap() }
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
+        field.typeText("Ankara\n")
+        need(story, app, "search-results", wait: 60)
+        shot("19-search-results")
+        app.buttons["Past week"].firstMatch.tap()
+        need(story, app, "search-week", wait: 60)
+        app.buttons["Sort"].firstMatch.tap()
+        need(app.buttons["Newest first"].firstMatch, app, "search-sort")
+        app.buttons["Newest first"].firstMatch.tap()
+        need(story, app, "search-sorted")
+        shot("19-search-newest")
+        story.tap()
+        let site = app.buttons["Open site"].firstMatch
+        need(site, app, "search-story", wait: 40)
+        back(app)
+        need(story, app, "search-list-kept", wait: 5)
+    }
+
     func testHiddenSourceLeavesTheFeedAndComesBack() {
         let app = launch()
         let story = label(app.staticTexts, "CONTAINS", " ago")

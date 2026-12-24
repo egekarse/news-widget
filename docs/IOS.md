@@ -73,10 +73,10 @@ Ege'nin 23 Aralık'ta seçtiği Play metninden uyarlandı. iPhone sürümünde o
 
 - **Name (30):** Gözet: Haber ve Gündem Özeti
 - **Subtitle (30):** Son dakika ve haber widget'ı
-- **Keywords (100):** gazete,manşet,haberler,dünya,ekonomi,siyaset,teknoloji,spor,bilim,sağlık,magazin,bildirim,kktc
+- **Keywords (100):** gazete,manşet,haberler,arama,dünya,ekonomi,siyaset,teknoloji,spor,bilim,sağlık,magazin,bildirim,kktc
 - **Promotional text (170):** Son dakika haber bildirimleri, gündem, kelime takibi ve haber widget'ı. Günün öne çıkan haberleri 200'den fazla kaynaktan tek uygulamada.
 - **Support URL:** https://gozet.web.app
-- **Ekran görüntüleri (6,9 inç, 1320 × 2868):** /mnt/project-files/gozet/app-store/ içinde dokuz görüntü hazır. Haberler, kaynak adları ve çizimler uydurmadır, gerçek yayıncı veya kişi yoktur.
+- **Ekran görüntüleri (6,9 inç, 1320 × 2868):** /mnt/project-files/gozet/app-store/ içinde on görüntü hazır. Haberler, kaynak adları ve çizimler uydurmadır, gerçek yayıncı veya kişi yoktur.
 - **Description (4000):**
 
 ```
@@ -97,6 +97,9 @@ Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ın
 
 SANA GÖRE BİR HABER AKIŞI
 Ekonomi, spor, teknoloji, bilim, sağlık, magazin... İlgilendiğin konuları ve güvendiğin kaynakları seç, istersen kendi kaynağını ekle. Görmek istemediğin kaynakları ve kelimeleri gizle. Bana Özel sekmesi, okudukça sana daha uygun haberler getirir.
+
+ARADIĞINI BUL
+Merak ettiğin konuyu haberlerde ara. Sonuçları son 24 saat ya da son 7 günle sınırla, en yenileri öne al. Sevdiğin kaynağın adını yaz, son haberlerini tek listede gör.
 
 RAHAT OKU, İSTERSEN DİNLE
 Okuma modu sayfadaki kalabalığı kaldırır, geriye haber kalır. Yazı boyutunu ayarla, koyu ya da siyah temaya geç, haberi sesli dinle. Kaydettiğin haberleri internet yokken de okuyabilirsin.
@@ -122,7 +125,7 @@ Abonelik isteyen haberlerde yalnızca yayıncının herkese açtığı bölüm g
 
 - **Name (30):** Gözet: News Digest & Headlines
 - **Subtitle (30):** Breaking news and a widget
-- **Keywords (100):** newspaper,world,economy,politics,technology,sports,science,health,turkey,alerts,reader,offline
+- **Keywords (100):** newspaper,search,world,economy,politics,technology,sports,science,health,turkey,alerts,reader,offline
 - **Promotional text (170):** Breaking news alerts, top stories, followed topics and a Home Screen widget. The day's main news from more than 200 outlets in one app.
 - **Description (4000):**
 
@@ -145,6 +148,9 @@ See the headlines as soon as you unlock your phone. Choose the widget's size, co
 A FEED THAT SUITS YOU
 Pick the topics you care about and the outlets you trust, or add your own. Hide outlets and words you don't want to see. For You brings more fitting stories as you read.
 
+FIND WHAT YOU'RE LOOKING FOR
+Search the news for any topic. Narrow the results to the past 24 hours or week, or put the newest first. Type an outlet's name to see its latest stories in one list.
+
 READ COMFORTABLY, OR LISTEN
 The reader leaves just the story. Set the text size, switch to the dark or black theme, or listen. Saved stories open without a connection.
 
@@ -164,11 +170,12 @@ Send your suggestions to aegeanworks.studio@gmail.com. Gözet is made in Türkiy
 
 ## Android'de olup iPhone'da olmayanlar
 
-Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk sürümde yok), haber arama ve tek kaynağın sayfası, bildirim kutusu, haberi beğenme ve azaltma, liste sıralaması, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, okuyucuda yazı tipi ve satır aralığı, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
+Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk sürümde yok), haberin kaynağına dokununca açılan kaynak sayfası, bildirim kutusu, haberi beğenme ve azaltma, liste sıralaması, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, okuyucuda yazı tipi ve satır aralığı, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
 
 ## Android'den farklı çalışanlar
 
 - **Günlük indirme:** Android'de saat seçilir. iPhone'da indirme 05.00'ten sonra iOS'un izin verdiği anda (çoğu zaman telefon şarjdayken) veya uygulama açılınca yapılır.
+- **Arama:** Android'de kapalı kategorilerin haberleri (ör. spor kapalıyken maç haberi) aramada da gizlenir, iPhone'da görünür. Gizlenen kaynaklar ve kelimeler iki uygulamada da aramaya girmez. Arama geçmişi tutulmaz.
 - **Takip bildirimi:** Kelimeler her arka plan geçişinde aranır. Geçişlerin arası uzayabildiği için son altı saate kadar bakılır.
 - **Takip listesi:** Kategorisi kapalı olsa da takip edilen konunun haberleri görünür (Android'de spor kapalıyken spor haberleri takip listesinde de gizlenir).
 - **Tema:** Uygulama içindir. Widget telefonun açık veya koyu görünümünü izler.

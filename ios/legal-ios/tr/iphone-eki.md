@@ -1,6 +1,6 @@
 # Gözet iPhone Sürümü Eki
 
-Sürüm 1.0 · Taslak · 23 Aralık 2026
+Sürüm 1.0 · Taslak · 24 Aralık 2026
 
 Bu Ek; Gözet Kullanım Koşullarının, Gizlilik Politikasının ve KVKK Aydınlatma Metninin iPhone sürümüne nasıl uygulandığını açıklar. Bu metinlerle Ek arasında fark varsa iPhone sürümü için Ek uygulanır.
 
@@ -24,7 +24,7 @@ iPhone sürümünde şunlar yoktur: Gözet Hesabı ve eşitleme, Yapay Zekâ Öz
 
 Haberler Geliştiricinin sunucusundan geçmeden alınır. Bu bağlantılarda IP adresiniz ve standart bağlantı bilgileriniz ilgili hizmete ulaşır:
 
-- Google Haberler (Google LLC): haber listeleri ve haber bağlantılarının çözülmesi. Seçtiğiniz konular ve takip ettiğiniz kelimeler arama terimi olarak iletilir. Takip ettiğiniz kelimeler, son dakika bildirimleri açıkken arka planda da aranır. Bu nedenle sağlık gibi hassas bir bilginizi ortaya koyan kelimeler eklememenizi öneririz.
+- Google Haberler (Google LLC): haber listeleri ve haber bağlantılarının çözülmesi. Seçtiğiniz konular, takip ettiğiniz kelimeler ve Ara ekranında yazıp aradığınız ifadeler arama terimi olarak iletilir. Gözet arama geçmişinizi saklamaz. Takip ettiğiniz kelimeler, son dakika bildirimleri açıkken arka planda da aranır. Bu nedenle sağlık gibi hassas bir bilginizi ortaya koyan kelimeleri aramamanızı ve takip etmemenizi öneririz.
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri. Kaynak eklediğinizde yazdığınız siteye bağlanılır, site kendi akışını sunmuyorsa alan adı Google Haberler'de aranır.
 - Google (Google LLC): görseli olmayan haberlerde yayının simgesi. Yalnızca yayının alan adı iletilir.
 

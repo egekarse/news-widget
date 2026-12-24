@@ -214,5 +214,5 @@ struct FollowSheet: View {
 }
 
 extension View {
-    fileprivate func plainRow() -> some View { listRowBackground(Color.clear).listRowSeparator(.hidden) }
+    func plainRow() -> some View { listRowBackground(Color.clear).listRowSeparator(.hidden) }
 }

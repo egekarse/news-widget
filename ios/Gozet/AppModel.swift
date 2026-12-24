@@ -35,7 +35,7 @@ final class AppModel: ObservableObject {
     /// The story whose topic the reader is about to follow.
     @Published var following: Article?
 
-    enum Tab: Hashable { case news, following, saved }
+    enum Tab: Hashable { case news, search, following, saved }
 
     /// Loaded lists before the reader's hidden outlets and words are taken out.
     private var raw: [String: [Story]] = [:]
@@ -67,6 +67,7 @@ final class AppModel: ObservableObject {
             if StoreDemo.on { LocalFiles.saved = StoreDemo.saved; saved = StoreDemo.saved }
             if args.contains("-tab-following") { s.followed = StoreDemo.on ? StoreDemo.followed : ["Merkez Bankası", "TÜBİTAK"]; tab = .following }
             if args.contains("-tab-saved") { tab = .saved }
+            if args.contains("-search") { tab = .search }
             if args.contains("-black") { s.theme = .black }
             // -check runs a real background pass for followed words, also at night.
             if args.contains("-check") {

@@ -246,6 +246,25 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(Feeds.onePerStory(list).map(\.lead.link), ["https://a.example/0", "https://a.example/1"])
     }
 
+    func testSearchSortsLikeAndroid() {
+        func a(_ id: String, _ source: String, _ t: Int64) -> Article { Article(title: id, link: "https://x.example/" + id, source: source, time: t) }
+        let one = Story(items: [a("1", "A", 50)])
+        let two = Story(items: [a("2", "A", 10), a("2b", "B", 90)])
+        let three = Story(items: [a("3", "A", 70), a("3b", "B", 20)])
+        XCTAssertEqual(SearchSort.relevant.order([one, two, three]).map(\.lead.title), ["1", "2", "3"])
+        XCTAssertEqual(SearchSort.popular.order([one, three, two]).map(\.lead.title), ["2", "3", "1"])
+        XCTAssertEqual(SearchSort.recent.order([one, two, three]).map(\.lead.title), ["2b", "3", "1"])
+    }
+
+    func testSearchFindsOutletsOnAnAsciiKeyboard() {
+        let list = Feeds.directory(.turkiye)
+        XCTAssertEqual(Set(list.map(\.name)).count, list.count)
+        XCTAssertTrue(Feeds.matching("sozcu", in: list).contains { $0.name == "Sözcü" })
+        XCTAssertTrue(Feeds.matching("webrazzi", in: list).contains { $0.name == "Webrazzi" })
+        XCTAssertTrue(Feeds.matching("zzzz", in: list).isEmpty)
+        XCTAssertEqual(Feeds.matching(" ", in: list).count, list.count)
+    }
+
     func testFollowedWordsStandAlone() {
         XCTAssertTrue(Breaking.follows("Van'da kar yağışı", "van"))
         XCTAssertFalse(Breaking.follows("Vandalizm arttı, Tavan fiyat", "Van"))

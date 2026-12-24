@@ -54,8 +54,19 @@ enum StoreDemo {
     static func search(_ q: String) -> [Article] {
         let turkish = Locale(identifier: "tr")
         let word = q.replacingOccurrences(of: "\"", with: "").lowercased(with: turkish)
-        return feed().filter { $0.title.lowercased(with: turkish).contains(word) }
+        return (feed() + more()).filter { $0.title.lowercased(with: turkish).contains(word) }
     }
+
+    /// Only for the search picture ("hafta sonu").
+    private static func more() -> [Article] {
+        [("Hafta sonu hava güneşli geçecek", "gunes", 210), ("Göl çevresinde hafta sonu yürüyüş etkinliği", "gol", 250),
+         ("Müzeler hafta sonu ücretsiz gezilecek", "fener", 290)].enumerated().map { i, s in
+            Article(title: s.0, link: "\(host)ek-\(i)", source: outlets[(i + 2) % outlets.count],
+                    time: nowMillis() - Int64(s.2) * 60_000, summary: s.0, image: images + s.1 + ".jpg")
+        }
+    }
+
+    static var publishers: [Publisher] { outlets.map { Publisher(name: $0, url: host + "feed") } }
 
     static let followed = ["Hızlı tren", "Güneş paneli", "Kütüphane", "Rüzgâr", "Köprü"]
 

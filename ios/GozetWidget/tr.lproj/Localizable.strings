@@ -56,6 +56,18 @@
 "saved.removed" = "Haber kayıtlardan çıkarıldı";
 "saved.save" = "Kaydet";
 "saved.title" = "Kaydedilenler";
+"search.any" = "Her zaman";
+"search.day" = "Son 24 saat";
+"search.none" = "Haber bulunamadı. Farklı kelimelerle ara veya tarih aralığını genişlet.";
+"search.outlet_none" = "Bu kaynaktan gösterilecek yeni haber yok.";
+"search.press" = "Haberlerde aramak için klavyede Ara'ya dokun.";
+"search.prompt" = "Haber veya kaynak ara";
+"search.sort" = "Sırala";
+"search.sort.popular" = "Çok konuşulanlar";
+"search.sort.recent" = "Önce en yeniler";
+"search.sort.relevant" = "En ilgili sonuçlar";
+"search.week" = "Son 7 gün";
+"search.when" = "Tarih aralığı";
 "settings.about" = "Hakkında";
 "settings.breaking" = "Son dakika";
 "settings.categories" = "Kategoriler";
@@ -109,6 +121,7 @@
 "tab.following" = "Takip";
 "tab.news" = "Akış";
 "tab.saved" = "Kayıtlar";
+"tab.search" = "Ara";
 "theme.black" = "Siyah";
 "theme.dark" = "Koyu";
 "theme.light" = "Açık";

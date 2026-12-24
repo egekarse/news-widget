@@ -56,6 +56,18 @@
 "saved.removed" = "Removed from saved stories";
 "saved.save" = "Save";
 "saved.title" = "Saved";
+"search.any" = "Any time";
+"search.day" = "Past 24 hours";
+"search.none" = "No matches. Try fewer words or a wider date range.";
+"search.outlet_none" = "No recent stories from this outlet.";
+"search.press" = "Tap Search on the keyboard to look in the news.";
+"search.prompt" = "News or outlet";
+"search.sort" = "Sort";
+"search.sort.popular" = "Most talked about";
+"search.sort.recent" = "Newest first";
+"search.sort.relevant" = "Most relevant";
+"search.week" = "Past week";
+"search.when" = "Date range";
 "settings.about" = "About";
 "settings.breaking" = "Breaking news";
 "settings.categories" = "Categories";
@@ -109,6 +121,7 @@
 "tab.following" = "Following";
 "tab.news" = "Feed";
 "tab.saved" = "Saved";
+"tab.search" = "Search";
 "theme.black" = "Black";
 "theme.dark" = "Dark";
 "theme.light" = "Light";
