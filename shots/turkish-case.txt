@@ -1,0 +1,11 @@
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok işte~İşte
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok istanbul~İSTANBUL
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok ılık~ILIK
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok şimdi~ŞİMDİ
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok vague İşte tutarları
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok vague İŞTE
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok bait İşte detaylar
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok bait MERAK EDİLEN
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok son dakika label
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case ok exact group keeps I
+12-24 16:11:33.463  8576  8576 I PulseTest: turkish case done
