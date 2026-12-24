@@ -8,6 +8,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -63,15 +64,15 @@ object TextCache {
 
 /** Saved items are independent of the optional daily digest. */
 object Offline {
-    fun schedule(context: Context, s: AppSettings, afterCurrent: Boolean = false) {
+    /**
+     * The daily download is gone (shared design): saved stories download themselves. Its job stops and the list it
+     * kept is emptied; texts that aren't saved go with the usual three-day cleanup.
+     */
+    suspend fun retireDaily(context: Context) {
         val wm = WorkManager.getInstance(context)
-        wm.cancelUniqueWork("offline") // retire the old three-hour job
-        if (!s.offlineAuto) { wm.cancelUniqueWork("daily_text"); return }
-        val request = OneTimeWorkRequestBuilder<OfflineWorker>()
-            .setInitialDelay(Digest.delayToNext(listOf(s.offlineTime)), TimeUnit.MILLISECONDS)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED)
-                .setRequiresStorageNotLow(true).build()).build()
-        wm.enqueueUniqueWork("daily_text", if (afterCurrent) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE, request)
+        wm.cancelUniqueWork("offline") // the old three-hour job
+        wm.cancelUniqueWork("daily_text")
+        context.appStore.edit { it.remove(androidx.datastore.preferences.core.stringPreferencesKey("downloaded_daily")) }
     }
 
     fun saved(context: Context) {
@@ -88,15 +89,9 @@ class OfflineWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         if (!Decisions.current(applicationContext)) return Result.success()
         val ctx = applicationContext
         val s = ctx.appStore.data.first().appSettings()
-        val savedOnly = inputData.getBoolean("saved", false)
         TextCache.cleanup(ctx, s.saved)
-        if (!savedOnly && !s.offlineAuto) return Result.success()
         Feeds.custom = s.customMap()
-        val groups = if (savedOnly) s.saved.filterNot { TextCache.has(ctx, it) }.map { listOf(it) }
-        else {
-            val list = runCatching { Feeds.topWithOutlets(s.home) }.getOrDefault(emptyList())
-            Breaking.cluster(list.filter(s::shows), keepAll = true).take(10)
-        }
+        val groups = s.saved.filterNot { TextCache.has(ctx, it) }.map { listOf(it) }
         val ready = mutableListOf<Article>()
         var failed = false
         for (story in groups) {
@@ -110,11 +105,6 @@ class OfflineWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
             }
             if (TextCache.has(ctx, a)) ready += a
         }
-        if (savedOnly) return if (failed && runAttemptCount < 2) Result.retry() else Result.success()
-        if (ready.isEmpty() && runAttemptCount < 2) return Result.retry()
-        ctx.editApp { if (it.offlineAuto && it.offlineTime == s.offlineTime) it.copy(downloaded = ready) else it }
-        val latest = ctx.appStore.data.first().appSettings()
-        if (latest.offlineAuto && latest.offlineTime == s.offlineTime) Offline.schedule(ctx, latest, true)
-        return Result.success()
+        return if (failed && runAttemptCount < 2) Result.retry() else Result.success()
     }
 }

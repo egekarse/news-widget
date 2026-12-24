@@ -54,10 +54,6 @@ enum class VoiceEngine(val labelRes: Int) {
 
 enum class ReaderFont(val labelRes: Int) { SANS(R.string.font_sans), SERIF(R.string.font_serif) }
 
-enum class ReaderSpacing(val labelRes: Int, val factor: Float) {
-    TIGHT(R.string.spacing_tight, 1.3f), NORMAL(R.string.spacing_normal, 1.55f), WIDE(R.string.spacing_wide, 1.8f),
-}
-
 /** Reader colors: the app's own, or fixed background and text. */
 enum class ReaderTheme(val labelRes: Int, val bg: Long?, val fg: Long?) {
     APP(R.string.rtheme_app, null, null),
@@ -85,16 +81,12 @@ data class AppSettings(
     val customOutlets: List<String> = emptyList(),
     val density: Int = 1,
     val showImages: Boolean = true,
-    val offlineAuto: Boolean = false,
-    val offlineTime: Int = 7 * 60,
-    val downloaded: List<Article> = emptyList(),
     /** No breaking alerts from 23:00 to 07:00. */
     val quietNights: Boolean = true,
     val onboarded: Boolean = false,
     /** Open stories as text only, instead of with their pictures. */
     val readingDefault: Boolean = false,
     val readerFont: ReaderFont = ReaderFont.SERIF,
-    val readerSpacing: ReaderSpacing = ReaderSpacing.NORMAL,
     val readerTheme: ReaderTheme = ReaderTheme.APP,
     val breaking: Boolean = true,
     val breakingRegions: List<Region> = listOf(Region.TURKIYE),
@@ -282,14 +274,10 @@ fun Preferences.appSettings(): AppSettings {
         customOutlets = lines(this[AK.customOutlets]),
         density = (this[AK.density] ?: d.density).coerceIn(1, 2),
         showImages = this[AK.showImages] ?: d.showImages,
-        offlineAuto = this[AK.offlineAuto] ?: d.offlineAuto,
-        offlineTime = (this[AK.offlineTime] ?: d.offlineTime).coerceIn(0, 1439),
-        downloaded = decode(this[AK.downloaded]),
         quietNights = this[AK.quietNights] ?: d.quietNights,
         onboarded = this[AK.onboarded] ?: d.onboarded,
         readingDefault = this[AK.readingDefault] ?: d.readingDefault,
         readerFont = enumOr(this[AK.readerFont], d.readerFont),
-        readerSpacing = enumOr(this[AK.readerSpacing], d.readerSpacing),
         readerTheme = enumOr(this[AK.readerTheme], d.readerTheme),
         breaking = this[AK.breaking] ?: d.breaking,
         breakingRegions = regionsOf(this[AK.breakingRegions])?.filterNot { it == Region.WORLD }
@@ -343,14 +331,10 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.customOutlets] = s.customOutlets.joinToString("\n")
     this[AK.density] = s.density
     this[AK.showImages] = s.showImages
-    this[AK.offlineAuto] = s.offlineAuto
-    this[AK.offlineTime] = s.offlineTime
-    this[AK.downloaded] = encode(s.downloaded)
     this[AK.quietNights] = s.quietNights
     this[AK.onboarded] = s.onboarded
     this[AK.readingDefault] = s.readingDefault
     this[AK.readerFont] = s.readerFont.name
-    this[AK.readerSpacing] = s.readerSpacing.name
     this[AK.readerTheme] = s.readerTheme.name
     this[AK.breaking] = s.breaking
     this[AK.breakingRegions] = s.breakingRegions.joinToString(",") { it.name }

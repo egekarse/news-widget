@@ -502,7 +502,7 @@ private fun Background(s: AppSettings, allowBatteryPrompt: Boolean) {
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
     LaunchedEffect(Unit) { Highlights.schedule(context) }
     LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
-    LaunchedEffect(s.offlineAuto, s.offlineTime) { Offline.schedule(context, s) }
+    LaunchedEffect(Unit) { Offline.retireDaily(context) }
     LaunchedEffect(s.saved.map { it.link }) {
         withContext(Dispatchers.IO) {
             TextCache.cleanup(context, s.saved)
@@ -2193,16 +2193,10 @@ private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> U
         topBar = { TopAppBar(title = { Text(stringResource(R.string.saved)) }, navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            var daily by rememberSaveable { mutableStateOf(false) }
-            if (s.downloaded.isNotEmpty()) {
-                Row(Modifier.padding(horizontal = 16.dp)) {
-                    ChoiceChips(listOf(false, true), daily, { stringResource(if (it) R.string.daily_tab else R.string.saved) }, { daily = it })
-                }
-            }
-            val list = if (daily && s.downloaded.isNotEmpty()) s.downloaded.filter(s::shows) else s.saved
+            // One list, the last saved first (shared design): no tabs, no note.
+            val list = s.saved
             if (list.isEmpty()) EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
             else {
-                Text(stringResource(R.string.saved_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
                 ArticleList(list, s, remember(actions) { ArticleActions(actions.context, actions.scope, OpenMode.READER, actions.onRead, actions.onOutlet, onMuted = actions.onMuted) }, featureFirst = false, sort = SortMode.TOP)
             }
         }
@@ -2335,10 +2329,8 @@ private fun AppSettingsScreen(
                     PreferenceGroup {
                         PreferenceChoice(stringResource(R.string.open_with), OpenMode.entries, s.openMode,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(openMode = v) } }
-                        if (s.openMode != OpenMode.BROWSER) PreferenceDivider()
-                        if (s.openMode == OpenMode.READER) {
-                            SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
-                        } else if (s.openMode == OpenMode.IN_APP) {
+                        if (s.openMode == OpenMode.IN_APP) {
+                            PreferenceDivider()
                             SwitchRow(stringResource(R.string.ad_block), s.adBlock) { v -> edit { it.copy(adBlock = v) } }
                         }
                         PreferenceDivider()
@@ -2404,14 +2396,6 @@ private fun AppSettingsScreen(
                         onDispose { owner.lifecycle.removeObserver(obs) }
                     }
                     PreferenceGroup {
-                        SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v ->
-                            edit { it.copy(offlineAuto = v, downloaded = if (v) it.downloaded else emptyList()) }
-                        }
-                        if (s.offlineAuto) PreferenceLink(stringResource(R.string.download_time), timeLabel(s.offlineTime)) {
-                            TimePickerDialog(context, { _, h, min -> edit { it.copy(offlineTime = h * 60 + min) } },
-                                s.offlineTime / 60, s.offlineTime % 60, true).show()
-                        }
-                        PreferenceDivider()
                         SwitchRow(stringResource(R.string.background_toggle), unlimited) { enable ->
                             if (enable) edit { it.copy(batteryAskedAt = 0L) }
                             else runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }

@@ -140,7 +140,6 @@
     <string name="past_week">Past week</string>
     <string name="background">Background</string>
     <string name="battery_button">Open battery settings</string>
-    <string name="next_open_with">Open future articles in</string>
     <string name="open_with">Open articles in</string>
     <string name="link_unavailable">Could not open this link.</string>
     <string name="open_reader">Gözet reader</string>
@@ -156,7 +155,6 @@
     <string name="font">Font</string>
     <string name="font_sans">Sans</string>
     <string name="font_serif">Serif</string>
-    <string name="line_spacing">Line spacing</string>
     <string name="spacing_tight">Tight</string>
     <string name="spacing_normal">Normal</string>
     <string name="spacing_wide">Wide</string>
@@ -180,7 +178,6 @@
     <string name="next">Next</string>
     <string name="download_offline">Download for offline</string>
     <string name="downloading">Downloading the top stories for offline reading…</string>
-    <string name="offline_auto">Download top stories daily over Wi-Fi</string>
     <string name="welcome_title">What do you want to read?</string>
     <string name="notifications">Notifications</string>
     <string name="start_reading">Start reading</string>
@@ -226,7 +223,7 @@
     <string name="set_notifications_sub">Breaking news, 12:00 and 21:00 summaries</string>
     <string name="set_look">Look and language</string>
     <string name="set_look_sub">Theme, app language</string>
-    <string name="set_offline">Offline and battery</string>
+    <string name="set_offline">Background</string>
     <string name="set_offline_sub">Downloads on Wi-Fi, background running</string>
     <string name="set_widget">Widget</string>
     <string name="set_widget_sub">Home screen widget</string>
@@ -435,8 +432,6 @@
     <string name="headline_ai">AI selection · Original headline</string>
     <string name="specialists">Trade media</string>
     <string name="selected_text">Show selected sentence</string>
-    <string name="daily_tab">Daily downloads</string>
-    <string name="saved_hint">We download available article text for offline reading.</string>
     <string name="background_toggle">Allow background activity</string>
     <string name="update_short">Gözet 1.%1$d is ready</string>
     <string name="update_later">Later</string>
@@ -532,7 +527,6 @@
     <string name="notifications_disabled">System notifications are off</string>
     <string name="search_settings">Search settings</string>
     <string name="no_settings">No matching settings.</string>
-    <string name="download_time">Download time</string>
     <string name="hidden_keywords">Muted words</string>
     <string name="feed_topics">Followed categories</string>
     <string name="international_sources">Include international outlets in World</string>

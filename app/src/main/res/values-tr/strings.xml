@@ -140,7 +140,6 @@
     <string name="past_week">Son 7 gün</string>
     <string name="background">Arka plan</string>
     <string name="battery_button">Pil ayarlarını aç</string>
-    <string name="next_open_with">Sonraki haberler nerede açılsın?</string>
     <string name="open_with">Haberler nerede açılsın?</string>
     <string name="link_unavailable">Bağlantı açılamadı.</string>
     <string name="open_reader">Gözet okuyucusu</string>
@@ -156,7 +155,6 @@
     <string name="font">Yazı tipi</string>
     <string name="font_sans">Düz</string>
     <string name="font_serif">Tırnaklı</string>
-    <string name="line_spacing">Satır aralığı</string>
     <string name="spacing_tight">Sık</string>
     <string name="spacing_normal">Normal</string>
     <string name="spacing_wide">Geniş</string>
@@ -180,7 +178,6 @@
     <string name="next">Sonraki</string>
     <string name="download_offline">İnternetsiz okumak için indir</string>
     <string name="downloading">Öne çıkan haberler çevrimdışı okuma için indiriliyor…</string>
-    <string name="offline_auto">Gündemi her gün Wi-Fi ile indir</string>
     <string name="welcome_title">Hangi haberleri görmek istersin?</string>
     <string name="notifications">Bildirimler</string>
     <string name="start_reading">Okumaya başla</string>
@@ -226,7 +223,7 @@
     <string name="set_notifications_sub">Son dakika ve günlük haber özetleri</string>
     <string name="set_look">Görünüm ve dil</string>
     <string name="set_look_sub">Tema, uygulama dili</string>
-    <string name="set_offline">Çevrimdışı ve pil</string>
+    <string name="set_offline">Arka planda çalışma</string>
     <string name="set_offline_sub">Wi-Fi\'da indirme, arka planda çalışma</string>
     <string name="set_widget">Widget</string>
     <string name="set_widget_sub">Ana ekranındaki haberler</string>
@@ -435,8 +432,6 @@
     <string name="headline_ai">Yapay zekâ seçimi · Asıl başlık</string>
     <string name="specialists">Sektör yayınları</string>
     <string name="selected_text">Haberdeki cümleyi göster</string>
-    <string name="daily_tab">İndirilen gündem</string>
-    <string name="saved_hint">Tam metnine erişebildiğimiz haberleri çevrimdışı okuyabilmen için kaydediyoruz.</string>
     <string name="background_toggle">Arka planda çalışmaya izin ver</string>
     <string name="update_short">Gözet 1.%1$d hazır</string>
     <string name="update_later">Daha sonra</string>
@@ -532,7 +527,6 @@
     <string name="notifications_disabled">Sistem bildirimleri kapalı</string>
     <string name="search_settings">Ayarlarda ara</string>
     <string name="no_settings">Bu aramayla eşleşen ayar yok.</string>
-    <string name="download_time">İndirme saati</string>
     <string name="hidden_keywords">Gizlenen kelimeler</string>
     <string name="feed_topics">Takip ettiğin kategoriler</string>
     <string name="international_sources">Dünya haberlerine yabancı kaynakları ekle</string>

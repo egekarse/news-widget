@@ -374,7 +374,8 @@ fun ReaderScreen(
         Briefing.state.map { it?.link == article.link && Briefing.kind == Briefing.Kind.ARTICLE }.distinctUntilChanged()
     }.collectAsState(initial = Briefing.isReading(article.link))
     var sheet by remember { mutableStateOf(false) }
-    var readingMode by androidx.compose.runtime.saveable.rememberSaveable(article.link, s.readingDefault) { mutableStateOf(s.readingDefault) }
+    // Reading mode (no pictures) is one switch in Aa and stays on for the next stories (shared design).
+    val readingMode = s.readingDefault
     LaunchedEffect(article.link) {
         // A deterministic slow page for the emulator's loading-state screenshot only.
         if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) delay(9_000)
@@ -415,7 +416,7 @@ fun ReaderScreen(
     val family = if (s.readerFont == ReaderFont.SERIF) FontFamily.Serif else FontFamily.SansSerif
     val type = LocalGozetType.current
     val size = type.storyBodySize * s.readerScale / 100f
-    val spacing = s.readerSpacing.factor
+    val spacing = type.storyBodyLine
     val body = TextStyle(fontSize = size.sp, lineHeight = (size * spacing).sp, fontFamily = family, color = fg)
     val openSite = if (shown.source.isBlank()) stringResource(R.string.reader_site)
         else stringResource(R.string.reader_open_site, shown.source)
@@ -454,14 +455,6 @@ fun ReaderScreen(
                 },
                 actions = {
                     val paras = (showResult as? ReadResult.Text)?.paragraphs ?: listOfNotNull(shown.summary.ifBlank { null })
-                    val switchLabel = stringResource(if (readingMode) R.string.article_view else R.string.reading_mode)
-                    if (LocalConfiguration.current.screenWidthDp < 320 || LocalDensity.current.fontScale > 1.3f) {
-                        IconButton(onClick = { readingMode = !readingMode }) {
-                            Icon(painterResource(R.drawable.ic_layout), switchLabel)
-                        }
-                    } else TextButton(onClick = { readingMode = !readingMode }) {
-                        Text(switchLabel, color = fg, maxLines = 1)
-                    }
                     IconButton(enabled = showResult != null || speaking, onClick = { speak(showTitle, paras) }) {
                         Icon(
                             painterResource(if (speaking) R.drawable.ic_stop else R.drawable.ic_listen),
@@ -632,7 +625,7 @@ fun ReaderScreen(
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
-                Text(stringResource(R.string.reader_settings), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.reader_settings), style = type.sheetTitle)
                 SectionTitle(stringResource(R.string.text_size) + "  ${s.readerScale}%")
                 Slider(
                     value = s.readerScale.toFloat(),
@@ -641,21 +634,12 @@ fun ReaderScreen(
                 )
                 SectionTitle(stringResource(R.string.font))
                 ChoiceChips(ReaderFont.entries, s.readerFont, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerFont = v) } })
-                SectionTitle(stringResource(R.string.line_spacing))
-                ChoiceChips(ReaderSpacing.entries, s.readerSpacing, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerSpacing = v) } })
                 SectionTitle(stringResource(R.string.reader_theme))
                 ChoiceChips(
                     ReaderTheme.entries, s.readerTheme, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerTheme = v) } },
                     swatch = { t -> t.bg?.let { Color(it) } },
                 )
-                SectionTitle(stringResource(R.string.listen_speed))
-                ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v ->
-                    if (speaking) Briefing.command(context, BriefingService.SPEED, v)
-                    else edit { it.copy(speechRate = v) }
-                })
-                SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
-                SectionTitle(stringResource(R.string.next_open_with))
-                ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
+                SwitchRow(stringResource(R.string.reading_mode), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
             }
         }
     }
