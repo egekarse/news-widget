@@ -1,0 +1,70 @@
+#!/bin/bash
+# Real screens of the shared design at 360 dp (Ege's phone's width), light and dark, with the sample stories, for
+# comparing with the drawings in gozet/ortak-tasarim. Also the feed at 411 dp.
+PKG=com.ege.newswidget
+mkdir -p shots
+tap_text() {
+  python3 - "$1" <<'PY'
+import re, subprocess, sys, time, xml.etree.ElementTree as ET
+label = re.compile(sys.argv[1], re.IGNORECASE)
+# Parse actual XML: a headline can contain '>' and some nodes have no text attribute.
+for attempt in range(3):
+    if attempt:
+        time.sleep(1)
+    try:
+        subprocess.run(['adb', 'shell', 'rm', '-f', '/sdcard/ui.xml'], check=True, timeout=10)
+        subprocess.run(['adb', 'shell', 'uiautomator', 'dump', '/sdcard/ui.xml'],
+                       check=True, timeout=20, stdout=subprocess.DEVNULL)
+        root = ET.fromstring(subprocess.check_output(['adb', 'exec-out', 'cat', '/sdcard/ui.xml'], timeout=10))
+    except (ET.ParseError, subprocess.SubprocessError) as exc:
+        print('Could not read Android UI:', exc, file=sys.stderr)
+        continue
+    for node in root.iter('node'):
+        text = node.get('text', '')
+        desc = node.get('content-desc', '')
+        if not (label.fullmatch(text) or label.fullmatch(desc)):
+            continue
+        box = re.fullmatch(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', node.get('bounds', ''))
+        if not box:
+            continue
+        x1, y1, x2, y2 = map(int, box.groups())
+        if x2 <= x1 or y2 <= y1:
+            continue
+        subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)],
+                       check=True, timeout=10)
+        print('tapped', text or desc)
+        sys.exit(0)
+    break
+sys.exit(1)
+PY
+}
+shot() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell cmd statusbar collapse; sleep 1; timeout 40 adb exec-out screencap -p > "shots/$1.png"; }
+start() { adb shell am force-stop $PKG; timeout 60 adb shell am start -W -n $PKG/.MainActivity "$@" >/dev/null; sleep 12; }
+timeout 120 adb install -r gozet.apk || exit 1
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941 >/dev/null
+adb shell cmd locale set-app-locales $PKG --locales tr-TR
+adb shell run-as $PKG mkdir -p no_backup
+adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+start --ez skip_welcome true; sleep 15
+screens() { # suffix
+  start; sleep 10; shot "akis-$1"
+  adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "kaymis-$1"
+  start; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
+  start --es screen saved; shot "kayitlar-$1"
+  start --es screen settings; shot "ayarlar-$1"
+  start --es screen search; shot "ara-$1"
+  adb shell am force-stop $PKG
+  timeout 60 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true >/dev/null
+  sleep 10; shot "haber-$1"
+  tap_text "Okuma ayarları|Okuyucu ayarları|Aa" && { sleep 3; shot "aa-$1"; }
+}
+adb shell wm size 1080x2361; adb shell wm density 480
+adb shell cmd uimode night no; screens acik
+adb shell cmd uimode night yes; screens koyu
+adb shell wm size reset; adb shell wm density reset
+adb shell cmd uimode night no; start; sleep 10; shot akis-411-acik
+ls -la shots
