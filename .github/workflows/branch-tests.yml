@@ -1,0 +1,27 @@
+name: Branch unit tests
+# Unit tests for work on fix/ branches, without a release. Runs only the tests that the branch names.
+on:
+  push:
+    branches: ["fix/**"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew testDebugUnitTest --tests "*Feedback*"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Firestore rules on the emulator
+        run: |
+          npm i --no-save firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
+          echo '{"emulators":{"firestore":{"port":8080}}}' > /tmp/firebase.json
+          npx firebase emulators:exec --config /tmp/firebase.json --only firestore --project demo-gozet "node firestore/test/feedback.rules.test.mjs"

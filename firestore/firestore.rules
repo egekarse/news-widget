@@ -27,7 +27,10 @@ service cloud.firestore {
         && request.resource.data.m is string
         && request.resource.data.m.size() > 0 && request.resource.data.m.size() <= 1500
         && request.resource.data.at == request.time;
-      allow read, update, delete: if false;
+      // A repeat of the same message to the same id, changing nothing, so the app can confirm a send
+      // whose answer was lost. It reveals nothing beyond what the sender already holds.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().size() == 0;
+      allow read, delete: if false;
     }
     // Everything else is closed.
     match /{document=**} {
