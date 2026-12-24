@@ -242,7 +242,7 @@ private struct DateRow: View {
             .accessibilityValue(Text(model.hasNewNotices ? LocalizedStringKey("notices.new") : ""))
             .accessibilityIdentifier("bell")
         }
-        .frame(minHeight: 46)
+        .frame(minHeight: topic == Topic.forYou ? 50 : 46)
     }
 
     private var words: some View {

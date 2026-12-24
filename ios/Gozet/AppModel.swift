@@ -106,6 +106,8 @@ final class AppModel: ObservableObject {
                 s.followed = StoreDemo.followed
                 LocalFiles.notices = StoreDemo.notices
                 notices = StoreDemo.notices
+                AppGroup.defaults.removeObject(forKey: "notices.seen")
+                noticesSeen = .distantPast
                 read = StoreDemo.read
             }
             // Debug launch arguments for CI pictures (tools/screenshots.sh).

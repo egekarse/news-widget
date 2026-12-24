@@ -36,6 +36,18 @@ final class FeatureTests: XCTestCase {
         else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1)).tap() }
     }
 
+    /// The first one that can be touched: the other tabs keep theirs behind the open one.
+    private func visible(_ id: String, _ app: XCUIApplication, _ what: String, wait: TimeInterval = 20) -> XCUIElement {
+        let all = app.buttons.matching(identifier: id)
+        let end = Date().addingTimeInterval(wait)
+        repeat {
+            if let e = all.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) { return e }
+            sleep(1)
+        } while Date() < end
+        need(app.buttons["never"], app, what, wait: 0.1)
+        return all.firstMatch
+    }
+
     private func type(_ text: String, in field: XCUIElement, _ app: XCUIApplication) {
         field.tap()
         if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
@@ -77,7 +89,6 @@ final class FeatureTests: XCTestCase {
         tab.tap()
         let field = app.textFields["search"].firstMatch
         need(field, app, "search-field")
-        let story = app.buttons.matching(identifier: "story").matching(NSPredicate(format: "hittable == true")).firstMatch
 
         // Outlets while typing, without Turkish letters; its own page has its stories.
         type("sozcu", in: field, app)
@@ -86,7 +97,7 @@ final class FeatureTests: XCTestCase {
         shot("19-search-outlets")
         outlet.tap()
         need(app.navigationBars["Sözcü"].firstMatch, app, "outlet-page")
-        need(story, app, "outlet-stories", wait: 60)
+        _ = visible("story", app, "outlet-stories", wait: 60)
         shot("19-search-outlet-page")
         back(app)
 
@@ -95,19 +106,19 @@ final class FeatureTests: XCTestCase {
         app.buttons["Clear search"].firstMatch.tap()
         type("Ankara\n", in: field, app)
         need(app.buttons["Past week"].firstMatch, app, "search-chips")
-        need(story, app, "search-results", wait: 60)
+        _ = visible("story", app, "search-results", wait: 60)
         shot("19-search-results")
         app.buttons["Past week"].firstMatch.tap()
-        need(story, app, "search-week", wait: 60)
-        app.buttons.matching(identifier: "sort").matching(NSPredicate(format: "hittable == true")).firstMatch.tap()
+        _ = visible("story", app, "search-week", wait: 60)
+        visible("sort", app, "sort").tap()
         need(app.buttons["Newest first"].firstMatch, app, "search-sort")
         app.buttons["Newest first"].firstMatch.tap()
-        need(story, app, "search-sorted")
+        let story = visible("story", app, "search-sorted")
         shot("19-search-newest")
         story.tap()
         need(app.buttons["site"].firstMatch, app, "search-story", wait: 40)
         back(app)
-        need(story, app, "search-list-kept", wait: 5)
+        _ = visible("story", app, "search-list-kept", wait: 5)
     }
 
     func testHiddenSourceLeavesTheFeedAndComesBack() {
@@ -158,7 +169,8 @@ final class FeatureTests: XCTestCase {
         let title = label(app.staticTexts, "CONTAINS", "outlets with this story")
         need(title, app, "outlets-panel")
         shot("20-outlets")
-        app.swipeDown(velocity: .fast)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
         app.buttons["bell"].firstMatch.tap()
         need(app.buttons["notice"].firstMatch, app, "notice")
         shot("20-notices")
@@ -180,7 +192,7 @@ final class FeatureTests: XCTestCase {
         need(word, app, "word")
         word.tap()
         XCTAssertTrue(word.isSelected)
-        need(app.buttons.matching(identifier: "story").matching(NSPredicate(format: "hittable == true")).firstMatch, app, "news", wait: 60)
+        _ = visible("story", app, "news", wait: 60)
         shot("14-following")
     }
 

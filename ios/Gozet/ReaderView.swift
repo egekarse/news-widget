@@ -76,7 +76,10 @@ struct ReaderView: View {
         .onDisappear {
             speech.stop()
             let seconds = Date().timeIntervalSince(opened)
-            if seconds >= 40 { model.record(story.lead, .read) } else if seconds < 5 { model.record(story.lead, .backOut) }
+            if seconds >= 40 { model.record(story.lead, .read) } else if seconds < 5, !model.path.contains(.story(story, here: here)) {
+                // Left at once, not just an outlet's page opened over it.
+                model.record(story.lead, .backOut)
+            }
         }
     }
 
