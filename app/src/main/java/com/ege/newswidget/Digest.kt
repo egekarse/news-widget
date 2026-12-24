@@ -193,10 +193,16 @@ object Digest {
 
     private val speaker = Regex("""^[^:]{0,40}?(\p{Lu}[\p{L}]+)(?:['’](?:dan|den|tan|ten)\b|\s*:)""")
 
-    /** The line's names without its speaker: in "Cumhurbaşkanı Erdoğan: KAAN'ın kanatlarında" only KAAN is its subject. */
+    private val place = Regex("""(\p{Lu}[\p{L}]*)['’](?:da|de|ta|te|dan|den|tan|ten|daki|deki)\b""")
+
+    /**
+     * The line's names without its speaker and without places: in "Cumhurbaşkanı Erdoğan: KAAN'ın kanatlarında" only
+     * KAAN is its subject, and in "Van'da otobüs devrildi" Van is where it happened, not what it is about.
+     */
     internal fun subjectNames(line: String): Set<String> {
         val who = speaker.find(line)?.groupValues?.get(1)?.let { Breaking.norm(it) }
-        return names(line) - setOfNotNull(who)
+        val where = place.findAll(line).map { Breaking.norm(it.groupValues[1]) }.toSet()
+        return names(line) - setOfNotNull(who) - where
     }
 
     /** Names whose mentions in the feeds are nearly all from the last twelve hours: today's news, not a daily name. */
