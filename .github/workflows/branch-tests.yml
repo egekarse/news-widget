@@ -39,6 +39,20 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: git clone -q --depth 1 -b replay-data https://github.com/${{ github.repository }} /tmp/rd
+      - name: Raw feeds as this branch reads them
+        # A second copy of the newest dump whose outlets are the raw feeds read by this branch, next to the
+        # emulator's own list, so the replay shows what the outlets the old reader lost change.
+        run: |
+          raw=/tmp/rd/replay/raw
+          cut -f1 $raw/index.tsv | while read -r name; do
+            printf '%s\t%s\n' "$(echo "$name" | tr ' ' '_' | iconv -f utf8 -t ascii//TRANSLIT | tr -cd 'A-Za-z0-9_')" "$name"; done > /tmp/names.tsv
+          RAW_DIR=$raw RAW_NAMES=/tmp/names.tsv RAW_OUT=/tmp/raw-read.tsv ./gradlew testDebugUnitTest --tests "*FeedParseTest*" -q
+          cat app/build/raw-feeds.tsv
+          last=$(ls /tmp/rd/replay/*-top.tsv | sort | tail -1); stamp=$(basename $last -top.tsv)
+          next=$(date -u -d "$(echo $stamp | sed 's/\(....\)\(..\)\(..\)-\(..\)\(..\)/\1-\2-\3 \4:\5/') + 1 minute" +%Y%m%d-%H%M)
+          cp $last /tmp/rd/replay/$next-top.tsv
+          { cat /tmp/rd/replay/$stamp-outlets.tsv; echo; cat /tmp/raw-read.tsv; } | awk -F'\t' 'NF>=4 && !seen[$2]++' > /tmp/rd/replay/$next-outlets.tsv
+          echo "replay $next: $(wc -l < /tmp/rd/replay/$next-outlets.tsv) outlet items"
       - name: Main
         run: |
           git checkout origin/main -- app/src/main
