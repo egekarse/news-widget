@@ -42,8 +42,9 @@ jobs:
       - name: Main
         run: |
           git checkout origin/main -- app/src/main
+          ls app/src/test/java/com/ege/newswidget/*.kt | grep -v DigestReplayTest | xargs rm
           REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/old.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
-          git checkout HEAD -- app/src/main
+          git checkout HEAD -- app/src/main app/src/test
       - name: This branch
         run: REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/new.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
       - run: echo "===== MAIN"; cat /tmp/old.txt; echo "===== BRANCH"; cat /tmp/new.txt

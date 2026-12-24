@@ -121,16 +121,28 @@ object Digest {
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.let(::oneLinePerTopic)
     }
 
-    /** Three different subjects: two lines that share two or more key words (like "asgari ücret") count as one. */
+    /**
+     * Three different subjects: two lines that share two or more key words (like "asgari ücret") count as one,
+     * unless each names places or people the other doesn't (an earthquake in Van and another in İzmir).
+     */
     internal fun oneLinePerTopic(entries: List<Entry>): List<Entry> {
-        val picked = mutableListOf<Pair<Entry, Set<String>>>()
+        val picked = mutableListOf<Entry>()
         for (e in entries) {
-            val words = e.related.flatMapTo(HashSet()) { Breaking.words(Breaking.cleanTitle(it.title)) } + Breaking.words(e.line)
-            if (picked.none { (_, other) -> Breaking.words(e.line).count { it in other } >= 2 }) picked += e to words
+            val words = Breaking.words(e.line)
+            val names = names(e.line)
+            if (picked.none { other ->
+                    Breaking.words(other.line).count { it in words } >= 2 &&
+                        !(names.isNotEmpty() && names(other.line).let { it.isNotEmpty() && it.none(names::contains) })
+                }) picked += e
             if (picked.size == 3) break
         }
-        return picked.map { it.first }
+        return picked
     }
+
+    // Capitalised words after the first, without their suffix: Van'da -> van.
+    private fun names(line: String): Set<String> = line.split(Regex("""[^\p{L}'’]+""")).drop(1)
+        .filter { it.length >= 2 && it[0].isUpperCase() && it.drop(1).any(Char::isLowerCase) }
+        .mapTo(HashSet()) { Breaking.norm(it.substringBefore('\'').substringBefore('’')) }
 
     internal suspend fun post(context: Context, entries: List<Entry>) {
         if (entries.isEmpty()) return
