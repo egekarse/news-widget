@@ -104,6 +104,7 @@ private fun Modifier.edgeFade(start: Dp, end: Dp, page: Color) = graphicsLayer(c
  * The feed's one-line top: logo at the left, the categories to its right (OLCULER.md, "Üst satır"). Once the list or
  * this row scrolls, the logo shrinks to its G and the categories move left.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun FeedTopBar(
     names: List<String>, current: Int, collapsed: Boolean, onSelect: (Int) -> Unit, onEdit: () -> Unit,
