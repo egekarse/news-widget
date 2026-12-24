@@ -75,7 +75,7 @@ Cloud Shell'de, depo klasöründe:
 bash server/kur.sh
 ```
 
-Beş hizmet açar (Cloud Run, Cloud Scheduler, Cloud Build, Artifact Registry, Cloud Storage), iki kimlik, bir kapalı kova, bir servis ve bir zamanlanmış iş oluşturur. Tekrar çalıştırmak yalnızca yeni sürümü kurar. Dinleme kipindedir.
+Dört hizmet açar (Cloud Run, Cloud Scheduler, Artifact Registry, Cloud Storage), iki kimlik, bir kapalı kova, bir servis ve bir zamanlanmış iş oluşturur. Tekrar çalıştırmak yalnızca yeni sürümü kurar. Dinleme kipindedir.
 
 - Seçilenleri görmek: `bash server/liste.sh 3` (son 3 gün)
 - Durdurmak: `gcloud scheduler jobs pause gozet-son-dakika --location europe-west1`
