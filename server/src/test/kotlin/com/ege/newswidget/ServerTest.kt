@@ -24,9 +24,15 @@ class ServerTest {
     @Test fun `fast rule finds the S-400 story within two minutes and tells it once`() {
         val told = play(Engine(Region.TURKIYE, withFast = true), s400, -3, 40)
         assertEquals(listOf(1 to Sensitivity.HIGH, 1 to Sensitivity.NORMAL), told.map { it.first to it.second.level })
-        assertTrue(told.all { it.second.fast })
         assertEquals("MSB’den S-400 açıklaması: S-400’lerin sahipliğinden çıkma sürecini başlattık", told.first().second.story.line)
-        assertTrue(play(Engine(Region.TURKIYE, withFast = false), s400, -3, 40).isEmpty())
+    }
+
+    @Test fun `without the fast rule the same speed is not enough`() {
+        val sudden = listOf(at("SON DAKİKA | Kuzey Kıbrıs'ta hükümet ortakları koalisyondan çekildi", "Sabah", 0), at("Kuzey Kıbrıs'ta koalisyon ortakları hükümetten çekildi", "NTV", 2),
+            at("Kuzey Kıbrıs'ta hükümet ortakları çekildi, koalisyon bitti", "Karar", 3))
+        val fast = play(Engine(Region.TURKIYE, withFast = true), sudden, 0, 40)
+        assertTrue(fast.isNotEmpty() && fast.all { it.second.fast && it.first == 3 })
+        assertTrue(play(Engine(Region.TURKIYE, withFast = false), sudden, 0, 40).isEmpty())
     }
 
     @Test fun `routine stories without a breaking label or spread over an hour stay out of the fast rule`() {
