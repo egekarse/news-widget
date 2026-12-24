@@ -424,10 +424,13 @@ internal fun UpdateSheet(ready: Boolean, onUpdate: () -> Unit, onLater: () -> Un
             androidx.compose.foundation.layout.Spacer(Modifier.size(16.dp))
             Text(androidx.compose.ui.res.stringResource(if (ready) R.string.update_ready_title else R.string.update_sheet_title),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
-            androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
-            Text(androidx.compose.ui.res.stringResource(if (ready) R.string.update_ready_body else R.string.update_sheet_body),
-                style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
-            androidx.compose.foundation.layout.Spacer(Modifier.size(28.dp))
+            // The restart needs no explanation (Ege): mark, headline, button.
+            if (!ready) {
+                androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
+                Text(androidx.compose.ui.res.stringResource(R.string.update_sheet_body),
+                    style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.size(if (ready) 24.dp else 28.dp))
             androidx.compose.material3.Button(
                 onClick = onUpdate, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Kiremit, contentColor = androidx.compose.ui.graphics.Color.White),
@@ -435,7 +438,8 @@ internal fun UpdateSheet(ready: Boolean, onUpdate: () -> Unit, onLater: () -> Un
                 Text(androidx.compose.ui.res.stringResource(if (ready) R.string.update_restart else R.string.update_now),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
             }
-            if (!ready) TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            if (ready) androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
+            else TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Text(androidx.compose.ui.res.stringResource(R.string.update_later), color = colors.onSurfaceVariant,
                     style = MaterialTheme.typography.titleSmall)
             }

@@ -585,5 +585,4 @@
     <string name="update_sheet_title">Gözet’in yeni sürümü hazır</string>
     <string name="update_sheet_body">Güncellenirken okumaya devam edebilirsin.</string>
     <string name="update_ready_title">Güncelleme hazır</string>
-    <string name="update_ready_body">Gözet birkaç saniyede yeniden açılır.</string>
 </resources>
