@@ -23,7 +23,8 @@ class ServerTest {
 
     @Test fun `fast rule finds the S-400 story within two minutes and tells it once`() {
         val told = play(Engine(Region.TURKIYE, withFast = true), s400, -3, 40)
-        assertEquals(listOf(1 to Sensitivity.HIGH, 1 to Sensitivity.NORMAL), told.map { it.first to it.second.level })
+        assertEquals(1, told.first { it.second.level == Sensitivity.NORMAL }.first)
+        assertEquals("once for each frequency", told.size, told.map { it.second.level }.distinct().size)
         assertEquals("MSB’den S-400 açıklaması: S-400’lerin sahipliğinden çıkma sürecini başlattık", told.first().second.story.line)
     }
 

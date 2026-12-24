@@ -85,9 +85,9 @@ Kaynakların verdiği yayın saatleriyle günün haberleri dakika dakika yeniden
 
 | Kural | S-400 haberi | Yanlış alarm |
 |---|---|---|
-| Uygulamanın bugünkü kuralı | 12.44, haber Google'ın ön sayfasına çıkınca (canlı ölçüm) | 0 |
+| 1016 ve öncesinin kuralı | 12.44, haber Google'ın ön sayfasına çıkınca (canlı ölçüm) | 0 |
 | Hız kuralı (`FAST_RULE`) | 12.00 | 0 |
-| `fix/digest-selection` dalındaki resmî açıklama kuralı | 12.00 | 0 |
+| 1017'deki resmî açıklama kuralı (artık ana dalda) | 12.00 | 0 |
 
 Bundle 12.14'te bildirdi. Haberin akışa düşmesi yayın saatinden genellikle 1–5 dakika sonra, bu yüzden gerçek gönderim 12.02–12.05 arası beklenir.
 
