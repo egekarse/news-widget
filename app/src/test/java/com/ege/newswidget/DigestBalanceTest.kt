@@ -16,7 +16,7 @@ class DigestBalanceTest {
         """kaza|devril|çarpış|şarampole|yaralı|cinayet|öldürül|bıçakl|silahlı saldırı|kurşunla|yangın|patlama|""" +
             """hayatını kaybetti|cansız bedeni|boğul|göçük|enkaz"""
     )
-    private val toll = Regex("""(?:[3-9]|[1-9]\d+) (?:kişi )?(?:öldü|ölü|hayatını kaybetti|can kaybı)""")
+    private val toll = Regex("""(?<!\d)(?:[3-9]|[1-9]\d+) (?:\p{L}+ )?(?:öl|hayatını kaybet)|(?:can kaybı|ölü sayısı) (?:[3-9]|[1-9]\d+)""")
 
     internal fun isIncident(line: String) = AlertPriority.disaster(line) || incident.containsMatchIn(Breaking.norm(line))
     private fun strong(e: Digest.Entry) = Gundem.sourceCount(e.related) >= 5 || toll.containsMatchIn(Breaking.norm(e.line))
@@ -48,10 +48,10 @@ class DigestBalanceTest {
                 val t = front.filter { it.time == 0L || it.time <= now }.filterNot { Gundem.filler(it.title) }
                 val ranked = Gundem.rank(t, outlets.filter { it.time <= now }, now)
                 val s = AppSettings(onboarded = true)
-                val all = Digest.choose(ranked, s, now, digest = true)
+                val all = Digest.choose(ranked, s, now, digest = true, limit = 8)
                 val since = maxOf(now - 12 * 3600_000L, s.lastDigestAt - 30 * 60_000L)
                 out.append("== ").append(ist.format(now)).append(" (feeds ").append(stamp).append(")\n")
-                all.take(6).forEach { e ->
+                all.take(8).forEach { e ->
                     val fresh = e.related.mapNotNull { it.time.takeIf { x -> x > 0L } }.minOrNull()?.let { it > since } ?: false
                     val cov = Gundem.sourceCount(e.related).coerceAtMost(6)
                     val variants = e.related.distinctBy { Breaking.norm(Breaking.cleanTitle(it.title)) }.size.coerceAtMost(minOf(3, cov))

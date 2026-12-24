@@ -260,14 +260,14 @@ object ArticleText {
         val url = listOf("src", "data-src", "data-lazy-src", "data-original")
             .map { e.absUrl(it).ifBlank { e.attr(it) } }
             .firstOrNull { it.startsWith("https://") } ?: return null
-        if (url.contains(Regex("\\.(svg|gif|ico)(\\?|$)", RegexOption.IGNORE_CASE))) return null
+        if (url.contains(turkishRegex("\\.(svg|gif|ico)(\\?|$)"))) return null
         if (JUNK_IMG.containsMatchIn(url.substringAfter("://").substringAfter('/'))) return null
         // Logos, icons, author photos and share or follow buttons, by their own or their wrappers' names.
         var p: org.jsoup.nodes.Element? = e
         repeat(4) {
             val el = p ?: return@repeat
             if (JUNK_IMG.containsMatchIn(el.className() + " " + el.id() + " " + el.attr("alt") + " " + el.attr("title"))) return null
-            if (el.tagName() == "a" && el.absUrl("href").let { h -> h.isNotBlank() && Regex("google\\.com|news\\.google|twitter|x\\.com|facebook|instagram|whatsapp|t\\.me|linkedin|/yazar|/author", RegexOption.IGNORE_CASE).containsMatchIn(h) }) return null
+            if (el.tagName() == "a" && el.absUrl("href").let { h -> h.isNotBlank() && turkishRegex("google\\.com|news\\.google|twitter|x\\.com|facebook|instagram|whatsapp|t\\.me|linkedin|/yazar|/author").containsMatchIn(h) }) return null
             p = el.parent()
         }
         val w = e.attr("width").toIntOrNull()
@@ -281,19 +281,15 @@ object ArticleText {
     private fun norm(t: String) = t.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
     /** Pictures that aren't part of the story. */
-    private val JUNK_IMG = Regex(
+    private val JUNK_IMG = turkishRegex(
         "logo|icon|ikon|avatar|author|yazar|profil|badge|rozet|sprite|emoji|button|btn|follow|takip|share|paylas|social|" +
-            "google|gnews|placeholder|pixel|1x1|spacer|loading|banner|reklam|\\bads?\\b|app-?store|play-?store",
-        RegexOption.IGNORE_CASE,
-    )
+            "google|gnews|placeholder|pixel|1x1|spacer|loading|banner|reklam|\\bads?\\b|app-?store|play-?store")
 
     /** Lists of other stories, share bars, tags and the like, by their usual names (also Turkish ones). */
-    private val JUNK = Regex(
+    private val JUNK = turkishRegex(
         "related|recommend|most-?read|popular|trending|\\btags?\\b|share|social|newsletter|comment|breadcrumb|promo|" +
             "outbrain|taboola|sponsor|sidebar|more-news|read-?also|also-?read|ilgili|diger-?haber|cok-?okunan|okunan|etiket|" +
-            "haber-?listesi|news-?list|son-?dakika-?list|gallery-?list|video-?list",
-        RegexOption.IGNORE_CASE,
-    )
+            "haber-?listesi|news-?list|son-?dakika-?list|gallery-?list|video-?list")
 
     /** How much of an element's text is links: lists of headlines are mostly links. */
     private fun linkShare(e: org.jsoup.nodes.Element): Double {

@@ -446,9 +446,9 @@ object Feeds {
     }
 
     private val IMAGE_TAGS = setOf("media:content", "media:thumbnail", "enclosure")
-    private val IMG = Regex("<img[^>]+src=[\"'](https://[^\"']+)[\"']", RegexOption.IGNORE_CASE)
+    private val IMG = turkishRegex("<img[^>]+src=[\"'](https://[^\"']+)[\"']")
 
-    private val IMAGE_SUFFIX = Regex("\\.(jpe?g|png|webp)", RegexOption.IGNORE_CASE)
+    private val IMAGE_SUFFIX = turkishRegex("\\.(jpe?g|png|webp)")
     private val spaces = Regex("\\s+")
     private fun flat(s: String) = s.replace(spaces, " ").trim()
 

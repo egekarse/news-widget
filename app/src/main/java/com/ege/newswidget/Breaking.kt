@@ -306,20 +306,16 @@ object Breaking {
         WorkManager.getInstance(context).enqueueUniqueWork("breaking_now", androidx.work.ExistingWorkPolicy.KEEP, request)
     }
 
-    private val PREFIX = Regex(
-        "^\\s*(son dak[iİIı]ka|fla[sşŞ]|breaking( news)?|[úuÚU]ltima hora|eilmeldung|derni[eèÈ]re minute|ultim'?ora)\\s*(haber(i|leri)?)?\\s*[:|!\\-–—.]*\\s*",
-        RegexOption.IGNORE_CASE,
-    )
+    private val PREFIX = turkishRegex(
+        "^\\s*(son dak[iİIı]ka|fla[sşŞ]|breaking( news)?|[úuÚU]ltima hora|eilmeldung|derni[eèÈ]re minute|ultim'?ora)\\s*(haber(i|leri)?)?\\s*[:|!\\-–—.]*\\s*")
 
     /** The headline without its "SON DAKİKA |" label. */
     fun cleanTitle(t: String): String = t.replace(PREFIX, "").trim().ifBlank { t }
 
-    private val BAIT = Regex("""\b(işte detaylar|merak edilen|haberimizde|bakın ne|neler söyledi|ne dedi|you won't|here's why)\b|(?:tarihi belli oldu|tarihi açıklandı|açıklaması|açıklama yaptı|açıklamalarda bulundu|detaylar)[.!…]*$|…$|\.{2,}$|\?""", RegexOption.IGNORE_CASE)
+    private val BAIT = turkishRegex("""\b(işte detaylar|merak edilen|haberimizde|bakın ne|neler söyledi|ne dedi|you won't|here's why)\b|(?:tarihi belli oldu|tarihi açıklandı|açıklaması|açıklama yaptı|açıklamalarda bulundu|detaylar)[.!…]*$|…$|\.{2,}$|\?""")
 
-    private val unavailable = Regex(
-        """(?:metin|içerik|haber) (?:bulunamad|bulunmad|yok|sağlanmad|oluşturulam)|(?:no|missing) (?:article )?(?:text|content)|unable to summar|cannot summari|access denied|404 not found""",
-        RegexOption.IGNORE_CASE,
-    )
+    private val unavailable = turkishRegex(
+        """(?:metin|içerik|haber) (?:bulunamad|bulunmad|yok|sağlanmad|oluşturulam)|(?:no|missing) (?:article )?(?:text|content)|unable to summar|cannot summari|access denied|404 not found""")
 
     internal fun usableLine(line: String, headline: Boolean = true) = line.isNotBlank() &&
         !BAIT.containsMatchIn(line) && !unavailable.containsMatchIn(line) && !Gundem.filler(line) &&
@@ -360,7 +356,7 @@ object Breaking {
             .maxByOrNull { s ->
                 val digits = Regex("\\d+").findAll(s).count()
                 val names = s.split(' ').drop(1).count { w -> w.firstOrNull()?.isUpperCase() == true }
-                val money = Regex("lira|tl|dolar|euro|avro|%|yüzde|milyon|milyar", RegexOption.IGNORE_CASE).containsMatchIn(s)
+                val money = turkishRegex("lira|tl|dolar|euro|avro|%|yüzde|milyon|milyar").containsMatchIn(s)
                 digits * 2 + names + (if (money) 2 else 0) + words(s).intersect(words(title)).size * 3
             }
             .orEmpty()

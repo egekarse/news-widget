@@ -86,7 +86,8 @@ object Digest {
      */
     internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
                         preferences: NotificationPreferences = NotificationPreferences.NONE,
-                        interest: (Article) -> Float = { 0f }, language: String = "tr", digest: Boolean = false): List<Entry> {
+                        interest: (Article) -> Float = { 0f }, language: String = "tr", digest: Boolean = false,
+                        limit: Int = 3): List<Entry> {
         val seen = (if (digest) s.digestSeen else s.digestSeen + s.notified).toHashSet()
         val recent = if (digest) s.digestSeen.filterNot { it.startsWith("url:") }.takeLast(12).map { Breaking.words(Breaking.cleanTitle(it)) }
             else Breaking.recentStories(s)
@@ -124,14 +125,14 @@ object Digest {
             val personal = if (s.personalize) (interest(entry.article) / 2f).toInt().coerceIn(-2, 3) else 0
             val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference + personal
             score to entry
-        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.let(::oneLinePerTopic)
+        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.let { oneLinePerTopic(it, limit) }
     }
 
     /**
      * Three different subjects: two lines that share two or more key words (like "asgari ücret") count as one,
      * unless each names places or people the other doesn't (an earthquake in Van and another in İzmir).
      */
-    internal fun oneLinePerTopic(entries: List<Entry>): List<Entry> {
+    internal fun oneLinePerTopic(entries: List<Entry>, limit: Int = 3): List<Entry> {
         val picked = mutableListOf<Entry>()
         for (e in entries) {
             val words = Breaking.words(e.line)
@@ -140,7 +141,7 @@ object Digest {
                     Breaking.words(other.line).count { it in words } >= 2 &&
                         !(names.isNotEmpty() && names(other.line).let { it.isNotEmpty() && it.none(names::contains) })
                 }) picked += e
-            if (picked.size == 3) break
+            if (picked.size == limit) break
         }
         return picked
     }
