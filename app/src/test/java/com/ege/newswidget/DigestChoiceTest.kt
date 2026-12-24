@@ -65,14 +65,14 @@ class DigestChoiceTest {
         // 24 December 2026, 21:44 to 21:59, with the outlets' own links: Bundle sent it at 22:20.
         fun r(title: String, source: String, link: String, ago: Double) = Article(title, link, source, now - (ago * hour).toLong())
         val reports = listOf(
-            r("Kredi kartı limitlerinde yeni dönem", "Habertürk",
-                "https://www.haberturk.com/ekonomi/bddk-kredi-karti-limitlerinin-gelirle-uyumlu-hale-getirilmesi-icin-bankalara-sure-verdi-3937649", 0.27),
-            r("BDDK’dan kredi kartı limitlerine ilişkin yeni karar: Limit düşürme uygulaması kaldırıldı", "Karar",
-                "https://www.karar.com/ekonomi-haberleri/bddkdan-kredi-karti-limitlerine-iliskin-yeni-karar-limit-dusurme-2092380", 0.22),
-            r("BDDK, kredi kartlarının kullanılmayan limitlerinin azaltılmasına ilişkin hükümleri yürürlükten kaldırdı", "Anadolu Ajansı",
-                "https://www.aa.com.tr/tr/ekonomi/bddk-kredi-kartlarinin-kullanilmayan-limitlerinin-azaltilmasina-iliskin-hukumleri-yururlukten-kaldirdi/3798000", 0.08),
             r("BDDK'dan kredi kartı limitlerine yeni düzenleme", "Bloomberg HT",
                 "https://www.bloomberght.com/bddk-dan-kredi-karti-limitlerine-yeni-duzenleme-3798793", 0.02),
+            r("BDDK, kredi kartlarının kullanılmayan limitlerinin azaltılmasına ilişkin hükümleri yürürlükten kaldırdı", "Anadolu Ajansı",
+                "https://www.aa.com.tr/tr/ekonomi/bddk-kredi-kartlarinin-kullanilmayan-limitlerinin-azaltilmasina-iliskin-hukumleri-yururlukten-kaldirdi/4170374", 0.08),
+            r("BDDK’dan kredi kartı limitlerine ilişkin yeni karar: Limit düşürme uygulaması kaldırıldı", "Karar",
+                "https://www.karar.com/ekonomi-haberleri/bddkdan-kredi-karti-limitlerine-iliskin-yeni-karar-limit-dusurme-2092380", 0.22),
+            r("Kredi kartı limitlerinde yeni dönem", "Habertürk",
+                "https://www.haberturk.com/ekonomi/bddk-kredi-karti-limitlerinin-gelirle-uyumlu-hale-getirilmesi-icin-bankalara-sure-verdi-3937649", 0.27),
         )
         val why = Breaking.cluster(reports, keepAll = true).joinToString(" // ") { g -> g.joinToString(" + ") {
             "${it.source}:${AlertPriority.regulation(it.title)}:${Gundem.sourceKey(it)}:${Breaking.usableLine(Breaking.cleanTitle(it.title))}:${Classify.of(it)}:${AppSettings(onboarded = true).shows(it)}" } }
@@ -81,7 +81,7 @@ class DigestChoiceTest {
         assertFalse(AlertPriority.regulation("Hazine ve Maliye Bakanlığı vergi düzenlemesi için çalışma başlattı"))
         assertFalse(AlertPriority.regulation("AKP’li Savcı Sayan’dan Hazine ve Maliye Bakanlığı’na: ‘BDDK Başkanı Şahap Kavcıoğlu’nu kim koruyor?’"))
         assertTrue(AlertPriority.regulation("BDDK'dan kredi kartı limitlerine yeni düzenleme"))
-        assertTrue(Breaking.candidates(emptyList(), reports.take(2), emptyList(), AppSettings(onboarded = true), now).isEmpty())
+        assertTrue(Breaking.candidates(emptyList(), reports.takeLast(2), emptyList(), AppSettings(onboarded = true), now).isEmpty())
     }
 
     @Test fun digestCarriesWhatAnAlertSentButNotWhatAnEarlierDigestSaid() {
