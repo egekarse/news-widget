@@ -1,0 +1,37 @@
+name: Server listening test
+# Runs the breaking-news server's loop on a runner for a while and keeps what it saw. It sends nothing and has no
+# access to any cloud project. Started by hand, or by a change to server/listen.env on the server branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["server/**"]
+    paths: ["server/listen.env"]
+permissions:
+  contents: read
+concurrency: { group: server-listen, cancel-in-progress: true }
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: gradle -p server test installDist --console=plain
+      - name: Listen
+        # One processor and 512 MB, like the planned service. Network counters include everything the container sends.
+        run: |
+          . server/listen.env
+          docker run -d --name listen --cpus=1 --memory=512m -v "$PWD/server/build/install/gozet-server:/app:ro" -v "$PWD/out:/out" \
+            eclipse-temurin:21-jre /app/bin/gozet-server listen "$MINUTES" "$EVERY" /out
+          for i in $(seq 1 $((MINUTES + 3))); do
+            sleep 60
+            docker exec listen cat /proc/net/dev /sys/fs/cgroup/memory.peak > net.txt 2>/dev/null || true
+            [ "$(docker inspect -f '{{.State.Running}}' listen)" = true ] || break
+          done
+          docker logs listen 2>&1 | tail -200
+          cat net.txt; sudo cp net.txt out/; tail -5 out/rounds.tsv; cat out/feeds.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: listen, path: out, retention-days: 14 }

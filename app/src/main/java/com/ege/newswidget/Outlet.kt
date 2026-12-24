@@ -55,6 +55,7 @@ internal data class Outlet(val name: String, val host: String, val region: Regio
     }
 }
 
+// shared with the server build (server/)
 private fun outletHost(url: String): String = runCatching {
     val uri = URI(url)
     if (uri.scheme !in listOf("http", "https") || uri.userInfo != null) return ""
@@ -64,12 +65,15 @@ private fun outletHost(url: String): String = runCatching {
 
 internal fun Article.outletHost() = outletHost(site).ifEmpty { outletHost(link) }
 
+// end shared
+
 internal fun Article.outlet(feed: String, home: Region): Outlet {
     val scope = feed.removePrefix("search|").removePrefix("track|").substringBefore('|')
     val region = Region.entries.find { it.name == scope } ?: suggestedRegion(site.ifBlank { link }) ?: home
     return Outlet(source.trim(), outletHost(), region)
 }
 
+// shared with the server build (server/)
 /** Search publisher names locally as the user types, including Turkish names on an ASCII keyboard. */
 internal fun outletQuery(text: String) = buildString {
     for (letter in Breaking.norm(text)) when (letter) {
@@ -82,6 +86,8 @@ internal fun outletQuery(text: String) = buildString {
         else -> if (letter.isLetterOrDigit()) append(letter)
     }
 }
+
+// end shared
 
 internal fun outletDirectory(region: Region, custom: Map<Region, List<Publisher>>): List<Publisher> {
     val sections = if (region == Region.TURKIYE) TRADE_FEEDS.values.flatten() else emptyList()

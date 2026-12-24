@@ -217,9 +217,12 @@ object Breaking {
         return groups
     }
 
+    // phone-only: the server build (server/) leaves this block out
     // Bound concurrent keyword searches across all followed countries.
     private val keywordSlots = kotlinx.coroutines.sync.Semaphore(3)
     internal val checking = Mutex()
+
+    // end phone-only
 
     internal fun follows(title: String, word: String): Boolean {
         val term = norm(word).trim()
@@ -234,6 +237,7 @@ object Breaking {
         return false
     }
 
+    // phone-only: the server build (server/) leaves this block out
     suspend fun find(r: Region, s: AppSettings, now: Long): List<List<Article>> = coroutineScope {
         val top = async { runCatching { Feeds.fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList()) }
         val outlets = async { runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()) }
@@ -247,6 +251,8 @@ object Breaking {
         }
         candidates(top.await(), outlets.await(), searches.awaitAll().flatten(), s, now, r.lang)
     }
+
+    // end phone-only
 
     internal fun alertKeys(a: Article): List<String> =
         listOf(norm(a.title).trim(), "url:" + AiSummary.key("alert", a.link))
@@ -271,6 +277,7 @@ object Breaking {
         }
     }
 
+    // phone-only: the server build (server/) leaves this block out
     @Volatile private var lastCheck = 0L
     // Resolve only the available slots, then fill gaps left by unusable or repeated lines.
     internal suspend fun prepareAlerts(
@@ -306,6 +313,8 @@ object Breaking {
         WorkManager.getInstance(context).enqueueUniqueWork("breaking_now", androidx.work.ExistingWorkPolicy.KEEP, request)
     }
 
+    // end phone-only
+
     private val PREFIX = Regex(
         "^\\s*(son dak[iİIı]ka|fla[sşŞ]|breaking( news)?|[úuÚU]ltima hora|eilmeldung|derni[eèÈ]re minute|ultim'?ora)\\s*(haber(i|leri)?)?\\s*[:|!\\-–—.]*\\s*",
         RegexOption.IGNORE_CASE,
@@ -325,6 +334,7 @@ object Breaking {
         !BAIT.containsMatchIn(line) && !unavailable.containsMatchIn(line) && !Gundem.filler(line) &&
         (!headline || !Gundem.vague(line))
 
+    // phone-only: the server build (server/) leaves this block out
     suspend fun alertLine(story: List<Article>, home: Region): Pair<Article, String>? {
         var first: Pair<Article, String>? = null
         for (a in story) {
@@ -347,6 +357,8 @@ object Breaking {
         }
     }
 
+    // end phone-only
+
     /**
      * The sentence that says the most: numbers, names and amounts count for it; questions and
      * teaser phrases count against it.
@@ -366,7 +378,7 @@ object Breaking {
             .orEmpty()
     }
 
-
+    // phone-only: the server build (server/) leaves this block out
     fun schedule(context: Context) {
         val net = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         val req = PeriodicWorkRequestBuilder<BreakingWorker>(15, TimeUnit.MINUTES).setConstraints(net).build()
@@ -411,8 +423,10 @@ object Breaking {
         context.postNotice(a.link.hashCode(), n, if (following) NoticeKind.FOLLOWING else NoticeKind.BREAKING,
             listOf(a to line), feedback)
     }
+    // end phone-only
 }
 
+// phone-only: the server build (server/) leaves this block out
 class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         if (!Decisions.current(applicationContext)) return Result.success()
@@ -498,3 +512,4 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         return Result.success()
     }
 }
+// end phone-only

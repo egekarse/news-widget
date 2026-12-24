@@ -17,10 +17,13 @@ enum class AppThemeMode(val labelRes: Int) {
     WALLPAPER(R.string.theme_system), LIGHT(R.string.theme_light), DARK(R.string.theme_dark), BLACK(R.string.theme_black),
 }
 
+// shared with the server build (server/)
 /** How many different outlets must run a story within the hour for an alert. */
 enum class Sensitivity(val labelRes: Int, val outlets: Int) {
     LOW(R.string.sens_low, 5), NORMAL(R.string.sens_normal, 4), HIGH(R.string.sens_high, 3),
 }
+
+// end shared
 
 enum class OpenMode(val labelRes: Int) {
     IN_APP(R.string.open_in_app_browser), READER(R.string.open_reader), BROWSER(R.string.open_browser),

@@ -54,6 +54,7 @@ object AiSummary {
         "tr" -> "Turkish"; "es" -> "Spanish"; "de" -> "German"; "fr" -> "French"; "it" -> "Italian"; else -> "English"
     }
 
+    // shared with the server build (server/)
     /** The same story gets the same key on every phone: no scheme, www, fragment or tracking tags. */
     fun key(kind: String, link: String): String {
         var u = link.trim().substringBefore('#').replace(Regex("^https?://(www\\.)?", RegexOption.IGNORE_CASE), "")
@@ -68,6 +69,7 @@ object AiSummary {
         val hex = MessageDigest.getInstance("SHA-256").digest((version + u.trimEnd('/')).toByteArray()).joinToString("") { "%02x".format(it) }
         return hex.take(32) + "_" + kind
     }
+    // end shared
 
     private fun store() = FirebaseFirestore.getInstance().collection("summaries")
 

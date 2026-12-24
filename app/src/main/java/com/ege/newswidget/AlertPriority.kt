@@ -110,13 +110,16 @@ internal object AlertPriority {
 
     fun isCritical(title: String) = decisive(title) || danger.containsMatchIn(Breaking.norm(title))
 
+    /** The headlines that report the event itself, from a news desk. */
+    fun reports(group: List<Article>, teasers: Boolean = false) = group.filter {
+        val title = Breaking.cleanTitle(it.title)
+        (teasers || Breaking.usableLine(title)) && (!indirect.containsMatchIn(Breaking.norm(title)) || disaster(title)) &&
+            Classify.of(it) == null && Gundem.sourceKey(it).isNotEmpty()
+    }
+
     fun select(group: List<Article>, front: Set<String>, settings: AppSettings, now: Long, language: String): List<Article> {
         if (group.size == 1 && (!settings.singleBreaking || !Breaking.isMarked(group.first().title))) return emptyList()
-        val reports = group.filter {
-            val title = Breaking.cleanTitle(it.title)
-            Breaking.usableLine(title) && (!indirect.containsMatchIn(Breaking.norm(title)) || disaster(title)) &&
-                Classify.of(it) == null && Gundem.sourceKey(it).isNotEmpty()
-        }
+        val reports = reports(group)
         val confirmed = reports.filter { decisive(it.title) }
         val count = Gundem.sourceCount(confirmed)
         val threshold = settings.sensitivity.outlets

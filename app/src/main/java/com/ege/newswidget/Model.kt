@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
+// shared with the server build (server/)
 enum class Region(
     val labelRes: Int,
     val hl: String, val gl: String, val ceid: String, val lang: String,
@@ -29,6 +30,8 @@ enum class Region(
     KKTC(R.string.region_kktc, "tr", "TR", "TR:tr", "tr"),
 }
 
+// end shared
+
 /** A news section: a Google News topic, a search preset, or the user's own keyword. */
 data class Topic(
     val id: String,
@@ -46,7 +49,9 @@ private fun q(en: String, tr: String, es: String, de: String, fr: String, it: St
 
 // WORLD remains a feed namespace and a legacy preference value, never a country choice.
 val COUNTRIES = Region.entries.filterNot { it == Region.WORLD }
+// shared with the server build (server/)
 const val WORLD_TOPIC = "WORLD"
+// end shared
 const val LATEST = "LATEST"
 
 val PRESET_TOPICS = listOf(
@@ -87,6 +92,7 @@ fun topicOf(id: String): Topic? =
 private val spaces = Regex("\\s+")
 fun keywordTopicId(word: String) = "k:" + word.trim().replace(spaces, " ")
 
+// shared with the server build (server/)
 data class Article(
     val title: String, val link: String, val source: String, val time: Long,
     /** Plain-text summary from the feed. */
@@ -106,6 +112,8 @@ data class Article(
             else "https://www.google.com/s2/favicons?domain=$host&sz=128"
         }
 }
+
+// end shared
 
 // A feed may contain formatting whitespace. One story must always occupy exactly one line.
 private val fieldBreak = Regex("[\\r\\n\\t]+")
