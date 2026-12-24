@@ -15,6 +15,12 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - run: gradle -p server test --console=plain
+      - name: The image the service would run
+        run: |
+          docker build -q -f server/Dockerfile -t gozet-server .
+          docker images gozet-server --format "{{.Size}}"
+          docker run -d --name s -p 8080:8080 -e PROJECT=x -e BUCKET=x gozet-server; sleep 3
+          test "$(curl -s -o /dev/null -w "%{http_code}" localhost:8080/)" = 404; docker logs s
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 30

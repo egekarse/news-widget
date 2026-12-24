@@ -1,0 +1,94 @@
+package com.ege.newswidget
+
+import com.sun.net.httpserver.HttpServer
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Test
+import java.net.InetSocketAddress
+
+/** The whole round against stand-ins for the outlets, Google's storage and FCM. */
+class CheckerTest {
+    private val feeds = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val pushes = java.util.concurrent.CopyOnWriteArrayList<JSONObject>()
+    private val asked = java.util.concurrent.ConcurrentHashMap<String, MutableList<String?>>()
+    @Volatile private var saved: String? = null
+    @Volatile private var generation = 0L
+    private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        createContext("/") { x ->
+            val path = x.requestURI.path; val body = x.requestBody.readAllBytes().decodeToString()
+            var code = 200; var out = ""
+            when {
+                path.startsWith("/feed/") -> {
+                    val xml = feeds[path.removePrefix("/feed/")].orEmpty(); val tag = "\"${xml.hashCode()}\""
+                    asked.getOrPut(path) { mutableListOf() } += x.requestHeaders.getFirst("If-None-Match")
+                    x.responseHeaders.add("ETag", tag)
+                    if (x.requestHeaders.getFirst("If-None-Match") == tag) code = 304 else out = xml
+                    if (xml.isEmpty()) code = 503
+                }
+                path.endsWith("/token") -> out = """{"access_token":"t","expires_in":3600}"""
+                path.startsWith("/upload/") -> if (x.requestURI.query.endsWith("ifGenerationMatch=$generation")) {
+                    saved = body; generation++; out = """{"generation":"$generation"}"""
+                } else code = 412
+                path.startsWith("/storage/") -> if (saved == null) code = 404 else { x.responseHeaders.add("x-goog-generation", "$generation"); out = saved!! }
+                path.endsWith("messages:send") -> { assertEquals("Bearer t", x.requestHeaders.getFirst("Authorization")); pushes += JSONObject(body); out = "{}" }
+                else -> code = 404
+            }
+            val bytes = out.toByteArray()
+            x.sendResponseHeaders(code, if (bytes.isEmpty()) -1 else bytes.size.toLong())
+            if (bytes.isNotEmpty()) x.responseBody.write(bytes); x.close()
+        }
+        start()
+    }
+    private val base = "http://127.0.0.1:${server.address.port}"
+    @After fun stop() = server.stop(0)
+
+    private val start = java.time.Instant.parse("2026-12-24T09:00:00Z").toEpochMilli()
+    private fun feed(vararg items: Pair<String, Int>) = "<rss><channel>" + items.joinToString("") { (t, m) ->
+        "<item><title>$t</title><link>https://x.example/${t.hashCode()}</link><pubDate>${java.time.Instant.ofEpochMilli(start + m * 60_000L)}</pubDate></item>" } + "</channel></rss>"
+    private fun checker(mode: Mode): Checker {
+        val google = Google("p", { base }, base)
+        return Checker(Region.TURKIYE, mode, false, Store(google, "b", Region.TURKIYE), Push(google, false),
+            Sources(Source("Google", "$base/feed/top"), listOf("NTV", "Sabah", "Karar").map { Source(it, "$base/feed/$it") }))
+    }
+    private fun quiet() { for (n in listOf("top", "NTV", "Sabah", "Karar")) feeds[n] = feed("Sıradan bir haber $n" to -10) }
+    private fun quake() { feeds["NTV"] = feed("Marmara'da 6,2 büyüklüğünde deprem" to 1); feeds["Sabah"] = feed("Marmara'da 6,2 büyüklüğünde deprem oldu" to 1) }
+
+    @Test fun `sends a new story once, and only in send mode`() {
+        quiet(); val c = checker(Mode.SEND)
+        assertEquals(0, c.check(start).getInt("sent"))
+        quake()
+        assertEquals(2, c.check(start + 120_000).getInt("sent"))
+        assertEquals(setOf("son-dakika_TURKIYE_HIGH", "son-dakika_TURKIYE_NORMAL"), pushes.map { it.getJSONObject("message").getString("topic") }.toSet())
+        assertEquals(0, c.check(start + 180_000).getInt("sent"))
+        // A restarted server remembers.
+        assertEquals(0, checker(Mode.SEND).check(start + 240_000).getInt("sent"))
+        assertEquals(2, pushes.size)
+        assertNotNull("unchanged feeds are asked with their ETag", asked["/feed/Karar"]!!.last { it != null })
+    }
+
+    @Test fun `listening chooses but sends nothing`() {
+        quiet(); val c = checker(Mode.LISTEN); c.check(start); quake()
+        val r = c.check(start + 120_000)
+        assertEquals(2, r.getInt("chosen")); assertEquals(0, r.getInt("sent")); assertTrue(pushes.isEmpty())
+    }
+
+    @Test fun `what was already out when the server first starts is not news`() {
+        quiet(); quake()
+        assertEquals(0, checker(Mode.SEND).check(start + 120_000).getInt("chosen")); assertTrue(pushes.isEmpty())
+    }
+
+    @Test fun `two copies never send the same story`() {
+        quiet(); val a = checker(Mode.SEND); a.check(start); val b = checker(Mode.SEND); b.check(start + 60_000)
+        quake()
+        assertEquals(2, a.check(start + 120_000).getInt("sent"))
+        assertTrue(b.check(start + 121_000).has("skipped"))
+        assertEquals(0, b.check(start + 181_000).getInt("sent"))
+        assertEquals(2, pushes.size)
+    }
+
+    @Test fun `a feed that is down doesn't stop the round`() {
+        quiet(); val c = checker(Mode.SEND); feeds["Karar"] = ""; c.check(start); quake()
+        assertEquals(2, c.check(start + 120_000).getInt("sent"))
+    }
+}

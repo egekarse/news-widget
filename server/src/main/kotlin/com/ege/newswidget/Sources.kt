@@ -48,12 +48,15 @@ class Source(val name: String, val url: String, val scope: String? = null) {
     }
 }
 
-class Sources(region: Region, private val deadline: Long = 9_000) {
+class Sources(val top: Source, val outlets: List<Source>, private val deadline: Long = 9_000) {
+    constructor(region: Region) : this(
+        Source("Google", "https://news.google.com/rss?hl=${region.hl}&gl=${region.gl}&ceid=${region.ceid}"),
+        PUBLISHERS.getValue(region).map { Source(it.name, it.url, it.siteScope()) },
+    )
+
     private val executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()
     private val http = HttpClient.newBuilder().executor(executor).followRedirects(HttpClient.Redirect.NORMAL)
         .connectTimeout(Duration.ofSeconds(4)).build()
-    val top = Source("Google", "https://news.google.com/rss?hl=${region.hl}&gl=${region.gl}&ceid=${region.ceid}")
-    val outlets = PUBLISHERS.getValue(region).map { Source(it.name, it.url, it.siteScope()) }
 
     /** Asks every feed that is due, all at once. A slow one keeps its last answer; the check never waits for it. */
     fun refresh(now: Long): Int {

@@ -28,7 +28,7 @@ internal suspend fun receivePush(context: Context, story: PushStory) {
         val s = context.appStore.data.first().appSettings()
         val now = System.currentTimeMillis()
         val kept = story.forReader(s, now) ?: return
-        deliverAlerts(context, s, listOf(listOf(kept)), now, story)
+        AlertDelivery.deliver(context, s, listOf(listOf(kept)), now, story)
     }
 }
 
