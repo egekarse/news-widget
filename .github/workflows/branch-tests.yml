@@ -16,7 +16,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew testDebugUnitTest
+      - run: ./gradlew testDebugUnitTest || { grep -h -A4 '<failure' app/build/test-results/testDebugUnitTest/*.xml | head -40; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -71,4 +71,6 @@ jobs:
           REPLAY_WHY="msb@1205" REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/new.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
           REPLAY_TOPIC=kaan REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/balance.txt ./gradlew testDebugUnitTest --tests "*DigestBalance*" -q --rerun-tasks
           echo "===== BALANCE"; cat /tmp/balance.txt
+          REPLAY_BREAK=bddk@2140-2230 REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/why.txt ./gradlew testDebugUnitTest --tests "*BreakingWhy*" -q --rerun-tasks || true
+          echo "===== WHY"; cat /tmp/why.txt || true
       - run: echo "===== MAIN"; cat /tmp/old.txt; echo "===== BRANCH"; cat /tmp/new.txt

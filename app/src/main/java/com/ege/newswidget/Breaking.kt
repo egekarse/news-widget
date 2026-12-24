@@ -323,13 +323,15 @@ object Breaking {
 
     suspend fun alertLine(story: List<Article>, home: Region): Pair<Article, String>? {
         var first: Pair<Article, String>? = null
+        var stated: Pair<Article, String>? = null
         for (a in story) {
             val title = cleanTitle(a.title)
             if (!usableLine(title)) continue
             if (Gundem.publicOutcome(title)) return a to title
+            if (stated == null && AlertPriority.statesRegulation(title)) stated = a to title
             if (first == null) first = a to title
         }
-        first?.let { return it }
+        (stated ?: first)?.let { return it }
         // Keep the notification link and attribution tied to the selected sentence.
         for (a in story) {
             val line = bestSentence(a, a.summary, 165)
