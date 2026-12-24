@@ -1,0 +1,32 @@
+HTTP/2 308 
+date: Thu, 24 Dec 2026 12:07:06 GMT
+content-length: 12
+location: /turkiye.rss
+refresh: 0;url=/turkiye.rss
+cache-control: no-cache, no-store
+age: 0
+x-cache: MISS_01
+grace: 
+healthy: true
+cf-cache-status: DYNAMIC
+set-cookie: _cfuvid=vRy.B0ZOl5CV0XYT4UwlPb1uYbCNPLwNzzfApt3NvAQ-1798114026.0170052-1.0.1.1-vS_tND_aOjzI_JnB136skt98jISoWWDXNZsHV_vUW8s; HttpOnly; SameSite=None; Secure; Path=/; Domain=ntv.com.tr
+server: cloudflare
+cf-ray: a6ef7bd69accf6da-MSP
+alt-svc: h3=":443"; ma=86400
+
+HTTP/2 200 
+date: Thu, 24 Dec 2026 12:07:06 GMT
+content-type: application/xml
+vary: Accept-Encoding
+expires: 32.000
+cache-control: max-age=32
+age: 27
+x-cache: HIT_01
+grace: none
+healthy: true
+cf-cache-status: DYNAMIC
+set-cookie: _cfuvid=bNoTEbL3ftgwLLX310xIjM4oxkgve9Mq.rTi2XE.0uo-1798114026.1503153-1.0.1.1-McGC40HY._NrlIYgnLiCuaIyq4ScdrtHNc6yVX.JCdY; HttpOnly; SameSite=None; Secure; Path=/; Domain=ntv.com.tr
+server: cloudflare
+cf-ray: a6ef7bd76d6cf6da-MSP
+alt-svc: h3=":443"; ma=86400
+

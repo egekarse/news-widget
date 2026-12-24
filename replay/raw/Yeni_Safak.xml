@@ -1,0 +1,682 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Yenisafak.com</title>
+    <description>RSS Feed</description>
+    <link>https://www.yenisafak.com</link>
+    <atom:link rel="self" type="application/rss+xml" href="https://www.yenisafak.com/rss?category=gundem&amp;_=29951569" />
+    <atom:link rel="hub" href="https://pubsubhubbub.appspot.com/" />
+    <copyright>(c) 2026, Yenisafak.com</copyright>
+    <lastBuildDate>Thu, 24 Dec 2026 15:01:34 +0300</lastBuildDate>
+    <pubDate>Thu, 24 Dec 2026 15:01:34 +0300</pubDate>
+    <language>tr-TR</language>
+    <image>
+      <title>Yenisafak.com</title>
+      <url>https://assets.yenisafak.com/yenisafak/wwwroot/images/site-icon/yenisafak.png</url>
+      <link>https://www.yenisafak.com/</link>
+    </image>
+    <item>
+      <title>Bu gece başlıyor: Anadolu Otoyolu'nda şerit daraltması yapılacak</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/bu-gece-basliyor-anadolu-otoyolunda-serit-daraltmasi-yapilacak-4885752</guid>
+      <description>Anadolu Otoyolu'nun Kandıra Kavşağı ile Doğu İzmit Kavşağı arasında bulunan Alikahya mevkisinde alt geçit imalatı çalışması nedeniyle Ankara istikametinde şerit daraltmasına gidilecek.</description>
+      <category>Gündem</category>
+      <category>Kocaeli</category>
+      <link>https://www.yenisafak.com/gundem/bu-gece-basliyor-anadolu-otoyolunda-serit-daraltmasi-yapilacak-4885752</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/5600f0b2-bu-gece-basliyor-anadolu-otoyolunda-serit.webp" />
+      <pubDate>Thu, 24 Dec 2026 15:01:34 +0300</pubDate>
+    </item>
+    <item>
+      <title>Uçak yolculuğunda yeni düzenleme: O cihazlara yasak geliyor</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/ucak-yolculugunda-yeni-duzenleme-o-cihazlara-yasak-geliyor-4885750</guid>
+      <description>Uluslararası Havayolu Taşımacılığı Birliği (IATA), 1 Ocak 2027 itibariyle yürürlüğe girecek yeni düzenlemeyle, powerbank olarak bilinen 100 Wh üzeri taşınabilir şarj cihazlarının uçuşlarda yolcular ve mürettebat tarafından taşınmasına izin verilmeyecek. Daha önce alınan kararda, yüksek kapasiteli modeller yasak kapsamında değildi.</description>
+      <category>Gündem</category>
+      <category>İstanbul</category>
+      <link>https://www.yenisafak.com/galeri/gundem/ucak-yolculugunda-yeni-duzenleme-o-cihazlara-yasak-geliyor-4885750</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/63e13764-ucak-yolculugunda-yeni-duzenleme-o-cihazlara-yasak.webp" />
+      <pubDate>Thu, 24 Dec 2026 14:54:19 +0300</pubDate>
+    </item>
+    <item>
+      <title>Van Muradiye depremlerinin ardından devlet seferberliği: Sahada bin 601 personel 584 araç</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/van-muradiye-depremlerinin-ardindan-devlet-seferberligi-sahada-bin-601-personel-584-arac-4885747</guid>
+      <description>Van’ın Muradiye ilçesinde 20 ve 21 Aralık tarihlerinde meydana gelen 5,7 ve 5,4 büyüklüğündeki depremlerin ardından devletin tüm ilgili kurumları AFAD koordinesinde bölgede çalışma başlattı. Bin 601 personel ve 584 araçla yürütülen çalışmalarda, 732 afetzedenin geçici barınma ihtiyacı karşılanırken bölgeye yüzlerce çadır ve yaşam konteyneri sevk edildi. Yaralanan 5 kişiden 4’ü taburcu edilirken, bir kişinin tedavisi sürüyor.</description>
+      <category>Gündem</category>
+      <category>Van</category>
+      <link>https://www.yenisafak.com/gundem/van-muradiye-depremlerinin-ardindan-devlet-seferberligi-sahada-bin-601-personel-584-arac-4885747</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/b048d1aa-van-muradiye-depremlerinin-ardindan-devlet.webp" />
+      <pubDate>Thu, 24 Dec 2026 14:52:49 +0300</pubDate>
+    </item>
+    <item>
+      <title>Tekirdağ'da kamyon ile otomobil kafa kafaya çarpıştı: 1 ölü</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/tekirdagda-kamyon-ile-otomobil-kafa-kafaya-carpisti-1-olu-4885743</guid>
+      <description>Tekirdağ’ın Saray ilçesinde kamyonla kafa kafaya çarpışan otomobilin sürücüsü Ahmet Durmuş (60), yaşamını yitirdi.</description>
+      <category>Gündem</category>
+      <category>Tekirdağ</category>
+      <link>https://www.yenisafak.com/gundem/tekirdagda-kamyon-ile-otomobil-kafa-kafaya-carpisti-1-olu-4885743</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/34297b2e-tekirdagda-kamyon-ile-otomobil-kafa-kafaya.webp" />
+      <pubDate>Thu, 24 Dec 2026 14:45:26 +0300</pubDate>
+    </item>
+    <item>
+      <title>10 yaşındaki Murat 12 gündür aranıyor</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/antalya-serikte-kayip-murat-cakar-bulundu-mu-4885742</guid>
+      <description>Antalya'da kardeşi Berat ile Tekke Deresi'ne düşen Murat Çakar'a henüz ulaşılamadı. 8 yaşındaki Berat'ın cansız bedeni bir gün sonra bulunmuştu; ekipler 12'nci günde aramaları sazlıklarda yoğunlaştırdı.</description>
+      <category>Gündem</category>
+      <category>Antalya</category>
+      <link>https://www.yenisafak.com/gundem/antalya-serikte-kayip-murat-cakar-bulundu-mu-4885742</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/65131cdf-10-yasindaki-murat-12-gundur-araniyor.webp" />
+      <pubDate>Thu, 24 Dec 2026 14:39:46 +0300</pubDate>
+    </item>
+    <item>
+      <title>Sinop'ta heyelan korkusu: Tahliye edilen ev sayısı 20'ye yükseldi</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/sinopta-heyelan-korkusu-tahliye-edilen-ev-sayisi-20ye-yukseldi-4885740</guid>
+      <description>Sinop'un Türkeli ilçesinde heyelan nedeniyle tedbir amaçlı tahliye edilen ev sayısı 20'ye yükseldi.</description>
+      <category>Gündem</category>
+      <category>Sinop</category>
+      <link>https://www.yenisafak.com/gundem/sinopta-heyelan-korkusu-tahliye-edilen-ev-sayisi-20ye-yukseldi-4885740</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/1346272f-sinopta-heyelan-korkusu-tahliye-edilen-ev-sayisi.webp" />
+      <pubDate>Thu, 24 Dec 2026 14:36:40 +0300</pubDate>
+    </item>
+    <item>
+      <title>İstanbul Boğazı'nda endişelendiren görüntü: 4 semtin arasında deniz yüzeyini kapladı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/istanbul-bogazinda-endiselendiren-goruntu-4-semtin-arasinda-deniz-yuzeyini-kapladi-4885736</guid>
+      <description>İstanbul Boğazı'nda sabahın erken saatlerinde ortaya çıkan ve kaynağı henüz belirlenemeyen yağ sızıntısı deniz yüzeyinde kirliliğe yol açtı. Yeniköy, İstinye, Beykoz ve Kanlıca arasında biriken atık yağların bir geminin makine ya da kazan dairesinden aktığı değerlendirilirken, oluşan tabaka drone ile havadan görüntülendi.</description>
+      <category>Gündem</category>
+      <category>İstanbul</category>
+      <link>https://www.yenisafak.com/gundem/istanbul-bogazinda-endiselendiren-goruntu-4-semtin-arasinda-deniz-yuzeyini-kapladi-4885736</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/011d6d2c-istanbul-bogazinda-endiselendiren-goruntu-4-semtin.webp" />
+      <pubDate>Thu, 24 Dec 2026 14:25:28 +0300</pubDate>
+    </item>
+    <item>
+      <title>İstanbul’dan Kosova’ya Âkif’in izinde: İki ülkeden gençler, millî şairin vefatının 90’ıncı yılında buluştu</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/istanbuldan-kosovaya-akifin-izinde-iki-ulkeden-gencler-milli-sairin-vefatinin-90inci-yilinda-bulustu-4885735</guid>
+      <description>Kültür ve Turizm Bakanı Mehmet Nuri Ersoy, millî şair Mehmet Âkif Ersoy’un vefatının 90’ıncı yılı dolayısıyla düzenlenen “Âkif’in İzinde Uluslararası Kültür Projesi” kapsamında Türkiye ve Kosova’dan 24 gençle Ankara’da bir araya geldi. İstanbul’dan Ankara’ya, Ankara’dan Kosova’ya uzanan projeyle Mehmet Âkif’in hayatı, eserleri ve Millî Mücadele ruhu genç kuşaklara aktarılıyor. Gençlere “Âsım’ın Nesli” idealini hatırlatan Bakan Ersoy, “Mehmet Âkif, geçmişte yaşamış büyük bir şair olmanın ötesinde, bugün de genç kuşaklara yol göstermeye devam eden güçlü bir fikir ve karakter örneğidir.” dedi.</description>
+      <category>Gündem</category>
+      <category>Ankara</category>
+      <link>https://www.yenisafak.com/gundem/istanbuldan-kosovaya-akifin-izinde-iki-ulkeden-gencler-milli-sairin-vefatinin-90inci-yilinda-bulustu-4885735</link>
+      <dc:creator><![CDATA[Seren Som]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/99d71510-istanbuldan-kosovaya-akifin-izinde-iki-ulkeden.webp" />
+      <pubDate>Thu, 24 Dec 2026 14:18:32 +0300</pubDate>
+    </item>
+    <item>
+      <title>Tadilat sırasında feci kaza: İşçi hayatını kaybetti </title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/tadilat-sirasinda-feci-kaza-isci-hayatini-kaybetti-4885731</guid>
+      <description>Üsküdar'da 3 katlı binanın tadilatı sırasında, üst katta bulunan şömine parçaları işçilerin üzerine düştü. Kazada 1 işçi hayatını kaybetti; 1 işçi yaralandı. Ölen işçinin cenazesi Adli Tıp Kurumu Morgu'na kaldırıldı. </description>
+      <category>Gündem</category>
+      <category>İstanbul</category>
+      <link>https://www.yenisafak.com/gundem/tadilat-sirasinda-feci-kaza-isci-hayatini-kaybetti-4885731</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/e5a03d88-tadilat-sirasinda-feci-kaza-isci-hayatini-kaybetti.webp" />
+      <pubDate>Thu, 24 Dec 2026 14:10:29 +0300</pubDate>
+    </item>
+    <item>
+      <title>Cumhurbaşkanı Erdoğan Azerbaycan Cumhurbaşkanı Aliyev ile telefonda görüştü</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/cumhurbaskani-erdogan-azerbaycan-cumhurbaskani-aliyev-ile-telefonda-gorustu-4885725</guid>
+      <description>Cumhurbaşkanı Recep Tayyip Erdoğan, Azerbaycan Cumhurbaşkanı İlham Aliyev ile gerçekleştirdiği telefon görüşmesinde ikili ilişkiler ile bölgesel ve küresel gelişmeleri değerlendirdi. Erdoğan, görüşmede mevkidaşının doğum gününü ve yeni yılını da tebrik etti.</description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/gundem/cumhurbaskani-erdogan-azerbaycan-cumhurbaskani-aliyev-ile-telefonda-gorustu-4885725</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/77729896-cumhurbaskani-erdogan-azerbaycan-cumhurbaskani.webp" />
+      <pubDate>Thu, 24 Dec 2026 13:41:09 +0300</pubDate>
+    </item>
+    <item>
+      <title>Bakan Bayraktar G20 Zirvesi'nde Trump’la yaptığı görüşmenin detaylarını paylaştı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/bakan-bayraktar-g20-zirvesinde-trumpla-yaptigi-gorusmenin-detaylarini-paylasti-4885724</guid>
+      <description>Enerji ve Tabii Kaynaklar Bakanı Alparslan Bayraktar, İstanbul’da düzenlenen Yükselen Türkiye Zirveleri kapsamında gerçekleştirilen “Küresel Kriz Ortamında Türkiye’nin Enerjide Bağımsızlık Yönetimi” oturumunda konuştu. Bakan Bayraktar, G20 Liderler Zirvesi kapsamında ABD Başkanı Trump ile gerçekleştirdiği görüşmenin detaylarını paylaştı.</description>
+      <category>Gündem</category>
+      <category>Türkiye</category>
+      <link>https://www.yenisafak.com/video/gundem/bakan-bayraktar-g20-zirvesinde-trumpla-yaptigi-gorusmenin-detaylarini-paylasti-4885724</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/f899f944-bakan-bayraktar-g20-zirvesinde-trumpla-yaptigi.webp" />
+      <pubDate>Thu, 24 Dec 2026 13:40:34 +0300</pubDate>
+    </item>
+    <item>
+      <title>Pazardan aldığı mandalina poşetini açınca şoke oldu: Yaprakların arasından bakın ne çıktı?</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/pazardan-aldigi-mandalina-posetini-acinca-soke-oldu-yapraklarin-arasindan-bakin-ne-cikti-4885721</guid>
+      <description>Isparta'nın Yalvaç ilçesinde Özgür Kelemci'nin pazardan satın aldığı mandalina yaprakları arasından çıkan bukalemun yavrusu, korumaya alındı. </description>
+      <category>Gündem</category>
+      <category>Isparta</category>
+      <link>https://www.yenisafak.com/galeri/gundem/pazardan-aldigi-mandalina-posetini-acinca-soke-oldu-yapraklarin-arasindan-bakin-ne-cikti-4885721</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/6aa11708-pazardan-aldigi-mandalina-posetini-acinca-soke.webp" />
+      <pubDate>Thu, 24 Dec 2026 13:27:28 +0300</pubDate>
+    </item>
+    <item>
+      <title>Bu fincandan kahve içmek cesaret istiyor: 250 bin lira değerindeki altın fincan için telefonları susmuyor</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/bu-fincandan-kahve-icmek-cesaret-istiyor-250-bin-lira-degerindeki-altin-fincan-icin-telefonlari-susmuyor-4885717</guid>
+      <description>Kilis’te bir kuyumcu atölyesinde tamamen zevk için başlayan çalışma, kısa sürede sosyal medyada büyük ilgi gördü. Klasik takıların dışına çıkarak yaklaşık 40 gram altından kahve fincanı üreten Serkan Tekdirlik, değeri 250 bin lirayı bulan bu sıra dışı eseri paylaşınca sipariş yağmuruna tutuldu. Özellikle kız isteme ve düğünlerde kullanılmak üzere kiralama taleplerinin yağdığı altın fincanın yapım süreci kadar, ustanın "sırada o var" diyerek açıkladığı yeni hedefi de duyanları şaşkına çeviriyor.</description>
+      <category>Gündem</category>
+      <category>Kilis</category>
+      <link>https://www.yenisafak.com/galeri/gundem/bu-fincandan-kahve-icmek-cesaret-istiyor-250-bin-lira-degerindeki-altin-fincan-icin-telefonlari-susmuyor-4885717</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/32cfc73a-bu-fincandan-kahve-icmek-cesaret-ister-degeri-250.webp" />
+      <pubDate>Thu, 24 Dec 2026 13:15:59 +0300</pubDate>
+    </item>
+    <item>
+      <title>MEB 1. dönem 2. ortak yazılı sınavları ne zaman, hangi sınıflar ve dersler için yapılacak? İşte 2026-2027 ortak yazılı sınav takvimi</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/meb-1-donem-2-ortak-yazili-sinavlari-ne-zaman-hangi-siniflar-ve-dersler-icin-yapilacak-iste-2026-2027-ortak-yazili-sinav-takvimi-4882161</guid>
+      <description>Millî Eğitim Bakanlığı (MEB), 2026-2027 eğitim öğretim yılı kapsamında ülke genelinde gerçekleştirilecek ortak yazılı sınavların takvimini açıkladı. Öğrencilerin akademik gelişimlerini takip etmek ve ölçme değerlendirme süreçlerinde uygulama birliği sağlamak amacıyla düzenlenen birinci dönemin ikinci ortak yazılı sınavları, 5-6 Ocak 2027 tarihlerinde gerçekleştirilecek. Bakanlığın yayımladığı takvimle sınavlara katılacak sınıf düzeyleri ve ders dağılımları da belli oldu.</description>
+      <category>Gündem</category>
+      <category>Eğitim</category>
+      <link>https://www.yenisafak.com/gundem/meb-1-donem-2-ortak-yazili-sinavlari-ne-zaman-hangi-siniflar-ve-dersler-icin-yapilacak-iste-2026-2027-ortak-yazili-sinav-takvimi-4882161</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/11/f77c0b02-meb-ortak-sinav-tarihleri-2026-2027-meb-1-donem-2.webp" />
+      <pubDate>Thu, 24 Dec 2026 13:08:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>Samsun'da yunus timlerinden 2026'da suçlulara geçit yok: 490 kişi yakalandı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/samsunda-yunus-timlerinden-2026da-suclulara-gecit-yok-490-kisi-yakalandi-4885714</guid>
+      <description>Samsun Emniyet Müdürlüğü Asayiş Şubesi bünyesinde görev yapan yunus timleri, 2026 yılında farklı suçlardan aranan 490 kişiyi yakaladı. Ekiplerin 1 Ocak'tan itibaren gerçekleştirdiği çalışmalarda çok sayıda silah, mühimmat, uyuşturucu madde ve kaçak ürün ele geçirildi. Uygulamalarda 33 araca idari işlem uygulanırken, 10 kasten yaralama ve 1 yağma şüphelisi suçüstü yakalandı.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/video/gundem/samsunda-yunus-timlerinden-2026da-suclulara-gecit-yok-490-kisi-yakalandi-4885714</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/a4a3112f-samsunda-yunus-timlerinden-2026da-suclulara-gecit.webp" />
+      <pubDate>Thu, 24 Dec 2026 12:59:41 +0300</pubDate>
+    </item>
+    <item>
+      <title>11 kişinin öldüğü Kuzey Marmara Otoyolu kazasında karar çıktı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/11-kisinin-oldugu-kuzey-marmara-otoyolu-kazasinda-karar-cikti-4885708</guid>
+      <description>11 kişinin hayatını kaybettiği, 62 kişinin yaralandığı Kuzey Marmara Otoyolu'ndaki zincirleme kazaya ilişkin davada mahkeme kararını açıkladı. İki otobüs şoförüne 7 yıl 6'şar ay hapis cezası verilirken, diğer iki sanık beraat etti.</description>
+      <category>Gündem</category>
+      <category>Sakarya</category>
+      <link>https://www.yenisafak.com/gundem/11-kisinin-oldugu-kuzey-marmara-otoyolu-kazasinda-karar-cikti-4885708</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/2368816d-11-kisinin-oldugu-kuzey-marmara-otoyolu-kazasinda.webp" />
+      <pubDate>Thu, 24 Dec 2026 12:38:06 +0300</pubDate>
+    </item>
+    <item>
+      <title>Bir şehrimiz daha metroya kavuşuyor: 16 duraklı dev projenin biteceği tarih belli oldu</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/bir-sehrimiz-daha-metroya-kavusuyor-16-durakli-dev-projenin-bitecegi-tarih-belli-oldu-4885707</guid>
+      <description>Trabzon'un yıllardır beklediği raylı sistem projesinde çalışmalar 4 ayrı noktada hız kesmeden sürüyor. Akyazı Şehir Hastanesi'nden havalimanına uzanacak 16,2 kilometrelik hattın 4 yıl içinde hizmete açılması planlanıyor.</description>
+      <category>Gündem</category>
+      <category>Trabzon</category>
+      <link>https://www.yenisafak.com/gundem/bir-sehrimiz-daha-metroya-kavusuyor-16-durakli-dev-projenin-bitecegi-tarih-belli-oldu-4885707</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/e072fadb-turkiyenin-bir-sehrine-daha-metro-geliyor-16.webp" />
+      <pubDate>Thu, 24 Dec 2026 12:30:48 +0300</pubDate>
+    </item>
+    <item>
+      <title>Türkiye’de ve Avrupa’da bir ilk olacak: Özel kargo uçağıyla Finlandiya’dan Erzurum'a getirilecek</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/turkiyede-ve-avrupada-bir-ilk-olacak-ozel-kargo-ucagiyla-finlandiyadan-erzuruma-getirilecek-4885706</guid>
+      <description>Erzurum Büyükşehir Belediye Başkanı Mehmet Sekmen, Palandöken Kayak Merkezi’nin turizm potansiyelini artırmak amacıyla Finlandiya’dan ren geyikleri getirmeyi planladıklarını açıkladı. Proje için Tarım ve Orman Bakanlığı ile resmî izin görüşmeleri sürüyor. </description>
+      <category>Gündem</category>
+      <category>Erzurum</category>
+      <link>https://www.yenisafak.com/galeri/gundem/turkiyede-ve-avrupada-bir-ilk-olacak-ozel-kargo-ucagiyla-finlandiyadan-erzuruma-getirilecek-4885706</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/779dca81-turkiyede-ve-avrupada-bir-ilk-olacak-ozel-kargo.webp" />
+      <pubDate>Thu, 24 Dec 2026 12:29:55 +0300</pubDate>
+    </item>
+    <item>
+      <title>10 yıldır 24 ilde doktor doktor gezdi: Uzaktan kumandayla yeniden hayata bağlandı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/10-yildir-24-ilde-doktor-doktor-gezdi-uzaktan-kumandayla-yeniden-hayata-baglandi-4885703</guid>
+      <description>Antalya’nın Alanya ilçesinde 2014 yılında taksinin üzerinden geçmesi sonucu ağır yaralanan 47 yaşındaki Ali Yılmaz, yaklaşık 10 yıl boyunca sağlığına kavuşabilmek için mücadele etti. L4-L5 bölgesinde ve kaburgalarında kırıklar oluşan, geçirdiği ameliyatlara rağmen sağlığına kavuşamayan Yılmaz, Antalya’da uygulanan Periferik Sinir Stimülasyon Sistemi sayesinde yeniden hayata tutundu. Vücuduna yerleştirilen ve uzaktan kumandayla kontrol edilen cihaz sayesinde günlük yaşamına büyük ölçüde geri dönen Yılmaz, sağlığına yüzde 90 oranında kavuştuğunu söyledi.</description>
+      <category>Gündem</category>
+      <category>Antalya</category>
+      <link>https://www.yenisafak.com/galeri/gundem/10-yildir-24-ilde-doktor-doktor-gezdi-uzaktan-kumandayla-yeniden-hayata-baglandi-4885703</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/15ae52da-uzaktan-kumandali-hayat-kumandasi-olmadan-hic-bir.webp" />
+      <pubDate>Thu, 24 Dec 2026 12:26:56 +0300</pubDate>
+    </item>
+    <item>
+      <title>10 dakikalık yol 2,5 saat sürüyor: Ayazağa'da trafik çilesi vatandaşı canından bezdirdi</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/10-dakikalik-yol-25-saat-suruyor-ayazagada-trafik-cilesi-vatandasi-canindan-bezdirdi-4885701</guid>
+      <description>Sarıyer Ayazağa Mahallesi’nde 14 Ekim’de yaşanan sel felaketinin ardından vatandaşların çilesi bitmiyor. Mahalle çıkışında İGDAŞ tarafından yürütülen çalışmaların trafik yoğunluğunu artırdığını belirten vatandaşlar ve esnaf, kilometrelerce uzayan araç kuyruklarına tepki gösterdi. Çalışmaların yavaş ilerlediğini öne süren mahalle sakinleri, yetkililerden acil çözüm bekliyor.</description>
+      <category>Gündem</category>
+      <category>İstanbul</category>
+      <link>https://www.yenisafak.com/gundem/10-dakikalik-yol-25-saat-suruyor-ayazagada-trafik-cilesi-vatandasi-canindan-bezdirdi-4885701</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/7bea449d-10-dakikalik-yol-25-saat-suruyor-ayazagada-trafik.webp" />
+      <pubDate>Thu, 24 Dec 2026 12:19:31 +0300</pubDate>
+    </item>
+    <item>
+      <title>Yeni nesil suç örgütlerine darbe: 161 şüpheli tutuklandı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/yeni-nesil-suc-orgutlerine-darbe-161-supheli-tutuklandi-4885699</guid>
+      <description>İstanbul'da "yeni nesil suç örgütleri"ne yönelik son 1 ayda düzenlenen operasyonlarda yakalanan  214 şüpheliden 161'i tutuklandı.</description>
+      <category>Gündem</category>
+      <category>İstanbul</category>
+      <link>https://www.yenisafak.com/gundem/yeni-nesil-suc-orgutlerine-darbe-161-supheli-tutuklandi-4885699</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/e416ed7f-yeni-nesil-suc-orgutlerine-darbe-161-supheli.webp" />
+      <pubDate>Thu, 24 Dec 2026 12:16:28 +0300</pubDate>
+    </item>
+    <item>
+      <title>Türkiye'nin deprem tehlike haritası güncellendi: 215 yeni diri fay eklendi işte en riskli iller</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/turkiyenin-deprem-tehlike-haritasi-guncellendi-215-yeni-diri-fay-eklendi-iste-en-riskli-iller-4885696</guid>
+      <description>Maden Tetkik ve Arama (MTA) Genel Müdürlüğü, 2026 yılında yürüttüğü kapsamlı saha çalışmaları ve araştırmalar sonucunda Türkiye’nin deprem tehlike ve diri fay haritasını yeniledi. Güncel verilerle birlikte Türkiye sınırları içerisindeki toplam diri fay sayısı 700’e yükseldi.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/galeri/gundem/turkiyenin-deprem-tehlike-haritasi-guncellendi-215-yeni-diri-fay-eklendi-iste-en-riskli-iller-4885696</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/16388832-turkiyenin-deprem-tehlike-haritasi-guncellendi-215.webp" />
+      <pubDate>Thu, 24 Dec 2026 12:11:01 +0300</pubDate>
+    </item>
+    <item>
+      <title>MSB’den S-400 açıklaması: S-400’lerin sahipliğinden çıkma sürecini başlattık</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/msbden-s-400-aciklamasi-s-400lerin-sahipliginden-cikma-surecini-baslattik-4885692</guid>
+      <description>Milli Savunma Bakanlığı (MSB), S-400 hava savunma sistemlerinin sahipliğinden çıkma sürecinin başlatıldığını duyurdu. Açıklamada, devir işlemlerinin tamamlanmasının ardından CAATSA yaptırımlarının kaldırılması ve F-35 tedarikinin önündeki hukuki engellerin aşılması sürecinin eş zamanlı yürütüleceği bildirildi.</description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/gundem/msbden-s-400-aciklamasi-s-400lerin-sahipliginden-cikma-surecini-baslattik-4885692</link>
+      <dc:creator><![CDATA[Nur Banu Aras]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/d141ee9b-msbden-s-400-aciklamasi-s-400lerin-sahipliginden.webp" />
+      <pubDate>Thu, 24 Dec 2026 12:00:38 +0300</pubDate>
+    </item>
+    <item>
+      <title>Nedim Şener’den canlı yayında CHP’deki "arınma" tartışmasına ilişkin değerlendirme: Onların mideleri rüşvet ve yolsuzluğa alışkın</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/nedim-senerden-canli-yayinda-chpdeki-arinma-tartismasina-iliskin-degerlendirme-onlarin-mideleri-rusvet-ve-yolsuzluga-aliskin-4885691</guid>
+      <description>Gazeteci Nedim Şener, katıldığı canlı yayında CHP Genel Başkanı Kemal Kılıçdaroğlu’nun partiye yönelik "arınma" çağrısını ve Kılıçdaroğlu’na yöneltilen meşruiyet tartışmalarını değerlendirdi. Konuşmasında tutuklu bulunan eski İBB Başkanı Ekrem İmamoğlu ile Yeni Parti Genel Başkanı Özgür Özel’i eleştiren Şener, İBB davasındaki yolsuzluk ve rüşvet iddialarına ilişkin görüşlerini dile getirdi. Şener ayrıca yargı sürecindeki gizli tanık tartışmalarına ve delil durumuna dair de açıklamalarda bulundu.</description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/video/gundem/nedim-senerden-canli-yayinda-chpdeki-arinma-tartismasina-iliskin-degerlendirme-onlarin-mideleri-rusvet-ve-yolsuzluga-aliskin-4885691</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/f8099d70-nedim-senerden-canli-yayinda-chpdeki-arinma.webp" />
+      <pubDate>Thu, 24 Dec 2026 11:59:37 +0300</pubDate>
+    </item>
+    <item>
+      <title>İstanbul'da ramazan öncesi indirim müjdesi! Yüzde 30'a kadar düşecek</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/istanbulda-ramazan-oncesi-indirim-mujdesi-yuzde-30a-kadar-dusecek-4885689</guid>
+      <description>İstanbul Valisi Davut Gül, ramazan ayı öncesinde esnaf ve iş dünyasıyla ortaklaşa indirim kampanyaları düzenleneceğini açıkladı. Kent genelinde hayata geçirilecek kampanya kapsamında sektörlerin imkânlarına göre yüzde 10 ila 30 arasında indirim yapılacak.</description>
+      <category>Gündem</category>
+      <category>İstanbul</category>
+      <link>https://www.yenisafak.com/gundem/istanbulda-ramazan-oncesi-indirim-mujdesi-yuzde-30a-kadar-dusecek-4885689</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/374ab64e-istanbulda-ramazan-oncesi-indirim-mujdesi-yuzde.webp" />
+      <pubDate>Thu, 24 Dec 2026 11:43:46 +0300</pubDate>
+    </item>
+    <item>
+      <title>Bakan Çiftçi'den önemli açıklamalar: 'Terörsüz Türkiye' hedefi önümüzde açılan tarihi bir ufuktur</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/bakan-ciftciden-onemli-aciklamalar-terorsuz-turkiye-hedefi-onumuzde-acilan-tarihi-bir-ufuktur-4885688</guid>
+      <description>İçişleri Bakanı Mustafa Çiftçi, "Bizler 'Terörsüz Türkiye' hedefini konuşabildiğimiz bir noktaya gelmişsek bunda kahraman jandarmamızın cesareti, gayreti ve büyük fedakarlıkları vardır" dedi.</description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/gundem/bakan-ciftciden-onemli-aciklamalar-terorsuz-turkiye-hedefi-onumuzde-acilan-tarihi-bir-ufuktur-4885688</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/6f6d52d8-bakan-ciftciden-onemli-aciklamalar-terorsuz.webp" />
+      <pubDate>Thu, 24 Dec 2026 11:37:40 +0300</pubDate>
+    </item>
+    <item>
+      <title>Özgür Özel merhum tarihçi Kadir Mısıroğlu'na hakaretler savurdu</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/ozgur-ozel-merhum-tarihci-kadir-misirogluna-hakaretler-savurdu-4885684</guid>
+      <description>Yeni Parti Genel Başkanı Özgür Özel, NOW TV'de İlker Karagöz'ün sorularını yanıtlarken eski CHP Genel Başkanı Kemal Kılıçdaroğlu'nu hedef alan açıklamalarda bulundu. Kılıçdaroğlu'na yönelik eleştirisinde merhum tarihçi Kadir Mısıroğlu'ndan "Fesli Deli Kadir" diye söz eden Özel, Mısıroğlu'nun cenazesine gönderilen temsilcileri de gündeme getirdi. Özel, Kılıçdaroğlu'nun Atatürk'ün partisini işgal ettiğini savundu.</description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/video/gundem/ozgur-ozel-merhum-tarihci-kadir-misirogluna-hakaretler-savurdu-4885684</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/50c7e971-ozgur-ozel-merhum-tarihci-kadir-misirogluna.webp" />
+      <pubDate>Thu, 24 Dec 2026 11:31:27 +0300</pubDate>
+    </item>
+    <item>
+      <title>Aile bağlarını güçlendirecek, kadın istihdamını destekleyecek üç önemli protokol imzalandı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/hayat/aile-baglarini-guclendirecek-kadin-istihdamini-destekleyecek-uc-onemli-protokol-imzalandi-4885682</guid>
+      <description>Aile ve Sosyal Hizmetler Bakanı Mahinur Özdemir Göktaş ile Kültür ve Turizm Bakanı Mehmet Nuri Ersoy, aile bağlarının kültür ve sanat yoluyla güçlendirilmesi, geleneksel sanatların gelecek kuşaklara aktarılması ve kadınların turizm sektöründe istihdamının desteklenmesine yönelik üç önemli iş birliği protokolüne imza attı. İş birliği kapsamında meydanlardan müzelere, kütüphanelerden kültür merkezlerine kadar pek çok mekânda farklı kuşaklar kültür ve sanatla buluşturulacak. Türkiye genelindeki 699 Aile Destek Merkezi ve Sosyal Dayanışma Merkezinin eğitim ve üretim imkânları geleneksel sanatlarla zenginleştirilecek. Şiddet Önleme ve İzleme Merkezleri ile kadın konukevlerinden hizmet alan kadınlara ise turizm sektöründe yeni istihdam fırsatları sunulacak.</description>
+      <category>Hayat</category>
+      <category>Kültür Sanat</category>
+      <link>https://www.yenisafak.com/hayat/aile-baglarini-guclendirecek-kadin-istihdamini-destekleyecek-uc-onemli-protokol-imzalandi-4885682</link>
+      <dc:creator><![CDATA[Seren Som]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/7cffcde5-aile-baglarini-guclendirecek-kadin-istihdamini.webp" />
+      <pubDate>Thu, 24 Dec 2026 11:27:22 +0300</pubDate>
+    </item>
+    <item>
+      <title>Ekrem İmamoğlu YÖK üyelerini hedef gösterdiği iddiasıyla hakim karşısına çıkacak</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/ekrem-imamoglu-yok-uyelerini-hedef-gosterdigi-iddiasiyla-hakim-karsisina-cikacak-4885677</guid>
+      <description>İstanbul Büyükşehir Belediye Başkanlığı görevinden uzaklaştırılarak tutuklanan Ekrem İmamoğlu, tutuklanmadan önce, belediye binası önünde düzenlenen mitingde, sahte diploma davasına ilişkin YÖK denetleme kurulu üyelerinin isimlerini açıkça paylaştığı iddiasıyla 7 yıla kadar hapis cezası talebiyle yarın ilk kez hakim karşısına çıkacak.</description>
+      <category>Gündem</category>
+      <category>İstanbul</category>
+      <link>https://www.yenisafak.com/gundem/ekrem-imamoglu-yok-uyelerini-hedef-gosterdigi-iddiasiyla-hakim-karsisina-cikacak-4885677</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/9c1b489c-ekrem-imamoglu-yok-uyelerini-hedef-gosterdigi.webp" />
+      <pubDate>Thu, 24 Dec 2026 11:13:51 +0300</pubDate>
+    </item>
+    <item>
+      <title>Mehmetçik’ten sınır gözetleme görevi: Helikopterlerin havadaki hareketleri göz doldurdu</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/mehmetcikten-sinir-gozetleme-gorevi-helikopterlerin-havadaki-hareketleri-goz-doldurdu-4885676</guid>
+      <description>Şırnak'ta sınır gözetlemeden gelen askeri helikopterlerin kırsal alanda birbirini beklemesi ve havada durması görenleri gururlandırdı. Vatandaşların çektiği görüntüler sosyal medyada binlerce kez tıklandı.</description>
+      <category>Gündem</category>
+      <category>Türkiye</category>
+      <link>https://www.yenisafak.com/video/gundem/mehmetcikten-sinir-gozetleme-gorevi-helikopterlerin-havadaki-hareketleri-goz-doldurdu-4885676</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/d9ae1d43-mehmetcikten-sinir-gozetleme-gorevi.webp" />
+      <pubDate>Thu, 24 Dec 2026 11:09:49 +0300</pubDate>
+    </item>
+    <item>
+      <title>Konya'da çöken binadan çıkarılan genç kabus anlarını anlattı: Koridora çıktığımda karşı apartmanı görüyordum</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/konyada-coken-binadan-cikarilan-genc-kabus-anlarini-anlatti-koridora-ciktigimda-karsi-apartmani-goruyordum-4885675</guid>
+      <description>Konya'nın Karatay ilçesinde 6 katlı Talha Sitesi'nin kısmen çöktüğü olayda ailesiyle itfaiye tarafından kurtarılan Süleyman Muslukçu (25), "Akşam saatlerinde kardeşim çıtırtı seslerini duymuş. Ben salonun kapısını açamadım, sıkışmıştı. Meğerse o saatlerde bina çökmeye başlamış. Gece olduğunda deprem oluyor sandık. Koridora çıktığımda toz bulutu vardı, karşı apartmanı görüyordum" dedi.</description>
+      <category>Gündem</category>
+      <category>Konya</category>
+      <link>https://www.yenisafak.com/galeri/gundem/konyada-coken-binadan-cikarilan-genc-kabus-anlarini-anlatti-koridora-ciktigimda-karsi-apartmani-goruyordum-4885675</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/cad353d1-konyada-coken-binadan-cikarilan-site-sakini.webp" />
+      <pubDate>Thu, 24 Dec 2026 11:08:30 +0300</pubDate>
+    </item>
+    <item>
+      <title>Özel jetiyle geldi, YouTube'da paylaştı: Rus avcı için valilik devrede</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/ozel-jetiyle-geldi-youtubeda-paylasti-rus-avci-icin-valilik-devrede-4885670</guid>
+      <description>Rus trofe avcısı Denis Morozov'un Bingöl'ün Kiğı ilçesinde dağ keçisi avladığı 2024 tarihli görüntüler yeniden gündem oldu. Tepkilerin ardından Valilik, 2027-2028 sezonunda yaban keçisi ve çengel boynuzlu dağ keçisi için av kotası verilmemesini veya mevcut kotaların kaldırılmasını talep etti.</description>
+      <category>Gündem</category>
+      <category>Bingöl</category>
+      <link>https://www.yenisafak.com/galeri/gundem/ozel-jetiyle-geldi-youtubeda-paylasti-rus-avci-icin-valilik-devrede-4885670</link>
+      <dc:creator><![CDATA[Seren Som]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/ac5adb67-ozel-jetiyle-geldi-youtubeda-paylasti-rus-avci.webp" />
+      <pubDate>Thu, 24 Dec 2026 10:55:17 +0300</pubDate>
+    </item>
+    <item>
+      <title>Gaziantep'te otomobile çarpan çarpan araç yan yatarak metrelerce savruldu</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/gaziantepte-otomobile-carpan-carpan-arac-yan-yatarak-metrelerce-savruldu-4885661</guid>
+      <description>Gaziantep'te cadde üzerinde seyir halinde olan araç, ara sokaktan çıkan araca çarptı. Çarpmanın etkisiyle savrulan cadde üzerindeki araç, yan yatarak metrelerce savruldu. Kaza sonrası olay yerine polis ve sağlık ekipleri sevk edildi. Kazada 2 kişi hafif yaralandı.
+Kaza anları kamerada
+Yürekleri ağza getiren kaza anları ise çevredeki bir iş yeri güvenlik kamerası ile arkadaki aracın ön cam kamerasına yansıdı. Görüntülerde, cadde üzerinde ilerleyen aracın, ara sokaktan aniden çıkan araca çarptıktan sonra soluna yan yatarak metrelerce savrulma anları ile ara sokaktan çıkan aracın da savrularak park halindeki kamyonete çarpma anları yer aldı.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/video/gundem/gaziantepte-otomobile-carpan-carpan-arac-yan-yatarak-metrelerce-savruldu-4885661</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/90735c4d-gaziantepte-otomobile-carpan-carpan-arac-yan.webp" />
+      <pubDate>Thu, 24 Dec 2026 10:31:54 +0300</pubDate>
+    </item>
+    <item>
+      <title>İstanbullu metro beklerken milyarlar buhar oldu: 53,5 milyarlık kredi reklama ve şova akıtılmış</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/istanbullu-metro-beklerken-milyarlar-buhar-oldu-535-milyarlik-kredi-reklama-ve-sova-akitilmis-4885659</guid>
+      <description>İstanbul Büyükşehir Belediyesi'nin metro ve altyapı yatırımları için yurt dışından sağladığı milyarlarca liralık finansman, savcılığın esas hakkındaki mütalaasına girdi. Toplam 69,5 milyar liralık kaynağın yalnızca 7,7 milyar lirasının doğrudan proje yüklenicilerine ödendiği belirtilirken, geriye kalan 53,5 milyar liranın borç ödemeleri, reklam, organizasyon ve farklı şirketlere aktarıldığı ifade edildi.</description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/gundem/istanbullu-metro-beklerken-milyarlar-buhar-oldu-535-milyarlik-kredi-reklama-ve-sova-akitilmis-4885659</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/bd103b89-istanbullu-metro-beklerken-milyarlar-buhar-oldu.webp" />
+      <pubDate>Thu, 24 Dec 2026 10:29:41 +0300</pubDate>
+    </item>
+    <item>
+      <title>Planlı Alanlar İmar Yönetmeliği'nde yeni düzenlemeler yapıldı </title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/planli-alanlar-imar-yonetmeliginde-yeni-duzenlemeler-yapildi-4885656</guid>
+      <description>Çevre, Şehircilik ve İklim Değişikliği Bakanı Murat Kurum, Planlı Alanlar İmar Yönetmeliği’nde yapılan değişiklikleri duyurdu. Resmi Gazete’de yayımlanan yeni düzenlemeyle mimar ve mühendislere mesleki sorumluluk sigortası zorunluluğu getirilirken, cam balkon ve güçlendirme çalışmalarına da yeni şartlar eklendi. </description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/gundem/planli-alanlar-imar-yonetmeliginde-yeni-duzenlemeler-yapildi-4885656</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/367c55f1-planli-alanlar-imar-yonetmeliginde-yeni.webp" />
+      <pubDate>Thu, 24 Dec 2026 10:23:04 +0300</pubDate>
+    </item>
+    <item>
+      <title>Van'da yolcu otobüsü buzlanan yolda devrildi: 1'i ağır 12 yaralı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/vanda-yolcu-otobusu-buzlanan-yolda-devrildi-1i-agir-12-yarali-4885652</guid>
+      <description>Van'ın Gevaş ilçesine bağlı Dereağzı Mahallesi'nde saat 05.45 sıralarında Bitlis yönünden Van'a giden yolcu otobüsü buzlanan yolda devrildi. Sıkışan şoförün ekiplerce çıkarıldığı kazada yaralanan 12 kişi Gevaş ve Van'daki hastanelere kaldırılırken, yaralılardan birinin durumunun ağır olduğu bildirildi. Olayla ilgili soruşturma başlatıldı.</description>
+      <category>Gündem</category>
+      <category>Van</category>
+      <link>https://www.yenisafak.com/gundem/vanda-yolcu-otobusu-buzlanan-yolda-devrildi-1i-agir-12-yarali-4885652</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/d000e172-vanda-yolcu-otobusu-buzlanan-yolda-devrildi-1i.webp" />
+      <pubDate>Thu, 24 Dec 2026 10:15:43 +0300</pubDate>
+    </item>
+    <item>
+      <title>Haliç Köprüsü'nde seyir halindeki motosikletler birbiriyle çarpıştı: Yola savrulma anları kamerada</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/halic-koprusunde-seyir-halindeki-motosikletler-birbiriyle-carpisti-yola-savrulma-anlari-kamerada-4885651</guid>
+      <description>Eyüpsultan’da D-100 Karayolu Haliç Köprüsü girişinde saat 17.30 sıralarında seyir halindeki iki motosiklet çarpıştı. Okmeydanı istikametine ilerleyen motosiklete arkadan gelen başka bir motosikletin çarpması sonucu araçlar devrilirken, sürücüler yere düştü. Yaşanan kaza, trafikte seyreden başka bir sürücünün araç içi kamerası tarafından saniye saniye kaydedildi.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/video/gundem/halic-koprusunde-seyir-halindeki-motosikletler-birbiriyle-carpisti-yola-savrulma-anlari-kamerada-4885651</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/19468cda-halic-koprusunde-seyir-halindeki-motosikletler.webp" />
+      <pubDate>Thu, 24 Dec 2026 10:07:37 +0300</pubDate>
+    </item>
+    <item>
+      <title>Zemheri başladı tam 40 gün sürecek: Orhan Şen İstanbul'da kar yağışı için tarih verdi</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/zemheri-basladi-tam-40-gun-surecek-orhan-sen-istanbulda-kar-yagisi-icin-tarih-verdi-4885650</guid>
+      <description>Takvimler kışın en çetin 40 günü olarak bilinen zemheri dönemini gösterse de dışarıda bahar havası hakim. Yeni yılda İstanbul'da kar beklenmediğini belirten Meteoroloji Uzmanı Prof. Dr. Orhan Şen, asıl soğuk hava dalgasının etkili olacağı tarihi açıkladı.</description>
+      <category>Gündem</category>
+      <category>Hava Durumu</category>
+      <link>https://www.yenisafak.com/galeri/gundem/zemheri-basladi-tam-40-gun-surecek-orhan-sen-istanbulda-kar-yagisi-icin-tarih-verdi-4885650</link>
+      <dc:creator><![CDATA[Pınar Görgü]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/ab2a9338-zemheri-basladi-tam-40-gun-surecek-orhan-sen.webp" />
+      <pubDate>Thu, 24 Dec 2026 10:01:39 +0300</pubDate>
+    </item>
+    <item>
+      <title>Çorum'da otomobil TIR’a arkadan çarptı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/corumda-otomobil-tira-arkadan-carpti-4885642</guid>
+      <description>Çorum-Samsun kara yolu Atçalı Kavşağı’nda 19 SU 888 plakalı otomobil, T.Y. yönetimindeki 28 K 1716 plakalı TIR’a arkadan çarptı. Kazada otomobilde bulunan S.Y., E.K., E.Ö ve S.S. yaralandı. İhbar üzerine kaza yerine sağlık, polis ve itfaiye ekipleri sevk edildi. Yaralılardan S.Y. ve E.K. Hitit Üniversitesi Erol Olçok Eğitim ve Araştırma Hastanesi’ne, E.Ö ve S.S. ise özel bir hastaneye kaldırılarak tedavi altına alındı. Yaralıların sağlık durumlarının iyi olduğu belirtildi. Kaza ile ilgili soruşturulma sürüyor.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/video/gundem/corumda-otomobil-tira-arkadan-carpti-4885642</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/31f035a3-corumda-otomobil-tira-arkadan-carpti.webp" />
+      <pubDate>Thu, 24 Dec 2026 09:58:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>Şanlıurfa'da pes dedirten yöntem: Sokak lambasından bisiklet şarj ettiler </title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/sanliurfada-pes-dedirten-yontem-sokak-lambasindan-bisiklet-sarj-ettiler-4885648</guid>
+      <description>Şanlıurfa'nın Viranşehir ilçesinde yapılan denetimlerde, kamuya ait aydınlatma direklerine elektrikli bisikletleri şarj etmek için harici prizler takıldığı belirlendi. Ekipler, iki sokak aydınlatma direğinden 10 ayrı eve kaçak elektrik hattı çekildiğini de tespit etti. İzinsiz bağlantılar sökülürken, arızalı sokak aydınlatmaları yeniden devreye alındı.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/video/gundem/sanliurfada-pes-dedirten-yontem-sokak-lambasindan-bisiklet-sarj-ettiler-4885648</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/a5a861f5-sanliurfada-pes-dedirten-yontem-sokak-lambasindan.webp" />
+      <pubDate>Thu, 24 Dec 2026 09:56:49 +0300</pubDate>
+    </item>
+    <item>
+      <title>Meteoroloji'den üçlü uyarı: Buzlanma, don ve çığ tehlikesine dikkat!</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/meteorolojiden-uclu-uyari-buzlanma-don-ve-cig-tehlikesine-dikkat-4885645</guid>
+      <description>Meteoroloji 12. Bölge Müdürlüğü, hava sıcaklıklarının mevsim normallerinin altında seyredeceği bölge genelinde vatandaşları ve sürücüleri uyardı. Sabah ve gece saatlerinde pus ve yer yer sisin etkili olması beklenirken, yüksek kar örtüsüne sahip eğimli ve dik yamaçlardaki çığ riski ile ulaşımda yaşanabilecek aksamalara karşı tedbir istendi.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/gundem/meteorolojiden-uclu-uyari-buzlanma-don-ve-cig-tehlikesine-dikkat-4885645</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/a58a14ca-meteorolojiden-uclu-uyari-buzlanma-don-ve-cig.webp" />
+      <pubDate>Thu, 24 Dec 2026 09:51:02 +0300</pubDate>
+    </item>
+    <item>
+      <title>Ardahan’da Sibirya soğukları araçları da vurdu: Otomobiller battaniyeye ve halıya sarıldı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/ardahanda-sibirya-soguklari-araclari-da-vurdu-otomobiller-battaniyeye-ve-haliya-sarildi-4885639</guid>
+      <description>Ardahan’da etkisini sürdüren dondurucu Sibirya soğukları hayatı olumsuz etkilerken, vatandaşlar otomobillerini korumak için adeta seferber oldu. Battaniye, kilim, halı ve çeşitli örtülerle araçlarının üzerini kapatan vatandaşlar, soğuğa karşı ilginç yöntemler geliştirdi.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/video/gundem/ardahanda-sibirya-soguklari-araclari-da-vurdu-otomobiller-battaniyeye-ve-haliya-sarildi-4885639</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/1c56e05a-ardahanda-sibirya-soguklari-araclari-da-vurdu.webp" />
+      <pubDate>Thu, 24 Dec 2026 09:47:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>Polisin üzerine araç sürüp kaçan sürücü yakalandı: Yolcuyla yer değiştirdiklerini böyle itiraf etti</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/polisin-uzerine-arac-surup-kacan-surucu-yakalandi-yolcuyla-yer-degistirdiklerini-boyle-itiraf-etti-4885640</guid>
+      <description>Kayseri’nin Melikgazi ilçesinde polisin ‘dur’ ihtarına uymayarak ekiplerin üzerine otomobilini sürüp kaçan sürücü, yürütülen çalışmalar sonucu yakalandı. Kaçışın ardından yanındaki yolcuyla yer değiştirdiklerini itiraf eden A.Y.’nin daha önce ehliyetine el konulduğu ve 1.63 promil alkollü olduğu tespit edildi. Sürücüye toplamda 450 bin TL idari para cezası kesilirken, otomobil 60 gün süreyle trafikten men edilerek otoparka kaldırıldı.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/video/gundem/polisin-uzerine-arac-surup-kacan-surucu-yakalandi-yolcuyla-yer-degistirdiklerini-boyle-itiraf-etti-4885640</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/9bc03407-polisin-uzerine-arac-surup-kacan-surucu-yakalandi.webp" />
+      <pubDate>Thu, 24 Dec 2026 09:34:29 +0300</pubDate>
+    </item>
+    <item>
+      <title>Antalya'da oto galeriyi kundaklayan şüpheli 400 saatlik görüntüyle yakalandı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/antalyada-oto-galeriyi-kundaklayan-supheli-400-saatlik-goruntuyle-yakalandi-4885638</guid>
+      <description>Antalya'nın Kumluca ilçesinde 13 aracın zarar gördüğü oto galeri kundaklamasıyla ilgili yürütülen soruşturmada iki şüpheli gözaltına alındı. Polis ekipleri, 300'den fazla güvenlik kamerasına ait yaklaşık 400 saatlik görüntüyü inceleyerek şüphelilerin izini sürdü. Adliyeye sevk edilen şüphelilerden Güllü K. tutuklanırken, O.A. adli kontrol şartıyla serbest bırakıldı.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/video/gundem/antalyada-oto-galeriyi-kundaklayan-supheli-400-saatlik-goruntuyle-yakalandi-4885638</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/665de14e-antalyada-oto-galeriyi-kundaklayan-supheli-400.webp" />
+      <pubDate>Thu, 24 Dec 2026 09:32:15 +0300</pubDate>
+    </item>
+    <item>
+      <title>Van'da yolcu otobüsü şarampole yuvarlandı: 12 kişi yaralandı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/video/gundem/vanda-yolcu-otobusu-sarampole-yuvarlandi-12-kisi-yaralandi-4885635</guid>
+      <description>Van'ın Gevaş ilçesinde sürücüsünün ismi öğrenilemeyen 34 SD 7721 plakalı yolcu otobüsünün şarampole yuvarlanması sonucu meydana gelen trafik kazasında 1'ağır 12 kişi yaralandı. Kaza sonrası bölgeye ambulans, jandarma Gevaş İtfaiye Grup Amirliği ekipleri sevk edildi. Yaralılar kamyonetten çıkartılarak sağlık ekiplerine teslim edildi. Yaralılara olay yerinde yapılan ilk müdahalenin ardından ambulansla hastaneye kaldırılarak tedavi altına alındı.
+Kazayla ilgili tahkikat başlatıldı.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/video/gundem/vanda-yolcu-otobusu-sarampole-yuvarlandi-12-kisi-yaralandi-4885635</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/b05f02fe-vanda-yolcu-otobusu-sarampole-yuvarlandi-12-kisi.webp" />
+      <pubDate>Thu, 24 Dec 2026 09:26:46 +0300</pubDate>
+    </item>
+    <item>
+      <title>Yargıtay'dan son karar: Aldatan kadınla borç yapan erkek eşit kusurlu sayıldı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/yargitaydan-son-karar-aldatan-kadinla-borc-yapan-erkek-esit-kusurlu-sayildi-4885631</guid>
+      <description>Boşanma davalarında; ‘aldatma mı, sürekli borçlanma mı ağır kusur’ tartışmalarına Yargıtay Hukuk Genel Kurulu son noktayı koydu. Mesai arkadaşıyla olağanın üzerinde sıklıkta görüşüp güven sarsıcı davranış sergileyen kadın ile sürekli borçlanıp, maaşına ol koyduğu eşine kredi çektiren kocanın eşit kusurlu sayan Yüksek Mahkeme, kadına verilen maddi manevi tazminat kararını da bozdu.</description>
+      <category>Gündem</category>
+      <category>Ankara</category>
+      <link>https://www.yenisafak.com/gundem/yargitaydan-son-karar-aldatan-kadinla-borc-yapan-erkek-esit-kusurlu-sayildi-4885631</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/ff94a121-yargitaydan-son-karar-aldatan-kadinla-borc-yapan.webp" />
+      <pubDate>Thu, 24 Dec 2026 09:24:04 +0300</pubDate>
+    </item>
+    <item>
+      <title>Eski yöneticiydi, işi bırakmak zorunda kaldı: Şimdi takım elbise ve kravatla sokaklarda atık topluyor </title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/eski-yoneticiydi-isi-birakmak-zorunda-kaldi-simdi-takim-elbise-ve-kravatla-sokaklarda-atik-topluyor-4885630</guid>
+      <description>Adana’da işleri kötüye gittikten sonra iş yerini kapatan ve atık toplamaya başlayan Ayhan Mayaoğlu, tarzıyla görenlerin ilgisini çekiyor. Takım elbise giyen, renkli atkı takan, motosikletinde 1970 ve 1980’lerin Amerikan müziklerini çalıp köpeğiyle gezen Mayaoğlu, işini severek yapıyor.</description>
+      <category>Gündem</category>
+      <category>Adana</category>
+      <link>https://www.yenisafak.com/galeri/gundem/eski-yoneticiydi-isi-birakmak-zorunda-kaldi-simdi-takim-elbise-ve-kravatla-sokaklarda-atik-topluyor-4885630</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/3c0eb3fe-eski-yoneticiydi-isi-birakmak-zorunda-kaldi-simdi.webp" />
+      <pubDate>Thu, 24 Dec 2026 09:21:20 +0300</pubDate>
+    </item>
+    <item>
+      <title>Cumhurbaşkanı Erdoğan'ın imzasıyla ilan edildi: Sağlık Vadisi alanı belli oldu</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/cumhurbaskani-erdoganin-imzasiyla-ilan-edildi-saglik-vadisi-alani-belli-oldu-4885621</guid>
+      <description>Ankara’nın Kızılcahamam ilçesinde belirlenen alan, Türkiye Sağlık Vadisi Endüstri Bölgesi olarak ilan edildi.</description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/gundem/cumhurbaskani-erdoganin-imzasiyla-ilan-edildi-saglik-vadisi-alani-belli-oldu-4885621</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/0fdbaf80-cumhurbaskani-erdoganin-imzasiyla-ilan-edildi.webp" />
+      <pubDate>Thu, 24 Dec 2026 08:44:38 +0300</pubDate>
+    </item>
+    <item>
+      <title>Cumhurbaşkanı Erdoğan imzaladı: Atama ve görevden alma kararları Resmi Gazete'de </title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/cumhurbaskani-erdogan-imzaladi-atama-ve-gorevden-alma-kararlari-resmi-gazetede-4885620</guid>
+      <description>Cumhurbaşkanı Erdoğan'ın imzasıyla Resmi Gazete'de bazı atama ve görevden alma kararları yayımlandı.</description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/gundem/cumhurbaskani-erdogan-imzaladi-atama-ve-gorevden-alma-kararlari-resmi-gazetede-4885620</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/f2022f12-cumhurbaskani-erdogan-imzaladi-atama-ve-gorevden.webp" />
+      <pubDate>Thu, 24 Dec 2026 08:43:08 +0300</pubDate>
+    </item>
+    <item>
+      <title>11 yaşındaki kız çocuğu Skorsky helikopterle Van’a sevk edildi</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/11-yasindaki-kiz-cocugu-skorsky-helikopterle-vana-sevk-edildi-4885614</guid>
+      <description>Van’ın Bahçesaray ilçesinde göz travması tanısıyla tedaviye ihtiyaç duyan 11 yaşındaki kız çocuğu, ileri tetkik ve tedavisinin yapılması amacıyla Skorsky helikopterle Van’a nakledildi.</description>
+      <category>Gündem</category>
+      <category>Van</category>
+      <link>https://www.yenisafak.com/gundem/11-yasindaki-kiz-cocugu-skorsky-helikopterle-vana-sevk-edildi-4885614</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/53fbc718-11-yasindaki-kiz-cocugu-skorsky-helikopterle-vana.webp" />
+      <pubDate>Thu, 24 Dec 2026 08:24:18 +0300</pubDate>
+    </item>
+    <item>
+      <title>Çanakkale’de içinde 2 kişinin bulunduğu sürüklenen tekne kurtarıldı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/canakkalede-icinde-2-kisinin-bulundugu-suruklenen-tekne-kurtarildi-4885611</guid>
+      <description>Çanakkale Boğazı’nda makine arızası nedeniyle sürüklenen içinde 2 kişinin bulunduğu 7 metrelik ekne kurtarıldı. </description>
+      <category>Gündem</category>
+      <category>Çanakkale</category>
+      <link>https://www.yenisafak.com/gundem/canakkalede-icinde-2-kisinin-bulundugu-suruklenen-tekne-kurtarildi-4885611</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/008e2a8d-canakkalede-icinde-2-kisinin-bulundugu-suruklenen.webp" />
+      <pubDate>Thu, 24 Dec 2026 08:18:11 +0300</pubDate>
+    </item>
+    <item>
+      <title>Erzurum’da taziye evinde kumar baskını: 150 bin lira ceza kesildi</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/erzurumda-taziye-evinde-kumar-baskini-150-bin-lira-ceza-kesildi-4885602</guid>
+      <description>Erzurum’un Şenkaya ilçesinde taziye evi ve mahalle konağında tombala çekerek kumar oynadıkları tespit edilen 14 kişiye, toplam 150 bin 852 lira idari para cezası kesildi, 1 şüpheli hakkında adli işlem başlatıldı. </description>
+      <category>Gündem</category>
+      <category>Erzurum</category>
+      <link>https://www.yenisafak.com/gundem/erzurumda-taziye-evinde-kumar-baskini-150-bin-lira-ceza-kesildi-4885602</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/6f35d8e8-erzurumda-taziye-evinde-kumar-baskini-150-bin-lira.webp" />
+      <pubDate>Thu, 24 Dec 2026 07:20:14 +0300</pubDate>
+    </item>
+    <item>
+      <title>Mercedes marka otomobil tıra ok gibi saplandı: Havalanan araçta 4 kişi yaralandı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/galeri/gundem/mercedes-marka-otomobil-tira-ok-gibi-saplandi-havalanan-aracta-4-kisi-yaralandi-4885601</guid>
+      <description>Çorum-Samsun karayolunda otomobilin tıra arkadan çarpması sonucu meydana gelen trafik kazasında 4 kişi yaralandı.</description>
+      <category>Gündem</category>
+      <category>Çorum</category>
+      <link>https://www.yenisafak.com/galeri/gundem/mercedes-marka-otomobil-tira-ok-gibi-saplandi-havalanan-aracta-4-kisi-yaralandi-4885601</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/283ee0e4-mercedes-marka-otomobil-tira-ok-gibi-saplandi.webp" />
+      <pubDate>Thu, 24 Dec 2026 07:19:36 +0300</pubDate>
+    </item>
+    <item>
+      <title>Türk dizileri 137 ülkede</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/turk-dizileri-137-ulkede-4885549</guid>
+      <description>Türk dizileri 137 ülkede milyonlarca izleyiciye ulaşarak Türkiye’nin kültürel etkisini dünyaya taşıyor. Türk şarkıları 56 ülkenin müzik listelerinde yer alırken, 63 ülkede hizmet veren yaklaşık 24 bin Türk restoranı da Anadolu’nun lezzetlerini farklı toplumlarla buluşturuyor. </description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/gundem/turk-dizileri-137-ulkede-4885549</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/23/52cc13d0-turk-dizileri-137-ulkede.webp" />
+      <pubDate>Thu, 24 Dec 2026 04:00:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>MiT’e sızan FETÖ’cüler ABD’ye çalışmış</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/mite-sizan-fetoculer-abdye-calismis-4885552</guid>
+      <description>Rus büyükelçi Andrey Karlov suikastının casusluk boyutuyla ilgili davada gerekçeli karar açıklandı. 114 sayfalık kararda Fetullah Gülen’in talimatıyla MİT’e sızan FETÖ’cülerin özellikle ABD’nin ilgi ve çıkarlarıyla örtüşen alanlardan sorumlu birimlerde görev almak istedikleri belirtiliyor. Karlov’a ilişkin bilgiler de MİT’teki bu FETÖ’cüler aracılığıyla mahrem yapıya aktarıldı. </description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/gundem/mite-sizan-fetoculer-abdye-calismis-4885552</link>
+      <dc:creator><![CDATA[Oğuzhan Ürüşan ]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/23/deeabcbd-mite-sizan-fetoculer-abdye-calismis.webp" />
+      <pubDate>Thu, 24 Dec 2026 04:00:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>7 katlı binadan çivi gibi demirler çıktı</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/7-katli-binadan-civi-gibi-demirler-cikti-4885555</guid>
+      <description>Konya’da 24 yıllık binanın deprem ya da bir dış müdahale olmadan çökmesi ‘çürük bina’ endişesini yeniden artırdı. İstanbul’daki “Yarısı Bizden” kampanyasında görev alanlar da ortaya çıkan manzara karşısında şoke oluyor. Bahçelievler’de yıktıkları bir binadan incecik demir çıktığını anlatan Sadettin Bişi, “Kapı önüne zemin betonu atılırken kullanılan ince demir var. O demirle 7 katlı binanın döşemeleri yapılmış. Neredeyse çivi kalınlığındaydılar. Kepçeyle dokunduğumda döşeme olduğu gibi düştü” dedi. Yavuz Yılmaz da eski binaların özellikle bodrum katları, temelleri ve taşıyıcı sistemlerinde ciddi sorunlar olduğunu söyledi. </description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/gundem/7-katli-binadan-civi-gibi-demirler-cikti-4885555</link>
+      <dc:creator><![CDATA[Saliha Engin]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/23/830dd6e4-7-katli-binadan-civi-gibi-demirler-cikti.webp" />
+      <pubDate>Thu, 24 Dec 2026 04:00:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>Duruşma takibi tek ekrana indi</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/durusma-takibi-tek-ekrana-indi-4885557</guid>
+      <description>Adalet Bakanlığı, yargı işlemlerini kolaylaştırmak amacıyla Ulusal Yargı Ağı Bilişim Sistemi'ni (UYAP) yeniledi. </description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/gundem/durusma-takibi-tek-ekrana-indi-4885557</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/23/8013b3d3-durusma-takibi-tek-ekrana-indi.webp" />
+      <pubDate>Thu, 24 Dec 2026 04:00:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>Cinsiyet ameliyatı psikolojik yıkımı büyütüyor</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/cinsiyet-ameliyati-psikolojik-yikimi-buyutuyor-4885558</guid>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/gundem/cinsiyet-ameliyati-psikolojik-yikimi-buyutuyor-4885558</link>
+      <dc:creator><![CDATA[Merve Safa Akıntürk]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/23/9b3aac3d-cinsiyet-ameliyati-psikolojik-yikimi-buyutuyor.webp" />
+      <pubDate>Thu, 24 Dec 2026 04:00:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>Vucic’te tutuklama korkusu</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/vucicte-tutuklama-korkusu-4885581</guid>
+      <description>Sırbistan’da 25 Ekim genel seçimlerinin ardından ülke genelinde başlayan tutuklama furyasının, seçimde yenilgiye uğrayan eski Cumhurbaşkanı Aleksandar Vucic’in paniğe kapılmasına neden oldu. </description>
+      <category>Gündem</category>
+      <category>Politika ve Siyaset</category>
+      <link>https://www.yenisafak.com/gundem/vucicte-tutuklama-korkusu-4885581</link>
+      <dc:creator><![CDATA[Haber Merkezi]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/a5fd7404-vucicte-tutuklama-korkusu.webp" />
+      <pubDate>Thu, 24 Dec 2026 04:00:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>Paralar önce Bülbüllü’ye gidiyordu: Rüşvetin 
+21 duraklı rotası</title>
+      <guid isPermaLink="true">https://www.yenisafak.com/gundem/paralar-once-bulbulluye-gidiyordu-rusvetin-21-durakli-rotasi-4885584</guid>
+      <description>İmamoğlu’nun yargılandığı yolsuzluk davasında mütalaasını veren savcı, firari İbrahim Bülbüllü ile ilgili de tespitlerde bulundu: İETT ihaleleri karşılığında alınan rüşvet, dövize çevrildikten sonra Bülbüllü’ye geliyor, ondan Fatih Keleş’e ve ‘Sistem’e aktarılıyordu. Florya Başkanlık Konutu da bu anlamda örgütsel merkez olarak kullanıldı. </description>
+      <category>Gündem</category>
+      <category>Yerel Gündem</category>
+      <link>https://www.yenisafak.com/gundem/paralar-once-bulbulluye-gidiyordu-rusvetin-21-durakli-rotasi-4885584</link>
+      <dc:creator><![CDATA[Muhammed Vefa Yürekli]]></dc:creator>
+      <media:content medium="image" type="image/webp" url="https://img.piri.net/piri/ys/img/2026/12/24/8bdaf541-paralar-once-bulbulluye-gidiyordu-rusvetin-21.webp" />
+      <pubDate>Thu, 24 Dec 2026 04:00:00 +0300</pubDate>
+    </item>
+  </channel>
+</rss>

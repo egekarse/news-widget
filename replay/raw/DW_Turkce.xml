@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/modules/syndication/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dwsyn="http://rss.dw.com/syndication/dwsyn/">
+ <channel rdf:about="https://rss.dw.com/syndication/feeds/rss-tur-all.1495.rdf">
+  <description>Turkish Homepage</description>
+  <link>https://www.dw.com/s-655?maca=tur-rss-tur-all-1495-rdf</link>
+  <title>DW-WORLD´s Turkish Homepage</title>
+  <sy:updatePeriod>hourly</sy:updatePeriod>
+  <sy:updateFequency>4</sy:updateFequency>
+  <sy:updateBase>2002-05-01T00:00:00Z</sy:updateBase>
+  <dc:date>2026-12-24T12:05:11Z</dc:date>
+  <image rdf:resource="https://rss.dw.com/images/DW-L-RGB_whitebg.png"/>
+  <items>
+   <rdf:Seq>
+    <rdf:li rdf:resource="https://www.dw.com/tr/pakistan-da-cenaze-törenine-saldırı-27-ölü/a-80292048?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/gazeteci-tuğba-tekerek-hâkim-karşısında-savunmasında-ne-dedi/a-80291922?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-da-noel-ailelere-yönelik-göç-kılavuzu-tepki-çekti/a-80291591?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/rusya-ve-ukrayna-arasında-noel-ateşkesi-barışa-ilk-adım-mı/a-80291598?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-şiddet-hükümlüsü-afd-li-adalet-bakanlığında-işe-alındı/a-80291490?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/bir-haber-nedeniyle-tutuklanan-tuğba-tekerek-neyle-suçlanıyor/a-80283138?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/bm-tarihinde-bir-ilk-catherine-pollard-geçici-genel-sekreter-oldu/a-80290879?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/spacex-ukrayna-ordusunun-internet-hızını-düşürdüğünü-kabul-etti/a-80290672?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/alman-otomotiv-sektörü-elektrikli-araç-yarışında-geride-mi-kalıyor/a-80227790?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/trump-gündeme-getirdi-i̇srail-ordusu-suriye-den-çekilecek-mi/a-80289806?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/casusluk-davası-i̇mamoğlu-duruşmada-ne-söyledi/a-80275617?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/casusluk-davası-gazeteci-merdan-yanardağ-tahliye-edildi/a-80289549?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/i̇spanya-dan-eurovision-a-i̇srail-tepkisi-2027-de-de-yok/a-80289081?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/tesla-alman-robotik-şirketini-satın-alıyor/a-80288084?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/sırbistan-da-öğrenciler-başbakan-adaylarını-seçti-eski-mb-başkanı/a-80287892?maca=tur-rss-tur-all-1495-rdf"/>
+   </rdf:Seq>
+  </items>
+ </channel>
+ <image rdf:about="https://rss.dw.com/images/DW-L-RGB_whitebg.png">
+  <url>https://rss.dw.com/images/DW-L-RGB_whitebg.png</url>
+  <link>https://www.dw.com/s-655?maca=tur-rss-tur-all-1495-rdf</link>
+  <title>DW</title>
+  <description>News, Analysis and Service from Germany and Europe - in 30 Languages</description>
+ </image>
+ <item rdf:about="https://www.dw.com/tr/pakistan-da-cenaze-törenine-saldırı-27-ölü/a-80292048?maca=tur-rss-tur-all-1495-rdf">
+  <title>Pakistan&apos;da cenaze törenine saldırı: 27 ölü</title>
+  <link>https://www.dw.com/tr/pakistan-da-cenaze-törenine-saldırı-27-ölü/a-80292048?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Pakistan&apos;nın Afganistan sınırındaki eyaleti Hayber Pahtunhva&apos;da bir cenaze törenine düzenlenen intihar saldırısında en az 27 kişi öldü, 37 kişi de yaralandı.</description>
+  <dc:date>2026-12-24T11:46:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80292048</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/gazeteci-tuğba-tekerek-hâkim-karşısında-savunmasında-ne-dedi/a-80291922?maca=tur-rss-tur-all-1495-rdf">
+  <title>Gazeteci Tuğba Tekerek hâkim karşısında: Savunmasında ne dedi?</title>
+  <link>https://www.dw.com/tr/gazeteci-tuğba-tekerek-hâkim-karşısında-savunmasında-ne-dedi/a-80291922?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Tutuklu gazeteci Tuğba Tekerek ve KAOS GL yöneticilerinin arasında bulunduğu 17 sanık hâkim karşısına çıktı. Tekerek, bir haber nedeniyle yargılanmasının basın özgürlüğüne müdahale olduğunu söyledi.</description>
+  <dc:date>2026-12-24T11:20:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80291922</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/almanya-da-noel-ailelere-yönelik-göç-kılavuzu-tepki-çekti/a-80291591?maca=tur-rss-tur-all-1495-rdf">
+  <title>Almanya&apos;da Noel: Ailelere yönelik &quot;göç&quot; kılavuzu tepki çekti</title>
+  <link>https://www.dw.com/tr/almanya-da-noel-ailelere-yönelik-göç-kılavuzu-tepki-çekti/a-80291591?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya&apos;da Noel öncesi yayınlanan ailelere yönelik tartışma kılavuzu tepki çekti. BAMF&apos;ın paylaştığı rehber, göç meselesinin &quot;barışçıl&quot; şekilde tartışılmasını hedefliyordu.</description>
+  <dc:date>2026-12-24T10:08:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80291591</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/rusya-ve-ukrayna-arasında-noel-ateşkesi-barışa-ilk-adım-mı/a-80291598?maca=tur-rss-tur-all-1495-rdf">
+  <title>Rusya ve Ukrayna arasında Noel ateşkesi: Barışa ilk adım mı?</title>
+  <link>https://www.dw.com/tr/rusya-ve-ukrayna-arasında-noel-ateşkesi-barışa-ilk-adım-mı/a-80291598?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Rusya ile Ukrayna arasında Noel ateşkesi başladı. ABD arabuluculuğunda varılan anlaşma 48 saat geçerli olacak. Taraflar olası ihlallere karşı uyardı.</description>
+  <dc:date>2026-12-24T09:58:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80291598</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/almanya-şiddet-hükümlüsü-afd-li-adalet-bakanlığında-işe-alındı/a-80291490?maca=tur-rss-tur-all-1495-rdf">
+  <title>Almanya: Şiddet hükümlüsü AfD&apos;li Adalet Bakanlığında işe alındı</title>
+  <link>https://www.dw.com/tr/almanya-şiddet-hükümlüsü-afd-li-adalet-bakanlığında-işe-alındı/a-80291490?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya&apos;da Saksonya-Anhalt eyaletindeki AfD&apos;li Adalet Bakanı Bennet Brämer, şiddet suçundan hüküm giymiş bir kişiyi büro müdürü olarak işe aldı. Karar tepki çekti.</description>
+  <dc:date>2026-12-24T09:10:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80291490</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/bir-haber-nedeniyle-tutuklanan-tuğba-tekerek-neyle-suçlanıyor/a-80283138?maca=tur-rss-tur-all-1495-rdf">
+  <title>Bir haber nedeniyle tutuklanan Tuğba Tekerek neyle suçlanıyor?</title>
+  <link>https://www.dw.com/tr/bir-haber-nedeniyle-tutuklanan-tuğba-tekerek-neyle-suçlanıyor/a-80283138?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Tutuklu gazeteci Tuğba Tekerek ilk duruşmada hâkim karşısında. KAOS GL&apos;de yayımlanan bir haberinin suçlama konusu yapıldığı davada Tekerek hakkında üç ayrı suçtan 8 yıla kadar hapis cezası isteniyor.</description>
+  <dc:date>2026-12-24T08:37:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80283138</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/bm-tarihinde-bir-ilk-catherine-pollard-geçici-genel-sekreter-oldu/a-80290879?maca=tur-rss-tur-all-1495-rdf">
+  <title>BM tarihinde bir ilk: Catherine Pollard geçici genel sekreter oldu</title>
+  <link>https://www.dw.com/tr/bm-tarihinde-bir-ilk-catherine-pollard-geçici-genel-sekreter-oldu/a-80290879?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>BM Genel Kurulu, geçici genel sekreter olarak Catherine Pollard&apos;ın atanmasını onayladı. Pollard, geçici de olsa BM&apos;nin başına seçilen ilk kadın oldu.</description>
+  <dc:date>2026-12-24T07:51:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80290879</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/spacex-ukrayna-ordusunun-internet-hızını-düşürdüğünü-kabul-etti/a-80290672?maca=tur-rss-tur-all-1495-rdf">
+  <title>SpaceX Ukrayna ordusunun internet hızını düşürdüğünü kabul etti</title>
+  <link>https://www.dw.com/tr/spacex-ukrayna-ordusunun-internet-hızını-düşürdüğünü-kabul-etti/a-80290672?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Elon Musk&apos;ın şirketi SpaceX, izinsiz kullanımı gerekçe göstererek Ukrayna&apos;da internet hızını düşürdüğünü kabul etti. Bu hamle, Rusya karşısında Ukrayna savunmasını zayıflattı.</description>
+  <dc:date>2026-12-24T07:13:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80290672</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/alman-otomotiv-sektörü-elektrikli-araç-yarışında-geride-mi-kalıyor/a-80227790?maca=tur-rss-tur-all-1495-rdf">
+  <title>Alman otomotiv sektörü elektrikli araç yarışında geride mi kalıyor?</title>
+  <link>https://www.dw.com/tr/alman-otomotiv-sektörü-elektrikli-araç-yarışında-geride-mi-kalıyor/a-80227790?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Elektrikli otomobile talep artarken Alman otomotiv sektörü küresel rekabette geride kalma riskiyle karşı karşıya. Peki Almanya geleceğin otomotiv sektöründe nasıl söz sahibi olabilir?</description>
+  <dc:date>2026-12-24T05:09:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80227790</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/trump-gündeme-getirdi-i̇srail-ordusu-suriye-den-çekilecek-mi/a-80289806?maca=tur-rss-tur-all-1495-rdf">
+  <title>Trump gündeme getirdi: İsrail ordusu Suriye&apos;den çekilecek mi?</title>
+  <link>https://www.dw.com/tr/trump-gündeme-getirdi-i̇srail-ordusu-suriye-den-çekilecek-mi/a-80289806?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>ABD Başkanı Trump, Esad&apos;ın devrilmesinden sonra Suriye&apos;de askeri kontrolünü genişleten İsrail&apos;in bu bölgeleri Şam&apos;a devredeceğini söyledi. İsrail&apos;den ise &quot;şu anda mümkün değil&quot; yanıtı geldi.</description>
+  <dc:date>2026-12-23T18:42:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80289806</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/casusluk-davası-i̇mamoğlu-duruşmada-ne-söyledi/a-80275617?maca=tur-rss-tur-all-1495-rdf">
+  <title>Casusluk davası: İmamoğlu duruşmada ne söyledi?</title>
+  <link>https://www.dw.com/tr/casusluk-davası-i̇mamoğlu-duruşmada-ne-söyledi/a-80275617?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Ekrem İmamoğlu hakkındaki casusluk davasında dördüncü duruşma yapıldı. Peki suçlamalara MİT ne dedi? İmamoğlu savunmasında ne söyledi?</description>
+  <dc:date>2026-12-23T17:04:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80275617</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/casusluk-davası-gazeteci-merdan-yanardağ-tahliye-edildi/a-80289549?maca=tur-rss-tur-all-1495-rdf">
+  <title>Casusluk davası: Gazeteci Merdan Yanardağ tahliye edildi</title>
+  <link>https://www.dw.com/tr/casusluk-davası-gazeteci-merdan-yanardağ-tahliye-edildi/a-80289549?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Ekrem İmamoğlu ile birlikte siyasi casusluk suçlamasıyla yargılanan gazeteci Merdan Yanardağ ev hapsiyle tahliye edildi.</description>
+  <dc:date>2026-12-23T16:56:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80289549</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/i̇spanya-dan-eurovision-a-i̇srail-tepkisi-2027-de-de-yok/a-80289081?maca=tur-rss-tur-all-1495-rdf">
+  <title>İspanya&apos;dan Eurovision&apos;a İsrail tepkisi: 2027&apos;de de yok</title>
+  <link>https://www.dw.com/tr/i̇spanya-dan-eurovision-a-i̇srail-tepkisi-2027-de-de-yok/a-80289081?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Bu yıl İsrail&apos;in yarışmasına izin verildiği için Eurovision Şarkı Yarışması&apos;nı boykot eden İspanya, aynı nedenden dolayı 2027&apos;de de yarışmaya katılmayacağını duyurdu.</description>
+  <dc:date>2026-12-23T16:23:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80289081</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/tesla-alman-robotik-şirketini-satın-alıyor/a-80288084?maca=tur-rss-tur-all-1495-rdf">
+  <title>Tesla Alman robotik şirketini satın alıyor</title>
+  <link>https://www.dw.com/tr/tesla-alman-robotik-şirketini-satın-alıyor/a-80288084?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>ABD&apos;li otomobil üreticisi Tesla&apos;nın Alman robotik uzmanı Emag&apos;ı satın almak için Federal Rekabet Kurumu&apos;na yaptığı başvuruya olumlu yanıt geldi. Tesla daha önce de bünyesine orta ölçekli bir Alman şirketini katmıştı.</description>
+  <dc:date>2026-12-23T14:22:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80288084</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/sırbistan-da-öğrenciler-başbakan-adaylarını-seçti-eski-mb-başkanı/a-80287892?maca=tur-rss-tur-all-1495-rdf">
+  <title>Sırbistan&apos;da öğrenciler başbakan adaylarını seçti: Eski MB Başkanı</title>
+  <link>https://www.dw.com/tr/sırbistan-da-öğrenciler-başbakan-adaylarını-seçti-eski-mb-başkanı/a-80287892?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Sırbistan&apos;da seçimleri kazanarak Vucic&apos;i koltuğundan indiren Öğrenci Hareketi, başbakan adayını belirledi: 59 yaşındaki ekonomi profesörü Şoşkiç. Profesör geçmişte Merkez Bankası Başkanlığı görevini yürütmüştü.</description>
+  <dc:date>2026-12-23T14:03:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80287892</dwsyn:contentID>
+ </item>
+</rdf:RDF>

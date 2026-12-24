@@ -1,0 +1,19 @@
+HTTP/2 200 
+content-type: application/xml
+content-length: 154104
+server: AmazonS3
+last-modified: Thu, 24 Dec 2026 12:00:21 GMT
+x-amz-server-side-encryption: AES256
+x-amz-meta-uploaded-by: TMD-FHM
+x-amz-meta-upload-date: 2026-12-24 12:00:19 UTC
+x-amz-meta-website-id: c0fbbd0d-b4cb-4e5b-b516-9993b9e506c3
+accept-ranges: bytes
+date: Thu, 24 Dec 2026 12:07:06 GMT
+cache-control: public, max-age=10, must-revalidate
+etag: "1abf219dd0bdb5de6307173e247f8e1c"
+x-cache: RefreshHit from cloudfront
+via: 1.1 fded8b49fcc65d5ae3d3124e2f0271aa.cloudfront.net (CloudFront)
+x-amz-cf-pop: ORD58-P17
+alt-svc: h3=":443"; ma=86400
+x-amz-cf-id: _rZ2pKJZfy853djuPuiGGyyuLTUDBluuLTSyhPzYSkmqLTg8vMjy2A==
+

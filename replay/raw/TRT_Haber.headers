@@ -1,0 +1,17 @@
+HTTP/2 200 
+server: nginx
+date: Thu, 24 Dec 2026 12:06:55 GMT
+content-type: text/xml; charset:utf-8;;charset=UTF-8
+pragma: public
+cache-control: max-age=60
+expires: Thu, 24 Dec 2026 12:07:55 GMT
+cache-control: must-revalidate, proxy-revalidate
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+strict-transport-security: max-age=31536000
+x-content-type-options: nosniff
+x-download-options: noopen
+referrer-policy: strict-origin-when-cross-origin
+x-cache: HIT
+x-node: rss
+

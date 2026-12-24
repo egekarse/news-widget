@@ -1,0 +1,27 @@
+HTTP/2 200 
+date: Thu, 24 Dec 2026 12:06:57 GMT
+content-type: application/xml
+content-length: 35885
+age: 0
+via: HTTP/2.0 Merlin CDN
+etag: "KXADCFAPHHKNULURN"
+vary: Accept-Encoding
+x-main-sys: main-29
+x-sub-sys: sub-85f9fd4cc6-l6d4v
+cbglayer: PF
+x-frame-options: SAMEORIGIN
+content-security-policy: frame-ancestors 'self' https://*.gleams.dev
+content-security-policy: frame-ancestors 'self' https://*.gleams.dev
+x-frame-options: SAMEORIGIN
+x-cache-sys: UFYrWV12
+x-l1-cache: STALE
+x-l1-cache-time: Thu, 24 Dec 2026 12:00:56 GMT
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+x-midtier: de-fra-lea-s02
+x-cache-status: EXPIRED
+x-edge: us-vga-ovc-s04
+server: MerlinCDN
+allow: GET, HEAD, OPTIONS, POST
+cache-control: max-age=60
+accept-ranges: bytes
+

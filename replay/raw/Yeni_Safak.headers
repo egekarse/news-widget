@@ -1,0 +1,25 @@
+HTTP/2 301 
+date: Thu, 24 Dec 2026 12:07:03 GMT
+content-type: text/html; charset=UTF-8
+location: https://www.yenisafak.com/rss?category=gundem
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=1ibqZACx9pfLfFJ6n%2FwSU2lpO%2BPqP%2BwawRormTu4OT37rEg9cBVUPRJpJGW573w7v%2Fjd%2B6FXcZWXD2QRLWYwB8uXOdYuWm6yckOSSOT%2B1CqFKhb931bDUnSNWd5uoldJltMW"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a6ef7bc5ea424cbd-MSP
+
+HTTP/2 200 
+date: Thu, 24 Dec 2026 12:07:03 GMT
+content-type: application/xml; charset=utf-8
+content-length: 70213
+server: cloudflare
+age: 0
+cache-control: public, max-age=60
+vary: x-site-id
+x-robots-tag: noindex
+accept-ranges: bytes
+last-modified: Thu, 24 Dec 2026 12:07:03 GMT
+cf-cache-status: EXPIRED
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=4EcjpB7OMLFjHWW%2FM8YVY0LGSh5Ly7GeDhtHKEHChWz%2FyCdFE5TIce%2BMgVvZMNBDBBKSb%2Fbi5ejc%2BbixITSGi7bjCmgHn7Z%2FdBRiayZRaWFAaP8alR1HgwLXo7PdPosJ995C"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+cf-ray: a6ef7bc5fa514cbd-MSP
+

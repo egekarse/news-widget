@@ -1,0 +1,30 @@
+HTTP/2 301 
+date: Thu, 24 Dec 2026 12:07:06 GMT
+content-type: text/html; charset=UTF-8
+location: https://bianet.org/bianet.rss
+strict-transport-security: max-age=15552000; includeSubDomains
+server: cloudflare
+cf-ray: a6ef7bdb7bd71425-MSP
+
+HTTP/2 301 
+date: Thu, 24 Dec 2026 12:07:07 GMT
+content-length: 0
+server: cloudflare
+location: /rss/bianet
+vary: accept-encoding
+cf-cache-status: HIT
+strict-transport-security: max-age=15552000; includeSubDomains
+cf-ray: a6ef7bdc0fc1a1dd-MSP
+
+HTTP/2 200 
+date: Thu, 24 Dec 2026 12:07:07 GMT
+content-type: text/xml; charset=utf-8
+server: cloudflare
+vary: Accept-Encoding
+x-xml-minification-powered-by: WebMarkupMin
+strict-transport-security: max-age=15552000; includeSubDomains
+age: 494
+last-modified: Thu, 24 Dec 2026 12:00:53 GMT
+cf-cache-status: HIT
+cf-ray: a6ef7bdcf8c1a1dd-MSP
+

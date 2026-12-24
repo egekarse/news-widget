@@ -1,0 +1,18 @@
+HTTP/2 200 
+date: Thu, 24 Dec 2026 12:07:06 GMT
+content-type: text/xml; charset=utf-8
+x-xml-minification-powered-by: WebMarkupMin
+server: cloudflare
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=dgljGeTEXgIgwuncAM0Vu73Awqo6O1ZxEpp%2FGzVST2cFWoahvoXJFuhnSQa4%2FMUtlovqSsghup5v68EFlTYoEfdrvO58O%2FqzDWIXtRFKH%2B%2Fl6v8tGzeBfHLnZnrA5%2B8G"}]}
+vary: Accept-Encoding
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+permissions-policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+referrer-policy: strict-origin-when-cross-origin
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+age: 180
+last-modified: Thu, 24 Dec 2026 12:04:48 GMT
+cf-cache-status: HIT
+strict-transport-security: max-age=15552000; includeSubDomains
+cf-ray: a6ef7bda9d2f1ee8-MSP
+

@@ -1,0 +1,53 @@
+HTTP/2 301 
+date: Thu, 24 Dec 2026 12:07:05 GMT
+content-type: text/html; charset=utf-8
+location: /rss/tum-haberler.xml
+set-cookie: XSRF-TOKEN=eyJpdiI6ImQ0aEhBb0VMSzBDME55bDhxTFVXVmc9PSIsInZhbHVlIjoiK0R3WDdWbTJmalQ5UjdSSjZmWHBMeWVtS3Arc2ZkTnhVeTIxTllNNGpZV2ZibEtXYXBESGpYcEcvRHNoZnNuaUpPT256S2RVd1NGYVQ0aWFOc2JNMTNrcDlEWG1EWXRhVW9RQTlFU2RXdlVIcHV6eFdWenJvZ2w1NFlIR3poaG8iLCJtYWMiOiJkNzU1NTZjNzdlZGY1ODA4NmVmOTZhMDI4MDdkMWI3MmU0ZDc5NjVlMzFkNDE3ZWY1MGRjNTEyM2NjM2FmYTE3IiwidGFnIjoiIn0%3D; expires=Thu, 24 Dec 2026 14:05:55 GMT; Max-Age=7200; path=/; samesite=lax
+set-cookie: bloomberght_session=eyJpdiI6ImRmZUJiOGhNZUJQVG1qdERZSVhwT1E9PSIsInZhbHVlIjoiRGxFSk1mMWFnV2EvajRjMHE5THkyWXBxc0dtV2ZqL01QTXlrOFZkek44bHB2ajh3MHVyWjNuZ0VFTFJEMkdTc1RXRldYSm52alllZHhnTU5OVE9oeXpiMUR6R21uM3NVVWFlbEkzN3VFcjVWNk1VZVRQb3dNTklvVGJrZEowb2EiLCJtYWMiOiIxMDkzYzY3ZjUxOTkyNzA5MDVhNmRmZmZiOTdkZDQzOGU0YzExNWE5OWVjMmZlNzZiMjliMDUzYWJjMGIxYmI0IiwidGFnIjoiIn0%3D; expires=Thu, 24 Dec 2026 14:05:55 GMT; Max-Age=7200; path=/; httponly; samesite=lax
+x-main-sys: main-16
+x-sub-sys: sub-5bc758496c-crscd
+cbglayer: PF
+content-security-policy: frame-ancestors 'self' https://*.gleams.dev
+x-frame-options: SAMEORIGIN
+x-cache-sys: SJBG7I03
+x-l1-cache: MISS
+x-l1-cache-time: Thu, 24 Dec 2026 12:05:55 GMT
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+x-midtier: de-fra-dp-s05
+x-cache-status: STALE
+via: HTTP/2.0 Merlin CDN
+age: 70
+x-edge: us-vga-ovc-s05
+server: MerlinCDN
+allow: GET, HEAD, OPTIONS, POST
+cache-control: max-age=30
+
+HTTP/2 200 
+date: Thu, 24 Dec 2026 12:07:05 GMT
+content-type: application/xml; charset=UTF-8
+content-length: 53872
+age: 75
+via: HTTP/2.0 Merlin CDN
+etag: "KXADCFAPHHXNKQLTN"
+vary: Accept-Encoding
+x-main-sys: main-19
+x-sub-sys: sub-5bc758496c-8b2rq
+cbglayer: PF
+content-security-policy: frame-ancestors 'self' https://*.gleams.dev
+x-frame-options: SAMEORIGIN
+x-cache-sys: YN4EHm10
+x-l1-cache: HIT
+x-l1-cache-time: Thu, 24 Dec 2026 12:05:03 GMT
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+x-midtier: de-fra-lea-s02
+x-cache-status: STALE
+x-edge: us-vga-ovc-s05
+server: MerlinCDN
+allow: GET, HEAD, OPTIONS, POST
+cache-control: max-age=30
+accept-ranges: bytes
+
