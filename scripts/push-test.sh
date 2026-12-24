@@ -1,0 +1,49 @@
+#!/bin/bash
+# Hands the app the messages the server would send, the way Google Play services does, and checks what shows.
+# Nothing is sent through Firebase: root on the emulator delivers the broadcast itself.
+set -x
+PKG=com.ege.newswidget
+mkdir -p shots
+adb root; sleep 5; adb wait-for-device
+timeout 120 adb install -r gozet.apk || exit 1
+sleep 20
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+adb shell run-as $PKG mkdir -p no_backup
+adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate
+adb logcat -c
+timeout 60 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
+sleep 40
+adb logcat -d | grep -iE "ServerPush|FirebaseMessaging|FATAL" | tail -20
+
+push() { # id, line, then "title|source" rows
+  python3 - "$@" > /tmp/push.sh <<'PY'
+import sys, time, shlex
+i, line, *rows = sys.argv[1:]
+now = int(time.time())
+a = "\n".join(f"{t}\thttps://www.example.com/{i}/{n}\t{s}\t{now - 90}" for n, (t, s) in enumerate(r.rsplit("|", 1) for r in rows))
+data = {"v": "1", "id": i, "r": "TURKIYE", "c": "general", "t": str(now * 1000), "n": "6", "f": "0", "l": line, "a": a}
+print("am broadcast -n com.ege.newswidget/com.google.firebase.iid.FirebaseInstanceIdReceiver -a com.google.android.c2dm.intent.RECEIVE "
+      "--include-stopped-packages --es google.message_id m-" + i + str(now) + " --es from /topics/test " + " ".join(f"--es {k} {shlex.quote(v)}" for k, v in data.items()))
+PY
+  adb push /tmp/push.sh /data/local/tmp/push.sh >/dev/null && adb shell sh /data/local/tmp/push.sh
+}
+shown() { adb shell dumpsys notification --noredact | grep -c "android.text=.*$1"; }
+expect() { # words, how many, what for
+  local n; n=$(shown "$1"); echo "CHECK $3: $n (expected $2)"; [ "$n" = "$2" ] || { adb logcat -d | tail -80; exit 1; }
+}
+
+# The app is not running, as on a phone in a pocket.
+adb shell input keyevent 3; sleep 2; adb shell 'kill -9 $(pidof com.ege.newswidget)'; sleep 2; adb shell pidof $PKG && echo "still running"
+S=$(date +%s%N)
+push s1 "Deneme Bakanlığı kuzey hattındaki tüm uçuşları durdurdu" "Deneme Bakanlığı kuzey hattındaki tüm uçuşları durdurdu|Kaynak Bir" "Kuzey hattında uçuşlar durduruldu|Kaynak İki" "SON DAKİKA | Bakanlık kuzey hattı uçuşlarını durdurdu|Kaynak Üç"
+for i in $(seq 1 40); do [ "$(shown "kuzey hattındaki")" = 1 ] && break; sleep 0.5; done
+echo "Shown after $(( ($(date +%s%N) - S) / 1000000 )) ms, from a cold start"
+expect "kuzey hattındaki" 1 "a server alert shows"
+adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > shots/push.png; adb shell cmd statusbar collapse
+# The same story again, worded differently, as the phone's own check might find it.
+push s2 "Kuzey hattındaki uçuşlar Deneme Bakanlığı kararıyla durduruldu" "Kuzey hattındaki uçuşlar Deneme Bakanlığı kararıyla durduruldu|Kaynak Dört" "Bakanlık kuzey hattında uçuşları durdurdu|Kaynak Beş" "Tüm kuzey hattı uçuşları durduruldu|Kaynak Bir"
+sleep 6; expect "kararıyla durduruldu" 0 "the same story does not show twice"
+push s3 "Güney limanında gemi seferleri fırtına nedeniyle iptal edildi" "Güney limanında gemi seferleri fırtına nedeniyle iptal edildi|Kaynak Bir" "Fırtına: güney limanı gemi seferleri iptal|Kaynak İki" "Gemi seferleri güney limanında iptal|Kaynak Üç"
+sleep 6; expect "Güney limanında" 1 "another story still shows"
+adb logcat -d | grep "FATAL EXCEPTION" -A8 && exit 1
+echo "CHECK all passed"

@@ -16,7 +16,8 @@ object Rss {
     )
 
     fun date(s: String): Long {
-        val t = s.trim()
+        // Hürriyet and Milliyet end their dates with a bare Z.
+        val t = s.trim().replace(Regex("\\s+Z$"), " GMT")
         if (t.isEmpty()) return 0L
         if (t.getOrNull(4) == '-' && t.getOrNull(10) == 'T') runCatching { return java.time.Instant.parse(t).toEpochMilli() }
         for (f in formats) runCatching { return SimpleDateFormat(f, Locale.US).apply { isLenient = false }.parse(t)!!.time }
@@ -24,6 +25,13 @@ object Rss {
     }
 
     private fun Element.child(name: String) = children().firstOrNull { it.tagName() == name }
+
+    /** CNN Türk labels Türkiye's time as GMT, which puts its news three hours ahead. A feed can't report the future. */
+    fun corrected(list: List<Article>, now: Long): List<Article> {
+        val ahead = 3 * 3_600_000L
+        val newest = list.maxOfOrNull { it.time } ?: return list
+        return if (newest > now + 15 * 60_000L && newest - ahead <= now + 15 * 60_000L) list.map { if (it.time == 0L) it else it.copy(time = it.time - ahead) } else list
+    }
 
     fun parse(xml: String, google: Boolean, limit: Int): List<Article> {
         val doc = Jsoup.parse(normalizeFeedXml(xml.trimStart()), "", Parser.xmlParser())
@@ -38,7 +46,8 @@ object Rss {
             val source = e.child("source")
             val src = flat(source?.wholeText().orEmpty())
             val title = flat(e.child("title")?.wholeText().orEmpty())
-            val link = e.child("link")?.wholeText().orEmpty().trim()
+            // Milliyet gives the address only as an Atom link.
+            val link = e.child("link")?.wholeText().orEmpty().trim().ifEmpty { e.child("atom:link")?.attr("href").orEmpty().trim() }
             if (title.isBlank() || link.isBlank()) null
             else Article(if (google) unsigned(title, src) else title, link, src,
                 date((e.child("pubDate") ?: e.child("dc:date"))?.text().orEmpty()),

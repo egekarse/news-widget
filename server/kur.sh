@@ -8,7 +8,7 @@ IMAGE=$R-docker.pkg.dev/$P/gozet/$S:$(git rev-parse --short HEAD)
 gcloud config set project $P -q
 
 echo "1/6 Hizmetler açılıyor"
-gcloud services enable run.googleapis.com cloudscheduler.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com storage.googleapis.com
+gcloud services enable run.googleapis.com cloudscheduler.googleapis.com artifactregistry.googleapis.com storage.googleapis.com iam.googleapis.com
 
 echo "2/6 Yalnızca bu iş için iki kimlik"
 gcloud iam service-accounts describe $RUN >/dev/null 2>&1 || gcloud iam service-accounts create ${RUN%%@*} --display-name "Gözet son dakika sunucusu"
@@ -19,11 +19,13 @@ echo "3/6 Hafıza dosyası için kapalı bir kova"
 gcloud storage buckets describe gs://$B >/dev/null 2>&1 || gcloud storage buckets create gs://$B --location $R --uniform-bucket-level-access --public-access-prevention --soft-delete-duration 0
 gcloud storage buckets add-iam-policy-binding gs://$B --member serviceAccount:$RUN --role roles/storage.objectUser >/dev/null
 
-echo "4/6 Program derleniyor"
+echo "4/6 Program Cloud Shell içinde derleniyor (testleriyle birlikte)"
 gcloud artifacts repositories describe gozet --location $R >/dev/null 2>&1 || gcloud artifacts repositories create gozet --location $R --repository-format docker
 echo '[{"name":"son-ikisi-kalsin","action":{"type":"Keep"},"mostRecentVersions":{"keepCount":2}},{"name":"eskileri-sil","action":{"type":"Delete"},"condition":{"olderThan":"1d"}}]' > /tmp/temizlik.json
 gcloud artifacts repositories set-cleanup-policies gozet --location $R --policy /tmp/temizlik.json --no-dry-run >/dev/null
-gcloud builds submit --config server/cloudbuild.yaml --substitutions _IMAGE=$IMAGE .
+gcloud auth configure-docker $R-docker.pkg.dev -q
+docker build -f server/Dockerfile -t $IMAGE .
+docker push -q $IMAGE
 
 echo "5/6 Servis kuruluyor (dinleme modu)"
 gcloud run deploy $S --image $IMAGE --region $R --service-account $RUN --no-allow-unauthenticated --ingress internal \

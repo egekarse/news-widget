@@ -1,0 +1,6 @@
+# server/Dockerfile needs only the app's Kotlin files and server/.
+*
+!app/src/main/java
+!server
+server/build
+server/.gradle

@@ -22,6 +22,7 @@ class Source(val name: String, val url: String, val scope: String? = null) {
     @Volatile var failures = 0
     @Volatile var status = 0
     @Volatile var articles = emptyList<Article>()
+    @Volatile var error = ""
     var asked = 0; var unchanged = 0; var bytes = 0L; var slowest = 0L; var newest = 0L
 
     fun due(now: Long) = now >= next
@@ -63,7 +64,7 @@ class Sources(val top: Source, val outlets: List<Source>, private val deadline: 
         val due = (listOf(top) + outlets).filter { it.due(now) }
         val jobs = due.map { s -> CompletableFuture.runAsync({ load(s, now) }, executor).orTimeout(deadline, TimeUnit.MILLISECONDS) }
         due.zip(jobs).forEach { (s, job) ->
-            try { job.join() } catch (_: Exception) { s.failed(now, 0, 0) }
+            try { job.join() } catch (e: Exception) { s.error = (e.cause ?: e).toString().take(200); s.failed(now, 0, 0) }
         }
         return due.size
     }
@@ -92,7 +93,7 @@ class Sources(val top: Source, val outlets: List<Source>, private val deadline: 
                 if (hash == s.hash) s.unchanged++ else {
                     val list = Rss.parse(text(raw, r.headers().firstValue("content-type").orElse("")), s.google, if (s.google) 100 else 60)
                     check(list.isNotEmpty()) { "empty feed" }
-                    s.articles = list.filter { s.scope == null || it.fromSite(s.scope) }
+                    s.articles = Rss.corrected(list, now).filter { s.scope == null || it.fromSite(s.scope) }
                         .map { if (s === top) it else it.copy(source = s.name) }
                         .filter { it.time in (now - 72 * Source.HOUR)..(now + 15 * Source.MINUTE) }.take(if (s === top) 100 else 50)
                     s.hash = hash

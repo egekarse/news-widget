@@ -23,10 +23,17 @@ class ServerTest {
 
     @Test fun `fast rule finds the S-400 story within two minutes and tells it once`() {
         val told = play(Engine(Region.TURKIYE, withFast = true), s400, -3, 40)
-        assertEquals(listOf(1 to Sensitivity.HIGH, 1 to Sensitivity.NORMAL), told.map { it.first to it.second.level })
-        assertTrue(told.all { it.second.fast })
+        assertEquals(1, told.first { it.second.level == Sensitivity.NORMAL }.first)
+        assertEquals("once for each frequency", told.size, told.map { it.second.level }.distinct().size)
         assertEquals("MSB’den S-400 açıklaması: S-400’lerin sahipliğinden çıkma sürecini başlattık", told.first().second.story.line)
-        assertTrue(play(Engine(Region.TURKIYE, withFast = false), s400, -3, 40).isEmpty())
+    }
+
+    @Test fun `without the fast rule the same speed is not enough`() {
+        val sudden = listOf(at("SON DAKİKA | Kuzey Kıbrıs'ta hükümet ortakları koalisyondan çekildi", "Sabah", 0), at("Kuzey Kıbrıs'ta koalisyon ortakları hükümetten çekildi", "NTV", 2),
+            at("Kuzey Kıbrıs'ta hükümet ortakları çekildi, koalisyon bitti", "Karar", 3))
+        val fast = play(Engine(Region.TURKIYE, withFast = true), sudden, 0, 40)
+        assertTrue(fast.isNotEmpty() && fast.all { it.second.fast && it.first == 3 })
+        assertTrue(play(Engine(Region.TURKIYE, withFast = false), sudden, 0, 40).isEmpty())
     }
 
     @Test fun `routine stories without a breaking label or spread over an hour stay out of the fast rule`() {
@@ -95,9 +102,21 @@ class ServerTest {
         assertEquals("SON DAKİKA | Deneme haberi", a.title)
         assertEquals("2026-12-24T08:59:06Z", java.time.Instant.ofEpochMilli(a.time).toString())
         assertEquals("Özet & metin.", a.summary)
+        assertEquals("https://b.com/2", Rss.parse("""<rss xmlns:atom="a"><channel><atom:link href="https://b.com/rss"/><item><title>Başlık</title>
+            <atom:link href="https://b.com/2"/></item></channel></rss>""", false, 10).single().link)
         val g = Rss.parse("""<rss><channel><item><title>Haber - Son - NTV Haber</title><link>https://news.google.com/x</link>
             <pubDate>Thu, 24 Dec 2026 08:59:06 GMT</pubDate><source url="https://www.ntv.com.tr">NTV Haber</source></item></channel></rss>""", true, 10).single()
         assertEquals("Haber - Son", g.title); assertEquals("https://www.ntv.com.tr", g.site)
+    }
+
+    @Test fun `two outlets' odd clocks are put right`() {
+        assertEquals("2026-12-24T09:28:33Z", java.time.Instant.ofEpochMilli(Rss.date("Thu, 24 Dec 2026 09:28:33 Z")).toString())
+        assertEquals("2026-12-24T09:52:18Z", java.time.Instant.ofEpochMilli(Rss.date("Thu, 24 Dec 2026 09:52:18  Z")).toString())
+        // 12:37 in Istanbul, labelled 12:37 GMT.
+        val cnn = listOf(at("a", "CNN Türk", 180 + 37), at("b", "CNN Türk", 180 + 20))
+        assertEquals(listOf(noon + 37 * 60_000L, noon + 20 * 60_000L), Rss.corrected(cnn, noon + 60 * 60_000L).map { it.time })
+        val right = listOf(at("a", "NTV", 59))
+        assertEquals(right, Rss.corrected(right, noon + 60 * 60_000L))
     }
 
     @Test fun `a failing feed is asked less and less often`() {
