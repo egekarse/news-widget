@@ -132,6 +132,12 @@ internal object AlertPriority {
         if (settings.singleBreaking && count == 1 && Gundem.sourceCount(group) == 1 &&
             confirmed.any { Breaking.isMarked(it.title) && now - it.time <= 40 * 60_000L }) return confirmed
 
+        // An official announcement that three outlets carry within half an hour needn't wait for Google's front page.
+        // A long or labelled headline still counts as one of the three; the alert uses a usable one.
+        val announced = group.filter { official(it.title) && now - it.time in 0..30 * 60_000L && Gundem.sourceKey(it).isNotEmpty() }
+        if (Gundem.sourceCount(announced) >= 3 && reports.any { it in announced } &&
+            announced.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 2)
+            return reports.filter { it in announced } + announced.filterNot { it in reports }
         // Broader events need front-page placement, breadth and more than one wire headline.
         val required = when (settings.sensitivity) {
             Sensitivity.LOW -> threshold
@@ -139,12 +145,6 @@ internal object AlertPriority {
             Sensitivity.HIGH -> 2
         }
         if (Gundem.sourceCount(reports) < required) return emptyList()
-        // An official announcement that three outlets carry within half an hour needn't wait for Google's front page.
-        // A long or labelled headline still counts as one of the three; the alert uses a usable one.
-        val announced = group.filter { official(it.title) && now - it.time in 0..30 * 60_000L && Gundem.sourceKey(it).isNotEmpty() }
-        if (Gundem.sourceCount(announced) >= 3 && reports.any { it in announced } &&
-            announced.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 2)
-            return reports.filter { it in announced } + announced.filterNot { it in reports }
         // A late Google News edition should not block independent urgent reports.
         val leading = reports.any { it.link in front }
         if (!leading && (settings.sensitivity == Sensitivity.LOW ||
