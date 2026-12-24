@@ -19,3 +19,11 @@ Changes made on `main` for Android that the iPhone version (branch `ios/gozet`) 
 - Followed words (alertWords): the followed-words screen and alerts for followed stories skip the category filter. Muted sources and muted words still hide them. Android: `AppSettings.allows`, `showsStory`, `FeedView(followed = true)`.
 - Reader pictures: one picture per image even when the page carries it in several sizes. Key = host + path without size folders (`w_600`, `1200x800`, `thumbs`…) + file name without size suffixes (`-300x200`, `@2x`, `-scaled`) and without query. Android: `ArticleText.imageKey`, `withLead`.
 - Widget: gathers three times the headline count, then keeps the first headline of each story (`Feeds.onePerStory`, same clustering as the feed).
+
+## Dec 24: Günün Özeti picks and official announcements (branch fix/digest-selection)
+- Digest and Öne çıkanlar: no line in another language than the edition's (`Gundem.foreign`: two or more English function words and no Turkish ones). iOS already drops English titles in Feeds.swift.
+- Teasers count as vague: a clause starting with "İşte", "tek tek açıkladı/anlattı/sıraladı", "kimsenin bilmediği", "bilinmeyen detay". iOS `Gundem.vague` still has only "işte (o|detaylar)".
+- Three different subjects: a line that shares two or more key words with a picked line is skipped, unless each names places or people the other doesn't (Van and İzmir earthquakes). iOS takes the top three Gündem stories with no such check.
+- A story is new since the last digest by when it first appeared, not by a later reprint.
+- Breaking: an announcement by MSB, Dışişleri, Cumhurbaşkanlığı, İletişim Başkanlığı or Genelkurmay ("açıkladı", "duyurdu", "açıklama", or a colon after the name) alerts once three outlets carry it within 30 minutes, without Google's front page. Weekly-briefing words (etkisiz, terörist, haftalık, gözaltı…) don't count. Long or labelled headlines count toward the three. iOS has no such rule.
+- Widget: English headlines dropped in the Türkiye widget.

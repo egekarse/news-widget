@@ -96,6 +96,14 @@ internal object AlertPriority {
 
     fun local(title: String) = localWords.containsMatchIn(Breaking.norm(title))
 
+    // A state body's own announcement ("MSB açıkladı: ...", "Dışişleri'nden açıklama"), not the weekly routine briefing.
+    private val officialWords = Regex(
+        """(?<!\p{L})(?:msb|milli savunma bakanlığı|dışişleri(?: bakanlığı)?|cumhurbaşkanlığı|iletişim başkanlığı|genelkurmay)""" +
+            """(?:'|’)?(?:dan|den|tan|ten|nın|nin|ın|in|ı|i)?(?!\p{L}).{0,40}?(?:açıkladı|duyurdu|açıklama|:)"""
+    )
+    private val routine = Regex("""etkisiz|haftalık|basın bilgilendirme|terörist|kaçak|yakalandı|gözaltı|tatbikat|anma|taziye|kutlama|tebrik""")
+    fun official(title: String) = Breaking.norm(title).let { officialWords.containsMatchIn(it) && !routine.containsMatchIn(it) }
+
     /** A nationwide outage or a market crash is news, unlike the daily outage notices and market openings. */
     private val beyondFiller = Regex("""(?:türkiye|ülke) genelinde|ülke çapında|devre kesici|sert düş|çöktü""")
     fun overridesFiller(title: String) = beyondFiller.containsMatchIn(Breaking.norm(title))
@@ -127,6 +135,12 @@ internal object AlertPriority {
         if (settings.singleBreaking && count == 1 && Gundem.sourceCount(group) == 1 &&
             confirmed.any { Breaking.isMarked(it.title) && now - it.time <= 40 * 60_000L }) return confirmed
 
+        // An official announcement that three outlets carry within half an hour needn't wait for Google's front page.
+        // A long or labelled headline still counts as one of the three; the alert uses a usable one.
+        val announced = group.filter { official(it.title) && now - it.time in 0..30 * 60_000L && Gundem.sourceKey(it).isNotEmpty() }
+        if (Gundem.sourceCount(announced) >= 3 && reports.any { it in announced } &&
+            announced.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 2)
+            return reports.filter { it in announced } + announced.filterNot { it in reports }
         // Broader events need front-page placement, breadth and more than one wire headline.
         val required = when (settings.sensitivity) {
             Sensitivity.LOW -> threshold

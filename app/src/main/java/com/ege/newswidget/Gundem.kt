@@ -58,7 +58,22 @@ object Gundem {
         RegexOption.IGNORE_CASE,
     )
 
-    fun vague(title: String) = title.length > 110 || bait.containsMatchIn(title) || indirect.containsMatchIn(title) || title.endsWith("?")
+    // Service and teaser pieces: "...: İşte 2027 tutarları", "269 kalemi tek tek açıkladı", "kimsenin bilmediği detay".
+    private val teaser = Regex("""(?:^|[:!.,;–-]\s*)işte\b|tek tek (?:açıkladı|anlattı|sıraladı|hesapladı)|kimsenin bilmediği|bilinmeyen (?:detay|ayrıntı)""", RegexOption.IGNORE_CASE)
+
+    fun vague(title: String) = title.length > 110 || bait.containsMatchIn(title) || indirect.containsMatchIn(title) ||
+        teaser.containsMatchIn(title) || title.endsWith("?")
+
+    private val englishWords = setOf("the", "has", "have", "been", "is", "are", "was", "were", "of", "and", "to", "in", "for",
+        "with", "after", "over", "says", "said", "will", "from", "on", "at", "by", "an", "a", "its", "his", "her", "their")
+    private val turkishWords = setOf("ve", "ile", "bir", "için", "de", "da", "bu", "şu", "çok", "daha", "en", "gibi", "olarak", "sonra", "önce", "yeni")
+
+    /** A line in another language than the edition's, like an outlet's English story in the Türkiye feed. */
+    fun foreign(line: String, language: String): Boolean {
+        if (language != "tr") return false
+        val words = Breaking.norm(line).split(Regex("""[^\p{L}]+""")).filter { it.isNotEmpty() }
+        return words.count { it in englishWords } >= 2 && words.none { it in turkishWords }
+    }
 
     // Google and the publisher feed can use a brand, an agency abbreviation or a domain.
     internal fun sourceKey(a: Article): String {
@@ -76,7 +91,7 @@ object Gundem {
 
     fun light(t: List<Article>) = rank(t.take(15), emptyList()).filter { Classify.of(it) == null }.take(15)
 
-    fun rank(t: List<Article>, o: List<Article>, now: Long = System.currentTimeMillis()): List<Article> {
+    fun rank(t: List<Article>, o: List<Article>, now: Long = System.currentTimeMillis(), language: String = "tr"): List<Article> {
         val order = t.mapIndexed { i, a -> a.link to i }.toMap()
         val pool = (t + o).distinctBy { it.link }.filter {
             it.link.isNotBlank() && !filler(it.title) &&
@@ -86,7 +101,7 @@ object Gundem {
             val sources = sourceCount(group)
             val pos = group.minOf { order[it.link] ?: Int.MAX_VALUE }
             if (pos >= 12 && sources < 2) return@mapNotNull null
-            val headline = group.minBy { (if (vague(it.title)) 10 else 0) +
+            val headline = group.minBy { (if (foreign(it.title, language)) 20 else 0) + (if (vague(it.title)) 10 else 0) +
                 (if (publicOutcome(it.title)) -4 else 0) +
                 (if (it.summary.isBlank()) 1 else 0) + (if (it.time == 0L) 1 else 0) + (if (Breaking.cleanTitle(it.title) != it.title) 2 else 0) }
             val publicInterest = highImpact(headline.title)

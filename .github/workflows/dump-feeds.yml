@@ -1,0 +1,46 @@
+name: Dump feeds
+# Saves today's raw Türkiye feeds from the app on an emulator, to the replay-data branch. Started by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["fix/**"]
+    paths: ["scripts/dump-feeds.sh"]
+permissions:
+  contents: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk gozet.apk && ./gradlew --stop
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none -feature -Vulkan
+          script: bash scripts/dump-feeds.sh
+      - name: Add to the replay-data branch
+        run: |
+          cp -r replay /tmp/replay
+          git config user.name "Gozet CI"; git config user.email "ci@users.noreply.github.com"
+          git fetch origin replay-data && git checkout replay-data || git checkout --orphan replay-data
+          git rm -rfq --cached . >/dev/null 2>&1 || true
+          find . -maxdepth 1 ! -name .git ! -name . ! -name replay -exec rm -rf {} +
+          mkdir -p replay && cp /tmp/replay/* replay/
+          git add replay && git commit -qm "Feeds ${{ github.run_number }}" && git push -q origin replay-data

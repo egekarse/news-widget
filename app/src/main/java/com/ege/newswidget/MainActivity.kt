@@ -450,6 +450,17 @@ class MainActivity : ComponentActivity() {
                 android.util.Log.i("PulseTest", "digest posted " + entries.joinToString { it.line })
             }
         }
+        // Debug builds save the raw Türkiye feeds, so the digest and Gündem can be replayed in unit tests.
+        if (BuildConfig.DEBUG && intent?.getBooleanExtra("dump_feeds", false) == true) {
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                val top = runCatching { Feeds.fetchTopic(Region.TURKIYE, topicOf("TOP")!!) }.getOrDefault(emptyList())
+                val outlets = runCatching { Feeds.fetchLatest(Region.TURKIYE) }.getOrDefault(emptyList())
+                java.io.File(filesDir, "replay-top.tsv").writeText(encode(top))
+                java.io.File(filesDir, "replay-outlets.tsv").writeText(encode(outlets))
+                java.io.File(filesDir, "replay-done").writeText(System.currentTimeMillis().toString())
+                android.util.Log.i("PulseTest", "feeds saved ${top.size} ${outlets.size}")
+            }
+        }
         // Tests show the battery prompt again.
         if (intent?.getBooleanExtra("test_battery_prompt", false) == true) {
             lifecycleScope.launch { editApp { it.copy(batteryAskedAt = 0L) } }
