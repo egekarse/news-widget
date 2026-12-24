@@ -34,7 +34,10 @@ for n, q in enumerate(l.strip() for l in open(sys.argv[1]) if l.strip()):
                   iiprop="url|size|extmetadata", iiurlwidth=500)
     try:
         time.sleep(4)
-        answer = json.loads(get(API + urllib.parse.urlencode(params)))
+        for turn in range(5):  # a busy search answers without a "query" and with an error or warning
+            answer = json.loads(get(API + urllib.parse.urlencode(params)))
+            if "query" in answer or not ("error" in answer or "warnings" in answer): break
+            time.sleep(12 * (turn + 1))
         if "query" not in answer: print(q, "no result:", json.dumps(answer)[:300])
         pages = answer.get("query", {}).get("pages", {})
     except Exception as e: print(q, "failed", e); continue
