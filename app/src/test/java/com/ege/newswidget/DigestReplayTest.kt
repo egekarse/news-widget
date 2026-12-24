@@ -57,6 +57,23 @@ class DigestReplayTest {
                     .append(if (c.isEmpty()) "-" else c.joinToString(" | ") { Breaking.cleanTitle(it.first().title) }).append('\n')
             }
         }
+        // Why a story did or didn't alert: its group and each report's checks at one time.
+        System.getenv("REPLAY_WHY")?.split("@")?.let { (word, hhmm) ->
+            for (top in dir.listFiles { f -> f.name.endsWith("-top.tsv") }!!.sorted()) {
+                val stamp = top.name.removeSuffix("-top.tsv")
+                val outlets = decode(File(dir, "$stamp-outlets.tsv").readText())
+                val cal = java.util.Calendar.getInstance(ist.timeZone).apply { timeInMillis = fmt.parse(stamp)!!.time
+                    set(java.util.Calendar.HOUR_OF_DAY, hhmm.take(2).toInt()); set(java.util.Calendar.MINUTE, hhmm.drop(2).toInt()) }
+                val now = cal.timeInMillis
+                val o = outlets.filter { it.time <= now && it.time >= now - 3_600_000L }
+                for (g in Breaking.cluster(o, keepAll = true).filter { g -> g.any { word in Breaking.norm(it.title) } }) {
+                    out.append("== Neden ").append(ist.format(now)).append(", grup ").append(g.size).append('\n')
+                    g.forEach { a -> out.append("  ").append(a.source).append(" | official=").append(AlertPriority.official(a.title))
+                        .append(" class=").append(Classify.of(a)).append(" usable=").append(Breaking.usableLine(Breaking.cleanTitle(a.title)))
+                        .append(" key=").append(Gundem.sourceKey(a)).append(" | ").append(a.title.take(80)).append('\n') }
+                }
+            }
+        }
         // Every 10 minutes over the saved 48 hours: which stories would have sent a breaking alert.
         out.append("== Son dakika, 48 saat\n")
         for (top in dir.listFiles { f -> f.name.endsWith("-top.tsv") }!!.sorted()) {

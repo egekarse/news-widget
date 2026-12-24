@@ -46,5 +46,5 @@ jobs:
           REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/old.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
           git checkout HEAD -- app/src/main app/src/test
       - name: This branch
-        run: REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/new.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
+        run: REPLAY_WHY="msb@1205" REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/new.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
       - run: echo "===== MAIN"; cat /tmp/old.txt; echo "===== BRANCH"; cat /tmp/new.txt
