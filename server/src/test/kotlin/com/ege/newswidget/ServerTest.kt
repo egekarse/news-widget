@@ -101,6 +101,8 @@ class ServerTest {
         assertEquals("SON DAKİKA | Deneme haberi", a.title)
         assertEquals("2026-12-24T08:59:06Z", java.time.Instant.ofEpochMilli(a.time).toString())
         assertEquals("Özet & metin.", a.summary)
+        assertEquals("https://b.com/2", Rss.parse("""<rss xmlns:atom="a"><channel><atom:link href="https://b.com/rss"/><item><title>Başlık</title>
+            <atom:link href="https://b.com/2"/></item></channel></rss>""", false, 10).single().link)
         val g = Rss.parse("""<rss><channel><item><title>Haber - Son - NTV Haber</title><link>https://news.google.com/x</link>
             <pubDate>Thu, 24 Dec 2026 08:59:06 GMT</pubDate><source url="https://www.ntv.com.tr">NTV Haber</source></item></channel></rss>""", true, 10).single()
         assertEquals("Haber - Son", g.title); assertEquals("https://www.ntv.com.tr", g.site)

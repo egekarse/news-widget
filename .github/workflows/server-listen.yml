@@ -24,7 +24,7 @@ jobs:
           UA="Mozilla/5.0 (compatible; Gozet/1.0; +https://gozet.web.app)"
           for u in https://www.milliyet.com.tr/rss/rssnew/gundemrss.xml https://www.sabah.com.tr/rss/gundem.xml; do
             echo "=== $u"; curl -sL -m 15 --compressed -A "$UA" -D - -o body "$u" | tr -d '\r' | grep -iE "^HTTP|cache-control|content-type|last-mod|etag" || true
-            grep -oE "<(pubDate|dc:date|lastBuildDate|ttl)>[^<]*" body | head -4; grep -ciE "<item" body || true; head -c 300 body; echo; tr -d '\n' < body | grep -oE "<item.{900}" | head -1
+            grep -oE "<(pubDate|dc:date|lastBuildDate|ttl)>[^<]*" body | head -4; grep -ciE "<item" body || true; head -c 300 body; echo; tr -d '\n' < body | grep -oE "<item.{2500}" | head -1 | grep -oE "<(atom:)?link[^<]{0,200}"
           done
       - name: Listen
         # One processor and 512 MB, like the planned service. Network counters include everything the container sends.

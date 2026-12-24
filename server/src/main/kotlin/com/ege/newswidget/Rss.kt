@@ -46,7 +46,8 @@ object Rss {
             val source = e.child("source")
             val src = flat(source?.wholeText().orEmpty())
             val title = flat(e.child("title")?.wholeText().orEmpty())
-            val link = e.child("link")?.wholeText().orEmpty().trim()
+            // Milliyet gives the address only as an Atom link.
+            val link = e.child("link")?.wholeText().orEmpty().trim().ifEmpty { e.child("atom:link")?.attr("href").orEmpty().trim() }
             if (title.isBlank() || link.isBlank()) null
             else Article(if (google) unsigned(title, src) else title, link, src,
                 date((e.child("pubDate") ?: e.child("dc:date"))?.text().orEmpty()),

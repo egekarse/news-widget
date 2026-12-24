@@ -65,7 +65,42 @@ Sunucudan gelen haberle telefonun bulduğu haber aynı geçmişi ve aynı kilidi
 
 ## Maliyet
 
-ÖLÇÜM
+24 Aralık'ta bir işlemci ve 512 MB bellekle, GitHub makinesinde, gerçek akışlarla 32 kontrol ölçüldü.
+
+| | Bir kontrol | Dakikada bir (ayda 43.800) | İki dakikada bir | Aylık ücretsiz pay |
+|---|---|---|---|---|
+| Süre | ortalama 2 sn, en çok 2,5 sn | 92.000 vCPU-sn | 46.000 vCPU-sn | 180.000 |
+| Bellek (512 MB ayrılır, en çok 115 MB kullanıldı) | 1 GiB-sn | 46.000 GiB-sn | 23.000 GiB-sn | 360.000 |
+| İndirilen | yaklaşık 0,6 MB | 26 GB | 13 GB | gelen veri ücretsiz |
+| Giden veri | 56 KB | 2,3 GiB | 1,1 GiB | ilk 1 GiB |
+
+- İşlemci, bellek, zamanlayıcı (ilk 3 iş) ve FCM ücretsiz payın içinde.
+- Ücretli kalan tek kalem giden veri: dakikada bir kontrolde ayda yaklaşık 0,15–0,20 dolar, iki dakikada bir kontrolde birkaç sent. Kova işlemleri bir sentin altında.
+- Kullanıcı sayısı bu maliyeti değiştirmez, çünkü her haber için grup başına tek mesaj gider.
+- Belçika'dan Türkiye kaynaklarına uzaklık GitHub makinesininkinden kısa, sürenin artması beklenmez. Kesin sayı dinleme günlerinde faturadan görülür. Fiyatlar: [Cloud Run](https://cloud.google.com/run/pricing), [ağ](https://cloud.google.com/vpc/network-pricing), [Scheduler](https://cloud.google.com/scheduler/pricing).
+
+## Seçim denemesi (24 Aralık)
+
+Kaynakların verdiği yayın saatleriyle günün haberleri dakika dakika yeniden oynatıldı. Çoğu akış yalnızca o sabaha kadar geri gidiyor, bu yüzden sonuç bir sabahı gösterir, birkaç günü değil.
+
+| Kural | S-400 haberi | Yanlış alarm |
+|---|---|---|
+| Uygulamanın bugünkü kuralı | 12.44, haber Google'ın ön sayfasına çıkınca (canlı ölçüm) | 0 |
+| Hız kuralı (`FAST_RULE`) | 12.00 | 0 |
+| `fix/digest-selection` dalındaki resmî açıklama kuralı | 12.00 | 0 |
+
+Bundle 12.14'te bildirdi. Haberin akışa düşmesi yayın saatinden genellikle 1–5 dakika sonra, bu yüzden gerçek gönderim 12.02–12.05 arası beklenir.
+
+Doğru şekilde elenenler: Hazine atamaları (gece 4 kaynak), Van'daki otobüs kazası (12 yaralı, 4 kaynak), Fenerbahçe'nin reform çağrısı (spor), Sağlık Vadisi ilanı.
+
+### Uygulamanın kendi akış okumasında da bulunan sorunlar
+
+- **CNN Türk** saatini üç saat ileri veriyor. Uygulama gelecekteki haberi atıyor, bu yüzden CNN Türk hiçbir listeye ve sayıma girmiyor.
+- **Milliyet** haber adresini yalnızca `atom:link` içinde veriyor. Uygulama bunu okumuyor, Milliyet boş kalıyor.
+- **Hürriyet ve Milliyet** tarihleri çıplak "Z" ile bitiyor. Android'de nasıl okunduğu denenmeli; tarih okunamazsa haber son dakika sayımına giremez.
+- **Halk TV** sunuculara bot denetimi gösteriyor (403), atlanıyor.
+
+Sunucu ilk üçünü düzeltir (`Rss.kt`). Uygulamadaki `Feeds.kt` aynı düzeltmeyi ister.
 
 ## Kurulum
 
