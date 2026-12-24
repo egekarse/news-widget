@@ -125,7 +125,7 @@ Abonelik isteyen haberlerde yalnızca yayıncının herkese açtığı bölüm g
 
 - **Name (30):** Gözet: News Digest & Headlines
 - **Subtitle (30):** Breaking news and a widget
-- **Keywords (100):** newspaper,search,world,economy,politics,technology,sports,science,health,turkey,alerts,reader,offline
+- **Keywords (100):** newspaper,search,world,economy,politics,technology,sports,science,health,turkey,alerts,offline
 - **Promotional text (170):** Breaking news alerts, top stories, followed topics and a Home Screen widget. The day's main news from more than 200 outlets in one app.
 - **Description (4000):**
 
@@ -177,7 +177,6 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk
 - **Günlük indirme:** Android'de saat seçilir. iPhone'da indirme 05.00'ten sonra iOS'un izin verdiği anda (çoğu zaman telefon şarjdayken) veya uygulama açılınca yapılır.
 - **Arama:** Android'de kapalı kategorilerin haberleri (ör. spor kapalıyken maç haberi) aramada da gizlenir, iPhone'da görünür. Gizlenen kaynaklar ve kelimeler iki uygulamada da aramaya girmez. Arama geçmişi tutulmaz.
 - **Takip bildirimi:** Kelimeler her arka plan geçişinde aranır. Geçişlerin arası uzayabildiği için son altı saate kadar bakılır.
-- **Takip listesi:** Kategorisi kapalı olsa da takip edilen konunun haberleri görünür (Android'de spor kapalıyken spor haberleri takip listesinde de gizlenir).
 - **Tema:** Uygulama içindir. Widget telefonun açık veya koyu görünümünü izler.
 - **Kaynak ekleme:** iOS yalnızca güvenli (https) akışları açar.
 
