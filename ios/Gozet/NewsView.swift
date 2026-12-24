@@ -118,6 +118,13 @@ struct FeedView: View {
 
     private var state: AppModel.FeedState? { model.feeds[topic] }
 
+    /// The open section and its neighbours. The pages are all made at once, and the far ones shouldn't download at the start.
+    private var near: Bool {
+        let all = model.screens
+        guard let here = all.firstIndex(of: topic), let open = all.firstIndex(of: model.section) else { return false }
+        return abs(here - open) <= 1
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -157,7 +164,8 @@ struct FeedView: View {
             }
             #endif
         }
-        .task(id: topic) {
+        .task(id: near) {
+            guard near else { return }
             await model.load(topic)
             // A connection that comes back brings the news without a tap.
             for wait in [5, 10, 20, 40] where state == .failed {
@@ -167,8 +175,8 @@ struct FeedView: View {
             }
         }
         // Changing sections or outlets in Settings empties the lists while this screen stays up.
-        .onChange(of: state == nil) { _, empty in if empty { Task { await model.load(topic) } } }
-        .onChange(of: phase) { _, p in if p == .active { Task { await model.load(topic) } } }
+        .onChange(of: state == nil) { _, empty in if empty && near { Task { await model.load(topic) } } }
+        .onChange(of: phase) { _, p in if p == .active && near { Task { await model.load(topic) } } }
         .onChange(of: model.settings.followed) { _, list in if let word, !list.contains(word) { self.word = nil } }
         .onChange(of: model.section) { _, now in if now == topic { Task { await model.load(topic) } } }
     }
