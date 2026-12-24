@@ -53,6 +53,7 @@ internal object Distribution {
         Installer.foreground = true
     }
     fun open(activity: MainActivity, intent: Intent?) {
+        StoreDemoHooks.handle(activity, intent)
         if (intent?.getBooleanExtra("install_update", false) == true) {
             Installer.ready.value?.let { Installer.install(activity, it) }
         }

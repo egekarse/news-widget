@@ -1,96 +1,100 @@
 package com.ege.newswidget
 
-/** Invented Turkish stories, outlets and plain drawn pictures for the store screenshots. */
+/**
+ * Invented Turkish stories and outlets for the store pictures, with licensed photos
+ * (public domain and CC0, listed in tools/store-art/v2/photos.json and the licence file beside it).
+ * Debug source set only. No real outlet, person or institution is quoted.
+ */
 internal object StoreDemo : DemoContent {
-    private const val IMG = "https://raw.githubusercontent.com/egekarse/news-widget/main/docs/store-demo/img/"
+    const val IMG = "https://raw.githubusercontent.com/egekarse/news-widget/store/visuals-v2/docs/store-demo/photo/"
     private const val HOST = "https://ornek.gozet.web.app/"
-    private val outlets = listOf("Kent Postası", "Günlük Bülten", "Haber Masası", "Yeni Satır", "Ortak Gazete")
+    private val outlets = listOf("Yelkovan Bülteni", "Mavi Satır", "Ihlamur Defteri", "Rıhtım Sayfası", "Poyraz Bülteni")
 
-    private class Story(val slug: String, val image: String, val minutes: Int, val titles: List<String>, val summary: String)
+    private class Story(val slug: String, val minutes: Int, val titles: List<String>, val body: List<String>, val summary: List<String> = emptyList())
 
     private val stories = listOf(
-        Story("ruzgar", "ruzgar", 12, listOf(
-            "Rüzgârdan elektrik üretiminde yeni rekor",
-            "Rüzgâr elektrik üretiminde rekor kırdı",
-            "Elektrik üretiminde rüzgâr rekoru"),
-            "Rüzgâr santralleri dün günlük üretimde yeni bir rekor kırdı."),
-        Story("tren", "tren", 34, listOf(
-            "Hızlı tren hattında sefer sayısı artırılıyor",
-            "Hızlı tren hattında sefer sayısı artıyor",
-            "Hızlı tren seferlerinin sayısı artırılıyor"),
-            "Hızlı tren hattında günlük sefer sayısı ocak ayından itibaren artıyor."),
-        Story("kopru", "kopru", 58, listOf(
-            "Köprüdeki bakım çalışması hafta sonu tamamlanıyor",
-            "Köprüdeki bakım çalışması hafta sonu bitiyor"),
-            "Köprüdeki bakım çalışması hafta sonu bitiyor."),
-        Story("gunes", "gunes", 75, listOf(
-            "Güneş paneli desteğinde başvuru süresi uzatıldı",
-            "Güneş paneli desteği için başvuru süresi uzatıldı",
-            "Güneş paneli başvurularında süre uzatıldı"),
-            "Çatı tipi güneş paneli desteğine başvuru süresi uzatıldı."),
-        Story("kitap", "kitap", 96, listOf(
-            "Şehir kütüphaneleri hafta sonu gece yarısına kadar açık",
-            "Kütüphaneler hafta sonu gece yarısına kadar açık kalacak"),
-            "Şehir kütüphaneleri sınav dönemi boyunca geç saate kadar açık kalacak."),
-        Story("uydu", "uydu", 130, listOf(
-            "Yeni hava gözlem uydusu yörüngeye yerleşti",
-            "Hava gözlem uydusu yörüngesine yerleşti",
-            "Yeni gözlem uydusu yörüngeye ulaştı"),
-            "Yeni hava gözlem uydusu yörüngesine yerleşti ve ilk görüntüleri gönderdi."),
-        Story("gol", "gol", 160, listOf(
-            "Göl kıyısındaki yürüyüş yolu yeniden ziyarete açıldı",
-            "Göl kıyısı yürüyüş yolu yeniden ziyarete açıldı"),
-            "Göl kıyısındaki yürüyüş yolu yenilenerek yeniden açıldı."),
-        Story("saha", "saha", 190, listOf(
-            "Haftanın maçında üç gol, iki kırmızı kart",
-            "Haftanın maçında üç gol ve iki kırmızı kart"),
-            "Haftanın maçı 2-1 sona erdi."),
-        Story("fener", "fener", 230, listOf(
-            "Tarihi deniz feneri müze olarak açılıyor",
-            "Tarihi deniz feneri müzeye dönüşüyor"),
-            "Kıyıdaki tarihi deniz feneri restorasyonun ardından müze oluyor."),
-        Story("sehir", "sehir", 270, listOf(
-            "Toplu taşımada aktarmalar ücretsiz oluyor",
-            "Toplu taşımada aktarmalar artık ücretsiz"),
-            "Toplu taşımada 60 dakika içindeki aktarmalar ücretsiz oluyor."),
+        Story("gozlemevi", 9, listOf(
+            "Gözlemevi kış gecelerinde ziyaretçilere kapılarını açıyor",
+            "Kış gecelerinde gözlemevi ziyareti: Yanına kalın mont al",
+            "Gözlemevi ziyaretçileri kış gecelerinde Satürn'ü izleyecek",
+            "Gözlemevinde kış geceleri başlıyor, ziyaretçiler teleskop başına",
+            "Teleskoplar halka açılıyor: Gözlemevi geceleri ziyaret edilecek"),
+            listOf(
+                "Şehrin yakınındaki gözlemevi, kış boyunca her cumartesi gecesi ziyaretçilere kapılarını açıyor. Katılımcılar uzmanlar eşliğinde teleskopla gökyüzünü izleyebilecek.",
+                "Programda önce kısa bir sunum yapılıyor, ardından büyük teleskobun bulunduğu kubbeye geçiliyor. Hava açık olursa Satürn'ün halkaları ve Jüpiter'in uyduları görülebiliyor.",
+                "Her gece en fazla kırk kişi ağırlanacak. Kayıtlar gözlemevinin internet sitesinden yapılıyor, on yaşından küçükler bir yetişkinle katılabiliyor.",
+                "Yetkililer, kubbenin içi ısıtılmadığı için ziyaretçilere kalın giyinmelerini öneriyor. Bulutlu gecelerde program bir hafta ileri alınacak."),
+            listOf(
+                "Gözlemevi kış boyunca her cumartesi gecesi ziyarete açık.",
+                "Hava açıksa Satürn'ün halkaları ve Jüpiter'in uyduları teleskopla görülebiliyor.",
+                "Her gece en fazla 40 kişi katılabiliyor, kayıtlar internet sitesinden yapılıyor.")),
+        Story("balon", 21, listOf(
+            "Kapadokya'da balonlar karlı vadilerin üzerinde yükseldi",
+            "Karlı vadiler üzerinde balon turu: Kapadokya beyaza büründü",
+            "Kapadokya'da vadiler beyazladı, balonlar karlı tepeleri aştı",
+            "Balonlar karlı Kapadokya vadilerinde gün doğumunu bekledi"),
+            listOf("Kapadokya'da sabahın ilk ışıklarıyla havalanan balonlar, karla kaplı vadilerin üzerinde süzüldü.",
+                "Rüzgârın hafif olduğu saatlerde yapılan turlarda peribacaları beyaz örtünün altında kaldı. Fotoğraf meraklıları kareler için tepelerde yer tuttu.",
+                "Turlar hava koşullarına göre her sabah yeniden planlanıyor.")),
+        Story("ruzgar", 38, listOf(
+            "Deniz üstü rüzgâr santrali günlük üretim rekoru kırdı",
+            "Deniz üstü rüzgârdan günlük elektrik üretiminde rekor",
+            "Rüzgâr santralinde günlük rekor: Bir şehre yetecek üretim",
+            "Rüzgâr santrali deniz üstünde günlük üretimini ikiye katladı"),
+            listOf("Kıyıdan açıkta kurulu rüzgâr santrali, bir günde şimdiye kadarki en yüksek üretimine ulaştı.",
+                "Santralin türbinleri gün boyunca tam kapasiteye yakın çalıştı. Üretilen elektrik deniz altı kablolarıyla şebekeye aktarıldı.",
+                "Mühendisler, kış aylarında benzer günlerin artmasını bekliyor.")),
+        Story("kaplumbaga", 55, listOf(
+            "Deniz kaplumbağaları korunan koylara geri dönüyor",
+            "Korunan koylarda deniz kaplumbağası sayısı artıyor",
+            "Deniz kaplumbağaları için korunan koylar genişliyor"),
+            listOf("Yıllardır korunan koylarda yapılan sayımlar, deniz kaplumbağalarının bölgeye geri döndüğünü gösteriyor.",
+                "Dalgıçlar bu yıl resiflerin çevresinde geçen yıldan daha çok kaplumbağa gördü. Araştırmacılar, deniz çayırlarının yeniden yayılmasını bu artışın ana nedeni sayıyor.",
+                "Koylarda tekne hızı sınırlı tutuluyor ve demirleme yalnızca belirlenen noktalarda yapılıyor. Kıyıdaki ışıklar da yavruların yönünü şaşırmaması için geceleri kısılıyor.",
+                "Ekipler sayımı ilkbaharda tekrarlayacak. Sonuçlar, yeni koruma alanlarının sınırları çizilirken kullanılacak.")),
+        Story("kuzey-isiklari", 74, listOf(
+            "Kuzey ışıkları göl kıyısında geceyi renklendirdi",
+            "Kuzey ışıkları göl kıyısında bütün gece göründü",
+            "Göl kıyısında kuzey ışıkları nöbeti"),
+            listOf("Kuzey ışıkları, göl kıyısında toplanan gökyüzü meraklılarına yeşil ve mor tonlarda bir gece yaşattı.",
+                "Işıklar suyun yüzeyine de yansıdı. Gözlemciler, açık havanın ve şehir ışıklarından uzaklığın görüntüyü belirginleştirdiğini söyledi.")),
+        Story("kutuphane", 96, listOf(
+            "Tarihi kütüphane gece yarısına kadar açık kalacak",
+            "Tarihi kütüphanenin okuma salonu gece yarısına kadar açık"),
+            listOf("Tarihi kütüphanenin okuma salonu, sınav dönemi boyunca gece yarısına kadar açık kalacak.")),
+        Story("gece", 128, listOf(
+            "Uzaydan çekilen fotoğraf şehirlerin gece ışıklarını gösterdi",
+            "Şehirlerin gece ışıkları uzaydan çekilen fotoğrafta"),
+            listOf("Yörüngeden çekilen bir gece fotoğrafı, kıyı boyunca uzanan şehirlerin ışıklarını tek karede topladı.")),
+        Story("flamingo", 160, listOf(
+            "Flamingolar sulak alana bu yıl erken geldi",
+            "Sulak alanda flamingolar bu yıl erken göründü"),
+            listOf("Flamingolar sulak alana geçen yıldan iki hafta önce ulaştı.")),
+        Story("merdiven", 205, listOf(
+            "Yüz yıllık sarmal merdiven aslına uygun onarıldı",
+            "Sarmal merdivenin onarımı bitti: Yüz yıllık basamaklar yerinde"),
+            listOf("Yüz yıllık sarmal merdivenin onarımı tamamlandı.")),
     )
 
-    override fun feed(): List<Article> {
-        val now = System.currentTimeMillis()
-        return stories.flatMapIndexed { i, s ->
-            s.titles.mapIndexed { j, title ->
-                Article(title, "$HOST${s.slug}-$j", outlets[(i + j) % outlets.size], now - (s.minutes + j * 7) * 60_000L,
-                    summary = s.summary, image = IMG + s.image + ".jpg")
-            }
-        }
+    private fun articles(i: Int, s: Story, now: Long) = s.titles.mapIndexed { j, title ->
+        Article(title, "$HOST${s.slug}-$j", outlets[(i + j) % outlets.size], now - (s.minutes + j * 6) * 60_000L,
+            summary = s.body.first(), image = IMG + s.slug + ".jpg")
     }
 
-    private val body = mapOf(
-        "ruzgar" to listOf(
-            "Rüzgâr santralleri dün gün boyunca toplam elektrik tüketiminin üçte birini karşılayarak yeni bir günlük üretim rekoru kırdı.",
-            "Kuvvetli ve kesintisiz esen rüzgâr, kıyı bölgelerindeki santrallerin neredeyse tam kapasiteyle çalışmasını sağladı. Önceki rekor geçen yılın şubat ayında kırılmıştı.",
-            "Enerji uzmanları, yeni kurulan türbinlerin ve iletim hatlarındaki iyileştirmelerin bu sonuçta önemli rol oynadığını belirtiyor. Şebekeye verilen fazla elektrik, depolama tesislerinde biriktirildi.",
-            "Önümüzdeki yıl devreye girmesi planlanan yeni santrallerle rüzgârın toplam üretimdeki payının daha da artması bekleniyor.",
-        ),
-    )
+    fun groups(): List<List<Article>> { val now = System.currentTimeMillis(); return stories.mapIndexed { i, s -> articles(i, s, now) } }
+    fun leads() = groups().map { it.first() }
+    fun lead(slug: String) = groups()[stories.indexOfFirst { it.slug == slug }].first()
 
-    override fun text(link: String): ReadResult.Text? {
-        if (!link.startsWith(HOST)) return null
-        val slug = link.removePrefix(HOST).substringBeforeLast('-')
-        val story = stories.firstOrNull { it.slug == slug } ?: return null
-        val paragraphs = body[slug] ?: listOf(
-            story.summary,
-            "Yetkililer, çalışmanın planlandığı gibi ilerlediğini ve vatandaşların günlük yaşamını en az düzeyde etkileyeceğini açıkladı.",
-            "Ayrıntılı takvim ve değişiklikler önümüzdeki günlerde duyurulacak. Konuyla ilgili gelişmeler takip edilecek.",
-        )
-        return ReadResult.Text(listOf(Block.Img(IMG + story.image + ".jpg")) + paragraphs.map { Block.Para(it) })
+    override fun feed(): List<Article> = groups().flatten()
+
+    private fun story(link: String) = link.takeIf { it.startsWith(HOST) }?.removePrefix(HOST)?.substringBeforeLast('-')
+        ?.let { slug -> stories.firstOrNull { it.slug == slug } }
+
+    override fun text(link: String): ReadResult.Text? = story(link)?.let { s ->
+        ReadResult.Text(listOf(Block.Img(IMG + s.slug + ".jpg")) + s.body.map { Block.Para(it) })
     }
 
-    override fun summary(link: String): String? = when {
-        !link.startsWith(HOST) -> null
-        link.contains("ruzgar") -> "• Rüzgâr santralleri dün tüketimin üçte birini karşılayarak günlük üretim rekoru kırdı.\n" +
-            "• Önceki rekor geçen yılın şubat ayında kırılmıştı.\n" +
-            "• Uzmanlar yeni türbinlerin ve iletim hatlarındaki iyileştirmelerin etkili olduğunu söylüyor."
-        else -> text(link)?.blocks?.filterIsInstance<Block.Para>()?.take(3)?.joinToString("\n") { "• " + it.text }
+    override fun summary(link: String): String? = story(link)?.let { s ->
+        s.summary.ifEmpty { s.body.take(3) }.joinToString("\n") { "• $it" }
     }
 }
