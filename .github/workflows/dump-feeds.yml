@@ -39,7 +39,7 @@ jobs:
           script: bash scripts/dump-feeds.sh
       - name: Add to the replay-data branch
         run: |
-          cp -r replay /tmp/replay
+          cp -r replay /tmp/replay && rm -rf replay
           git config user.name "Gozet CI"; git config user.email "ci@users.noreply.github.com"
           git fetch origin replay-data && git checkout replay-data || git checkout --orphan replay-data
           git rm -rfq --cached . >/dev/null 2>&1 || true
