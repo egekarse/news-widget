@@ -2,7 +2,7 @@ name: Server and push tests
 # The server compiles the app's alert rules, so a change to either is checked against both. No release.
 on:
   push:
-    paths: ["server/src/**", "server/*.kts", "app/src/push/**", "app/src/nopush/**", ".github/workflows/server-tests.yml",
+    paths: ["server/src/**", "server/*.kts", "server/Dockerfile", ".dockerignore", "app/src/push/**", "app/src/nopush/**", ".github/workflows/server-tests.yml",
       "app/src/main/java/com/ege/newswidget/**"]
 permissions:
   contents: read
