@@ -212,7 +212,7 @@
     <string name="update_downloading">Güncelleme indiriliyor…</string>
     <string name="update_failed">Güncelleme indirilemedi. Ayarlar’dan tekrar deneyebilirsin.</string>
     <string name="ok">Tamam</string>
-    <string name="set_outlets">Ülkeler ve kaynaklar</string>
+    <string name="set_outlets">Kaynaklar</string>
     <string name="set_outlets_sub">Ülke sekmeleri, takip ettiğin ve gizlediğin kaynaklar</string>
     <string name="set_topics">Kategoriler ve kişiselleştirme</string>
     <string name="set_topics_sub">Menüdeki kategoriler ve gizlediğin kelimeler</string>

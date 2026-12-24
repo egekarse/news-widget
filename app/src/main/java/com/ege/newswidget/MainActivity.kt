@@ -97,6 +97,8 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -1959,7 +1961,7 @@ private fun PublisherRow(publisher: Publisher, showImages: Boolean, open: (Artic
 private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf("") }
-    var region by rememberSaveable { mutableStateOf(s.home) }
+    val region = Region.TURKIYE
     var window by rememberSaveable { mutableStateOf("") }
     var searchSort by rememberSaveable { mutableStateOf(SortMode.TOP) }
     val focusManager = LocalFocusManager.current
@@ -1989,60 +1991,58 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
     }
     Scaffold(
         topBar = {
-            TopAppBar(
-                navigationIcon = { BackButton(onBack) },
-                actions = {
+            // The G at the left, the search box (40 dp) beside it (shared design).
+            val colors = MaterialTheme.colorScheme
+            Column(Modifier.fillMaxWidth().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
+                Row(Modifier.fillMaxWidth().height(50.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GozetLogo(true)
+                    Spacer(Modifier.width(12.dp))
+                    Row(Modifier.weight(1f).height(40.dp).background(colors.surfaceContainer, RoundedCornerShape(14.dp)).padding(start = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+                        Spacer(Modifier.width(8.dp))
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            if (query.isEmpty()) Text(stringResource(R.string.search_news), style = LocalGozetType.current.settingRow,
+                                color = colors.onSurfaceVariant, maxLines = 1)
+                            androidx.compose.foundation.text.BasicTextField(
+                                value = query,
+                                onValueChange = {
+                                    query = it
+                                    if (it.trim() != submitted) submitted = ""
+                                },
+                                singleLine = true,
+                                textStyle = LocalGozetType.current.settingRow.copy(color = colors.onSurface),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.secondary),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(onSearch = { submit() }),
+                                modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
+                                    if (event.key != Key.Enter && event.key != Key.NumPadEnter) false
+                                    else {
+                                        if (event.type == KeyEventType.KeyUp) submit()
+                                        true
+                                    }
+                                },
+                            )
+                        }
+                        if (query.isNotEmpty()) IconButton(onClick = {
+                            query = ""
+                            submitted = ""
+                            focus.requestFocus()
+                            keyboard?.show()
+                        }) {
+                            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search), Modifier.size(18.dp))
+                        }
+                    }
                     SortMenu(searchSort, search = true) { mode ->
                         searchSort = mode
                         if (submitted.isNotEmpty()) focusManager.clearFocus()
                     }
-                },
-                title = {
-                    TextField(
-                        value = query,
-                        onValueChange = {
-                            query = it
-                            if (it.trim() != submitted) submitted = ""
-                        },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) IconButton(onClick = {
-                                query = ""
-                                submitted = ""
-                                focus.requestFocus()
-                                keyboard?.show()
-                            }) {
-                                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search))
-                            }
-                        },
-                        placeholder = { Text(stringResource(R.string.search_news)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { submit() }),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                        ),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
-                            if (event.key != Key.Enter && event.key != Key.NumPadEnter) false
-                            else {
-                                if (event.type == KeyEventType.KeyUp) submit()
-                                true
-                            }
-                        },
-                    )
-                },
-            )
+                }
+                HorizontalDivider(color = colors.outlineVariant)
+            }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(s.tabs()) { r ->
-                    FilterChip(selected = r == region, onClick = { region = r }, leadingIcon = { CountryMark(r) }, label = { Text(regionName(r)) })
-                }
-            }
             if (submitted.isNotEmpty() || window.isNotEmpty()) LazyRow(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

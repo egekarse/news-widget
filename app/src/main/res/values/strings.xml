@@ -212,7 +212,7 @@
     <string name="update_downloading">Downloading the update…</string>
     <string name="update_failed">The update couldn\'t be downloaded. Try again from Settings.</string>
     <string name="ok">OK</string>
-    <string name="set_outlets">Countries and outlets</string>
+    <string name="set_outlets">Outlets</string>
     <string name="set_outlets_sub">Home country, tabs, outlets, add your own</string>
     <string name="set_topics">Categories and personalisation</string>
     <string name="set_topics_sub">Categories and muted words</string>
