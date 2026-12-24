@@ -253,13 +253,14 @@ fun Preferences.appSettings(): AppSettings {
     val previousHome = enumOr(this[AK.home], d.home)
     val previous = regionsOf(this[AK.regions]) ?: if (this[AK.onboarded] == true)
         listOf(Region.TURKIYE, Region.WORLD, Region.SPAIN) else d.regions
-    val countries = previous.filterNot { it == Region.WORLD }
-    val home = previousHome.takeUnless { it == Region.WORLD } ?: countries.firstOrNull() ?: d.home
+    // Countries are gone (shared design): everyone reads Türkiye. The old choices stay stored, unread, for an older
+    // second phone; a KKTC choice became a category once (SharedDesign.migrate).
+    val home = Region.TURKIYE
     val topics = topicsOf(this[AK.topics]) ?: d.topics
     val hadWorld = Region.WORLD in previous || previousHome == Region.WORLD
     return AppSettings(
         home = home,
-        regions = countries.ifEmpty { listOf(home) },
+        regions = listOf(home),
         topics = if (hadWorld && WORLD_TOPIC !in topics) topics + WORLD_TOPIC else topics,
         international = this[AK.international] ?: false,
         theme = enumOr(this[AK.theme], d.theme),
@@ -280,8 +281,7 @@ fun Preferences.appSettings(): AppSettings {
         readerFont = enumOr(this[AK.readerFont], d.readerFont),
         readerTheme = enumOr(this[AK.readerTheme], d.readerTheme),
         breaking = this[AK.breaking] ?: d.breaking,
-        breakingRegions = regionsOf(this[AK.breakingRegions])?.filterNot { it == Region.WORLD }
-            ?.ifEmpty { listOf(home) } ?: d.breakingRegions,
+        breakingRegions = listOf(home),
         alertWords = lines(this[AK.alertWords]),
         sensitivity = enumOr(this[AK.sensitivity], d.sensitivity),
         muted = lines(this[AK.muted]),
@@ -297,7 +297,7 @@ fun Preferences.appSettings(): AppSettings {
         digest = this[AK.digest] ?: d.digest,
         highlights = this[AK.highlights] ?: d.highlights,
         digestTimes = this[AK.digestTimes]?.split(',')?.mapNotNull { it.toIntOrNull()?.takeIf { time -> time in 0..1439 } }?.distinct()?.sorted() ?: d.digestTimes,
-        digestRegion = if (this[AK.digestRegion] == Region.WORLD.name) home else COUNTRIES.find { it.name == this[AK.digestRegion] },
+        digestRegion = null,
         lastDigestAt = this[AK.lastDigestAt] ?: 0L,
         lastSeen = this[AK.lastSeen] ?: 0L,
         batteryAskedAt = this[AK.batteryAskedAt] ?: 0L,
@@ -316,8 +316,6 @@ fun Preferences.appSettings(): AppSettings {
 }
 
 private fun MutablePreferences.putApp(s: AppSettings) {
-    this[AK.home] = s.home.name
-    this[AK.regions] = s.regions.joinToString(",") { it.name }
     this[AK.topics] = s.topics.joinToString("\n")
     this[AK.theme] = s.theme.name
     this[AK.appTextSizeV2] = s.appTextSize.name
@@ -337,7 +335,6 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.readerFont] = s.readerFont.name
     this[AK.readerTheme] = s.readerTheme.name
     this[AK.breaking] = s.breaking
-    this[AK.breakingRegions] = s.breakingRegions.joinToString(",") { it.name }
     this[AK.alertWords] = s.alertWords.joinToString("\n")
     this[AK.sensitivity] = s.sensitivity.name
     this[AK.muted] = s.muted.joinToString("\n")
@@ -353,7 +350,6 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.digest] = s.digest
     this[AK.highlights] = s.highlights
     this[AK.digestTimes] = s.digestTimes.sorted().joinToString(",")
-    this[AK.digestRegion] = s.digestRegion?.name.orEmpty()
     this[AK.lastDigestAt] = s.lastDigestAt
     this[AK.lastSeen] = s.lastSeen
     this[AK.batteryAskedAt] = s.batteryAskedAt

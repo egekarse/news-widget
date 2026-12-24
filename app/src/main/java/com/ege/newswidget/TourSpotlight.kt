@@ -34,7 +34,8 @@ internal enum class TourStep(val title: Int, val hint: Int) {
 }
 
 internal fun tourSteps(topic: String, personalize: Boolean) = TourStep.entries.filterNot {
-    (it == TourStep.COUNTRY && (topic == ForYou.ID || topic == WORLD_TOPIC)) ||
+    // No country row any more (shared design).
+    it == TourStep.COUNTRY ||
         (it == TourStep.LIKE && !personalize)
 }
 

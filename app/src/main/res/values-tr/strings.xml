@@ -70,6 +70,7 @@
     <string name="topics">Kategoriler</string>
     <string name="widget_topics_hint">Birden fazla kategori seçersen haberler sırayla gösterilir.</string>
     <string name="headlines_per_country">Ülke başına manşet</string>
+    <string name="headline_count">Manşet sayısı</string>
     <string name="layout">Düzen</string>
     <string name="theme">Tema</string>
     <string name="opacity">Arka plan opaklığı: %%%1$d</string>

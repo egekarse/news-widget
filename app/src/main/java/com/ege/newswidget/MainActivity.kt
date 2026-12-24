@@ -502,7 +502,7 @@ private fun Background(s: AppSettings, allowBatteryPrompt: Boolean) {
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
     LaunchedEffect(Unit) { Highlights.schedule(context) }
     LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
-    LaunchedEffect(Unit) { Offline.retireDaily(context) }
+    LaunchedEffect(Unit) { SharedDesign.migrate(context) }
     LaunchedEffect(s.saved.map { it.link }) {
         withContext(Dispatchers.IO) {
             TextCache.cleanup(context, s.saved)
@@ -1096,72 +1096,12 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
 
     fun go(to: Screen) { screen = to; scope.launch { drawer.close() } }
 
-    ModalNavigationDrawer(
-        drawerState = drawer,
-        gesturesEnabled = drawer.isOpen,
-        drawerContent = {
-            ModalDrawerSheet {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(start = 28.dp, end = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.topics), Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
-                        IconButton(onClick = { settingsPage = "TOPICS"; go(Screen.SETTINGS) }) {
-                            Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_categories),
-                                modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.secondary)
-                        }
-                    }
-                    topics.forEach { t ->
-                        NavigationDrawerItem(
-                            label = { Text(topicName(t)) },
-                            selected = screen == Screen.NEWS && t.id == topic.id,
-                            onClick = { topicId = t.id; go(Screen.NEWS) },
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                        )
-                    }
-                    HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.search)) },
-                        icon = { Icon(painterResource(R.drawable.ic_search), null) },
-                        selected = screen == Screen.SEARCH,
-                        onClick = { go(Screen.SEARCH) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.tracking)) },
-                        icon = { Icon(painterResource(R.drawable.ic_notification), null) },
-                        selected = screen == Screen.TRACKING,
-                        onClick = { go(Screen.TRACKING) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                    if (Morning.SHOWN) NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.morning)) },
-                        icon = { Icon(painterResource(R.drawable.ic_listen), null) },
-                        selected = false,
-                        onClick = {
-                            (context as? MainActivity)?.playMorningPublic()
-                            scope.launch { drawer.close() }
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                    val currentUser by Account.user.collectAsState()
-                    val who = currentUser?.takeIf { it.verified }
-                    NavigationDrawerItem(
-                        label = { Text(who?.email?.ifBlank { null } ?: stringResource(R.string.sign_in_menu)) },
-                        icon = { Text((who?.email?.take(1)?.uppercase() ?: "○"), style = MaterialTheme.typography.titleLarge) },
-                        selected = screen == Screen.ACCOUNT,
-                        onClick = { go(Screen.ACCOUNT) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                }
-            }
-        },
-    ) {
-        val openMenu = { scope.launch { drawer.open() }; Unit }
+    // No ☰ menu in the shared design: categories are tabs, search is in the bottom bar, follows are in Bana Özel.
+    run {
         val playing by remember {
             Briefing.state.map { it != null }.distinctUntilChanged()
         }.collectAsState(initial = Briefing.state.value != null)
-        val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS
+        val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS || screen == Screen.SEARCH
         val steps = remember(topic.id, s.personalize) { tourSteps(topic.id, s.personalize) }
         val spot = remember(tour, screen, steps) {
             val active = tour
@@ -1190,7 +1130,9 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 destinations.SaveableStateProvider(screen.name) {
                     when (screen) {
-                        Screen.NEWS -> NewsScreen(s, topic, actions, openMenu, onInbox = { screen = Screen.INBOX })
+                        Screen.NEWS -> NewsScreen(s, topics, topic.id, { topicId = it }, actions,
+                            onInbox = { screen = Screen.INBOX },
+                            onEditTopics = { settingsPage = "TOPICS"; screen = Screen.SETTINGS })
                         Screen.INBOX -> NotificationInbox(
                             personalize = s.personalize, showImages = s.showImages, focus = inboxFocus,
                             onFocused = { inboxFocus = null }, onOpen = { actions.open(it) }, onBack = { screen = Screen.NEWS },
@@ -1239,31 +1181,15 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             }
             if (spot != null) FeedGuide(spot, drawer.isOpen) { tour = it }
             NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
-            if (bottom) {
-                // Keep all four destination names readable at narrow widths and large font scales.
-                val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-                val navSize = with(androidx.compose.ui.platform.LocalDensity.current) {
-                    minOf(12.sp.toDp(), ((width / 4f - 16f) / 4.15f).coerceAtLeast(13f).dp).toSp()
-                }
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    listOf(
-                        Triple(Screen.NEWS, R.drawable.ic_feed, R.string.nav_news),
-                        Triple(Screen.SEARCH, R.drawable.ic_search, R.string.search),
-                        Triple(Screen.SAVED, R.drawable.ic_save, R.string.nav_saved),
-                        Triple(Screen.SETTINGS, R.drawable.ic_settings, R.string.settings),
-                    ).forEach { (target, icon, label) ->
-                        NavigationBarItem(
-                            modifier = Modifier.tourFocus(if (target == Screen.SAVED) TourStep.LIBRARY else null),
-                            selected = screen == target,
-                            onClick = {
-                                if (target == Screen.SETTINGS && screen == target) settingsPage = null
-                                screen = target
-                            },
-                            icon = { Icon(painterResource(icon), null) },
-                            label = { Text(stringResource(label), fontSize = navSize, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        )
-                    }
-                }
+            if (bottom) GozetBottomBar(listOf(
+                BarItem(Screen.NEWS, R.drawable.ic_feed, R.string.nav_news),
+                BarItem(Screen.SEARCH, R.drawable.ic_search, R.string.search),
+                BarItem(Screen.SAVED, R.drawable.ic_save, R.string.nav_saved, TourStep.LIBRARY),
+                BarItem(Screen.SETTINGS, R.drawable.ic_settings, R.string.settings),
+            ), screen) { target ->
+                target as Screen
+                if (target == Screen.SETTINGS && screen == target) settingsPage = null
+                screen = target
             }
         }
         }
@@ -1301,126 +1227,106 @@ private fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (Sort
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun NewsScreen(
-    s: AppSettings, topic: Topic, actions: ArticleActions, onMenu: () -> Unit, onInbox: () -> Unit,
-    banner: @Composable () -> Unit = {},
+    s: AppSettings, topics: List<Topic>, topicId: String, onTopic: (String) -> Unit, actions: ArticleActions,
+    onInbox: () -> Unit, onEditTopics: () -> Unit, banner: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val tabs = s.tabs()
-    // The page count follows the settings when countries are added or removed.
-    val tabCount = androidx.compose.runtime.rememberUpdatedState(tabs.size)
-    val pager = rememberPagerState(pageCount = { tabCount.value })
-    var returnToCountry by remember { mutableStateOf<Region?>(null) }
-    LaunchedEffect(tabs) {
-        returnToCountry?.let { region ->
-            pager.scrollToPage(tabs.indexOf(region).coerceAtLeast(0))
-            returnToCountry = null
-        }
-    }
     val scope = rememberCoroutineScope()
-    val personal = topic.id == ForYou.ID
-    @Composable fun FeedSort() {
-        SortMenu(s.sort) { mode ->
-            scope.launch { context.editApp { it.copy(sort = mode) } }
-        }
+    val home = Region.TURKIYE
+    // Pages are the categories now that countries are gone (shared design); swiping changes the category.
+    val count = androidx.compose.runtime.rememberUpdatedState(topics.size)
+    val start = topics.indexOfFirst { it.id == topicId }.coerceAtLeast(0)
+    val pager = rememberPagerState(initialPage = start, pageCount = { count.value })
+    LaunchedEffect(topicId, topics) {
+        val target = topics.indexOfFirst { it.id == topicId }
+        if (target >= 0 && target != pager.currentPage) pager.scrollToPage(target)
     }
+    LaunchedEffect(pager.settledPage, topics) { topics.getOrNull(pager.settledPage)?.let { if (it.id != topicId) onTopic(it.id) } }
+    val scrolled = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
+    var rowScrolled by remember { mutableStateOf(false) }
+    val current = topics.getOrNull(pager.currentPage.coerceIn(0, topics.lastIndex))
     Scaffold(
         topBar = {
-            TopAppBar(
-                expandedHeight = if (personal) 96.dp else 64.dp,
-                title = {
-                    Column(Modifier.clickable(onClick = onMenu)) {
-                        Text(topicName(topic))
-                        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-                        val date = java.time.LocalDate.now()
-                        val today = remember(locale, date) {
-                            date.format(
-                                java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL)
-                                    .withLocale(locale),
-                            )
-                        }
-                        Text(today, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
-                navigationIcon = {
-                    IconButton(modifier = Modifier.tourFocus(TourStep.MENU), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
-                },
-                actions = {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        IconButton(onClick = onInbox) {
-                            Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications))
-                        }
-                        // Personal has no country row. Keep both actions in the header.
-                        if (personal) FeedSort()
-                    }
-                },
-            )
+            FeedTopBar(topics.map { topicName(it) }, pager.currentPage.coerceIn(0, topics.lastIndex),
+                collapsed = rowScrolled || scrolled[current?.id] == true,
+                onSelect = { i -> scope.launch { pager.animateScrollToPage(i) } }, onEdit = onEditTopics,
+                modifier = Modifier.tourFocus(TourStep.MENU), onRowScrolled = { rowScrolled = it })
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             banner()
-            if (!personal) {
-                // Match the trailing inset of TopAppBar. Only the country chips scroll.
-                Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (topic.id == WORLD_TOPIC) {
-                        Box(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp)) {
-                            SwitchRow(stringResource(R.string.world_international), s.international) { selected ->
-                                scope.launch {
-                                    context.editApp { it.copy(international = selected) }
-                                    Refresh.now(context)
-                                }
-                            }
-                        }
-                    } else {
-                        val current = pager.currentPage.coerceIn(0, tabs.lastIndex)
-                        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            tabs.forEachIndexed { i, r ->
-                                val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-                                LaunchedEffect(current) { if (i == current) bring.bringIntoView() }
-                                FilterChip(selected = i == current, onClick = { scope.launch { pager.animateScrollToPage(i) } },
-                                    modifier = Modifier.padding(horizontal = 3.dp).bringIntoViewRequester(bring),
-                                    leadingIcon = { CountryMark(r) }, label = { Text(regionName(r)) })
-                            }
-                            val countryTour = LocalTour.current?.takeIf { it.step == TourStep.COUNTRY }
-                            var adding by remember { mutableStateOf(false) }
-                            fun closeCountries() { adding = false; countryTour?.advance?.invoke() }
-                            IconButton(modifier = Modifier.tourFocus(TourStep.COUNTRY), onClick = { adding = true }) {
-                                Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
-                            }
-                            if (adding) FeedCountriesDialog(tabs, onDismiss = ::closeCountries) { selected ->
-                                closeCountries()
-                                if (selected != tabs) {
-                                    returnToCountry = tabs[current]
-                                    scope.launch { context.editApp { it.withFeedCountries(selected) } }
-                                }
-                            }
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0, key = { topics.getOrNull(it)?.id ?: it }) { page ->
+                val topic = topics[page.coerceIn(0, topics.lastIndex)]
+                val personal = topic.id == ForYou.ID
+                val onScrolled: (Boolean) -> Unit = { scrolled[topic.id] = it }
+                val warm = home.takeIf { page == pager.currentPage && !pager.isScrollInProgress }
+                @Composable fun Actions() {
+                    SortMenu(s.sort) { mode -> scope.launch { context.editApp { it.copy(sort = mode) } } }
+                    IconButton(onClick = onInbox) { Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications)) }
+                }
+                when {
+                    personal -> FollowedFeed(s, actions, onScrolled, { Actions() }, warm)
+                    topic.id == WORLD_TOPIC -> key(worldKey(s)) {
+                        FeedView(worldKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled,
+                            header = { DateRow({ TodayText(it) }) { Actions() } }) { show ->
+                            Feeds.fetchTopic(home, topic, s.international, preview = show)
                         }
                     }
-                    FeedSort()
-                }
-            }
-            if (topic.id == WORLD_TOPIC) {
-                val edition = worldKey(s)
-                key(edition) {
-                    FeedView(edition, s, actions, warmFrom = s.home) { show ->
-                        Feeds.fetchTopic(Region.TURKIYE, topic, s.international, preview = show)
+                    else -> FeedView(feedKey(topic.id, home, listOf(home)), s, actions, warmFrom = warm, onScrolled = onScrolled,
+                        header = { DateRow({ TodayText(it) }) { Actions() } }) { show ->
+                        if (topic.id == "TOP") Feeds.topWithOutlets(home, show) else Feeds.fetchTopic(home, topic, preview = show)
                     }
-                }
-                return@Column
-            }
-            if (personal) {
-                FeedView(personalKey(s), s, actions, warmFrom = s.home) { show ->
-                    ForYou.build(context, s, show)
-                }
-                return@Column
-            }
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0) { page ->
-                val r = tabs[page.coerceIn(0, tabs.lastIndex)]
-                FeedView(feedKey(topic.id, r, tabs), s, actions,
-                    warmFrom = r.takeIf { page == pager.currentPage && !pager.isScrollInProgress }) { show ->
-                    if (topic.id == "TOP") Feeds.topWithOutlets(r, show) else Feeds.fetchTopic(r, topic, preview = show)
                 }
             }
         }
+    }
+}
+
+/**
+ * Bana Özel: the followed words as pills where the other pages show the date; + adds a word, a pill shows only that
+ * word's stories (shared design: the Takip screen became these pills).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FollowedFeed(
+    s: AppSettings, actions: ArticleActions, onScrolled: (Boolean) -> Unit, actionsRow: @Composable () -> Unit, warm: Region?,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var word by rememberSaveable { mutableStateOf<String?>(null) }
+    if (word != null && word !in s.alertWords) word = null
+    var adding by remember { mutableStateOf(false) }
+    val type = LocalGozetType.current
+    val header: @Composable () -> Unit = {
+        DateRow({ m ->
+            Row(m.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                s.alertWords.forEach { w ->
+                    FilterChip(selected = w == word, onClick = { word = if (w == word) null else w },
+                        label = { Text(w, style = if (w == word) type.chipSelected else type.chip) },
+                        shape = RoundedCornerShape(16.dp))
+                }
+                FilterChip(selected = false, onClick = { adding = true },
+                    label = { Text(if (s.alertWords.isEmpty()) "+ " + stringResource(R.string.tracking) else "+", style = type.chip) },
+                    shape = RoundedCornerShape(16.dp))
+            }
+        }) { actionsRow() }
+    }
+    if (adding) AppAlertDialog(
+        onDismissRequest = { adding = false },
+        title = { Text(stringResource(R.string.tracking)) },
+        text = {
+            WordEditor(s.alertWords,
+                onRemove = { w -> scope.launch { context.editApp { it.copy(alertWords = it.alertWords - w) } } },
+                onAdd = { w -> scope.launch { context.editApp { it.copy(alertWords = (it.alertWords + w).distinct()) } } })
+        },
+        confirmButton = { TextButton(onClick = { adding = false }) { Text(stringResource(R.string.ok)) } },
+    )
+    val only = word
+    if (only == null) FeedView(personalKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = header) { show ->
+        ForYou.build(context, s, show)
+    } else FeedView("track|TURKIYE|$only", s, actions, followed = true, onScrolled = onScrolled, header = header) {
+        runCatching { Feeds.search(Region.TURKIYE, "\"$only\"", "7d") }.getOrDefault(emptyList()).sortedByDescending { it.time }
     }
 }
 
@@ -1507,6 +1413,9 @@ private fun FeedView(
     warmFrom: Region? = null,
     /** Followed words: switched-off categories don't hide these stories. */
     followed: Boolean = false,
+    /** The date row that scrolls with the list, and whether the list has scrolled past 24 dp. */
+    header: (@Composable () -> Unit)? = null,
+    onScrolled: (Boolean) -> Unit = {},
     /** Loads the list; may show a first part early through its argument. */
     fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
 ) {
@@ -1695,7 +1604,7 @@ private fun FeedView(
                         key.startsWith(ForYou.ID + "|") -> R.string.no_personal
                         else -> R.string.no_news
                     }
-                    EmptyFeed(message, R.string.try_again) { force = true; reload++ }
+                    Column { header?.invoke(); EmptyFeed(message, R.string.try_again) { force = true; reload++ } }
                 }
                 else -> Column(Modifier.graphicsLayer {
                     translationY = (24.dp.toPx() + 16.sp.toPx()) * maxOf(space, pull.distanceFraction.coerceIn(0f, 1f))
@@ -1703,7 +1612,7 @@ private fun FeedView(
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
                     }
-                    ArticleList(list, s, actions, feed = key, sort = sort)
+                    ArticleList(list, s, actions, feed = key, sort = sort, header = header, onScrolled = onScrolled)
                 }
             }
         }
@@ -1713,7 +1622,7 @@ private fun FeedView(
 @Composable
 private fun ArticleList(
     list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true,
-    sort: SortMode = s.sort, feed: String = "",
+    sort: SortMode = s.sort, feed: String = "", header: (@Composable () -> Unit)? = null, onScrolled: (Boolean) -> Unit = {},
 ) {
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
@@ -1763,7 +1672,11 @@ private fun ArticleList(
         if (guiding || lastSort != sort) scroll.scrollToItem(0)
         lastSort = sort
     }
+    val past = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.roundToPx() }
+    val moved by remember(scroll) { derivedStateOf { scroll.firstVisibleItemIndex > 0 || scroll.firstVisibleItemScrollOffset > past } }
+    LaunchedEffect(moved) { onScrolled(moved) }
     LazyColumn(Modifier.fillMaxSize(), state = scroll) {
+        if (header != null) item(key = "header", contentType = "header") { header() }
         if (agenda && updates > 0) item {
             Text(stringResource(R.string.since_visit, updates), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
@@ -2190,7 +2103,7 @@ private fun TrackingScreen(s: AppSettings, actions: ArticleActions, onBack: () -
 @Composable
 private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.saved)) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = { ScreenHeader(stringResource(R.string.nav_saved)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             // One list, the last saved first (shared design): no tabs, no note.
@@ -2235,10 +2148,10 @@ private fun AppSettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (page == null) ScreenHeader(stringResource(R.string.settings)) { SettingsSearch(settingsTitles, onPageChange) }
+            else TopAppBar(
                 title = { Text(settingsTitles[page]?.let { stringResource(it) } ?: stringResource(R.string.settings)) },
                 navigationIcon = { BackButton { goBack() } },
-                actions = { if (page == null) SettingsSearch(settingsTitles, onPageChange) },
             )
         },
     ) { padding ->
@@ -2262,7 +2175,6 @@ private fun AppSettingsScreen(
                             }
                         }
                     }
-                    CountrySettings(s) { edit(it) }
                     PreferenceGroup {
                         SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
                         PreferenceDivider()
@@ -2274,8 +2186,7 @@ private fun AppSettingsScreen(
                         }
                         PreferenceDivider()
                         AddOutlet(s) { line -> edit {
-                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line,
-                                regions = (it.regions + Region.valueOf(line.substringBefore('\t'))).distinct())
+                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line)
                         } }
                     }
                     if (s.customOutlets.isNotEmpty()) {
@@ -2423,13 +2334,14 @@ private fun AppSettingsScreen(
     }
 }
 
-/** Type a news site's address; Pulse finds its feed and adds it to a country's outlets. */
+/** Type a news site's address; Gözet finds its feed and adds it to the outlets. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var site by remember { mutableStateOf("") }
-    var region by remember { mutableStateOf(s.home) }
+    // Every outlet is added to Türkiye's list now that countries are gone.
+    val region = Region.TURKIYE
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
     val added = stringResource(R.string.outlet_added)
@@ -2442,25 +2354,11 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
         Text(stringResource(R.string.add_outlet), color = MaterialTheme.colorScheme.secondary)
     }
     if (!expanded) return
-    var choosing by remember { mutableStateOf(false) }
-    TextButton(enabled = !busy, onClick = { choosing = true }) {
-        CountryMark(region)
-        Text("  ${regionName(region)}  ▾")
-    }
-    if (choosing) AppAlertDialog(
-        onDismissRequest = { choosing = false },
-        title = { Text(stringResource(R.string.home_country)) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            ChoiceChips(COUNTRIES, region, { regionName(it) }, { region = it; choosing = false }, marker = { CountryMark(it) })
-        } },
-        confirmButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.cancel)) } },
-    )
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             enabled = !busy, value = site, onValueChange = {
                 val before = site.substringAfter("://").substringBefore('/')
                 site = it.take(160); note = null
-                if (before != site.substringAfter("://").substringBefore('/')) suggestedRegion(site)?.let { guess -> region = guess }
             },
             label = { Text(stringResource(R.string.outlet_site)) }, singleLine = true,
             modifier = Modifier.weight(1f),

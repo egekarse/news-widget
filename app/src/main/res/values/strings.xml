@@ -70,6 +70,7 @@
     <string name="topics">Categories</string>
     <string name="widget_topics_hint">Stories from the selected categories appear in turn.</string>
     <string name="headlines_per_country">Headlines per country</string>
+    <string name="headline_count">Headlines</string>
     <string name="layout">Layout</string>
     <string name="theme">Theme</string>
     <string name="opacity">Background opacity: %1$d%%</string>

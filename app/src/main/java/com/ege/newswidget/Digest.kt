@@ -34,13 +34,9 @@ object Digest {
     private const val WORK = "digest"
     private const val CHANNEL = "digest"
 
-    /** The country the phone is in, from the mobile network; the home country if unknown. */
-    fun regionNow(context: Context, s: AppSettings): Region {
-        s.digestRegion?.let { return it }
-        val iso = runCatching { context.getSystemService(TelephonyManager::class.java)?.networkCountryIso }
-            .getOrNull().orEmpty().uppercase()
-        return Region.entries.firstOrNull { it != Region.WORLD && it.gl == iso } ?: s.home
-    }
+    /** Günün Özeti is Türkiye's since countries are gone (shared design). */
+    @Suppress("UNUSED_PARAMETER")
+    fun regionNow(context: Context, s: AppSettings): Region = Region.TURKIYE
 
     fun delayToNext(times: List<Int>, now: Calendar = Calendar.getInstance()): Long {
         val nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)

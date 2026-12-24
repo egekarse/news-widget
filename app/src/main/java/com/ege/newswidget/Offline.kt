@@ -64,17 +64,6 @@ object TextCache {
 
 /** Saved items are independent of the optional daily digest. */
 object Offline {
-    /**
-     * The daily download is gone (shared design): saved stories download themselves. Its job stops and the list it
-     * kept is emptied; texts that aren't saved go with the usual three-day cleanup.
-     */
-    suspend fun retireDaily(context: Context) {
-        val wm = WorkManager.getInstance(context)
-        wm.cancelUniqueWork("offline") // the old three-hour job
-        wm.cancelUniqueWork("daily_text")
-        context.appStore.edit { it.remove(androidx.datastore.preferences.core.stringPreferencesKey("downloaded_daily")) }
-    }
-
     fun saved(context: Context) {
         val req = OneTimeWorkRequestBuilder<OfflineWorker>()
             .setInputData(androidx.work.workDataOf("saved" to true))

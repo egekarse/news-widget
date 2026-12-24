@@ -168,6 +168,8 @@ val PUBLISHERS: Map<Region, List<Publisher>> = mapOf(
 
 // Queried only when the corresponding topic is requested.
 val TRADE_FEEDS = mapOf(
+    // The KKTC category reads Northern Cyprus's own papers, the ones its country choice read before.
+    KKTC_TOPIC to PUBLISHERS.getValue(Region.KKTC),
     "TECHNOLOGY" to listOf(
         Publisher("Webrazzi", "https://webrazzi.com/feed/"),
         Publisher("ShiftDelete.Net", "https://shiftdelete.net/feed"),
