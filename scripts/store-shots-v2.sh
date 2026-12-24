@@ -1,6 +1,6 @@
 #!/bin/bash
 # Raw screens for the store pictures, in Turkish, 1440 x 2880, from the debug build's sample stories.
-# Uses the app's own screens only. See tools/store-art/v2/README.md.
+# PART = acik, koyu or widget, so the three can run side by side. Uses the app's own screens only. See tools/store-art/v2/README.md.
 set -x
 PKG=com.ege.newswidget
 mkdir -p store
@@ -52,19 +52,20 @@ shot 7-ses-ve-tema
 tap_text "Okumaya başla"; sleep 3
 adb shell am force-stop $PKG; run --ez skip_welcome true; sleep 4
 run --ez demo_settings true; sleep 4
-for mode in no yes; do
-  M=acik; [ $mode = yes ] && M=koyu
+if [ "$PART" != widget ]; then
+  M=$PART; mode=no; [ $M = koyu ] && mode=yes
   adb shell cmd uimode night $mode; sleep 3
   fresh --ez demo_unread true; sleep 22; shot 1-gundem-$M
   tap_text "^[0-9] kaynak daha"; sleep 3; shot 4-kaynaklar-$M
   fresh; sleep 6
   article gozlemevi; sleep 8
   tap_text "Yapay zekâ özeti"; sleep 4; shot 2-ozet-$M
+  article ruzgar; sleep 7
   tap_text "^Dinle$"; sleep 14; shot 5-oynatici-$M
   adb shell input tap 620 2620; sleep 3; shot 5-oynatici-tam-$M
   adb shell input keyevent BACK; sleep 1
   fresh --es demo_reader 115; sleep 5
-  article balon; sleep 8; shot 8-okuma-$M
+  article kaplumbaga; sleep 8; shot 8-okuma-$M
   tap_text "^Aa$"; sleep 3; shot 8-yazi-ayarlari-$M
   adb shell input keyevent BACK; sleep 1
   fresh --es demo_reader 100; sleep 4
@@ -75,7 +76,7 @@ for mode in no yes; do
   fresh --es screen settings; sleep 4; tap_text "^Bildirimler$"; sleep 3; shot 6-bildirim-ayarlari-$M
   fresh --es screen saved; sleep 8; shot 8-kayitlar-$M
   fresh --es screen tracking; sleep 8; shot 6-takip-$M
-done
+else
 # The widget on the real home screen, on one of the licensed photos as wallpaper.
 run --es demo_wallpaper duvar-kagidi.jpg; sleep 12
 adb shell input keyevent 3; sleep 2
@@ -86,5 +87,6 @@ for spec in DARK,FEATURED,5 LIGHT,FEATURED,5 WALLPAPER,LIST,5 PAPER,CARDS,4; do
   run --es demo_widget $spec; sleep 3
   adb shell input keyevent 3; sleep 18; i=$((i+1)); shot 3-widget-$i
 done
+fi
 adb logcat -d -s PulseTest AndroidRuntime | tail -40
 ls -la store

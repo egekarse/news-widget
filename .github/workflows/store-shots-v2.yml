@@ -12,7 +12,11 @@ concurrency:
 jobs:
   shots:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [acik, koyu, widget]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -37,16 +41,30 @@ jobs:
           disk-size: 6000M
           disable-animations: true
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none -feature -Vulkan
-          script: bash scripts/store-shots-v2.sh
-      - name: Push to the store-v2-shots branch
+          script: PART=${{ matrix.part }} bash scripts/store-shots-v2.sh
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: ekran-${{ matrix.part }}
+          path: store/*.png
+  collect:
+    needs: shots
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ekran-*
+          path: /tmp/ekran
+          merge-multiple: true
+      - name: Push to the store-v2-shots branch
         run: |
-          cp -r store /tmp/store
           git config user.name "Gozet CI"
           git config user.email "ci@users.noreply.github.com"
           git checkout --orphan store-v2-shots
           git rm -rfq .
-          cp /tmp/store/* .
+          cp /tmp/ekran/*.png .
           git add ./*.png
           git commit -qm "Store screens v2 ${{ github.run_number }}"
           git push -qf origin store-v2-shots

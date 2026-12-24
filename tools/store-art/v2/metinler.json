@@ -1,0 +1,14 @@
+{
+  "not": "Örnek içerik",
+  "slaytlar": [
+    { "ad": "1-gundem", "baslik": ["Gündemin", "özü."], "alt": "Günün önemli gelişmeleri tek akışta.", "altMetin": "Gözet'in Gündem ekranı: günün haberleri fotoğrafları ve kaynaklarıyla tek akışta sıralanıyor." },
+    { "ad": "2-widget", "baslik": ["Manşetler", "ana ekranında."], "alt": "Uygulamayı açmadan gündemi takip et.", "altMetin": "Kuzey ışıklı bir ana ekranda Gözet haber widget'ı, beş manşet ve kaynak adlarıyla." },
+    { "ad": "3-ozet", "baslik": ["Uzun haberin", "kısası."], "alt": "Önemli noktaları birkaç maddede öğren.", "altMetin": "Bir haberin üstünde yapay zekâ özeti: gelişmenin üç maddelik kısa hali." },
+    { "ad": "4-kaynaklar", "baslik": ["Kim nasıl", "yazmış?"], "alt": "Aynı haberi farklı kaynaklardan oku.", "altMetin": "Aynı haberin beş farklı kaynaktaki başlıkları koyu temada alt alta açılmış." },
+    { "ad": "5-dinle", "baslik": ["Vaktin yoksa", "dinle."], "alt": "Haberler sesli okunurken işine devam et.", "altMetin": "Haber sesli okunurken açık duran oynatıcı: ilerleme çubuğu, 15 saniye atlama ve hız seçenekleri." },
+    { "ad": "6-bildirimler", "baslik": ["Önemli olandan", "haberin olsun."], "alt": ["Son dakika, Günün Özeti", "ve takip ettiğin kelimeler."], "altMetin": "Gözet'in son dakika, takip edilen kelime ve Günün Özeti bildirimleri." },
+    { "ad": "7-secimler", "baslik": ["Senin gündemin,", "senin seçimin."], "alt": "Konuları ve haber kaynaklarını kendin belirle.", "altMetin": "Kategori seçimi: Bilim, Dünya, Ekonomi, Kültür sanat ve Teknoloji gibi konular işaretlenmiş." },
+    { "ad": "8-okuma", "baslik": ["Okuması", "rahat."], "alt": "Yazı boyutunu, yazı tipini ve temayı seç.", "altMetin": "Koyu temada okuma ekranı: deniz kaplumbağası fotoğrafı ve büyük, rahat okunan metin." }
+  ],
+  "oneCikan": { "baslik": ["Gündemin", "özü."], "altMetin": "Gözet logosu, Gündemin özü. sloganı ve uygulamanın haber akışı, yıldızlı gökyüzü altında bir gözlemevi." }
+}
