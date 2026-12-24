@@ -16,7 +16,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew testDebugUnitTest
+      - run: ./gradlew testDebugUnitTest || { grep -h -A4 '<failure' app/build/test-results/testDebugUnitTest/*.xml | head -40; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
