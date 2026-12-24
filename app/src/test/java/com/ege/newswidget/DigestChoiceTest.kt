@@ -120,7 +120,14 @@ class DigestChoiceTest {
         assertEquals(lines.toString(), 1, lines.count { "KAAN" in it })
         // Two stories that only share a place stay apart.
         fun entry(vararg titles: String) = titles.map { one(it, "X", 1.0) }.let { Digest.Entry(it[0], it[0].title, it) }
+        val news = setOf("van", "özel", "kaan")
         assertFalse(Digest.sameTopic(entry("Van'da yolcu otobüsü devrildi: 12 yaralı", "Van'da yolcu otobüsü şarampole yuvarlandı"),
-            entry("Van'da 4,1 büyüklüğünde deprem", "Van'da korkutan deprem")))
+            entry("Van'da 4,1 büyüklüğünde deprem", "Van'da korkutan deprem"), news))
+        // A politician who speaks in one story and is visited in another: two subjects.
+        assertFalse(Digest.sameTopic(entry("Özgür Özel: Erken seçim şart", "Özgür Özel: Seçim bir an önce yapılmalı"),
+            entry("Mansur Yavaş, Özgür Özel'i ziyaret edecek", "Mansur Yavaş'tan Özgür Özel'e ziyaret"), news))
+        // Erdoğan's words on KAAN are about KAAN.
+        assertTrue(Digest.sameTopic(entry("KAAN'ın P1 prototipi ilk uçuşunu gerçekleştirdi", "Milli savaş uçağı KAAN ilk uçuşunu gerçekleştirdi"),
+            entry("Cumhurbaşkanı Erdoğan: Türkiye Yüzyılı, KAAN’ın kanatlarında yükselecek", "Cumhurbaşkanı Erdoğan'dan KAAN paylaşımı"), news))
     }
 }

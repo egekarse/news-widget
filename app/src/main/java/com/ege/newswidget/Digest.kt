@@ -182,9 +182,21 @@ object Digest {
     internal fun sameTopic(a: Entry, b: Entry, news: Set<String> = emptySet()): Boolean {
         val mine = names(a.line); val theirs = names(b.line)
         if (mine.isNotEmpty() && theirs.isNotEmpty() && mine.none(theirs::contains)) return false
-        if (Breaking.words(a.line).count { it in Breaking.words(b.line) } >= 2) return true
+        // Shared names alone ("Özgür Özel", "Cumhurbaşkanı Erdoğan") don't make two stories one.
+        val named = nameWords(a.line) + nameWords(b.line)
+        if (Breaking.words(a.line).count { it in Breaking.words(b.line) && it !in named } >= 2) return true
         fun about(e: Entry, name: String) = e.related.count { name in names(Breaking.cleanTitle(it.title)) } * 2 >= e.related.size
-        return mine.any { it in theirs && it in news && about(a, it) && about(b, it) }
+        // The one who speaks ("Erdoğan:", "Duran'dan") is not what the line is about.
+        val subjects = subjectNames(a.line).intersect(subjectNames(b.line))
+        return subjects.any { it in news && about(a, it) && about(b, it) }
+    }
+
+    private val speaker = Regex("""^[^:]{0,40}?(\p{Lu}[\p{L}]+)(?:['’](?:dan|den|tan|ten)\b|\s*:)""")
+
+    /** The line's names without its speaker: in "Cumhurbaşkanı Erdoğan: KAAN'ın kanatlarında" only KAAN is its subject. */
+    internal fun subjectNames(line: String): Set<String> {
+        val who = speaker.find(line)?.groupValues?.get(1)?.let { Breaking.norm(it) }
+        return names(line) - setOfNotNull(who)
     }
 
     /** Names whose mentions in the feeds are nearly all from the last twelve hours: today's news, not a daily name. */
@@ -199,6 +211,13 @@ object Digest {
 
     // Capitalised words without their suffix (Van'da -> van). The first word counts only with a suffix,
     // since any headline starts with a capital.
+    /** The key words that belong to names, with a leading title or first name ("Cumhurbaşkanı Erdoğan", "Özgür Özel"). */
+    private fun nameWords(line: String): Set<String> {
+        val raw = line.split(Regex("""[^\p{L}'’]+""")).filter { it.isNotEmpty() }
+        val lead = raw.firstOrNull()?.takeIf { raw.size > 1 && raw[1][0].isUpperCase() }
+        return Breaking.words((names(line) + listOfNotNull(lead)).joinToString(" "))
+    }
+
     // Short capitals (KAAN, MSB, TBMM) count as names too, unless the whole headline is in capitals.
     private fun names(line: String): Set<String> {
         val letters = line.filter(Char::isLetter)
