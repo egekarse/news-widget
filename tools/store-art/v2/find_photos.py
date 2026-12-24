@@ -19,7 +19,8 @@ def get(url):
         except urllib.error.HTTPError as e:
             err = e
             if e.code not in (429, 503): raise
-            time.sleep(min(90, int(e.headers.get("Retry-After") or 20 * (turn + 1))))
+            wait = int(e.headers.get("Retry-After") or 15 * (turn + 1))
+            print("asked to wait", wait, "s", flush=True); time.sleep(min(60, wait))
     raise err
 
 def text(meta, key):
