@@ -1,5 +1,5 @@
 #!/bin/bash
-# Screenshots of the floating notices (update available, update downloaded, muted story, and the old bar) over the
+# Screenshots of the floating notices (update available, update downloaded, muted story) over the
 # feed with sample stories, in light and dark, and at a large font on a narrow phone.
 PKG=com.ege.newswidget
 mkdir -p shots
@@ -19,10 +19,10 @@ take() { # name mode state
 }
 for mode in no yes; do
   t=$([ $mode = yes ] && echo koyu || echo acik)
-  for st in old available ready muted; do take "$t-$st" $mode $st; done
+  for st in available ready muted; do take "$t-$st" $mode $st; done
 done
 adb shell settings put system font_scale 1.3
 adb shell wm size 720x1520; adb shell wm density 320
 take buyuk-yazi-dar-available yes available
 take buyuk-yazi-dar-ready yes ready
-ls -la shots # 2
+ls -la shots

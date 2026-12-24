@@ -419,7 +419,7 @@ internal fun FloatingNotice(
         border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
         shadowElevation = 6.dp,
     ) {
-        Column(Modifier.padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 10.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.material3.Surface(shape = CircleShape, color = colors.primaryContainer) {
                     Icon(painterResource(icon), null, Modifier.padding(7.dp).size(18.dp), tint = colors.onPrimaryContainer)
@@ -428,7 +428,7 @@ internal fun FloatingNotice(
                 Text(message, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             }
             FlowRow(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
+                Modifier.fillMaxWidth().padding(top = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -462,15 +462,6 @@ internal object NoticePreview {
         when (state.value) {
             "available" -> UpdateNotice(false, {}, {}, modifier)
             "ready" -> UpdateNotice(true, {}, {}, modifier)
-            "old" -> androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.inverseSurface, modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()) {
-                Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(androidx.compose.ui.res.stringResource(R.string.play_update_available), Modifier.weight(1f),
-                        color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = {}) { Text(androidx.compose.ui.res.stringResource(R.string.update_later), color = MaterialTheme.colorScheme.inverseOnSurface) }
-                    TextButton(onClick = {}) { Text(androidx.compose.ui.res.stringResource(R.string.update_now), color = MaterialTheme.colorScheme.inversePrimary) }
-                }
-            }
             "muted" -> FloatingNotice(androidx.compose.ui.res.stringResource(R.string.muted_notice), R.drawable.ic_info,
                 androidx.compose.ui.res.stringResource(R.string.settings), {}, filled = false, modifier = modifier)
         }
