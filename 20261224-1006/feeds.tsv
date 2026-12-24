@@ -1,0 +1,29 @@
+name	asked	unchanged	status	failures	kb	slowest_ms	articles	etag	modified	newest	error
+Google	1	0	200	0	40	1096	34	false	false	24 Dec 12:09	
+Hürriyet	1	0	200	0	126	1362	50	false	false	24 Dec 12:20	
+TRT Haber	1	0	200	0	101	1478	25	false	false	24 Dec 12:00	
+CNN Türk	1	0	200	0	8	770	35	false	false	24 Dec 12:55	
+Habertürk	1	0	200	0	9	965	30	true	false	24 Dec 12:33	
+BBC Türkçe	1	0	200	0	4	1274	14	false	false	24 Dec 12:59	
+Anadolu Ajansı	1	0	200	0	21	2046	30	false	false	24 Dec 12:57	
+Sözcü	1	0	200	0	9	881	50	false	false	24 Dec 12:58	
+Milliyet	1	0	0	1	35	1357	0	false	false	01 Jan 02:00	java.lang.IllegalStateException: empty feed
+Sabah	1	0	200	0	3	665	10	false	true	24 Dec 13:02	
+Cumhuriyet	1	0	200	0	24	1271	50	false	false	24 Dec 12:59	
+Yeni Şafak	1	0	200	0	15	1275	50	false	true	24 Dec 12:59	
+DW Türkçe	1	0	200	0	3	1259	15	false	false	24 Dec 12:58	
+Diken	1	0	200	0	5	762	30	false	true	24 Dec 12:58	
+Karar	1	0	200	0	10	974	40	false	false	24 Dec 12:55	
+A Haber	1	0	200	0	24	1178	50	true	true	24 Dec 12:51	
+Bloomberg HT	1	0	200	0	10	1257	50	true	false	24 Dec 12:22	
+NTV	1	0	200	0	20	1263	20	false	false	24 Dec 13:00	
+BirGün	1	0	200	0	246	1281	50	false	true	24 Dec 11:55	
+bianet	1	0	200	0	125	1459	50	false	true	24 Dec 12:54	
+T24	1	0	200	0	31	1157	50	false	false	24 Dec 06:22	
+DHA	1	0	200	0	22	1073	50	false	false	24 Dec 11:57	
+İHA	1	0	200	0	23	1160	50	false	false	24 Dec 12:52	
+Euronews Türkçe	1	0	200	0	10	658	50	true	true	24 Dec 12:40	
+Halk TV	1	0	403	1	2	1175	0	false	false	01 Jan 02:00	
+Odatv	1	0	200	0	11	974	50	false	true	24 Dec 13:02	
+TELE1	1	0	200	0	8	881	20	false	true	24 Dec 12:49	
+Haber7	1	0	200	0	40	1077	50	false	false	24 Dec 12:00	
