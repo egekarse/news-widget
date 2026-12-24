@@ -104,6 +104,7 @@ final class AppModel: ObservableObject {
                 LocalFiles.saved = StoreDemo.saved
                 saved = StoreDemo.saved
                 s.followed = StoreDemo.followed
+                LocalFiles.notices = StoreDemo.notices
                 notices = StoreDemo.notices
                 read = StoreDemo.read
             }

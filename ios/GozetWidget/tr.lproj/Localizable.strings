@@ -49,6 +49,7 @@
 "notices.kind.highlight" = "Öne çıkan";
 "notices.new" = "Yeni bildirim var";
 "notices.title" = "Bildirimler";
+"outlets.more" = "%d kaynak daha";
 "outlets.title" = "Bu haberi yazan %d kaynak";
 "rate.less" = "Daha az";
 "rate.less_like" = "Bunun gibi haberler daha az";

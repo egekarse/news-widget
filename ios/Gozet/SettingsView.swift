@@ -57,7 +57,7 @@ private struct SettingsCard<Rows: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).typo(13, 20, .medium).foregroundStyle(Color("Muted")).padding(.leading, 2).accessibilityAddTraits(.isHeader)
+            Text(title).typo(13.5, 20, .semibold).foregroundStyle(Color("Muted")).padding(.leading, 2).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) { rows }.background(Color("Card"), in: RoundedRectangle(cornerRadius: 16))
         }
         .padding(.horizontal, 16)

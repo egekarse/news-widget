@@ -1,17 +1,57 @@
 import SwiftUI
 
-/// Sizes of the card (OLCULER.md, iPhone column). The buttons sit in a strip at the right, on the same line in every form.
-private enum Card {
+/// The card's one arrangement: the text block, the picture beside it and the two buttons in a strip that reaches the screen's
+/// edge. The picture's top is on the capitals' top and its foot on the outlet line's foot; it grows with a third line.
+private struct CardLayout: Layout {
+    /// From the text block's top to the top of the capitals, and from the outlet line's foot to the block's end.
+    let rise: CGFloat
+    let drop: CGFloat
+    /// The large card keeps a single line at the top.
+    var centred = true
+
     static let margin: CGFloat = 16
-    /// From the picture or the title to the screen's edge: the strip and the margin together.
     static let strip: CGFloat = 50
-    static let picture = CGSize(width: 90, height: 66)
+    static let gap: CGFloat = 14
+    static let picture: (width: CGFloat, low: CGFloat, high: CGFloat) = (90, 66, 80)
+
+    private struct Place { var text: CGRect; var picture: CGRect; var height: CGFloat }
+
+    private func place(_ width: CGFloat, _ views: Subviews) -> Place {
+        let beside = views.count > 3
+        let room = max(0, width - Self.margin - Self.strip - (beside ? Self.picture.width + Self.gap : 0))
+        let text = views[0].sizeThatFits(.init(width: room, height: nil))
+        let seen = text.height - rise - drop
+        let side = beside ? min(Self.picture.high, max(Self.picture.low, seen)) : Self.picture.low
+        let height = max(side, seen)
+        // Only one line of text stands in the middle; two start with the picture.
+        let top = centred && seen < side - 14 ? (side - seen) / 2 : 0
+        return Place(text: CGRect(x: Self.margin, y: top - rise, width: room, height: text.height),
+                     picture: CGRect(x: width - Self.strip - Self.picture.width, y: 0, width: Self.picture.width, height: side), height: height)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 402
+        return CGSize(width: width, height: place(width, subviews).height)
+    }
+
+    func placeSubviews(in r: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let p = place(r.width, subviews)
+        func put(_ i: Int, _ f: CGRect) {
+            subviews[i].place(at: CGPoint(x: r.minX + f.minX, y: r.minY + f.minY), proposal: .init(f.size))
+        }
+        put(0, p.text)
+        let size = StripButton.size, x = r.width - Self.strip
+        put(1, CGRect(x: x, y: 10 - StripButton.high, width: size.width, height: size.height))
+        put(2, CGRect(x: x, y: p.picture.height - 7 - StripButton.low, width: size.width, height: size.height))
+        if subviews.count > 3 { put(3, p.picture) }
+    }
 }
 
 /// One story in any list. A tap opens it, a long press brings the same panel as the three dots.
 struct StoryCard: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dynamicTypeSize) private var textSize
+    @ScaledMetric(relativeTo: .body) private var unit = 1.0
     let story: Story
     var hero = false
     /// Saved stories stay in Gözet also when stories normally open in the browser.
@@ -19,15 +59,31 @@ struct StoryCard: View {
 
     private var lead: Article { story.lead }
     private var isRead: Bool { model.read.contains(lead.link) }
-    private var title: Color { isRead ? Color("ReadTitle") : Color("Ink") }
-    /// Beside very large text a picture leaves a word a line.
+    /// Beside very large text a picture would leave a word a line.
     private var picture: String { textSize.isAccessibilitySize && !hero ? "" : story.picture }
 
     var body: some View {
         Group {
-            if hero { featured } else if picture.isEmpty { plain } else { row }
+            if !hero {
+                CardLayout(rise: 5 * unit, drop: 4 * unit) {
+                    block(17, 22, .semibold, -0.006, lines: 5)
+                    save
+                    more
+                    if !picture.isEmpty { web(300, 12) }
+                }
+                .padding(.vertical, 13)
+            } else if picture.isEmpty {
+                CardLayout(rise: 6.5 * unit, drop: 4 * unit, centred: false) { block(25, 31, .bold, -0.014, lines: 4); save; more }
+                    .padding(.top, 5)
+                    .padding(.bottom, 13)
+            } else {
+                VStack(spacing: 15) {
+                    web(1200, 16).aspectRatio(370 / 204, contentMode: .fit).padding(.horizontal, CardLayout.margin)
+                    CardLayout(rise: 6 * unit, drop: 4 * unit, centred: false) { block(22, 27, .bold, -0.014, lines: 4); save; more }
+                }
+                .padding(.bottom, 13)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture { model.open(story, here: here) }
         .onLongPressGesture(minimumDuration: 0.4) {
@@ -37,103 +93,78 @@ struct StoryCard: View {
         .accessibilityElement(children: .contain)
     }
 
-    private var row: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 14) {
-                headline.typo(17, 22, .semibold, tracking: -0.006).lineLimit(5).frame(maxWidth: .infinity, alignment: .leading)
-                shade(WebPicture(url: picture, pixels: 300).frame(width: Card.picture.width, height: Card.picture.height)
-                    .clipShape(RoundedRectangle(cornerRadius: 12)))
-            }
-            .frame(minHeight: Card.picture.height)
-            .padding(.trailing, Card.strip)
-            .overlay(alignment: .trailing) { StripButtons(story: story) }
-            StoryMeta(story: story).padding(.trailing, Card.margin)
-        }
-        .padding(.leading, Card.margin)
-        .padding(.top, 12)
-        .padding(.bottom, 10)
-    }
-
-    private var plain: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            headline.typo(17, 22, .semibold, tracking: -0.006).lineLimit(5)
-            StoryMeta(story: story)
+    private func block(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, _ tracking: CGFloat, lines: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: lead.title)
+                .typo(size, line, weight, tracking: tracking)
+                .foregroundStyle(isRead ? Color("ReadTitle") : Color("Ink"))
+                .multilineTextAlignment(.leading)
+                .lineLimit(lines)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("story")
+                .accessibilityAction { model.open(story, here: here) }
+            OutletLine(article: story.lead, more: story.outletCount - 1) { model.sheet = .outlets(story) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 12)
-        .frame(minHeight: 88)
-        .padding(.leading, Card.margin)
-        .padding(.trailing, Card.strip)
-        .overlay(alignment: .trailing) { StripButtons(story: story) }
     }
 
-    private var featured: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if !picture.isEmpty {
-                shade(WebPicture(url: picture, pixels: 1200).aspectRatio(370 / 204, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 16)))
-                    .padding(.horizontal, Card.margin)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                if picture.isEmpty {
-                    headline.typo(25, 31, .bold, tracking: -0.014).lineLimit(4)
-                } else {
-                    headline.typo(22, 27, .bold, tracking: -0.014).lineLimit(4)
-                }
-                StoryMeta(story: story)
-            }
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-            .padding(.leading, Card.margin)
-            .padding(.trailing, Card.strip)
-            .overlay(alignment: .trailing) { StripButtons(story: story) }
+    private func web(_ pixels: Int, _ corner: CGFloat) -> some View {
+        WebPicture(url: picture, pixels: pixels).clipShape(RoundedRectangle(cornerRadius: corner)).opacity(isRead ? 0.55 : 1)
+    }
+
+    private var save: some View {
+        let saved = model.isSaved(lead)
+        return StripButton(icon: saved ? "bookmark.fill" : "bookmark", tone: saved ? Color("AccentColor") : Color("Muted"), centre: StripButton.high) {
+            model.toggleSaved(story)
         }
-        .padding(.bottom, 12)
+        .accessibilityLabel(Text(saved ? LocalizedStringKey("saved.remove") : LocalizedStringKey("saved.save")))
+        .accessibilityIdentifier("save")
     }
 
-    private var headline: some View {
-        Text(verbatim: lead.title)
-            .foregroundStyle(title)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityIdentifier("story")
-            .accessibilityAction { model.open(story, here: here) }
+    private var more: some View {
+        StripButton(icon: "ellipsis", tone: Color("Muted"), centre: StripButton.low) { model.sheet = .actions(story) }
+            .accessibilityLabel(Text("common.more"))
+            .accessibilityIdentifier("more")
     }
-
-    private func shade(_ v: some View) -> some View { v.opacity(isRead ? 0.55 : 1) }
 }
 
-/// Save above, three dots below; each reaches the screen's edge.
-private struct StripButtons: View {
-    @EnvironmentObject private var model: AppModel
-    let story: Story
+/// A button of the strip. The area to touch reaches the screen's edge; the upper one's goes up and the lower one's down, so the
+/// two never meet.
+private struct StripButton: View {
+    static let size = CGSize(width: 50, height: 44)
+    /// Where the drawing's middle is, from the top of the area: in the upper button, in the lower one.
+    static let high: CGFloat = 19.5, low: CGFloat = 24.5
+
+    let icon: String
+    let tone: Color
+    let centre: CGFloat
+    let action: () -> Void
 
     var body: some View {
-        let saved = model.isSaved(story.lead)
-        VStack(spacing: 0) {
-            Button { model.toggleSaved(story) } label: {
-                icon(saved ? "bookmark.fill" : "bookmark").foregroundStyle(saved ? Color("AccentColor") : Color("Muted"))
-            }
-            .accessibilityLabel(Text(saved ? LocalizedStringKey("saved.remove") : LocalizedStringKey("saved.save")))
-            .accessibilityIdentifier("save")
-            Button { model.sheet = .actions(story) } label: { icon("ellipsis").foregroundStyle(Color("Muted")) }
-                .accessibilityLabel(Text("common.more"))
-                .accessibilityIdentifier("more")
+        Button(action: action) {
+            Image(systemName: icon).font(.system(size: 16.5, weight: .medium)).foregroundStyle(tone)
+                .frame(width: 20, height: 20)
+                // 24 points from the screen's edge.
+                .position(x: 26, y: centre)
+                .frame(width: Self.size.width, height: Self.size.height)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
-
-    private func icon(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: 18, weight: .medium)).frame(width: 50, height: 44).contentShape(Rectangle())
-    }
 }
 
-/// Outlet, time and how many more outlets have it. When room runs out "+2 kaynak" becomes "+2", then the name is cut.
-struct StoryMeta: View {
+/// "Kent Postası · 12 dk · +2 kaynak" in plain small text. The name lists the outlet's own stories, "+2 kaynak" the others with
+/// this one. When room runs out "+2 kaynak" becomes "+2", then the name is cut; the time never is.
+struct OutletLine: View {
     @EnvironmentObject private var model: AppModel
-    let story: Story
-
-    private var more: Int { story.outletCount - 1 }
+    let article: Article
+    /// Outlets besides this one.
+    let more: Int
+    /// The reader's is a little larger, with the reading time.
+    var large = false
+    var facts: String?
+    var muted = Color("Muted")
+    let others: () -> Void
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -141,58 +172,39 @@ struct StoryMeta: View {
             line(long: false).fixedSize()
             line(long: false)
         }
-        .frame(minHeight: 20)
+        .frame(minHeight: large ? 20 : 16)
+    }
+
+    private func small(_ s: String, _ weight: Font.Weight = .regular) -> some View {
+        Text(verbatim: s).typo(large ? 12 : 11.5, large ? 20 : 16, weight).lineLimit(1)
     }
 
     private func line(long: Bool) -> some View {
-        HStack(spacing: 8) {
-            OutletName(article: story.lead).layoutPriority(-1)
-            if story.lead.time > 0 {
-                Text(verbatim: shortAgo(story.lead.time)).typo(12.5, 20).foregroundStyle(Color("Muted")).fixedSize()
-            }
-            if more > 0 { MoreOutlets(count: more, long: long) { model.sheet = .outlets(story) } }
-        }
-    }
-}
-
-/// The outlet's mark and name; a tap lists its own stories.
-struct OutletName: View {
-    @EnvironmentObject private var model: AppModel
-    let article: Article
-
-    var body: some View {
-        if !article.source.isEmpty {
-            Button { model.openOutlet(article.source) } label: {
-                HStack(spacing: 7) {
-                    OutletBadge(article)
-                    Text(verbatim: article.source).typo(12.5, 20, .medium).foregroundStyle(Color("AccentColor")).lineLimit(1)
+        let time = facts ?? shortAgo(article.time)
+        return HStack(spacing: 0) {
+            if !article.source.isEmpty {
+                Button { model.openOutlet(article.source) } label: {
+                    HStack(spacing: 6) {
+                        OutletBadge(article, size: large ? 16 : 14)
+                        small(article.source, .medium).foregroundStyle(Color("AccentColor"))
+                    }
+                    .touch(4, 9)
                 }
-                .touch(4, 6)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("outlet")
+                .layoutPriority(-1)
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("outlet")
+            if !time.isEmpty { small((article.source.isEmpty ? "" : " · ") + time).foregroundStyle(muted).fixedSize() }
+            if more > 0 {
+                Button(action: others) {
+                    small(" · " + (long ? String(format: NSLocalizedString("feed.outlets", comment: ""), more) : "+\(more)"))
+                        .foregroundStyle(muted).fixedSize().touch(8, 9)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: String(format: NSLocalizedString("outlets.more", comment: ""), more)))
+                .accessibilityIdentifier("outlets")
+            }
         }
-    }
-}
-
-struct MoreOutlets: View {
-    let count: Int
-    var long = true
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            Text(verbatim: long ? String(format: NSLocalizedString("feed.outlets", comment: ""), count) : "+\(count)")
-                .typo(11, 17, .semibold)
-                .foregroundStyle(Color("AccentColor"))
-                .padding(.horizontal, 6)
-                .background(Color("Chip"), in: RoundedRectangle(cornerRadius: 6))
-                .fixedSize()
-                .touch(4, 8)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: String(format: NSLocalizedString("feed.outlets", comment: ""), count)))
-        .accessibilityIdentifier("outlets")
     }
 }
 

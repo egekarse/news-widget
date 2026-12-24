@@ -92,7 +92,7 @@ struct Pill: View {
     var body: some View {
         Button(action: action) {
             Text(verbatim: title)
-                .typo(14.5, 20, on ? .semibold : .medium)
+                .typo(13.5, 20, on ? .semibold : .medium)
                 .foregroundStyle(on ? Color("AccentColor") : Color("Ink"))
                 .lineLimit(1)
                 .padding(.horizontal, 12)

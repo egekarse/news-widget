@@ -40,7 +40,10 @@ enum StoreDemo {
 
     /// Every story's first headline, then the other outlets' ones.
     static func feed() -> [Article] {
-        if ProcessInfo.processInfo.arguments.contains("-hard") { return hard() }
+        ProcessInfo.processInfo.arguments.contains("-hard") ? hard() : usual()
+    }
+
+    private static func usual() -> [Article] {
         let now = nowMillis()
         let order = turned ? Array(stories[5...] + stories[..<5]) : stories
         return (0..<3).flatMap { j in
@@ -92,9 +95,9 @@ enum StoreDemo {
 
     static let followed = ["Hızlı tren", "Güneş paneli", "Kütüphane", "Rüzgâr", "Köprü"]
 
-    static var saved: [Article] { ["kitap", "uydu", "gol", "fener", "gunes"].compactMap { s in feed().first { $0.link == "\(host)\(s)-0" } } }
+    static var saved: [Article] { ["kitap", "uydu", "gol", "fener", "gunes"].compactMap { s in usual().first { $0.link == "\(host)\(s)-0" } } }
 
-    private static func first(_ slug: String) -> Article { feed().first { $0.link == "\(host)\(slug)-0" }! }
+    private static func first(_ slug: String) -> Article { usual().first { $0.link == "\(host)\(slug)-0" }! }
 
     /// Opened before, so its card shows how a read story looks.
     static var read: Set<String> { [first("gunes").link] }
@@ -106,7 +109,7 @@ enum StoreDemo {
                 Notice(at: at(26), kind: .digest, lines: [line("uydu"), line("kitap"), line("sehir")])]
     }
 
-    static var readerStory: Story { Story(items: feed().filter { $0.link.contains("/ruzgar-") }) }
+    static var readerStory: Story { Story(items: usual().filter { $0.link.contains("/ruzgar-") }) }
 
     static func text(_ link: String) -> ReadText? {
         guard link.hasPrefix(host), let s = stories.first(where: { link.hasPrefix(host + $0.slug + "-") }) else { return nil }

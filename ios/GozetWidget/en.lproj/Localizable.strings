@@ -49,6 +49,7 @@
 "notices.kind.highlight" = "Highlight";
 "notices.new" = "New notifications";
 "notices.title" = "Notifications";
+"outlets.more" = "%d more outlets";
 "outlets.title" = "%d outlets with this story";
 "rate.less" = "Less";
 "rate.less_like" = "Fewer stories like this";

@@ -31,6 +31,7 @@ UI = {
     "rate.less_like": ("Bunun gibi haberler daha az", "Fewer stories like this"),
     "rate.more_notice": ("Bunun gibi haberler Bana Özel'de öne çıkar", "You'll see more like this in For you"),
     "rate.less_notice": ("Bunun gibi haberler Bana Özel'de azalır", "You'll see less like this in For you"),
+    "outlets.more": ("%d kaynak daha", "%d more outlets"),
     "outlets.title": ("Bu haberi yazan %d kaynak", "%d outlets with this story"),
     "notices.title": ("Bildirimler", "Notifications"),
     "notices.new": ("Yeni bildirim var", "New notifications"),

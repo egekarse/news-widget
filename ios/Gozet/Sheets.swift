@@ -240,7 +240,7 @@ private struct ReadingPanel: View {
     }
 }
 
-/// From 70 to 170 per cent of the phone's own text size, in steps of ten. Also on the Yazı boyutu page.
+/// From 70 to 180 per cent of the phone's own text size. Also on the Yazı boyutu page.
 struct TextSizeSlider: View {
     @EnvironmentObject private var model: AppModel
 
@@ -253,7 +253,8 @@ struct TextSizeSlider: View {
             }
             HStack(spacing: 14) {
                 Text(verbatim: "A").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
-                Slider(value: $model.settings.textScale, in: 0.7...1.8, step: 0.05) { Text("reader.text_size") }
+                // Steps of five without the system's row of dots.
+                Slider(value: Binding(get: { model.settings.textScale }, set: { model.settings.textScale = ($0 * 20).rounded() / 20 }), in: 0.7...1.8) { Text("reader.text_size") }
                     .tint(Color("AccentColor"))
                     .accessibilityValue(Text(verbatim: model.settings.textScale.percent))
                 Text(verbatim: "A").font(.system(size: 22, weight: .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)

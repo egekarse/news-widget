@@ -42,14 +42,15 @@ struct TopicBar: View {
     @Binding var selection: String
     let folded: Bool
     @Binding var moved: Bool
+    @ScaledMetric(relativeTo: .body) private var below = 5.5
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 2) {
-            // The letters stand on the logo's own line, 23.4 of its 24 points down.
-            Logo(letters: !folded).alignmentGuide(.firstTextBaseline) { $0.height * 0.975 }
+        HStack(alignment: .bottom, spacing: 2) {
+            // The logo stands on the sections' own text line: 10 points of room under them and what is below the letters.
+            Logo(letters: !folded).padding(.bottom, 10 + below - 0.6)
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .firstTextBaseline, spacing: 22) {
+                    HStack(alignment: .bottom, spacing: 22) {
                         ForEach(screens, id: \.self) { id in tab(id).id(id) }
                         Button { model.path.append(.settings(.categories)) } label: { label("feed.edit", on: false) }
                             .buttonStyle(.plain)

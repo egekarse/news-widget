@@ -186,12 +186,8 @@ struct ReaderView: View {
     }
 
     private var meta: some View {
-        HStack(spacing: 8) {
-            OutletName(article: article.source.isEmpty ? story.lead : article).layoutPriority(-1)
-            if !facts.isEmpty { Text(verbatim: facts).typo(12.5, 20).foregroundStyle(colors.muted).fixedSize() }
-            if story.outletCount > 1 { MoreOutlets(count: story.outletCount - 1) { model.sheet = .outlets(story) } }
-        }
-        .frame(minHeight: 20)
+        OutletLine(article: article.source.isEmpty ? story.lead : article, more: story.outletCount - 1, large: true, facts: facts,
+                   muted: colors.muted) { model.sheet = .outlets(story) }
     }
 
     private func paragraph(_ t: String) -> some View {
