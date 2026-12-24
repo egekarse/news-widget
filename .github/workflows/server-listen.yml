@@ -7,7 +7,7 @@ on:
     branches: ["server/**"]
     paths: ["server/listen.env"]
 permissions:
-  contents: read
+  contents: write
 concurrency: { group: server-listen, cancel-in-progress: true }
 jobs:
   listen:
@@ -19,6 +19,13 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - run: gradle -p server test installDist --console=plain
+      - name: What feeds without usable stories say
+        run: |
+          UA="Mozilla/5.0 (compatible; Gozet/1.0; +https://gozet.web.app)"
+          for u in https://www.hurriyet.com.tr/rss/anasayfa https://www.hurriyet.com.tr/rss/gundem https://www.cnnturk.com/feed/rss/all/news https://www.milliyet.com.tr/rss/rssnew/gundemrss.xml https://www.milliyet.com.tr/rss/rssnew/sondakikarss.xml https://halktv.com.tr/service/rss.php; do
+            echo "=== $u"; curl -sL -m 15 --compressed -A "$UA" -D - -o body "$u" | tr -d '\r' | grep -iE "^HTTP|cache-control|content-type|last-mod|etag" || true
+            grep -oE "<(pubDate|dc:date|lastBuildDate|ttl)>[^<]*" body | head -4; grep -ciE "<item" body || true; head -c 500 body; echo
+          done
       - name: Listen
         # One processor and 512 MB, like the planned service. Network counters include everything the container sends.
         run: |
@@ -27,11 +34,17 @@ jobs:
             eclipse-temurin:21-jre /app/bin/gozet-server listen "$MINUTES" "$EVERY" /out
           for i in $(seq 1 $((MINUTES + 3))); do
             sleep 60
-            docker exec listen cat /proc/net/dev /sys/fs/cgroup/memory.peak > net.txt 2>/dev/null || true
+            docker exec listen cat /proc/net/dev /sys/fs/cgroup/memory.peak > net.new 2>/dev/null && mv net.new net.txt || true
             [ "$(docker inspect -f '{{.State.Running}}' listen)" = true ] || break
           done
           docker logs listen 2>&1 | tail -200
           cat net.txt; sudo cp net.txt out/; tail -5 out/rounds.tsv; cat out/feeds.tsv
-      - uses: actions/upload-artifact@v4
+      - name: Keep the results on the server-listen-data branch
         if: always()
-        with: { name: listen, path: out, retention-days: 14 }
+        run: |
+          sudo chown -R "$USER" out && mkdir -p /tmp/keep && cp -r out "/tmp/keep/$(date -u +%Y%m%d-%H%M)"
+          git config user.name "Gozet CI"; git config user.email "ci@users.noreply.github.com"
+          git fetch -q origin server-listen-data && git checkout -q server-listen-data || git checkout -q --orphan server-listen-data
+          git rm -rfq --cached . >/dev/null 2>&1 || true
+          find . -maxdepth 1 ! -name .git ! -name . ! -name "20*" -exec rm -rf {} +
+          cp -r /tmp/keep/* . && git add 20* && git commit -qm "Listening run ${{ github.run_number }}" && git push -q origin server-listen-data

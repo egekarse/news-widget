@@ -20,7 +20,7 @@ push() { # id, line, then "title|source" rows
 import sys, time, shlex
 i, line, *rows = sys.argv[1:]
 now = int(time.time())
-a = "\n".join(f"{t}\thttps://www.example.com/{i}/{n}\t{s}\t{now - 90}" for n, (t, s) in enumerate(r.split("|") for r in rows))
+a = "\n".join(f"{t}\thttps://www.example.com/{i}/{n}\t{s}\t{now - 90}" for n, (t, s) in enumerate(r.rsplit("|", 1) for r in rows))
 data = {"v": "1", "id": i, "r": "TURKIYE", "c": "general", "t": str(now * 1000), "n": "6", "f": "0", "l": line, "a": a}
 print("am broadcast -n com.ege.newswidget/com.google.firebase.iid.FirebaseInstanceIdReceiver -a com.google.android.c2dm.intent.RECEIVE "
       "--include-stopped-packages --es google.message_id m-" + i + str(now) + " --es from /topics/test " + " ".join(f"--es {k} {shlex.quote(v)}" for k, v in data.items()))
@@ -33,7 +33,7 @@ expect() { # words, how many, what for
 }
 
 # The app is not running, as on a phone in a pocket.
-adb shell input keyevent 3; sleep 2; adb shell am kill $PKG; sleep 2; adb shell pidof $PKG && echo "still running"
+adb shell input keyevent 3; sleep 2; adb shell 'kill -9 $(pidof com.ege.newswidget)'; sleep 2; adb shell pidof $PKG && echo "still running"
 S=$(date +%s%N)
 push s1 "Deneme Bakanlığı kuzey hattındaki tüm uçuşları durdurdu" "Deneme Bakanlığı kuzey hattındaki tüm uçuşları durdurdu|Kaynak Bir" "Kuzey hattında uçuşlar durduruldu|Kaynak İki" "SON DAKİKA | Bakanlık kuzey hattı uçuşlarını durdurdu|Kaynak Üç"
 for i in $(seq 1 40); do [ "$(shown "kuzey hattındaki")" = 1 ] && break; sleep 0.5; done
