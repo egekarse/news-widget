@@ -162,17 +162,40 @@ object Digest {
      * unless each names places or people the other doesn't (an earthquake in Van and another in İzmir).
      */
     internal fun oneLinePerTopic(entries: List<Entry>, limit: Int = 3): List<Entry> {
+        val common = commonWords(entries)
         val picked = mutableListOf<Entry>()
         for (e in entries) {
-            val words = Breaking.words(e.line)
-            val names = names(e.line)
-            if (picked.none { other ->
-                    Breaking.words(other.line).count { it in words } >= 2 &&
-                        !(names.isNotEmpty() && names(other.line).let { it.isNotEmpty() && it.none(names::contains) })
-                }) picked += e
+            if (picked.none { sameTopic(e, it, common) }) picked += e
             if (picked.size == limit) break
         }
         return picked
+    }
+
+    /**
+     * Two lines are one subject when they share two or more key words (like "asgari ücret"), unless each names places
+     * or people the other doesn't (an earthquake in Van and another in İzmir). A reaction to the day's event often
+     * shares only the event's name with it ("KAAN ilk uçuşunu yaptı" and "Erdoğan: Türkiye Yüzyılı KAAN'ın
+     * kanatlarında yükselecek"), so the other outlets' headlines in each story count too: when one of each story's
+     * headlines share two key words, the stories are the same subject.
+     */
+    internal fun sameTopic(a: Entry, b: Entry, common: Set<String> = emptySet()): Boolean {
+        val names = names(a.line); val theirs = names(b.line)
+        if (names.isNotEmpty() && theirs.isNotEmpty() && names.none(theirs::contains)) return false
+        if (Breaking.words(a.line).count { it in Breaking.words(b.line) } >= 2) return true
+        fun key(t: String) = Breaking.words(Breaking.cleanTitle(t)) - common
+        val mine = a.related.map { key(it.title) }
+        return b.related.any { other -> val w = key(other.title); mine.any { m -> m.count { it in w } >= 2 } }
+    }
+
+    /**
+     * Words in the headlines of many different stories that day ("cumhurbaşkanı", "erdoğan", "istanbul"): sharing
+     * them says nothing about two stories being one, so the comparison of other outlets' headlines leaves them out.
+     */
+    internal fun commonWords(entries: List<Entry>): Set<String> {
+        val counts = HashMap<String, Int>()
+        for (e in entries) e.related.flatMap { Breaking.words(Breaking.cleanTitle(it.title)) }.toSet().forEach { counts.merge(it, 1, Int::plus) }
+        val limit = maxOf(5, entries.size / 25)
+        return counts.filterValues { it >= limit }.keys
     }
 
     // Capitalised words without their suffix (Van'da -> van). The first word counts only with a suffix,

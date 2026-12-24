@@ -100,4 +100,27 @@ class DigestChoiceTest {
             story("Kalkınma Yolu'nda tarihi imza", "TRT Haber", "Anadolu Ajansı"), AppSettings(onboarded = true), now, digest = true).map { it.line }
         assertEquals(both.toString(), 2, both.count { Digest.incident(it) })
     }
+
+    @Test fun aReactionToTheDaysEventIsTheSameSubject() {
+        // 24 Dec, 21:00: the KAAN flight and Erdoğan's words on it were two of the three lines.
+        fun one(title: String, source: String, ago: Double) = a(title, source, ago)
+        val ranked = listOf(
+            one("KAAN'ın P1 prototipi ilk uçuşunu gerçekleştirdi", "NTV", 1.0),
+            one("Gökyüzünde milli gurur: KAAN P1 ilk uçuşunu yaptı", "Sözcü", 1.1),
+            one("Milli savaş uçağı KAAN ilk uçuşunu gerçekleştirdi", "Karar", 1.2),
+            one("Cumhurbaşkanı Erdoğan: Türkiye Yüzyılı, KAAN’ın kanatlarında yükselecek", "NTV", 0.9),
+            one("Cumhurbaşkanı Erdoğan: Türkiye Yüzyılı, KAAN’ın kanatlarında yükselişini sürdürecek", "Milliyet", 0.95),
+            one("Cumhurbaşkanı Erdoğan: Milli muharip uçak KAAN'ın seri üretime esas prototipi ilk uçuşunu gerçekleştirdi", "Anadolu Ajansı", 0.97),
+            one("Mansur Yavaş, Özgür Özel'i ziyaret edecek", "Sözcü", 0.8),
+            one("Mansur Yavaş'tan Özgür Özel'e ziyaret", "Cumhuriyet", 0.85),
+            one("Van'da yolcu otobüsü devrildi: 12 yaralı", "Yeni Şafak", 1.5),
+            one("Van'da yolcu otobüsü şarampole yuvarlandı", "Habertürk", 1.6),
+        )
+        val lines = Digest.choose(ranked, AppSettings(onboarded = true), now, digest = true).map { it.line }
+        assertEquals(lines.toString(), 1, lines.count { "KAAN" in it })
+        // Two stories that only share a place stay apart.
+        val van = listOf(one("Van'da yolcu otobüsü devrildi: 12 yaralı", "Yeni Şafak", 1.5), one("Van'da yolcu otobüsü şarampole yuvarlandı", "Habertürk", 1.6),
+            one("Van'da 4,1 büyüklüğünde deprem", "AA", 1.0), one("Van'da korkutan deprem: 4,1", "NTV", 1.1))
+        assertEquals(2, Digest.choose(van, AppSettings(onboarded = true), now, digest = true).count { "Van" in it.line })
+    }
 }
