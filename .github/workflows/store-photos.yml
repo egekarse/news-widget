@@ -1,9 +1,9 @@
-name: Store photo search
-# Looks up public domain and CC0 photo candidates for the store pictures. Only on this branch; builds nothing.
+name: Store photos
+# Downloads the chosen public domain and CC0 photos for the store pictures. Only on this branch; builds nothing.
 on:
   push:
     branches: [store/visuals-v2]
-    paths: ["tools/store-art/v2/queries.txt"]
+    paths: ["tools/store-art/v2/photos.json"]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet pillow
-      - run: timeout 1200 python3 tools/store-art/v2/find_photos.py tools/store-art/v2/queries.txt /tmp/found || true
+      - run: python3 tools/store-art/v2/fetch_photos.py tools/store-art/v2/photos.json /tmp/found
       - run: |
           git config user.name "Gozet CI"
           git config user.email "ci@users.noreply.github.com"
