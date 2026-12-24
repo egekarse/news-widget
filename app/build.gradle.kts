@@ -37,6 +37,9 @@ require(playAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) &&
     "Provide a matching AdMob app and native unit pair for Play."
 }
 
+// Breaking news from Gözet's own server (docs/SUNUCU.md). Off: no messaging library, no service and no device id.
+val serverPush = providers.gradleProperty("gozetServerPush").orNull == "true"
+
 android {
     namespace = "com.ege.newswidget"
     // The Play bundle workflow passes the runner's NDK so native libraries can be stripped and their symbols kept.
@@ -110,6 +113,7 @@ android {
         }
     }
     sourceSets.getByName("main").java.srcDir(if (monetized) "src/monetized/java" else "src/free/java")
+    sourceSets.getByName("main").java.srcDir(if (serverPush) "src/push/java" else "src/nopush/java")
     sourceSets.getByName("github") {
         java.srcDir("src/debug/java")
         manifest.srcFile("src/debug/AndroidManifest.xml")
@@ -128,6 +132,7 @@ android {
 }
 
 androidComponents.onVariants { variant ->
+    if (serverPush) variant.sources.manifests.addStaticManifestFile("src/push/AndroidManifest.xml")
     if (monetized) variant.sources.manifests.addStaticManifestFile("src/monetized/AndroidManifest.xml")
 }
 
@@ -156,6 +161,7 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-ai")
     implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    if (serverPush) implementation("com.google.firebase:firebase-messaging")
     debugImplementation("com.google.firebase:firebase-appcheck-debug")
     "githubImplementation"("com.google.firebase:firebase-appcheck-debug")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")

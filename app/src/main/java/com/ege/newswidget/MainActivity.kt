@@ -478,6 +478,7 @@ private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING, ACC
 private fun Background(s: AppSettings, allowBatteryPrompt: Boolean) {
     val context = LocalContext.current
     LaunchedEffect(s.breaking) { if (s.breaking) Breaking.schedule(context) else Breaking.cancel(context) }
+    LaunchedEffect(s.onboarded, s.breaking, s.breakingRegions, s.sensitivity, s.quietNights) { ServerPush.sync(context, s) }
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
     LaunchedEffect(Unit) { Highlights.schedule(context) }
     LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
