@@ -89,9 +89,11 @@ nav gestural
 if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widget, light and dark
   for m in acik koyu; do
     [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
-    setup; adb shell input keyevent 3; sleep 2
-    timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 4
-    tap_text "add|ekle|Ekle|EKLE|Add automatically|Otomatik olarak ekle"; sleep 4
+    setup; adb shell am force-stop $PKG; adb shell input keyevent 3; sleep 2
+    timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 8
+    shot "widget-sor-$m"
+    tap_text "add|ekle|add automatically|otomatik olarak ekle|add widget|widget ekle" || { adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml > "shots/widget-ui-$m.xml"; }
+    sleep 4
     adb shell input keyevent 3; sleep 45; shot "widget-$m"
   done
   ls -la shots; exit 0
