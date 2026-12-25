@@ -68,7 +68,7 @@ screens() { # suffix
   start --es screen settings; shot "ayarlar-$1"
   start --es screen search; shot "ara-$1"
   adb shell am force-stop $PKG
-  timeout 60 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true >/dev/null
+  start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"   # from the feed, so time and other outlets show
   sleep 10; shot "haber-$1"
   tap_text "Okuma ayarları|Okuyucu ayarları|Aa" && { sleep 3; shot "aa-$1"; }
 }
@@ -80,7 +80,7 @@ adb shell cmd uimode night yes; screens koyu
 nav threebutton
 adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
 adb shell am force-stop $PKG
-timeout 60 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true >/dev/null
+start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"   # from the feed, so time and other outlets show
 sleep 10; shot haber-ucdugme-acik
 nav gestural
 adb shell wm size reset; adb shell wm density reset

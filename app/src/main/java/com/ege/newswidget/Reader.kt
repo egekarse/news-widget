@@ -549,8 +549,13 @@ fun ReaderScreen(
                 val others = alternatives.map { Gundem.sourceKey(it) }.filter { it.isNotEmpty() && it != Gundem.sourceKey(shown) }.distinct().size
                 val rest = listOfNotNull(cardTime(shown.time).takeIf { it.isNotBlank() }, minutes?.let { stringResource(R.string.minutes_read, it) },
                     others.takeIf { it > 0 }?.let { stringResource(R.string.more_sources_short, it) }).filter { it.isNotBlank() }
-                // Logo, outlet in the accent colour, time, reading time and other outlets; the site link is in the top bar.
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    showTitle,
+                    style = TextStyle(fontSize = (size * type.storyTitleRatio).sp, lineHeight = (size * type.storyTitleRatio * 30f / 23f).sp,
+                        fontFamily = family, fontWeight = FontWeight.Bold, letterSpacing = (-0.008).em, color = fg),
+                )
+                // Under the title (drawing): logo, outlet in the accent colour, time, reading time and other outlets; the site link is in the top bar.
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (shown.source.isNotBlank()) { OutletLogo(shown, s.showImages); Spacer(Modifier.width(6.dp)) }
                     Text(androidx.compose.ui.text.buildAnnotatedString {
                         withStyle(type.storySource.toSpanStyle().copy(color = MaterialTheme.colorScheme.secondary)) { append(shown.source) }
@@ -559,11 +564,6 @@ fun ReaderScreen(
                         }
                     }, style = type.storyMeta, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
-                Text(
-                    showTitle,
-                    style = TextStyle(fontSize = (size * type.storyTitleRatio).sp, lineHeight = (size * type.storyTitleRatio * 30f / 23f).sp,
-                        fontFamily = family, fontWeight = FontWeight.Bold, letterSpacing = (-0.008).em, color = fg),
-                )
             }
             if (summaryText != null) run {
                 item(key = "ai") {
