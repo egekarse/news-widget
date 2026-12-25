@@ -1,4 +1,4 @@
-# Fotoğraf kaynakları ve lisanslar (v2.1)
+# Fotoğraf kaynakları ve lisanslar (v3)
 
 Kontrol tarihi: 24 Aralık 2026. Her dosyanın Wikimedia Commons sayfası (açıklama, yazar, lisans şablonu) okundu, sayfaların metni `photos-info.json` içinde. Tanınabilir kişi, haber ajansı fotoğrafı ya da öne çıkan marka yok.
 

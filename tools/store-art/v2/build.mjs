@@ -32,8 +32,8 @@ async function widget(mode, x, y, w) {
 }
 // Istanbul at sunset, graded to Kiremit. The full stop turns Obsidyen here, because Kiremit would vanish on it.
 const first = name => (async () => slide(name, [
-  await cover(photo('trafik'), { x: 0, y: 0, w: W, h: 1000, focus: [0.5, 0.56], zoom: 1.25 }), head('1-gundem', C.krem, { size: 196, y: 332, soft: C.krem, mark: C.obsidyen }),
-  await ui('1-gundem-acik', [0, TOP, 1080, TOP + H - 800], { x: 0, y: 800, w: W, r: [60, 60, 0, 0] })]))()
+  await cover(photo('trafik'), { x: 0, y: 0, w: W, h: 1090, focus: [0.5, 0.56], zoom: 1.25 }), head('1-gundem', C.krem, { size: 196, y: 332, soft: C.krem, mark: C.obsidyen }),
+  await ui('1-gundem-acik', [0, TOP, 1080, TOP + H - 860], { x: 0, y: 860, w: W, r: [60, 60, 0, 0] })]))()
 const second = name => (async () => slide(name, [
   await cover(photo('kumul'), { x: 0, y: 0, w: W, h: H, focus: [0.3, 0.5] }), head('2-widget', C.krem, { soft: C.krem }),
   await widget('acik', 54, 640, 972)]))()
@@ -65,14 +65,15 @@ async function set() {
   await first('1-gundem')
   await second('2-widget')
   await feature('one-cikan')
-  await slide('3-ozet', [cream, head('3-ozet', C.obsidyen), await panel('2-ozet-acik', 268, 575)])
-  await slide('4-kaynaklar', [night, head('4-kaynaklar', C.krem), await sheet('4-kaynaklar-koyu', SOURCES, 670)])
-  await slide('5-dinle', [await sky('ruzgar', 470, 340, 1060), head('5-dinle', C.obsidyen),
+  await slide('3-ozet', [cream, head('3-ozet', C.obsidyen), await panel('2-ozet-acik', 250, 575)])
+  await slide('4-kaynaklar', [night, head('4-kaynaklar', C.krem), await melt('4-kaynaklar-koyu', SOURCES, 740)])
+  await slide('5-dinle', [await sky('ruzgar', 470, 316, 1060), head('5-dinle', C.obsidyen),
     await sheet('5-oynatici-tam-acik', PLAYER, 800)])
-  await slide('6-bildirimler', [night, head('6-bildirimler', C.krem), await melt('6-gelen-kutusu-koyu', 320, 700)])
-  await slide('7-secimler', [cream, head('7-secimler', C.obsidyen, { note: false }), await panel('7-kategoriler', 262, 650)])
-  await slide('8-okuma', [night, await sky('ay', 0, 560, 760), head('8-okuma', C.krem, { note: false }), await sheet('8-yazi-ayarlari-koyu', READING, 920)])
+  await slide('6-bildirimler', [night, head('6-bildirimler', C.krem), await melt('6-gelen-kutusu-koyu', 320, 655)])
+  await slide('7-secimler', [cream, head('7-secimler', C.obsidyen, { note: false }), await panel('7-kategoriler', 242, 615)])
+  await slide('8-okuma', [await sky('ay', 600, 470, 640), head('8-okuma', C.krem, { note: false }), await sheet('8-yazi-ayarlari-koyu', READING, 860)])
 }
-// Measured in a 1080 px wide capture: the end of the status bar, and the top edge of each bottom sheet.
-const TOP = 105, PLAYER = 674, SOURCES = 985, READING = 1220
+// Measured in a 1080 px wide capture: the end of the status bar, the top edge of the player and reading sheets,
+// and the heading of the sources sheet, which shares the ground's colour.
+const TOP = 105, PLAYER = 684, SOURCES = 1110, READING = 1176
 await set()
