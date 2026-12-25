@@ -27,7 +27,8 @@ struct SettingsView: View {
                             SettingsRow(.textSize, "settings.text_size", "",
                                         value: s.textScale == 1 ? NSLocalizedString("size.normal", comment: "") : s.textScale.percent)
                             SettingsRow(.openIn, "settings.open_in", "external",
-                                        detail: s.openInBrowser ? "settings.open_in.browser" : "settings.open_in.reader", last: true)
+                                        detail: s.openInBrowser ? "settings.open_in.browser" : "settings.open_in.reader")
+                            SettingsRow(.voice, "set_audio", "listen", last: true)
                         }
                         RowGroup("settings.app") {
                             SettingsRow(.widget, "settings.widget", "feed", value: Topic.of(s.widgetTopic)?.label ?? "")
@@ -337,7 +338,17 @@ struct LicensesView: View {
             }
             RowGroup { licence("SwiftSoup", "MIT License · Copyright (c) 2016 Nabil Chatbi") }
             RowGroup { licence("Inter", inter) }
+            RowGroup { licence("ONNX Runtime", text("onnx.txt")) }
+            RowGroup { licence("EMA Lightning (Ekin)", text("ema.txt")) }
+            RowGroup { licence("yazgı-tts-1 (Duru)", ["yazgi/NOTICE", "yazgi/MODIFIED", "yazgi/ATTRIBUTION.md"].map(text).joined(separator: "\n\n")) }
+            RowGroup { licence("Firebase, GoogleSignIn", "Apache License 2.0 · Copyright Google LLC") }
+            RowGroup { licence("Apache License 2.0", text("yazgi/LICENSE")) }
         }
+    }
+
+    /// The same files the Android app carries.
+    private func text(_ name: String) -> String {
+        (try? String(contentsOf: Bundle.main.bundleURL.appending(path: "licenses/" + name), encoding: .utf8)) ?? ""
     }
 
     private func licence(_ name: String, _ text: String) -> some View {

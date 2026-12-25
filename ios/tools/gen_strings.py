@@ -236,6 +236,11 @@ UI = {
 NOTIFICATIONS = set("""breaking_alerts alert_sensitivity sens_low sens_normal sens_high frequency_summary alerts_per_hour single_breaking
     alert_words quiet_label quiet_hours digest_title daily_description digest_times add_time remove_time highlights_title notifications_disabled
     selection_summary""".split())
+AUDIO = set("""reader_listen previous next listen_speed pause resume playback_failed off minutes_short back15 ahead15 player_close player_making
+    player_phone_voice player_speed player_sleep player_sleep_in player_sleep_end_on player_sleep_end player_stop voice_yazgi voice_ema voice_phone
+    voice_title voice_ready voice_download_hint play_sample stop_sample sample_error sample_text voice_size voice_downloading voice_waiting_wifi
+    voice_failed voice_not_downloaded voice_download voice_mobile_title voice_mobile_text voice_download_now voice_wait_wifi voice_pending_player
+    voice_pending_wifi voice_missing_player set_audio""".split())
 ACCOUNT = set("""sign_in_google last_synced sign_out delete_account delete account_failed err_network email password sign_in create_account
     forgot_password reset_sent err_weak_password err_wrong_login name password_new password_again err_mismatch err_too_many have_account
     verify_sent verify_needed verify_done verify_not_yet verify_resend google_first_signin google_continue verify_owner delete_google_info
@@ -248,10 +253,10 @@ def android(lang_dir: str) -> dict:
     out = {}
     for s in ET.parse(RES / lang_dir / "strings.xml").getroot().iter("string"):
         name = s.get("name", "")
-        if (re.match(r"^(region_kktc|topic_[a-z]+)$", name) or name in ACCOUNT | NOTIFICATIONS) and s.text:
+        if (re.match(r"^(region_kktc|topic_[a-z]+)$", name) or name in ACCOUNT | NOTIFICATIONS | AUDIO) and s.text:
             # Two values keep their places, as Android writes them.
             text = s.text.replace("\\'", "'")
-            out[name] = re.sub(r"%(\d)\$s", r"%\1$@" if "%2$" in text else "%@", text)
+            out[name] = re.sub(r"%(\d)\$([sd])", lambda m: ("%" + m[1] + "$" if "%2$" in text else "%") + ("@" if m[2] == "s" else "d"), text)
     return out
 
 

@@ -396,6 +396,54 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(frequency.waitForNonExistence(timeout: 5))
     }
 
+    /// The phone's voice reads on after the story is left; the bar and the full player control it.
+    func testListeningGoesOnWithThePlayer() {
+        let app = launch("-store", "-reader")
+        let listen = app.buttons["listen"].firstMatch
+        need(listen, app, "listen", wait: 40)
+        listen.tap()
+        let open = app.buttons["player-open"].firstMatch
+        need(open, app, "player")
+        XCTAssertFalse(app.buttons["Forward 15 seconds"].firstMatch.exists && app.staticTexts["Preparing…"].exists)
+        app.buttons["back"].firstMatch.tap()
+        need(visible("player-open", app, "player-on-list"), app, "player-on-list")
+        shot("ses-liste")
+        visible("player-toggle", app, "toggle").tap()
+        visible("player-open", app, "open").tap()
+        need(app.buttons["1.5×"].firstMatch, app, "speeds")
+        app.buttons["1.5×"].firstMatch.tap()
+        app.buttons["15 min"].firstMatch.tap()
+        need(label(app.staticTexts, "BEGINSWITH", "Pauses in"), app, "sleep")
+        shot("ses-tam")
+        app.buttons["Stop"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["player-open"].firstMatch.waitForNonExistence(timeout: 5))
+    }
+
+    /// Ekin comes from the project's own files, is checked and reads the story, with a clock and 15-second jumps.
+    func testANaturalVoiceDownloadsAndReads() throws {
+        var app = launch("-store", "-voices")
+        let get = app.buttons["download-ema"].firstMatch
+        if get.waitForExistence(timeout: 10) { get.tap() }
+        let ready = NSPredicate(format: "label CONTAINS 'Ready on this phone'")
+        let row = app.buttons["voice-ema"].firstMatch
+        let done = XCTNSPredicateExpectation(predicate: ready, object: row)
+        guard XCTWaiter().wait(for: [done], timeout: 150) == .completed else { shot("ses-inmedi"); throw XCTSkip("the download didn't finish: \(row.label)") }
+        row.tap()
+        shot("ses-indi")
+        app.buttons["back"].firstMatch.tap()
+        app = launch("-store", "-reader")
+        let listen = app.buttons["listen"].firstMatch
+        need(listen, app, "listen", wait: 40)
+        listen.tap()
+        let ahead = app.buttons.matching(NSPredicate(format: "label CONTAINS '15'")).firstMatch
+        need(ahead, app, "natural-player")
+        app.buttons["player-open"].firstMatch.tap()
+        // The clock moves once the first sentence is made.
+        let moved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != '0:00'"), object: app.otherElements.matching(NSPredicate(format: "value MATCHES '[0-9]+:[0-9][0-9]'")).firstMatch)
+        XCTAssertEqual(XCTWaiter().wait(for: [moved], timeout: 90), .completed)
+        shot("ses-ekin")
+    }
+
     /// Closed at first, asks for the language once, writes the summary, closes; without Gemini the story's own sentences come.
     func testSummaryOpensInTheStory() {
         var app = launch("-store", "-reader")

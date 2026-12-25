@@ -47,6 +47,7 @@ struct Page<Content: View, Trailing: View>: View {
         VStack(spacing: 0) {
             PageBar(title: title) { trailing }
             content.frame(maxWidth: .infinity, maxHeight: .infinity)
+            NowPlayingBar()
         }
         .background(PageBackground().ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)

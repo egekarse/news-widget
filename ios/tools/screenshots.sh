@@ -84,9 +84,20 @@ bildirim() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [set:ses]: the voices, the player over a story and on its own.
+ses() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  launch "${TR[@]}" "${D[@]}" -voices; shot "ses-ayar-$1" 7
+  launch "${TR[@]}" "${D[@]}" -reader -listen; shot "ses-cubuk-$1" 14
+  launch "${TR[@]}" "${D[@]}" -reader -listen -player; shot "ses-oynatici-$1" 16
+  xcrun simctl ui "$SIM" appearance light
+}
+
 SETS=${PICK_SETS:-${SETS:-}}
 has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 
+if has ses; then ses acik light; ses koyu dark; fi
 if has bildirim; then bildirim acik light; bildirim koyu dark; fi
 if has hesap; then hesap acik light; hesap koyu dark; fi
 if has ozet; then ozet acik light; ozet koyu dark; fi

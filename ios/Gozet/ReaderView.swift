@@ -1,5 +1,3 @@
-import AVFoundation
-import NaturalLanguage
 import SafariServices
 import SwiftUI
 
@@ -35,7 +33,7 @@ struct ReaderView: View {
     @State private var result: ReadResult?
     @State private var safari: URL?
     @State private var opened = Date()
-    @StateObject private var speech = Speech()
+    @ObservedObject private var player = Player.shared
     @StateObject private var summary = StorySummary()
     /// Follow the phone's own text size, then the app's setting on top.
     @ScaledMetric(relativeTo: .body) private var titleSize = 25.5
@@ -84,10 +82,15 @@ struct ReaderView: View {
             opened = Date()
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-summary") { summary.open = true }
+            if ProcessInfo.processInfo.arguments.contains("-listen") {
+                Task {
+                    for _ in 0..<40 where paragraphs.isEmpty { try? await Task.sleep(for: .milliseconds(250)) }
+                    Player.shared.read(article, title: article.title, link: story.lead.link, paragraphs, model.settings)
+                }
+            }
             #endif
         }
         .onDisappear {
-            speech.stop()
             let seconds = Date().timeIntervalSince(opened)
             if seconds >= 40 { model.record(story.lead, .read) } else if seconds < 5, !model.path.contains(.story(story, here: here)) {
                 // Left at once, not just an outlet's page opened over it.
@@ -105,10 +108,14 @@ struct ReaderView: View {
             button("back", "common.back") { dismiss() }.accessibilityIdentifier("back")
             Spacer()
             if case .text = result {
-                button(speech.speaking ? "stop" : "listen", speech.speaking ? "reader.stop" : "reader.listen") {
-                    if !speech.speaking { model.record(story.lead, Interests.Signal.listen) }
-                    speech.toggle(title: article.title, paragraphs: paragraphs)
+                let speaking = player.isReading(story.lead.link)
+                button(speaking ? "stop" : "listen", speaking ? "reader.stop" : "reader.listen") {
+                    // It goes on after leaving the story, with the player at the bottom of every screen.
+                    if speaking { return player.stop() }
+                    model.record(story.lead, Interests.Signal.listen)
+                    player.read(article, title: article.title, link: story.lead.link, paragraphs, model.settings)
                 }
+                .accessibilityIdentifier("listen")
             }
             Button { model.sheet = .reading } label: {
                 Text(verbatim: "Aa").font(.inter(18, .semibold)).frame(width: 52, height: 48).contentShape(Rectangle())
@@ -333,41 +340,4 @@ struct SafariView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ c: SFSafariViewController, context: Context) {}
-}
-
-/// Listening uses the phone's own voice (free, on the device). Android's yazgı model is not ported yet.
-@MainActor
-final class Speech: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
-    @Published var speaking = false
-    private let synth = AVSpeechSynthesizer()
-
-    override init() {
-        super.init()
-        synth.delegate = self
-    }
-
-    func toggle(title: String, paragraphs: [String]) {
-        if speaking { stop(); return }
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-        try? AVAudioSession.sharedInstance().setActive(true)
-        // World stories can be in another language.
-        let text = NLLanguageRecognizer.dominantLanguage(for: ([title] + paragraphs.prefix(3)).joined(separator: " "))?.rawValue ?? "tr"
-        let voice = AVSpeechSynthesisVoice(language: text == "tr" ? "tr-TR" : text) ?? AVSpeechSynthesisVoice(language: "tr-TR")
-        for part in [title] + paragraphs {
-            let u = AVSpeechUtterance(string: part)
-            u.voice = voice
-            u.postUtteranceDelay = 0.25
-            synth.speak(u)
-        }
-        speaking = true
-    }
-
-    func stop() {
-        synth.stopSpeaking(at: .immediate)
-        speaking = false
-    }
-
-    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
-        Task { @MainActor in if !self.synth.isSpeaking { self.speaking = false } }
-    }
 }

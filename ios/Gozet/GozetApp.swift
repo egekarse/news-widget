@@ -63,6 +63,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
+    /// iOS finished a voice's download while the app was away.
+    func application(_ app: UIApplication, handleEventsForBackgroundURLSession id: String, completionHandler: @escaping () -> Void) {
+        guard id == VoicePacks.sessionID else { return completionHandler() }
+        VoicePacks.shared.finished = completionHandler
+    }
+
     func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]
     }

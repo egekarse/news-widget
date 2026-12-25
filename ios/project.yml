@@ -15,6 +15,10 @@ packages:
   GoogleSignIn:
     url: https://github.com/google/GoogleSignIn-iOS
     from: 9.0.0
+  # The natural voices (Android uses the same engine).
+  OnnxRuntime:
+    url: https://github.com/microsoft/onnxruntime-swift-package-manager
+    from: 1.20.0
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -38,12 +42,21 @@ targets:
       - path: legal-ios
         type: folder
         buildPhase: resources
+      - path: ../app/src/main/assets/licenses
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/raw/sample_yazgi.mp3
+        buildPhase: resources
+      - path: ../app/src/main/res/raw/sample_ema.mp3
+        buildPhase: resources
     dependencies:
       - target: GozetWidget
       - package: SwiftSoup
       - package: Firebase
         products: [FirebaseAILogic, FirebaseAppCheck, FirebaseAuth, FirebaseFirestore]
       - package: GoogleSignIn
+      - package: OnnxRuntime
+        product: onnxruntime
     entitlements:
       path: Gozet/Gozet.entitlements
       properties:
@@ -118,6 +131,7 @@ targets:
       - path: Shared
       - path: Gozet/SummaryText.swift
       - path: Gozet/AccountSync.swift
+      - path: Gozet/TurkishText.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet.tests

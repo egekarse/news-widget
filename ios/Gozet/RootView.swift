@@ -48,7 +48,11 @@ struct RootView: View {
         .overlay { PanelHost() }
         .onChange(of: model.notice) { _, n in if let n { AccessibilityNotification.Announcement(n).post() } }
         .onChange(of: model.tab, initial: true) { _, t in visited.insert(t) }
-        .task { await model.rootAppeared() }
+        .task {
+            Player.shared.failed = { model.say("playback_failed") }
+            Player.shared.speedChanged = { model.settings.speechRate = $0 }
+            await model.rootAppeared()
+        }
         #if DEBUG
         .task { await model.runArguments() }
         #endif
@@ -128,7 +132,7 @@ struct BottomBar: View {
 
 /// Pages under Ayarlar and the ones other screens open straight away.
 enum SettingsPage: Hashable {
-    case categories, sources, notifications, followed, hidden, theme, textSize, openIn, widget, about, licenses, account
+    case categories, sources, notifications, voice, followed, hidden, theme, textSize, openIn, widget, about, licenses, account
     case legal(String)
     #if DEBUG
     case widgetPreview
@@ -139,6 +143,7 @@ enum SettingsPage: Hashable {
         case .categories: CategoriesView()
         case .sources: SourcesView()
         case .notifications: NotificationSettings()
+        case .voice: VoicePage()
         case .followed: WordsView(kind: .followed)
         case .hidden: WordsView(kind: .hidden)
         case .theme: ThemePage()

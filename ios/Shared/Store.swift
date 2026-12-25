@@ -21,6 +21,11 @@ enum AlertSensitivity: String, Codable, CaseIterable {
     var outlets: Int { switch self { case .low: 5; case .normal: 4; case .high: 3 } }
 }
 
+/// Who reads stories aloud: Duru and Ekin once downloaded, or the phone's own voice.
+enum VoiceChoice: String, Codable, CaseIterable {
+    case yazgi, ema, phone
+}
+
 /// An outlet the reader added by its website.
 struct CustomOutlet: Codable, Hashable, Identifiable {
     var region: Region
@@ -70,6 +75,10 @@ struct AppSettings: Codable, Equatable {
     /// Minutes of the day Günün Özeti comes at, in order.
     var digestTimes = [12 * 60, 21 * 60]
 
+    var voice: VoiceChoice = .yazgi
+    /// Listening speed in per cent.
+    var speechRate = 100
+
     /// Terms version accepted on first run, with the time (kept on the phone only).
     var acceptedTerms: String? = nil
     var acceptedAt: Date? = nil
@@ -100,6 +109,7 @@ struct AppSettings: Codable, Equatable {
         singleBreaking = v(.singleBreaking, singleBreaking)
         alertsPerHour = min(10, max(1, v(.alertsPerHour, alertsPerHour)))
         digestTimes = Self.times(v(.digestTimes, digestTimes))
+        voice = v(.voice, voice); speechRate = min(300, max(50, v(.speechRate, speechRate)))
         acceptedTerms = try? c.decodeIfPresent(String.self, forKey: .acceptedTerms)
         acceptedAt = try? c.decodeIfPresent(Date.self, forKey: .acceptedAt)
         widgetTopic = v(.widgetTopic, widgetTopic)

@@ -66,6 +66,9 @@ enum AccountFormat {
             let times = v.split(separator: ",").compactMap { Int($0) }
             if times.isEmpty { s.settings.digest = false } else { s.settings.digestTimes = AppSettings.times(times) }
         }),
+        choice("voice", \.voice, [(.yazgi, "YAZGI"), (.ema, "EMA"), (.phone, "PHONE")]),
+        Field(key: "speech_rate", type: "i", get: { s, _ in String(s.settings.speechRate) },
+              set: { s, v in if let n = Int(v) { s.settings.speechRate = min(300, max(50, n)) } }),
         flag("world_international", \.internationalWorld), flag("ai_summary", \.aiSummary),
         Field(key: "summary_language", type: "s", get: { s, _ in s.settings.summaryLanguage }, set: { s, v in s.settings.summaryLanguage = v }),
         Field(key: "saved", type: "s", get: { s, _ in Saved.write(s.saved) }, set: { s, v in s.saved = Saved.read(v) }),

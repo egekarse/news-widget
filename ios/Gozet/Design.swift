@@ -159,6 +159,7 @@ struct BarScreen<Content: View, Row: View, Fill: View>: View {
             let inset = g.safeAreaInsets.bottom
             VStack(spacing: 0) {
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
+                NowPlayingBar()
                 bar.padding(.bottom, inset > 0 ? room : 4).background { fill.ignoresSafeArea(edges: .bottom) }
             }
             // Down to the screen's edge; the room under the names is the bar's own.

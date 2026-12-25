@@ -47,7 +47,7 @@ private struct Panel: View {
     }
 
     /// Panels with something that is dragged itself: the slider and the wheel of hours.
-    private var hasDial: Bool { switch sheet { case .reading, .digestTimes: true; default: false } }
+    private var hasDial: Bool { switch sheet { case .reading, .digestTimes, .player: true; default: false } }
 
     var body: some View {
         GeometryReader { g in
@@ -92,6 +92,8 @@ private struct Panel: View {
         case .follow(let a): FollowPanel(article: a)
         case .alertFrequency: AlertFrequencyPanel()
         case .digestTimes: DigestTimesPanel()
+        case .player: PlayerPanel()
+        case .listenSpeed: ListenSpeedPanel()
         }
     }
 }
