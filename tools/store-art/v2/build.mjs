@@ -32,7 +32,7 @@ async function widget(mode, x, y, w) {
 }
 // Istanbul at sunset, graded to Kiremit. The full stop turns Obsidyen here, because Kiremit would vanish on it.
 const first = name => (async () => slide(name, [
-  await cover(photo('trafik'), { x: 0, y: 0, w: W, h: 1090, focus: [0.5, 0.56], zoom: 1.25 }), head('1-gundem', C.krem, { size: 196, y: 332, soft: C.krem, mark: C.obsidyen }),
+  await cover(photo('trafik'), { x: 0, y: 0, w: W, h: 1076, focus: [0.5, 0.56], zoom: 1.29 }), head('1-gundem', C.krem, { size: 196, y: 332, soft: C.krem, mark: C.obsidyen }),
   await ui('1-gundem-acik', [0, TOP, 1080, TOP + H - 860], { x: 0, y: 860, w: W, r: [60, 60, 0, 0] })]))()
 const second = name => (async () => slide(name, [
   await cover(photo('kumul'), { x: 0, y: 0, w: W, h: H, focus: [0.3, 0.5] }), head('2-widget', C.krem, { soft: C.krem }),
