@@ -44,7 +44,9 @@ def catalog(base: Path):
             "ReadTitle": ("#56514B", "#99938D"),
             "Line": ("#DEDAD3", "#414349"),
             "RowLine": ("#EEECE7", "#292B30"),
-            "Selected": ("#FFE6DC", "#47261F"),
+            # Kil, and what stands on it.
+            "Selected": ("#DDB08E", "#47261F"),
+            "OnSelected": ("#6E1E0B", "#FF997B"),
             "Chip": ("#EEEAE3", "#2B2E33"),
             "Track": ("#E7E3DC", "#34373D"),
             "Brand": ("#EB4E2D", "#EB4E2D"),

@@ -257,7 +257,7 @@ private struct DateRow: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button { model.sheet = .follow(nil) } label: {
-                    Image(systemName: "plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color("AccentColor"))
+                    Image(systemName: "plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color("OnSelected"))
                         .frame(width: 36, height: 32)
                         .background(Color("Selected"), in: Capsule())
                         .touch(0, 6)

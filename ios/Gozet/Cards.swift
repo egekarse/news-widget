@@ -12,6 +12,8 @@ private struct CardLayout: Layout {
     static let margin: CGFloat = 16
     static let strip: CGFloat = 50
     static let gap: CGFloat = 14
+    /// Room between the content and the lines.
+    static let edge: CGFloat = 13
     static let picture: (width: CGFloat, low: CGFloat, high: CGFloat) = (90, 66, 80)
 
     private struct Place { var text: CGRect; var picture: CGRect; var height: CGFloat }
@@ -40,9 +42,10 @@ private struct CardLayout: Layout {
             subviews[i].place(at: CGPoint(x: r.minX + f.minX, y: r.minY + f.minY), proposal: .init(f.size))
         }
         put(0, p.text)
-        let size = StripButton.size, x = r.width - Self.strip
-        put(1, CGRect(x: x, y: 10 - StripButton.high, width: size.width, height: size.height))
-        put(2, CGRect(x: x, y: p.picture.height - 7 - StripButton.low, width: size.width, height: size.height))
+        // Each button has half of the strip, up to the lines above and below the card.
+        let half = p.picture.height / 2, x = r.width - Self.strip
+        put(1, CGRect(x: x, y: -Self.edge, width: Self.strip, height: half + Self.edge))
+        put(2, CGRect(x: x, y: half, width: Self.strip, height: half + Self.edge))
         if subviews.count > 3 { put(3, p.picture) }
     }
 }
@@ -67,21 +70,21 @@ struct StoryCard: View {
             if !hero {
                 CardLayout(rise: 5 * unit, drop: 4 * unit) {
                     block(17, 22, .semibold, -0.006, lines: 5)
-                    save
                     more
+                    save
                     if !picture.isEmpty { web(300, 12) }
                 }
-                .padding(.vertical, 13)
+                .padding(.vertical, CardLayout.edge)
             } else if picture.isEmpty {
-                CardLayout(rise: 6.5 * unit, drop: 4 * unit, centred: false) { block(25, 31, .bold, -0.014, lines: 4); save; more }
+                CardLayout(rise: 6.5 * unit, drop: 4 * unit, centred: false) { block(25, 31, .bold, -0.014, lines: 4); more; save }
                     .padding(.top, 5)
-                    .padding(.bottom, 13)
+                    .padding(.bottom, CardLayout.edge)
             } else {
                 VStack(spacing: 15) {
                     web(1200, 16).aspectRatio(370 / 204, contentMode: .fit).padding(.horizontal, CardLayout.margin)
-                    CardLayout(rise: 6 * unit, drop: 4 * unit, centred: false) { block(22, 27, .bold, -0.014, lines: 4); save; more }
+                    CardLayout(rise: 6 * unit, drop: 4 * unit, centred: false) { block(22, 27, .bold, -0.014, lines: 4); more; save }
                 }
-                .padding(.bottom, 13)
+                .padding(.bottom, CardLayout.edge)
             }
         }
         .contentShape(Rectangle())
@@ -112,41 +115,42 @@ struct StoryCard: View {
         WebPicture(url: picture, pixels: pixels).clipShape(RoundedRectangle(cornerRadius: corner)).opacity(isRead ? 0.55 : 1)
     }
 
-    private var save: some View {
-        let saved = model.isSaved(lead)
-        return StripButton(icon: saved ? "bookmark.fill" : "bookmark", tone: saved ? Color("AccentColor") : Color("Muted"), centre: StripButton.high) {
-            model.toggleSaved(story)
-        }
-        .accessibilityLabel(Text(saved ? LocalizedStringKey("saved.remove") : LocalizedStringKey("saved.save")))
-        .accessibilityIdentifier("save")
-    }
-
     private var more: some View {
-        StripButton(icon: "ellipsis", tone: Color("Muted"), centre: StripButton.low) { model.sheet = .actions(story) }
+        StripButton(icon: "ellipsis", size: CGSize(width: 21, height: 4.5), tone: Color("Muted"), top: 8) { model.sheet = .actions(story) }
             .accessibilityLabel(Text("common.more"))
             .accessibilityIdentifier("more")
     }
+
+    private var save: some View {
+        let saved = model.isSaved(lead)
+        return StripButton(icon: saved ? "bookmark.fill" : "bookmark", size: CGSize(width: 16, height: 21),
+                           tone: saved ? Color("AccentColor") : Color("Muted"), bottom: 10.5) { model.toggleSaved(story) }
+            .accessibilityLabel(Text(saved ? LocalizedStringKey("saved.remove") : LocalizedStringKey("saved.save")))
+            .accessibilityIdentifier("save")
+    }
 }
 
-/// A button of the strip. The area to touch reaches the screen's edge; the upper one's goes up and the lower one's down, so the
-/// two never meet.
+/// A button of the strip: three dots under the picture's top, save on its foot. The area to touch reaches the screen's edge.
 private struct StripButton: View {
-    static let size = CGSize(width: 50, height: 44)
-    /// Where the drawing's middle is, from the top of the area: in the upper button, in the lower one.
-    static let high: CGFloat = 19.5, low: CGFloat = 24.5
-
     let icon: String
+    /// The drawing's own size, so both are as large as the strip allows.
+    let size: CGSize
     let tone: Color
-    let centre: CGFloat
+    /// From the picture's top or foot to the drawing's middle.
+    var top: CGFloat?
+    var bottom: CGFloat?
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 16.5, weight: .medium)).foregroundStyle(tone)
-                .frame(width: 20, height: 20)
-                // 24 points from the screen's edge.
-                .position(x: 26, y: centre)
-                .frame(width: Self.size.width, height: Self.size.height)
+            Image(systemName: icon).resizable().fontWeight(.medium).scaledToFit()
+                .frame(width: size.width, height: size.height)
+                .foregroundStyle(tone)
+                .padding(.top, top.map { CardLayout.edge + $0 - size.height / 2 } ?? 0)
+                .padding(.bottom, bottom.map { CardLayout.edge + $0 - size.height / 2 } ?? 0)
+                // The drawing's middle is 26.5 points from the screen's edge.
+                .offset(x: -1.5)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: top == nil ? .bottom : .top)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

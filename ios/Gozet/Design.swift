@@ -83,7 +83,7 @@ struct TitleBar: View {
     }
 }
 
-/// A rounded choice: selected ones in the accent's tone.
+/// A rounded choice: selected ones in clay.
 struct Pill: View {
     let title: String
     var on = false
@@ -93,7 +93,7 @@ struct Pill: View {
         Button(action: action) {
             Text(verbatim: title)
                 .typo(13.5, 20, on ? .semibold : .medium)
-                .foregroundStyle(on ? Color("AccentColor") : Color("Ink"))
+                .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
                 .lineLimit(1)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 32)

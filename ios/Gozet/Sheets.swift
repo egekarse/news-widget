@@ -204,7 +204,7 @@ private struct ReadingPanel: View {
         let on = model.settings.readerSerif == serif
         return Button { model.settings.readerSerif = serif } label: {
             Text(key).font(.system(size: 14.5, weight: on ? .semibold : .medium))
-                .foregroundStyle(on ? Color("AccentColor") : Color("Ink"))
+                .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
                 .frame(maxWidth: .infinity)
                 .frame(height: 32)
                 .background(on ? Color("Selected") : .clear, in: Capsule())

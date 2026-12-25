@@ -102,7 +102,7 @@ struct BottomBar: View {
                     VStack(spacing: 2) {
                         Image(systemName: icon)
                             .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(on ? Color("AccentColor") : Color("Muted"))
+                            .foregroundStyle(on ? Color("OnSelected") : Color("Muted"))
                             .frame(width: 56, height: 28)
                             .background(on ? Color("Selected") : .clear, in: Capsule())
                         Text(name)

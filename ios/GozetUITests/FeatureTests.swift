@@ -149,6 +149,26 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Hidden sources"].waitForNonExistence(timeout: 5))
     }
 
+    /// The two buttons of a card meet in its middle: each half does its own thing, up to the edges.
+    func testCardButtonsShareTheStrip() {
+        let app = launch("-store")
+        need(app.buttons["story"].firstMatch, app, "feed", wait: 60)
+        for i in 0...1 {
+            let more = app.buttons.matching(identifier: "more").element(boundBy: i), save = app.buttons.matching(identifier: "save").element(boundBy: i)
+            XCTAssertLessThanOrEqual(more.frame.maxY, save.frame.minY + 0.5)
+            XCTAssertGreaterThanOrEqual(min(more.frame.width, more.frame.height, save.frame.width, save.frame.height), 45.5)
+            more.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.94)).tap()
+            let panel = app.buttons["More stories like this"].firstMatch
+            need(panel, app, "panel-\(i)")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+            XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
+            XCTAssertEqual(save.label, "Save")
+            save.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.06)).tap()
+            XCTAssertEqual(save.label, "Remove from saved")
+        }
+        shot("21-card-buttons")
+    }
+
     /// "Daha çok" and "Daha az" exclude each other and stay chosen; the outlets' panel opens a story.
     func testMoreLessAndTheOutletsPanel() {
         let app = launch("-store")
