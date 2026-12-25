@@ -11,6 +11,8 @@ enum Services {
         let sender: String
         let project: String
         let key: String
+        /// For Google's own sign-in; its reverse is a URL scheme in project.yml.
+        var client: String? = nil
     }
 
     // From the GoogleService-Info.plist of each project, once com.aegeanworks.gozet is added there (docs/IOS.md).
@@ -44,6 +46,7 @@ enum Services {
         let o = FirebaseOptions(googleAppID: p.app, gcmSenderID: p.sender)
         o.projectID = p.project
         o.apiKey = p.key
+        o.clientID = p.client
         o.bundleID = Bundle.main.bundleIdentifier ?? ""
         return o
     }

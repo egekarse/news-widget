@@ -63,6 +63,20 @@ struct Interests: Codable, Equatable {
         return learned + avoided + more.bonus(pairs) - min(6, 2 * less.bonus(pairs))
     }
 
+    /// The account's copy (Account.kt): only scores of known kinds, in their range. The marks stay the phone's own.
+    mutating func restore(_ raw: String, now: Date = Date()) {
+        guard let all = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any] else { return }
+        var fresh: [String: Double] = [:]
+        for (k, v) in all where ["src:", "kind:", "w:", "avoid:"].contains(where: k.hasPrefix) {
+            guard let n = (v as? NSNumber)?.doubleValue, n.isFinite, n >= 0 || k.hasPrefix("avoid:") else { continue }
+            fresh[k] = min(20, max(-20, n))
+        }
+        scores = fresh
+        let ms = (all["_decay"] as? NSNumber)?.doubleValue ?? 0
+        decayed = ms > 0 ? min(now, Date(timeIntervalSince1970: ms / 1000)) : now
+        decay(now: now)
+    }
+
     /// Old habits fade a little every day.
     mutating func decay(now: Date = Date()) {
         let days = Int(now.timeIntervalSince(decayed) / 86_400)

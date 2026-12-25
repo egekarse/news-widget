@@ -40,6 +40,7 @@ final class AppModel: ObservableObject {
         didSet {
             guard settings != oldValue else { return }
             Store.save(settings)
+            Account.shared.changed()
             if settings.customOutlets != oldValue.customOutlets { Feeds.use(settings) }
             if settings.topics != oldValue.topics || settings.internationalWorld != oldValue.internationalWorld ||
                 settings.customOutlets != oldValue.customOutlets {
@@ -137,6 +138,7 @@ final class AppModel: ObservableObject {
             }
             if args.contains("s:aviation") { s.topics.append("s:aviation") }
             if args.contains("-search") { tab = .search }
+            if args.contains("-accountpage") { path = [.settings(.account)] }
             if args.contains("-black") { s.theme = .black }
             if args.contains("-summary") { s.summaryLanguage = SummaryLanguage.original.rawValue }
             if args.contains("-openin") { path = [.settings(.openIn)] }
@@ -362,6 +364,7 @@ final class AppModel: ObservableObject {
     private func saveInterests() {
         let value = interests
         Self.files.async { LocalFiles.interests = value }
+        Account.shared.changed()
     }
 
     /// "Daha çok" or "Daha az"; the same choice again takes it back.
@@ -453,6 +456,35 @@ final class AppModel: ObservableObject {
         }
         LocalFiles.saved = saved
         fillSaved(st)
+        Account.shared.changed()
+    }
+
+    // MARK: Account
+
+    /// What the account keeps, and what it brings back to a phone where the reader signs in.
+    private var synced: SyncedState {
+        get { SyncedState(settings: settings, saved: saved, interests: interests.snapshot) }
+        set {
+            if newValue.interests != interests.snapshot {
+                interests.restore(newValue.interests)
+                saveInterests()
+                forYouStale = true
+            }
+            if newValue.saved != saved {
+                saved = newValue.saved
+                LocalFiles.saved = saved
+                fillSaved()
+            }
+            settings = newValue.settings
+        }
+    }
+
+    /// The account page, from the link in the confirmation mail.
+    func openAccount() {
+        sheet = nil
+        menuOpen = false
+        tab = .settings
+        path = [.settings(.account)]
     }
 
     private var filling: Task<Void, Never>?
@@ -469,6 +501,7 @@ final class AppModel: ObservableObject {
 
     /// When the app comes to the front.
     func resume() {
+        Account.shared.start(state: { self.synced }, use: { self.synced = $0 })
         TextCache.cleanup(keep: saved.map(\.link))
         fillSaved()
         refreshNotices()

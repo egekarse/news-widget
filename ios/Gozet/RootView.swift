@@ -128,7 +128,7 @@ struct BottomBar: View {
 
 /// Pages under Ayarlar and the ones other screens open straight away.
 enum SettingsPage: Hashable {
-    case categories, sources, notifications, followed, hidden, theme, textSize, openIn, widget, about, licenses
+    case categories, sources, notifications, followed, hidden, theme, textSize, openIn, widget, about, licenses, account
     case legal(String)
     #if DEBUG
     case widgetPreview
@@ -147,6 +147,7 @@ enum SettingsPage: Hashable {
         case .widget: WidgetPage()
         case .about: AboutPage()
         case .licenses: LicensesView()
+        case .account: AccountPage()
         case .legal(let id): LegalView(doc: LegalDoc.all.first { $0.id == id } ?? .privacy)
         #if DEBUG
         case .widgetPreview: WidgetPreviewScreen()

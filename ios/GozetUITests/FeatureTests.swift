@@ -321,6 +321,44 @@ final class FeatureTests: XCTestCase {
     }
 
     /// The panel, switch and slider Gözet draws itself still act as the system's own.
+    /// Sign in with the stand-in: another phone's settings come, the account shows, and it is deleted in two steps.
+    func testAccountSignsInAndIsDeleted() {
+        let app = launch("-store", "-accountpage")
+        let google = app.buttons["google"].firstMatch
+        need(google, app, "ways")
+        XCTAssertTrue(app.buttons["apple"].firstMatch.isHittable)
+        app.buttons["email-login"].firstMatch.tap()
+        type("deniz@ornek.com", in: app.textFields["email"].firstMatch, app)
+        type("yanlis2026", in: app.secureTextFields["password"].firstMatch, app)
+        app.buttons["go"].firstMatch.tap()
+        need(label(app.staticTexts, "BEGINSWITH", "The email or password is wrong"), app, "wrong-login")
+        shot("hesap-yanlis")
+        label(app.buttons, "CONTAINS", "Other sign-in options").tap()
+        need(google, app, "ways-again")
+        google.tap()
+        let go = app.buttons["google"].firstMatch
+        need(go, app, "confirm")
+        XCTAssertFalse(go.isEnabled, "the two boxes come first")
+        app.buttons["terms"].firstMatch.tap()
+        app.buttons["adult"].firstMatch.tap()
+        shot("hesap-onay")
+        go.tap()
+        need(label(app.staticTexts, "==", "Deniz Örnek"), app, "profile")
+        shot("hesap-profil")
+        app.buttons["back"].firstMatch.tap()
+        // The other phone had two sections.
+        app.buttons["tab-settings"].firstMatch.tap()
+        XCTAssertTrue(label(app.buttons, "BEGINSWITH", "Categories").label.contains("2"), label(app.buttons, "BEGINSWITH", "Categories").label)
+        app.buttons["account"].firstMatch.tap()
+        label(app.buttons, "==", "Delete my account").tap()
+        app.swipeUp()
+        app.buttons["google"].firstMatch.tap()
+        need(app.buttons["delete-now"].firstMatch, app, "second-step")
+        shot("hesap-sil")
+        app.buttons["delete-now"].firstMatch.tap()
+        need(app.buttons["email-login"].firstMatch, app, "signed-out")
+    }
+
     /// Closed at first, asks for the language once, writes the summary, closes; without Gemini the story's own sentences come.
     func testSummaryOpensInTheStory() {
         var app = launch("-store", "-reader")

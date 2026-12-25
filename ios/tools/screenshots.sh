@@ -49,6 +49,20 @@ ortak() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [hesap]: the ways to sign in, a new account's page, the open account, the hidden address and the row in Settings.
+hesap() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  launch "${TR[@]}" "${D[@]}" -settings; shot "hesap-ayarlar-$1" 7
+  launch "${TR[@]}" "${D[@]}" -accountpage; shot "hesap-giris-$1" 7
+  launch "${TR[@]}" "${D[@]}" -accountpage -step create; shot "hesap-olustur-$1" 7
+  launch "${TR[@]}" "${D[@]}" -accountpage -step apple; shot "hesap-apple-$1" 7
+  launch "${TR[@]}" "${D[@]}" -accountpage -step waiting; shot "hesap-bekliyor-$1" 7
+  launch "${TR[@]}" "${D[@]}" -accountpage -step finish; shot "hesap-tamamla-$1" 7
+  launch "${TR[@]}" "${D[@]}" -accountpage -relay; shot "hesap-gizli-$1" 7
+  xcrun simctl ui "$SIM" appearance light
+}
+
 # [ozet]: the summary closed, open, its first question and its settings.
 ozet() {
   xcrun simctl ui "$SIM" appearance "$2"
@@ -62,6 +76,7 @@ ozet() {
 
 has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 
+if has hesap; then hesap acik light; hesap koyu dark; fi
 if has ozet; then ozet acik light; ozet koyu dark; fi
 if has ortak; then
   ortak acik light

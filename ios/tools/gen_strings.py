@@ -150,6 +150,21 @@ UI = {
     "feed.loading": ("Yükleniyor", "Loading"),
     "feed.now": ("az önce", "just now"),
     "feed.outlets": ("+%d kaynak", "+%d more"),
+    "account.title": ("Hesap", "Account"),
+    "account.android": ("Android'de giriş için şifre belirle", "Set a password for Android"),
+    "account.android_note": ("Android'de Apple düğmesi yok. Bu adrese gelen bağlantıyla bir şifre belirlersen orada e-posta ve şifreyle giriş yapabilirsin.",
+                             "Android has no Apple button. Set a password with the link sent to this address, then sign in there with the address and the password."),
+    "sign_in_apple": ("Apple ile giriş yap", "Sign in with Apple"),
+    "apple_continue": ("Apple ile devam et", "Continue with Apple"),
+    "apple_first_signin": ("Apple hesabınla Gözet’e giriş yaparsın. Henüz hesabın yoksa senin için bir hesap oluşturulur.",
+                           "You’ll sign in with your Apple Account. If you don’t have a Gözet account yet, one will be created for you."),
+    "delete_apple_info": ("Hesabını silmeden önce Apple ile yeniden doğrula. Doğrulamadan sonra son kez onayını isteyeceğiz.",
+                          "Verify with Apple again. You will confirm deletion separately."),
+    "err_email_used": ("Bu e-postayla zaten bir Gözet hesabı var. İlk nasıl girdiysen öyle giriş yap: Google, Apple ya da e-posta. Şifreni bilmiyorsan Şifremi unuttum'a dokun.",
+                       "This email already has a Gözet account. Sign in the way you first did: Google, Apple or email. If you don't know the password, tap Forgot password."),
+    "err_unavailable": ("Bu giriş yolu şu an kullanılamıyor. Diğerlerini deneyebilir ya da aegeanworks.studio@gmail.com adresine yazabilirsin.",
+                        "This way to sign in isn't available right now. Try another one or write to aegeanworks.studio@gmail.com."),
+    "wait_seconds": ("%d saniye sonra tekrar dene.", "Try again in %d seconds."),
     "ai.summary": ("Yapay zekâ özeti", "AI summary"),
     "ai.summaries": ("Yapay zeka özetleri", "AI summaries"),
     "ai.unavailable": ("Şu anda özet oluşturulamıyor.", "AI summaries are unavailable right now."),
@@ -220,12 +235,21 @@ UI = {
 }
 
 
+# The account's words come from Android too, but for the ones that name Apple (in the table above).
+ACCOUNT = set("""sign_in_google last_synced sign_out delete_account delete account_failed err_network email password sign_in create_account
+    forgot_password reset_sent err_weak_password err_wrong_login name password_new password_again err_mismatch err_too_many have_account
+    verify_sent verify_needed verify_done verify_not_yet verify_resend google_first_signin google_continue verify_owner delete_google_info
+    delete_password_info verify_google verify_owner_error email_login account_methods verify_open guest_continue paste_link link_invalid
+    complete_registration link_expired delete_without_plan delete_pending account_sign_in_title account_sign_in_sub account_manage or_email
+    no_account send_link current_password cancel""".split())
+
+
 def android(lang_dir: str) -> dict:
     out = {}
     for s in ET.parse(RES / lang_dir / "strings.xml").getroot().iter("string"):
         name = s.get("name", "")
-        if re.match(r"^(region_kktc|topic_[a-z]+)$", name) and s.text:
-            out[name] = s.text.replace("\\'", "'")
+        if (re.match(r"^(region_kktc|topic_[a-z]+)$", name) or name in ACCOUNT) and s.text:
+            out[name] = re.sub(r"%\d\$s", "%@", s.text.replace("\\'", "'"))
     return out
 
 

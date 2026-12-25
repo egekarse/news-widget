@@ -12,6 +12,7 @@ struct SettingsView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
+                        AccountRow().id("top")
                         RowGroup("settings.feed") {
                             SettingsRow(.categories, "settings.categories", "feed", value: String(s.topics.count))
                             SettingsRow(.sources, "sources.title", "globe", value: s.muted.isEmpty ? "" :
@@ -21,7 +22,6 @@ struct SettingsView: View {
                             SettingsRow(.followed, "words.followed", "tag", value: count(s.followed))
                             SettingsRow(.hidden, "words.hidden", "eyeoff", value: count(s.mutedWords), last: true)
                         }
-                        .id("top")
                         RowGroup("settings.look") {
                             SettingsRow(.theme, "settings.theme", "layout", value: NSLocalizedString("theme." + s.theme.rawValue, comment: ""))
                             SettingsRow(.textSize, "settings.text_size", "",

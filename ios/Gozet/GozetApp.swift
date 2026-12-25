@@ -25,7 +25,10 @@ struct GozetApp: App {
             .environment(\.blackPage, model.settings.theme == .black)
             .onAppear { model.applyTheme() }
             .onReceive(NotificationCenter.default.publisher(for: .gozetNotice)) { _ in model.refreshNotices() }
-            .onOpenURL { model.handle($0) }
+            .onOpenURL { if Account.shared.receive($0) { model.openAccount() } else { model.handle($0) } }
+            .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { a in
+                if let url = a.webpageURL, Account.shared.receive(url) { model.openAccount() }
+            }
             .onReceive(NotificationCenter.default.publisher(for: .gozetOpen)) { _ in
                 if let url = AppDelegate.pending { AppDelegate.pending = nil; model.handle(url) }
             }
@@ -35,6 +38,7 @@ struct GozetApp: App {
             .onChange(of: phase) { _, p in
                 if p == .active, model.settings.hasAccepted { model.resume() }
                 if p == .background {
+                    Account.shared.leaving()
                     Alerts.schedule()
                     if model.settings.digest, case .stories(let s)? = model.feeds[Topic.top] {
                         Task { await Alerts.prepareDigest(s, model.settings) }

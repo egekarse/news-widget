@@ -120,6 +120,8 @@ private struct StreamedPoints: View {
 /// The languages in the system's small menu; the value is SummaryLanguage's name.
 struct SummaryLanguageMenu: View {
     @Binding var language: String
+    /// Across its whole row, the name at the left.
+    var wide = false
 
     var body: some View {
         Menu {
@@ -128,7 +130,9 @@ struct SummaryLanguageMenu: View {
             }
         } label: {
             HStack(spacing: 8) {
-                Self.name(SummaryLanguage(rawValue: language) ?? .original).typo(14.5, 20)
+                Self.name(SummaryLanguage(rawValue: language) ?? .original).typo(wide ? 16 : 14.5, wide ? 22 : 20)
+                    .foregroundStyle(wide ? Color("Ink") : Color("Muted"))
+                if wide { Spacer(minLength: 0) }
                 Chevron()
             }
             .foregroundStyle(Color("Muted"))
@@ -153,10 +157,7 @@ struct SummaryLanguagePanel: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("ai.language").typo(17.5, 24, .bold).foregroundStyle(Color("Ink")).accessibilityAddTraits(.isHeader)
             Text("ai.language_hint").typo(14.5, 21).foregroundStyle(Color("Ink"))
-            HStack {
-                Spacer(minLength: 0)
-                SummaryLanguageMenu(language: $choice)
-            }
+            SummaryLanguageMenu(language: $choice, wide: true)
             .padding(.horizontal, 16)
             .background(Color("Card"), in: RoundedRectangle(cornerRadius: 12))
             Text("ai.sends").typo(13, 18).foregroundStyle(Color("Muted"))
