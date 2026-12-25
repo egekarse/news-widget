@@ -101,7 +101,7 @@ struct ReaderView: View {
                 }
             }
             Button { model.sheet = .reading } label: {
-                Text(verbatim: "Aa").font(.inter(18, .semibold)).frame(width: 48, height: 48).contentShape(Rectangle())
+                Text(verbatim: "Aa").font(.inter(18, .semibold)).frame(width: 52, height: 48).contentShape(Rectangle())
             }
             .accessibilityLabel(Text("reader.settings"))
             .accessibilityIdentifier("reading")
@@ -113,8 +113,8 @@ struct ReaderView: View {
         .buttonStyle(.plain)
         .foregroundStyle(colors.ink)
         // The arrow and the dots end on the text's own edges.
-        .padding(.leading, 4)
-        .padding(.trailing, 5)
+        .padding(.leading, 3)
+        .padding(.trailing, 4)
         .frame(height: 50)
     }
 
@@ -123,7 +123,7 @@ struct ReaderView: View {
     }
 
     private func icon(_ name: String) -> some View {
-        Ico(name).frame(width: 48, height: 48).contentShape(Rectangle())
+        Ico(name, 26).frame(width: 52, height: 48).contentShape(Rectangle())
     }
 
     private var bottomRow: some View {

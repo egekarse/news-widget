@@ -97,7 +97,7 @@ struct StoryCard: View {
     }
 
     private func block(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, _ tracking: CGFloat, lines: Int) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 7.5) {
             Text(verbatim: lead.title)
                 .typo(size, line, weight, tracking: tracking)
                 .foregroundStyle(isRead ? Color("ReadTitle") : Color("Ink"))
@@ -187,7 +187,7 @@ struct OutletLine: View {
             if !article.source.isEmpty {
                 Button { model.openOutlet(article.source) } label: {
                     HStack(spacing: 6) {
-                        OutletBadge(article, size: large ? 16 : 14)
+                        OutletBadge(article, size: large ? 18 : 15.5)
                         small(article.source, .medium).foregroundStyle(Color("AccentColor"))
                     }
                     .touch(4, 9)

@@ -12,14 +12,15 @@ struct PageBar<Trailing: View>: View {
     var body: some View {
         ZStack {
             HStack(spacing: 0) {
-                Button { dismiss() } label: { Ico("back").frame(width: 48, height: 48).contentShape(Rectangle()) }
+                Button { dismiss() } label: { Ico("back", 26).frame(width: 52, height: 48).contentShape(Rectangle()) }
                     .accessibilityLabel(Text("common.back"))
                     .accessibilityIdentifier("back")
                 Spacer()
                 trailing
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 4)
+            .padding(.leading, 3)
+            .padding(.trailing, 4)
             title.typo(17, 24, .semibold).lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 56)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("page-title")
@@ -180,7 +181,7 @@ struct SwitchRow: View {
     }
 }
 
-/// The switch of the drawings: 48 x 28, white knob, the accent when on. The whole row can be touched.
+/// The switch of the drawings: 52 x 30, white knob, the accent when on. The whole row can be touched.
 struct DrawnSwitch: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View { Drawn(configuration: configuration) }
 
@@ -193,8 +194,8 @@ struct DrawnSwitch: ToggleStyle {
                 configuration.label
                 Spacer(minLength: 0)
                 Capsule().fill(configuration.isOn ? Color("AccentColor") : scheme == .dark ? Color("Track") : Color("Line"))
-                    .frame(width: 48, height: 28)
-                    .overlay(alignment: configuration.isOn ? .trailing : .leading) { Circle().fill(.white).frame(width: 22, height: 22).padding(3) }
+                    .frame(width: 52, height: 30)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) { Circle().fill(.white).frame(width: 24, height: 24).padding(3) }
             }
             .contentShape(Rectangle())
             .onTapGesture {

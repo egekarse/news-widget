@@ -96,7 +96,7 @@ struct TopicBar: View {
             .fixedSize()
             .padding(.top, 18)
             .padding(.bottom, 10)
-            .overlay(alignment: .bottom) { if on { Capsule().fill(Color("AccentColor")).frame(height: 3) } }
+            .overlay(alignment: .bottom) { if on { Capsule().fill(Color("AccentColor")).frame(height: 3).padding(.bottom, 1) } }
             .contentShape(Rectangle())
     }
 }
