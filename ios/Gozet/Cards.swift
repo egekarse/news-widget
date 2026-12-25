@@ -113,6 +113,8 @@ struct StoryCard: View {
 
     private func web(_ pixels: Int, _ corner: CGFloat) -> some View {
         WebPicture(url: picture, pixels: pixels).clipShape(RoundedRectangle(cornerRadius: corner)).opacity(isRead ? 0.55 : 1)
+            // Cut to its frame only for the eye: a wide picture would take the taps on the buttons beside it. The card has them all.
+            .allowsHitTesting(false)
     }
 
     private var more: some View {
