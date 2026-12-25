@@ -46,10 +46,10 @@ class CheckerTest {
     private val start = java.time.Instant.parse("2026-12-24T09:00:00Z").toEpochMilli()
     private fun feed(vararg items: Pair<String, Int>) = "<rss><channel>" + items.joinToString("") { (t, m) ->
         "<item><title>$t</title><link>https://x.example/${t.hashCode()}</link><pubDate>${java.time.Instant.ofEpochMilli(start + m * 60_000L)}</pubDate></item>" } + "</channel></rss>"
-    private fun checker(mode: Mode): Checker {
+    private fun checker(mode: Mode, iphone: Boolean = false): Checker {
         val google = Google("p", { base }, base)
         return Checker(Region.TURKIYE, mode, false, Store(google, "b", Region.TURKIYE), Push(google, false),
-            Sources(Source("Google", "$base/feed/top"), listOf("NTV", "Sabah", "Karar").map { Source(it, "$base/feed/$it") }))
+            Sources(Source("Google", "$base/feed/top"), listOf("NTV", "Sabah", "Karar").map { Source(it, "$base/feed/$it") }), iphone)
     }
     private fun quiet() { for (n in listOf("top", "NTV", "Sabah", "Karar")) feeds[n] = feed("Sıradan bir haber $n" to -10) }
     private fun quake() { feeds["NTV"] = feed("Marmara'da 6,2 büyüklüğünde deprem" to 1); feeds["Sabah"] = feed("Marmara'da 6,2 büyüklüğünde deprem oldu" to 1) }
@@ -65,6 +65,20 @@ class CheckerTest {
         assertEquals(0, checker(Mode.SEND).check(start + 240_000).getInt("sent"))
         assertEquals(2, pushes.size)
         assertNotNull("unchanged feeds are asked with their ETag", asked["/feed/Karar"]!!.last { it != null })
+    }
+
+    @Test fun `iPhones get their own message only with their switch on, and never while listening`() {
+        quiet(); val c = checker(Mode.SEND, iphone = true); c.check(start); quake()
+        assertEquals(2, c.check(start + 120_000).getInt("sent"))
+        val messages = pushes.map { it.getJSONObject("message") }
+        assertEquals(4, messages.size)
+        val apple = messages.filter { it.has("apns") }
+        assertEquals(2, apple.size)
+        assertTrue(apple.all { "'ios_son-dakika_TURKIYE_" in it.getString("condition") && !it.has("android") })
+        assertTrue(messages.filter { it.has("android") }.none { "ios_" in it.toString() })
+        pushes.clear(); saved = null; generation = 0; quiet()
+        val l = checker(Mode.LISTEN, iphone = true); l.check(start); quake(); l.check(start + 120_000)
+        assertTrue(pushes.isEmpty())
     }
 
     @Test fun `listening chooses but sends nothing`() {

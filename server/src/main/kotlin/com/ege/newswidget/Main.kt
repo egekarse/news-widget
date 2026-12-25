@@ -9,7 +9,8 @@ private fun serve() {
     val google = Google(System.getenv("PROJECT") ?: error("PROJECT is not set"))
     val mode = Mode.entries.find { it.name == System.getenv("MODE") } ?: Mode.LISTEN
     val region = Region.TURKIYE
-    val checker = Checker(region, mode, System.getenv("FAST_RULE") == "on", Store(google, System.getenv("BUCKET") ?: error("BUCKET is not set"), region), Push(google, mode == Mode.VALIDATE))
+    val checker = Checker(region, mode, System.getenv("FAST_RULE") == "on", Store(google, System.getenv("BUCKET") ?: error("BUCKET is not set"), region), Push(google, mode == Mode.VALIDATE),
+        iphone = System.getenv("IPHONE") == "on")
     val server = HttpServer.create(InetSocketAddress(System.getenv("PORT")?.toInt() ?: 8080), 0)
     server.executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()
     server.createContext("/") { x ->

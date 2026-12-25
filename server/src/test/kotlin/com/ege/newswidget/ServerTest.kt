@@ -68,6 +68,45 @@ class ServerTest {
         assertEquals("HIGH", m.getJSONObject("android").getString("priority"))
     }
 
+    @Test fun `an iPhone message is visible, fits and goes to the frequency, limit and night of its readers`() {
+        val d = play(Engine(Region.TURKIYE, false), quake, 0, 5).first { it.second.level == Sensitivity.NORMAL }.second
+        assertEquals(1, d.inHour)
+        val m = ApplePush.message(d)!!
+        assertEquals(listOf(1, 2, 3, 5, 10).joinToString(" || ") { "'ios_son-dakika_TURKIYE_NORMAL_$it' in topics" }, m.getString("condition"))
+        assertFalse("iPhones only", m.has("android") || m.has("notification"))
+        val aps = m.getJSONObject("apns").getJSONObject("payload").getJSONObject("aps")
+        assertEquals("alert.breaking", aps.getJSONObject("alert").getString("title-loc-key"))
+        assertEquals(d.story.line, aps.getJSONObject("alert").getString("body"))
+        assertEquals(1, aps.getInt("mutable-content"))
+        assertEquals((d.story.sentAt / 1000 + 1800).toString(), m.getJSONObject("apns").getJSONObject("headers").getString("apns-expiration"))
+        assertNotNull(PushStory.parse(m.getJSONObject("data").toMap().mapValues { it.value.toString() }))
+
+        val night = Decision(d.level, d.story, d.group, true, false, false, 4)
+        assertEquals("'ios_gece_TURKIYE_NORMAL_5' in topics || 'ios_gece_TURKIYE_NORMAL_10' in topics", ApplePush.message(night)!!.getString("condition"))
+        assertEquals("ios_son-dakika_TURKIYE_NORMAL_10", ApplePush.message(Decision(d.level, d.story, d.group, false, false, false, 6))!!.getString("topic"))
+        assertNull(ApplePush.message(Decision(d.level, d.story, d.group, false, false, false, 11)))
+    }
+
+    @Test fun `the visible part of an iPhone message takes its room from the headlines`() {
+        val many = (1..12).map { at("Meclis'te kabul edildi: uzun bir başlık örneği, çok sayıda Türkçe harf ığüşöç ve biraz daha sözcük taşıyan satır $it", "Kaynak $it", it) }
+        val story = PushStory("a-1", Region.TURKIYE, "politics", noon, 12, true, many[0].title, many)
+        val m = ApplePush.message(Decision(Sensitivity.HIGH, story, many, false, false, false, 1))!!
+        val data = m.getJSONObject("data").toMap().mapValues { it.value.toString() }
+        val aps = m.getJSONObject("apns").getJSONObject("payload").getJSONObject("aps").toString().toByteArray().size
+        assertTrue("${PushStory.size(data)} + $aps", PushStory.size(data) + aps <= PushStory.LIMIT)
+        val back = PushStory.parse(data)!!
+        assertTrue("${back.articles.size}", back.articles.size in 3..10)
+        assertEquals(many[0], back.articles[0])
+        assertEquals(12, back.outlets)
+    }
+
+    @Test fun `each story of an hour counts for its own frequency`() {
+        val engine = Engine(Region.TURKIYE, false)
+        engine.told += Told("x", noon, linkedSetOf("konu"), linkedSetOf("k"), mutableMapOf(Sensitivity.NORMAL to noon, Sensitivity.HIGH to noon - 2 * Source.HOUR))
+        val told = engine.decide(emptyList(), quake, noon + 5 * 60_000L).associate { it.level to it.inHour }
+        assertEquals(mapOf(Sensitivity.HIGH to 1, Sensitivity.NORMAL to 2), told)
+    }
+
     @Test fun `memory survives a restart`() {
         val first = Engine(Region.TURKIYE, true)
         play(first, s400, -3, 5)

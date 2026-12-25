@@ -46,12 +46,25 @@ Sunucudan gelen haberle telefonun bulduğu haber aynı geçmişi ve aynı kilidi
 - Google'ın yeni `android_v2` mesaj türü ön izlemede. Elenen mesaj oranını arka planda yüzde 25 ile sınırlıyor. Kararlı sürüm çıkınca yeniden bakılmalı.
 - Grup mesajı 2048 bayttır. Sığmayan başlık kesilmez, listeden çıkar.
 
-## iPhone (`ios/gozet`, başka görev)
+## iPhone
 
-- Sessiz mesajla uygulama uyandırmaya güvenilemez; ekranda görünen mesaj gerekir.
-- Mesajı telefonda eleyip hiç göstermemek [Apple'ın ayrı iznine](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.usernotifications.filtering) bağlı. Başvuru onaya tabi ve geri çevrilen uygulamalar var.
-- İzin olmadan ülke, sıklık ve gece grupları çalışır. Gizlenen kelime ve kaynaklar sunucudan gelen bildirimde uygulanamaz; bu ayarlarda ne yapılacağı ayrıca kararlaştırılmalı (örneğin kelime gizleyen kullanıcıyı gruba almamak).
-- iPhone için ayrı gruplar (`ios_son-dakika_…`) ve mesaja `apns` bölümü gerekir. Apple Developer hesabında APNs anahtarı üretilip Firebase'e yüklenir.
+Durum (25 Aralık 2026): sunucu kısmı `server/breaking-ios` dalında, uygulama kısmı `ios/ozellikler` dalında hazır ve ikisi de kapalı. Kurulmadı, hiçbir mesaj gönderilmedi.
+
+- iOS sessiz mesajla uygulamayı güvenilir biçimde uyandırmaz. Bu yüzden iPhone mesajı ekranda görünen bildirimdir (`ApplePush.kt`) ve kişisel ayarlar mümkün olduğunca grup olarak uygulanır.
+- Gruplar: `ios_son-dakika_TURKIYE_NORMAL_3` (ülke, sıklık, saatlik sınır). Gece sessizliğini kapatanlar ayrıca `ios_gece_…` grubundadır, gece mesajı yalnız oraya gider. Sunucu son bir saatte kaç haber gönderdiğini bilir ve sınırı dolan gruba göndermez.
+- Mesajı telefonda eleyip hiç göstermemek [Apple'ın ayrı iznine](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.usernotifications.filtering) bağlı. İzin gelene kadar **kaynak veya kelime gizleyenler gruplara alınmaz**, telefonun kendi kontrolüyle devam eder. Gizledikleri sunucuya gitmez.
+- Uygulamanın bildirim eklentisi (`com.aegeanworks.gozet.notifications`) mesajı gösterilmeden önce görür: haberi geçmişe yazar ki telefonun kendi kontrolü aynısını yeniden bildirmesin. Telefon o haberi zaten bildirdiyse ya da haber kapalı bir kategoridense bildirim sessiz gelir. İzin gelince aynı eklenti hiç göstermez.
+- Telefon kapalıyken biriken mesajlar yarım saat sonra düşer.
+
+### iPhone'a gönderimi açmadan önce
+
+1. Yukarıdaki "Gönderimi açmadan önce" listesi iPhone için de geçerli, KVKK açık noktası dahil.
+2. Apple Developer hesabında APNs anahtarı üretilir ve Firebase'de `pulse-9353c` projesinin iPhone uygulamasına yüklenir. App ID'de Push Notifications açılır, eklenti için ayrı App ID gerekir.
+3. Uygulama `GOZET_PUSH=YES` ile derlenir (`ios/push.yml`). Bu olmadan uygulamada FCM kütüphanesi, eklenti ve bildirim izni (`aps-environment`) yoktur.
+4. App Privacy yanıtlarına Device ID eklenir (App Functionality, kimliğe bağlı değil), iPhone ekine FCM paragrafı girer.
+5. Gerçek iPhone'da denenir. Simülatör yalnızca eklentiyi sınayabilir.
+6. Filtre izni gelirse: hak `ios/push.yml` içine, `GozetCanFilter` YES yapılır. O zaman kaynak ve kelime gizleyenler de gruplara girer.
+7. Servise `IPHONE=on` verilir: `gcloud run services update gozet-son-dakika --region europe-west1 --update-env-vars IPHONE=on`. `MODE=SEND` olmadan bu da bir şey göndermez.
 
 ## Barındırma seçimi
 

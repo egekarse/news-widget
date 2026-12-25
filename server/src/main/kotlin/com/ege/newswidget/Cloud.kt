@@ -76,9 +76,14 @@ internal class Push(private val google: Google, private val validateOnly: Boolea
         }
     }
 
+    /** To the iPhones' own topics. "none" when even the most generous hourly limit is used up. */
+    fun sendToIphones(d: Decision): String = ApplePush.message(d)?.let { post(it) } ?: "none"
+
+    fun send(d: Decision): String = post(message(d))
+
     /** Three tries for a temporary fault. A message FCM accepted is never repeated. */
-    fun send(d: Decision): String {
-        val body = JSONObject().put("message", message(d)).put("validate_only", validateOnly)
+    private fun post(message: JSONObject): String {
+        val body = JSONObject().put("message", message).put("validate_only", validateOnly)
         var last = ""
         for (wait in listOf(0L, 1_000L, 3_000L)) {
             Thread.sleep(wait)

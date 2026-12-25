@@ -35,7 +35,9 @@ class Told(val id: String, val first: Long, val titles: MutableSet<String>, val 
 }
 
 /** One decision: this story, to the phones that chose this frequency. */
-internal class Decision(val level: Sensitivity, val story: PushStory, val group: List<Article>, val night: Boolean, val held: Boolean, val fast: Boolean)
+internal class Decision(val level: Sensitivity, val story: PushStory, val group: List<Article>, val night: Boolean, val held: Boolean, val fast: Boolean,
+                        /** How many stories this frequency has had in the last hour, with this one. */
+                        val inHour: Int)
 
 /** Chooses with the app's own rules. Holds no network or cloud code, so past days can be replayed through it. */
 internal class Engine(private val region: Region, private val withFast: Boolean, val told: MutableList<Told> = mutableListOf()) {
@@ -93,7 +95,8 @@ internal class Engine(private val region: Region, private val withFast: Boolean,
                 val rest = group.sortedWith(compareBy<Article> { "news.google.com" in it.link }.thenByDescending { it.time })
                 val articles = (listOf(lead) + rest).distinctBy(Gundem::sourceKey)
                 Decision(level, PushStory(story.id, region, PushStory.category(line), now, Gundem.sourceCount(group),
-                    group.any { it.link in front }, line, articles), group, night, held, fast)
+                    group.any { it.link in front }, line, articles), group, night, held, fast,
+                    told.count { t -> t.levels[level]?.let { now - it in 0 until Source.HOUR } == true })
             }
         }
     }

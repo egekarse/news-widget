@@ -7,7 +7,9 @@ internal enum class Mode { LISTEN, VALIDATE, SEND }
 
 /** One round: ask the feeds that are due, choose, remember, and send only when the mode says so. */
 internal class Checker(private val region: Region, private val mode: Mode, private val fast: Boolean, private val store: Store, private val push: Push,
-                      private val sources: Sources = Sources(region)) {
+                      private val sources: Sources = Sources(region),
+                      /** The iPhones' messages have a switch of their own, off unless IPHONE is on. */
+                      private val iphone: Boolean = false) {
     private val seen = HashMap<String, Long>()
     private var told: MutableList<Told>? = null
 
@@ -38,6 +40,10 @@ internal class Checker(private val region: Region, private val mode: Mode, priva
             val result = push.send(d)
             if (result == "ok") sent++
             println(JSONObject().put("severity", if (result == "ok") "INFO" else "ERROR").put("message", "push ${d.story.id} ${d.level} $result"))
+            if (iphone) {
+                val apple = push.sendToIphones(d)
+                println(JSONObject().put("severity", if (apple == "ok" || apple == "none") "INFO" else "ERROR").put("message", "push ios ${d.story.id} ${d.level} $apple"))
+            }
         }
         return summary.put("chosen", live.size).put("sent", sent).put("ms", (System.nanoTime() - began) / 1_000_000)
     }
