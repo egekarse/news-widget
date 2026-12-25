@@ -36,6 +36,14 @@ final class FeatureTests: XCTestCase {
         else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1)).tap() }
     }
 
+    /// iOS offers to keep a password that was typed.
+    private func declinePassword(_ app: XCUIApplication) {
+        for owner in [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")] {
+            let later = owner.buttons["Not Now"].firstMatch
+            if later.waitForExistence(timeout: 3) { later.tap(); return }
+        }
+    }
+
     /// The first one that can be touched: the other tabs keep theirs behind the open one.
     private func visible(_ id: String, _ app: XCUIApplication, _ what: String, wait: TimeInterval = 20) -> XCUIElement {
         let all = app.buttons.matching(identifier: id)
@@ -334,7 +342,9 @@ final class FeatureTests: XCTestCase {
         need(label(app.staticTexts, "BEGINSWITH", "The email or password is wrong"), app, "wrong-login")
         shot("hesap-yanlis")
         label(app.buttons, "CONTAINS", "Other sign-in options").tap()
+        declinePassword(app)
         need(google, app, "ways-again")
+        if !google.isHittable { shot("fail-google"); try? app.debugDescription.write(toFile: "/tmp/shots/fail-google.txt", atomically: true, encoding: .utf8) }
         google.tap()
         let go = app.buttons["google"].firstMatch
         need(go, app, "confirm")

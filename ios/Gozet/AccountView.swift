@@ -36,7 +36,11 @@ struct AccountPage: View {
             if busy { ProgressView().tint(Color("AccentColor")).frame(maxWidth: .infinity).padding(.top, 18) }
             if let note { NoteText(note) }
         }
-        .onChange(of: step) { _, _ in note = nil }
+        .onChange(of: step) { _, _ in
+            note = nil
+            // The next step's boxes shouldn't start behind the keyboard.
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
         #if DEBUG
         .task {
             // -step opens one of the pages, for a picture.
