@@ -17,7 +17,7 @@ timeout 60 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true; s
 # A widget saved with the old wallpaper colours (removed Dec 25) must still draw after the update.
 eval "$(sed -n '/^tap_text() {/,/^}/p' scripts/design-shots.sh)"
 adb shell input keyevent 3; sleep 2
-timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 8
+timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true --ez pin_widget true; sleep 8
 tap_text "add to home screen|ana ekrana ekle|add|ekle" || true
 sleep 6; adb shell input keyevent 3; sleep 30
 adb shell am force-stop $PKG
@@ -27,7 +27,7 @@ SAVED=$(printf 'Kaydedilmiş haber\thttps://ornek.gozet.web.app/kayit-1\tKent Po
 python3 scripts/prefs.py write old.pb "$(python3 -c "import json,sys; print(json.dumps({
  'regions': 'TURKIYE,KKTC,SPAIN', 'home': 'TURKIYE', 'topics': 'TOP\nSPORTS', 'reader_spacing': 'WIDE',
  'offline_auto': True, 'offline_time': 420, 'downloaded_daily': 'x', 'app_text_size': 'LARGE', 'reader_scale': 120,
- 'reading_default': True, 'saved': sys.argv[1], 'digest_region': 'SPAIN', 'breaking_regions': 'TURKIYE,SPAIN'}))" "$SAVED")"
+ 'reading_default': True, 'onboarded': True, 'saved': sys.argv[1], 'digest_region': 'SPAIN', 'breaking_regions': 'TURKIYE,SPAIN'}))" "$SAVED")"
 adb push old.pb /data/local/tmp/app.pb
 adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
 python3 scripts/prefs.py read old.pb > shots/before.json
