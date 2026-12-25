@@ -1111,8 +1111,24 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
 
     fun go(to: Screen) { screen = to; scope.launch { drawer.close() } }
 
-    // No ☰ menu in the shared design: categories are tabs, search is in the bottom bar, follows are in Bana Özel.
-    run {
+    // The ☰ menu is back (Ege, Dec 25): only its button opens it, the edge swipe stays the system's back gesture.
+    // It covers the bottom bar too, and a choice goes to that category from its start.
+    var toTop by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    ModalNavigationDrawer(
+        drawerState = drawer,
+        gesturesEnabled = drawer.isOpen,
+        scrimColor = MenuStyle.scrim,
+        drawerContent = {
+            ModalDrawerSheet(Modifier.width(MenuStyle.width()),
+                drawerShape = RoundedCornerShape(topEnd = MenuStyle.corner, bottomEnd = MenuStyle.corner),
+                drawerContainerColor = MenuStyle.container(), windowInsets = WindowInsets(0)) {
+                FeedMenu(topics, topic.id, s.sort,
+                    onTopic = { id -> topicId = id; toTop++; go(Screen.NEWS) },
+                    onSort = { mode -> scope.launch { context.editApp { it.copy(sort = mode) } }; scope.launch { drawer.close() } },
+                    onEdit = { settingsPage = "TOPICS"; go(Screen.SETTINGS) })
+            }
+        },
+    ) {
         val playing by remember {
             Briefing.state.map { it != null }.distinctUntilChanged()
         }.collectAsState(initial = Briefing.state.value != null)
@@ -1154,7 +1170,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     when (screen) {
                         Screen.NEWS -> NewsScreen(s, topics, topic.id, { topicId = it }, actions,
                             onInbox = { screen = Screen.INBOX },
-                            onEditTopics = { settingsPage = "TOPICS"; screen = Screen.SETTINGS })
+                            onEditTopics = { settingsPage = "TOPICS"; screen = Screen.SETTINGS },
+                            onMenu = { scope.launch { drawer.open() } }, toTop = toTop, onTop = { toTop++ })
                         Screen.INBOX -> NotificationInbox(
                             personalize = s.personalize, showImages = s.showImages, focus = inboxFocus,
                             onFocused = { inboxFocus = null }, onOpen = { actions.open(it) }, onBack = { screen = Screen.NEWS },
@@ -1213,6 +1230,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             ), screen) { target ->
                 target as Screen
                 if (target == Screen.SETTINGS && screen == target) settingsPage = null
+                if (target == Screen.NEWS && screen == target) toTop++
                 screen = target
             }
             }
@@ -1254,6 +1272,7 @@ private fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (Sort
 private fun NewsScreen(
     s: AppSettings, topics: List<Topic>, topicId: String, onTopic: (String) -> Unit, actions: ArticleActions,
     onInbox: () -> Unit, onEditTopics: () -> Unit, banner: @Composable () -> Unit = {},
+    onMenu: () -> Unit = {}, toTop: Int = 0, onTop: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1267,15 +1286,13 @@ private fun NewsScreen(
         if (target >= 0 && target != pager.currentPage) pager.scrollToPage(target)
     }
     LaunchedEffect(pager.settledPage, topics) { topics.getOrNull(pager.settledPage)?.let { if (it.id != topicId) onTopic(it.id) } }
-    val scrolled = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
-    var rowScrolled by remember { mutableStateOf(false) }
-    val current = topics.getOrNull(pager.currentPage.coerceIn(0, topics.lastIndex))
+    // The name changes once the page has settled (OLCULER.md, "Akışın üst şeridi").
+    val settled = topics.getOrNull(pager.settledPage.coerceIn(0, topics.lastIndex))
+    val unread = inboxUnread()
     Scaffold(
         topBar = {
-            FeedTopBar(topics.map { topicName(it) }, pager.currentPage.coerceIn(0, topics.lastIndex),
-                collapsed = rowScrolled || scrolled[current?.id] == true,
-                onSelect = { i -> scope.launch { pager.animateScrollToPage(i) } }, onEdit = onEditTopics,
-                modifier = Modifier.tourFocus(TourStep.MENU), onRowScrolled = { rowScrolled = it })
+            FeedStrip(settled?.let { topicName(it) }.orEmpty(), unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox,
+                menuModifier = Modifier.tourFocus(TourStep.MENU))
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -1283,24 +1300,23 @@ private fun NewsScreen(
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0, key = { topics.getOrNull(it)?.id ?: it }) { page ->
                 val topic = topics[page.coerceIn(0, topics.lastIndex)]
                 val personal = topic.id == ForYou.ID
-                val onScrolled: (Boolean) -> Unit = { scrolled[topic.id] = it }
+                val onScrolled: (Boolean) -> Unit = {}
                 val warm = home.takeIf { page == pager.currentPage && !pager.isScrollInProgress }
-                @Composable fun Actions() {
-                    SortMenu(s.sort) { mode -> scope.launch { context.editApp { it.copy(sort = mode) } } }
-                    IconButton(onClick = onInbox) { Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications)) }
-                }
+                // No date row: the first card starts 14 below the strip's line (the featured card adds 4 of its own).
+                val gap: @Composable () -> Unit = { Spacer(Modifier.height(10.dp)) }
+                androidx.compose.runtime.CompositionLocalProvider(LocalToTop provides if (page == pager.currentPage) toTop else 0) {
                 when {
-                    personal -> FollowedFeed(s, actions, onScrolled, { Actions() }, warm)
+                    personal -> FollowedFeed(s, actions, onScrolled, {}, warm)
                     topic.id == WORLD_TOPIC -> key(worldKey(s)) {
-                        FeedView(worldKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled,
-                            header = { DateRow({ TodayText(it) }) { Actions() } }) { show ->
+                        FeedView(worldKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
                             Feeds.fetchTopic(home, topic, s.international, preview = show)
                         }
                     }
                     else -> FeedView(feedKey(topic.id, home, listOf(home)), s, actions, warmFrom = warm, onScrolled = onScrolled,
-                        header = { DateRow({ TodayText(it) }) { Actions() } }) { show ->
+                        header = gap) { show ->
                         if (topic.id == "TOP") Feeds.topWithOutlets(home, show) else Feeds.fetchTopic(home, topic, preview = show)
                     }
+                }
                 }
             }
         }
@@ -1322,14 +1338,16 @@ private fun FollowedFeed(
     if (word != null && word !in s.alertWords) word = null
     var adding by remember { mutableStateOf(false) }
     val type = LocalGozetType.current
+    // Pills 10 under the strip, 32 high, across the full width with a 28 fade at the right; the first card 12 below.
     val header: @Composable () -> Unit = {
-        DateRow({ m ->
-            Row(m.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        run {
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp).height(32.dp).fadeEnd(28.dp).horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 // The + is on Kil, first in the row (OLCULER.md): a round button once words are followed, a pill before.
                 if (s.alertWords.isNotEmpty()) {
                     val addLabel = stringResource(R.string.tracking)
-                    Box(Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.secondaryContainer)
+                    Box(Modifier.size(36.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
                         .clickable(onClickLabel = addLabel, role = androidx.compose.ui.semantics.Role.Button) { adding = true },
                         contentAlignment = Alignment.Center) {
                         Icon(painterResource(R.drawable.ic_add), addLabel, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -1347,7 +1365,7 @@ private fun FollowedFeed(
                         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainer))
                 }
             }
-        }) { actionsRow() }
+        }
     }
     if (adding) AppAlertDialog(
         onDismissRequest = { adding = false },
@@ -1708,6 +1726,9 @@ private fun ArticleList(
     var showQuiet by remember(list) { mutableStateOf(false) }
     val listActions = remember(actions, stories, quiet, feed) { actions.withQueue(stories + quiet, feed) }
     val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
+    // The logo, a menu choice or Akış tapped again takes the list to its start.
+    val toTop = LocalToTop.current
+    LaunchedEffect(toTop) { if (toTop > 0) scroll.animateScrollToItem(0) }
     var lastSort by remember { mutableStateOf(sort) }
     LaunchedEffect(sort, guiding) {
         if (guiding || lastSort != sort) scroll.scrollToItem(0)
@@ -1751,6 +1772,9 @@ private fun ArticleList(
         }
     }
 }
+
+/** Grows each time the shown feed should go back to its start. */
+internal val LocalToTop = androidx.compose.runtime.compositionLocalOf { 0 }
 
 /** Set once per visit by the app screen: stories newer than this are new to the reader. */
 private var newSince = 0L

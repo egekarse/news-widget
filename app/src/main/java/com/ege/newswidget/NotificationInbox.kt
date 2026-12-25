@@ -59,6 +59,18 @@ internal data class Notice(
 // This store stays on the device, outside account sync and the worker's suppression history.
 private val Context.inbox by preferencesDataStore("notification_inbox")
 private val history = stringPreferencesKey("history")
+private val seenAt = androidx.datastore.preferences.core.longPreferencesKey("seen_at")
+
+/** A notification came after the inbox was last opened: the bell gets its dot. */
+@Composable
+internal fun inboxUnread(): Boolean {
+    val context = LocalContext.current
+    val unread by remember(context) {
+        context.inbox.data.map { p -> (decodeNotices(p[history]).maxOfOrNull { it.sentAt } ?: 0L) > (p[seenAt] ?: 0L) }
+            .flowOn(Dispatchers.Default).catch { if (it !is IOException) throw it; emit(false) }
+    }.collectAsState(initial = false)
+    return unread
+}
 private const val LIMIT = 50
 
 internal fun encodeNotices(items: List<Notice>) = items.take(LIMIT).joinToString("\n\n") { item ->
@@ -165,6 +177,10 @@ internal fun NotificationInbox(
             navigationIcon = { BackButton(onBack) })
     }) { padding ->
         val entries = notices ?: return@Scaffold
+        LaunchedEffect(entries) {
+            val newest = entries.maxOfOrNull { it.sentAt } ?: return@LaunchedEffect
+            context.inbox.edit { it[seenAt] = newest }
+        }
         LaunchedEffect(focus, entries) {
             if (focus != null && entries.isNotEmpty()) {
                 list.scrollToItem(digestPosition(entries, focus))

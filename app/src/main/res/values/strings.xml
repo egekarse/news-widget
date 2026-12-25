@@ -440,7 +440,7 @@
     <string name="pick_sources_hint">Specialist outlets are added based on your topics.</string>
     <string name="pick_style">How do you like to read?</string>
     <string name="tour_tabs">Tap + to add or remove countries.</string>
-    <string name="tour_sources">Swipe or tap to change category. Edit at the end of the row changes them.</string>
+    <string name="tour_sources">Choose and edit your categories from this menu.</string>
     <string name="tour_save">Tap the bookmark to save a story for later.</string>
     <string name="tour_like">Tap the heart to see more stories like this.</string>
     <string name="follow_story">Follow topic</string>
@@ -602,4 +602,6 @@
     <string name="set_on">On</string>
     <string name="reader_colors_short">Colours</string>
     <string name="reading_mode_sub">Hides pictures, leaves only the text</string>
+    <string name="back_to_top">Back to the top</string>
+    <string name="notifications_unread">Notifications, new ones waiting</string>
 </resources>

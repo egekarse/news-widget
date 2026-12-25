@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Logo sizes: the letters are 21 dp high (23 on wide phones); the G alone is what stays when the feed scrolls. */
-private object LogoSize {
+internal object LogoSize {
     // The wordmark's viewport is 208 × 64 with letters 59 high and the G 62 wide (kesit_wordmark_*.xml).
     fun unit(wide: Boolean) = (if (wide) 23f else 21f) / 59f
     fun full(wide: Boolean) = (211f * unit(wide)).dp
@@ -92,6 +92,9 @@ internal fun rememberReducedMotion(): Boolean {
         android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
 }
+
+/** Fades the content into the page at the right edge only. */
+internal fun Modifier.fadeEnd(end: Dp) = edgeFade(0.dp, end, Color.Unspecified)
 
 /** Fades the content into the page at the left and right edges. */
 private fun Modifier.edgeFade(start: Dp, end: Dp, page: Color) = graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
