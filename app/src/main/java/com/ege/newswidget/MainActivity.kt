@@ -1,5 +1,7 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -1138,9 +1140,16 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             *listOfNotNull(LocalTour provides spot, LocalShowPlans provides openPlans,
                 monetization?.provideAds(active = adScreen)).toTypedArray(),
         ) {
-        Column(Modifier.fillMaxSize().imePadding().spotlight(spot)) {
+        // The keyboard covers the bottom bar, which stays at the bottom (Ege, Dec 25): only the page above it makes
+        // room, by the part of the keyboard that rises above the bar, and screens inside take no keyboard room again.
+        var under by remember { mutableStateOf(0) }
+        val imeRoom = with(androidx.compose.ui.platform.LocalDensity.current) {
+            (WindowInsets.ime.getBottom(this) - under).coerceAtLeast(0).toDp()
+        }
+        Column(Modifier.fillMaxSize().spotlight(spot)) {
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-            Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+            Box(Modifier.weight(1f).pageEntrance(screen).padding(bottom = imeRoom).consumeWindowInsets(WindowInsets.ime)
+                .then(if (playing || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 destinations.SaveableStateProvider(screen.name) {
                     when (screen) {
                         Screen.NEWS -> NewsScreen(s, topics, topic.id, { topicId = it }, actions,
@@ -1194,6 +1203,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                 }
             }
             if (spot != null) FeedGuide(spot, drawer.isOpen) { tour = it }
+            Column(Modifier.onSizeChanged { under = it.height }) {
             NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
             if (bottom) GozetBottomBar(listOf(
                 BarItem(Screen.NEWS, R.drawable.ic_feed, R.string.nav_news),
@@ -1204,6 +1214,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                 target as Screen
                 if (target == Screen.SETTINGS && screen == target) settingsPage = null
                 screen = target
+            }
             }
         }
         }

@@ -76,6 +76,9 @@ screens() { # suffix
   start --es screen saved; shot "kayitlar-$1"
   start --es screen settings; shot "ayarlar-$1"
   start --es screen search; shot "ara-$1"
+  adb shell input keyevent 111; sleep 2; shot "ara-klavyesiz-$1"   # keyboard closed
+  start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
+  tap_text "Web sitesi.*" && { sleep 3; shot "kaynakekle-$1"; }
   adb shell am force-stop $PKG
   start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"
   sleep 10; shot "haber-$1"
@@ -88,6 +91,9 @@ adb shell cmd uimode night yes; screens koyu
 # Three-button navigation: the bar stays above the buttons (OLCULER.md). The density nudge makes apps take the new insets.
 nav threebutton
 adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
+start --es screen search; shot ara-ucdugme-acik
+start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
+tap_text "Web sitesi.*" && { sleep 3; shot kaynakekle-ucdugme-acik; }
 adb shell am force-stop $PKG
 start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"
 sleep 10; shot haber-ucdugme-acik
