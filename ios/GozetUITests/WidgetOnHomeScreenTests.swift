@@ -50,13 +50,16 @@ final class WidgetOnHomeScreenTests: XCTestCase {
             try? app.debugDescription.write(toFile: "/tmp/shots/fail-first-feed.txt", atomically: true, encoding: .utf8)
             XCTFail("the feed did not load")
         }
-        app.buttons["Settings"].firstMatch.tap()
+        tap(app.buttons["tab-settings"].firstMatch, "settings")
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sources'")).firstMatch, "sources")
         let toggle = app.switches["International outlets in World"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
-        toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
-        app.navigationBars.buttons.firstMatch.tap()
-        app.buttons["Feed"].firstMatch.tap()
+        for _ in 0..<6 where !toggle.isHittable { app.swipeUp() }
+        let was = toggle.value as? String
+        toggle.tap()
+        XCTAssertNotEqual(was, toggle.value as? String, "the switch did not turn")
+        tap(app.buttons["back"].firstMatch, "back")
+        tap(app.buttons["tab-feed"].firstMatch, "feed")
         XCTAssertTrue(story.waitForExistence(timeout: 60), "the feed stayed empty")
         shot("11-after-settings")
     }

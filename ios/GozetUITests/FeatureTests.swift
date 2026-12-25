@@ -344,6 +344,8 @@ final class FeatureTests: XCTestCase {
         label(app.buttons, "CONTAINS", "Other sign-in options").tap()
         declinePassword(app)
         need(google, app, "ways-again")
+        // The question about keeping the password can come late.
+        for _ in 0..<3 where !google.isHittable { declinePassword(app) }
         if !google.isHittable { shot("fail-google"); try? app.debugDescription.write(toFile: "/tmp/shots/fail-google.txt", atomically: true, encoding: .utf8) }
         google.tap()
         let go = app.buttons["google"].firstMatch
