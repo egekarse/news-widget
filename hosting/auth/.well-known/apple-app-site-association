@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "TEAMID.com.aegeanworks.gozet"
+        ],
+        "components": [
+          {
+            "/": "/__/auth/links",
+            "comment": "The sign-up mail's link. Other mails' links stay in the browser."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -8,7 +8,9 @@ Kod `ios/` klasöründe, `ios/gozet` dalında. Android koduna dokunmaz. Ortak ve
 |---|---|---|
 | Uygulama kimliği (Bundle ID) | `com.aegeanworks.gozet` | Ege onayladı, 23 Aralık. İlk yüklemeden sonra değişmez |
 | Widget kimliği | `com.aegeanworks.gozet.widget` | Uygulama kimliğine bağlı |
+| Bildirim eklentisi | `com.aegeanworks.gozet.notifications` | Sunucudan bildirim için |
 | App Group | `group.com.aegeanworks.gozet` | Uygulama kimliğine bağlı |
+| Services ID | `com.aegeanworks.gozet.signin` | Apple ile giriş, hesap silmede izni geri vermek için |
 | SKU | `gozet-ios` | Öneri |
 | Mağaza adı | Gözet: Haber ve Gündem Özeti | Ege, 22 Aralık |
 | En düşük iOS | 17.0, yalnızca iPhone | |
@@ -16,6 +18,8 @@ Kod `ios/` klasöründe, `ios/gozet` dalında. Android koduna dokunmaz. Ortak ve
 Kimlik değişirse şu dosyalarda değişir: `ios/project.yml`, `ios/Shared/Store.swift` (App Group), `ios/Gozet/Alerts.swift` (arka plan görevi), `ios/tools/screenshots.sh`.
 
 ## Ege'nin adımları (sırayla)
+
+Tam ve güncel liste, menü adlarıyla: /mnt/project-files/gozet/app-store/ege-adimlari.md. Aşağıdakiler kısa hâlidir.
 
 Sözleşme kabulü, beyanlar ve onay düğmeleri Ege'nindir.
 
@@ -26,7 +30,7 @@ developer.apple.com/account sayfasında üyeliğin **Active** olduğunu gör. Be
 developer.apple.com/account/resources/identifiers sayfasında **+** ile sırayla:
 
 1. **App Groups** > Description `Gozet`, Identifier `group.com.aegeanworks.gozet`.
-2. **App IDs > App** > Description `Gozet`, Bundle ID **Explicit** `com.aegeanworks.gozet`. Capabilities: **App Groups** ve **Time Sensitive Notifications**. App Groups yanındaki **Configure** ile yukarıdaki grubu seç.
+2. **App IDs > App** > Description `Gozet`, Bundle ID **Explicit** `com.aegeanworks.gozet`. Capabilities: **App Attest**, **App Groups**, **Associated Domains**, **Push Notifications**, **Sign In with Apple** ve **Time Sensitive Notifications**. App Groups yanındaki **Configure** ile yukarıdaki grubu seç.
 3. **App IDs > App** > Description `Gozet Widget`, Bundle ID **Explicit** `com.aegeanworks.gozet.widget`. Capabilities: **App Groups**, aynı grup.
 
 ### 3. Uygulama kaydı
@@ -59,17 +63,18 @@ Değerler girilince `ios/testflight` dalına gönderim yüklemeyi başlatır (bk
 ### 6. Mağaza bilgileri ve inceleme
 Metinler aşağıda. Ayrıca:
 
-- **App Privacy:** Yapay zekâ özetleri tek başına yanıtı değiştirmez: Google'a haberin metni gider, kullanıcıya ait bir bilgi gitmez, bu yüzden **Data Not Collected** kalır. App Check yalnız uygulamanın gerçek olduğunu doğrular ve Apple'ın listesindeki veri türlerine girmez. Hesap girişi eklenince yanıtlar değişir (bkz. hesap dalı). Privacy Policy URL: `https://gozet.web.app/gizlilik`
+- **App Privacy:** Yapay zekâ özetleri tek başına yanıtı değiştirmez: Google'a haberin metni gider, kullanıcıya ait bir bilgi gitmez, bu yüzden **Data Not Collected** kalır. App Check yalnız uygulamanın gerçek olduğunu doğrular ve Apple'ın listesindeki veri türlerine girmez. Hesapla birlikte **Yes, we collect data**: Name, Email Address, User ID ve Other User Content (App Functionality), Product Interaction (App Functionality ve Product Personalization). Hepsi kimliğe bağlı, hiçbiri izleme için değil. `PrivacyInfo.xcprivacy` aynı listeyi taşır. Privacy Policy URL: `https://gozet.web.app/gizlilik`
 - **Age Rating:** Unrestricted Web Access **Yes** (haber siteleri açılır), haberlerdeki gerçek olaylar için şiddet sorusuna "Infrequent". Son sayfada **Override to Higher Age Rating** ile **18+** seç: Gemini API'nin koşulları ve Gözet'in kendi beyanı 18 yaş ister, hesaplanan değer daha düşük çıkar.
 - **Content Rights:** "Third-party content" sorusuna **Yes**. Gerekli haklara sahip olduğunu beyan etmek Ege'nin kararıdır, aşağıdaki riski oku.
 - **Price:** Free. **Availability:** Türkiye.
 - **EU trader status (DSA):** App Store Connect sorar. Yalnızca Türkiye'de yayımlansa da beyanı Ege yapar.
 - **Export compliance:** Uygulama yalnızca standart HTTPS kullanır, dosyada işaretlidir, soru çıkmaz.
-- **Sign in with Apple:** Gerekmez, bu sürümde giriş yok.
+- **Sign in with Apple:** Google ile giriş olduğu için Apple da eşdeğer bir giriş ister (4.8). Var. Hesap uygulama içinde silinir (5.1.1) ve Apple'ın izni geri verilir.
+- **App Review Information:** Deneme hesabı gerekir. Hesabı ve şifresini Ege girer, buraya yazılmaz.
 
 ## Mağaza metni · Türkçe
 
-Ege'nin 23 Aralık'ta seçtiği Play metninden uyarlandı. iPhone sürümünde olmayanlar (hesap, eşitleme, duvar kâğıdı rengi) çıkarıldı. Haberlerin tekrar etmediği söylenmez.
+Ege'nin 23 Aralık'ta seçtiği Play metninden uyarlandı. iPhone sürümünde olmayanlar (duvar kâğıdı rengi) çıkarıldı. Haberlerin tekrar etmediği söylenmez.
 
 - **Name (30):** Gözet: Haber ve Gündem Özeti
 - **Subtitle (30):** Son dakika ve haber widget'ı
@@ -113,7 +118,7 @@ Haberleri Gözet mi yazıyor?
 Hayır. Haberler yayıncılara aittir. Her haberin kaynağı yazar, haberin aslını kaynağın kendi sitesinde açabilirsin.
 
 Üye olmam gerekiyor mu?
-Hayır. Uygulamayı kurup hemen okumaya başlayabilirsin. Ayarların ve kaydettiğin haberler telefonunda kalır.
+Hayır. Uygulamayı kurup hemen okumaya başlayabilirsin. İstersen Apple, Google ya da e-postanla giriş yap, ayarların ve kaydettiğin haberler başka telefonuna da gelsin.
 
 Ücretli haberleri okuyabilir miyim?
 Abonelik isteyen haberlerde yalnızca yayıncının herkese açtığı bölüm görünür.
@@ -160,7 +165,7 @@ Does Gözet write the news?
 No. Stories belong to their publishers. Each one names its outlet, and you can open the original on the outlet's own site.
 
 Do I need an account?
-No. Install the app and start reading. Your settings and saved stories stay on your phone.
+No. Install the app and start reading. If you like, sign in with Apple, Google or email to bring your settings and saved stories to another phone.
 
 Can I read paywalled stories?
 For stories that need a subscription, only the part the publisher offers to everyone is shown.
@@ -170,7 +175,7 @@ Send your suggestions to aegeanworks.studio@gmail.com. Gözet is made in Türkiy
 
 ## Android'de olup iPhone'da olmayanlar
 
-Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk sürümde yok), ayarlarda arama, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, dinleme ayarları, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
+ayarlarda arama, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, dinleme ayarları, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
 
 ## Android'den farklı çalışanlar
 
@@ -187,6 +192,16 @@ Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk sürümde yok), ayarla
 - İki Firebase projesi iPhone uygulamasını tanıyana kadar `Services.swift` içindeki değerler boştur. O zaman Gemini'ye hiç gidilmez ve haberin kendi cümleleri gösterilir. Değerler `GoogleService-Info.plist` dosyalarından gelir, Android'deki gibi herkese açık bağlantı bilgileridir.
 - App Check, App Attest kullanır. Simülatörde çalışmaz, bu yüzden simülatörde Firebase başlatılmaz ve testler uydurma bir servisle yapılır. Gerçek özet ilk kez TestFlight'ta denenir.
 - Firebase'in kullanım verisi toplaması ve uygulama temsilcisine karışması `Info.plist` içinde kapalıdır.
+
+## Hesap
+
+- Kod `Account.swift` (Firebase Authentication, Google ve Apple ile giriş), `AccountSync.swift` (eşitleme ve silme kuralları) ve `AccountView.swift` içinde. Belge Android'inkiyle aynıdır: Firestore `users/{uid}` içinde `settings`, `interests`, `updatedAt`. Firestore kurallarının değişmesi gerekmez.
+- iPhone'un tanımadığı Android ayarları (ses, bildirim saatleri, eski ülkeler) hesapta olduğu gibi kalır. Aynı anlama gelen bir değer yeniden yazılmaz.
+- Eşitleme Android'deki gibidir: giriş yapan telefona hesaptaki ayarlar gelir, sonra her telefon kendi değişikliğini yazar. İki telefon birden kullanılırsa son yazan kalır.
+- **Apple ile giren biri Android'de:** Android'de Apple düğmesi yok. iPhone'daki hesap sayfasında "Android'de giriş için şifre belirle" satırı hesabın adresine Firebase'in şifre bağlantısını gönderir. Android'de o adres ve şifreyle girilir. Gizli iletim adresinde de çalışır, yeter ki `noreply@pulse-9353c.firebaseapp.com` Apple'ın e-posta iletim listesinde olsun.
+- **Aynı e-posta, iki yol:** Bir adresin tek hesabı vardır. Android'de Google ile açılmış bir hesaba iPhone'da aynı adresle Apple üzerinden girilmek istenirse Firebase reddedebilir, ekranda ilk giriş yolunu kullanması yazar.
+- `hosting/auth/.well-known/apple-app-site-association` içindeki `TEAMID`, Ege'nin Team ID'si ile değişir ve `firebase deploy --only hosting:auth` ile yayına alınır. O zamana kadar e-postadaki bağlantı kopyalanıp yapıştırılır.
+- Google ile giriş için `Services.swift` içine istemci kimliği, `project.yml` içindeki `CFBundleURLSchemes` listesine de tersi eklenir (ikisi de `GoogleService-Info.plist` içinde: `CLIENT_ID`, `REVERSED_CLIENT_ID`).
 
 ## iPhone'a özgü sınırlar
 

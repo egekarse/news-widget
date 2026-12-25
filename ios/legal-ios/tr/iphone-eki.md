@@ -10,14 +10,14 @@ iPhone sürümü Apple App Store üzerinden dağıtılır. Metinlerde geçen "Go
 
 ## 2. iPhone sürümünde bulunmayan özellikler
 
-iPhone sürümünde şunlar yoktur: Gözet Hesabı ve eşitleme, uygulama içi öneri formu, indirilen ses modelleri, reklam engelleme listeleri, reklamlar ve abonelik. Metinlerin bu özelliklere ilişkin bölümleri iPhone sürümüne uygulanmaz.
+iPhone sürümünde şunlar yoktur: uygulama içi öneri formu, indirilen ses modelleri, reklam engelleme listeleri, reklamlar ve abonelik. Metinlerin bu özelliklere ilişkin bölümleri iPhone sürümüne uygulanmaz.
 
 ## 3. Kişisel veriler
 
-- iPhone sürümü, 5. maddedeki uygulama bütünlüğü doğrulaması dışında Geliştiriciye kişisel veri göndermez ve analiz ya da izleme yazılımı içermez.
-- Ayarlar ve özet dili seçimi, takip edilen ve gizlenen kelimeler, gizlenen ve eklenen kaynaklar, kaydedilen haberler, Bana Özel'in okuduklarınızdan öğrendiği kaynak, kategori ve kelime puanları, Daha çok ve Daha az seçimleriniz, son açtığınız haberlerin adresleri (en çok 600), gönderilen bildirimlerin başlıklarıyla geçmişi (en çok 50), widget'ta gösterilen son haberler ile yaş beyanı ve koşulların kabul kaydı yalnızca cihazda tutulur. Cihaz yedeklemesi açıksa bu bilgiler Apple'ın yedekleme hizmetindeki kendi yedeğinizde yer alabilir.
+- iPhone sürümü analiz ya da izleme yazılımı içermez. Gözet Hesabı açmadığınız sürece, 6. maddedeki uygulama bütünlüğü doğrulaması dışında Geliştiriciye kişisel veri göndermez.
+- Aşağıdakiler cihazda tutulur. Gözet Hesabıyla giriş yaptığınızda bunlardan 5. maddede sayılanlar hesabınızla da eşitlenir. Ayarlar ve özet dili seçimi, takip edilen ve gizlenen kelimeler, gizlenen ve eklenen kaynaklar, kaydedilen haberler, Bana Özel'in okuduklarınızdan öğrendiği kaynak, kategori ve kelime puanları, Daha çok ve Daha az seçimleriniz, son açtığınız haberlerin adresleri (en çok 600), gönderilen bildirimlerin başlıklarıyla geçmişi (en çok 50), widget'ta gösterilen son haberler ile yaş beyanı ve koşulların kabul kaydı. Cihaz yedeklemesi açıksa bu bilgiler Apple'ın yedekleme hizmetindeki kendi yedeğinizde yer alabilir.
 - Çevrimdışı okuma için haber metinleri cihazda saklanır: kaydedilen haberlerin metni kayıttan çıkarılana kadar, açılan diğer haberlerin metni yaklaşık üç gün. Süresi dolan metinler Gözet'in bir sonraki açılışında silinir. Bu metinler cihaz yedeklemesine alınmaz.
-- Kaydedilen haberler, kelimeler ve kaynaklar uygulama içinde tek tek silinebilir. Bana Özel'in öğrendikleri, Daha çok ve Daha az seçimleri ve açılan haberlerin listesi Ayarlar > Hakkında ve gizlilik > Okuma geçmişini sil yoluyla silinir, öğrenme aynı sayfadan kapatılabilir. Bildirim geçmişi Bildirimler sayfasından silinir. Diğer bilgiler Gözet cihazdan kaldırılarak silinir.
+- Kaydedilen haberler, kelimeler ve kaynaklar uygulama içinde tek tek silinebilir. Bana Özel'in öğrendikleri, Daha çok ve Daha az seçimleri ve açılan haberlerin listesi Ayarlar > Hakkında ve gizlilik > Okuma geçmişini sil yoluyla silinir, öğrenme aynı sayfadan kapatılabilir. Bildirim geçmişi Bildirimler sayfasından silinir. Cihazdaki diğer bilgiler Gözet kaldırılarak silinir. Gözet'i kaldırmak hesabınızı silmez.
 - Geliştiriciye e-posta gönderirseniz yazışmanız Gizlilik Politikasında açıklandığı şekilde işlenir.
 
 ## 4. Cihazın doğrudan bağlandığı hizmetler
@@ -30,7 +30,16 @@ Haberler Geliştiricinin sunucusundan geçmeden alınır. Bu bağlantılarda IP 
 
 Haber ekranındaki site düğmesiyle açılan sayfalar Apple'ın Safari görünümünde gösterilir. Gözet bu sayfalardaki etkinliğinizi göremez.
 
-## 5. Yapay Zekâ Özetleri
+## 5. Gözet Hesabı
+
+- Gözet hesapsız da tam olarak kullanılır. Hesap, Android'deki Gözet Hesabıyla aynıdır ve iki telefonda da çalışır.
+- iPhone'da Google ve e-postanın yanında Apple ile de giriş yapılabilir. Apple ile girişte Apple, Gözet'e adınızı (ilk girişte, izin verirseniz), e-posta adresinizi veya gizli iletim adresinizi ve Gözet'e özel bir kullanıcı numarasını verir. Bu bilgiler Google LLC'nin Firebase Authentication hizmetinde saklanır. Gizli iletim adresi seçerseniz Gözet'in gönderdiği e-postalar Apple üzerinden size iletilir.
+- Hesapla şunlar eşitlenir: kategoriler, tema ve okuma tercihleri, bildirim tercihleri, takip edilen ve gizlenen kelimeler, gizlenen ve eklenen kaynaklar, özet ayarları, kaydedilen haberler ve Bana Özel'in öğrendiği puanlar. Daha çok ve Daha az seçimleri, okunan haberlerin listesi ve bildirim geçmişi eşitlenmez.
+- Yeni bir telefonda giriş yaptığınızda hesaptaki ayarlar o telefona gelir. Aynı hesap iki telefonda kullanılırsa son kaydedilen ayarlar geçerli olur.
+- Çıkış yapmak cihazdaki bilgileri silmez. Hesap Ayarlar'ın en üstündeki hesabınıza dokunup Hesabımı sil seçeneğiyle silinir. Önce kimliğiniz doğrulanır, sonra eşitlenen veriler ve hesap kalıcı olarak silinir. Apple ile girdiyseniz Apple'daki giriş izni de kaldırılır.
+- Hesap verilerinin işlenme amaçları, hukuki sebepleri, saklama süreleri ve yurt dışına aktarımı Gizlilik Politikasında ve KVKK Aydınlatma Metninde yazdığı gibidir. Bu metinlerde Google ile giriş için yazılanlar, yukarıdaki farklarla Apple ile giriş için de geçerlidir.
+
+## 6. Yapay Zekâ Özetleri
 
 - Yapay Zekâ Özetleri haber ekranında kapalı durur ve siz açtığınızda hazırlanır. Haberin adresinden türetilen anahtarla önce ortak saklama alanında (Cloud Firestore) hazır özet aranır. Yoksa haberin metninin bir bölümü, başlığı ve istenen dil Google LLC'nin Gemini API hizmetine gönderilir. Adınız, ayarlarınız, okuma geçmişiniz veya cihaz kimliğiniz eklenmez.
 - Akıştaki ilk haberlerden birinin başlığı haberin ne olduğunu söylemiyorsa, yerine yapay zekânın haberden seçtiği bir cümle gösterilebilir. Bu haberlerde kaynak satırında "YZ" yazar. Özgün başlık, haberin üç nokta menüsündeki "Yapay zekâ seçimi · Asıl başlık" satırıyla açılır.
@@ -38,11 +47,11 @@ Haber ekranındaki site düğmesiyle açılan sayfalar Apple'ın Safari görün�
 - Özetler ve başlık seçimi Ayarlar > Haberler nerede açılsın? sayfasındaki "Yapay zeka özetleri" anahtarıyla kapatılır.
 - Gemini'nin kullanımına, Google'ın gönderilen metinleri nasıl işlediğine ve özetlerin saklanmasına ilişkin diğer hükümler Gizlilik Politikasında ve Kullanım Koşullarının 8. maddesinde yazdığı gibidir.
 
-## 6. Sesli dinleme
+## 7. Sesli dinleme
 
 Haberler iPhone'un kendi sesiyle, cihazda okunur.
 
-## 7. Apple'a ilişkin hükümler
+## 8. Apple'a ilişkin hükümler
 
 - Kullanım Koşulları Kullanıcı ile Geliştirici arasındadır. Apple bu sözleşmenin tarafı değildir ve Gözet'ten ve içeriğinden sorumlu değildir.
 - Kullanıcıya tanınan lisans devredilemez ve Gözet'in, App Store Hizmet Koşullarının izin verdiği şekilde, Kullanıcının sahip olduğu veya yönettiği Apple cihazlarında kullanılmasıyla sınırlıdır.

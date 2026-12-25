@@ -14,7 +14,7 @@ struct LegalDoc: Identifiable, Hashable {
     static let request = LegalDoc(id: "request", tr: "kvkk-basvuru-formu", en: "kvkk-request-form")
     static let imprint = LegalDoc(id: "imprint", tr: "kunye", en: "imprint")
 
-    /// What differs on the iPhone: no account, no Firebase, no Gemini, App Store terms.
+    /// What differs on the iPhone: Sign in with Apple, App Attest, no ads, App Store terms.
     static let iphone = LegalDoc(id: "iphone", tr: "iphone-eki", en: "iphone-eki", folder: "legal-ios")
 
     static let all = [iphone, terms, privacy, notice, request, imprint]

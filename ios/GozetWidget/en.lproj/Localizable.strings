@@ -57,7 +57,7 @@
 "foryou.none" = "No new stories on the topics you follow";
 "legal.imprint" = "Imprint";
 "legal.iphone" = "iPhone addendum";
-"legal.iphone_note" = "The iPhone version has no account or ads. Read what differs.";
+"legal.iphone_note" = "The iPhone version has no ads and adds Sign in with Apple. Read what differs.";
 "legal.notice" = "Privacy notice (KVKK)";
 "legal.privacy" = "Privacy policy";
 "legal.request" = "Data request form";
