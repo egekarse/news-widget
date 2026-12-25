@@ -2588,7 +2588,7 @@ private fun SettingsMenu(s: AppSettings, onOpen: (String) -> Unit) {
             style = LocalGozetType.current.groupTitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val available = if (testDistribution || BuildConfig.FEEDBACK_DEPLOYMENT.isNotBlank()) pages
             else pages.filterNot { it.first == "FEEDBACK" }
-        SettingsRows(available, onOpen, settingValues(s))
+        SettingsRows(available, settingValues(s), onOpen)
     }
 }
 
@@ -2639,7 +2639,7 @@ private fun settingValues(s: AppSettings): Map<String, Pair<String, Boolean>> = 
 }
 
 @Composable
-private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Unit, values: Map<String, Pair<String, Boolean>> = emptyMap()) {
+private fun SettingsRows(pages: List<Pair<String, Int>>, values: Map<String, Pair<String, Boolean>> = emptyMap(), onOpen: (String) -> Unit) {
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
     Column(Modifier.clip(RoundedCornerShape(18.dp)).background(colors.surfaceContainer)) {
