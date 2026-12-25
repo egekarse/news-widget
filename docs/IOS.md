@@ -63,7 +63,7 @@ Değerler girilince `ios/testflight` dalına gönderim yüklemeyi başlatır (bk
 ### 6. Mağaza bilgileri ve inceleme
 Metinler aşağıda. Ayrıca:
 
-- **App Privacy:** Yapay zekâ özetleri tek başına yanıtı değiştirmez: Google'a haberin metni gider, kullanıcıya ait bir bilgi gitmez, bu yüzden **Data Not Collected** kalır. App Check yalnız uygulamanın gerçek olduğunu doğrular ve Apple'ın listesindeki veri türlerine girmez. Hesapla birlikte **Yes, we collect data**: Name, Email Address, User ID ve Other User Content (App Functionality), Product Interaction (App Functionality ve Product Personalization). Hepsi kimliğe bağlı, hiçbiri izleme için değil. `PrivacyInfo.xcprivacy` aynı listeyi taşır. Privacy Policy URL: `https://gozet.web.app/gizlilik`
+- **App Privacy:** Yapay zekâ özetleri tek başına yanıtı değiştirmez: Google'a haberin metni gider, kullanıcıya ait bir bilgi gitmez, bu yüzden **Data Not Collected** kalır. App Check yalnız uygulamanın gerçek olduğunu doğrular ve Apple'ın listesindeki veri türlerine girmez. Hesapla birlikte **Yes, we collect data**: Name, Email Address, User ID ve Other User Content (App Functionality), Product Interaction (App Functionality ve Product Personalization). Hepsi kimliğe bağlı. Öneri formu için ayrıca Customer Support (App Functionality), kimliğe bağlı değil. Hiçbiri izleme için değil. `PrivacyInfo.xcprivacy` aynı listeyi taşır. Privacy Policy URL: `https://gozet.web.app/gizlilik`
 - **Age Rating:** Unrestricted Web Access **Yes** (haber siteleri açılır), haberlerdeki gerçek olaylar için şiddet sorusuna "Infrequent". Son sayfada **Override to Higher Age Rating** ile **18+** seç: Gemini API'nin koşulları ve Gözet'in kendi beyanı 18 yaş ister, hesaplanan değer daha düşük çıkar.
 - **Content Rights:** "Third-party content" sorusuna **Yes**. Gerekli haklara sahip olduğunu beyan etmek Ege'nin kararıdır, aşağıdaki riski oku.
 - **Price:** Free. **Availability:** Türkiye.
@@ -225,7 +225,8 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 - `.github/workflows/ios.yml`: `ios/**` dallarına her gönderimde derler, birim testlerini çalıştırır, simülatör görüntülerini `ios-screenshots` dalına koyar. İmza ve yükleme yoktur.
 - Commit mesajında `[skip screens]` görüntüleri, `[skip widget]` ana ekran testini atlar; `[full]` bütün ekranları, `[ortak]` ortak tasarımın ekranlarını çizimlerdeki uydurma haberlerle açık ve koyu, `[store]` mağaza için iPhone Pro Max boyunda (1320 × 2868) görüntüleri çeker.
 - Mac çalıştırıcıları ücretsiz ama bazen dolu. İş "not acquired" ile düşerse yeniden başlatmak yeterli.
-- Mac'te elle: `brew install xcodegen && cd ios && xcodegen generate && open Gozet.xcodeproj`.
+- Duru ve Ekin'in çalıştığı ONNX Runtime, Microsoft'un NuGet paketinden iner (`ios/tools/onnx.sh`, sürüm Android'dekiyle aynı, parmak izi denetlenir). Microsoft'un Swift paketi ve eski iOS arşivleri Kasım 2026'da kapandı.
+- Mac'te elle: `brew install xcodegen && cd ios && bash tools/onnx.sh && xcodegen generate && open Gozet.xcodeproj`.
 - Depo gizli yapılırsa macOS dakikaları ücretsiz kotadan 10 kat sayılır.
 
 ## Yükleme

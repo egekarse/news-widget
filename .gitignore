@@ -8,3 +8,4 @@ local.properties
 ios/Gozet.xcodeproj/
 ios/**/Info.plist
 ios/**/*.entitlements
+ios/Frameworks/

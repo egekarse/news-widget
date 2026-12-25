@@ -15,10 +15,6 @@ packages:
   GoogleSignIn:
     url: https://github.com/google/GoogleSignIn-iOS
     from: 9.0.0
-  # The natural voices (Android uses the same engine).
-  OnnxRuntime:
-    url: https://github.com/microsoft/onnxruntime-swift-package-manager
-    from: 1.20.0
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -55,8 +51,11 @@ targets:
       - package: Firebase
         products: [FirebaseAILogic, FirebaseAppCheck, FirebaseAuth, FirebaseFirestore]
       - package: GoogleSignIn
-      - package: OnnxRuntime
-        product: onnxruntime
+      # The natural voices' engine, the same as on Android. tools/onnx.sh puts it there.
+      - framework: Frameworks/onnxruntime.xcframework
+        embed: false
+      - sdk: CoreML.framework
+      - sdk: libc++.tbd
     entitlements:
       path: Gozet/Gozet.entitlements
       properties:
@@ -71,6 +70,7 @@ targets:
         PRODUCT_NAME: Gozet
         # Firebase's libraries are static and hold Objective-C categories.
         OTHER_LDFLAGS: $(inherited) -ObjC
+        SWIFT_OBJC_BRIDGING_HEADER: Gozet/Bridging.h
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_CFBundleDisplayName: Gözet

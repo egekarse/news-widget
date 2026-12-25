@@ -13,6 +13,7 @@ if curl -fsSL --retry 2 -o /tmp/xcodegen.zip "https://github.com/yonaskolb/Xcode
 else
   HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet xcodegen >/dev/null
 fi
+bash tools/onnx.sh
 xcodegen --version
 xcodegen generate --quiet
 xcrun simctl list devices available -j > /tmp/devices.json
