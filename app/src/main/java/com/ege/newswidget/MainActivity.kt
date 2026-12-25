@@ -1315,12 +1315,7 @@ private fun FollowedFeed(
         DateRow({ m ->
             Row(m.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                s.alertWords.forEach { w ->
-                    FilterChip(selected = w == word, onClick = { word = if (w == word) null else w },
-                        label = { Text(w, style = if (w == word) type.chipSelected else type.chip) },
-                        shape = RoundedCornerShape(16.dp))
-                }
-                // The + is on Kil (OLCULER.md): a round button once words are followed, a pill before.
+                // The + is on Kil, first in the row (OLCULER.md): a round button once words are followed, a pill before.
                 if (s.alertWords.isNotEmpty()) {
                     val addLabel = stringResource(R.string.tracking)
                     Box(Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.secondaryContainer)
@@ -1334,6 +1329,12 @@ private fun FollowedFeed(
                     colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         labelColor = MaterialTheme.colorScheme.onSecondaryContainer))
+                s.alertWords.forEach { w ->
+                    FilterChip(selected = w == word, onClick = { word = if (w == word) null else w },
+                        label = { Text(w, style = if (w == word) type.chipSelected else type.chip) },
+                        shape = RoundedCornerShape(16.dp), border = null,
+                        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainer))
+                }
             }
         }) { actionsRow() }
     }
@@ -2033,7 +2034,7 @@ private fun SourcesSheet(a: Article, others: List<Article>, showImages: Boolean,
                 Column(Modifier.fillMaxWidth().clickable { close(); actions.open(o, all - o) }.padding(horizontal = 24.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutletLogo(o, showImages, size = 14.dp, gap = 6.dp)
-                        Text(listOf(o.source, timeAgo(o.time)).filter { it.isNotBlank() }.joinToString(" · "),
+                        Text(listOf(o.source, cardTime(o.time)).filter { it.isNotBlank() }.joinToString(" · "),
                             style = type.cardSource, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.height(4.dp))
@@ -2584,7 +2585,7 @@ private fun SettingsMenu(s: AppSettings, onOpen: (String) -> Unit) {
     }
     AccountSummary { onOpen("ACCOUNT") }
     settingsGroups.forEach { (group, pages) ->
-        Text(stringResource(group), Modifier.padding(start = 12.dp, top = 18.dp, bottom = 8.dp),
+        Text(stringResource(group), Modifier.padding(start = 12.dp, top = 16.dp, bottom = 6.dp),
             style = LocalGozetType.current.groupTitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val available = if (testDistribution || BuildConfig.FEEDBACK_DEPLOYMENT.isNotBlank()) pages
             else pages.filterNot { it.first == "FEEDBACK" }
@@ -2663,8 +2664,8 @@ private fun SettingsRows(pages: List<Pair<String, Int>>, values: Map<String, Pai
             if (index > 0) HorizontalDivider(Modifier.padding(start = if (icon == null && !aa) 16.dp else 50.dp, end = 16.dp),
                 thickness = 0.5.dp, color = colors.outlineVariant)
             val value = values[id]
-            Row(Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = 52.dp)
-                .padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+            Row(Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = 48.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
                 else if (aa) Text("Aa", Modifier.width(20.dp).clearAndSetSemantics { }, style = type.settingValue.copy(fontWeight = FontWeight.SemiBold),

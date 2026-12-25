@@ -575,7 +575,7 @@
     <string name="pick_voice">Choose listening and look</string>
     <string name="pick_voice_hint">Pick a voice for listening to stories. The natural voices run on your phone without internet; download one now or later in Settings. You can skip this step.</string>
     <string name="account_sign_in_title">Sign in</string>
-    <string name="account_sign_in_sub">Sync your saved stories and settings across devices</string>
+    <string name="account_sign_in_sub">Sync your saved stories and settings</string>
     <string name="account_manage">Manage your account</string>
     <string name="voice_missing_player">%1$s isn\'t on this phone yet, so your phone\'s voice reads. You can download it in Settings > Listening.</string>
     <string name="update_sheet_title">A new version of Gözet is ready</string>

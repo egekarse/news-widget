@@ -575,7 +575,7 @@
     <string name="pick_voice">Sesli okumayı ve görünümü seç</string>
     <string name="pick_voice_hint">Haberleri sesli dinlemek için bir ses seç. Doğal sesler telefonunda internetsiz çalışır; istersen şimdi indir, istersen sonra Ayarlar\'dan. Bu adımı geçebilirsin.</string>
     <string name="account_sign_in_title">Giriş yap</string>
-    <string name="account_sign_in_sub">Kayıtların ve ayarların cihazlar arasında eşitlensin</string>
+    <string name="account_sign_in_sub">Kayıtların ve ayarların eşitlensin</string>
     <string name="account_manage">Hesabını yönet</string>
     <string name="voice_missing_player">%1$s henüz bu telefonda değil, telefonun sesi okuyor. Ayarlar > Dinleme bölümünden indirebilirsin.</string>
     <string name="update_sheet_title">Gözet’in yeni sürümü hazır</string>
