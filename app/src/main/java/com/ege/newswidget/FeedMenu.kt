@@ -1,5 +1,9 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,9 +74,9 @@ internal fun FeedStrip(
     val gEnd = logoStart + LogoSize.g(type.wide)
     val gap = 8.dp
     val onlyG = screen / 2 - nameWidth / 2 - fullEnd < gap
-    // With the G too, a name that still doesn't fit ends in "…", kept centred on the screen. At the right, the sort
-    // icon's left edge is 87,5 from the screen's edge.
-    val nameMax = screen - (maxOf(gEnd + gap, 87.5.dp + gap)) * 2
+    // With the G too, a name that still doesn't fit ends in "…", 8 clear of both sides, kept centred on the screen.
+    // At the right, the sort icon's left edge is 83 from the screen's edge.
+    val nameMax = screen - (maxOf(gEnd + gap, 83.dp + gap)) * 2
     Column(Modifier.fillMaxWidth().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
         Box(Modifier.fillMaxWidth().height(50.dp)) {
             IconButton(onClick = onMenu, modifier = menuModifier.align(Alignment.CenterStart).size(48.dp)) {
@@ -84,11 +88,13 @@ internal fun FeedStrip(
             Text(name, Modifier.align(Alignment.Center).width(min(nameWidth + 1.dp, nameMax)).semantics { heading() },
                 style = type.screenTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Bell 23 with its centre 27,5 from the right edge; a 48 touch area around it.
-            Box(Modifier.align(Alignment.CenterEnd).padding(end = 51.5.dp)) { sort() }
-            Box(Modifier.align(Alignment.CenterEnd).padding(end = 3.5.dp)) {
-                IconButton(onClick = onBell, modifier = Modifier.size(48.dp)) {
-                    Icon(painterResource(R.drawable.ic_bell), stringResource(if (unread) R.string.notifications_unread else R.string.notifications),
-                        Modifier.size(23.dp), tint = colors.onSurface)
+            // Sorting (centre 71 from the right) and the bell (centre 27), 44 × 48 touch areas side by side.
+            Box(Modifier.align(Alignment.CenterEnd).padding(end = 49.dp).size(44.dp, 48.dp), contentAlignment = Alignment.Center) { sort() }
+            Box(Modifier.align(Alignment.CenterEnd).padding(end = 5.dp).size(44.dp, 48.dp), contentAlignment = Alignment.Center) {
+                val bell = stringResource(if (unread) R.string.notifications_unread else R.string.notifications)
+                Box(Modifier.size(44.dp, 48.dp).clickable(role = Role.Button, onClickLabel = null, onClick = onBell)
+                    .semantics { contentDescription = bell }, contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.ic_bell), null, Modifier.size(23.dp), tint = colors.onSurface)
                 }
                 if (unread) Box(Modifier.align(Alignment.Center).offset(x = 8.dp, y = (-8).dp).size(10.dp)
                     .background(colors.background, CircleShape).padding(1.5.dp).background(Color(0xFFEB4E2D), CircleShape))
@@ -98,55 +104,118 @@ internal fun FeedStrip(
     }
 }
 
-/** The left menu's look, in one place until its drawing is chosen. */
+/** The left menu's look (OLCULER.md, "Sol menü": the icon list Ege chose on Dec 25). */
 internal object MenuStyle {
     val maxWidth = 316.dp
     val screenGap = 76.dp
     val corner = 24.dp
     val scrim = Color.Black.copy(alpha = .5f)
+    val top = 50.dp           // logo and date, under the status bar
+    val edge = 16.dp          // cards from the panel's sides
+    val cardCorner = 16.dp
+    val cardInset = 4.dp      // inside a card, above and below its rows
     val rowHeight = 48.dp
-    val rowCorner = 24.dp
-    val sidePadding = 12.dp
+    val iconSize = 22.dp
+    val iconStart = 14.dp     // from the card's left
+    val nameStart = 48.dp
+    val selectedInset = 4.dp
+    val selectedCorner = 12.dp
     @Composable fun container() = MaterialTheme.colorScheme.background
+    @Composable fun card() = MaterialTheme.colorScheme.surfaceContainer
     @Composable fun selected() = MaterialTheme.colorScheme.secondaryContainer
     @Composable fun onSelected() = MaterialTheme.colorScheme.onSecondaryContainer
     @Composable fun width(): Dp = min(LocalConfiguration.current.screenWidthDp.dp - screenGap, maxWidth)
 }
 
-/** The left menu's content: date, categories and "Kategorileri düzenle" (OLCULER.md, "Sol menü"). */
+/** Each category's icon (kaynak/ikon); words someone added get the keyword icon. */
+internal fun categoryIcon(id: String): Int = when {
+    id == ForYou.ID -> R.drawable.ic_person
+    id == "TOP" -> R.drawable.ic_feed
+    id == LATEST -> R.drawable.ic_cat_latest
+    id == WORLD_TOPIC -> R.drawable.ic_globe
+    id.startsWith("k:") -> R.drawable.ic_cat_keyword
+    else -> when (id) {
+        "NATION" -> R.drawable.ic_cat_nation
+        "BUSINESS" -> R.drawable.ic_cat_business
+        "TECHNOLOGY" -> R.drawable.ic_cat_technology
+        "SCIENCE" -> R.drawable.ic_cat_science
+        "HEALTH" -> R.drawable.ic_cat_health
+        "SPORTS" -> R.drawable.ic_cat_sports
+        "ENTERTAINMENT" -> R.drawable.ic_cat_entertainment
+        "s:politics" -> R.drawable.ic_cat_politics
+        "s:economy" -> R.drawable.ic_cat_economy
+        "s:aviation" -> R.drawable.ic_cat_aviation
+        "s:ai" -> R.drawable.ic_cat_ai
+        "s:crypto" -> R.drawable.ic_cat_crypto
+        "s:climate" -> R.drawable.ic_cat_climate
+        "s:travel" -> R.drawable.ic_cat_travel
+        "s:gaming" -> R.drawable.ic_cat_gaming
+        "s:cars" -> R.drawable.ic_cat_cars
+        "s:startups" -> R.drawable.ic_cat_startups
+        "s:energy" -> R.drawable.ic_cat_energy
+        "s:kktc" -> R.drawable.ic_cat_kktc
+        "s:defense" -> R.drawable.ic_cat_defense
+        "s:logistics" -> R.drawable.ic_cat_logistics
+        "s:marketing" -> R.drawable.ic_cat_marketing
+        "s:culture" -> R.drawable.ic_cat_culture
+        else -> R.drawable.ic_cat_other
+    }
+}
+
+/**
+ * The left menu: logo and date on top, then a card with Bana Özel, Gündem and Son haberler, the "Kategoriler" title
+ * with Düzenle, and a card with the person's own categories in their order.
+ */
 @Composable
-internal fun FeedMenu(
-    topics: List<Topic>, current: String,
-    onTopic: (String) -> Unit, onEdit: () -> Unit,
-) {
+internal fun FeedMenu(topics: List<Topic>, current: String, onTopic: (String) -> Unit, onEdit: () -> Unit) {
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.statusBars)
-        .padding(horizontal = MenuStyle.sidePadding, vertical = 16.dp)) {
-        TodayText(Modifier.padding(start = 12.dp, bottom = 4.dp))
-        Text(stringResource(R.string.topics), Modifier.padding(start = 12.dp, top = 4.dp, bottom = 10.dp).semantics { heading() },
-            style = type.sheetTitle, color = colors.onSurface)
-        topics.forEach { t ->
-            MenuRow(topicName(t), t.id == current, Role.Tab) { onTopic(t.id) }
+    val fixed = setOf(ForYou.ID, "TOP", LATEST)
+    val first = topics.filter { it.id in fixed }
+    val own = topics.filter { it.id !in fixed }
+    Column(Modifier.fillMaxHeight().background(MenuStyle.container())) {
+        Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(MenuStyle.top).padding(horizontal = 16.dp)) {
+            GozetLogo(false, Modifier.align(Alignment.CenterStart))
+            TodayText(Modifier.align(Alignment.CenterEnd), style = type.menuDate)
         }
-        HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), color = colors.outlineVariant)
-        Row(Modifier.fillMaxWidth().heightIn(min = MenuStyle.rowHeight).clickable(role = Role.Button, onClick = onEdit)
-            .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_edit), null, Modifier.size(20.dp), tint = colors.secondary)
-            Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.edit_categories), style = type.sheetRow, color = colors.secondary)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 10.dp)
+            .windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 12.dp)) {
+            if (first.isNotEmpty()) MenuCard(first, current, onTopic)
+            // The title 16 under the first card, the second card 7 under it; Düzenle's 48 touch area reaches past the line.
+            Row(Modifier.fillMaxWidth().padding(start = MenuStyle.edge + MenuStyle.iconStart, end = MenuStyle.edge - 6.dp,
+                top = if (first.isNotEmpty()) 16.dp else 0.dp).height(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.topics), Modifier.weight(1f).semantics { heading() }, style = type.groupTitle, color = colors.onSurfaceVariant)
+                Box(Modifier.requiredHeight(48.dp).clickable(role = Role.Button, onClick = onEdit).padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.edit_countries), style = type.groupTitle, color = colors.secondary)
+                }
+            }
+            if (own.isNotEmpty()) Box(Modifier.padding(top = 7.dp)) { MenuCard(own, current, onTopic) }
         }
     }
 }
 
 @Composable
-private fun MenuRow(label: String, selected: Boolean, role: Role, onClick: () -> Unit) {
+private fun MenuCard(topics: List<Topic>, current: String, onTopic: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = MenuStyle.edge)
+        .background(MenuStyle.card(), RoundedCornerShape(MenuStyle.cardCorner)).padding(vertical = MenuStyle.cardInset)) {
+        topics.forEach { t -> MenuRow(t, t.id == current) { onTopic(t.id) } }
+    }
+}
+
+@Composable
+private fun MenuRow(t: Topic, selected: Boolean, onClick: () -> Unit) {
     val type = LocalGozetType.current
-    Box(Modifier.fillMaxWidth().heightIn(min = MenuStyle.rowHeight)
-        .background(if (selected) MenuStyle.selected() else Color.Transparent, RoundedCornerShape(MenuStyle.rowCorner))
-        .selectable(selected, role = role, onClick = onClick).padding(horizontal = 12.dp),
-        contentAlignment = Alignment.CenterStart) {
-        Text(label, style = if (selected) type.sheetRow.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) else type.sheetRow,
-            color = if (selected) MenuStyle.onSelected() else MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val colors = MaterialTheme.colorScheme
+    val ink = if (selected) MenuStyle.onSelected() else colors.onSurface
+    Box(Modifier.fillMaxWidth().height(MenuStyle.rowHeight).padding(horizontal = MenuStyle.selectedInset)
+        .background(if (selected) MenuStyle.selected() else Color.Transparent, RoundedCornerShape(MenuStyle.selectedCorner))
+        .clip(RoundedCornerShape(MenuStyle.selectedCorner))
+        .selectable(selected, role = Role.Tab, onClick = onClick), contentAlignment = Alignment.CenterStart) {
+        Icon(painterResource(categoryIcon(t.id)), null, Modifier.padding(start = MenuStyle.iconStart - MenuStyle.selectedInset).size(MenuStyle.iconSize),
+            tint = if (selected) ink else colors.onSurfaceVariant)
+        Text(topicName(t), Modifier.padding(start = MenuStyle.nameStart - MenuStyle.selectedInset, end = 12.dp),
+            style = if (selected) type.settingRow.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) else type.settingRow,
+            color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

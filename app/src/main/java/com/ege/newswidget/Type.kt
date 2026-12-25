@@ -51,6 +51,7 @@ internal class GozetType(val wide: Boolean) {
     val settingRow = t(14.5f, 16f, 22f, weight = FontWeight.Medium)
     val settingValue = t(13f, 14.5f)
     val groupTitle = t(12.5f, 13.5f, weight = FontWeight.SemiBold)
+    val menuDate = t(12f, 13f, 18f, weight = FontWeight.Medium)
     val sheetTitle = t(16f, 17.5f, weight = FontWeight.Bold)
     val sheetRow = t(14f, 15.5f, weight = FontWeight.Medium)
     /** The story text at 100 %; its title is 1,48 times as large and grows with the percentage. */

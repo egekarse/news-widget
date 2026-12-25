@@ -87,14 +87,27 @@ screens() { # suffix
 adb shell wm size 1080x2361; adb shell wm density 480
 nav gestural
 if git log -1 --pretty=%B | grep -q '\[serit\]'; then   # only the feed strip and the menu
-  for m in acik koyu; do
-    [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
-    setup; start; sleep 10; shot "akis-$m"
-    tap_text "Menü" && { sleep 2; shot "menu-$m"; tap_text "Ekonomi|Dünya|Spor"; sleep 6; shot "secim-$m"; }
-    start; tap_text "Menü"; sleep 2; adb shell input keyevent 4; sleep 2; shot "geri-$m"   # back closes the menu
-    adb shell input swipe 900 1200 150 1200 250; sleep 6; shot "kaydirma-$m"   # swipe to the next category
-    start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 8; shot "banaozel-$m"
-  done
+  serit() {   # suffix
+    setup
+    # A long-named category for the G case (Savunma sanayii) after the defaults.
+    adb shell am force-stop $PKG
+    for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat files/datastore/app.preferences_pb > app.pb; python3 scripts/prefs.py read app.pb > /dev/null && break; sleep 3; done
+    T=$(python3 -c "import json,sys; sys.path.insert(0,'scripts'); import prefs; t=prefs.read('app.pb').get('topics') or 'TOP\\nLATEST\\nWORLD\\ns:economy\\nBUSINESS\\nTECHNOLOGY\\nSCIENCE\\nHEALTH\\nSPORTS\\nENTERTAINMENT'; print(json.dumps({'topics': t + '\\ns:defense'}))")
+    python3 scripts/prefs.py write app.pb "$T"; adb push app.pb /data/local/tmp/app.pb >/dev/null
+    adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > files/datastore/app.preferences_pb'"
+    start; sleep 10; shot "akis-$1"
+    tap_text "Menü" && { sleep 2; shot "menu-$1"; }
+    tap_text "Dünya"; sleep 6; shot "kisa-$1"
+    start; tap_text "Menü"; sleep 2; tap_text "Son haberler"; sleep 6; shot "orta-$1"
+    start; tap_text "Menü"; sleep 2; adb shell input swipe 300 1900 300 700 300; sleep 1; tap_text "Savunma sanayii"; sleep 6; shot "uzun-$1"
+    start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
+    start; tap_text "Sırala" && { sleep 2; shot "sirala-$1"; }
+  }
+  adb shell cmd uimode night no; serit acik
+  adb shell cmd uimode night yes; serit koyu
+  nav threebutton; adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
+  tap_text "Menü" && { sleep 2; shot menu-ucdugme-acik; }
+  nav gestural
   ls -la shots; exit 0
 fi
 if git log -1 --pretty=%B | grep -q '\[klavye\]'; then   # only the keyboard screens

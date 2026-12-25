@@ -177,13 +177,13 @@ internal fun DateRow(lead: @Composable (Modifier) -> Unit, actions: @Composable 
 }
 
 @Composable
-internal fun TodayText(modifier: Modifier = Modifier) {
+internal fun TodayText(modifier: Modifier = Modifier, style: androidx.compose.ui.text.TextStyle = LocalGozetType.current.dateRow) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val date = java.time.LocalDate.now()
     val today = remember(locale, date) {
         date.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", locale))
     }
-    Text(today, modifier, style = LocalGozetType.current.dateRow, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    Text(today, modifier, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
 internal data class BarItem(val key: Any, val icon: Int, val label: Int, val tour: TourStep? = null)
