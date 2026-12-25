@@ -121,6 +121,36 @@ final class FeatureTests: XCTestCase {
         _ = visible("story", app, "search-list-kept", wait: 5)
     }
 
+    /// Ege, Dec 25: the tab bar stays where it is, behind the keyboard, and the list still scrolls up to the keyboard's edge.
+    func testKeyboardLeavesTheBarInPlace() {
+        let app = launch("-store")
+        let tab = app.buttons["Search"].firstMatch
+        need(tab, app, "tab-search")
+        tab.tap()
+        let place = tab.frame
+        let field = app.textFields["search"].firstMatch
+        need(field, app, "search-field")
+        type("bilim", in: field, app)
+        let rows = app.buttons.matching(identifier: "directory"), keys = app.keyboards.firstMatch
+        need(rows.firstMatch, app, "rows")
+        sleep(1)
+        XCTAssertEqual(tab.frame, place, "the bar moved with the keyboard")
+        XCTAssertGreaterThan(place.minY, keys.frame.minY)
+        app.buttons["Clear search"].firstMatch.tap()
+        field.typeText("a")
+        // Down to the last row in short pulls that stay over the keyboard.
+        var last = CGRect.zero
+        for _ in 0..<60 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
+            let now = rows.element(boundBy: max(0, rows.count - 1)).frame
+            if now == last { break }
+            last = now
+        }
+        XCTAssertTrue(keys.exists)
+        XCTAssertLessThanOrEqual(last.maxY, keys.frame.minY, "the last row stays under the keyboard")
+        shot("24-keyboard")
+    }
+
     func testHiddenSourceLeavesTheFeedAndComesBack() {
         let app = launch()
         let outlet = app.buttons["outlet"].firstMatch
@@ -301,7 +331,12 @@ final class FeatureTests: XCTestCase {
         let field = app.textFields["Website, e.g. reuters.com"].firstMatch
         for _ in 0..<8 where !(field.exists && field.isHittable) { app.swipeUp() }
         need(field, app, "site-field")
-        type("webrazzi.com\n", in: field, app)
+        field.tap()
+        need(app.keyboards.firstMatch, app, "keyboard")
+        sleep(1)
+        XCTAssertLessThanOrEqual(field.frame.maxY, app.keyboards.firstMatch.frame.minY, "the keyboard covers the field")
+        shot("16-field-over-keyboard")
+        field.typeText("webrazzi.com\n")
         need(label(app.staticTexts, "BEGINSWITH", "Added "), app, "added", wait: 60)
         shot("16-added-outlet")
     }

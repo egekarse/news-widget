@@ -168,6 +168,24 @@ struct BarScreen<Content: View, Row: View, Fill: View>: View {
     }
 }
 
+/// The bar stays behind the keyboard, so a list over it needs its own room to scroll up to the keyboard's edge.
+struct KeyboardRoom: ViewModifier {
+    @State private var keyboard: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: keyboard).accessibilityHidden(true) }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { n in
+                guard let end = n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+                      let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
+                // What the keyboard covers of the list: its height without the bar behind it.
+                let bar = Bar.height + (window.safeAreaInsets.bottom > 0 ? Bar.room : 4)
+                let time = n.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25
+                withAnimation(.easeOut(duration: time)) { keyboard = max(0, window.bounds.height - end.minY - bar) }
+            }
+    }
+}
+
 /// The top of Kayıtlar and Ayarlar: the G at the left, the screen's name in the middle.
 struct TitleBar: View {
     let title: LocalizedStringKey

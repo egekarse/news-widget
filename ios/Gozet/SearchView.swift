@@ -29,7 +29,8 @@ struct SearchView: View {
                     }
                     .padding(.bottom, 16)
                 }
-                .scrollDismissesKeyboard(.immediately)
+                .scrollDismissesKeyboard(.interactively)
+                .modifier(KeyboardRoom())
                 .onChange(of: model.topTaps) { _, _ in
                     guard model.tab == .search else { return }
                     withAnimation { proxy.scrollTo("top", anchor: .top) }
@@ -219,6 +220,7 @@ private struct OutletRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("directory")
         .overlay(alignment: .bottom) { RowLine() }
     }
 }
