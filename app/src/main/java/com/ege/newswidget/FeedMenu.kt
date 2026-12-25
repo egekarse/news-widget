@@ -52,47 +52,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 
 /**
- * The feed's top strip (OLCULER.md, "Akışın üst şeridi"): menu button, logo, the screen's name in the screen's middle,
- * sorting and the bell (Ege, Dec 25: sorting left of the bell). The logo becomes its G only when the name would come closer than 8 to it, so every default category keeps
- * the full logo at 360 dp ("Son haberler" leaves about 11.5) and only long names like "Savunma sanayii" take the G.
+ * The feed's top strip (OLCULER.md, "Akışta ad ve tarih satırı"): menu button, the full logo, sorting and the bell,
+ * all about 7 lower than the strip's middle; the line stays where it was. The name is in the row under the line.
  */
 @Composable
 internal fun FeedStrip(
-    name: String, unread: Boolean, onMenu: () -> Unit, onLogo: () -> Unit, onBell: () -> Unit, menuModifier: Modifier = Modifier,
+    unread: Boolean, onMenu: () -> Unit, onLogo: () -> Unit, onBell: () -> Unit, menuModifier: Modifier = Modifier,
     sort: @Composable () -> Unit = {},
 ) {
-    val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
-    val screen = LocalConfiguration.current.screenWidthDp.dp
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val nameWidth = remember(name, type.screenTitle, density) {
-        with(density) { measurer.measure(name, type.screenTitle, maxLines = 1, softWrap = false).size.width.toDp() }
-    }
-    val logoStart = 46.dp
-    val fullEnd = logoStart + LogoSize.full(type.wide)
-    val gEnd = logoStart + LogoSize.g(type.wide)
-    val gap = 8.dp
-    val onlyG = screen / 2 - nameWidth / 2 - fullEnd < gap
-    // With the G too, a name that still doesn't fit ends in "…", 8 clear of both sides, kept centred on the screen.
-    // At the right, the sort icon's left edge is 83 from the screen's edge.
-    val nameMax = screen - (maxOf(gEnd + gap, 83.dp + gap)) * 2
     Column(Modifier.fillMaxWidth().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
-        Box(Modifier.fillMaxWidth().height(50.dp)) {
+        Box(Modifier.fillMaxWidth().height(50.dp).padding(top = 14.dp)) {
             IconButton(onClick = onMenu, modifier = menuModifier.align(Alignment.CenterStart).size(48.dp)) {
                 Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu), Modifier.size(24.dp), tint = colors.onSurface)
             }
             val top = stringResource(R.string.back_to_top)
-            GozetLogo(onlyG, Modifier.align(Alignment.CenterStart).padding(start = logoStart)
+            GozetLogo(false, Modifier.align(Alignment.CenterStart).padding(start = 46.dp)
                 .clickable(onClickLabel = top, role = Role.Button, onClick = onLogo))
-            Text(name, Modifier.align(Alignment.Center).width(min(nameWidth + 1.dp, nameMax)).semantics { heading() },
-                style = type.screenTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // Bell 23 with its centre 27,5 from the right edge; a 48 touch area around it.
             // Sorting (centre 71 from the right) and the bell (centre 27), 44 × 48 touch areas side by side.
             Box(Modifier.align(Alignment.CenterEnd).padding(end = 49.dp).size(44.dp, 48.dp), contentAlignment = Alignment.Center) { sort() }
             Box(Modifier.align(Alignment.CenterEnd).padding(end = 5.dp).size(44.dp, 48.dp), contentAlignment = Alignment.Center) {
                 val bell = stringResource(if (unread) R.string.notifications_unread else R.string.notifications)
-                Box(Modifier.size(44.dp, 48.dp).clickable(role = Role.Button, onClickLabel = null, onClick = onBell)
+                Box(Modifier.size(44.dp, 48.dp).clickable(role = Role.Button, onClick = onBell)
                     .semantics { contentDescription = bell }, contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.ic_bell), null, Modifier.size(23.dp), tint = colors.onSurface)
                 }
@@ -101,6 +82,22 @@ internal fun FeedStrip(
             }
         }
         HorizontalDivider(color = colors.outlineVariant)
+    }
+}
+
+/**
+ * The row under the strip's line, scrolling with the stories: the name 16 from the left, the date in full 16 from the
+ * right. A name that would come within 8 of the date ends in "…" (Ege, Dec 25: left-aligned).
+ */
+@Composable
+internal fun FeedNameRow(name: String) {
+    val type = LocalGozetType.current
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().height(31.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(name, Modifier.weight(1f).semantics { heading() },
+            style = type.feedName, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.width(8.dp))
+        TodayText(style = type.feedDate)
     }
 }
 

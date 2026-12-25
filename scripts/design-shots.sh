@@ -101,9 +101,16 @@ if git log -1 --pretty=%B | grep -q '\[serit\]'; then   # only the feed strip an
     start; tap_text "Menü"; sleep 2; tap_text "Son haberler"; sleep 6; shot "orta-$1"
     start; tap_text "Menü"; sleep 2; adb shell input swipe 300 1900 300 700 300; sleep 1; tap_text "Savunma sanayii"; sleep 6; shot "uzun-$1"
     start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
+    adb shell input swipe 540 1700 540 1000 400; sleep 2; shot "kaymis-$1"   # the name row scrolls away, the strip stays
     start; tap_text "Sırala" && { sleep 2; shot "sirala-$1"; }
   }
   adb shell cmd uimode night no; serit acik
+  # Bana Özel with nothing followed.
+  adb shell am force-stop $PKG
+  adb exec-out run-as $PKG cat files/datastore/app.preferences_pb > app.pb
+  python3 scripts/prefs.py write app.pb '{"alert_words": ""}'; adb push app.pb /data/local/tmp/app.pb >/dev/null
+  adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > files/datastore/app.preferences_pb'"
+  start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 10; shot "banaozel-takipsiz-acik"
   adb shell cmd uimode night yes; serit koyu
   nav threebutton; adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
   tap_text "Menü" && { sleep 2; shot menu-ucdugme-acik; }

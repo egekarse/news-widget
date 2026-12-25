@@ -183,7 +183,7 @@ internal fun TodayText(modifier: Modifier = Modifier, style: androidx.compose.ui
     val today = remember(locale, date) {
         date.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", locale))
     }
-    Text(today, modifier, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    Text(today, modifier, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
 }
 
 internal data class BarItem(val key: Any, val icon: Int, val label: Int, val tour: TourStep? = null)

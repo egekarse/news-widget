@@ -1285,12 +1285,10 @@ private fun NewsScreen(
         if (target >= 0 && target != pager.currentPage) pager.scrollToPage(target)
     }
     LaunchedEffect(pager.settledPage, topics) { topics.getOrNull(pager.settledPage)?.let { if (it.id != topicId) onTopic(it.id) } }
-    // The name changes once the page has settled (OLCULER.md, "Akışın üst şeridi").
-    val settled = topics.getOrNull(pager.settledPage.coerceIn(0, topics.lastIndex))
     val unread = inboxUnread()
     Scaffold(
         topBar = {
-            FeedStrip(settled?.let { topicName(it) }.orEmpty(), unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox,
+            FeedStrip(unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox,
                 menuModifier = Modifier.tourFocus(TourStep.MENU),
                 sort = { SortMenu(s.sort) { mode -> scope.launch { context.editApp { it.copy(sort = mode) } } } })
         },
@@ -1302,11 +1300,13 @@ private fun NewsScreen(
                 val personal = topic.id == ForYou.ID
                 val onScrolled: (Boolean) -> Unit = {}
                 val warm = home.takeIf { page == pager.currentPage && !pager.isScrollInProgress }
-                // No date row: the first card starts 14 below the strip's line (the featured card adds 4 of its own).
-                val gap: @Composable () -> Unit = { Spacer(Modifier.height(10.dp)) }
+                // The name and date row under the line, scrolling with the stories (the featured card adds 4 of its own).
+                val gap: @Composable () -> Unit = { FeedNameRow(topicName(topic)) }
                 androidx.compose.runtime.CompositionLocalProvider(LocalToTop provides if (page == pager.currentPage) toTop else 0) {
                 when {
-                    personal -> FollowedFeed(s, actions, onScrolled, {}, warm)
+                    personal -> FeedView(personalKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
+                        ForYou.build(context, s, show)
+                    }
                     topic.id == WORLD_TOPIC -> key(worldKey(s)) {
                         FeedView(worldKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
                             Feeds.fetchTopic(home, topic, s.international, preview = show)
@@ -1320,68 +1320,6 @@ private fun NewsScreen(
                 }
             }
         }
-    }
-}
-
-/**
- * Bana Özel: the followed words as pills where the other pages show the date; + adds a word, a pill shows only that
- * word's stories (shared design: the Takip screen became these pills).
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FollowedFeed(
-    s: AppSettings, actions: ArticleActions, onScrolled: (Boolean) -> Unit, actionsRow: @Composable () -> Unit, warm: Region?,
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var word by rememberSaveable { mutableStateOf<String?>(null) }
-    if (word != null && word !in s.alertWords) word = null
-    var adding by remember { mutableStateOf(false) }
-    val type = LocalGozetType.current
-    // Pills 10 under the strip, 32 high, across the full width with a 28 fade at the right; the first card 12 below.
-    val header: @Composable () -> Unit = {
-        run {
-            Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp).height(32.dp).fadeEnd(28.dp).horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                // The + is on Kil, first in the row (OLCULER.md): a round button once words are followed, a pill before.
-                if (s.alertWords.isNotEmpty()) {
-                    val addLabel = stringResource(R.string.tracking)
-                    Box(Modifier.size(36.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
-                        .clickable(onClickLabel = addLabel, role = androidx.compose.ui.semantics.Role.Button) { adding = true },
-                        contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.ic_add), addLabel, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                    }
-                } else FilterChip(selected = false, onClick = { adding = true },
-                    label = { Text(if (s.alertWords.isEmpty()) "+ " + stringResource(R.string.tracking) else "+", style = type.chipSelected) },
-                    shape = RoundedCornerShape(16.dp), border = null,
-                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer))
-                s.alertWords.forEach { w ->
-                    FilterChip(selected = w == word, onClick = { word = if (w == word) null else w },
-                        label = { Text(w, style = if (w == word) type.chipSelected else type.chip) },
-                        shape = RoundedCornerShape(16.dp), border = null,
-                        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainer))
-                }
-            }
-        }
-    }
-    if (adding) AppAlertDialog(
-        onDismissRequest = { adding = false },
-        title = { Text(stringResource(R.string.tracking)) },
-        text = {
-            WordEditor(s.alertWords,
-                onRemove = { w -> scope.launch { context.editApp { it.copy(alertWords = it.alertWords - w) } } },
-                onAdd = { w -> scope.launch { context.editApp { it.copy(alertWords = (it.alertWords + w).distinct()) } } })
-        },
-        confirmButton = { TextButton(onClick = { adding = false }) { Text(stringResource(R.string.ok)) } },
-    )
-    val only = word
-    if (only == null) FeedView(personalKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = header) { show ->
-        ForYou.build(context, s, show)
-    } else FeedView("track|TURKIYE|$only", s, actions, followed = true, onScrolled = onScrolled, header = header) {
-        runCatching { Feeds.search(Region.TURKIYE, "\"$only\"", "7d") }.getOrDefault(emptyList()).sortedByDescending { it.time }
     }
 }
 
