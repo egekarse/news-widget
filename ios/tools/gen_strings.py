@@ -25,7 +25,6 @@ UI = {
     "feed.edit": ("Düzenle", "Edit"),
     "menu.title": ("Menü", "Menu"),
     "menu.edit": ("Kategorileri düzenle", "Edit categories"),
-    "menu.sort": ("Sıralama", "Order"),
     "menu.top": ("Listeyi başa alır", "Goes to the top of the list"),
     "sort.top": ("Öne çıkanlar", "Top picks"),
     "foryou.empty": ("Bana Özel için bir konu ekle", "Add a topic for For you"),

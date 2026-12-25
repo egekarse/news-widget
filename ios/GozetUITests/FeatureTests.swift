@@ -222,14 +222,15 @@ final class FeatureTests: XCTestCase {
             .press(forDuration: 0.05, thenDragTo: rows.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)))
         XCTAssertTrue(rows.waitForNonExistence(timeout: 5), "the pull left the menu open")
         shows("Politics")
-        // Order and editing.
-        menu.tap()
-        need(app.buttons["sort"].firstMatch, app, "menu-sort")
-        app.buttons["sort"].firstMatch.tap()
+        // Order, left of the bell, then editing from the menu.
+        let sort = app.buttons["sort"].firstMatch
+        XCTAssertLessThanOrEqual(sort.frame.maxX, app.buttons["bell"].firstMatch.frame.minX + 0.5)
+        sort.tap()
         need(app.buttons["Newest first"].firstMatch, app, "orders")
         app.buttons["Newest first"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Newest first"].firstMatch.waitForNonExistence(timeout: 5))
+        menu.tap()
         need(app.buttons["menu-edit"].firstMatch, app, "menu-edit")
-        shot("25-menu-sorted")
         app.buttons["menu-edit"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["page-title"].firstMatch.waitForExistence(timeout: 5))
         back(app)

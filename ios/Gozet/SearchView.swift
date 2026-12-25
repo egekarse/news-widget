@@ -99,7 +99,7 @@ struct SearchView: View {
                 }
                 .padding(.leading, 16)
             }
-            SortMenu(order: $sort) { SortIcon(on: sort != .relevant) }.padding(.trailing, 5)
+            SortMenu(order: $sort).padding(.trailing, 5)
         }
         .frame(minHeight: 60)
         .hairline()

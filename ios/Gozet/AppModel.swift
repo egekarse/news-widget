@@ -123,6 +123,11 @@ final class AppModel: ObservableObject {
                                             ("-notices", .notices), ("-widget", .settings(.widgetPreview))]
             path = pages.filter { args.contains($0.0) }.map(\.1)
             if args.contains("-follow") { sheet = .follow(nil) }
+            // The drawing's sections in its order, then all the others and a word.
+            if args.contains("-sidemenu") {
+                let drawn = ["WORLD", "s:economy", "BUSINESS", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS", "ENTERTAINMENT", "s:politics", "s:culture", "s:travel", "s:aviation"]
+                s.topics = drawn + Topic.choosable.map(\.id).filter { !drawn.contains($0) } + ["k:Merkez Bankası"]
+            }
             if args.contains("s:aviation") { s.topics.append("s:aviation") }
             if args.contains("-search") { tab = .search }
             if args.contains("-black") { s.theme = .black }

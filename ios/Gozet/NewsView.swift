@@ -18,15 +18,17 @@ struct NewsView: View {
     }
 }
 
-/// Menu, logo, the open section's name in the middle of the screen, notifications. It stays the same while the list moves.
+/// Menu, logo, the open section's name in the middle of the screen, order and notifications. It stays the same while the list moves.
 private struct FeedBar: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var width: CGFloat = 0
     @State private var name: CGFloat = 0
     private static let logo: CGFloat = 46
-    /// Room a name keeps from the logo.
-    private static let gap: CGFloat = 12
+    /// Room a name keeps from the logo; with this "Son haberler" still leaves the whole logo on an iPhone SE.
+    private static let gap: CGFloat = 7
+    /// The two drawings at the right, up to the screen's edge.
+    private static let tail: CGFloat = 83
 
     /// A long name leaves only the G.
     private var letters: Bool { (width - name) / 2 - Self.logo - Logo.width(letters: true) >= Self.gap }
@@ -52,12 +54,17 @@ private struct FeedBar: View {
             }
             .accessibilitySortPriority(3)
             title.typo(17, 24, .semibold).foregroundStyle(Color("Ink")).lineLimit(1)
-                .frame(maxWidth: max(0, width - 2 * (Self.logo + Logo.width(letters: false) + Self.gap)))
+                .frame(maxWidth: max(0, width - 2 * (Self.tail + Self.gap)))
                 .background { title.typo(17, 24, .semibold).fixedSize().hidden().onGeometryChange(for: CGFloat.self) { $0.size.width } action: { name = $0 } }
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("section-name")
                 .accessibilitySortPriority(2)
-            bell.frame(maxWidth: .infinity, alignment: .trailing).accessibilitySortPriority(1)
+            HStack(spacing: 0) {
+                SortMenu(tone: Color("Ink"), size: 24)
+                bell
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .accessibilitySortPriority(1)
         }
         .frame(maxWidth: .infinity, minHeight: 50)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -78,7 +85,7 @@ private struct FeedBar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.trailing, 5.5)
+        .padding(.trailing, 5)
         .accessibilityLabel(Text("notices.title"))
         .accessibilityValue(Text(model.hasNewNotices ? LocalizedStringKey("notices.new") : ""))
         .accessibilityIdentifier("bell")
@@ -232,45 +239,30 @@ private struct WordsRow: View {
     }
 }
 
-/// The order of the lists: the system's small menu. Without a label of its own it is the drawing, in the accent's tone when the
-/// order isn't the usual one.
-struct SortMenu<Label: View>: View {
+/// The order of the lists: the system's small menu, its drawing in the accent's tone when the order isn't the usual one.
+struct SortMenu: View {
     @EnvironmentObject private var model: AppModel
+    var tone = Color("Muted")
+    var size: CGFloat = 22
     /// Search keeps its own order while it is open.
     var order: Binding<SearchSort>?
-    let label: Label
-
-    init(order: Binding<SearchSort>? = nil, @ViewBuilder label: () -> Label) {
-        self.order = order
-        self.label = label()
-    }
-
-    static func name(_ s: SearchSort) -> LocalizedStringKey {
-        switch s {
-        case .relevant: "sort.top"
-        case .popular: "search.sort.popular"
-        case .recent: "search.sort.recent"
-        }
-    }
 
     var body: some View {
+        let value = order ?? $model.settings.sort
         Menu {
-            Picker("search.sort", selection: order ?? $model.settings.sort) {
+            Picker("search.sort", selection: value) {
                 Text(order == nil ? LocalizedStringKey("sort.top") : LocalizedStringKey("search.sort.relevant")).tag(SearchSort.relevant)
                 Text("search.sort.popular").tag(SearchSort.popular)
                 Text("search.sort.recent").tag(SearchSort.recent)
             }
-        } label: { label }
+        } label: {
+            Ico("sort", size)
+                .foregroundStyle(value.wrappedValue == .relevant ? tone : Color("AccentColor"))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("search.sort"))
         .accessibilityIdentifier("sort")
-    }
-}
-
-/// The button for it in Ara.
-struct SortIcon: View {
-    let on: Bool
-    var body: some View {
-        Ico("sort", 22).foregroundStyle(on ? Color("AccentColor") : Color("Muted")).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 }

@@ -8,7 +8,23 @@ private enum MenuLook {
     static let corner: CGFloat = 24
     static let margin: CGFloat = 16
     static let row: CGFloat = 46
-    static let foot: CGFloat = 54
+    static let icon: CGFloat = 22
+    /// Under the last card, over the home indicator's area.
+    static let end: CGFloat = 12
+
+    /// The drawing before a section's name.
+    static func icon(_ id: String) -> String {
+        switch id {
+        case Topic.forYou: "person"
+        case Topic.top: "feed"
+        case Topic.world: "globe"
+        case Topic.kktc: "cat_kktc"
+        default:
+            if id.hasPrefix("k:") { "cat_keyword" }
+            else if let own = Topic.presets.first(where: { $0.id == id }) { "cat_" + own.id.replacingOccurrences(of: "s:", with: "").lowercased() }
+            else { "cat_other" }
+        }
+    }
 }
 
 /// The feed's menu over everything, the tab bar too: it comes from the left with its button and closes with a tap beside it,
@@ -76,14 +92,22 @@ private struct SideMenu: View {
                         if !pulled { model.menuOpen = false; model.path.append(.settings(.categories)) }
                     }
                     .padding(.horizontal, MenuLook.margin)
-                    .padding(.vertical, 10)
+                    .padding(.top, 10)
+                    .padding(.bottom, MenuLook.end)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .onAppear { proxy.scrollTo(model.section, anchor: .center) }
+                .onAppear {
+                    var goal = model.section
+                    #if DEBUG
+                    if ProcessInfo.processInfo.arguments.contains("-menuend") { goal = model.screens.last ?? goal }
+                    #endif
+                    proxy.scrollTo(goal, anchor: .center)
+                }
             }
-            MenuSort().padding(.horizontal, MenuLook.margin).hairline(.top)
         }
-        .background { UnevenRoundedRectangle(bottomTrailingRadius: MenuLook.corner, topTrailingRadius: MenuLook.corner).fill(PageFill()).ignoresSafeArea() }
+        .background(PageFill(), ignoresSafeAreaEdges: .all)
+        // The last card runs under the round corner too.
+        .mask { UnevenRoundedRectangle(bottomTrailingRadius: MenuLook.corner, topTrailingRadius: MenuLook.corner).ignoresSafeArea() }
         .offset(x: pull)
         .simultaneousGesture(close)
         .accessibilityElement(children: .contain)
@@ -129,43 +153,20 @@ private struct MenuSections: View {
     private func row(_ id: String) -> some View {
         let on = model.section == id
         return Button { choose(id) } label: {
-            Text(Topic.name(id))
-                .typo(16, 22, on ? .semibold : .medium)
-                .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
-                .multilineTextAlignment(.leading)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, minHeight: MenuLook.row, alignment: .leading)
-                .background(on ? Color("Selected") : .clear, in: RoundedRectangle(cornerRadius: 12))
-                .contentShape(Rectangle())
+            HStack(spacing: 12) {
+                Ico(MenuLook.icon(id), MenuLook.icon).foregroundStyle(on ? Color("OnSelected") : Color("Muted"))
+                Text(Topic.name(id))
+                    .typo(16, 22, on ? .semibold : .medium)
+                    .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: MenuLook.row, alignment: .leading)
+            .background(on ? Color("Selected") : .clear, in: RoundedRectangle(cornerRadius: 12))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("section-" + id)
-    }
-}
-
-/// The lists' order, always at the menu's foot.
-private struct MenuSort: View {
-    @EnvironmentObject private var model: AppModel
-
-    var body: some View {
-        SortMenu {
-            HStack(spacing: 12) {
-                Ico("sort", 22).foregroundStyle(Color("Muted"))
-                Text("menu.sort").typo(16, 22, .medium).foregroundStyle(Color("Ink"))
-                Spacer(minLength: 0)
-                Text(SortMenu<EmptyView>.name(model.settings.sort))
-                    .typo(14.5, 20)
-                    .foregroundStyle(model.settings.sort == .relevant ? Color("Muted") : Color("AccentColor"))
-                    .lineLimit(1)
-                Chevron()
-            }
-            .padding(.leading, 14)
-            .padding(.trailing, 10)
-            .frame(minHeight: MenuLook.foot)
-            .contentShape(Rectangle())
-        }
-        .accessibilityValue(Text(SortMenu<EmptyView>.name(model.settings.sort)))
     }
 }

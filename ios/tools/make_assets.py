@@ -96,7 +96,6 @@ ICONS = {
     "More": UP, "MoreFilled": UP_FILLED,
     "Less": f'<g transform="rotate(180 12 12)">{UP}</g>', "LessFilled": f'<g transform="rotate(180 12 12)">{UP_FILLED}</g>',
     "ic_menu": line("M3.5,6.5H20.5M3.5,12H20.5M3.5,17.5H20.5"),
-    "ic_sort": line("M3.5,6.5H20.5M3.5,12H14.5M3.5,17.5H8.5"),
     "ic_tag": line("M9.5,4L7.5,20M16.5,4L14.5,20M4.5,9H20.5M3.5,15H19.5"),
     "ic_eyeoff": line("M4,4L20,20M10,5.7Q17.5,4.4 21.5,12Q20.4,14 18.9,15.4M6.4,7.3Q4,9 2.5,12Q6.5,19 13,18.4Q14.7,18.2 16.1,17.5M9.7,10.2A3,3 0,0 0,14 14.3"),
     "ic_chevron": line("M9,5 L16,12 L9,19", 2),
@@ -106,12 +105,14 @@ ICONS = {
 
 
 ANDROID = ["add", "back", "bell", "close", "external", "feed", "globe", "info", "layout", "listen", "more", "refresh", "save", "saved",
-           "search", "settings", "share", "stop"]
+           "person", "search", "settings", "share", "stop"]
+# The shared design's own drawings that this branch's Android part doesn't have.
+OWN = sorted(f.stem[3:] for f in (ROOT / "ios/tools/icons").glob("ic_*.xml"))
 
 
 def android(name):
     """An Android vector drawing (24 x 24) as SVG."""
-    xml = (ROOT / f"app/src/main/res/drawable/ic_{name}.xml").read_text()
+    xml = (ROOT / ("ios/tools/icons" if name in OWN else "app/src/main/res/drawable") / f"ic_{name}.xml").read_text()
     out = ""
     for p in re.findall(r"<path[^>]*/>", xml, re.S):
         def get(key):
@@ -168,7 +169,7 @@ def main():
     g, letters = logo_parts()
     vector(app, "LogoG", g)
     vector(app, "LogoLetters", letters)
-    for name, body in (ICONS | {f"ic_{n}": android(n) for n in ANDROID}).items():
+    for name, body in (ICONS | {f"ic_{n}": android(n) for n in ANDROID + OWN}).items():
         svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">{body}</svg>'
         vector(app, name, [svg], template=True)
     icon = app / "AppIcon.appiconset"
