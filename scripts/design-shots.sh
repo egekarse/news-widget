@@ -56,6 +56,14 @@ setup() {
   adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
   start --ez skip_welcome true; sleep 15
   start --ez skip_welcome true; sleep 5   # once more: the first open after a clear can miss it
+  # Stories open in Gözet's reader (so the story shot comes from the feed, with its other outlets) and two words are
+  # followed for Bana Özel, as in the drawings.
+  adb shell am force-stop $PKG
+  F=files/datastore/app.preferences_pb
+  for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py read app.pb > /dev/null && break; sleep 3; done
+  python3 scripts/prefs.py write app.pb '{"open_mode": "READER", "open_mode_v2": true, "alert_words": "Hızlı tren\nGüneş paneli"}'
+  adb push app.pb /data/local/tmp/app.pb >/dev/null
+  adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
 }
 screens() { # suffix
   setup
@@ -69,7 +77,7 @@ screens() { # suffix
   start --es screen settings; shot "ayarlar-$1"
   start --es screen search; shot "ara-$1"
   adb shell am force-stop $PKG
-  adb shell am force-stop $PKG; timeout 60 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true >/dev/null
+  start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"
   sleep 10; shot "haber-$1"
   tap_text "Okuma ayarları|Okuyucu ayarları|Aa" && { sleep 3; shot "aa-$1"; }
 }
@@ -81,7 +89,7 @@ adb shell cmd uimode night yes; screens koyu
 nav threebutton
 adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
 adb shell am force-stop $PKG
-adb shell am force-stop $PKG; timeout 60 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true >/dev/null
+start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"
 sleep 10; shot haber-ucdugme-acik
 nav gestural
 adb shell wm size reset; adb shell wm density reset

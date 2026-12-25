@@ -596,4 +596,10 @@
     <string name="time_min">%1$d min</string>
     <string name="time_hour">%1$d h</string>
     <string name="time_day">%1$d d</string>
+    <string name="set_followed_words">Followed words</string>
+    <string name="set_muted_words">Hidden words</string>
+    <string name="group_reading">Look and reading</string>
+    <string name="set_on">On</string>
+    <string name="reader_colors_short">Colours</string>
+    <string name="reading_mode_sub">Hides pictures, leaves only the text</string>
 </resources>

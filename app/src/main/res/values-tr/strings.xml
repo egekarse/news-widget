@@ -596,4 +596,10 @@
     <string name="time_min">%1$d dk</string>
     <string name="time_hour">%1$d sa</string>
     <string name="time_day">%1$d g</string>
+    <string name="set_followed_words">Takip ettiğin kelimeler</string>
+    <string name="set_muted_words">Gizlediğin kelimeler</string>
+    <string name="group_reading">Görünüm ve okuma</string>
+    <string name="set_on">Açık</string>
+    <string name="reader_colors_short">Renkler</string>
+    <string name="reading_mode_sub">Görselleri gizler, yalnızca metin kalır</string>
 </resources>

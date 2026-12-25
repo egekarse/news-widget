@@ -1,5 +1,8 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.animation.animateContentSize
@@ -473,7 +476,7 @@ fun ReaderScreen(
                         )
                     }
                     IconButton(onClick = { onOpenSite(shown) }) {
-                        Icon(painterResource(R.drawable.ic_external), openSite)
+                        Icon(painterResource(R.drawable.ic_external), openSite, Modifier.size(24.dp))
                     }
                     IconButton(onClick = { sheet = true }) {
                         val label = stringResource(R.string.reader_settings)
@@ -528,6 +531,32 @@ fun ReaderScreen(
                 if (got == null && local == null) failed = true else summary = got ?: local
             }
         }
+        val aiAfter = (showResult as? ReadResult.Text)?.let { displayedBlocks.indexOfFirst { it is Block.Img }.takeIf { i -> i in 0..1 } }
+        val aiBox: @Composable () -> Unit = {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
+                            if (summaryLanguage(language) == null)
+                                picking = true
+                            else open = !open
+                        },
+                    ) {
+                        Column(Modifier.padding(14.dp)) {
+                            Text(
+                                stringResource(R.string.ai_summary) + if (open) "  ▲" else "  ▼", style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                            val sum = summary ?: draft
+                            if (open && sum == null && failed) Text(
+                                stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 4.dp),
+                            )
+                            if (open && sum == null && !failed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                            if (open && sum != null) StreamingSummary(sum, size = (size * .84f).coerceAtLeast(14f), family = family, spacing = spacing - .13f)
+                        }
+                    }
+        }
         LazyColumn(
             Modifier.padding(padding).fillMaxSize().background(bg),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
@@ -565,33 +594,8 @@ fun ReaderScreen(
                     }, style = type.storyMeta, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
-            if (summaryText != null) run {
-                item(key = "ai") {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
-                            if (summaryLanguage(language) == null)
-                                picking = true
-                            else open = !open
-                        },
-                    ) {
-                        Column(Modifier.padding(14.dp)) {
-                            Text(
-                                stringResource(R.string.ai_summary) + if (open) "  ▲" else "  ▼", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                            val sum = summary ?: draft
-                            if (open && sum == null && failed) Text(
-                                stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 4.dp),
-                            )
-                            if (open && sum == null && !failed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                            if (open && sum != null) StreamingSummary(sum, size = (size * .84f).coerceAtLeast(14f), family = family, spacing = spacing - .13f)
-                        }
-                    }
-                }
-            }
+            // The summary sits under the story's picture when the text starts with one (drawing), else above the text.
+            if (summaryText != null && aiAfter == null) item(key = "ai") { aiBox() }
             when (val r = showResult) {
                 null -> {
                     item(key = "reader-loading") { ArticleSkeleton(fg, size) }
@@ -614,6 +618,7 @@ fun ReaderScreen(
                             )
                         }
                     }
+                    if (summaryText != null && index == aiAfter) Box(Modifier.padding(top = 16.dp)) { aiBox() }
                     if (index in breaks) monetization?.ReaderAd(article)
                 }
                 else -> {
@@ -658,23 +663,7 @@ fun ReaderScreen(
         AppSheet(onDismissRequest = { sheet = false },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
-                Text(stringResource(R.string.reader_settings), style = type.sheetTitle)
-                SectionTitle(stringResource(R.string.text_size) + "  ${s.readerScale}%")
-                Slider(
-                    value = s.readerScale.toFloat(),
-                    onValueChange = { v -> edit { it.copy(readerScale = (v / 5).toInt() * 5) } },
-                    valueRange = 70f..210f,
-                )
-                SectionTitle(stringResource(R.string.font))
-                ChoiceChips(ReaderFont.entries, s.readerFont, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerFont = v) } })
-                SectionTitle(stringResource(R.string.reader_theme))
-                ChoiceChips(
-                    ReaderTheme.entries, s.readerTheme, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerTheme = v) } },
-                    swatch = { t -> t.bg?.let { Color(it) } },
-                )
-                SwitchRow(stringResource(R.string.reading_mode), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
-            }
+            ReadingSheet(s) { change -> edit(change) }
         }
     }
 }
@@ -770,4 +759,85 @@ internal fun StreamingSummary(
 fun speedLabel(p: Int): String {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     return remember(p, locale) { java.text.NumberFormat.getNumberInstance(locale).format(p / 100.0) + "×" }
+}
+
+/** The Aa sheet as drawn: size slider between a small and a large A, a two-part font switch, four colour circles, reading mode. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReadingSheet(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit) {
+    val type = LocalGozetType.current
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+        Text(stringResource(R.string.reader_settings), style = type.sheetTitle, color = colors.onSurface)
+        Spacer(Modifier.height(18.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.text_size), Modifier.weight(1f), style = type.sheetRow, color = colors.onSurface)
+            Text("%${s.readerScale}", style = type.settingValue, color = colors.onSurfaceVariant)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("A", style = type.settingValue, color = colors.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics { })
+            val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            val sliderColors = androidx.compose.material3.SliderDefaults.colors(thumbColor = colors.secondary,
+                activeTrackColor = colors.secondary, inactiveTrackColor = colors.surfaceContainerHighest)
+            Slider(
+                value = s.readerScale.toFloat(),
+                onValueChange = { v -> edit { it.copy(readerScale = (v / 5).toInt() * 5) } },
+                valueRange = 70f..210f, modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+                interactionSource = interaction, colors = sliderColors,
+                thumb = { Box(Modifier.size(22.dp).background(colors.secondary, androidx.compose.foundation.shape.CircleShape)) },
+                track = { state ->
+                    androidx.compose.material3.SliderDefaults.Track(sliderState = state, modifier = Modifier.height(4.dp),
+                        colors = sliderColors, drawStopIndicator = null, thumbTrackGapSize = 0.dp)
+                },
+            )
+            Text("A", style = type.sheetTitle.copy(fontSize = type.sheetTitle.fontSize * 1.4f), color = colors.onSurface,
+                modifier = Modifier.clearAndSetSemantics { })
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.font), Modifier.weight(1f), style = type.sheetRow, color = colors.onSurface)
+            Row(Modifier.width(228.dp).height(36.dp).background(colors.surfaceContainer, RoundedCornerShape(18.dp))) {
+                ReaderFont.entries.forEach { f ->
+                    val on = f == s.readerFont
+                    Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp))
+                        .background(if (on) colors.secondaryContainer else Color.Transparent)
+                        .selectable(on, role = androidx.compose.ui.semantics.Role.RadioButton) { edit { it.copy(readerFont = f) } },
+                        contentAlignment = Alignment.Center) {
+                        Text(stringResource(f.labelRes), style = if (on) type.chipSelected else type.chip,
+                            color = if (on) colors.onSecondaryContainer else colors.onSurface)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Row(verticalAlignment = Alignment.Top) {
+            Text(stringResource(R.string.reader_colors_short), Modifier.weight(1f).padding(top = 8.dp), style = type.sheetRow, color = colors.onSurface)
+            ReaderTheme.entries.forEach { t ->
+                val on = t == s.readerTheme
+                val bg = t.bg?.let { Color(it) } ?: colors.background
+                val fg = t.fg?.let { Color(it) } ?: colors.onSurface
+                Column(Modifier.width(57.dp).selectable(on, role = androidx.compose.ui.semantics.Role.RadioButton) { edit { it.copy(readerTheme = t) } },
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(36.dp).background(bg, androidx.compose.foundation.shape.CircleShape)
+                        .border(if (on) 2.dp else 1.dp, if (on) colors.secondary else colors.outlineVariant, androidx.compose.foundation.shape.CircleShape),
+                        contentAlignment = Alignment.Center) {
+                        Text("Aa", color = fg, style = type.chipSelected, modifier = Modifier.clearAndSetSemantics { })
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(t.labelRes), style = if (on) type.cardSource else type.cardMeta,
+                        color = if (on) colors.secondary else colors.onSurfaceVariant, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+        HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 4.dp), color = colors.outlineVariant)
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .toggleable(s.readingDefault, role = androidx.compose.ui.semantics.Role.Switch) { v -> edit { it.copy(readingDefault = v) } },
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.reading_mode), style = type.sheetRow, color = colors.onSurface)
+                Text(stringResource(R.string.reading_mode_sub), style = type.cardMeta, color = colors.onSurfaceVariant)
+            }
+            KesitSwitch(s.readingDefault)
+        }
+    }
 }

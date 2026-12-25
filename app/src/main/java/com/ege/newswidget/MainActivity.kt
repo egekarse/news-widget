@@ -2290,7 +2290,7 @@ private fun AppSettingsScreen(
                 .verticalScroll(key(page) { rememberScrollState() }).padding(horizontal = 16.dp)
         ) {
             run {
-                if (page == null) { Distribution.Prompt(s); SettingsMenu { onPageChange(it) } }
+                if (page == null) { Distribution.Prompt(s); SettingsMenu(s) { onPageChange(it) } }
                 if (page == "ACCOUNT") {
                     monetization?.ManagePlan()
                     AccountPage(onBack)
@@ -2354,12 +2354,20 @@ private fun AppSettingsScreen(
                         onToggle = { enabled -> edit { it.copy(personalize = enabled) } },
                         onSourcesChanged = { NewsCache.expirePersonal(context, s) })
                 }
+                if (page == "TEXT_SIZE") PreferenceGroup { AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } } }
+                if (page == "WORDS") {
+                    if (s.alertWords.isEmpty()) Hint(stringResource(R.string.tracking_empty))
+                    WordEditor(s.alertWords,
+                        onRemove = { w -> edit { it.copy(alertWords = it.alertWords - w) } },
+                        onAdd = { w -> edit { it.copy(alertWords = (it.alertWords + w).distinct()) } })
+                }
+                if (page == "MUTED_WORDS") WordEditor(s.mutedWords,
+                    onRemove = { w -> edit { it.copy(mutedWords = it.mutedWords - w) } },
+                    onAdd = { w -> edit { it.copy(mutedWords = (it.mutedWords + w).distinct()) } })
                 if (page == "READING") {
                     PreferenceGroup {
                         PreferenceChoice(stringResource(R.string.theme), AppThemeMode.entries, s.theme,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(theme = v) } }
-                        PreferenceDivider()
-                        AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } }
                         PreferenceDivider()
                         LayoutPreview(s)
                         DensityPicker(s) { v -> edit { it.copy(density = v) } }
@@ -2367,6 +2375,8 @@ private fun AppSettingsScreen(
                             edit { it.copy(showImages = v) }
                         }
                     }
+                }
+                if (page == "OPEN_WITH") {
                     PreferenceGroup {
                         PreferenceChoice(stringResource(R.string.open_with), OpenMode.entries, s.openMode,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(openMode = v) } }
@@ -2509,18 +2519,24 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     note?.let { Hint(it) }
 }
 
+// The groups and rows of the shared design (OLCULER.md, ayarlar drawing). Tema, Yazı boyutu and "Haberler nerede
+// açılsın?" each open their own part of the old Görünüm page.
 private val settingsGroups = listOf(
     R.string.group_feed to listOf(
-        "TOPICS" to R.string.set_topics,
+        "TOPICS" to R.string.topics,
         "OUTLETS" to R.string.set_outlets,
         "NOTIFICATIONS" to R.string.set_notifications,
+        "WORDS" to R.string.set_followed_words,
+        "MUTED_WORDS" to R.string.set_muted_words,
     ),
-    R.string.group_app to listOf(
-        "READING" to R.string.set_reading,
+    R.string.group_reading to listOf(
+        "READING" to R.string.theme,
+        "TEXT_SIZE" to R.string.text_size,
+        "OPEN_WITH" to R.string.open_with,
         "AUDIO" to R.string.set_audio,
-        "GENERAL" to R.string.set_general,
     ),
     R.string.group_account to listOf(
+        "GENERAL" to R.string.set_general,
         "ABOUT" to R.string.set_about,
         "FEEDBACK" to R.string.feedback_title,
     ),
@@ -2547,7 +2563,7 @@ internal fun Modifier.pageEntrance(route: Any?): Modifier {
 }
 
 @Composable
-private fun SettingsMenu(onOpen: (String) -> Unit) {
+private fun SettingsMenu(s: AppSettings, onOpen: (String) -> Unit) {
     val subscribed = isSubscribed()
     if (monetization != null && !subscribed) {
         Surface(
@@ -2568,11 +2584,11 @@ private fun SettingsMenu(onOpen: (String) -> Unit) {
     }
     AccountSummary { onOpen("ACCOUNT") }
     settingsGroups.forEach { (group, pages) ->
-        Text(stringResource(group), Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp),
-            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        Text(stringResource(group), Modifier.padding(start = 12.dp, top = 18.dp, bottom = 8.dp),
+            style = LocalGozetType.current.groupTitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val available = if (testDistribution || BuildConfig.FEEDBACK_DEPLOYMENT.isNotBlank()) pages
             else pages.filterNot { it.first == "FEEDBACK" }
-        SettingsRows(available, onOpen)
+        SettingsRows(available, onOpen, settingValues(s))
     }
 }
 
@@ -2582,8 +2598,8 @@ private fun AccountSummary(onOpen: () -> Unit) {
     val user by Account.user.collectAsState()
     val synced by Account.lastSync.collectAsState()
     val u = user
-    Surface(onClick = onOpen, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(onClick = onOpen, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
@@ -2592,7 +2608,8 @@ private fun AccountSummary(onOpen: () -> Unit) {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (u == null) {
-                    Text(stringResource(R.string.account_sign_in_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.account_sign_in_title), style = LocalGozetType.current.settingRow.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface)
                     Text(stringResource(R.string.account_sign_in_sub), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
@@ -2609,15 +2626,32 @@ private fun AccountSummary(onOpen: () -> Unit) {
     }
 }
 
+/** A row's value at the right ("9", "Açık", "Sistem") or under its name ("Gözet okuyucusu"). */
 @Composable
-private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Unit) {
-    Column(Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+private fun settingValues(s: AppSettings): Map<String, Pair<String, Boolean>> = buildMap {
+    put("TOPICS", s.topics.size.toString() to false)
+    put("NOTIFICATIONS", stringResource(if (s.breaking || s.digest || s.highlights) R.string.set_on else R.string.off) to false)
+    if (s.alertWords.isNotEmpty()) put("WORDS", s.alertWords.size.toString() to false)
+    if (s.mutedWords.isNotEmpty()) put("MUTED_WORDS", s.mutedWords.size.toString() to false)
+    put("READING", stringResource(s.theme.labelRes) to false)
+    put("TEXT_SIZE", stringResource(s.appTextSize.labelRes) to false)
+    put("OPEN_WITH", stringResource(s.openMode.labelRes) to true)
+}
+
+@Composable
+private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Unit, values: Map<String, Pair<String, Boolean>> = emptyMap()) {
+    val type = LocalGozetType.current
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.clip(RoundedCornerShape(18.dp)).background(colors.surfaceContainer)) {
         pages.forEachIndexed { index, (id, title) ->
             val icon = when (id) {
                 "TOPICS" -> R.drawable.ic_feed
                 "OUTLETS" -> R.drawable.ic_globe
                 "NOTIFICATIONS" -> R.drawable.ic_bell
+                "WORDS" -> R.drawable.ic_tag
+                "MUTED_WORDS" -> R.drawable.ic_visibility_off
                 "READING" -> R.drawable.ic_layout
+                "OPEN_WITH" -> R.drawable.ic_external
                 "AUDIO" -> R.drawable.ic_listen
                 "GENERAL" -> R.drawable.ic_settings
                 "ACCOUNT" -> R.drawable.ic_person
@@ -2625,15 +2659,22 @@ private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Uni
                 "FEEDBACK" -> R.drawable.ic_feedback
                 else -> null
             }
-            if (index > 0) HorizontalDivider(Modifier.padding(start = if (icon == null) 16.dp else 50.dp, end = 16.dp),
-                thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-            Row(Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = 50.dp)
+            val aa = id == "TEXT_SIZE"
+            if (index > 0) HorizontalDivider(Modifier.padding(start = if (icon == null && !aa) 16.dp else 50.dp, end = 16.dp),
+                thickness = 0.5.dp, color = colors.outlineVariant)
+            val value = values[id]
+            Row(Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = 52.dp)
                 .padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+                else if (aa) Text("Aa", Modifier.width(20.dp).clearAndSetSemantics { }, style = type.settingValue.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.onSurfaceVariant, maxLines = 1, softWrap = false)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(title), style = type.settingRow, color = colors.onSurface)
+                    if (value != null && value.second) Text(value.first, style = type.cardMeta, color = colors.onSurfaceVariant)
+                }
+                if (value != null && !value.second) Text(value.first, style = type.settingValue, color = colors.onSurfaceVariant, maxLines = 1)
+                Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
             }
         }
     }

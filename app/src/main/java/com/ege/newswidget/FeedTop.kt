@@ -1,5 +1,6 @@
 package com.ege.newswidget
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.animation.core.animateDpAsState
@@ -126,12 +127,17 @@ internal fun FeedTopBar(
                     val bring = remember { BringIntoViewRequester() }
                     LaunchedEffect(current) { if (i == current) bring.bringIntoView() }
                     val selected = i == current
+                    // The 3 dp line is drawn, not laid out: in a scrolling row a full-width child would have no width.
+                    val line = colors.secondary
                     Box(Modifier.fillMaxHeight().bringIntoViewRequester(bring)
+                        .drawBehind {
+                            if (selected) drawRoundRect(line, topLeft = Offset(0f, size.height - 3.dp.toPx()),
+                                size = androidx.compose.ui.geometry.Size(size.width, 3.dp.toPx()),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx()))
+                        }
                         .selectable(selected, role = Role.Tab) { onSelect(i) }, contentAlignment = Alignment.Center) {
                         Text(name, style = if (selected) type.tabSelected else type.tab, maxLines = 1,
                             color = if (selected) colors.onSurface else colors.onSurfaceVariant)
-                        if (selected) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp)
-                            .background(colors.secondary, RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp)))
                     }
                 }
                 Box(Modifier.fillMaxHeight().clickable(role = Role.Button, onClick = onEdit), contentAlignment = Alignment.Center) {
