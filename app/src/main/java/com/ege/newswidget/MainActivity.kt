@@ -1122,9 +1122,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             ModalDrawerSheet(Modifier.width(MenuStyle.width()),
                 drawerShape = RoundedCornerShape(topEnd = MenuStyle.corner, bottomEnd = MenuStyle.corner),
                 drawerContainerColor = MenuStyle.container(), windowInsets = WindowInsets(0)) {
-                FeedMenu(topics, topic.id, s.sort,
+                FeedMenu(topics, topic.id,
                     onTopic = { id -> topicId = id; toTop++; go(Screen.NEWS) },
-                    onSort = { mode -> scope.launch { context.editApp { it.copy(sort = mode) } }; scope.launch { drawer.close() } },
                     onEdit = { settingsPage = "TOPICS"; go(Screen.SETTINGS) })
             }
         },
@@ -1245,7 +1244,7 @@ internal fun BackButton(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (SortMode) -> Unit) {
+internal fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (SortMode) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
@@ -1292,7 +1291,8 @@ private fun NewsScreen(
     Scaffold(
         topBar = {
             FeedStrip(settled?.let { topicName(it) }.orEmpty(), unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox,
-                menuModifier = Modifier.tourFocus(TourStep.MENU))
+                menuModifier = Modifier.tourFocus(TourStep.MENU),
+                sort = { SortMenu(s.sort) { mode -> scope.launch { context.editApp { it.copy(sort = mode) } } } })
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {

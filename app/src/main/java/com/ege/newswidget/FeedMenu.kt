@@ -49,12 +49,13 @@ import androidx.compose.ui.unit.min
 
 /**
  * The feed's top strip (OLCULER.md, "Akışın üst şeridi"): menu button, logo, the screen's name in the screen's middle,
- * bell. The logo becomes its G only when the name would come closer than 8 to it, so every default category keeps
+ * sorting and the bell (Ege, Dec 25: sorting left of the bell). The logo becomes its G only when the name would come closer than 8 to it, so every default category keeps
  * the full logo at 360 dp ("Son haberler" leaves about 11.5) and only long names like "Savunma sanayii" take the G.
  */
 @Composable
 internal fun FeedStrip(
     name: String, unread: Boolean, onMenu: () -> Unit, onLogo: () -> Unit, onBell: () -> Unit, menuModifier: Modifier = Modifier,
+    sort: @Composable () -> Unit = {},
 ) {
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
@@ -69,8 +70,9 @@ internal fun FeedStrip(
     val gEnd = logoStart + LogoSize.g(type.wide)
     val gap = 8.dp
     val onlyG = screen / 2 - nameWidth / 2 - fullEnd < gap
-    // With the G too, a name that still doesn't fit ends in "…", kept centred on the screen.
-    val nameMax = screen - (maxOf(gEnd + gap, 39.dp + gap)) * 2
+    // With the G too, a name that still doesn't fit ends in "…", kept centred on the screen. At the right, the sort
+    // icon's left edge is 87,5 from the screen's edge.
+    val nameMax = screen - (maxOf(gEnd + gap, 87.5.dp + gap)) * 2
     Column(Modifier.fillMaxWidth().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
         Box(Modifier.fillMaxWidth().height(50.dp)) {
             IconButton(onClick = onMenu, modifier = menuModifier.align(Alignment.CenterStart).size(48.dp)) {
@@ -82,6 +84,7 @@ internal fun FeedStrip(
             Text(name, Modifier.align(Alignment.Center).width(min(nameWidth + 1.dp, nameMax)).semantics { heading() },
                 style = type.screenTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Bell 23 with its centre 27,5 from the right edge; a 48 touch area around it.
+            Box(Modifier.align(Alignment.CenterEnd).padding(end = 51.5.dp)) { sort() }
             Box(Modifier.align(Alignment.CenterEnd).padding(end = 3.5.dp)) {
                 IconButton(onClick = onBell, modifier = Modifier.size(48.dp)) {
                     Icon(painterResource(R.drawable.ic_bell), stringResource(if (unread) R.string.notifications_unread else R.string.notifications),
@@ -110,11 +113,11 @@ internal object MenuStyle {
     @Composable fun width(): Dp = min(LocalConfiguration.current.screenWidthDp.dp - screenGap, maxWidth)
 }
 
-/** The left menu's content: date, categories, sorting and "Kategorileri düzenle" (OLCULER.md, "Sol menü"). */
+/** The left menu's content: date, categories and "Kategorileri düzenle" (OLCULER.md, "Sol menü"). */
 @Composable
 internal fun FeedMenu(
-    topics: List<Topic>, current: String, sort: SortMode,
-    onTopic: (String) -> Unit, onSort: (SortMode) -> Unit, onEdit: () -> Unit,
+    topics: List<Topic>, current: String,
+    onTopic: (String) -> Unit, onEdit: () -> Unit,
 ) {
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
@@ -125,12 +128,6 @@ internal fun FeedMenu(
             style = type.sheetTitle, color = colors.onSurface)
         topics.forEach { t ->
             MenuRow(topicName(t), t.id == current, Role.Tab) { onTopic(t.id) }
-        }
-        HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), color = colors.outlineVariant)
-        Text(stringResource(R.string.sort), Modifier.padding(start = 12.dp, bottom = 6.dp).semantics { heading() },
-            style = type.groupTitle, color = colors.onSurfaceVariant)
-        SortMode.entries.forEach { mode ->
-            MenuRow(stringResource(mode.labelRes), mode == sort, Role.RadioButton) { onSort(mode) }
         }
         HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), color = colors.outlineVariant)
         Row(Modifier.fillMaxWidth().heightIn(min = MenuStyle.rowHeight).clickable(role = Role.Button, onClick = onEdit)
