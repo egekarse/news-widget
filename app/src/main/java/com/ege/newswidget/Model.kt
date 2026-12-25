@@ -151,7 +151,6 @@ enum class WidgetLayout(val labelRes: Int) {
 }
 
 enum class WidgetTheme(val labelRes: Int, val swatch: Long?) {
-    WALLPAPER(R.string.theme_wallpaper, null),
     SYSTEM(R.string.theme_system, 0xFF9AA0A6),
     LIGHT(R.string.theme_light, 0xFFFFFFFF),
     DARK(R.string.theme_dark, 0xFF202124),
@@ -180,7 +179,9 @@ data class WidgetSettings(
     val regions: List<Region> = listOf(Region.TURKIYE),
     val count: Int = 5,
     val layout: WidgetLayout = WidgetLayout.LIST,
-    val theme: WidgetTheme = WidgetTheme.WALLPAPER,
+    // The wallpaper colours are gone (Ege, Dec 25): a stored WALLPAPER no longer matches and reads as SYSTEM, our own
+    // colours following the phone's light or dark setting, with the person's opacity kept.
+    val theme: WidgetTheme = WidgetTheme.SYSTEM,
     val textSize: TextSize = TextSize.NORMAL,
     val opacity: Int = 100,
     val showHeader: Boolean = true,

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material You tones from the wallpaper. The launcher recolors them when the wallpaper changes. -->
-<resources>
-    <color name="widget_wp_bg">@android:color/system_accent1_100</color>
-    <color name="widget_wp_text">@android:color/system_accent1_900</color>
-    <color name="widget_wp_sub">@android:color/system_accent2_700</color>
-    <color name="widget_wp_accent">@android:color/system_accent1_600</color>
-    <color name="widget_wp_card">@android:color/system_accent1_200</color>
-</resources>

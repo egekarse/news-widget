@@ -86,6 +86,16 @@ screens() { # suffix
 }
 adb shell wm size 1080x2361; adb shell wm density 480
 nav gestural
+if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widget, light and dark
+  for m in acik koyu; do
+    [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
+    setup; adb shell input keyevent 3; sleep 2
+    timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 4
+    tap_text "add|ekle|Ekle|EKLE|Add automatically|Otomatik olarak ekle"; sleep 4
+    adb shell input keyevent 3; sleep 45; shot "widget-$m"
+  done
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[serit\]'; then   # only the feed strip and the menu
   serit() {   # suffix
     setup

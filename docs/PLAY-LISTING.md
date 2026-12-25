@@ -25,7 +25,7 @@ UZUN HABERİN KISASI
 Vaktin yoksa yapay zekâ özetini aç, haberi birkaç maddede öğren. Merak ettiysen devamı bir dokunuş uzağında. Özetler zaman zaman hata yapabilir, önemli konularda haberin aslına da göz at.
 
 HABERLER ANA EKRANINDA
-Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ının boyutunu, temasını ve konularını sen seçersin. İstersen renkleri duvar kâğıdına uyar.
+Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ının boyutunu, temasını ve konularını sen seçersin.
 
 SANA GÖRE BİR HABER AKIŞI
 Ekonomi, spor, teknoloji, bilim, sağlık, magazin... İlgilendiğin konuları ve güvendiğin kaynakları seç. Görmek istemediğin kaynakları ve kelimeleri gizle. Bana Özel sekmesi, okudukça sana daha uygun haberler getirir.
@@ -60,7 +60,7 @@ Gözet brings you the gist of the news in a clean feed.
 
 Gündem shows only the day's important stories. Compare the same story across outlets without wading through repeats. Pick topics and outlets to build your own feed, with World and Northern Cyprus news as categories. For You surfaces stories based on what you read.
 
-The home screen widget shows top headlines from the topics you choose, with themes that include your wallpaper colours.
+The home screen widget shows top headlines from the topics you choose, in the theme you pick.
 
 Choose your notifications:
 • Breaking news: major developments many outlets report at once

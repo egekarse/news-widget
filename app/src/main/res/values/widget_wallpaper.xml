@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Widget wallpaper theme. Android 12+ takes these from the wallpaper (values-v31); older phones use the brand colors. -->
-<resources>
-    <color name="widget_wp_bg">#FFFFFFFF</color>
-    <color name="widget_wp_text">#FF111317</color>
-    <color name="widget_wp_sub">#FF56514B</color>
-    <color name="widget_wp_accent">#FFA23015</color>
-    <color name="widget_wp_card">#FFF4F1EA</color>
-</resources>

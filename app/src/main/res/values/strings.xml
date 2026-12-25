@@ -37,8 +37,6 @@
     <string name="layout_cards">Cards</string>
     <string name="layout_featured">Featured</string>
     <string name="layout_numbered">Numbered</string>
-
-    <string name="theme_wallpaper">Wallpaper colors</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
