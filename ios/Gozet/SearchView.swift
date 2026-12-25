@@ -161,7 +161,6 @@ struct StoryResults: View {
     let sort: SearchSort
     let empty: LocalizedStringKey
     let filter: StoryFilter
-    var hero = false
     let load: () async throws -> [Article]
 
     private enum Loaded { case loading, failed, stories([Story]) }
@@ -180,7 +179,7 @@ struct StoryResults: View {
                 // Asked for by the reader, so a category they turned off doesn't hide these.
                 let shown = sort.order(filter.apply(all, categories: false))
                 if shown.isEmpty { EmptyNote(icon: "search", title: empty) }
-                StoryList(stories: shown, hero: hero)
+                StoryList(stories: shown)
             }
         }
         .task(id: "\(id)#\(attempt)") {

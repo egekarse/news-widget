@@ -29,11 +29,11 @@
 "following.done" = "Takip ettiklerine eklendi";
 "following.follow" = "Bu konuyu takip et";
 "following.hint" = "Son dakika bildirimleri açıksa ilgili haberler için uyarı alırsın. iPhone'da uyarılar gecikebilir.";
-"following.none" = "Son 7 günde bu konularda haber bulunamadı.";
 "following.word" = "Kişi veya konu";
+"foryou.add" = "Konu ekle";
 "foryou.empty" = "Bana Özel için bir konu ekle";
 "foryou.empty_detail" = "Kişiselleştirme kapalı. Burada yalnızca takip ettiğin konuların haberleri görünür.";
-"foryou.follow_hint" = "Takip etmek için konu ekle";
+"foryou.none" = "Takip ettiğin konularda yeni haber yok";
 "legal.imprint" = "Künye";
 "legal.iphone" = "iPhone sürümü eki";
 "legal.iphone_note" = "iPhone sürümünde hesap, yapay zekâ özeti ve reklam yok. Farkları oku.";

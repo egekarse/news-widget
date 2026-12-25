@@ -222,17 +222,6 @@ enum Feeds {
         return distinctByLink(out)
     }
 
-    /// The last week's stories about the followed words, newest first. Throws when no search got through, so a lost
-    /// connection never reads as "no news".
-    static func following(_ words: [String], _ r: Region) async throws -> [Article] {
-        for attempt in 0..<2 {
-            if attempt > 0 { try await Task.sleep(for: .seconds(2)) }
-            let lists = await searches(words, r, window: "7d").compactMap(\.stories)
-            if !lists.isEmpty { return distinctByLink(lists.flatMap { $0 }).sorted { $0.time > $1.time } }
-        }
-        throw URLError(.cannotLoadFromNetwork)
-    }
-
     /// One search per word, three at a time; nil for a search that failed.
     static func searches(_ words: [String], _ r: Region, window: String) async -> [(word: String, stories: [Article]?)] {
         await withTaskGroup(of: (Int, [Article]?).self) { group in

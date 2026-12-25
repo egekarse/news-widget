@@ -122,6 +122,7 @@ final class AppModel: ObservableObject {
                                             ("-theme", .settings(.theme)), ("-words", .settings(.followed)),
                                             ("-notices", .notices), ("-widget", .settings(.widgetPreview))]
             path = pages.filter { args.contains($0.0) }.map(\.1)
+            if args.contains("-impersonal") { s.personalize = false; s.followed = [] }
             if args.contains("-follow") { sheet = .follow(nil) }
             // The drawing's sections in its order, then all the others and a word.
             if args.contains("-sidemenu") {

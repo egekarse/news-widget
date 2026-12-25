@@ -29,11 +29,11 @@
 "following.done" = "Added to following";
 "following.follow" = "Follow this topic";
 "following.hint" = "If breaking news alerts are on, you'll get alerts for matching stories. On iPhone they can be late.";
-"following.none" = "No stories on these topics in the past 7 days.";
 "following.word" = "Name or topic";
+"foryou.add" = "Add a topic";
 "foryou.empty" = "Add a topic for For you";
 "foryou.empty_detail" = "Personalisation is off, so only stories on topics you follow show up here.";
-"foryou.follow_hint" = "Add a topic to follow";
+"foryou.none" = "No new stories on the topics you follow";
 "legal.imprint" = "Imprint";
 "legal.iphone" = "iPhone addendum";
 "legal.iphone_note" = "The iPhone version has no account, AI summaries or ads. Read what differs.";

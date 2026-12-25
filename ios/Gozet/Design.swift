@@ -95,8 +95,6 @@ struct RowLine: View {
 struct Logo: View {
     var letters = false
 
-    static func width(letters: Bool) -> CGFloat { letters ? 81.2 : 24.2 }
-
     var body: some View {
         HStack(spacing: 0) {
             Image("LogoG").resizable().frame(width: 24.2, height: 24)
@@ -382,6 +380,7 @@ struct EmptyNote: View {
     let icon: String
     let title: LocalizedStringKey
     var detail: LocalizedStringKey?
+    var button: LocalizedStringKey = "feed.retry"
     var retry: (() -> Void)?
 
     var body: some View {
@@ -390,7 +389,7 @@ struct EmptyNote: View {
                 .padding(.bottom, 4)
             Text(title).typo(17, 24, .semibold).foregroundStyle(Color("Ink"))
             if let detail { Text(detail).typo(14.5, 20).foregroundStyle(Color("Muted")) }
-            if let retry { Button("feed.retry", action: retry).buttonStyle(InkButton()).padding(.top, 8) }
+            if let retry { Button(button, action: retry).buttonStyle(InkButton()).padding(.top, 8) }
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 32)

@@ -190,17 +190,23 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "the menu is still open")
     }
 
-    /// Ege, Dec 25: a menu at the left, the open section's name alone in the middle; swiping still changes sections.
+    /// Ege, Dec 25: a menu at the left, the open section's name and the day under the line; swiping still changes sections.
     func testMenuAndSwipesChangeTheSection() {
         let app = launch("-store")
-        let name = app.staticTexts["section-name"].firstMatch, menu = app.buttons["menu"].firstMatch
-        need(name, app, "section-name", wait: 60)
+        let menu = app.buttons["menu"].firstMatch
+        need(menu, app, "menu-button", wait: 60)
+        // The neighbours' names wait beside the screen; the open section's starts at its left edge.
         func shows(_ s: String) {
-            if !name.wait(for: \.label, toEqual: s, timeout: 8) { shot("fail-name-" + s); XCTFail("\(name.label), not \(s)") }
+            let name = app.staticTexts.matching(NSPredicate(format: "identifier == 'section-name' AND label == %@", s)).firstMatch
+            let end = Date().addingTimeInterval(8)
+            while Date() < end {
+                if name.exists, abs(name.frame.minX - 16) <= 1 { return }
+                usleep(300_000)
+            }
+            shot("fail-name")
+            XCTFail("\(s) isn't at the left")
         }
         shows("Top stories")
-        let screen = app.windows.firstMatch.frame
-        XCTAssertEqual(name.frame.midX, screen.midX, accuracy: 1)
         XCTAssertGreaterThanOrEqual(min(menu.frame.width, menu.frame.height), 43.5)
         // Far section from the menu, then its neighbour with a swipe.
         choose("TECHNOLOGY", app)
@@ -346,18 +352,17 @@ final class FeatureTests: XCTestCase {
     }
 
     func testFollowedTopicHasItsNews() {
-        let app = launch()
+        // With personalisation off only followed topics fill For you: empty, it offers to add one.
+        let app = launch("-impersonal")
         choose("FORYOU", app)
-        let plus = app.buttons["Add a name or topic"].firstMatch
-        need(plus, app, "plus")
-        plus.tap()
+        let add = app.buttons["Add a topic"].firstMatch
+        need(add, app, "add-topic")
+        XCTAssertFalse(app.buttons["Add a name or topic"].exists)
+        shot("14-foryou-empty")
+        add.tap()
         let field = app.textFields.firstMatch
         need(field, app, "field")
         type("Ankara\n", in: field, app)
-        let word = app.buttons["Ankara"].firstMatch
-        need(word, app, "word")
-        word.tap()
-        XCTAssertTrue(word.isSelected)
         _ = visible("story", app, "news", wait: 60)
         shot("14-following")
     }

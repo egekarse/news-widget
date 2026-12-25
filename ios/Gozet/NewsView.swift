@@ -18,58 +18,32 @@ struct NewsView: View {
     }
 }
 
-/// Menu, logo, the open section's name in the middle of the screen, order and notifications. It stays the same while the list moves.
+/// Menu, logo, order and notifications, low on their line. The row stays the same while the list moves.
 private struct FeedBar: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.accessibilityReduceMotion) private var still
-    @State private var width: CGFloat = 0
-    @State private var name: CGFloat = 0
-    private static let logo: CGFloat = 46
-    /// Room a name keeps from the logo; with this "Son haberler" still leaves the whole logo on an iPhone SE.
-    private static let gap: CGFloat = 7
-    /// The two drawings at the right, up to the screen's edge.
-    private static let tail: CGFloat = 83
-
-    /// A long name leaves only the G.
-    private var letters: Bool { (width - name) / 2 - Self.logo - Logo.width(letters: true) >= Self.gap }
 
     var body: some View {
-        let title = Text(Topic.name(model.section))
-        ZStack {
-            HStack(spacing: 0) {
-                Button { model.menuOpen = true } label: {
-                    Ico("menu").foregroundStyle(Color("Ink")).frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("menu.title"))
-                .accessibilityIdentifier("menu")
-                .padding(.leading, 2.5)
-                Button { model.topTaps += 1 } label: {
-                    Logo(letters: letters).animation(still ? nil : .easeInOut(duration: 0.18), value: letters).touch(0, 10)
-                }
+        HStack(spacing: 0) {
+            Button { model.menuOpen = true } label: {
+                Ico("menu").foregroundStyle(Color("Ink")).frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("menu.title"))
+            .accessibilityIdentifier("menu")
+            .padding(.leading, 2.5)
+            Button { model.topTaps += 1 } label: { Logo(letters: true).touch(0, 10) }
                 .buttonStyle(.plain)
                 .padding(.leading, -0.5)
                 .accessibilityHint(Text("menu.top"))
-                Spacer(minLength: 0)
-            }
-            .accessibilitySortPriority(3)
-            title.typo(17, 24, .semibold).foregroundStyle(Color("Ink")).lineLimit(1)
-                .frame(maxWidth: max(0, width - 2 * (Self.tail + Self.gap)))
-                .background { title.typo(17, 24, .semibold).fixedSize().hidden().onGeometryChange(for: CGFloat.self) { $0.size.width } action: { name = $0 } }
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("section-name")
-                .accessibilitySortPriority(2)
-            HStack(spacing: 0) {
-                SortMenu(tone: Color("Ink"), size: 24)
-                bell
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .accessibilitySortPriority(1)
+            Spacer(minLength: 0)
+            SortMenu(tone: Color("Ink"), size: 24)
+            bell
         }
+        // 7 points under the middle, as Ege chose; the line stays where the other screens have theirs.
+        .offset(y: 7)
         .frame(maxWidth: .infinity, minHeight: 50)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .accessibilityElement(children: .contain)
         .hairline()
+        .zIndex(1)
     }
 
     private var bell: some View {
@@ -92,13 +66,30 @@ private struct FeedBar: View {
     }
 }
 
-/// One section: in Bana Özel the followed words, then the story for the top and the rest.
+/// Under the line: the section's name at the left, the day at the right. They leave with the stories.
+private struct NameRow: View {
+    let topic: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(Topic.name(topic)).typo(16, 22, .semibold).foregroundStyle(Color("Ink")).lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("section-name")
+            Spacer(minLength: 0)
+            // Always whole; a long name is cut before it.
+            Text(Date.now, format: .dateTime.day().month(.wide).weekday(.wide)).typo(13, 18).foregroundStyle(Color("Muted")).fixedSize()
+                .accessibilityIdentifier("section-date")
+        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: 35)
+    }
+}
+
+/// One section: its name and the day, the story for the top, then the rest.
 struct FeedView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var phase
     let topic: String
-    /// The followed word whose stories are shown alone in Bana Özel.
-    @State private var word: String?
 
     private var state: AppModel.FeedState? { model.feeds[topic] }
 
@@ -113,16 +104,9 @@ struct FeedView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    if topic == Topic.forYou { WordsRow(word: $word) }
-                    if topic == Topic.forYou, let word {
-                        StoryResults(id: word, sort: model.settings.sort, empty: "following.none", filter: StoryFilter(model.settings), hero: true) {
-                            try await Feeds.following([word], .turkiye)
-                        }
-                    } else {
-                        content
-                    }
+                    NameRow(topic: topic)
+                    content
                 }
-                .padding(.top, topic == Topic.forYou ? 10 : 14)
                 .padding(.bottom, 16)
                 .id("top")
             }
@@ -158,15 +142,19 @@ struct FeedView: View {
         // Changing sections or outlets in Settings empties the lists while this screen stays up.
         .onChange(of: state == nil) { _, empty in if empty && near { Task { await model.load(topic) } } }
         .onChange(of: phase) { _, p in if p == .active && near { Task { await model.load(topic) } } }
-        .onChange(of: model.settings.followed) { _, list in if let word, !list.contains(word) { self.word = nil } }
         .onChange(of: model.section) { _, now in if now == topic { Task { await model.load(topic) } } }
     }
 
     @ViewBuilder private var content: some View {
         switch state {
         case .stories(let stories) where stories.isEmpty:
-            if topic == Topic.forYou && !model.settings.personalize && model.settings.followed.isEmpty {
-                EmptyNote(icon: "tag", title: "foryou.empty", detail: "foryou.empty_detail")
+            if topic == Topic.forYou && !model.settings.personalize {
+                // Only followed words fill it now, and a word can be added from here.
+                if model.settings.followed.isEmpty {
+                    EmptyNote(icon: "tag", title: "foryou.empty", detail: "foryou.empty_detail", button: "foryou.add") { model.sheet = .follow(nil) }
+                } else {
+                    EmptyNote(icon: "tag", title: "foryou.none", button: "foryou.add") { model.sheet = .follow(nil) }
+                }
             } else {
                 EmptyNote(icon: "eyeoff", title: "feed.hidden", detail: "feed.hidden.detail")
             }
@@ -195,45 +183,6 @@ struct StoryList: View {
                     RowLine()
                 }
                 .id(story.id)
-            }
-        }
-    }
-}
-
-/// The followed words over Bana Özel. They move with the list.
-private struct WordsRow: View {
-    @EnvironmentObject private var model: AppModel
-    @Binding var word: String?
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                Button { model.sheet = .follow(nil) } label: {
-                    Ico("add", 22).foregroundStyle(Color("OnSelected"))
-                        .frame(width: 36, height: 32)
-                        .background(Color("Selected"), in: Capsule())
-                        .touch(4, 6)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("words.add"))
-                if model.settings.followed.isEmpty {
-                    Text("foryou.follow_hint").typo(13, 20).foregroundStyle(Color("Muted")).fixedSize()
-                }
-                ForEach(model.settings.followed, id: \.self) { w in
-                    Pill(title: w, on: word == w) { word = word == w ? nil : w }
-                }
-            }
-            .padding(.leading, 16)
-            .padding(.trailing, 28)
-            // The pills' areas to touch reach over their edges.
-            .padding(.vertical, 6)
-        }
-        .padding(.vertical, -6)
-        .padding(.bottom, 12)
-        .mask(alignment: .leading) {
-            HStack(spacing: 0) {
-                Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 28)
             }
         }
     }

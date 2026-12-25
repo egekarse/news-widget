@@ -33,6 +33,7 @@ ortak() {
   launch "${TR[@]}" "${D[@]}" -sidemenu; shot "ortak-menu-$1" 9
   launch "${TR[@]}" "${D[@]}" -sidemenu -menuend; shot "ortak-menuson-$1" 9
   launch "${TR[@]}" "${D[@]}" -topic LATEST; shot "ortak-son-$1" 9
+  launch "${TR[@]}" "${D[@]}" -topic FORYOU -impersonal; shot "ortak-banaozelbos-$1" 9
   launch "${TR[@]}" "${D[@]}" -reader; shot "ortak-haber-$1" 9
   launch "${TR[@]}" "${D[@]}" -reader -aa; shot "ortak-aa-$1" 11
   launch "${TR[@]}" "${D[@]}" -reader -more; shot "ortak-diger-$1" 11
