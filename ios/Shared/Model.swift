@@ -39,6 +39,8 @@ struct Topic: Hashable, Identifiable {
         return NSLocalizedString(key, comment: "")
     }
 
+    static func name(_ id: String) -> String { of(id)?.label ?? id }
+
     static let forYou = "FORYOU"
     static let top = "TOP"
     static let latest = "LATEST"

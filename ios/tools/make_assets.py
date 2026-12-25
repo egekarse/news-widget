@@ -95,6 +95,7 @@ def line(path, width=1.8):
 ICONS = {
     "More": UP, "MoreFilled": UP_FILLED,
     "Less": f'<g transform="rotate(180 12 12)">{UP}</g>', "LessFilled": f'<g transform="rotate(180 12 12)">{UP_FILLED}</g>',
+    "ic_menu": line("M3.5,6.5H20.5M3.5,12H20.5M3.5,17.5H20.5"),
     "ic_sort": line("M3.5,6.5H20.5M3.5,12H14.5M3.5,17.5H8.5"),
     "ic_tag": line("M9.5,4L7.5,20M16.5,4L14.5,20M4.5,9H20.5M3.5,15H19.5"),
     "ic_eyeoff": line("M4,4L20,20M10,5.7Q17.5,4.4 21.5,12Q20.4,14 18.9,15.4M6.4,7.3Q4,9 2.5,12Q6.5,19 13,18.4Q14.7,18.2 16.1,17.5M9.7,10.2A3,3 0,0 0,14 14.3"),

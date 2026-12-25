@@ -60,6 +60,8 @@ final class AppModel: ObservableObject {
         didSet { if case .story? = path.last { readerOpen = true } else { readerOpen = false } }
     }
     @Published var sheet: AppSheet?
+    /// The feed's side menu.
+    @Published var menuOpen = false
     @Published var saved: [Article] = LocalFiles.saved
     /// What Bana Özel learned. Only on the phone.
     @Published private(set) var interests = LocalFiles.interests
@@ -121,6 +123,7 @@ final class AppModel: ObservableObject {
                                             ("-notices", .notices), ("-widget", .settings(.widgetPreview))]
             path = pages.filter { args.contains($0.0) }.map(\.1)
             if args.contains("-follow") { sheet = .follow(nil) }
+            if args.contains("s:aviation") { s.topics.append("s:aviation") }
             if args.contains("-search") { tab = .search }
             if args.contains("-black") { s.theme = .black }
             // -check runs a real background pass for followed words, also at night.
@@ -144,6 +147,13 @@ final class AppModel: ObservableObject {
         #else
         false
         #endif
+    }
+
+    /// A section chosen in the menu, from the top of its list.
+    func show(section id: String) {
+        menuOpen = false
+        section = id
+        topTaps += 1
     }
 
     /// The screens of the menu, in order: Bana Özel, Gündem, Son haberler, then the reader's sections.
@@ -514,6 +524,7 @@ final class AppModel: ObservableObject {
         let args = ProcessInfo.processInfo.arguments
         func after(_ n: String) -> String? { args.firstIndex(of: n).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
         if let t = after("-topic") { section = t }
+        if args.contains("-sidemenu") { menuOpen = true }
         if let name = after("-outlet"),
            let p = (PUBLISHERS.values.flatMap { $0 } + TRADE_FEEDS.values.flatMap { $0 }).first(where: { $0.name == name }),
            let a = try? await Feeds.publisher(p).first {

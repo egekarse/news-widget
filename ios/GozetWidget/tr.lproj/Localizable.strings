@@ -42,6 +42,10 @@
 "legal.request" = "Başvuru formu";
 "legal.terms" = "Kullanım koşulları";
 "licenses.feeds" = "Haber başlıkları ve metinleri yayıncılarına aittir. Gözet, yayıncıların herkese açık akışlarını ve sayfalarını gösterir; ücretli içeriği açmaz.";
+"menu.edit" = "Kategorileri düzenle";
+"menu.sort" = "Sıralama";
+"menu.title" = "Menü";
+"menu.top" = "Listeyi başa alır";
 "notices.clear" = "Bildirim geçmişini temizle";
 "notices.empty" = "Henüz bildirim yok";
 "notices.empty_detail" = "Son dakika, takip ettiğin konular ve Günün Özeti geldikçe burada birikir.";

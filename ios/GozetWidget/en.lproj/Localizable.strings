@@ -42,6 +42,10 @@
 "legal.request" = "Data request form";
 "legal.terms" = "Terms of use";
 "licenses.feeds" = "Headlines and articles belong to their publishers. Gözet shows publishers' public feeds and pages and never unlocks paid content.";
+"menu.edit" = "Edit categories";
+"menu.sort" = "Order";
+"menu.title" = "Menu";
+"menu.top" = "Goes to the top of the list";
 "notices.clear" = "Clear notification history";
 "notices.empty" = "No notifications yet";
 "notices.empty_detail" = "Breaking news, topics you follow and Gözet Daily will collect here.";

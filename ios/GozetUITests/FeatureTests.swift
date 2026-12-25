@@ -180,6 +180,61 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Hidden sources"].waitForNonExistence(timeout: 5))
     }
 
+    /// Opens the feed's menu and takes a section from it.
+    private func choose(_ id: String, _ app: XCUIApplication) {
+        need(app.buttons["menu"].firstMatch, app, "menu", wait: 60)
+        app.buttons["menu"].firstMatch.tap()
+        let row = app.buttons["section-" + id].firstMatch
+        need(row, app, "section-" + id)
+        row.tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5), "the menu is still open")
+    }
+
+    /// Ege, Dec 25: a menu at the left, the open section's name alone in the middle; swiping still changes sections.
+    func testMenuAndSwipesChangeTheSection() {
+        let app = launch("-store")
+        let name = app.staticTexts["section-name"].firstMatch, menu = app.buttons["menu"].firstMatch
+        need(name, app, "section-name", wait: 60)
+        func shows(_ s: String) {
+            if !name.wait(for: \.label, toEqual: s, timeout: 8) { shot("fail-name-" + s); XCTFail("\(name.label), not \(s)") }
+        }
+        shows("Top stories")
+        let screen = app.windows.firstMatch.frame
+        XCTAssertEqual(name.frame.midX, screen.midX, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(min(menu.frame.width, menu.frame.height), 43.5)
+        // Far section from the menu, then its neighbour with a swipe.
+        choose("TECHNOLOGY", app)
+        shows("Technology")
+        need(app.buttons["story"].firstMatch, app, "technology-stories", wait: 40)
+        app.swipeRight()
+        shows("Politics")
+        // Closing without choosing: a tap beside the menu, a pull to the left that starts on a row.
+        let rows = app.buttons["section-LATEST"].firstMatch
+        menu.tap()
+        need(rows, app, "menu-open")
+        XCTAssertTrue(app.buttons["section-s:politics"].firstMatch.isSelected)
+        shot("25-menu")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
+        XCTAssertTrue(rows.waitForNonExistence(timeout: 5), "a tap beside it left the menu open")
+        menu.tap()
+        need(rows, app, "menu-again")
+        rows.press(forDuration: 0.05, thenDragTo: rows.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: -10, dy: 0)))
+        XCTAssertTrue(rows.waitForNonExistence(timeout: 5), "the pull left the menu open")
+        shows("Politics")
+        // Order and editing.
+        menu.tap()
+        need(app.buttons["sort"].firstMatch, app, "menu-sort")
+        app.buttons["sort"].firstMatch.tap()
+        need(app.buttons["Newest first"].firstMatch, app, "orders")
+        app.buttons["Newest first"].firstMatch.tap()
+        need(app.buttons["menu-edit"].firstMatch, app, "menu-edit")
+        shot("25-menu-sorted")
+        app.buttons["menu-edit"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["page-title"].firstMatch.waitForExistence(timeout: 5))
+        back(app)
+        shows("Politics")
+    }
+
     /// The two buttons of a card meet in its middle: each half does its own thing, up to the edges.
     func testCardButtonsShareTheStrip() {
         let app = launch("-store")
@@ -290,8 +345,7 @@ final class FeatureTests: XCTestCase {
 
     func testFollowedTopicHasItsNews() {
         let app = launch()
-        need(app.buttons["For you"].firstMatch, app, "for-you")
-        app.buttons["For you"].firstMatch.tap()
+        choose("FORYOU", app)
         let plus = app.buttons["Add a name or topic"].firstMatch
         need(plus, app, "plus")
         plus.tap()

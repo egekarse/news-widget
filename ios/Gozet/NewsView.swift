@@ -1,26 +1,14 @@
 import SwiftUI
 
-/// Akış: the sections in one top row with the logo, and a page for each.
+/// Akış: a page for each section; the menu or a swipe changes it.
 struct NewsView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.accessibilityReduceMotion) private var still
-    /// Sections whose list has moved away from its top.
-    @State private var scrolled: Set<String> = []
-    @State private var barMoved = false
-
-    private var folded: Bool { barMoved || scrolled.contains(model.section) }
 
     var body: some View {
         VStack(spacing: 0) {
-            TopicBar(screens: model.screens, selection: $model.section, folded: folded, moved: $barMoved)
-                .animation(still ? nil : .easeInOut(duration: 0.18), value: folded)
+            FeedBar()
             TabView(selection: $model.section) {
-                ForEach(model.screens, id: \.self) { topic in
-                    FeedView(topic: topic) { away in
-                        if away { scrolled.insert(topic) } else { scrolled.remove(topic) }
-                    }
-                    .tag(topic)
-                }
+                ForEach(model.screens, id: \.self) { topic in FeedView(topic: topic).tag(topic) }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
         }
@@ -30,89 +18,78 @@ struct NewsView: View {
     }
 }
 
-private struct BarOffset: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value += nextValue() }
-}
-
-/// Logo and sections on one line. While reading the logo folds to its G and the sections move closer.
-struct TopicBar: View {
+/// Menu, logo, the open section's name in the middle of the screen, notifications. It stays the same while the list moves.
+private struct FeedBar: View {
     @EnvironmentObject private var model: AppModel
-    let screens: [String]
-    @Binding var selection: String
-    let folded: Bool
-    @Binding var moved: Bool
-    @ScaledMetric(relativeTo: .body) private var below = 5.5
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var width: CGFloat = 0
+    @State private var name: CGFloat = 0
+    private static let logo: CGFloat = 46
+    /// Room a name keeps from the logo.
+    private static let gap: CGFloat = 12
+
+    /// A long name leaves only the G.
+    private var letters: Bool { (width - name) / 2 - Self.logo - Logo.width(letters: true) >= Self.gap }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            // The logo stands on the sections' own text line: 10 points of room under them and what is below the letters.
-            Logo(letters: !folded).padding(.bottom, 10 + below - 0.6)
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .bottom, spacing: 20) {
-                        ForEach(screens, id: \.self) { id in tab(id).id(id) }
-                        Button { model.path.append(.settings(.categories)) } label: { label("feed.edit", on: false) }
-                            .buttonStyle(.plain)
-                    }
-                    .padding(.leading, 10)
-                    .padding(.trailing, 28)
-                    .background(GeometryReader { g in
-                        Color.clear.preference(key: BarOffset.self, value: g.frame(in: .named("topics")).minX)
-                    })
+        let title = Text(Topic.name(model.section))
+        ZStack {
+            HStack(spacing: 0) {
+                Button { model.menuOpen = true } label: {
+                    Ico("menu").foregroundStyle(Color("Ink")).frame(width: 44, height: 44).contentShape(Rectangle())
                 }
-                .coordinateSpace(name: "topics")
-                .onPreferenceChange(BarOffset.self) { x in
-                    let now = moved ? x < -2 : x < -10
-                    if now != moved { moved = now }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("menu.title"))
+                .accessibilityIdentifier("menu")
+                .padding(.leading, 2.5)
+                Button { model.topTaps += 1 } label: {
+                    Logo(letters: letters).animation(still ? nil : .easeInOut(duration: 0.18), value: letters).touch(0, 10)
                 }
-                .onChange(of: selection, initial: true) { _, id in withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .center) } }
+                .buttonStyle(.plain)
+                .padding(.leading, -0.5)
+                .accessibilityHint(Text("menu.top"))
+                Spacer(minLength: 0)
             }
-            .mask(alignment: .leading) {
-                HStack(spacing: 0) {
-                    LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 10)
-                    Color.black
-                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 28)
-                }
-            }
+            .accessibilitySortPriority(3)
+            title.typo(17, 24, .semibold).foregroundStyle(Color("Ink")).lineLimit(1)
+                .frame(maxWidth: max(0, width - 2 * (Self.logo + Logo.width(letters: false) + Self.gap)))
+                .background { title.typo(17, 24, .semibold).fixedSize().hidden().onGeometryChange(for: CGFloat.self) { $0.size.width } action: { name = $0 } }
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("section-name")
+                .accessibilitySortPriority(2)
+            bell.frame(maxWidth: .infinity, alignment: .trailing).accessibilitySortPriority(1)
         }
-        .padding(.leading, 16)
-        .frame(minHeight: 50, alignment: .bottom)
+        .frame(maxWidth: .infinity, minHeight: 50)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .accessibilityElement(children: .contain)
         .hairline()
     }
 
-    private func tab(_ id: String) -> some View {
-        Button {
-            if selection == id { model.topTaps += 1 } else { withAnimation(.easeOut(duration: 0.2)) { selection = id } }
-        } label: { label(LocalizedStringKey(Topic.of(id)?.label ?? id), on: selection == id) }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(selection == id ? .isSelected : [])
-    }
-
-    private func label(_ text: LocalizedStringKey, on: Bool) -> some View {
-        Text(text)
-            .typo(15.5, 22, on ? .semibold : .medium)
-            .foregroundStyle(on ? Color("Ink") : Color("Muted"))
-            .fixedSize()
-            .padding(.top, 18)
-            .padding(.bottom, 10)
-            .overlay(alignment: .bottom) { if on { Capsule().fill(Color("AccentColor")).frame(height: 3).padding(.bottom, 1) } }
-            .contentShape(Rectangle())
+    private var bell: some View {
+        Button { model.path.append(.notices) } label: {
+            Ico("bell", 23).foregroundStyle(Color("Ink"))
+                .overlay(alignment: .topTrailing) {
+                    if model.hasNewNotices {
+                        // Cut out of the bell by a ring in the page's colour.
+                        Circle().fill(Color("Brand")).frame(width: 7, height: 7).padding(1.5).background(PageFill(), in: Circle()).offset(x: 0.5, y: -1)
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, 5.5)
+        .accessibilityLabel(Text("notices.title"))
+        .accessibilityValue(Text(model.hasNewNotices ? LocalizedStringKey("notices.new") : ""))
+        .accessibilityIdentifier("bell")
     }
 }
 
-private struct ListOffset: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value += nextValue() }
-}
-
-/// One section: the date row (or the followed words), the story for the top, then the rest.
+/// One section: in Bana Özel the followed words, then the story for the top and the rest.
 struct FeedView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var phase
     let topic: String
-    /// Tells the top row whether the list has moved more than 24 points.
-    let moved: (Bool) -> Void
     /// The followed word whose stories are shown alone in Bana Özel.
     @State private var word: String?
 
@@ -129,7 +106,7 @@ struct FeedView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    DateRow(topic: topic, word: $word).id("top")
+                    if topic == Topic.forYou { WordsRow(word: $word) }
                     if topic == Topic.forYou, let word {
                         StoryResults(id: word, sort: model.settings.sort, empty: "following.none", filter: StoryFilter(model.settings), hero: true) {
                             try await Feeds.following([word], .turkiye)
@@ -138,20 +115,17 @@ struct FeedView: View {
                         content
                     }
                 }
+                .padding(.top, topic == Topic.forYou ? 10 : 14)
                 .padding(.bottom, 16)
-                .background(GeometryReader { g in
-                    Color.clear.preference(key: ListOffset.self, value: g.frame(in: .named("list")).minY)
-                })
+                .id("top")
             }
-            .coordinateSpace(name: "list")
-            .onPreferenceChange(ListOffset.self) { y in moved(y < -24) }
             .refreshable { await model.load(topic, force: true) }
             .onChange(of: model.topTaps) { _, _ in
                 if model.tab == .news, model.section == topic { withAnimation { proxy.scrollTo("top", anchor: .top) } }
             }
             #if DEBUG
             .task(id: state != nil) {
-                // -scroll moves the list, for the picture with the folded logo.
+                // -scroll moves the list, for a picture.
                 guard ProcessInfo.processInfo.arguments.contains("-scroll"), topic == model.section else { return }
                 for _ in 0..<40 {
                     try? await Task.sleep(for: .milliseconds(500))
@@ -219,50 +193,19 @@ struct StoryList: View {
     }
 }
 
-/// The day at the left, in Bana Özel the followed words; order and notifications at the right.
-private struct DateRow: View {
+/// The followed words over Bana Özel. They move with the list.
+private struct WordsRow: View {
     @EnvironmentObject private var model: AppModel
-    let topic: String
     @Binding var word: String?
 
     var body: some View {
-        HStack(spacing: 0) {
-            if topic == Topic.forYou {
-                words
-            } else {
-                Text(Date.now, format: .dateTime.day().month(.wide).weekday(.wide))
-                    .typo(13, 20, .medium).foregroundStyle(Color("Muted")).padding(.leading, 16)
-                Spacer(minLength: 8)
-            }
-            SortMenu().padding(.trailing, 7)
-            Button { model.path.append(.notices) } label: {
-                Ico("bell").foregroundStyle(Color("Muted"))
-                    .overlay(alignment: .topTrailing) {
-                        if model.hasNewNotices {
-                            // Cut out of the bell by a ring in the page's colour.
-                            Circle().fill(Color("Brand")).frame(width: 8, height: 8).padding(1.5).background(PageFill(), in: Circle()).offset(x: 1.5, y: -1.5)
-                        }
-                    }
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("notices.title"))
-            .accessibilityValue(Text(model.hasNewNotices ? LocalizedStringKey("notices.new") : ""))
-            .accessibilityIdentifier("bell")
-        }
-        .padding(.trailing, 6)
-        .frame(minHeight: topic == Topic.forYou ? 56 : 46)
-    }
-
-    private var words: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button { model.sheet = .follow(nil) } label: {
                     Ico("add", 22).foregroundStyle(Color("OnSelected"))
-                        .frame(width: 40, height: 36)
+                        .frame(width: 36, height: 32)
                         .background(Color("Selected"), in: Capsule())
-                        .touch(2, 4)
+                        .touch(4, 6)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("words.add"))
@@ -274,39 +217,60 @@ private struct DateRow: View {
                 }
             }
             .padding(.leading, 16)
-            .padding(.trailing, 24)
+            .padding(.trailing, 28)
+            // The pills' areas to touch reach over their edges.
+            .padding(.vertical, 6)
         }
+        .padding(.vertical, -6)
+        .padding(.bottom, 12)
         .mask(alignment: .leading) {
             HStack(spacing: 0) {
                 Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 24)
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 28)
             }
         }
     }
 }
 
-/// The order of the lists; in the accent's tone when it isn't the usual one.
-struct SortMenu: View {
+/// The order of the lists: the system's small menu. Without a label of its own it is the drawing, in the accent's tone when the
+/// order isn't the usual one.
+struct SortMenu<Label: View>: View {
     @EnvironmentObject private var model: AppModel
     /// Search keeps its own order while it is open.
     var order: Binding<SearchSort>?
+    let label: Label
+
+    init(order: Binding<SearchSort>? = nil, @ViewBuilder label: () -> Label) {
+        self.order = order
+        self.label = label()
+    }
+
+    static func name(_ s: SearchSort) -> LocalizedStringKey {
+        switch s {
+        case .relevant: "sort.top"
+        case .popular: "search.sort.popular"
+        case .recent: "search.sort.recent"
+        }
+    }
 
     var body: some View {
-        let value = order ?? $model.settings.sort
         Menu {
-            Picker("search.sort", selection: value) {
+            Picker("search.sort", selection: order ?? $model.settings.sort) {
                 Text(order == nil ? LocalizedStringKey("sort.top") : LocalizedStringKey("search.sort.relevant")).tag(SearchSort.relevant)
                 Text("search.sort.popular").tag(SearchSort.popular)
                 Text("search.sort.recent").tag(SearchSort.recent)
             }
-        } label: {
-            Ico("sort", 22)
-                .foregroundStyle(value.wrappedValue == .relevant ? Color("Muted") : Color("AccentColor"))
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
+        } label: { label }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("search.sort"))
         .accessibilityIdentifier("sort")
+    }
+}
+
+/// The button for it in Ara.
+struct SortIcon: View {
+    let on: Bool
+    var body: some View {
+        Ico("sort", 22).foregroundStyle(on ? Color("AccentColor") : Color("Muted")).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 }

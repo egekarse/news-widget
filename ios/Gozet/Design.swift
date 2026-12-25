@@ -95,11 +95,13 @@ struct RowLine: View {
 struct Logo: View {
     var letters = false
 
+    static func width(letters: Bool) -> CGFloat { letters ? 81.2 : 24.2 }
+
     var body: some View {
         HStack(spacing: 0) {
-            Image("LogoG").resizable().frame(width: 23.2, height: 23)
-            Image("LogoLetters").resizable().frame(width: 54.6, height: 23)
-                .frame(width: letters ? 54.6 : 0, alignment: .leading)
+            Image("LogoG").resizable().frame(width: 24.2, height: 24)
+            Image("LogoLetters").resizable().frame(width: 57, height: 24)
+                .frame(width: letters ? 57 : 0, alignment: .leading)
                 .clipped()
                 .opacity(letters ? 1 : 0)
         }
@@ -214,9 +216,9 @@ struct Pill: View {
                 .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
                 .lineLimit(1)
                 .padding(.horizontal, 13)
-                .frame(minHeight: 36)
+                .frame(minHeight: 32)
                 .background(on ? Color("Selected") : Color("Card"), in: Capsule())
-                .touch(0, 4)
+                .touch(0, 6)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

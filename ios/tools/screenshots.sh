@@ -30,6 +30,7 @@ ortak() {
   launch "${TR[@]}" "${D[@]}" -menu; shot "ortak-satirmenu-$1" 9
   launch "${TR[@]}" "${D[@]}" -outlets; shot "ortak-kaynaklar-$1" 9
   launch "${TR[@]}" "${D[@]}" -topic FORYOU; shot "ortak-banaozel-$1" 9
+  launch "${TR[@]}" "${D[@]}" -sidemenu; shot "ortak-menu-$1" 9
   launch "${TR[@]}" "${D[@]}" -reader; shot "ortak-haber-$1" 9
   launch "${TR[@]}" "${D[@]}" -reader -aa; shot "ortak-aa-$1" 11
   launch "${TR[@]}" "${D[@]}" -reader -more; shot "ortak-diger-$1" 11
@@ -37,7 +38,7 @@ ortak() {
   launch "${TR[@]}" "${D[@]}" -tab-saved; shot "ortak-kayitlar-$1" 7
   launch "${TR[@]}" "${D[@]}" -settings; shot "ortak-ayarlar-$1" 6
   launch "${TR[@]}" "${D[@]}" -notices; shot "ortak-bildirimler-$1" 7
-  launch "${TR[@]}" "${D[@]}" -hard; shot "ortak-sinama-$1" 9
+  launch "${TR[@]}" "${D[@]}" -hard -topic s:aviation; shot "ortak-sinama-$1" 9
   launch "${TR[@]}" "${D[@]}" -follow; shot "ortak-takip-$1" 7
   for p in kaynaklar:-sources bildirimler:-notifications kategoriler:-categories kelimeler:-words tema:-theme yazi:-textsize hakkinda:-about; do
     launch "${TR[@]}" "${D[@]}" -followed "${p#*:}"; shot "ortak-ayar-${p%%:*}-$1" 5

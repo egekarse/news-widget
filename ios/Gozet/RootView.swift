@@ -28,6 +28,7 @@ struct RootView: View {
             .navigationDestination(for: Route.self, destination: page)
         }
         .tint(Color("AccentColor"))
+        .overlay { SideMenuHost() }
         .overlay(alignment: .bottom) {
             if let notice = model.notice {
                 Text(notice)
