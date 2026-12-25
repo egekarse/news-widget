@@ -194,7 +194,11 @@ final class FeatureTests: XCTestCase {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
             XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
             XCTAssertEqual(save.label, "Save")
+            shot("trace-\(i)-before")
             save.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.06)).tap()
+            sleep(1)
+            shot("trace-\(i)-after")
+            try? app.debugDescription.write(toFile: "/tmp/shots/trace-\(i).txt", atomically: true, encoding: .utf8)
             if !save.wait(for: \.label, toEqual: "Remove from saved", timeout: 3) {
                 shot("fail-save-\(i)")
                 XCTFail("save \(i) did not take the tap")
