@@ -41,9 +41,9 @@ enum AccountFormat {
         Field(key: "topics", type: "s", get: { s, held in Topics.write(s.settings.topics, held) }, set: { s, v in s.settings.topics = Topics.read(v) }),
         // WALLPAPER is Android's name for following the phone's light and dark.
         choice("theme", \.theme, [(.system, "WALLPAPER"), (.light, "LIGHT"), (.dark, "DARK"), (.black, "BLACK")]),
-        // Both of Android's browsers are the outlet's own page.
-        Field(key: "open_mode", type: "s", get: { s, held in s.settings.openInBrowser ? (held == "BROWSER" ? held : "IN_APP") : "READER" },
-              set: { s, v in s.settings.openInBrowser = v == "IN_APP" || v == "BROWSER" }),
+        choice("open_mode", \.openMode, [(.reader, "READER"), (.inApp, "IN_APP"), (.browser, "BROWSER")]),
+        flag("ad_block", \.adBlock), flag("show_images", \.showImages),
+        Field(key: "feed_density", type: "i", get: { s, _ in String(s.settings.density) }, set: { s, v in s.settings.density = v == "2" ? 2 : 1 }),
         list("muted_words", \.mutedWords), list("alert_words", \.followed), list("muted", \.muted),
         Field(key: "custom_outlets", type: "s", get: { s, _ in s.settings.customOutlets.map { "\($0.region.rawValue)\t\(one($0.name))\t\(one($0.url))" }.joined(separator: "\n") },
               set: { s, v in

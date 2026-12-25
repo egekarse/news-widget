@@ -24,6 +24,9 @@ final class StorySummary: ObservableObject {
         text = got ?? (SummaryText.fits(language, body) ? LocalSummary.of(shown.title, paragraphs) : nil)
         failed = text == nil
     }
+
+    /// There was no text to read.
+    func fail() { failed = true }
 }
 
 struct SummaryBox: View {

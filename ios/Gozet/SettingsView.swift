@@ -9,6 +9,13 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             TitleBar(title: "settings.title")
+                .overlay(alignment: .trailing) {
+                    Button { model.sheet = .settingsSearch } label: { Ico("search").foregroundStyle(Color("Ink")).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                        .buttonStyle(.plain)
+                        .padding(.trailing, 5)
+                        .accessibilityLabel(Text("search_settings"))
+                        .accessibilityIdentifier("search-settings")
+                }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -27,11 +34,12 @@ struct SettingsView: View {
                             SettingsRow(.textSize, "settings.text_size", "",
                                         value: s.textScale == 1 ? NSLocalizedString("size.normal", comment: "") : s.textScale.percent)
                             SettingsRow(.openIn, "settings.open_in", "external",
-                                        detail: s.openInBrowser ? "settings.open_in.browser" : "settings.open_in.reader")
+                                        detail: s.openMode.title)
                             SettingsRow(.voice, "set_audio", "listen", last: true)
                         }
                         RowGroup("settings.app") {
                             SettingsRow(.widget, "settings.widget", "feed", value: Topic.of(s.widgetTopic)?.label ?? "")
+                            if Feedback.available { SettingsRow(.feedback, "feedback_title", "feedback") }
                             SettingsRow(.about, "settings.about", "info", last: true)
                         }
                     }
@@ -100,6 +108,7 @@ struct ThemePage: View {
                     ChoiceRow(title: LocalizedStringKey("theme." + t.rawValue), on: model.settings.theme == t) { model.settings.theme = t }
                 }
             }
+            RowGroup { DensityRows() }
         }
     }
 }
@@ -128,10 +137,9 @@ struct OpenInPage: View {
 
     var body: some View {
         GroupsPage(title: "settings.open_in") {
-            RowGroup {
-                ChoiceRow(title: "settings.open_in.reader", detail: "settings.open_in.reader_detail", on: !model.settings.openInBrowser) { model.settings.openInBrowser = false }
-                GroupLine()
-                ChoiceRow(title: "settings.open_in.browser", detail: "settings.open_in.browser_detail", on: model.settings.openInBrowser) { model.settings.openInBrowser = true }
+            RowGroup { OpenModeRows() }
+            if model.settings.openMode == .inApp {
+                RowGroup(note: "ad_block.footer") { SwitchRow(Text("ad_block"), on: $model.settings.adBlock) }
             }
             RowGroup(note: "ai.footer") {
                 SwitchRow(Text("ai.summaries"), on: $model.settings.aiSummary)
@@ -266,6 +274,8 @@ struct AboutPage: View {
                 }
             }
             RowGroup("settings.about_app") {
+                PageRow(title: Text("revisit_setup")) { model.revisitSetup() }
+                GroupLine()
                 PageRow(title: Text("settings.licenses")) { model.path.append(.settings(.licenses)) }
                 GroupLine()
                 fact("settings.version", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")

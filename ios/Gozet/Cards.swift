@@ -60,12 +60,17 @@ struct StoryCard: View {
     /// Saved stories stay in Gözet also when stories normally open in the browser.
     var here = false
     var choosesTitle = false
+    /// The tour shows this card's bookmark.
+    var first = false
 
     private var lead: Article { story.lead }
     private var chosen: String? { choosesTitle ? model.chosenTitle(lead) : nil }
     private var isRead: Bool { model.read.contains(lead.link) }
     /// Beside very large text a picture would leave a word a line.
-    private var picture: String { textSize.isAccessibilitySize && !hero ? "" : story.picture }
+    private var picture: String {
+        let shown = model.settings.density == 1 && model.settings.showImages
+        return !shown || (textSize.isAccessibilitySize && !hero) ? "" : story.picture
+    }
 
     var body: some View {
         Group {
@@ -132,6 +137,7 @@ struct StoryCard: View {
         return StripButton(icon: saved ? "saved" : "save", tone: saved ? Color("AccentColor") : Color("Muted"), bottom: 11.25) { model.toggleSaved(story) }
             .accessibilityLabel(Text(saved ? LocalizedStringKey("saved.remove") : LocalizedStringKey("saved.save")))
             .accessibilityIdentifier("save")
+            .tourTarget(.save, if: first)
     }
 }
 
@@ -193,7 +199,7 @@ struct OutletLine: View {
             if !article.source.isEmpty {
                 Button { model.openOutlet(article.source) } label: {
                     HStack(spacing: 6) {
-                        OutletBadge(article, size: large ? 18 : 15.5)
+                        OutletBadge(article, size: large ? 18 : 15.5, letter: !large && !model.settings.showImages)
                         small(article.source, .medium).foregroundStyle(Color("AccentColor"))
                     }
                     .touch(4, 9)
@@ -218,14 +224,17 @@ struct OutletLine: View {
 
 /// Grey shapes where the cards will be.
 struct FeedSkeleton: View {
+    @EnvironmentObject private var model: AppModel
+    private var pictures: Bool { model.settings.density == 1 && model.settings.showImages }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            RoundedRectangle(cornerRadius: 16).aspectRatio(328 / 178, contentMode: .fit).padding(.horizontal, 16)
+            if pictures { RoundedRectangle(cornerRadius: 16).aspectRatio(328 / 178, contentMode: .fit).padding(.horizontal, 16) }
             bars.padding(16)
             ForEach(0..<3, id: \.self) { _ in
                 HStack(spacing: 15) {
                     bars
-                    RoundedRectangle(cornerRadius: 12).frame(width: 87, height: 71)
+                    if pictures { RoundedRectangle(cornerRadius: 12).frame(width: 87, height: 71) }
                 }
                 .padding(.leading, 16)
                 .padding(.trailing, 54)

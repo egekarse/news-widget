@@ -94,9 +94,27 @@ ses() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [set:yeni]: search in Ayarlar, the lists' looks, feedback, where stories open, the browser, the first steps and the tour.
+yeni() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  launch "${TR[@]}" "${D[@]}" -settings; shot "yeni-ayarlar-$1" 7
+  launch "${TR[@]}" "${D[@]}" -find bildirim; shot "yeni-arama-$1" 7
+  launch "${TR[@]}" "${D[@]}" -theme; shot "yeni-tema-$1" 6
+  launch "${TR[@]}" "${D[@]}" -compact; shot "yeni-kompakt-$1" 9
+  launch "${TR[@]}" "${D[@]}" -nopictures; shot "yeni-gorselsiz-$1" 9
+  launch "${TR[@]}" "${D[@]}" -feedback -draft; shot "yeni-oneri-$1" 6
+  launch "${TR[@]}" "${D[@]}" -openin -inapp; shot "yeni-nerede-$1" 6
+  launch "${TR[@]}" "${D[@]}" -site; shot "yeni-tarayici-$1" 16
+  for n in 1 2 3 4; do launch "${TR[@]}" "${D[@]}" -setup -step $n; shot "yeni-ilk$n-$1" 6; done
+  launch "${TR[@]}" "${D[@]}" -tour; shot "yeni-tur-$1" 9
+  xcrun simctl ui "$SIM" appearance light
+}
+
 SETS=${PICK_SETS:-${SETS:-}}
 has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 
+if has yeni; then yeni acik light; yeni koyu dark; fi
 if has ses; then ses acik light; ses koyu dark; fi
 if has bildirim; then bildirim acik light; bildirim koyu dark; fi
 if has hesap; then hesap acik light; hesap koyu dark; fi

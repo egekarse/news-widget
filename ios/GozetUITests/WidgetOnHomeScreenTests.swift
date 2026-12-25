@@ -73,6 +73,10 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'accept'")).firstMatch.tap()
         XCTAssertTrue(start.isEnabled)
         start.tap()
+        // The first steps, then the tour.
+        let next = app.buttons["setup-next"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        for _ in 0..<4 { next.tap() }
         // The permission question may cover the feed; the feed loads behind it.
         XCTAssertTrue(app.buttons["story"].firstMatch.waitForExistence(timeout: 40))
     }

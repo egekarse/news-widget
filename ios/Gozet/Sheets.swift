@@ -94,6 +94,7 @@ private struct Panel: View {
         case .digestTimes: DigestTimesPanel()
         case .player: PlayerPanel()
         case .listenSpeed: ListenSpeedPanel()
+        case .settingsSearch: SettingsSearchPanel()
         }
     }
 }

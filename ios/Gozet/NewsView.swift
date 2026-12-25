@@ -30,6 +30,7 @@ private struct FeedBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("menu.title"))
             .accessibilityIdentifier("menu")
+            .tourTarget(.menu)
             .padding(.leading, 2.5)
             Button { model.topTaps += 1 } label: { Logo(letters: true).offset(y: -1).touch(0, 10) }
                 .buttonStyle(.plain)
@@ -182,7 +183,7 @@ struct StoryList: View {
         LazyVStack(spacing: 0) {
             ForEach(Array(stories.enumerated()), id: \.element.id) { i, story in
                 VStack(spacing: 0) {
-                    StoryCard(story: story, hero: hero && i == 0, here: here, choosesTitle: choosesTitles && i < 5)
+                    StoryCard(story: story, hero: hero && i == 0, here: here, choosesTitle: choosesTitles && i < 5, first: hero && i == 0)
                     RowLine()
                 }
                 .id(story.id)

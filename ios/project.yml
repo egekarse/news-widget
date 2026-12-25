@@ -132,6 +132,8 @@ targets:
       - path: Gozet/SummaryText.swift
       - path: Gozet/AccountSync.swift
       - path: Gozet/TurkishText.swift
+      - path: Gozet/AdBlockRules.swift
+      - path: Gozet/FeedbackSend.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet.tests

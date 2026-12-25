@@ -10,12 +10,17 @@ struct GozetApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if model.settings.hasAccepted {
+                if model.settings.hasAccepted && (!model.settings.onboarded || model.setupAgain) {
+                    SetupView()
+                } else if model.settings.hasAccepted {
                     RootView()
                         .task {
-                            if !AppModel.demo { await Alerts.requestPermission() }
+                            let s = model.settings
+                            if !AppModel.demo, s.breaking || s.digest || s.highlights { await Alerts.requestPermission() }
                             Alerts.schedule()
                             model.resume()
+                            // Once iOS's own question is answered.
+                            if model.tourWaits { model.tourWaits = false; model.tour = .menu }
                         }
                 } else {
                     WelcomeView()

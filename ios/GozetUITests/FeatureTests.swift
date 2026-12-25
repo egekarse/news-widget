@@ -396,6 +396,90 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(frequency.waitForNonExistence(timeout: 5))
     }
 
+    /// Every word is looked for in the names of pages and settings; the page opens.
+    func testSearchInSettings() {
+        let app = launch("-store", "-settings")
+        app.buttons["search-settings"].firstMatch.tap()
+        let field = app.textFields["settings-search"].firstMatch
+        need(field, app, "settings-field")
+        type("ad free zzz", in: field, app)
+        need(app.staticTexts["No matching settings."].firstMatch, app, "no-settings")
+        app.buttons["Clear search"].firstMatch.tap()
+        type("sıte ads", in: field, app)
+        let hit = app.buttons["settings-hit"].firstMatch
+        need(hit, app, "settings-hit")
+        shot("arama-ayar")
+        hit.tap()
+        need(app.staticTexts["Open stories in"].firstMatch, app, "settings-page")
+    }
+
+    /// The first try is lost: the message stays, and the second one goes.
+    func testFeedbackKeepsAMessageUntilItIsSent() {
+        let app = launch("-store", "-feedback")
+        let text = app.descendants(matching: .any)["feedback-text"].firstMatch, send = app.buttons["feedback-send"].firstMatch
+        need(text, app, "feedback")
+        if app.buttons["Delete draft"].firstMatch.exists { app.buttons["Delete draft"].firstMatch.tap() }
+        XCTAssertFalse(send.isEnabled)
+        type("hata", in: text, app)
+        send.tap()
+        need(label(app.staticTexts, "BEGINSWITH", "We could not"), app, "feedback-failed")
+        shot("oneri-gitmedi")
+        app.buttons["back"].firstMatch.tap()
+        label(app.buttons, "BEGINSWITH", "Send feedback").tap()
+        need(send, app, "feedback-again")
+        XCTAssertTrue(send.isEnabled, "the draft was lost")
+        send.tap()
+        let sent = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS 'sent' AND enabled == false"), object: send)
+        XCTAssertEqual(XCTWaiter().wait(for: [sent], timeout: 10), .completed, send.label)
+    }
+
+    /// Four steps, then the feed with its three explained places; using the menu and saving go on with the tour.
+    func testFirstStepsAndTheTour() {
+        let app = launch("-store", "-setup")
+        let next = app.buttons["setup-next"].firstMatch, step = app.staticTexts["setup-step"].firstMatch
+        need(next, app, "setup")
+        app.buttons["topic-s:culture"].firstMatch.tap()
+        next.tap()
+        XCTAssertEqual(step.label, "2 / 4")
+        next.tap()
+        app.buttons["Compact"].firstMatch.tap()
+        shot("ilk-okuma")
+        next.tap()
+        app.buttons["setup-back"].firstMatch.tap()
+        XCTAssertEqual(step.label, "3 / 4")
+        next.tap()
+        next.tap()
+        let tour = app.buttons["tour-next"].firstMatch
+        need(tour, app, "tour", wait: 30)
+        shot("tur-menu")
+        app.buttons["menu"].firstMatch.tap()
+        need(app.buttons["Culture"].firstMatch, app, "chosen-topic")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        need(app.staticTexts["2 / 3"].firstMatch, app, "tour-save")
+        sleep(1)
+        shot("tur-kaydet")
+        visible("save", app, "save").tap()
+        need(app.staticTexts["3 / 3"].firstMatch, app, "tour-library")
+        shot("tur-kayitlar")
+        tour.tap()
+        XCTAssertTrue(tour.waitForNonExistence(timeout: 5))
+        app.buttons["tab-save"].firstMatch.tap()
+        need(app.buttons["story"].firstMatch, app, "saved-story")
+    }
+
+    /// Gözet's own browser: the page's name and address, back to the reader; the lists of the ad blocker are built on the way.
+    func testSiteOpensInGozetsBrowser() {
+        let app = launch("-store", "-site")
+        need(label(app.staticTexts, "CONTAINS", "tr.wikipedia.org"), app, "site-host", wait: 40)
+        need(app.webViews.firstMatch, app, "site-page")
+        need(label(app.staticTexts, "CONTAINS", "Gazete"), app, "site-title", wait: 40)
+        shot("tarayici")
+        // Long enough for the ad blocker's lists; adblock.txt beside the pictures tells the rest.
+        sleep(60)
+        app.buttons["site-reader"].firstMatch.tap()
+        need(app.buttons["reading"].firstMatch, app, "reader-from-site", wait: 30)
+    }
+
     /// The phone's voice reads on after the story is left; the bar and the full player control it.
     func testListeningGoesOnWithThePlayer() {
         let app = launch("-store", "-reader")

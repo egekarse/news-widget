@@ -71,9 +71,12 @@ UI = {
     "settings.app": ("Uygulama", "App"),
     "settings.open_in": ("Haberler nerede açılsın?", "Open stories in"),
     "settings.open_in.reader": ("Gözet okuyucusu", "Gözet reader"),
-    "settings.open_in.browser": ("Tarayıcı", "Browser"),
     "settings.open_in.reader_detail": ("Haberin metni sade bir sayfada açılır.", "The article's text on a clean page."),
-    "settings.open_in.browser_detail": ("Haber yayıncının kendi sitesinde açılır.", "The story on the publisher's own site."),
+    "settings.open_in.in_app_detail": ("Haber yayıncının kendi sitesinde, Gözet'in içinde açılır.", "The publisher's own site, inside Gözet."),
+    "settings.open_in.browser_detail": ("Haber iPhone'unda seçili tarayıcıda açılır.", "The browser chosen on your iPhone."),
+    "ad_block.footer": ("EasyList, EasyPrivacy ve AdGuard'ın Türkçe listesi telefonuna iner ve haftada bir yenilenir.", "EasyList, EasyPrivacy and AdGuard's Turkish list are kept on your phone and refreshed every week."),
+    "tour.menu": ("Kategoriler menüde. Akışta sağa sola kaydırarak da geçebilir, menünün altındaki Kategorileri düzenle ile değiştirebilirsin.",
+                  "Categories are in the menu. You can also swipe the feed to change category, and Edit categories in the menu changes them."),
     "settings.personalize": ("Bana Özel okuduklarından öğrensin", "Let For you learn from what you read"),
     "settings.personalize_footer": ("Öğrendikleri yalnızca bu telefonda kalır. Kapatırsan Bana Özel yalnızca takip ettiğin konuları gösterir.", "What it learns stays on this phone. Turned off, For you only shows topics you follow."),
     "settings.history_cleared": ("Okuma geçmişi silindi", "Reading history cleared"),
@@ -241,6 +244,11 @@ AUDIO = set("""reader_listen previous next listen_speed pause resume playback_fa
     voice_title voice_ready voice_download_hint play_sample stop_sample sample_error sample_text voice_size voice_downloading voice_waiting_wifi
     voice_failed voice_not_downloaded voice_download voice_mobile_title voice_mobile_text voice_download_now voice_wait_wifi voice_pending_player
     voice_pending_wifi voice_missing_player set_audio""".split())
+FEATURES = set("""search_settings no_settings search feedback_title feedback_idea feedback_bug feedback_idea_prompt feedback_bug_prompt
+    feedback_privacy feedback_failed feedback_sent feedback_send feedback_sending feedback_clear density balanced compact show_images
+    open_reader open_in_app_browser open_browser ad_block link_unavailable refresh done_legal layout_preview_compact layout_preview_image
+    layout_preview_text welcome_title pick_sources pick_sources_hint pick_style pick_voice pick_voice_hint reading_default topics selected_count
+    start_reading revisit_setup skip_tour tour_save tour_library save_article nav_saved back""".split())
 ACCOUNT = set("""sign_in_google last_synced sign_out delete_account delete account_failed err_network email password sign_in create_account
     forgot_password reset_sent err_weak_password err_wrong_login name password_new password_again err_mismatch err_too_many have_account
     verify_sent verify_needed verify_done verify_not_yet verify_resend google_first_signin google_continue verify_owner delete_google_info
@@ -253,7 +261,7 @@ def android(lang_dir: str) -> dict:
     out = {}
     for s in ET.parse(RES / lang_dir / "strings.xml").getroot().iter("string"):
         name = s.get("name", "")
-        if (re.match(r"^(region_kktc|topic_[a-z]+)$", name) or name in ACCOUNT | NOTIFICATIONS | AUDIO) and s.text:
+        if (re.match(r"^(region_kktc|topic_[a-z]+)$", name) or name in ACCOUNT | NOTIFICATIONS | AUDIO | FEATURES) and s.text:
             # Two values keep their places, as Android writes them.
             text = s.text.replace("\\'", "'")
             out[name] = re.sub(r"%(\d)\$([sd])", lambda m: ("%" + m[1] + "$" if "%2$" in text else "%") + ("@" if m[2] == "s" else "d"), text).replace("%s", "%@")

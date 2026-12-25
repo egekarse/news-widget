@@ -5,21 +5,9 @@ struct SourcesView: View {
     @EnvironmentObject private var model: AppModel
     @State private var query = ""
 
-    private var general: [String] { names(Feeds.outlets(.turkiye)) }
+    private var sectors: [Topic] { OutletLists.sectors(model.settings) }
 
-    private var sectors: [Topic] {
-        let list = Topic.presets.filter { TRADE_FEEDS[$0.id] != nil }
-        return list.filter { model.settings.topics.contains($0.id) } + list.filter { !model.settings.topics.contains($0.id) }
-    }
-
-    private func outlets(_ t: Topic) -> [String] {
-        let list = (TRADE_FEEDS[t.id] ?? []) + (t.id == Topic.world && model.settings.internationalWorld ? Feeds.outlets(.world) : [])
-        return names(list)
-    }
-
-    private func names(_ list: [Publisher]) -> [String] {
-        Set(list.map(\.name)).sorted { Gundem.outletQuery($0) < Gundem.outletQuery($1) }
-    }
+    private func names(_ list: [Publisher]) -> [String] { OutletLists.names(list) }
 
     private var matches: [String] {
         let q = Gundem.outletQuery(query)
@@ -63,7 +51,7 @@ struct SourcesView: View {
                     .padding(.top, 16)
                 }
                 RowGroup(note: "sources.footer") {
-                    OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: general)
+                    OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: OutletLists.general)
                     if model.settings.topics.contains(Topic.kktc), let t = Topic.of(Topic.kktc) {
                         GroupLine()
                         OutletGroup(title: t.label, names: names(Feeds.outlets(.kktc)))
@@ -72,7 +60,7 @@ struct SourcesView: View {
                 RowGroup("sources.sectors") {
                     ForEach(sectors) { t in
                         if t.id != sectors.first?.id { GroupLine() }
-                        OutletGroup(title: t.label, names: outlets(t))
+                        OutletGroup(title: t.label, names: OutletLists.outlets(t, model.settings))
                     }
                     GroupLine()
                     SwitchRow(Text("settings.world_international"), on: $model.settings.internationalWorld)
@@ -93,6 +81,25 @@ struct SourcesView: View {
     }
 }
 
+/// The outlets by category, for Kaynaklar and the first steps.
+enum OutletLists {
+    static var general: [String] { names(Feeds.outlets(.turkiye)) }
+
+    /// The reader's own categories first.
+    static func sectors(_ s: AppSettings) -> [Topic] {
+        let list = Topic.presets.filter { TRADE_FEEDS[$0.id] != nil }
+        return list.filter { s.topics.contains($0.id) } + list.filter { !s.topics.contains($0.id) }
+    }
+
+    static func outlets(_ t: Topic, _ s: AppSettings) -> [String] {
+        names((TRADE_FEEDS[t.id] ?? []) + (t.id == Topic.world && s.internationalWorld ? Feeds.outlets(.world) : []))
+    }
+
+    static func names(_ list: [Publisher]) -> [String] {
+        Set(list.map(\.name)).sorted { Gundem.outletQuery($0) < Gundem.outletQuery($1) }
+    }
+}
+
 private struct OutletToggles: View {
     @EnvironmentObject private var model: AppModel
     let names: [String]
@@ -108,11 +115,11 @@ private struct OutletToggles: View {
 }
 
 /// A category's outlets, which open under its row.
-private struct OutletGroup: View {
+struct OutletGroup: View {
     @EnvironmentObject private var model: AppModel
     let title: String
     let names: [String]
-    @State private var open = false
+    @State var open = false
 
     var body: some View {
         VStack(spacing: 0) {

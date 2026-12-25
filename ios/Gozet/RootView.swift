@@ -45,6 +45,7 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: model.notice)
+        .overlay { TourHost() }
         .overlay { PanelHost() }
         .onChange(of: model.notice) { _, n in if let n { AccessibilityNotification.Announcement(n).post() } }
         .onChange(of: model.tab, initial: true) { _, t in visited.insert(t) }
@@ -73,6 +74,7 @@ struct RootView: View {
         case .outlet(let name): OutletView(name: name)
         case .notices: NoticesView()
         case .settings(let p): p.view
+        case .site(let s, let link): SiteView(story: s, link: link)
         }
     }
 }
@@ -84,7 +86,10 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
         interactivePopGestureRecognizer?.delegate = self
     }
 
-    public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool { viewControllers.count > 1 }
+    public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        // In Gözet's browser the swipe goes back through the site's own pages first.
+        viewControllers.count > 1 && !(SitePage.front?.canGoBack ?? false)
+    }
 }
 
 /// Four equal cells on a flat bar. Tapping the open tab again takes its list to the top.
@@ -120,6 +125,7 @@ struct BottomBar: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .accessibilityIdentifier("tab-" + icon)
+                .tourTarget(.library, if: tab == .saved)
                 .accessibilityShowsLargeContentViewer { Label { Text(name) } icon: { Image("ic_" + icon) } }
             }
         }
@@ -132,7 +138,7 @@ struct BottomBar: View {
 
 /// Pages under Ayarlar and the ones other screens open straight away.
 enum SettingsPage: Hashable {
-    case categories, sources, notifications, voice, followed, hidden, theme, textSize, openIn, widget, about, licenses, account
+    case categories, sources, notifications, voice, followed, hidden, theme, textSize, openIn, widget, about, licenses, account, feedback
     case legal(String)
     #if DEBUG
     case widgetPreview
@@ -153,6 +159,7 @@ enum SettingsPage: Hashable {
         case .about: AboutPage()
         case .licenses: LicensesView()
         case .account: AccountPage()
+        case .feedback: FeedbackPage()
         case .legal(let id): LegalView(doc: LegalDoc.all.first { $0.id == id } ?? .privacy)
         #if DEBUG
         case .widgetPreview: WidgetPreviewScreen()

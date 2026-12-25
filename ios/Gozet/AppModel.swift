@@ -5,6 +5,8 @@ import WidgetKit
 enum Route: Hashable {
     /// `here` keeps a saved story in Gözet also when stories normally open in the browser.
     case story(Story, here: Bool)
+    /// The outlet's own page in Gözet's browser.
+    case site(Story, link: String)
     case outlet(String)
     case notices
     case settings(SettingsPage)
@@ -24,6 +26,7 @@ enum AppSheet: Identifiable {
     case digestTimes
     case player
     case listenSpeed
+    case settingsSearch
 
     var id: String {
         switch self {
@@ -37,6 +40,7 @@ enum AppSheet: Identifiable {
         case .digestTimes: "digestTimes"
         case .player: "player"
         case .listenSpeed: "listenSpeed"
+        case .settingsSearch: "settingsSearch"
         }
     }
 }
@@ -86,6 +90,12 @@ final class AppModel: ObservableObject {
     /// Sentences chosen in place of headlines that say nothing, by the story's address, and the ones whose own headline is asked for.
     @Published private(set) var chosen: [String: String] = [:]
     @Published var ownTitles: Set<String> = []
+    /// The first steps, opened again.
+    @Published private(set) var setupAgain = false
+    /// The tour's open step, and where the thing it shows is on the screen.
+    @Published var tour: TourStep?
+    @Published var tourFrame = CGRect.zero
+    var tourWaits = false
     /// A short confirmation at the bottom of the screen.
     @Published var notice: String?
 
@@ -111,6 +121,8 @@ final class AppModel: ObservableObject {
             s = AppSettings()
             s.acceptedTerms = AppSettings.termsVersion
             s.acceptedAt = Date()
+            s.onboarded = !args.contains("-setup")
+            if args.contains("-tour") { tourWaits = true }
             if !args.contains("-keep") {
                 LocalFiles.saved = []; LocalFiles.notices = []; LocalFiles.opened = []; LocalFiles.interests = Interests()
                 saved = []; notices = []; read = []; interests = Interests()
@@ -151,6 +163,11 @@ final class AppModel: ObservableObject {
             if args.contains("-summary") { s.summaryLanguage = SummaryLanguage.original.rawValue }
             if args.contains("-openin") { path = [.settings(.openIn)] }
             if args.contains("-frequency") { path = [.settings(.notifications)]; sheet = .alertFrequency }
+            if args.contains("-compact") { s.density = 2 }
+            if args.contains("-nopictures") { s.showImages = false }
+            if args.contains("-inapp") { s.openMode = .inApp }
+            if args.contains("-find") { tab = .settings; sheet = .settingsSearch }
+            if args.contains("-feedback") { path = [.settings(.feedback)] }
             if args.contains("-voices") { path = [.settings(.voice)] }
             if args.contains("-digesttimes") { path = [.settings(.notifications)]; sheet = .digestTimes }
             // -check runs a real background pass for followed words, also at night.
@@ -403,7 +420,35 @@ final class AppModel: ObservableObject {
     func open(_ s: Story, here: Bool = false) {
         record(s.lead, .open)
         markRead(s.lead)
-        path.append(.story(s, here: here))
+        if here || settings.openMode == .reader { path.append(.story(s, here: here)) } else { openSite(s, s.lead.link) }
+    }
+
+    /// The outlet's own page: in the phone's browser when the reader chose that, else in Gözet's.
+    func openSite(_ s: Story, _ link: String) {
+        guard let url = URL(string: link), ["http", "https"].contains(url.scheme?.lowercased() ?? ""), url.host() != nil else { return say("link_unavailable") }
+        guard settings.openMode == .browser else { return path.append(.site(s, link: link)) }
+        Task {
+            // Google News would show its own page first.
+            let own = GoogleLinks.isGoogle(link) ? await GoogleLinks.decode(link) : nil
+            if await !UIApplication.shared.open(own.flatMap(URL.init) ?? url) { say("link_unavailable") }
+        }
+    }
+
+    /// The first steps and the tour once more, from Hakkında.
+    func revisitSetup() {
+        tour = nil
+        setupAgain = true
+    }
+
+    /// The steps are done; the tour starts on the feed.
+    func finishSetup() {
+        settings.onboarded = true
+        setupAgain = false
+        tourWaits = true
+        path = []
+        sheet = nil
+        tab = .news
+        section = Topic.top
     }
 
     private func markRead(_ a: Article) {
@@ -607,12 +652,17 @@ final class AppModel: ObservableObject {
             await Alerts.requestPermission()
             await Alerts.check()
         }
-        guard !Set(args).isDisjoint(with: ["-reader", "-alerts", "-menu", "-outlets"]) else { return }
+        guard !Set(args).isDisjoint(with: ["-reader", "-alerts", "-menu", "-outlets", "-site"]) else { return }
         for _ in 0..<120 {
             if case .stories(let all)? = feeds[Topic.top], let first = arranged(Topic.top, all).first {
                 if args.contains("-alerts") { await Alerts.demo(all) }
                 if args.contains("-menu") { sheet = .actions(arranged(Topic.top, all).dropFirst().first ?? first) }
                 if args.contains("-outlets") { sheet = .outlets(all.first { $0.outletCount > 2 } ?? first) }
+                if args.contains("-site") {
+                    // A page that stays, under an invented headline.
+                    let page = "https://tr.wikipedia.org/wiki/Gazete"
+                    openSite(Story(items: [Article(title: "Gazete", link: page, source: "Vikipedi", time: 0)]), page)
+                }
                 if args.contains("-reader") {
                     let story = StoreDemo.on ? StoreDemo.readerStory : first
                     open(story)

@@ -295,11 +295,14 @@ struct OutletBadge: View {
     let name: String
     var icon = ""
     var size: CGFloat = 16
+    /// The first letter in place of the outlet's mark.
+    var letter = false
     @State private var image: UIImage?
 
-    init(_ a: Article, size: CGFloat = 16) { self.init(name: a.source, icon: a.icon, size: size) }
+    init(_ a: Article, size: CGFloat = 16, letter: Bool = false) { self.init(name: a.source, icon: a.icon, size: size, letter: letter) }
 
-    init(name: String, icon: String, size: CGFloat = 16) {
+    init(name: String, icon: String, size: CGFloat = 16, letter: Bool = false) {
+        self.letter = letter
         self.name = name
         self.icon = icon
         self.size = size
@@ -315,7 +318,7 @@ struct OutletBadge: View {
 
     var body: some View {
         Group {
-            if let image {
+            if let image, !letter {
                 Image(uiImage: image).resizable().scaledToFit().background(.white)
             } else {
                 letterColor.overlay {

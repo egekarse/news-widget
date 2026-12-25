@@ -2,7 +2,7 @@ import XCTest
 
 /// The account's document must stay the one Android writes (Account.kt), so these texts are in Android's own form.
 final class AccountTests: XCTestCase {
-    private let android = #"{"topics":{"t":"s","v":"TOP\nLATEST\nSPORTS\ns:kktc\ns:yarin"},"theme":{"t":"s","v":"WALLPAPER"},"open_mode":{"t":"s","v":"BROWSER"},"open_mode_v2":{"t":"b","v":"true"},"voice":{"t":"s","v":"EMA"},"sensitivity":{"t":"s","v":"HIGH"},"alerts_per_hour":{"t":"i","v":"5"},"digest_times":{"t":"s","v":"540,1260"},"regions":{"t":"s","v":"TURKIYE,SPAIN"},"quiet_nights":{"t":"b","v":"false"},"reader_font":{"t":"s","v":"SANS"},"alert_words":{"t":"s","v":"Merkez Bankası\nTÜBİTAK"},"custom_outlets":{"t":"s","v":"TURKIYE\tÖrnek Gazete\thttps://ornek.example/feed"},"saved":{"t":"s","v":"Başlık\thttps://ornek.example/1\tÖrnek\t1700000000000\tÖzet\thttps://ornek.example/1.jpg\t"}}"#
+    private let android = #"{"topics":{"t":"s","v":"TOP\nLATEST\nSPORTS\ns:kktc\ns:yarin"},"theme":{"t":"s","v":"WALLPAPER"},"open_mode":{"t":"s","v":"BROWSER"},"open_mode_v2":{"t":"b","v":"true"},"voice":{"t":"s","v":"EMA"},"sensitivity":{"t":"s","v":"HIGH"},"alerts_per_hour":{"t":"i","v":"5"},"digest_times":{"t":"s","v":"540,1260"},"regions":{"t":"s","v":"TURKIYE,SPAIN"},"quiet_nights":{"t":"b","v":"false"},"feed_density":{"t":"i","v":"2"},"show_images":{"t":"b","v":"false"},"ad_block":{"t":"b","v":"false"},"reader_font":{"t":"s","v":"SANS"},"alert_words":{"t":"s","v":"Merkez Bankası\nTÜBİTAK"},"custom_outlets":{"t":"s","v":"TURKIYE\tÖrnek Gazete\thttps://ornek.example/feed"},"saved":{"t":"s","v":"Başlık\thttps://ornek.example/1\tÖrnek\t1700000000000\tÖzet\thttps://ornek.example/1.jpg\t"}}"#
 
     private func fresh() -> SyncedState { SyncedState(settings: AppSettings(), saved: [], interests: "{}") }
     private func value(_ raw: String, _ key: String) -> String? {
@@ -14,7 +14,10 @@ final class AccountTests: XCTestCase {
         let s = AccountFormat.apply(android, to: fresh())
         XCTAssertEqual(s.settings.topics, ["SPORTS", Topic.kktc])
         XCTAssertEqual(s.settings.theme, .system)
-        XCTAssertTrue(s.settings.openInBrowser)
+        XCTAssertEqual(s.settings.openMode, .browser)
+        XCTAssertEqual(s.settings.density, 2)
+        XCTAssertFalse(s.settings.showImages)
+        XCTAssertFalse(s.settings.adBlock)
         XCTAssertFalse(s.settings.quietNights)
         XCTAssertFalse(s.settings.readerSerif)
         XCTAssertEqual(s.settings.digestTimes, [540, 1260])

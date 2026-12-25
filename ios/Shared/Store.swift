@@ -11,6 +11,11 @@ enum ReaderTheme: String, Codable, CaseIterable {
     case app, paper, dark, black
 }
 
+/// Where a story opens: Gözet's reader, its own browser, or the phone's.
+enum OpenMode: String, Codable, CaseIterable {
+    case reader, inApp, browser
+}
+
 enum AppTheme: String, Codable, CaseIterable {
     case system, light, dark, black
 }
@@ -41,7 +46,13 @@ struct AppSettings: Codable, Equatable {
     var topics: [String] = ["WORLD", "s:economy", "s:politics", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS"]
     var internationalWorld = false
     var textScale: Double = 1.0
-    var openInBrowser = false
+    var openMode: OpenMode = .reader
+    /// In Gözet's own browser.
+    var adBlock = true
+    /// 1 with pictures, 2 the short cards, as Android keeps it.
+    var density = 1
+    /// Pictures and outlets' marks in the lists.
+    var showImages = true
     var readerSerif = true
     var readerTheme: ReaderTheme = .app
     /// Reading mode: the text without pictures.
@@ -82,6 +93,8 @@ struct AppSettings: Codable, Equatable {
     /// Terms version accepted on first run, with the time (kept on the phone only).
     var acceptedTerms: String? = nil
     var acceptedAt: Date? = nil
+    /// The first steps are behind: categories, sources, reading, voice.
+    var onboarded = false
 
     var widgetTopic: String = Topic.top
 
@@ -97,7 +110,8 @@ struct AppSettings: Codable, Equatable {
         func v<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
         topics = v(.topics, topics)
         internationalWorld = v(.internationalWorld, internationalWorld)
-        textScale = v(.textScale, textScale); openInBrowser = v(.openInBrowser, openInBrowser)
+        textScale = v(.textScale, textScale); openMode = v(.openMode, openMode); adBlock = v(.adBlock, adBlock)
+        density = v(.density, density) == 2 ? 2 : 1; showImages = v(.showImages, showImages)
         theme = v(.theme, theme); sort = v(.sort, sort); personalize = v(.personalize, personalize)
         readerSerif = v(.readerSerif, readerSerif); readerTheme = v(.readerTheme, readerTheme)
         readerTextOnly = v(.readerTextOnly, readerTextOnly)
@@ -112,6 +126,7 @@ struct AppSettings: Codable, Equatable {
         voice = v(.voice, voice); speechRate = min(300, max(50, v(.speechRate, speechRate)))
         acceptedTerms = try? c.decodeIfPresent(String.self, forKey: .acceptedTerms)
         acceptedAt = try? c.decodeIfPresent(Date.self, forKey: .acceptedAt)
+        onboarded = v(.onboarded, onboarded)
         widgetTopic = v(.widgetTopic, widgetTopic)
     }
 

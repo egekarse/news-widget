@@ -231,20 +231,29 @@ extension VoiceChoice {
 /// Which voice reads, with a sample of each, and how fast (Android's Dinleme page).
 struct VoicePage: View {
     @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        GroupsPage(title: "set_audio") {
+            VoiceRows()
+            RowGroup {
+                PageRow(title: Text("listen_speed"), value: speedLabel(model.settings.speechRate)) { model.sheet = .listenSpeed }
+            }
+        }
+    }
+}
+
+/// The voices with their samples and downloads: in Dinleme and in the first steps.
+struct VoiceRows: View {
+    @EnvironmentObject private var model: AppModel
     @ObservedObject private var packs = VoicePacks.shared
     @StateObject private var sample = VoiceSample()
     @State private var asking: VoiceChoice?
 
     var body: some View {
-        GroupsPage(title: "set_audio") {
-            RowGroup("voice_title", note: sample.failed ? "sample_error" : "voice_download_hint") {
-                ForEach(VoiceChoice.allCases, id: \.self) { v in
-                    if v != VoiceChoice.allCases.first { GroupLine(leading: 48) }
-                    row(v)
-                }
-            }
-            RowGroup {
-                PageRow(title: Text("listen_speed"), value: speedLabel(model.settings.speechRate)) { model.sheet = .listenSpeed }
+        RowGroup("voice_title", note: sample.failed ? "sample_error" : "voice_download_hint") {
+            ForEach(VoiceChoice.allCases, id: \.self) { v in
+                if v != VoiceChoice.allCases.first { GroupLine(leading: 48) }
+                row(v)
             }
         }
         .onDisappear { sample.stop() }

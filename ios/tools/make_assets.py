@@ -106,7 +106,7 @@ ICONS = {
 
 ANDROID = ["add", "back", "bell", "close", "external", "feed", "globe", "info", "layout", "listen", "mail_verify", "more", "refresh", "save", "saved",
            "person", "search", "settings", "share", "stop", "timer", "edit",
-           "play", "pause", "skip_next", "skip_previous", "forward", "replay", "check_circle", "download"]
+           "play", "pause", "skip_next", "skip_previous", "forward", "replay", "check_circle", "download", "feedback"]
 # The shared design's own drawings that this branch's Android part doesn't have.
 OWN = sorted(f.stem[3:] for f in (ROOT / "ios/tools/icons").glob("ic_*.xml"))
 

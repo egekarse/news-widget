@@ -1,4 +1,3 @@
-import SafariServices
 import SwiftUI
 
 /// The page and text colours of the story screen; "app" follows the theme.
@@ -31,7 +30,6 @@ struct ReaderView: View {
 
     @State private var shown: Article?
     @State private var result: ReadResult?
-    @State private var safari: URL?
     @State private var opened = Date()
     @ObservedObject private var player = Player.shared
     @StateObject private var summary = StorySummary()
@@ -72,7 +70,6 @@ struct ReaderView: View {
         }
         .background { page.ignoresSafeArea() }
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $safari) { SafariView(url: $0).ignoresSafeArea() }
         .task(id: story.id) { await load() }
         .task(id: summary.open && !paragraphs.isEmpty) {
             guard summary.open, let shown else { return }
@@ -183,7 +180,7 @@ struct ReaderView: View {
         return name.isEmpty ? NSLocalizedString("reader.site", comment: "") : String(format: NSLocalizedString("reader.open_site", comment: ""), name)
     }
 
-    private func openSite() { safari = URL(string: article.link) }
+    private func openSite() { model.openSite(story.with(article), article.link) }
 
     // MARK: The story
 
@@ -272,8 +269,6 @@ struct ReaderView: View {
     }
 
     private func load() async {
-        let browser = model.settings.openInBrowser && !here
-        if browser, !GoogleLinks.isGoogle(story.lead.link) { safari = URL(string: story.lead.link) }
         let (a, r): (Article, ReadResult)
         if let kept = TextCache.get(story.lead.link) {
             (a, r) = kept
@@ -283,7 +278,6 @@ struct ReaderView: View {
         }
         shown = a
         result = r
-        if browser, safari == nil, GoogleLinks.isGoogle(story.lead.link) { safari = URL(string: a.link) }
     }
 }
 
@@ -324,20 +318,4 @@ private extension Story {
         if lead.title.isEmpty { s.items[0].title = shown.title }
         return s
     }
-}
-
-extension URL: @retroactive Identifiable {
-    public var id: String { absoluteString }
-}
-
-struct SafariView: UIViewControllerRepresentable {
-    let url: URL
-
-    func makeUIViewController(context: Context) -> SFSafariViewController {
-        let c = SFSafariViewController(url: url)
-        c.preferredControlTintColor = UIColor(named: "AccentColor")
-        return c
-    }
-
-    func updateUIViewController(_ c: SFSafariViewController, context: Context) {}
 }
