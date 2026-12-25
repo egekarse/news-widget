@@ -40,7 +40,7 @@ jobs:
         env:
           # [push]: with the server's alerts (ios/push.yml), which the ordinary build leaves out.
           GOZET_PUSH: ${{ contains(github.event.head_commit.message, '[push]') && 'YES' || 'NO' }}
-      # [set:a b] and [test:testOne testTwo]: only these screenshot sets and FeatureTests.
+      # [set:a b] and [test:testOne testTwo]: only these screenshot sets and tap tests.
       - name: What the message asks for
         env:
           MSG: ${{ github.event.head_commit.message }}
@@ -48,7 +48,10 @@ jobs:
           sets=$(printf %s "$MSG" | sed -n 's/.*\[set:\([a-z ]*\)\].*/\1/p' | head -1)
           tests=$(printf %s "$MSG" | sed -n 's/.*\[test:\([A-Za-z ]*\)\].*/\1/p' | head -1)
           args=""
-          for t in $tests; do args="$args -only-testing:GozetUITests/FeatureTests/$t"; done
+          for t in $tests; do
+            class=$(basename "$(grep -l "func $t()" GozetUITests/*.swift | head -1)" .swift)
+            args="$args -only-testing:GozetUITests/$class/$t"
+          done
           { echo "PICK_SETS=$sets"; echo "PICK_TESTS=${args# -only-testing:}"; } >> "$GITHUB_ENV"
       - name: Build
         id: build
