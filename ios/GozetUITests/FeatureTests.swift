@@ -218,7 +218,8 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(rows.waitForNonExistence(timeout: 5), "a tap beside it left the menu open")
         menu.tap()
         need(rows, app, "menu-again")
-        rows.press(forDuration: 0.05, thenDragTo: rows.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: -10, dy: 0)))
+        rows.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: rows.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)))
         XCTAssertTrue(rows.waitForNonExistence(timeout: 5), "the pull left the menu open")
         shows("Politics")
         // Order and editing.
