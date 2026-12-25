@@ -64,11 +64,12 @@ screens() { # suffix
   start; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
   start; tap_text "Daha fazla|Diğer" && { sleep 3; shot "satirmenu-$1"; }
   start; tap_text "[0-9]+ kaynak daha" && { sleep 3; shot "kaynaklar-$1"; }
+  start; for i in 1 2 3; do tap_text "Kaydet"; sleep 2; done   # a few saved stories for Kayıtlar
   start --es screen saved; shot "kayitlar-$1"
   start --es screen settings; shot "ayarlar-$1"
   start --es screen search; shot "ara-$1"
   adb shell am force-stop $PKG
-  start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"   # from the feed, so time and other outlets show
+  adb shell am force-stop $PKG; timeout 60 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true >/dev/null
   sleep 10; shot "haber-$1"
   tap_text "Okuma ayarları|Okuyucu ayarları|Aa" && { sleep 3; shot "aa-$1"; }
 }
@@ -80,7 +81,7 @@ adb shell cmd uimode night yes; screens koyu
 nav threebutton
 adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
 adb shell am force-stop $PKG
-start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"   # from the feed, so time and other outlets show
+adb shell am force-stop $PKG; timeout 60 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true >/dev/null
 sleep 10; shot haber-ucdugme-acik
 nav gestural
 adb shell wm size reset; adb shell wm density reset
