@@ -78,7 +78,7 @@ screens() { # suffix
   start --es screen search; shot "ara-$1"
   adb shell input keyevent 111; sleep 2; shot "ara-klavyesiz-$1"   # keyboard closed
   start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
-  tap_text "Web sitesi.*" && { sleep 3; shot "kaynakekle-$1"; }
+  { tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; } && { sleep 3; shot "kaynakekle-$1"; }
   adb shell am force-stop $PKG
   start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"
   sleep 10; shot "haber-$1"
@@ -86,6 +86,19 @@ screens() { # suffix
 }
 adb shell wm size 1080x2361; adb shell wm density 480
 nav gestural
+if git log -1 --pretty=%B | grep -q '\[klavye\]'; then   # only the keyboard screens
+  for m in acik koyu; do
+    [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
+    setup; start --es screen search; shot "ara-$m"; adb shell input keyevent 111; sleep 2; shot "ara-klavyesiz-$m"
+    start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
+    { tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; } && { sleep 3; shot "kaynakekle-$m"; }
+  done
+  nav threebutton; adb shell cmd uimode night no; setup
+  start --es screen search; shot ara-ucdugme-acik
+  start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
+  { tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; } && { sleep 3; shot kaynakekle-ucdugme-acik; }
+  ls -la shots; exit 0
+fi
 adb shell cmd uimode night no; screens acik
 adb shell cmd uimode night yes; screens koyu
 # Three-button navigation: the bar stays above the buttons (OLCULER.md). The density nudge makes apps take the new insets.
@@ -93,7 +106,7 @@ nav threebutton
 adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
 start --es screen search; shot ara-ucdugme-acik
 start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
-tap_text "Web sitesi.*" && { sleep 3; shot kaynakekle-ucdugme-acik; }
+{ tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; } && { sleep 3; shot kaynakekle-ucdugme-acik; }
 adb shell am force-stop $PKG
 start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"
 sleep 10; shot haber-ucdugme-acik
