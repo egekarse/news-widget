@@ -321,6 +321,36 @@ final class FeatureTests: XCTestCase {
     }
 
     /// The panel, switch and slider Gözet draws itself still act as the system's own.
+    /// Closed at first, asks for the language once, writes the summary, closes; without Gemini the story's own sentences come.
+    func testSummaryOpensInTheStory() {
+        var app = launch("-store", "-reader")
+        let box = app.buttons["summary"].firstMatch
+        need(box, app, "summary", wait: 40)
+        XCTAssertFalse(app.descendants(matching: .any)["summary-text"].exists)
+        box.tap()
+        let show = app.buttons["summary-show"].firstMatch
+        need(show, app, "summary-language")
+        shot("ozet-dil")
+        show.tap()
+        let text = app.descendants(matching: .any)["summary-text"].firstMatch
+        need(text, app, "summary-text", wait: 15)
+        sleep(6)
+        XCTAssertTrue(text.label.contains("üçte birini karşılayarak"), text.label)
+        shot("ozet")
+        box.tap()
+        XCTAssertTrue(text.waitForNonExistence(timeout: 5))
+        box.tap()
+        need(text, app, "summary-again", wait: 5)
+        app.terminate()
+
+        app = launch("-store", "-reader", "-summary", "-noquota")
+        let own = app.descendants(matching: .any)["summary-text"].firstMatch
+        need(own, app, "local-summary", wait: 40)
+        sleep(6)
+        XCTAssertTrue(own.label.contains("Kuvvetli ve kesintisiz"), own.label)
+        shot("ozet-kotasiz")
+    }
+
     func testReadingPanelWorksLikeTheSystems() {
         let app = launch("-store")
         need(app.buttons["story"].firstMatch, app, "feed", wait: 60)

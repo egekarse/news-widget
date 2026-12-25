@@ -80,7 +80,12 @@ struct ReaderView: View {
             guard summary.open, let shown else { return }
             await summary.load(shown, from: story.lead, paragraphs, in: SummaryLanguage(rawValue: model.settings.summaryLanguage) ?? .original)
         }
-        .onAppear { opened = Date() }
+        .onAppear {
+            opened = Date()
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-summary") { summary.open = true }
+            #endif
+        }
         .onDisappear {
             speech.stop()
             let seconds = Date().timeIntervalSince(opened)

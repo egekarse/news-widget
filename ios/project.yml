@@ -50,6 +50,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet
         PRODUCT_NAME: Gozet
+        # Firebase's libraries are static and hold Objective-C categories.
+        OTHER_LDFLAGS: $(inherited) -ObjC
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_CFBundleDisplayName: Gözet

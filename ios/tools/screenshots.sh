@@ -49,8 +49,20 @@ ortak() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [ozet]: the summary closed, open, its first question and its settings.
+ozet() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  launch "${TR[@]}" "${D[@]}" -reader; shot "ozet-kapali-$1" 12
+  launch "${TR[@]}" "${D[@]}" -reader -summary; shot "ozet-acik-$1" 20
+  launch "${TR[@]}" "${D[@]}" -reader -summarypick; shot "ozet-dil-$1" 13
+  launch "${TR[@]}" "${D[@]}" -openin; shot "ozet-ayar-$1" 6
+  xcrun simctl ui "$SIM" appearance light
+}
+
 has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 
+if has ozet; then ozet acik light; ozet koyu dark; fi
 if has ortak; then
   ortak acik light
   ortak koyu dark
