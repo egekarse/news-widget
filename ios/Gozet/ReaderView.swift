@@ -46,7 +46,7 @@ struct ReaderView: View {
     private var design: Font.Design { model.settings.readerSerif ? .serif : .default }
 
     var body: some View {
-        BarScreen(fill: Color.clear) {
+        BarScreen(fill: Color.clear, room: StoryRow.room) {
             VStack(spacing: 0) {
                 topRow
                 ScrollView {
@@ -142,7 +142,7 @@ struct ReaderView: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 8)
-        .frame(height: Bar.height)
+        .frame(height: StoryRow.height)
         .overlay(alignment: .top) { Rectangle().fill(colors.line).frame(height: 1) }
     }
 
@@ -151,12 +151,12 @@ struct ReaderView: View {
             VStack(spacing: 0) {
                 icon().frame(width: 24, height: 24).foregroundStyle(on ? Color("AccentColor") : colors.ink)
                 Spacer(minLength: 0)
-                Text(name).font(.system(size: 11, weight: .medium)).foregroundStyle(on ? Color("AccentColor") : colors.muted).lineLimit(1)
-                    .frame(height: Bar.name)
+                Text(name).font(.system(size: 11, weight: on ? .semibold : .medium)).foregroundStyle(on ? Color("AccentColor") : colors.muted).lineLimit(1)
+                    .frame(height: StoryRow.name)
             }
-            .padding(.top, Bar.icon - 12)
+            .padding(.top, StoryRow.top)
             .frame(maxWidth: .infinity)
-            .frame(height: Bar.height)
+            .frame(height: StoryRow.height)
             .contentShape(Rectangle())
         }
         .accessibilityAddTraits(on ? .isSelected : [])

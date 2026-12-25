@@ -68,29 +68,35 @@ struct Logo: View {
     }
 }
 
-/// The sizes the tab bar and the story's bottom row share, so line, drawing and name stay put between the two: 7 points, the
-/// pill or drawing (27), 1, the name (14).
+/// The tab bar: 10 points, the pill (27), 2, the name (14).
 enum Bar {
-    static let height: CGFloat = 49
+    static let height: CGFloat = 53
+    static let top: CGFloat = 10
     static let pill = CGSize(width: 56, height: 27)
-    /// The middle of the drawing, from the top.
-    static let icon: CGFloat = 20.5
-    /// The name's line.
     static let name: CGFloat = 14
-
-    /// Room under the names: always 19 points up from the screen's edge, 6 above the home indicator. An iPhone with a home
-    /// button has no indicator and needs only 4.
-    static func room(under inset: CGFloat) -> CGFloat { inset > 0 ? 19 : 4 }
+    /// From the names to the screen's edge, 6 above the home indicator.
+    static let room: CGFloat = 19
 }
 
-/// A screen over a bar that goes into the home indicator's area as far as Bar.room says.
+/// The story's bottom row, a little roomier: 10 points, the drawing (24), 4, the name (14).
+enum StoryRow {
+    static let height: CGFloat = 52
+    static let top: CGFloat = 10
+    static let name: CGFloat = 14
+    static let room: CGFloat = 30
+}
+
+/// A screen over a bar whose names stand `room` points over the screen's edge, partly in the home indicator's area. An iPhone
+/// with a home button has no indicator and needs only 4.
 struct BarScreen<Content: View, Row: View, Fill: View>: View {
     let fill: Fill
+    let room: CGFloat
     let content: Content
     let bar: Row
 
-    init(fill: Fill, @ViewBuilder content: () -> Content, @ViewBuilder bar: () -> Row) {
+    init(fill: Fill, room: CGFloat, @ViewBuilder content: () -> Content, @ViewBuilder bar: () -> Row) {
         self.fill = fill
+        self.room = room
         self.content = content()
         self.bar = bar()
     }
@@ -100,7 +106,7 @@ struct BarScreen<Content: View, Row: View, Fill: View>: View {
             let inset = g.safeAreaInsets.bottom
             VStack(spacing: 0) {
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
-                bar.padding(.bottom, Bar.room(under: inset)).background { fill.ignoresSafeArea(edges: .bottom) }
+                bar.padding(.bottom, inset > 0 ? room : 4).background { fill.ignoresSafeArea(edges: .bottom) }
             }
             // Down to the screen's edge; the room under the names is the bar's own.
             .padding(.bottom, -inset)

@@ -9,7 +9,7 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $model.path) {
-            BarScreen(fill: Color("Card")) {
+            BarScreen(fill: Color("Card"), room: Bar.room) {
                 ZStack {
                     ForEach(AppModel.Tab.allCases, id: \.self) { tab in
                         if tab == model.tab || visited.contains(tab) {
@@ -39,7 +39,7 @@ struct RootView: View {
                     .padding(.vertical, 12)
                     .background(Color("Ink"), in: RoundedRectangle(cornerRadius: 14))
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 50)
+                    .padding(.bottom, 54)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
@@ -104,7 +104,7 @@ struct BottomBar: View {
                             .foregroundStyle(on ? Color("OnSelected") : Color("Muted"))
                             .frame(width: Bar.pill.width, height: Bar.pill.height)
                             .background(on ? Color("Selected") : .clear, in: Capsule())
-                            .padding(.top, Bar.icon - Bar.pill.height / 2)
+                            .padding(.top, Bar.top)
                         Spacer(minLength: 0)
                         Text(name)
                             .font(.system(size: 11, weight: on ? .semibold : .medium))

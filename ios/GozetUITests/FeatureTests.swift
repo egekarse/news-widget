@@ -175,22 +175,23 @@ final class FeatureTests: XCTestCase {
         need(app.buttons["story"].firstMatch, app, "feed", wait: 60)
         let foot = CGVector(dx: 0.5, dy: 0.97)
         let screen = app.windows.firstMatch.frame.maxY
-        // Bar.height and Bar.room: 19 points over the edge with a home indicator, 4 on an iPhone with a home button (667 high).
-        let height = 49.0, below = screen < 700 ? 4.0 : 19.0
+        // The heights and rooms in Bar and StoryRow; an iPhone with a home button (667 high) has 4 under both.
+        let homeButton = screen < 700
         for name in ["Saved", "Settings", "Search", "Feed"] {
             let tab = app.buttons[name].firstMatch
-            XCTAssertEqual(tab.frame.height, height, accuracy: 0.5)
-            XCTAssertEqual(screen - tab.frame.maxY, below, accuracy: 0.5)
+            XCTAssertEqual(tab.frame.height, 53, accuracy: 0.5)
+            XCTAssertEqual(screen - tab.frame.maxY, homeButton ? 4 : 19, accuracy: 0.5)
             tab.coordinate(withNormalizedOffset: foot).tap()
             XCTAssertTrue(tab.wait(for: \.isSelected, toEqual: true, timeout: 5), name)
         }
         app.buttons["story"].firstMatch.tap()
         let less = app.buttons["Less"].firstMatch
         need(less, app, "less")
-        XCTAssertEqual(screen - less.frame.maxY, below, accuracy: 0.5)
+        XCTAssertEqual(less.frame.height, 52, accuracy: 0.5)
+        XCTAssertEqual(screen - less.frame.maxY, homeButton ? 4 : 30, accuracy: 0.5)
         less.coordinate(withNormalizedOffset: foot).tap()
         XCTAssertTrue(less.wait(for: \.isSelected, toEqual: true, timeout: 5))
-        shot(below == 4 ? "22-story-row-home-button" : "22-story-row")
+        shot(homeButton ? "22-story-row-home-button" : "22-story-row")
     }
 
     /// "Daha çok" and "Daha az" exclude each other and stay chosen; the outlets' panel opens a story.
