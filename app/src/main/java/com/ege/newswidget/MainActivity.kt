@@ -1320,8 +1320,15 @@ private fun FollowedFeed(
                         label = { Text(w, style = if (w == word) type.chipSelected else type.chip) },
                         shape = RoundedCornerShape(16.dp))
                 }
-                // The + is on Kil, like a selected pill (OLCULER.md).
-                FilterChip(selected = false, onClick = { adding = true },
+                // The + is on Kil (OLCULER.md): a round button once words are followed, a pill before.
+                if (s.alertWords.isNotEmpty()) {
+                    val addLabel = stringResource(R.string.tracking)
+                    Box(Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.secondaryContainer)
+                        .clickable(onClickLabel = addLabel, role = androidx.compose.ui.semantics.Role.Button) { adding = true },
+                        contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_add), addLabel, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                } else FilterChip(selected = false, onClick = { adding = true },
                     label = { Text(if (s.alertWords.isEmpty()) "+ " + stringResource(R.string.tracking) else "+", style = type.chipSelected) },
                     shape = RoundedCornerShape(16.dp), border = null,
                     colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
@@ -1903,7 +1910,7 @@ private fun CardSourceLine(
     var short by remember(a.link) { mutableStateOf(false) }
     val browse = actions.canBrowse(a)
     val grey = colors.onSurfaceVariant
-    val time = remember(a.time, System.currentTimeMillis() / 60_000, androidx.compose.ui.platform.LocalConfiguration.current.locales) { timeAgo(a.time) }
+    val time = cardTime(a.time)
     val updated = others.any { it.time > newSince && it.time > a.time && it.source != a.source } && newSince > 0 && a.time in 1..newSince
     val rest = listOfNotNull(time.takeIf { it.isNotBlank() }, if (updated) stringResource(R.string.coverage_update) else null,
         if (aiTitle) stringResource(R.string.selected_credit, "").trimEnd(' ', '·') else null)
@@ -1932,6 +1939,19 @@ private fun CardSourceLine(
     }
 }
 
+/** The card's short time: "12 dk", "1 sa", "3 g" (OLCULER.md, Kaynak satırı). */
+@Composable
+internal fun cardTime(t: Long): String {
+    if (t <= 0) return ""
+    val minutes = ((System.currentTimeMillis() - t) / 60_000).coerceAtLeast(0)
+    return when {
+        minutes < 1 -> stringResource(R.string.time_now)
+        minutes < 60 -> stringResource(R.string.time_min, minutes.toInt())
+        minutes < 24 * 60 -> stringResource(R.string.time_hour, (minutes / 60).toInt())
+        else -> stringResource(R.string.time_day, (minutes / (24 * 60)).toInt())
+    }
+}
+
 /** The ⋮ sheet, also opened by a long press: more, less, follow, share, hide the outlet, and the title choices. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1946,19 +1966,33 @@ private fun CardMenu(
     val id = remember(a.link) { heartId(a.link) }
     val liked = id in Interests.liked.collectAsState().value
     val reduced = id in Interests.less.collectAsState().value
+    val type = LocalGozetType.current
     AppSheet(onDismissRequest = close, sheetState = state) {
         Column(Modifier.padding(bottom = 16.dp)) {
+            // The story it acts on: picture, title, outlet.
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (a.image.isNotBlank()) {
+                    AsyncImage(model = a.image, contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
+                    Spacer(Modifier.width(12.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(a.title, style = type.rowTitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (a.source.isNotBlank()) Text(a.source, style = type.cardMeta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                }
+            }
+            HorizontalDivider(Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
             if (personalize) {
-                SheetRow(if (liked) R.drawable.ic_thumb_up_filled else R.drawable.ic_thumb_up, stringResource(R.string.more_like_this_short), liked) {
+                SheetRow(if (liked) R.drawable.ic_thumb_up_filled else R.drawable.ic_thumb_up, stringResource(R.string.card_more_like), on = liked) {
                     Interests.rate(context, a, if (liked) null else Interests.Signal.LIKE); close()
                 }
-                SheetRow(if (reduced) R.drawable.ic_thumb_down_filled else R.drawable.ic_thumb_down, stringResource(R.string.less_like_this_short), reduced) {
+                SheetRow(if (reduced) R.drawable.ic_thumb_down_filled else R.drawable.ic_thumb_down, stringResource(R.string.card_less_like), on = reduced) {
                     actions.dislike(a, reduced); close()
                 }
             }
-            SheetRow(R.drawable.ic_add_alert, stringResource(R.string.follow_story)) { follow = true }
+            SheetRow(R.drawable.ic_tag, stringResource(R.string.follow_this_story), sub = stringResource(R.string.follow_sub)) { follow = true }
             SheetRow(R.drawable.ic_share, stringResource(R.string.share)) { close(); actions.share(a) }
-            if (actions.canBrowse(a)) SheetRow(R.drawable.ic_block, stringResource(R.string.hide_source, a.source)) { close(); actions.mute(a.source) }
+            if (actions.canBrowse(a)) SheetRow(R.drawable.ic_visibility_off, stringResource(R.string.hide_source, a.source)) { close(); actions.mute(a.source) }
             if (clipped || fullTitle) SheetRow(R.drawable.ic_subject, stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) {
                 close(); onFullTitle()
             }
@@ -1970,13 +2004,16 @@ private fun CardMenu(
 }
 
 @Composable
-private fun SheetRow(icon: Int, label: String, on: Boolean = false, onClick: () -> Unit) {
+private fun SheetRow(icon: Int, label: String, sub: String? = null, on: Boolean = false, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = onClick).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(icon), null, Modifier.size(24.dp), tint = if (on) colors.secondary else colors.onSurfaceVariant)
         Spacer(Modifier.width(16.dp))
-        Text(label, style = LocalGozetType.current.sheetRow, color = if (on) colors.secondary else colors.onSurface)
+        Column {
+            Text(label, style = LocalGozetType.current.sheetRow, color = if (on) colors.secondary else colors.onSurface)
+            if (sub != null) Text(sub, style = LocalGozetType.current.cardMeta, color = colors.onSurfaceVariant)
+        }
     }
 }
 

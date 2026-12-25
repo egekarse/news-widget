@@ -589,4 +589,11 @@
     <string name="follow_this_story">Follow this subject</string>
     <string name="more_sources_short">+%1$d outlets</string>
     <string name="more_sources_tiny" translatable="false">+%1$d</string>
+    <string name="card_more_like">More stories like this</string>
+    <string name="card_less_like">Fewer stories like this</string>
+    <string name="follow_sub">New stories show up in For you</string>
+    <string name="time_now">now</string>
+    <string name="time_min">%1$d min</string>
+    <string name="time_hour">%1$d h</string>
+    <string name="time_day">%1$d d</string>
 </resources>

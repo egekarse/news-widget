@@ -45,12 +45,19 @@ adb shell settings put global hide_error_dialogs 1
 adb shell settings put global sysui_demo_allowed 1
 adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null
 adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941 >/dev/null
-adb shell cmd locale set-app-locales $PKG --locales tr-TR
-adb shell run-as $PKG mkdir -p no_backup
-adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
-adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
-start --ez skip_welcome true; sleep 15
+nav() { adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.$1; sleep 15
+  adb shell wm density 481; sleep 3; adb shell wm density 480; sleep 5; adb shell dumpsys window | grep -m3 -i "navigationBar\|tappable" || true; }
+# A fresh app for each set, so a story opened in one set doesn't show as read in the next.
+setup() {
+  adb shell pm clear $PKG >/dev/null
+  adb shell cmd locale set-app-locales $PKG --locales tr-TR
+  adb shell run-as $PKG mkdir -p no_backup
+  adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+  start --ez skip_welcome true; sleep 15
+}
 screens() { # suffix
+  setup
   start; sleep 10; shot "akis-$1"
   adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "kaymis-$1"
   start; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
@@ -64,17 +71,17 @@ screens() { # suffix
   sleep 10; shot "haber-$1"
   tap_text "Okuma ayarları|Okuyucu ayarları|Aa" && { sleep 3; shot "aa-$1"; }
 }
-adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural; sleep 5
 adb shell wm size 1080x2361; adb shell wm density 480
+nav gestural
 adb shell cmd uimode night no; screens acik
 adb shell cmd uimode night yes; screens koyu
-# Three-button navigation: the bar stays above the buttons (OLCULER.md).
-adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 5
-adb shell cmd uimode night no; start; sleep 10; shot akis-ucdugme-acik
+# Three-button navigation: the bar stays above the buttons (OLCULER.md). The density nudge makes apps take the new insets.
+nav threebutton
+adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
 adb shell am force-stop $PKG
 timeout 60 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true >/dev/null
 sleep 10; shot haber-ucdugme-acik
-adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural; sleep 5
+nav gestural
 adb shell wm size reset; adb shell wm density reset
 adb shell cmd uimode night no; start; sleep 10; shot akis-411-acik
 ls -la shots

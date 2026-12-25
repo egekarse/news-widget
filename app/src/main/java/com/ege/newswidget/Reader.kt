@@ -547,7 +547,7 @@ fun ReaderScreen(
             item {
                 val minutes = (result as? ReadResult.Text)?.let { r -> (r.length / 1100).coerceAtLeast(1) }
                 val others = alternatives.map { Gundem.sourceKey(it) }.filter { it.isNotEmpty() && it != Gundem.sourceKey(shown) }.distinct().size
-                val rest = listOfNotNull(timeAgo(shown.time), minutes?.let { stringResource(R.string.minutes_read, it) },
+                val rest = listOfNotNull(cardTime(shown.time).takeIf { it.isNotBlank() }, minutes?.let { stringResource(R.string.minutes_read, it) },
                     others.takeIf { it > 0 }?.let { stringResource(R.string.more_sources_short, it) }).filter { it.isNotBlank() }
                 // Logo, outlet in the accent colour, time, reading time and other outlets; the site link is in the top bar.
                 Row(verticalAlignment = Alignment.CenterVertically) {
