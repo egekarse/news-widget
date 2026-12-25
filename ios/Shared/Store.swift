@@ -15,6 +15,12 @@ enum AppTheme: String, Codable, CaseIterable {
     case system, light, dark, black
 }
 
+/// How many outlets a story needs before it interrupts (Android's Sensitivity).
+enum AlertSensitivity: String, Codable, CaseIterable {
+    case low, normal, high
+    var outlets: Int { switch self { case .low: 5; case .normal: 4; case .high: 3 } }
+}
+
 /// An outlet the reader added by its website.
 struct CustomOutlet: Codable, Hashable, Identifiable {
     var region: Region
@@ -57,6 +63,12 @@ struct AppSettings: Codable, Equatable {
     var highlights = true
     /// No breaking or followed-topic alerts from 23:00 to 07:00.
     var quietNights = true
+    var sensitivity: AlertSensitivity = .normal
+    /// Also alerts one outlet carries alone, when it marks them as breaking.
+    var singleBreaking = false
+    var alertsPerHour = 3
+    /// Minutes of the day Günün Özeti comes at, in order.
+    var digestTimes = [12 * 60, 21 * 60]
 
     /// Terms version accepted on first run, with the time (kept on the phone only).
     var acceptedTerms: String? = nil
@@ -84,7 +96,10 @@ struct AppSettings: Codable, Equatable {
         muted = v(.muted, muted); mutedWords = v(.mutedWords, mutedWords); followed = v(.followed, followed)
         customOutlets = v(.customOutlets, customOutlets)
         breaking = v(.breaking, breaking); digest = v(.digest, digest); highlights = v(.highlights, highlights)
-        quietNights = v(.quietNights, quietNights)
+        quietNights = v(.quietNights, quietNights); sensitivity = v(.sensitivity, sensitivity)
+        singleBreaking = v(.singleBreaking, singleBreaking)
+        alertsPerHour = min(10, max(1, v(.alertsPerHour, alertsPerHour)))
+        digestTimes = Self.times(v(.digestTimes, digestTimes))
         acceptedTerms = try? c.decodeIfPresent(String.self, forKey: .acceptedTerms)
         acceptedAt = try? c.decodeIfPresent(Date.self, forKey: .acceptedAt)
         widgetTopic = v(.widgetTopic, widgetTopic)
@@ -98,6 +113,18 @@ struct AppSettings: Codable, Equatable {
     mutating func setMuted(_ outlet: String, _ off: Bool) {
         muted.removeAll { $0 == outlet }
         if off { muted.append(outlet) }
+    }
+
+    /// Günün Özeti is off without a time, so an account that holds none still leaves the usual ones.
+    static func times(_ list: [Int]) -> [Int] {
+        let fits = Set(list.filter { (0..<1440).contains($0) }).sorted()
+        return fits.isEmpty ? [12 * 60, 21 * 60] : fits
+    }
+
+    /// Changes one of Günün Özeti's times, or adds one when `old` is nil. A time that is there already changes nothing.
+    mutating func setDigestTime(_ old: Int?, _ new: Int) {
+        guard (0..<1440).contains(new), !digestTimes.contains(new), old == nil || digestTimes.contains(old!) else { return }
+        digestTimes = Self.times(digestTimes.filter { $0 != old } + [new])
     }
 
     static func cleanWord(_ w: String) -> String {

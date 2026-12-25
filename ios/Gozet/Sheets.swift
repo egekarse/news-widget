@@ -46,7 +46,8 @@ private struct Panel: View {
             }
     }
 
-    private var isReading: Bool { if case .reading = sheet { true } else { false } }
+    /// Panels with something that is dragged itself: the slider and the wheel of hours.
+    private var hasDial: Bool { switch sheet { case .reading, .digestTimes: true; default: false } }
 
     var body: some View {
         GeometryReader { g in
@@ -67,8 +68,8 @@ private struct Panel: View {
                 .scrollDisabled(height <= room)
                 .frame(height: min(height, room))
             }
-            // Not over the slider, which is dragged itself, nor over a list that scrolls.
-            .highPriorityGesture(close, including: isReading || height > room ? .subviews : .all)
+            // Not over a dial, nor over a list that scrolls.
+            .highPriorityGesture(close, including: hasDial || height > room ? .subviews : .all)
             .background {
                 UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24).fill(PageFill()).ignoresSafeArea(edges: .bottom)
             }
@@ -89,11 +90,13 @@ private struct Panel: View {
         case .reading: ReadingPanel()
         case .summaryLanguage(let show): SummaryLanguagePanel(show: show)
         case .follow(let a): FollowPanel(article: a)
+        case .alertFrequency: AlertFrequencyPanel()
+        case .digestTimes: DigestTimesPanel()
         }
     }
 }
 
-private struct PanelTitle: View {
+struct PanelTitle: View {
     let text: Text
     var body: some View { text.typo(17.5, 24, .bold).foregroundStyle(Color("Ink")).accessibilityAddTraits(.isHeader) }
 }

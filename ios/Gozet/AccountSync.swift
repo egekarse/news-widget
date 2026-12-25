@@ -58,6 +58,14 @@ enum AccountFormat {
         choice("reader_font", \.readerSerif, [(true, "SERIF"), (false, "SANS")]),
         choice("reader_theme", \.readerTheme, [(.app, "APP"), (.paper, "PAPER"), (.dark, "DARK"), (.black, "BLACK")]),
         flag("breaking", \.breaking), flag("digest", \.digest), flag("highlights", \.highlights), flag("personalize", \.personalize),
+        choice("sensitivity", \.sensitivity, [(.low, "LOW"), (.normal, "NORMAL"), (.high, "HIGH")]), flag("single_breaking", \.singleBreaking),
+        Field(key: "alerts_per_hour", type: "i", get: { s, _ in String(s.settings.alertsPerHour) },
+              set: { s, v in if let n = Int(v) { s.settings.alertsPerHour = min(10, max(1, n)) } }),
+        // No time at all is Günün Özeti turned off.
+        Field(key: "digest_times", type: "s", get: { s, _ in s.settings.digestTimes.map(String.init).joined(separator: ",") }, set: { s, v in
+            let times = v.split(separator: ",").compactMap { Int($0) }
+            if times.isEmpty { s.settings.digest = false } else { s.settings.digestTimes = AppSettings.times(times) }
+        }),
         flag("world_international", \.internationalWorld), flag("ai_summary", \.aiSummary),
         Field(key: "summary_language", type: "s", get: { s, _ in s.settings.summaryLanguage }, set: { s, v in s.settings.summaryLanguage = v }),
         Field(key: "saved", type: "s", get: { s, _ in Saved.write(s.saved) }, set: { s, v in s.saved = Saved.read(v) }),

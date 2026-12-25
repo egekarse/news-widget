@@ -2,7 +2,7 @@ import XCTest
 
 /// The account's document must stay the one Android writes (Account.kt), so these texts are in Android's own form.
 final class AccountTests: XCTestCase {
-    private let android = #"{"topics":{"t":"s","v":"TOP\\nLATEST\\nSPORTS\\ns:kktc\\ns:yarin"},"theme":{"t":"s","v":"WALLPAPER"},"open_mode":{"t":"s","v":"BROWSER"},"open_mode_v2":{"t":"b","v":"true"},"voice":{"t":"s","v":"EMA"},"digest_times":{"t":"s","v":"540,1260"},"regions":{"t":"s","v":"TURKIYE,SPAIN"},"quiet_nights":{"t":"b","v":"false"},"reader_font":{"t":"s","v":"SANS"},"alert_words":{"t":"s","v":"Merkez Bankası\\nTÜBİTAK"},"custom_outlets":{"t":"s","v":"TURKIYE\\tÖrnek Gazete\\thttps://ornek.example/feed"},"saved":{"t":"s","v":"Başlık\\thttps://ornek.example/1\\tÖrnek\\t1700000000000\\tÖzet\\thttps://ornek.example/1.jpg\\t"}}"#
+    private let android = #"{"topics":{"t":"s","v":"TOP\\nLATEST\\nSPORTS\\ns:kktc\\ns:yarin"},"theme":{"t":"s","v":"WALLPAPER"},"open_mode":{"t":"s","v":"BROWSER"},"open_mode_v2":{"t":"b","v":"true"},"voice":{"t":"s","v":"EMA"},"sensitivity":{"t":"s","v":"HIGH"},"alerts_per_hour":{"t":"i","v":"5"},"digest_times":{"t":"s","v":"540,1260"},"regions":{"t":"s","v":"TURKIYE,SPAIN"},"quiet_nights":{"t":"b","v":"false"},"reader_font":{"t":"s","v":"SANS"},"alert_words":{"t":"s","v":"Merkez Bankası\\nTÜBİTAK"},"custom_outlets":{"t":"s","v":"TURKIYE\\tÖrnek Gazete\\thttps://ornek.example/feed"},"saved":{"t":"s","v":"Başlık\\thttps://ornek.example/1\\tÖrnek\\t1700000000000\\tÖzet\\thttps://ornek.example/1.jpg\\t"}}"#
 
     private func fresh() -> SyncedState { SyncedState(settings: AppSettings(), saved: [], interests: "{}") }
     private func value(_ raw: String, _ key: String) -> String? {
@@ -17,6 +17,9 @@ final class AccountTests: XCTestCase {
         XCTAssertTrue(s.settings.openInBrowser)
         XCTAssertFalse(s.settings.quietNights)
         XCTAssertFalse(s.settings.readerSerif)
+        XCTAssertEqual(s.settings.digestTimes, [540, 1260])
+        XCTAssertEqual(s.settings.sensitivity, .high)
+        XCTAssertEqual(s.settings.alertsPerHour, 5)
         XCTAssertEqual(s.settings.followed, ["Merkez Bankası", "TÜBİTAK"])
         XCTAssertEqual(s.settings.customOutlets, [CustomOutlet(region: .turkiye, name: "Örnek Gazete", url: "https://ornek.example/feed")])
         XCTAssertEqual(s.saved, [Article(title: "Başlık", link: "https://ornek.example/1", source: "Örnek", time: 1_700_000_000_000, summary: "Özet", image: "https://ornek.example/1.jpg")])
@@ -27,7 +30,7 @@ final class AccountTests: XCTestCase {
     func testWhatThisPhoneDoesntKnowStaysInTheAccount() {
         var s = AccountFormat.apply(android, to: fresh())
         let same = AccountFormat.settings(s, held: android)
-        for key in ["voice", "digest_times", "regions", "topics", "theme", "open_mode", "saved", "custom_outlets"] {
+        for key in ["voice", "digest_times", "sensitivity", "alerts_per_hour", "regions", "topics", "theme", "open_mode", "saved", "custom_outlets"] {
             XCTAssertEqual(value(same, key), value(android, key), key)
         }
         s.settings.topics = [Topic.kktc, "s:culture"]

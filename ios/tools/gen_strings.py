@@ -17,6 +17,8 @@ UI = {
     "common.remove": ("Kaldır", "Remove"),
     "common.expanded": ("Açık", "Expanded"),
     "common.collapsed": ("Kapalı", "Collapsed"),
+    "common.change": ("Değiştir", "Change"),
+    "common.ok": ("Tamam", "OK"),
     "common.on": ("Açık", "On"),
     "common.off": ("Kapalı", "Off"),
     "time.minutes": ("%d dk", "%d min"),
@@ -107,7 +109,6 @@ UI = {
     "saved.remove": ("Kaydedilenlerden çıkar", "Remove from saved"),
     "saved.added": ("Haber kaydedildi", "Story saved"),
     "saved.removed": ("Haber kayıtlardan çıkarıldı", "Removed from saved stories"),
-    "settings.quiet_nights": ("Gece sessize al (23.00–07.00)", "Silent at night (11 PM–7 AM)"),
     "settings.theme": ("Tema", "Theme"),
     "sources.title": ("Kaynaklar", "Sources"),
     "sources.search": ("Kaynak ara", "Search sources"),
@@ -206,12 +207,8 @@ UI = {
     "settings.categories": ("Kategoriler", "Categories"),
     "settings.world_international": ("Dünya'da uluslararası yayınlar", "International outlets in World"),
     "settings.notifications": ("Bildirimler", "Notifications"),
-    "settings.breaking": ("Son dakika", "Breaking news"),
-    "settings.digest": ("Günün Özeti", "Gözet Daily"),
-    "settings.highlights": ("Öne çıkanlar", "Highlights"),
-    "settings.notifications_open": ("Bildirim iznini aç", "Allow notifications"),
-    "settings.notifications_footer": ("Günün Özeti 12.00 ve 21.00'de gelir. iPhone arka planda yenilemeyi kendi zamanlar, bu yüzden bildirimler gecikebilir, uygulamayı uzun süre açmazsan gelmeyebilir.",
-                                      "Gözet Daily comes at 12:00 and 21:00. iPhone schedules background refresh itself, so alerts can be late, or not arrive if you don't open the app for a long time."),
+    "settings.notifications_footer": ("iPhone arka planda yenilemeyi kendi zamanlar, bu yüzden bildirimler gecikebilir, uygulamayı uzun süre açmazsan gelmeyebilir.",
+                                      "iPhone schedules background refresh itself, so alerts can be late, or not arrive if you don't open the app for a long time."),
     "settings.widget": ("Widget", "Widget"),
     "settings.widget_section": ("Bölüm", "Section"),
     "settings.privacy": ("Hukuki metinler", "Legal"),
@@ -236,6 +233,9 @@ UI = {
 
 
 # The account's words come from Android too, but for the ones that name Apple (in the table above).
+NOTIFICATIONS = set("""breaking_alerts alert_sensitivity sens_low sens_normal sens_high frequency_summary alerts_per_hour single_breaking
+    alert_words quiet_label quiet_hours digest_title daily_description digest_times add_time remove_time highlights_title notifications_disabled
+    selection_summary""".split())
 ACCOUNT = set("""sign_in_google last_synced sign_out delete_account delete account_failed err_network email password sign_in create_account
     forgot_password reset_sent err_weak_password err_wrong_login name password_new password_again err_mismatch err_too_many have_account
     verify_sent verify_needed verify_done verify_not_yet verify_resend google_first_signin google_continue verify_owner delete_google_info
@@ -248,8 +248,10 @@ def android(lang_dir: str) -> dict:
     out = {}
     for s in ET.parse(RES / lang_dir / "strings.xml").getroot().iter("string"):
         name = s.get("name", "")
-        if (re.match(r"^(region_kktc|topic_[a-z]+)$", name) or name in ACCOUNT) and s.text:
-            out[name] = re.sub(r"%\d\$s", "%@", s.text.replace("\\'", "'"))
+        if (re.match(r"^(region_kktc|topic_[a-z]+)$", name) or name in ACCOUNT | NOTIFICATIONS) and s.text:
+            # Two values keep their places, as Android writes them.
+            text = s.text.replace("\\'", "'")
+            out[name] = re.sub(r"%(\d)\$s", r"%\1$@" if "%2$" in text else "%@", text)
     return out
 
 

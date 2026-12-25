@@ -9,7 +9,7 @@ final class LogicTests: XCTestCase {
     func testPatternsCompile() {
         // Touch every lazily built expression so a typo fails here, not in the app.
         _ = Gundem.isFiller("x"); _ = Gundem.vague("x"); _ = Gundem.highImpact("x")
-        _ = AlertPriority.decisive("x"); _ = AlertPriority.majorEvent("x"); _ = AlertPriority.publicMoney("x")
+        _ = AlertPriority.decisive("x"); _ = AlertPriority.isCritical("x"); _ = AlertPriority.publicMoney("x")
         _ = Classify.of(a("x", "y")); _ = Breaking.isMarked("x"); _ = Breaking.words("5,2 büyüklüğünde deprem 36 bin 521 lira")
         _ = Feeds.localHeadline("s:politics", a("Meclis toplandı", "X"))
     }

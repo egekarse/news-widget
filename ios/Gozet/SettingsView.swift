@@ -171,18 +171,31 @@ struct NotificationSettings: View {
         GroupsPage(title: "settings.notifications") {
             if denied {
                 RowGroup {
-                    PageRow(title: Text("settings.notifications_open")) {
+                    PageRow(title: Text("notifications_disabled"), value: NSLocalizedString("settings.title", comment: "")) {
                         if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) }
                     }
                 }
             }
             RowGroup {
-                SwitchRow(Text("settings.breaking"), icon: "bell", on: $model.settings.breaking)
-                GroupLine(leading: 54)
-                SwitchRow(Text("settings.quiet_nights"), on: $model.settings.quietNights).padding(.leading, 38)
+                SwitchRow(Text("breaking_alerts"), icon: "bell", on: $model.settings.breaking.animation(.easeOut(duration: 0.2)))
+                if s.breaking {
+                    GroupLine()
+                    PageRow(title: Text("alert_sensitivity"), value: String(format: NSLocalizedString("frequency_summary", comment: ""),
+                                                                            NSLocalizedString(s.sensitivity.label, comment: ""), s.alertsPerHour)) { model.sheet = .alertFrequency }
+                    GroupLine()
+                    PageRow(title: Text("alert_words"), value: summary(s.followed)) { model.path.append(.settings(.followed)) }
+                    GroupLine()
+                    SwitchRow(Text("quiet_label"), detail: "quiet_hours", on: $model.settings.quietNights)
+                }
             }
-            RowGroup { SwitchRow(Text("settings.digest"), icon: "feed", on: $model.settings.digest) }
-            RowGroup(note: "settings.notifications_footer") { SwitchRow(Text("settings.highlights"), icon: "feed", on: $model.settings.highlights) }
+            RowGroup {
+                SwitchRow(Text("digest_title"), detail: "daily_description", icon: "feed", on: $model.settings.digest.animation(.easeOut(duration: 0.2)))
+                if s.digest {
+                    GroupLine()
+                    PageRow(title: Text("digest_times"), value: s.digestTimes.map(\.clock).joined(separator: " · ")) { model.sheet = .digestTimes }
+                }
+            }
+            RowGroup(note: "settings.notifications_footer") { SwitchRow(Text("highlights_title"), icon: "feed", on: $model.settings.highlights) }
         }
         .task {
             let s = await UNUserNotificationCenter.current().notificationSettings()
@@ -190,8 +203,24 @@ struct NotificationSettings: View {
         }
         .onChange(of: [model.settings.breaking, model.settings.digest, model.settings.highlights]) { _, on in
             if on.contains(true) { Task { await Alerts.requestPermission() } }
-            if !model.settings.digest { Alerts.cancelDigest() }
             Alerts.schedule()
+        }
+        .onChange(of: [s.digest ? 1 : 0] + s.digestTimes) { _, _ in
+            Task {
+                await Alerts.cancelDigest()
+                // A time soon enough gets the headlines the app already has.
+                if model.settings.digest, case .stories(let all)? = model.feeds[Topic.top] { await Alerts.prepareDigest(all, model.settings) }
+            }
+        }
+    }
+
+    private var s: AppSettings { model.settings }
+
+    private func summary(_ words: [String]) -> String {
+        switch words.count {
+        case 0: NSLocalizedString("common.add", comment: "")
+        case 1: words[0]
+        default: String(format: NSLocalizedString("selection_summary", comment: ""), words[0], words.count - 1)
         }
     }
 }
@@ -199,6 +228,7 @@ struct NotificationSettings: View {
 /// A row that opens a page, or does something of its own.
 struct PageRow: View {
     let title: Text
+    var value = ""
     var tone = Color("Ink")
     var opens = true
     let action: () -> Void
@@ -208,6 +238,7 @@ struct PageRow: View {
             HStack(spacing: 12) {
                 title.typo(16, 22, .medium).foregroundStyle(tone).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
+                if !value.isEmpty { Text(verbatim: value).typo(14.5, 20).foregroundStyle(Color("Muted")).lineLimit(1) }
                 if opens { Chevron() }
             }
             .groupRow()

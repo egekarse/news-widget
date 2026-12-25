@@ -20,6 +20,8 @@ enum AppSheet: Identifiable {
     case reading
     /// Before the first summary: its language. The closure opens the summary.
     case summaryLanguage(() -> Void)
+    case alertFrequency
+    case digestTimes
 
     var id: String {
         switch self {
@@ -29,6 +31,8 @@ enum AppSheet: Identifiable {
         case .follow(let a): "follow" + (a?.link ?? "")
         case .reading: "reading"
         case .summaryLanguage: "summaryLanguage"
+        case .alertFrequency: "alertFrequency"
+        case .digestTimes: "digestTimes"
         }
     }
 }
@@ -142,6 +146,8 @@ final class AppModel: ObservableObject {
             if args.contains("-black") { s.theme = .black }
             if args.contains("-summary") { s.summaryLanguage = SummaryLanguage.original.rawValue }
             if args.contains("-openin") { path = [.settings(.openIn)] }
+            if args.contains("-frequency") { path = [.settings(.notifications)]; sheet = .alertFrequency }
+            if args.contains("-digesttimes") { path = [.settings(.notifications)]; sheet = .digestTimes }
             // -check runs a real background pass for followed words, also at night.
             if args.contains("-check") {
                 s.followed = ["İstanbul", "Ankara", "Erdoğan", "Türkiye"]

@@ -146,9 +146,69 @@ enum AlertPriority {
             (Gundem.largeQuake.matches(text) || emergency.matches(text) || decision.matches(text))
     }
 
-    /// A big event worth an interrupt when enough outlets carry it.
-    static func majorEvent(_ title: String) -> Bool {
-        let text = Breaking.norm(title)
-        return !indirect.matches(text) && (major.matches(text) || disaster(title) || local(title))
+    private static let danger = Rx("saldırı|patlama|tahliye|deprem|can kaybı|hayatını kaybetti|kişi öldü|uçağı düştü|helikopter düştü|strike|crash|earthquake|evacuation")
+
+    static func isCritical(_ title: String) -> Bool { decisive(title) || danger.matches(Breaking.norm(title)) }
+
+    /// The reports of a story that justify an alert, or none. `front` holds the links of Google's first stories.
+    static func select(_ group: [Article], front: Set<String>, _ s: AppSettings, now: Int64 = nowMillis()) -> [Article] {
+        if group.count == 1 && (!s.singleBreaking || !Breaking.isMarked(group[0].title)) { return [] }
+        func forms(_ list: [Article]) -> Int { Set(list.map { Breaking.words(Breaking.cleanTitle($0.title)) }).count }
+        func outlets(_ list: [Article], _ fits: (Article) -> Bool = { _ in true }) -> Int { Gundem.sourceCount(list.filter(fits)) }
+        let reports = group.filter { a in
+            let title = Breaking.cleanTitle(a.title)
+            return Breaking.usableLine(title) && (!indirect.matches(Breaking.norm(title)) || disaster(title)) &&
+                Classify.of(a) == nil && !Gundem.sourceKey(a).isEmpty
+        }
+        let confirmed = reports.filter { decisive($0.title) }
+        let threshold = s.sensitivity.outlets
+        if outlets(confirmed) >= (s.sensitivity == .low ? threshold : 2) { return confirmed }
+        if s.singleBreaking, outlets(confirmed) == 1, outlets(group) == 1,
+           confirmed.contains(where: { Breaking.isMarked($0.title) && now - $0.time <= 40 * 60_000 }) { return confirmed }
+
+        // An official announcement or a regulator's decision needn't wait for Google's front page.
+        let told = announced(group, now: now)
+        if !told.isEmpty, reports.contains(where: told.contains) { return reports.filter(told.contains) + told.filter { !reports.contains($0) } }
+
+        // Broader events need front-page placement, breadth and more than one wire headline.
+        let required = switch s.sensitivity { case .low: threshold; case .normal: 3; case .high: 2 }
+        if outlets(reports) < required { return [] }
+        // A late Google News edition should not block independent urgent reports.
+        let leading = reports.contains { front.contains($0.link) }
+        let labelled = outlets(reports) { Breaking.isMarked($0.title) }
+        if !leading && (s.sensitivity == .low || labelled < 2) { return [] }
+        if forms(reports) < 2 { return [] }
+        let significant = reports.filter { decisive($0.title) || major.matches(Breaking.norm($0.title)) || disaster($0.title) || local($0.title) }
+        if outlets(significant) >= (leading ? 2 : 3) { return significant }
+        // A story that many outlets carry within the hour is news whatever it is about: front page, several outlets and either
+        // two breaking labels, two more outlets, or a subject that touches everyone's budget.
+        if leading, outlets(reports) >= threshold,
+           labelled >= 2 || outlets(reports) >= threshold + 2 || outlets(reports, { publicMoney($0.title) }) >= 2 { return reports }
+        return []
+    }
+
+    /// The stories worth an alert among the front page and the outlets' own news, the most pressing first (Breaking.kt's
+    /// candidates and the order of its worker). iOS lets more time pass between two looks than Android, so an hour and a half counts.
+    static func candidates(top: [Article], outlets: [Article], _ s: AppSettings, now: Int64 = nowMillis(), interests: Interests = Interests()) -> [Story] {
+        let filter = StoryFilter(s)
+        let front = Set(top.prefix(s.sensitivity == .low ? 6 : 10).map(\.link))
+        let eligible = Feeds.distinctByLink(top + outlets).filter { a in
+            (now - 90 * 60_000...now + 5 * 60_000).contains(a.time) && !a.link.isEmpty && filter.shows(a) &&
+                !Classify.hidden(a, topics: s.filterTopics) && !Gundem.isFiller(Breaking.cleanTitle(a.title))
+        }
+        let picked = Breaking.cluster(eligible, keepAll: true).compactMap { group -> Story? in
+            let chosen = select(group, front: front, s, now: now).sorted { $0.time > $1.time }
+            guard let lead = chosen.first else { return nil }
+            // Something the reader would rather not see still comes when it is critical or everywhere.
+            let wanted = !s.personalize || interests.score(lead) > -2 || Gundem.sourceCount(chosen) > s.sensitivity.outlets ||
+                chosen.contains { isCritical($0.title) }
+            return wanted ? Story(items: chosen) : nil
+        }
+        func rank(_ st: Story) -> [Double] {
+            func has(_ fits: (String) -> Bool) -> Double { st.items.contains { fits($0.title) } ? 1 : 0 }
+            return [has(decisive), has(isCritical), min(2, max(-2, interests.score(st.lead))), has(Gundem.highImpact),
+                    Double(min(4, Gundem.sourceCount(st.items))), Double(st.lead.time)]
+        }
+        return picked.map { (rank($0), $0) }.sorted { $1.0.lexicographicallyPrecedes($0.0) }.map(\.1)
     }
 }

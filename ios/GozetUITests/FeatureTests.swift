@@ -359,6 +359,33 @@ final class FeatureTests: XCTestCase {
         need(app.buttons["email-login"].firstMatch, app, "signed-out")
     }
 
+    /// The frequency, a new time for Günün Özeti and the rows that follow their switches.
+    func testNotificationSettings() {
+        let app = launch("-store", "-notifications")
+        let frequency = label(app.buttons, "BEGINSWITH", "Alert frequency")
+        need(frequency, app, "frequency")
+        XCTAssertTrue(frequency.label.contains("Standard · max 3/hour"), frequency.label)
+        frequency.tap()
+        need(app.buttons["Fewer"].firstMatch, app, "choices")
+        app.buttons["Fewer"].firstMatch.tap()
+        app.buttons["5"].firstMatch.tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        need(label(app.buttons, "CONTAINS", "Fewer · max 5/hour"), app, "frequency-kept")
+        label(app.buttons, "BEGINSWITH", "Times").tap()
+        let add = app.buttons["Add time"].firstMatch
+        need(add, app, "times")
+        add.tap()
+        need(app.buttons["OK"].firstMatch, app, "wheel")
+        shot("bildirim-tekerlek")
+        app.buttons["OK"].firstMatch.tap()
+        need(app.buttons["09:00"].firstMatch, app, "new-time")
+        app.buttons["Remove 12:00"].firstMatch.tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        need(label(app.buttons, "CONTAINS", "09:00 · 21:00"), app, "times-kept")
+        app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Breaking'")).firstMatch.tap()
+        XCTAssertTrue(frequency.waitForNonExistence(timeout: 5))
+    }
+
     /// Closed at first, asks for the language once, writes the summary, closes; without Gemini the story's own sentences come.
     func testSummaryOpensInTheStory() {
         var app = launch("-store", "-reader")

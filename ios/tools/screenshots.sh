@@ -74,8 +74,20 @@ ozet() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [set:bildirim]: the notification settings.
+bildirim() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  launch "${TR[@]}" "${D[@]}" -notifications; shot "bildirim-ayar-$1" 7
+  launch "${TR[@]}" "${D[@]}" -frequency; shot "bildirim-siklik-$1" 7
+  launch "${TR[@]}" "${D[@]}" -digesttimes; shot "bildirim-saat-$1" 7
+  xcrun simctl ui "$SIM" appearance light
+}
+
+SETS=${PICK_SETS:-${SETS:-}}
 has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 
+if has bildirim; then bildirim acik light; bildirim koyu dark; fi
 if has hesap; then hesap acik light; hesap koyu dark; fi
 if has ozet; then ozet acik light; ozet koyu dark; fi
 if has ortak; then

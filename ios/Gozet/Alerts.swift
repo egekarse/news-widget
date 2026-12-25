@@ -33,28 +33,30 @@ enum Alerts {
         Feeds.use(s)
         let interests = s.personalize ? LocalFiles.interests : Interests()
         async let about = s.breaking ? followedPicks(s) : []
+        async let urgent = s.breaking ? breakingPicks(s, interests) : []
         guard let stories = try? await Feeds.gundem(s.home) else { return }
         let shown = StoryFilter(s).apply(stories)
         Store.saveSnapshot(.init(stories: shown, updated: Date(), region: s.home, topic: Topic.top))
         WidgetCenter.shared.reloadAllTimelines()
         let language = s.home.params.lang
-        let breaking = s.breaking ? breakingPick(shown, language) : nil
+        let breaking = await urgent
         let followed = await about
         guard !Task.isCancelled else { return }
         if s.quietNights && isNight() {
-            if let breaking { Store.remember(breaking.article, kind: Store.quietKind, related: breaking.related) }
+            for b in breaking { Store.remember(b.article, kind: Store.quietKind, related: b.related) }
             for f in followed { Store.remember(f.story.lead, kind: Store.quietKind) }
         } else {
-            var room = hourlyRoom()
-            if room > 0, let breaking {
-                await post(breaking, kind: "breaking")
+            var room = hourlyRoom(s.alertsPerHour)
+            // Two groups can tell one story; the second is already sent by then.
+            for b in breaking where room > 0 && !Store.alreadySent(b.article) {
+                await post(b, kind: "breaking")
                 room -= 1
             }
             for (word, st) in followed where room > 0 && !Store.alreadySent(st.lead) {
                 await post(.init(article: st.lead, line: Breaking.cleanTitle(st.lead.title), related: st.items), kind: "following", word: word)
                 room -= 1
             }
-            if s.highlights, breaking == nil, followed.isEmpty, let entry = highlightPick(shown, language, interests: interests) { await post(entry, kind: "highlight") }
+            if s.highlights, breaking.isEmpty, followed.isEmpty, let entry = highlightPick(shown, language, interests: interests) { await post(entry, kind: "highlight") }
         }
         if s.digest { await prepareDigest(shown, s) }
     }
@@ -64,9 +66,9 @@ enum Alerts {
         return h >= 23 || h < 7
     }
 
-    /// At most three breaking or followed-topic alerts in any hour, as on Android.
-    static func hourlyRoom(_ now: Date = Date()) -> Int {
-        max(0, 3 - Store.sent().filter { ["breaking", "following"].contains($0.kind) && now.timeIntervalSince($0.at) < 3600 }.count)
+    /// Breaking and followed-topic alerts still allowed in this hour.
+    static func hourlyRoom(_ limit: Int, now: Date = Date()) -> Int {
+        max(0, limit - Store.sent().filter { ["breaking", "following"].contains($0.kind) && now.timeIntervalSince($0.at) < 3600 }.count)
     }
 
     /// New stories about the followed words since the last pass, two a word at most. iOS may let hours go by between
@@ -95,28 +97,16 @@ enum Alerts {
 
     // MARK: Choosing
 
-    static func breakingPick(_ stories: [Story], _ language: String) -> Digest.Entry? {
-        for st in stories where !st.items.contains(where: { Store.alreadySent($0) }) {
-            let announced = AlertPriority.announced(st.items)
-            guard !announced.isEmpty || isBreaking(st) else { continue }
-            // The announcement's own headlines first. A story with no line that tells the news waits for one.
-            if let entry = Breaking.alertLine(announced, language) ?? Breaking.alertLine(st.items, language) {
-                return .init(article: entry.article, line: entry.line, related: st.items)
-            }
+    /// The front page and the outlets' news, chosen by the reader's frequency; the feeds are the ones Gündem loads in the same pass.
+    private static func breakingPicks(_ s: AppSettings, _ interests: Interests) async -> [Digest.Entry] {
+        async let own = (try? await Feeds.fetchLatest(s.home)) ?? []
+        let top = (try? await Feeds.fetchTopic(s.home, Topic.of(Topic.top)!)) ?? []
+        return AlertPriority.candidates(top: top, outlets: await own, s, interests: interests).compactMap { st in
+            guard !st.items.contains(where: { Store.alreadySent($0) }) else { return nil }
+            // A story with no line that tells the news waits for one.
+            guard let entry = Breaking.alertLine(st.items, s.home.params.lang) else { return nil }
+            return .init(article: entry.article, line: entry.line, related: st.items)
         }
-        return nil
-    }
-
-    private static func isBreaking(_ st: Story) -> Bool {
-        let title = st.lead.title
-        let sources = Gundem.sourceCount(st.items)
-        let newest = st.items.map(\.time).max() ?? 0
-        guard newest > 0, Double(nowMillis() - newest) < 90 * 60_000 else { return false }
-        let marked = st.items.filter { Breaking.isMarked($0.title) }.count >= 2
-        let strong = AlertPriority.decisive(title) || Gundem.publicOutcome(title)
-        let big = AlertPriority.majorEvent(title)
-        let need = strong ? 2 : (big ? 3 : 4)
-        return sources >= need && (strong || big || marked || (AlertPriority.publicMoney(title) && sources >= 4))
     }
 
     /// The best story not yet sent in any notification, carried by several outlets in the last hours.
@@ -153,13 +143,17 @@ enum Alerts {
         } catch {}
     }
 
-    /// Günün Özeti at 12:00 and 21:00: scheduled with the newest Gündem whenever the app or a background pass
+    /// The next of Günün Özeti's times.
+    static func nextDigest(_ times: [Int], now: Date = Date(), _ cal: Calendar = .current) -> Date? {
+        times.compactMap { cal.nextDate(after: now, matching: DateComponents(hour: $0 / 60, minute: $0 % 60, second: 0), matchingPolicy: .nextTime) }.min()
+    }
+
+    /// Günün Özeti at the reader's times: scheduled with the newest Gündem whenever the app or a background pass
     /// has headlines within three hours of the slot. No headlines that fresh, no bulletin.
     /// It may carry stories already sent as Son dakika or Öne çıkan; it leaves out what an earlier bulletin said.
     static func prepareDigest(_ stories: [Story], _ s: AppSettings, now: Date = Date()) async {
         let cal = Calendar.current
-        guard let slot = [12, 21].compactMap({ cal.date(bySettingHour: $0, minute: 0, second: 0, of: now) })
-            .map({ $0 < now ? cal.date(byAdding: .day, value: 1, to: $0)! : $0 }).min(),
+        guard let slot = nextDigest(s.digestTimes, now: now),
               slot.timeIntervalSince(now) < 3 * 3600 else { return }
         let earlier = Store.digests().filter { $0.at < slot }
         let filter = StoryFilter(s)
@@ -208,11 +202,11 @@ enum Alerts {
     }
     #endif
 
-    static func cancelDigest() {
+    /// The bulletins still waiting never come: the reader turned them off or moved their times.
+    static func cancelDigest() async {
         Store.forgetWaitingDigests()
         LocalFiles.notices = LocalFiles.notices.filter { $0.at <= Date() }
-        UNUserNotificationCenter.current().getPendingNotificationRequests { list in
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: list.map(\.identifier).filter { $0.hasPrefix("digest-") })
-        }
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("digest-") })
     }
 }
