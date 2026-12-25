@@ -68,31 +68,42 @@ struct Logo: View {
     }
 }
 
-/// The sizes the tab bar and the story's bottom row share, so line, drawing and name stay put between the two.
+/// The sizes the tab bar and the story's bottom row share, so line, drawing and name stay put between the two: 7 points, the
+/// pill or drawing (27), 1, the name (14).
 enum Bar {
-    static let height: CGFloat = 50
-    /// The middle of the drawing, from the top.
-    static let icon: CGFloat = 18.5
-    /// The name's line and the room under it.
-    static let name: CGFloat = 14, foot: CGFloat = 3
+    static let height: CGFloat = 49
     static let pill = CGSize(width: 56, height: 27)
-    /// How far the bar goes into the home indicator's area.
-    static let into: CGFloat = 10
+    /// The middle of the drawing, from the top.
+    static let icon: CGFloat = 20.5
+    /// The name's line.
+    static let name: CGFloat = 14
+
+    /// Room under the names: always 19 points up from the screen's edge, 6 above the home indicator. An iPhone with a home
+    /// button has no indicator and needs only 4.
+    static func room(under inset: CGFloat) -> CGFloat { inset > 0 ? 19 : 4 }
 }
 
-/// A screen over a bar. The home indicator's area is taller than the indicator needs, so the bar goes a little into it; on an
-/// iPhone with a home button there is no such area and the bar stands on the edge.
-struct BarScreen<Content: View, Row: View>: View {
-    @ViewBuilder let content: Content
-    @ViewBuilder let bar: Row
+/// A screen over a bar that goes into the home indicator's area as far as Bar.room says.
+struct BarScreen<Content: View, Row: View, Fill: View>: View {
+    let fill: Fill
+    let content: Content
+    let bar: Row
+
+    init(fill: Fill, @ViewBuilder content: () -> Content, @ViewBuilder bar: () -> Row) {
+        self.fill = fill
+        self.content = content()
+        self.bar = bar()
+    }
 
     var body: some View {
         GeometryReader { g in
+            let inset = g.safeAreaInsets.bottom
             VStack(spacing: 0) {
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
-                bar
+                bar.padding(.bottom, Bar.room(under: inset)).background { fill.ignoresSafeArea(edges: .bottom) }
             }
-            .padding(.bottom, -min(Bar.into, g.safeAreaInsets.bottom))
+            // Down to the screen's edge; the room under the names is the bar's own.
+            .padding(.bottom, -inset)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }

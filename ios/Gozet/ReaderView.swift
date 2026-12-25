@@ -46,7 +46,7 @@ struct ReaderView: View {
     private var design: Font.Design { model.settings.readerSerif ? .serif : .default }
 
     var body: some View {
-        BarScreen {
+        BarScreen(fill: Color.clear) {
             VStack(spacing: 0) {
                 topRow
                 ScrollView {
@@ -155,7 +155,6 @@ struct ReaderView: View {
                     .frame(height: Bar.name)
             }
             .padding(.top, Bar.icon - 12)
-            .padding(.bottom, Bar.foot)
             .frame(maxWidth: .infinity)
             .frame(height: Bar.height)
             .contentShape(Rectangle())

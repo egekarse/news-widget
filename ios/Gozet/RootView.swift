@@ -9,7 +9,7 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $model.path) {
-            BarScreen {
+            BarScreen(fill: Color("Card")) {
                 ZStack {
                     ForEach(AppModel.Tab.allCases, id: \.self) { tab in
                         if tab == model.tab || visited.contains(tab) {
@@ -39,7 +39,7 @@ struct RootView: View {
                     .padding(.vertical, 12)
                     .background(Color("Ink"), in: RoundedRectangle(cornerRadius: 14))
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 56)
+                    .padding(.bottom, 50)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
@@ -112,7 +112,6 @@ struct BottomBar: View {
                             .lineLimit(1)
                             .frame(height: Bar.name)
                     }
-                    .padding(.bottom, Bar.foot)
                     .frame(maxWidth: .infinity)
                     .frame(height: Bar.height)
                     .contentShape(Rectangle())
@@ -126,7 +125,6 @@ struct BottomBar: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isTabBar)
         .hairline(.top)
-        .background(Color("Card").ignoresSafeArea(edges: .bottom))
     }
 }
 
