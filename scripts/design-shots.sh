@@ -86,6 +86,17 @@ screens() { # suffix
 }
 adb shell wm size 1080x2361; adb shell wm density 480
 nav gestural
+if git log -1 --pretty=%B | grep -q '\[serit\]'; then   # only the feed strip and the menu
+  for m in acik koyu; do
+    [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
+    setup; start; sleep 10; shot "akis-$m"
+    tap_text "Menü" && { sleep 2; shot "menu-$m"; tap_text "Ekonomi|Dünya|Spor"; sleep 6; shot "secim-$m"; }
+    start; tap_text "Menü"; sleep 2; adb shell input keyevent 4; sleep 2; shot "geri-$m"   # back closes the menu
+    adb shell input swipe 900 1200 150 1200 250; sleep 6; shot "kaydirma-$m"   # swipe to the next category
+    start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 8; shot "banaozel-$m"
+  done
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[klavye\]'; then   # only the keyboard screens
   for m in acik koyu; do
     [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
