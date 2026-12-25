@@ -31,7 +31,7 @@ private struct FeedBar: View {
             .accessibilityLabel(Text("menu.title"))
             .accessibilityIdentifier("menu")
             .padding(.leading, 2.5)
-            Button { model.topTaps += 1 } label: { Logo(letters: true).touch(0, 10) }
+            Button { model.topTaps += 1 } label: { Logo(letters: true).offset(y: -1).touch(0, 10) }
                 .buttonStyle(.plain)
                 .padding(.leading, -0.5)
                 .accessibilityHint(Text("menu.top"))
@@ -39,8 +39,9 @@ private struct FeedBar: View {
             SortMenu(tone: Color("Ink"), size: 24)
             bell
         }
-        // 7 points under the middle, as Ege chose; the line stays where the other screens have theirs.
-        .offset(y: 7)
+        // Low on the line, as Ege chose: the drawings' middle is 19 points over it, the same as in Android's drawing. The line
+        // stays where the other screens have theirs.
+        .offset(y: 6)
         .frame(maxWidth: .infinity, minHeight: 50)
         .hairline()
         .zIndex(1)
