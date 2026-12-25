@@ -1837,14 +1837,14 @@ private fun ArticleRow(
                     Box(Modifier.weight(1f).fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button,
                         onClick = openMenu).semantics { contentDescription = more })
                     val label = stringResource(if (saved) R.string.unsave_article else R.string.save_article)
-                    Box(Modifier.weight(1f).fillMaxWidth().tourFocus(if (guide) TourStep.SAVE else null)
+                    Box(Modifier.weight(1f).fillMaxWidth()
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) { toggleSave() }
                         .semantics { contentDescription = label })
                 }
             }
         }
         // Drawn on top of the touch halves: 28 dp icons on one axis 24 from the right edge.
-        if (big) BigStrip(saved, bigTop + lineHeight / 2 - 14.dp) else Box(Modifier.align(Alignment.TopEnd).padding(top = anchorTop, end = 11.dp)
+        if (big) BigStrip(saved, bigTop + lineHeight / 2 - 14.dp, guide) else Box(Modifier.align(Alignment.TopEnd).padding(top = anchorTop, end = 11.dp)
             .size(28.dp, anchorHeight).clearAndSetSemantics { }) {
             Icon(painterResource(R.drawable.ic_more), null, Modifier.align(Alignment.TopCenter).offset(y = (-4.7).dp).size(28.dp),
                 tint = colors.onSurfaceVariant)
@@ -1852,6 +1852,9 @@ private fun ArticleRow(
                 Modifier.align(Alignment.BottomCenter).offset(y = 3.5.dp).size(28.dp),
                 tint = if (saved) colors.secondary else colors.onSurfaceVariant)
         }
+        // The tour's cutout goes round the drawn save icon, not the larger touch half.
+        if (!big && guide) Box(Modifier.align(Alignment.TopEnd).padding(top = anchorTop + anchorHeight - 28.dp + 3.5.dp - 8.dp, end = 3.dp)
+            .size(44.dp).tourFocus(TourStep.SAVE))
     }
     if (menu) CardMenu(a, personalize, clipped, fullTitle, selected != null && allowHeadline, original, actions,
         onFullTitle = { fullTitle = !fullTitle },
@@ -1862,7 +1865,7 @@ private fun ArticleRow(
 
 /** The featured card's strip: ⋮ beside the title's first line, save one picture-row span (44,2) below it. */
 @Composable
-private fun BoxScope.BigStrip(saved: Boolean, dots: androidx.compose.ui.unit.Dp) {
+private fun BoxScope.BigStrip(saved: Boolean, dots: androidx.compose.ui.unit.Dp, guide: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.matchParentSize().clearAndSetSemantics { }) {
         Icon(painterResource(R.drawable.ic_more), null, Modifier.align(Alignment.TopEnd).padding(top = dots, end = 11.dp).size(28.dp),
@@ -1870,6 +1873,8 @@ private fun BoxScope.BigStrip(saved: Boolean, dots: androidx.compose.ui.unit.Dp)
         Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), null,
             Modifier.align(Alignment.TopEnd).padding(top = dots + 44.2.dp, end = 11.dp).size(28.dp),
             tint = if (saved) colors.secondary else colors.onSurfaceVariant)
+        // The tour's cutout goes round the drawn save icon, not the larger touch half.
+        if (guide) Box(Modifier.align(Alignment.TopEnd).padding(top = dots + 44.2.dp - 8.dp, end = 3.dp).size(44.dp).tourFocus(TourStep.SAVE))
     }
 }
 
