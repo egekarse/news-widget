@@ -28,7 +28,7 @@ final class VoiceTests: XCTestCase {
     @MainActor func testThePhonesVoiceKeepsTheSpeeds() async throws {
         guard let voice = AVSpeechSynthesisVoice(language: "tr-TR") else { throw XCTSkip("no Turkish voice") }
         var seconds: [Float: Double] = [:]
-        for rate: Float in [0.375, 0.5, 0.53, 0.56, 0.59, 0.62, 0.68, 0.75] {
+        for rate: Float in [0.5, 0.375, 0.53, 0.56, 0.59, 0.62, 0.65, 0.68, 0.71] {
             let synth = AVSpeechSynthesizer()
             let u = AVSpeechUtterance(string: "Merkez Bankası bugün politika faizini sabit tuttu. Karar piyasalarda beklentilere uygun karşılandı ve ekonomistler indirimin şubatta gelebileceğini söyledi.")
             u.voice = voice
@@ -39,11 +39,11 @@ final class VoiceTests: XCTestCase {
                     guard let b = b as? AVAudioPCMBuffer, !over else { return }
                     if b.frameLength == 0 { over = true; done.resume(returning: sum) } else { sum += Double(b.frameLength) / b.format.sampleRate }
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 15) { if !over { over = true; done.resume(returning: -1) } }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 60) { if !over { over = true; done.resume(returning: -1) } }
             }
             seconds[rate] = total
         }
         let normal = seconds[0.5] ?? 0
-        print("REPLAY voice rates " + seconds.sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", normal / $0.value))x" }.joined(separator: " ") + " normal \(normal) s")
+        print("REPLAY voice rates " + seconds.sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", normal / $0.value))x" }.joined(separator: " ") + " normal \(normal) s " + seconds.values.map { String(format: "%.1f", $0) }.joined(separator: " "))
     }
 }

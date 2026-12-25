@@ -415,7 +415,7 @@ final class FeatureTests: XCTestCase {
 
     /// The first try is lost: the message stays, and the second one goes.
     func testFeedbackKeepsAMessageUntilItIsSent() {
-        let app = launch("-store", "-feedback")
+        let app = launch("-store", "-settings", "-feedback")
         let text = app.descendants(matching: .any)["feedback-text"].firstMatch, send = app.buttons["feedback-send"].firstMatch
         need(text, app, "feedback")
         if app.buttons["Delete draft"].firstMatch.exists { app.buttons["Delete draft"].firstMatch.tap() }
