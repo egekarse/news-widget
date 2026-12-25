@@ -120,32 +120,17 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || exit 1
 if adb exec-out cat /sdcard/ui.xml | grep -q 'Remove ads'; then
   echo "Unexpected subscription promotion in launch edition"; exit 1
 fi
-tap_text "Appearance"
-sleep 3; shot 06a-appearance
-tap_text "Compact"
-sleep 2; shot 06b-appearance-compact
-tap_text "Balanced"
-sleep 1
-adb shell input keyevent 4
-sleep 2
-tap_text "countries and outlets"
-sleep 3; shot 07-settings-outlets
-adb shell input swipe 500 1600 500 300 300
-sleep 2; shot 07a-settings-outlets-more
-adb shell input keyevent 4
-sleep 2
-tap_text "notifications"
-sleep 3; shot 07c-settings-notifications
-if tap_text "Alert frequency"; then
-  sleep 1; shot 07c-frequency
-  adb shell input keyevent BACK; sleep 2
-fi
-if tap_text "Times"; then
-  sleep 1; shot 07c-times
-  adb shell input keyevent BACK; sleep 2
-fi
-adb shell input keyevent 4
-sleep 2
+# Settings in the shared design: grouped rows, each opening its own page. A missing row stops the release.
+open_page() {
+  if tap_text "$1"; then sleep 3; shot "$2"; adb shell input keyevent 4; sleep 2
+  else echo "Settings row missing: $1"; exit 1; fi
+}
+open_page "Categories" 06-settings-categories
+open_page "Outlets" 07-settings-outlets
+open_page "Notifications" 07c-settings-notifications
+open_page "Followed words" 07c-settings-followed
+open_page "Theme" 06a-appearance
+open_page "Text size" 06b-text-size
 # The account block now sits at the top of Settings.
 tap_text "^Sign in" || exit 1
 sleep 3; shot 07d-settings-account
@@ -172,17 +157,17 @@ adb shell am force-stop "$PKG"
 timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --es screen settings
 sleep 7
 shot 07-settings-dark
-for label in "Listening" "Categories and personalisation" "Notifications"; do
+for label in "Listening" "Hidden words" "Open articles in"; do
   if tap_text "$label"; then
     sleep 2; shot "07-settings-${label%% *}"
     adb shell input keyevent BACK; sleep 2
   fi
 done
 if tap_text "Search settings"; then
-  sleep 2; adb shell input text "theme"
+  sleep 2; adb shell input text "size"
   sleep 1; shot 07-search-theme
-  # Tap the destination label, not the identical text in the focused search field.
-  tap_text "Appearance"
+  # Tap the destination label, not the text in the focused search field.
+  tap_text "Text size"
   sleep 2; shot 07-appearance
   adb shell input keyevent BACK; sleep 2
 fi
