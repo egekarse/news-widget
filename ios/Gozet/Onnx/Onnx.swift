@@ -13,8 +13,9 @@ final class Tensor {
         self.type = type
         self.shape = shape.map(Int64.init)
         bytes = list.count * MemoryLayout<T>.stride
-        data = .allocate(byteCount: max(1, bytes), alignment: 16)
-        list.withUnsafeBytes { if let from = $0.baseAddress { data.copyMemory(from: from, byteCount: $0.count) } }
+        let room = UnsafeMutableRawPointer.allocate(byteCount: max(1, bytes), alignment: 16)
+        list.withUnsafeBytes { if let from = $0.baseAddress { room.copyMemory(from: from, byteCount: $0.count) } }
+        data = room
         value = nil
     }
 

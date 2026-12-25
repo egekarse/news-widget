@@ -91,10 +91,16 @@ final class VoicePacks: NSObject, ObservableObject {
         for v in VoiceChoice.allCases where v != .phone {
             let mine = got.filter { Self.voice($0.key) == v }
             let pack = VoicePack.of(v)!
-            let now: Status = if pack.ready { .ready }
-                else if mine.isEmpty { bad.contains(v) ? .failed : .missing }
-                else if !unmetered && !mobile.contains(v) { .waiting }
-                else { .downloading(min(99, Int((mine.values.reduce(0, +) + pack.files.filter { here($0.name, pack) }.map(\.bytes).reduce(0, +)) * 100 / pack.bytes))) }
+            let now: Status
+            if pack.ready { now = .ready }
+            else if mine.isEmpty { now = bad.contains(v) ? .failed : .missing }
+            else if !unmetered && !mobile.contains(v) { now = .waiting }
+            else {
+                var come: Int64 = 0
+                for n in mine.values { come += Int64(n) }
+                for f in pack.files where here(f.name, pack) { come += Int64(f.bytes) }
+                now = .downloading(min(99, Int(come * 100 / Int64(pack.bytes))))
+            }
             if status[v] != now { status[v] = now }
         }
     }
