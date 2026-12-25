@@ -111,7 +111,7 @@ OWN = sorted(f.stem[3:] for f in (ROOT / "ios/tools/icons").glob("ic_*.xml"))
 
 
 def android(name):
-    """An Android vector drawing (24 x 24) as SVG."""
+    """An Android vector drawing as SVG, 24 x 24."""
     xml = (ROOT / ("ios/tools/icons" if name in OWN else "app/src/main/res/drawable") / f"ic_{name}.xml").read_text()
     out = ""
     for p in re.findall(r"<path[^>]*/>", xml, re.S):
@@ -123,7 +123,8 @@ def android(name):
         if stroke:
             out += f' stroke="#000000" stroke-width="{get("strokeWidth")}" stroke-linecap="round" stroke-linejoin="round"'
         out += "/>"
-    return out
+    size = float(re.search(r'viewportWidth="([\d.]+)"', xml)[1])
+    return out if size == 24 else f'<g transform="scale({24 / size})">{out}</g>'
 
 
 def vector(base: Path, name: str, files: list, template=False):
