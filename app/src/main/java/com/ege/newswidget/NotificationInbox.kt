@@ -59,6 +59,18 @@ internal data class Notice(
 // This store stays on the device, outside account sync and the worker's suppression history.
 private val Context.inbox by preferencesDataStore("notification_inbox")
 private val history = stringPreferencesKey("history")
+private val seenAt = androidx.datastore.preferences.core.longPreferencesKey("seen_at")
+
+/** A notification came after the inbox was last opened: the bell gets its dot. */
+@Composable
+internal fun inboxUnread(): Boolean {
+    val context = LocalContext.current
+    val unread by remember(context) {
+        context.inbox.data.map { p -> (decodeNotices(p[history]).maxOfOrNull { it.sentAt } ?: 0L) > (p[seenAt] ?: 0L) }
+            .flowOn(Dispatchers.Default).catch { if (it !is IOException) throw it; emit(false) }
+    }.collectAsState(initial = false)
+    return unread
+}
 private const val LIMIT = 50
 
 internal fun encodeNotices(items: List<Notice>) = items.take(LIMIT).joinToString("\n\n") { item ->
@@ -165,6 +177,10 @@ internal fun NotificationInbox(
             navigationIcon = { BackButton(onBack) })
     }) { padding ->
         val entries = notices ?: return@Scaffold
+        LaunchedEffect(entries) {
+            val newest = entries.maxOfOrNull { it.sentAt } ?: return@LaunchedEffect
+            context.inbox.edit { it[seenAt] = newest }
+        }
         LaunchedEffect(focus, entries) {
             if (focus != null && entries.isNotEmpty()) {
                 list.scrollToItem(digestPosition(entries, focus))
@@ -176,7 +192,7 @@ internal fun NotificationInbox(
                 verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
                 Box(Modifier.size(56.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
                     contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_bell), null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.secondary)
+                    Icon(painterResource(R.drawable.ic_bell), null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
                 Text(stringResource(R.string.inbox_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -229,8 +245,9 @@ private fun NoticeCard(
                 .background(if (daily) colors.secondaryContainer else colors.surfaceContainerLow)
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = if (daily) 12.dp else 0.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(icon), null, tint = colors.secondary, modifier = Modifier.size(18.dp))
-                Text(stringResource(notice.kind.label), Modifier.weight(1f), color = colors.secondary,
+                val head = if (daily) colors.onSecondaryContainer else colors.secondary
+                Icon(painterResource(icon), null, tint = head, modifier = Modifier.size(18.dp))
+                Text(stringResource(notice.kind.label), Modifier.weight(1f), color = head,
                     fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                 Text(DateUtils.formatDateTime(LocalContext.current, notice.sentAt, DateUtils.FORMAT_SHOW_TIME),
                     style = MaterialTheme.typography.labelMedium,
@@ -270,7 +287,7 @@ private fun VoteButton(value: Int, selected: Boolean, onVote: (Int) -> Unit) {
         modifier = Modifier.size(48.dp).semantics { contentDescription = label }) {
         Box(Modifier.size(36.dp).background(background, CircleShape), contentAlignment = Alignment.Center) {
             Icon(painterResource(voteIcon(value, selected)), null, Modifier.size(20.dp),
-                tint = if (selected) colors.secondary else colors.onSurfaceVariant)
+                tint = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant)
         }
     }
 }

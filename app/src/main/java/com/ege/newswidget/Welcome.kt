@@ -99,12 +99,6 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     Text(stringResource(titles[step]), style = MaterialTheme.typography.headlineSmall)
                     when (step) {
                     0 -> {
-                        PreferenceGroup {
-                            PreferenceChoice(stringResource(R.string.home_country), COUNTRIES, s.home,
-                                { regionName(it) }, marker = { CountryMark(it) }) { r ->
-                                edit { it.copy(home = r, breakingRegions = listOf(r)) }
-                            }
-                        }
                         WelcomeTopics(s.topics) { id ->
                             edit { old ->
                                 val ids = if (id in old.topics) old.topics - id else old.topics + id

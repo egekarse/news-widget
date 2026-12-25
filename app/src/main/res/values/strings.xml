@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Gözet</string>
-    <string name="widget_description">Top news from the countries and topics you pick</string>
+    <string name="widget_description">Top news from the topics you pick</string>
 
     <string name="region_world">World</string>
     <string name="region_turkiye">Türkiye</string>
@@ -37,8 +37,6 @@
     <string name="layout_cards">Cards</string>
     <string name="layout_featured">Featured</string>
     <string name="layout_numbered">Numbered</string>
-
-    <string name="theme_wallpaper">Wallpaper colors</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -52,6 +50,7 @@
     <string name="size_normal">Normal</string>
     <string name="size_large">Large</string>
     <string name="size_huge">Huge</string>
+    <string name="size_max">Largest</string>
 
     <string name="loading">Loading</string>
     <string name="updated_at">Updated %1$s</string>
@@ -69,6 +68,7 @@
     <string name="topics">Categories</string>
     <string name="widget_topics_hint">Stories from the selected categories appear in turn.</string>
     <string name="headlines_per_country">Headlines per country</string>
+    <string name="headline_count">Headlines</string>
     <string name="layout">Layout</string>
     <string name="theme">Theme</string>
     <string name="opacity">Background opacity: %1$d%%</string>
@@ -139,7 +139,6 @@
     <string name="past_week">Past week</string>
     <string name="background">Background</string>
     <string name="battery_button">Open battery settings</string>
-    <string name="next_open_with">Open future articles in</string>
     <string name="open_with">Open articles in</string>
     <string name="link_unavailable">Could not open this link.</string>
     <string name="open_reader">Gözet reader</string>
@@ -155,7 +154,6 @@
     <string name="font">Font</string>
     <string name="font_sans">Sans</string>
     <string name="font_serif">Serif</string>
-    <string name="line_spacing">Line spacing</string>
     <string name="spacing_tight">Tight</string>
     <string name="spacing_normal">Normal</string>
     <string name="spacing_wide">Wide</string>
@@ -179,7 +177,6 @@
     <string name="next">Next</string>
     <string name="download_offline">Download for offline</string>
     <string name="downloading">Downloading the top stories for offline reading…</string>
-    <string name="offline_auto">Download top stories daily over Wi-Fi</string>
     <string name="welcome_title">What do you want to read?</string>
     <string name="notifications">Notifications</string>
     <string name="start_reading">Start reading</string>
@@ -213,7 +210,7 @@
     <string name="update_downloading">Downloading the update…</string>
     <string name="update_failed">The update couldn\'t be downloaded. Try again from Settings.</string>
     <string name="ok">OK</string>
-    <string name="set_outlets">Countries and outlets</string>
+    <string name="set_outlets">Outlets</string>
     <string name="set_outlets_sub">Home country, tabs, outlets, add your own</string>
     <string name="set_topics">Categories and personalisation</string>
     <string name="set_topics_sub">Categories and muted words</string>
@@ -225,7 +222,7 @@
     <string name="set_notifications_sub">Breaking news, 12:00 and 21:00 summaries</string>
     <string name="set_look">Look and language</string>
     <string name="set_look_sub">Theme, app language</string>
-    <string name="set_offline">Offline and battery</string>
+    <string name="set_offline">Background</string>
     <string name="set_offline_sub">Downloads on Wi-Fi, background running</string>
     <string name="set_widget">Widget</string>
     <string name="set_widget_sub">Home screen widget</string>
@@ -434,8 +431,6 @@
     <string name="headline_ai">AI selection · Original headline</string>
     <string name="specialists">Trade media</string>
     <string name="selected_text">Show selected sentence</string>
-    <string name="daily_tab">Daily downloads</string>
-    <string name="saved_hint">We download available article text for offline reading.</string>
     <string name="background_toggle">Allow background activity</string>
     <string name="update_short">Gözet 1.%1$d is ready</string>
     <string name="update_later">Later</string>
@@ -443,7 +438,7 @@
     <string name="pick_sources_hint">Specialist outlets are added based on your topics.</string>
     <string name="pick_style">How do you like to read?</string>
     <string name="tour_tabs">Tap + to add or remove countries.</string>
-    <string name="tour_sources">Choose and edit your categories here.</string>
+    <string name="tour_sources">Choose and edit your categories from this menu.</string>
     <string name="tour_save">Tap the bookmark to save a story for later.</string>
     <string name="tour_like">Tap the heart to see more stories like this.</string>
     <string name="follow_story">Follow topic</string>
@@ -531,7 +526,6 @@
     <string name="notifications_disabled">System notifications are off</string>
     <string name="search_settings">Search settings</string>
     <string name="no_settings">No matching settings.</string>
-    <string name="download_time">Download time</string>
     <string name="hidden_keywords">Muted words</string>
     <string name="feed_topics">Followed categories</string>
     <string name="international_sources">Include international outlets in World</string>
@@ -579,10 +573,35 @@
     <string name="pick_voice">Choose listening and look</string>
     <string name="pick_voice_hint">Pick a voice for listening to stories. The natural voices run on your phone without internet; download one now or later in Settings. You can skip this step.</string>
     <string name="account_sign_in_title">Sign in</string>
-    <string name="account_sign_in_sub">Sync your saved stories and settings across devices</string>
+    <string name="account_sign_in_sub">Sync your saved stories and settings</string>
     <string name="account_manage">Manage your account</string>
     <string name="voice_missing_player">%1$s isn\'t on this phone yet, so your phone\'s voice reads. You can download it in Settings > Listening.</string>
     <string name="update_sheet_title">A new version of Gözet is ready</string>
     <string name="update_sheet_body">You can keep reading while it updates.</string>
     <string name="update_ready_title">Update ready</string>
+    <string name="saved_short">Saved</string>
+    <string name="save_short">Save</string>
+    <string name="more_like_this_short">More</string>
+    <string name="less_like_this_short">Less</string>
+    <string name="more_options">More options</string>
+    <string name="follow_this_story">Follow this subject</string>
+    <string name="more_sources_short">+%1$d outlets</string>
+    <string name="more_sources_tiny" translatable="false">+%1$d</string>
+    <string name="card_more_like">More stories like this</string>
+    <string name="card_less_like">Fewer stories like this</string>
+    <string name="follow_sub">New stories show up in For you</string>
+    <string name="time_now">now</string>
+    <string name="time_min">%1$d min</string>
+    <string name="time_hour">%1$d h</string>
+    <string name="time_day">%1$d d</string>
+    <string name="set_followed_words">Followed words</string>
+    <string name="set_muted_words">Hidden words</string>
+    <string name="group_reading">Look and reading</string>
+    <string name="set_on">On</string>
+    <string name="reader_colors_short">Colours</string>
+    <string name="reading_mode_sub">Hides pictures, leaves only the text</string>
+    <string name="back_to_top">Back to the top</string>
+    <string name="notifications_unread">Notifications, new ones waiting</string>
+    <string name="search_follow_prompt">Don’t miss “%1$s”</string>
+    <string name="follow_button">Follow</string>
 </resources>

@@ -13,6 +13,7 @@ class PulseApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        ScreenClass.narrow = resources.configuration.smallestScreenWidthDp < 400
         Demo.content = Distribution.demo(this)
         if (Decisions.current(this)) startServices()
     }

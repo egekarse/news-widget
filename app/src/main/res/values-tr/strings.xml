@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Gözet</string>
-    <string name="widget_description">Seçtiğin ülke ve kategorilerden öne çıkan haberler</string>
+    <string name="widget_description">Seçtiğin kategorilerden öne çıkan haberler</string>
 
     <string name="region_world">Dünya</string>
     <string name="region_turkiye">Türkiye</string>
@@ -37,8 +37,6 @@
     <string name="layout_cards">Kartlar</string>
     <string name="layout_featured">Öne çıkan</string>
     <string name="layout_numbered">Numaralı</string>
-
-    <string name="theme_wallpaper">Duvar kağıdı renkleri</string>
     <string name="theme_system">Sistem</string>
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>
@@ -52,6 +50,7 @@
     <string name="size_normal">Normal</string>
     <string name="size_large">Büyük</string>
     <string name="size_huge">Çok büyük</string>
+    <string name="size_max">En büyük</string>
 
     <string name="loading">Yükleniyor</string>
     <string name="updated_at">Güncellendi: %1$s</string>
@@ -69,6 +68,7 @@
     <string name="topics">Kategoriler</string>
     <string name="widget_topics_hint">Birden fazla kategori seçersen haberler sırayla gösterilir.</string>
     <string name="headlines_per_country">Ülke başına manşet</string>
+    <string name="headline_count">Manşet sayısı</string>
     <string name="layout">Düzen</string>
     <string name="theme">Tema</string>
     <string name="opacity">Arka plan opaklığı: %%%1$d</string>
@@ -139,7 +139,6 @@
     <string name="past_week">Son 7 gün</string>
     <string name="background">Arka plan</string>
     <string name="battery_button">Pil ayarlarını aç</string>
-    <string name="next_open_with">Sonraki haberler nerede açılsın?</string>
     <string name="open_with">Haberler nerede açılsın?</string>
     <string name="link_unavailable">Bağlantı açılamadı.</string>
     <string name="open_reader">Gözet okuyucusu</string>
@@ -155,7 +154,6 @@
     <string name="font">Yazı tipi</string>
     <string name="font_sans">Düz</string>
     <string name="font_serif">Tırnaklı</string>
-    <string name="line_spacing">Satır aralığı</string>
     <string name="spacing_tight">Sık</string>
     <string name="spacing_normal">Normal</string>
     <string name="spacing_wide">Geniş</string>
@@ -179,7 +177,6 @@
     <string name="next">Sonraki</string>
     <string name="download_offline">İnternetsiz okumak için indir</string>
     <string name="downloading">Öne çıkan haberler çevrimdışı okuma için indiriliyor…</string>
-    <string name="offline_auto">Gündemi her gün Wi-Fi ile indir</string>
     <string name="welcome_title">Hangi haberleri görmek istersin?</string>
     <string name="notifications">Bildirimler</string>
     <string name="start_reading">Okumaya başla</string>
@@ -213,7 +210,7 @@
     <string name="update_downloading">Güncelleme indiriliyor…</string>
     <string name="update_failed">Güncelleme indirilemedi. Ayarlar’dan tekrar deneyebilirsin.</string>
     <string name="ok">Tamam</string>
-    <string name="set_outlets">Ülkeler ve kaynaklar</string>
+    <string name="set_outlets">Kaynaklar</string>
     <string name="set_outlets_sub">Ülke sekmeleri, takip ettiğin ve gizlediğin kaynaklar</string>
     <string name="set_topics">Kategoriler ve kişiselleştirme</string>
     <string name="set_topics_sub">Menüdeki kategoriler ve gizlediğin kelimeler</string>
@@ -225,7 +222,7 @@
     <string name="set_notifications_sub">Son dakika ve günlük haber özetleri</string>
     <string name="set_look">Görünüm ve dil</string>
     <string name="set_look_sub">Tema, uygulama dili</string>
-    <string name="set_offline">Çevrimdışı ve pil</string>
+    <string name="set_offline">Arka planda çalışma</string>
     <string name="set_offline_sub">Wi-Fi\'da indirme, arka planda çalışma</string>
     <string name="set_widget">Widget</string>
     <string name="set_widget_sub">Ana ekranındaki haberler</string>
@@ -434,8 +431,6 @@
     <string name="headline_ai">Yapay zekâ seçimi · Asıl başlık</string>
     <string name="specialists">Sektör yayınları</string>
     <string name="selected_text">Haberdeki cümleyi göster</string>
-    <string name="daily_tab">İndirilen gündem</string>
-    <string name="saved_hint">Tam metnine erişebildiğimiz haberleri çevrimdışı okuyabilmen için kaydediyoruz.</string>
     <string name="background_toggle">Arka planda çalışmaya izin ver</string>
     <string name="update_short">Gözet 1.%1$d hazır</string>
     <string name="update_later">Daha sonra</string>
@@ -531,7 +526,6 @@
     <string name="notifications_disabled">Sistem bildirimleri kapalı</string>
     <string name="search_settings">Ayarlarda ara</string>
     <string name="no_settings">Bu aramayla eşleşen ayar yok.</string>
-    <string name="download_time">İndirme saati</string>
     <string name="hidden_keywords">Gizlenen kelimeler</string>
     <string name="feed_topics">Takip ettiğin kategoriler</string>
     <string name="international_sources">Dünya haberlerine yabancı kaynakları ekle</string>
@@ -579,10 +573,35 @@
     <string name="pick_voice">Sesli okumayı ve görünümü seç</string>
     <string name="pick_voice_hint">Haberleri sesli dinlemek için bir ses seç. Doğal sesler telefonunda internetsiz çalışır; istersen şimdi indir, istersen sonra Ayarlar\'dan. Bu adımı geçebilirsin.</string>
     <string name="account_sign_in_title">Giriş yap</string>
-    <string name="account_sign_in_sub">Kayıtların ve ayarların cihazlar arasında eşitlensin</string>
+    <string name="account_sign_in_sub">Kayıtların ve ayarların eşitlensin</string>
     <string name="account_manage">Hesabını yönet</string>
     <string name="voice_missing_player">%1$s henüz bu telefonda değil, telefonun sesi okuyor. Ayarlar > Dinleme bölümünden indirebilirsin.</string>
     <string name="update_sheet_title">Gözet’in yeni sürümü hazır</string>
     <string name="update_sheet_body">Güncellenirken okumaya devam edebilirsin.</string>
     <string name="update_ready_title">Güncelleme hazır</string>
+    <string name="saved_short">Kayıtlı</string>
+    <string name="save_short">Kaydet</string>
+    <string name="more_like_this_short">Daha çok</string>
+    <string name="less_like_this_short">Daha az</string>
+    <string name="more_options">Diğer seçenekler</string>
+    <string name="follow_this_story">Bu konuyu takip et</string>
+    <string name="more_sources_short">+%1$d kaynak</string>
+    <string name="more_sources_tiny" translatable="false">+%1$d</string>
+    <string name="card_more_like">Bunun gibi haberler daha çok</string>
+    <string name="card_less_like">Bunun gibi haberler daha az</string>
+    <string name="follow_sub">Yeni haberleri Bana Özel’de görürsün</string>
+    <string name="time_now">şimdi</string>
+    <string name="time_min">%1$d dk</string>
+    <string name="time_hour">%1$d sa</string>
+    <string name="time_day">%1$d g</string>
+    <string name="set_followed_words">Takip ettiğin kelimeler</string>
+    <string name="set_muted_words">Gizlediğin kelimeler</string>
+    <string name="group_reading">Görünüm ve okuma</string>
+    <string name="set_on">Açık</string>
+    <string name="reader_colors_short">Renkler</string>
+    <string name="reading_mode_sub">Görselleri gizler, yalnızca metin kalır</string>
+    <string name="back_to_top">Başa dön</string>
+    <string name="notifications_unread">Bildirimler, yeni bildirim var</string>
+    <string name="search_follow_prompt">“%1$s” konusunu kaçırma</string>
+    <string name="follow_button">Takip et</string>
 </resources>

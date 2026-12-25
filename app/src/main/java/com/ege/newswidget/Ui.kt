@@ -69,16 +69,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
-private fun storedTextSize(): TextSize {
+private fun storedTextSize(): AppTextSize {
     val context = LocalContext.current
     val sizes = remember(context) { context.appStore.data.map { it.appTextSize() }.distinctUntilChanged() }
-    return sizes.collectAsState(initial = TextSize.NORMAL).value
+    return sizes.collectAsState(initial = AppTextSize.NORMAL).value
 }
 
 @Composable
 fun AppTheme(
     mode: AppThemeMode = AppThemeMode.WALLPAPER,
-    textSize: TextSize = storedTextSize(),
+    textSize: AppTextSize = storedTextSize(),
     content: @Composable () -> Unit,
 ) {
     val dark = when (mode) {
@@ -90,10 +90,11 @@ fun AppTheme(
     // Keep Android's text preference and the original dp scale for layout and touch targets.
     val system = LocalDensity.current
     val adjusted = remember(system, textSize) {
-        if (textSize == TextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
+        if (textSize == AppTextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
     }
-    CompositionLocalProvider(LocalDensity provides adjusted) {
-        MaterialTheme(colorScheme = scheme, content = content)
+    val type = GozetType(wideScreen())
+    CompositionLocalProvider(LocalDensity provides adjusted, LocalGozetType provides type) {
+        MaterialTheme(colorScheme = scheme, typography = type.material, content = content)
     }
 }
 
@@ -107,7 +108,9 @@ internal fun AppSheet(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState) {
+    // Sheets are on the page colour with text in the main colour (drawings).
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {
         CompositionLocalProvider(LocalDensity provides density) { content() }
     }
 }
@@ -380,14 +383,16 @@ internal fun kesitColors(dark: Boolean, black: Boolean = false): androidx.compos
     val page = if (black) Color.Black else tone(0xFFFFFEFA, 0xFF111317)
     val panel = tone(0xFFF4F1EA, 0xFF23262B)
     val accent = tone(0xFFA23015, 0xFFFF997B)
-    val selected = tone(0xFFFFE6DC, 0xFF47261F)
+    // Kil (Ege, Dec 25) in the light theme; on it text and icons take a darker tone, the accent is too light there.
+    val selected = tone(0xFFDDB08E, 0xFF47261F)
+    val onSelected = tone(0xFF6E1E0B, 0xFFFF997B)
     return (if (dark) darkColorScheme() else lightColorScheme()).copy(
         primary = ink, onPrimary = tone(0xFFFFFFFF, 0xFF111317),
-        primaryContainer = selected, onPrimaryContainer = accent, inversePrimary = page,
+        primaryContainer = selected, onPrimaryContainer = onSelected, inversePrimary = page,
         secondary = accent, onSecondary = page,
-        secondaryContainer = selected, onSecondaryContainer = accent,
+        secondaryContainer = selected, onSecondaryContainer = onSelected,
         tertiary = accent, onTertiary = page,
-        tertiaryContainer = selected, onTertiaryContainer = accent,
+        tertiaryContainer = selected, onTertiaryContainer = onSelected,
         background = page, onBackground = ink, surface = page, onSurface = ink,
         surfaceVariant = panel, onSurfaceVariant = tone(0xFF56514B, 0xFFCAC4BD),
         surfaceTint = Color.Transparent, inverseSurface = ink, inverseOnSurface = page,
@@ -419,7 +424,8 @@ internal fun UpdateSheet(ready: Boolean, onUpdate: () -> Unit, onLater: () -> Un
     val colors = MaterialTheme.colorScheme
     AppSheet(onDismissRequest = onLater, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp)) {
-            Box(Modifier.size(56.dp).background(colors.primaryContainer, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+            // Not Kil: the logo's orange would vanish on it (OLCULER.md), so the card colour.
+            Box(Modifier.size(56.dp).background(colors.surfaceContainer, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center) { GozetMark(Modifier.size(40.dp)) }
             androidx.compose.foundation.layout.Spacer(Modifier.size(16.dp))
             Text(androidx.compose.ui.res.stringResource(if (ready) R.string.update_ready_title else R.string.update_sheet_title),

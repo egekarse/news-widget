@@ -38,7 +38,7 @@ internal fun suggestedRegion(input: String): Region? {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AppTextSizePicker(s: AppSettings, change: (TextSize) -> Unit) {
+internal fun AppTextSizePicker(s: AppSettings, change: (AppTextSize) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.text_size)
     PreferenceLink(title, stringResource(s.appTextSize.labelRes)) { open = true }
@@ -56,7 +56,7 @@ internal fun AppTextSizePicker(s: AppSettings, change: (TextSize) -> Unit) {
                         Text(stringResource(R.string.app_name), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                ChoiceChips(TextSize.entries, s.appTextSize, { stringResource(it.labelRes) }, change)
+                ChoiceChips(AppTextSize.entries, s.appTextSize, { stringResource(it.labelRes) }, change)
                 Button(onClick = { open = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ok)) }
             }
         }
