@@ -1,4 +1,5 @@
 import FirebaseAILogic
+import FirebaseCore
 import FirebaseFirestore
 import Foundation
 
