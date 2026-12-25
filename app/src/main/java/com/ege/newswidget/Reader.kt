@@ -475,13 +475,13 @@ fun ReaderScreen(
                             stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
                         )
                     }
-                    IconButton(onClick = { onOpenSite(shown) }) {
-                        Icon(painterResource(R.drawable.ic_external), openSite, Modifier.size(24.dp))
-                    }
                     IconButton(onClick = { sheet = true }) {
                         val label = stringResource(R.string.reader_settings)
                         Text("Aa", color = fg, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clearAndSetSemantics { contentDescription = label })
+                    }
+                    IconButton(onClick = { onOpenSite(shown) }) {
+                        Icon(painterResource(R.drawable.ic_external), openSite, Modifier.size(24.dp))
                     }
                     // Two choices only: follow this subject, hide the outlet (shared design).
                     Box {
