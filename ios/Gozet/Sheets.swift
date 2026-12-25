@@ -96,8 +96,8 @@ private struct PanelRow<Icon: View>: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 20) {
-                icon.frame(width: 24, height: 24).foregroundStyle(on ? Color("AccentColor") : Color("Ink"))
+            HStack(spacing: 19) {
+                icon.frame(width: 26, height: 26).foregroundStyle(on ? Color("AccentColor") : Color("Ink"))
                 VStack(alignment: .leading, spacing: 0) {
                     title.typo(16, 22, .medium).foregroundStyle(on ? Color("AccentColor") : Color("Ink"))
                     if let detail { Text(detail).typo(13, 18).foregroundStyle(Color("Muted")) }
@@ -147,16 +147,16 @@ private struct ActionsPanel: View {
                     close { model.rate(lead, .less) }
                 }
             }
-            PanelRow(title: Text("following.follow"), detail: "following.detail") { Ico("tag") } action: { model.sheet = .follow(lead) }
+            PanelRow(title: Text("following.follow"), detail: "following.detail") { Ico("tag", 26) } action: { model.sheet = .follow(lead) }
             if !inReader {
-                PanelRow(title: Text("common.share")) { Ico("share") } action: {
+                PanelRow(title: Text("common.share")) { Ico("share", 26) } action: {
                     model.sheet = nil
                     // The system's panel can only rise once this one is gone.
                     Task { try? await Task.sleep(for: .milliseconds(450)); model.share(lead) }
                 }
             }
             if !lead.source.isEmpty, !model.settings.isMuted(lead.source) {
-                PanelRow(title: Text(verbatim: String(format: NSLocalizedString("sources.hide", comment: ""), lead.source))) { Ico("eyeoff") } action: {
+                PanelRow(title: Text(verbatim: String(format: NSLocalizedString("sources.hide", comment: ""), lead.source))) { Ico("eyeoff", 26) } action: {
                     close { model.hide(lead.source) }
                 }
             }
@@ -216,8 +216,8 @@ private struct ReadingPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PanelTitle(text: Text("reader.settings")).padding(.bottom, 18)
-            TextSizeSlider().padding(.bottom, 12)
+            PanelTitle(text: Text("reader.settings")).padding(.bottom, 20)
+            TextSizeSlider().padding(.bottom, 16)
             HStack(spacing: 16) {
                 name("reader.font")
                 Spacer(minLength: 0)
@@ -228,13 +228,13 @@ private struct ReadingPanel: View {
                 .background(Color("Card"), in: Capsule())
                 .frame(width: 219)
             }
-            .padding(.bottom, 18)
+            .padding(.bottom, 20)
             HStack(alignment: .top, spacing: 0) {
                 name("reader.colors").padding(.top, 9)
                 Spacer(minLength: 0)
                 ForEach(ReaderTheme.allCases, id: \.self) { circle($0) }
             }
-            .padding(.bottom, 16)
+            .padding(.bottom, 18)
             Rectangle().fill(Color("Line")).frame(height: 1).padding(.bottom, 12)
             Toggle(isOn: $model.settings.readerTextOnly) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -243,7 +243,7 @@ private struct ReadingPanel: View {
                 }
             }
             .toggleStyle(DrawnSwitch())
-            .padding(.bottom, 8)
+            .padding(.bottom, 14)
         }
         .padding(.horizontal, 20)
     }

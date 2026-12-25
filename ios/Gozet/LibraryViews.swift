@@ -59,7 +59,7 @@ struct NoticesView: View {
             Menu {
                 Button("settings.notifications") { model.path.append(.settings(.notifications)) }
                 if !model.sentNotices.isEmpty { Button("notices.clear", role: .destructive) { model.clearNotices() } }
-            } label: { Ico("dots").frame(width: 48, height: 48).contentShape(Rectangle()) }
+            } label: { Ico("dots", 26).frame(width: 52, height: 48).contentShape(Rectangle()) }
                 .accessibilityLabel(Text("common.more"))
         }
         .onAppear {

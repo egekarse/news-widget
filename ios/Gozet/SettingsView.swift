@@ -259,14 +259,14 @@ struct CategoriesView: View {
                         }
                         .onMove { model.settings.topics.move(fromOffsets: $0, toOffset: $1) }
                         .onDelete { model.settings.topics.remove(atOffsets: $0) }
-                    } header: { GroupTitle("categories.shown") } footer: { Text("categories.footer").typo(13, 18).foregroundStyle(Color("Muted")) }
+                    } header: { GroupTitle("categories.shown").listRowInsets(EdgeInsets(top: 14, leading: 0, bottom: 7, trailing: 0)) } footer: { Text("categories.footer").typo(13, 18).foregroundStyle(Color("Muted")) }
                     Section {
                         Chips(names: more.map(\.label), mark: "add", hint: "common.add") { name in
                             if let t = more.first(where: { $0.label == name }) { withAnimation { model.settings.topics.append(t.id) } }
                         }
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
-                    } header: { if !more.isEmpty { GroupTitle("categories.more") } }
+                    } header: { if !more.isEmpty { GroupTitle("categories.more").listRowInsets(EdgeInsets(top: 14, leading: 0, bottom: 7, trailing: 0)) } }
                 }
                 .listRowBackground(Color("Card"))
                 .listRowSeparatorTint(Color("Line"))

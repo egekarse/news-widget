@@ -147,7 +147,7 @@ struct OutletView: View {
             if !model.settings.isMuted(name) {
                 Menu {
                     Button(String(format: NSLocalizedString("sources.hide", comment: ""), name), role: .destructive) { model.hide(name) }
-                } label: { Ico("dots").frame(width: 48, height: 48).contentShape(Rectangle()) }
+                } label: { Ico("dots", 26).frame(width: 52, height: 48).contentShape(Rectangle()) }
                     .accessibilityLabel(Text("common.more"))
             }
         }

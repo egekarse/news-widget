@@ -14,7 +14,8 @@ snap() { xcrun simctl io "$SIM" screenshot "$OUT/$1.png" >/dev/null 2>&1; }
 shot() {
   sleep "${2:-3}"; snap "$1"
   local n=0
-  while [ $n -lt 5 ] && [ "$(stat -f %z "$OUT/$1.png" 2>/dev/null || echo 0)" -lt 130000 ]; do n=$((n+1)); sleep 5; snap "$1"; done
+  # The settings pages are nearly empty themselves.
+  while [ $n -lt 5 ] && [[ $1 != *-ayar-* ]] && [ "$(stat -f %z "$OUT/$1.png" 2>/dev/null || echo 0)" -lt 130000 ]; do n=$((n+1)); sleep 5; snap "$1"; done
   echo "$1$([ $n -gt 0 ] && echo " BLANK, $n more looks")"
 }
 TR=(-AppleLanguages "(tr)" -AppleLocale tr_TR)
