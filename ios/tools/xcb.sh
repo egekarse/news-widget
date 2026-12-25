@@ -10,5 +10,7 @@ if [ $code -ne 0 ]; then
   tail -15 /tmp/build.log | cut -c1-300
 else
   grep -E "warning: |RANKING |REPLAY |Executed |\*\* " /tmp/build.log | grep -v appintents | sort -u | head -90
+  # A tap test may pass on its second try; which one needed it is worth knowing.
+  grep -E "Tests\.swift:[0-9]+: error|Test Case .* failed" /tmp/build.log | sort -u | cut -c1-400 | head -10 || true
 fi
 exit $code

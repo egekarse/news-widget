@@ -164,7 +164,7 @@ final class Player: NSObject, ObservableObject {
     /// above that and falls slowly below.
     static func rate(_ speed: Int) -> Float {
         let v = Float(speed) / 100
-        return v <= 1 ? max(0.05, 0.5 - (1 - v) * 1.39) : 0.5 + (v - 1) * 0.165
+        return v <= 1 ? 0.5 - (1 - v) * 0.9 : 0.5 + (v - 1) * 0.165
     }
 
     private func startPhone(_ language: String, from: Int) {
