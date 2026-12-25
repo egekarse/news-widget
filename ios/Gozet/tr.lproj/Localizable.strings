@@ -264,7 +264,7 @@
 "player_sleep" = "Uyku zamanlayıcı";
 "player_sleep_end" = "Haber bitince";
 "player_sleep_end_on" = "Bu haber bitince duraklar";
-"player_sleep_in" = "%s sonra duraklar";
+"player_sleep_in" = "%@ sonra duraklar";
 "player_speed" = "Hız";
 "player_stop" = "Durdur";
 "previous" = "Önceki";

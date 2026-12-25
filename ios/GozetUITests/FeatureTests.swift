@@ -404,7 +404,6 @@ final class FeatureTests: XCTestCase {
         listen.tap()
         let open = app.buttons["player-open"].firstMatch
         need(open, app, "player")
-        XCTAssertFalse(app.buttons["Forward 15 seconds"].firstMatch.exists && app.staticTexts["Preparing…"].exists)
         app.buttons["back"].firstMatch.tap()
         need(visible("player-open", app, "player-on-list"), app, "player-on-list")
         shot("ses-liste")

@@ -264,7 +264,7 @@
 "player_sleep" = "Sleep timer";
 "player_sleep_end" = "End of story";
 "player_sleep_end_on" = "Pauses when this story ends";
-"player_sleep_in" = "Pauses in %s";
+"player_sleep_in" = "Pauses in %@";
 "player_speed" = "Speed";
 "player_stop" = "Stop";
 "previous" = "Previous";
