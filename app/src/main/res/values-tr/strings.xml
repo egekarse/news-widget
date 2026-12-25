@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Gözet</string>
-    <string name="widget_description">Seçtiğin ülke ve kategorilerden öne çıkan haberler</string>
+    <string name="widget_description">Seçtiğin kategorilerden öne çıkan haberler</string>
 
     <string name="region_world">Dünya</string>
     <string name="region_turkiye">Türkiye</string>
