@@ -50,7 +50,7 @@ struct TopicBar: View {
             Logo(letters: !folded).padding(.bottom, 10 + below - 0.6)
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .bottom, spacing: 22) {
+                    HStack(alignment: .bottom, spacing: 20) {
                         ForEach(screens, id: \.self) { id in tab(id).id(id) }
                         Button { model.path.append(.settings(.categories)) } label: { label("feed.edit", on: false) }
                             .buttonStyle(.plain)
@@ -185,14 +185,14 @@ struct FeedView: View {
         switch state {
         case .stories(let stories) where stories.isEmpty:
             if topic == Topic.forYou && !model.settings.personalize && model.settings.followed.isEmpty {
-                EmptyNote(icon: "number", title: "foryou.empty", detail: "foryou.empty_detail")
+                EmptyNote(icon: "tag", title: "foryou.empty", detail: "foryou.empty_detail")
             } else {
-                EmptyNote(icon: "eye.slash", title: "feed.hidden", detail: "feed.hidden.detail")
+                EmptyNote(icon: "eyeoff", title: "feed.hidden", detail: "feed.hidden.detail")
             }
         case .stories(let stories):
             StoryList(stories: model.arranged(topic, stories), hero: true)
         case .failed:
-            EmptyNote(icon: "wifi.exclamationmark", title: "feed.failed", detail: "feed.failed.detail") {
+            EmptyNote(icon: "refresh", title: "feed.failed", detail: "feed.failed.detail") {
                 Task { await model.load(topic, force: true) }
             }
         default:
@@ -234,15 +234,16 @@ private struct DateRow: View {
                     .typo(13, 20, .medium).foregroundStyle(Color("Muted")).padding(.leading, 16)
                 Spacer(minLength: 8)
             }
-            SortMenu()
+            SortMenu().padding(.trailing, 7)
             Button { model.path.append(.notices) } label: {
-                Image(systemName: "bell").font(.system(size: 17, weight: .medium)).foregroundStyle(Color("Muted"))
+                Ico("bell").foregroundStyle(Color("Muted"))
                     .overlay(alignment: .topTrailing) {
                         if model.hasNewNotices {
-                            Circle().fill(Color("Brand")).frame(width: 8, height: 8).offset(x: 3, y: -1)
+                            // Cut out of the bell by a ring in the page's colour.
+                            Circle().fill(Color("Brand")).frame(width: 8, height: 8).padding(1.5).background(PageFill(), in: Circle()).offset(x: 1.5, y: -1.5)
                         }
                     }
-                    .frame(width: 50, height: 44)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -250,17 +251,18 @@ private struct DateRow: View {
             .accessibilityValue(Text(model.hasNewNotices ? LocalizedStringKey("notices.new") : ""))
             .accessibilityIdentifier("bell")
         }
-        .frame(minHeight: topic == Topic.forYou ? 50 : 46)
+        .padding(.trailing, 6)
+        .frame(minHeight: topic == Topic.forYou ? 56 : 46)
     }
 
     private var words: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button { model.sheet = .follow(nil) } label: {
-                    Image(systemName: "plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color("OnSelected"))
-                        .frame(width: 36, height: 32)
+                    Ico("add", 22).foregroundStyle(Color("OnSelected"))
+                        .frame(width: 40, height: 36)
                         .background(Color("Selected"), in: Capsule())
-                        .touch(0, 6)
+                        .touch(2, 4)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("words.add"))
@@ -298,7 +300,7 @@ struct SortMenu: View {
                 Text("search.sort.recent").tag(SearchSort.recent)
             }
         } label: {
-            Image("Sort").resizable().frame(width: 22, height: 22)
+            Ico("sort", 22)
                 .foregroundStyle(value.wrappedValue == .relevant ? Color("Muted") : Color("AccentColor"))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())

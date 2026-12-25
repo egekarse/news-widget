@@ -32,28 +32,26 @@ struct LegalView: View {
     let doc: LegalDoc
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                if doc != .iphone && doc != .imprint && doc != .request {
-                    NavigationLink(value: Route.settings(.legal(LegalDoc.iphone.id))) {
-                        Label("legal.iphone_note", systemImage: "iphone")
-                            .font(.subheadline.weight(.semibold))
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14)
-                            .background(Color("Card"), in: RoundedRectangle(cornerRadius: 12))
+        Page(Text(doc.title)) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    if doc != .iphone && doc != .imprint && doc != .request {
+                        NavigationLink(value: Route.settings(.legal(LegalDoc.iphone.id))) {
+                            HStack(spacing: 10) { Ico("info", 22); Text("legal.iphone_note").typo(14.5, 20, .semibold) }
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(14)
+                                .background(Color("Card"), in: RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                    ForEach(Array(doc.text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+                        MarkdownLine(line: line)
                     }
                 }
-                ForEach(Array(doc.text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
-                    MarkdownLine(line: line)
-                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(PageBackground().ignoresSafeArea())
-        .navigationTitle(doc.title)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -68,21 +66,21 @@ struct MarkdownLine: View {
         } else if t.hasPrefix("#") {
             let level = t.prefix { $0 == "#" }.count
             Text(inline(String(t.drop { $0 == "#" }).trimmingCharacters(in: .whitespaces)))
-                .font(level <= 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
+                .typo(level <= 1 ? 21.5 : level == 2 ? 18 : 16, level <= 1 ? 27 : 23, level <= 2 ? .bold : .semibold)
                 .padding(.top, 6)
         } else if t.hasPrefix("- ") || t.hasPrefix("* ") {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("•")
                 Text(inline(String(t.dropFirst(2))))
             }
-            .font(.body)
+            .typo(16, 24)
         } else if t.hasPrefix("|") {
             if !t.replacingOccurrences(of: "|", with: "").allSatisfy({ "-: ".contains($0) }) {
                 Text(inline(t.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " · ")))
-                    .font(.footnote)
+                    .typo(13, 18)
             }
         } else {
-            Text(inline(t)).font(.body)
+            Text(inline(t)).typo(16, 24)
         }
     }
 
@@ -103,8 +101,8 @@ struct WelcomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     Image("Wordmark").resizable().scaledToFit().frame(height: 48).padding(.top, 40)
-                    Text("welcome.slogan").font(.title2.weight(.semibold)).foregroundStyle(Color("Ink"))
-                    Text("welcome.body").foregroundStyle(Color("Ink").opacity(0.75))
+                    Text("welcome.slogan").typo(21.5, 27.5, .semibold).foregroundStyle(Color("Ink"))
+                    Text("welcome.body").typo(16, 24).foregroundStyle(Color("Ink").opacity(0.75))
 
                     VStack(alignment: .leading, spacing: 16) {
                         CheckRow(on: $adult, text: Text("welcome.age"))
@@ -114,7 +112,7 @@ struct WelcomeView: View {
                             Button("legal.notice") { reading = .notice }
                             Button("legal.privacy") { reading = .privacy }
                         }
-                        .font(.footnote.weight(.semibold))
+                        .font(.inter(14, .semibold))
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -147,10 +145,11 @@ struct CheckRow: View {
     var body: some View {
         Button { on.toggle() } label: {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: on ? "checkmark.square.fill" : "square")
-                    .font(.title3)
-                    .foregroundStyle(on ? Color("AccentColor") : Color("Ink").opacity(0.5))
-                text.foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
+                RoundedRectangle(cornerRadius: 5).strokeBorder(on ? Color("AccentColor") : Color("Muted"), lineWidth: 2)
+                    .background(on ? Color("AccentColor") : .clear, in: RoundedRectangle(cornerRadius: 5))
+                    .overlay { if on { Ico("check", 16).foregroundStyle(Color("Paper")) } }
+                    .frame(width: 22, height: 22)
+                text.typo(16, 22).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
             .frame(minHeight: 44)

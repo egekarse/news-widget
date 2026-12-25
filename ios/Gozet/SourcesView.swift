@@ -28,102 +28,128 @@ struct SourcesView: View {
     }
 
     var body: some View {
-        List {
-            Group {
-                if !Gundem.outletQuery(query).isEmpty {
-                    Section {
-                        ForEach(matches, id: \.self) { OutletToggle(name: $0) }
-                        if matches.isEmpty { Text("sources.none").foregroundStyle(.secondary) }
-                    }
-                } else {
-                    if !model.settings.muted.isEmpty {
-                        Section("sources.hidden") {
-                            ForEach(model.settings.muted, id: \.self) { name in
-                                Button { withAnimation { model.settings.setMuted(name, false) } } label: {
-                                    Label(name, systemImage: "plus.circle")
-                                }
-                                .accessibilityHint(Text("sources.show_again"))
-                            }
-                        }
-                    }
-                    Section {
-                        OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: general)
-                        if model.settings.topics.contains(Topic.kktc), let t = Topic.of(Topic.kktc) {
-                            OutletGroup(title: t.label, names: names(Feeds.outlets(.kktc)))
-                        }
-                        Toggle("settings.world_international", isOn: $model.settings.internationalWorld)
-                    } footer: { Text("sources.footer") }
-                    Section("sources.sectors") {
-                        ForEach(sectors) { t in OutletGroup(title: t.label, names: outlets(t)) }
-                    }
-                    if !model.settings.customOutlets.isEmpty {
-                        Section("sources.yours") {
-                            ForEach(model.settings.customOutlets) { o in
-                                Text(o.name)
-                            }
-                            .onDelete { model.settings.customOutlets.remove(atOffsets: $0) }
-                        }
-                    }
-                    AddOutletSection()
+        GroupsPage(title: "sources.title") {
+            HStack(spacing: 9) {
+                Ico("search", 22).foregroundStyle(Color("Muted"))
+                TextField(text: $query, prompt: Text("sources.search").foregroundColor(Color("Muted"))) { Text("sources.search") }
+                    .font(.inter(16)).foregroundStyle(Color("Ink")).autocorrectionDisabled().submitLabel(.search)
+                if !query.isEmpty {
+                    Button { query = "" } label: { Ico("close", 20).foregroundStyle(Color("Muted")).frame(width: 32, height: 42).contentShape(Rectangle()) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("search.clear"))
                 }
             }
-            .listRowBackground(Color("Card"))
+            .padding(.horizontal, 12)
+            .frame(minHeight: 42)
+            .background(Color("Card"), in: RoundedRectangle(cornerRadius: 14))
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+
+            if !Gundem.outletQuery(query).isEmpty {
+                if matches.isEmpty {
+                    Text("sources.none").typo(14.5, 20).foregroundStyle(Color("Muted")).padding(18)
+                } else {
+                    RowGroup { OutletToggles(names: matches) }
+                }
+            } else {
+                if !model.settings.muted.isEmpty {
+                    VStack(alignment: .leading, spacing: 9) {
+                        GroupTitle("sources.hidden")
+                        Chips(names: model.settings.muted, mark: "add", hint: "sources.show_again") { name in
+                            withAnimation { model.settings.setMuted(name, false) }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                }
+                RowGroup(note: "sources.footer") {
+                    OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: general)
+                    if model.settings.topics.contains(Topic.kktc), let t = Topic.of(Topic.kktc) {
+                        GroupLine()
+                        OutletGroup(title: t.label, names: names(Feeds.outlets(.kktc)))
+                    }
+                }
+                RowGroup("sources.sectors") {
+                    ForEach(sectors) { t in
+                        if t.id != sectors.first?.id { GroupLine() }
+                        OutletGroup(title: t.label, names: outlets(t))
+                    }
+                    GroupLine()
+                    SwitchRow(Text("settings.world_international"), on: $model.settings.internationalWorld)
+                }
+                AddOutletPart()
+                if !model.settings.customOutlets.isEmpty {
+                    VStack(alignment: .leading, spacing: 9) {
+                        GroupTitle("sources.yours")
+                        Chips(names: model.settings.customOutlets.map(\.name), mark: "close", hint: "common.remove") { name in
+                            withAnimation { model.settings.customOutlets.removeAll { $0.name == name } }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                }
+            }
         }
-        .paperList()
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("sources.search"))
-        .navigationTitle(Text("sources.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { if !model.settings.customOutlets.isEmpty { EditButton() } }
     }
 }
 
-private struct OutletToggle: View {
+private struct OutletToggles: View {
     @EnvironmentObject private var model: AppModel
-    let name: String
+    let names: [String]
 
     var body: some View {
-        Toggle(name, isOn: Binding(get: { !model.settings.isMuted(name) }, set: { model.settings.setMuted(name, !$0) }))
+        LazyVStack(spacing: 0) {
+            ForEach(names, id: \.self) { name in
+                if name != names.first { GroupLine() }
+                SwitchRow(Text(verbatim: name), on: Binding(get: { !model.settings.isMuted(name) }, set: { model.settings.setMuted(name, !$0) }))
+            }
+        }
     }
 }
 
+/// A category's outlets, which open under its row.
 private struct OutletGroup: View {
     @EnvironmentObject private var model: AppModel
     let title: String
     let names: [String]
+    @State private var open = false
 
     var body: some View {
-        DisclosureGroup {
-            ForEach(names, id: \.self) { OutletToggle(name: $0) }
-        } label: {
-            LabeledContent(title, value: String(format: NSLocalizedString("sources.active", comment: ""),
-                                                names.filter { !model.settings.isMuted($0) }.count, names.count))
+        VStack(spacing: 0) {
+            Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
+                HStack(spacing: 10) {
+                    Text(verbatim: title).typo(16, 22, .medium).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Text(verbatim: String(format: NSLocalizedString("sources.active", comment: ""), names.filter { !model.settings.isMuted($0) }.count, names.count))
+                        .typo(14.5, 20).foregroundStyle(Color("Muted"))
+                    Chevron(turned: open ? -90 : 90)
+                }
+                .groupRow()
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(LocalizedStringKey(open ? "common.expanded" : "common.collapsed")))
+            if open {
+                GroupLine()
+                OutletToggles(names: names).padding(.leading, 16)
+            }
         }
     }
 }
 
-private struct AddOutletSection: View {
+private struct AddOutletPart: View {
     @EnvironmentObject private var model: AppModel
     @State private var site = ""
     @State private var busy = false
     @State private var note: String?
 
     var body: some View {
-        Section {
-            TextField("sources.site", text: $site)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .keyboardType(.URL)
-                .submitLabel(.done)
-                .onSubmit(add)
-            Button(action: add) {
-                HStack {
-                    Text("sources.add")
-                    Spacer()
-                    if busy { ProgressView() }
-                }
-            }
-            .disabled(busy || Feeds.typedHost(site) == nil)
-        } header: { Text("sources.add_title") } footer: { if let note { Text(note) } }
+        VStack(alignment: .leading, spacing: 7) {
+            GroupTitle("sources.add_title")
+            AddField(prompt: "sources.site", button: "common.add", text: $site, ready: Feeds.typedHost(site) != nil, busy: busy, address: true, add: add)
+            if let note { Text(verbatim: note).typo(13, 18).foregroundStyle(Color("Muted")).padding(.horizontal, 2) }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
     }
 
     private func add() {
@@ -144,47 +170,35 @@ private struct AddOutletSection: View {
     }
 }
 
-/// Followed or hidden words, one a row, with a field to add more.
+/// Followed or hidden words as chips, with a field to add more.
 struct WordsView: View {
     enum Kind { case followed, hidden }
     @EnvironmentObject private var model: AppModel
     let kind: Kind
-
-    var body: some View {
-        List {
-            Group {
-                Section {
-                    WordField(kind: kind)
-                    ForEach(words.wrappedValue, id: \.self) { Text($0) }
-                        .onDelete { words.wrappedValue.remove(atOffsets: $0) }
-                } footer: { Text(kind == .followed ? LocalizedStringKey("words.followed_footer") : LocalizedStringKey("words.hidden_footer")) }
-            }
-            .listRowBackground(Color("Card"))
-        }
-        .paperList()
-        .navigationTitle(Text(kind == .followed ? LocalizedStringKey("words.followed") : LocalizedStringKey("words.hidden")))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { if !words.wrappedValue.isEmpty { EditButton() } }
-    }
-
-    private var words: Binding<[String]> { kind == .followed ? $model.settings.followed : $model.settings.mutedWords }
-}
-
-struct WordField: View {
-    @EnvironmentObject private var model: AppModel
-    let kind: WordsView.Kind
     @State private var word = ""
 
+    private var words: Binding<[String]> { kind == .followed ? $model.settings.followed : $model.settings.mutedWords }
+
     var body: some View {
-        HStack {
-            TextField("words.add", text: $word).submitLabel(.done).onSubmit(add)
-            Button("common.add", action: add).disabled(AppSettings.cleanWord(word).count < 2)
+        GroupsPage(title: kind == .followed ? "words.followed" : "words.hidden") {
+            VStack(alignment: .leading, spacing: 12) {
+                if !words.wrappedValue.isEmpty {
+                    Chips(names: words.wrappedValue, mark: "close", hint: "common.remove") { w in
+                        withAnimation { words.wrappedValue.removeAll { $0 == w } }
+                    }
+                }
+                AddField(prompt: "words.add", button: "common.add", text: $word, ready: AppSettings.cleanWord(word).count >= 2, add: add)
+                Text(kind == .followed ? LocalizedStringKey("words.followed_footer") : LocalizedStringKey("words.hidden_footer"))
+                    .typo(13, 18).foregroundStyle(Color("Muted")).padding(.horizontal, 2)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
         }
     }
 
     private func add() {
-        if kind == .followed { model.settings.followed = AppSettings.adding(word, to: model.settings.followed) }
-        else { model.settings.mutedWords = AppSettings.adding(word, to: model.settings.mutedWords) }
+        guard AppSettings.cleanWord(word).count >= 2 else { return }
+        words.wrappedValue = AppSettings.adding(word, to: words.wrappedValue)
         word = ""
     }
 }

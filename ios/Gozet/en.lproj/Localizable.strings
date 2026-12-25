@@ -9,10 +9,12 @@
 "categories.shown" = "Shown in the menu";
 "common.add" = "Add";
 "common.back" = "Back";
-"common.cancel" = "Cancel";
+"common.collapsed" = "Collapsed";
+"common.expanded" = "Expanded";
 "common.more" = "More options";
 "common.off" = "Off";
 "common.on" = "On";
+"common.remove" = "Remove";
 "common.share" = "Share";
 "feed.edit" = "Edit";
 "feed.failed" = "Couldn't load the news";
@@ -135,7 +137,6 @@
 "size.sample" = "Article text will look like this.";
 "sort.top" = "Top picks";
 "sources.active" = "%1$d/%2$d sources";
-"sources.add" = "Add outlet";
 "sources.add_title" = "Add an outlet";
 "sources.added" = "Added %@.";
 "sources.footer" = "A source you turn off stays out of the feed, the widget and alerts.";

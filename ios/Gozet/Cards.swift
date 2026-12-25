@@ -10,11 +10,11 @@ private struct CardLayout: Layout {
     var centred = true
 
     static let margin: CGFloat = 16
-    static let strip: CGFloat = 50
-    static let gap: CGFloat = 14
+    static let strip: CGFloat = 54
+    static let gap: CGFloat = 15
     /// Room between the content and the lines.
-    static let edge: CGFloat = 13
-    static let picture: (width: CGFloat, low: CGFloat, high: CGFloat) = (90, 66, 80)
+    static let edge: CGFloat = 14
+    static let picture: (width: CGFloat, low: CGFloat, high: CGFloat) = (87, 71, 88)
 
     private struct Place { var text: CGRect; var picture: CGRect; var height: CGFloat }
 
@@ -26,7 +26,7 @@ private struct CardLayout: Layout {
         let side = beside ? min(Self.picture.high, max(Self.picture.low, seen)) : Self.picture.low
         let height = max(side, seen)
         // Only one line of text stands in the middle; two start with the picture.
-        let top = centred && seen < side - 14 ? (side - seen) / 2 : 0
+        let top = centred && seen < side - 20 ? (side - seen) / 2 : 0
         return Place(text: CGRect(x: Self.margin, y: top - rise, width: room, height: text.height),
                      picture: CGRect(x: width - Self.strip - Self.picture.width, y: 0, width: Self.picture.width, height: side), height: height)
     }
@@ -68,21 +68,21 @@ struct StoryCard: View {
     var body: some View {
         Group {
             if !hero {
-                CardLayout(rise: 5 * unit, drop: 4 * unit) {
-                    block(17, 22, .semibold, -0.006, lines: 5)
+                CardLayout(rise: 5 * unit, drop: 3.6 * unit) {
+                    block(16.5, 22, .semibold, -0.006, lines: 5)
                     more
                     save
                     if !picture.isEmpty { web(300, 12) }
                 }
                 .padding(.vertical, CardLayout.edge)
             } else if picture.isEmpty {
-                CardLayout(rise: 6.5 * unit, drop: 4 * unit, centred: false) { block(25, 31, .bold, -0.014, lines: 4); more; save }
+                CardLayout(rise: 6.8 * unit, drop: 3.6 * unit, centred: false) { block(24, 31, .bold, -0.014, lines: 4); more; save }
                     .padding(.top, 5)
                     .padding(.bottom, CardLayout.edge)
             } else {
                 VStack(spacing: 15) {
-                    web(1200, 16).aspectRatio(370 / 204, contentMode: .fit).padding(.horizontal, CardLayout.margin)
-                    CardLayout(rise: 6 * unit, drop: 4 * unit, centred: false) { block(22, 27, .bold, -0.014, lines: 4); more; save }
+                    web(1200, 16).aspectRatio(328 / 178, contentMode: .fit).padding(.horizontal, CardLayout.margin)
+                    CardLayout(rise: 6 * unit, drop: 3.6 * unit, centred: false) { block(21.5, 27.5, .bold, -0.014, lines: 4); more; save }
                 }
                 .padding(.bottom, CardLayout.edge)
             }
@@ -116,15 +116,14 @@ struct StoryCard: View {
     }
 
     private var more: some View {
-        StripButton(icon: "ellipsis", size: CGSize(width: 21, height: 4.5), tone: Color("Muted"), top: 8) { model.sheet = .actions(story) }
+        StripButton(icon: "more", tone: Color("Muted"), top: 10) { model.sheet = .actions(story) }
             .accessibilityLabel(Text("common.more"))
             .accessibilityIdentifier("more")
     }
 
     private var save: some View {
         let saved = model.isSaved(lead)
-        return StripButton(icon: saved ? "bookmark.fill" : "bookmark", size: CGSize(width: 16, height: 21),
-                           tone: saved ? Color("AccentColor") : Color("Muted"), bottom: 10.5) { model.toggleSaved(story) }
+        return StripButton(icon: saved ? "saved" : "save", tone: saved ? Color("AccentColor") : Color("Muted"), bottom: 11.25) { model.toggleSaved(story) }
             .accessibilityLabel(Text(saved ? LocalizedStringKey("saved.remove") : LocalizedStringKey("saved.save")))
             .accessibilityIdentifier("save")
     }
@@ -133,23 +132,22 @@ struct StoryCard: View {
 /// A button of the strip: three dots under the picture's top, save on its foot. The area to touch reaches the screen's edge.
 private struct StripButton: View {
     let icon: String
-    /// The drawing's own size, so both are as large as the strip allows.
-    let size: CGSize
     let tone: Color
     /// From the picture's top or foot to the drawing's middle.
     var top: CGFloat?
     var bottom: CGFloat?
     let action: () -> Void
+    /// As large as the strip allows.
+    private static let size: CGFloat = 30
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: icon).resizable().fontWeight(.medium).scaledToFit()
-                .frame(width: size.width, height: size.height)
+            Ico(icon, Self.size)
                 .foregroundStyle(tone)
-                .padding(.top, top.map { CardLayout.edge + $0 - size.height / 2 } ?? 0)
-                .padding(.bottom, bottom.map { CardLayout.edge + $0 - size.height / 2 } ?? 0)
-                // The drawing's middle is 26.5 points from the screen's edge.
-                .offset(x: -1.5)
+                .padding(.top, top.map { CardLayout.edge + $0 - Self.size / 2 } ?? 0)
+                .padding(.bottom, bottom.map { CardLayout.edge + $0 - Self.size / 2 } ?? 0)
+                // The bookmark's right edge stands on the lists' own, 24.75 points from the screen's edge to its middle.
+                .offset(x: 2.25)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: top == nil ? .bottom : .top)
                 .contentShape(Rectangle())
         }
@@ -180,7 +178,7 @@ struct OutletLine: View {
     }
 
     private func small(_ s: String, _ weight: Font.Weight = .regular) -> some View {
-        Text(verbatim: s).typo(large ? 12 : 11.5, large ? 20 : 16, weight).lineLimit(1)
+        Text(verbatim: s).typo(large ? 12.5 : 12, large ? 20 : 16, weight).lineLimit(1)
     }
 
     private func line(long: Bool) -> some View {
@@ -216,15 +214,15 @@ struct OutletLine: View {
 struct FeedSkeleton: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            RoundedRectangle(cornerRadius: 16).aspectRatio(370 / 204, contentMode: .fit).padding(.horizontal, 16)
+            RoundedRectangle(cornerRadius: 16).aspectRatio(328 / 178, contentMode: .fit).padding(.horizontal, 16)
             bars.padding(16)
             ForEach(0..<3, id: \.self) { _ in
-                HStack(spacing: 14) {
+                HStack(spacing: 15) {
                     bars
-                    RoundedRectangle(cornerRadius: 12).frame(width: 90, height: 66)
+                    RoundedRectangle(cornerRadius: 12).frame(width: 87, height: 71)
                 }
                 .padding(.leading, 16)
-                .padding(.trailing, 50)
+                .padding(.trailing, 54)
                 .padding(.vertical, 18)
             }
         }

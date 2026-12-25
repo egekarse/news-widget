@@ -117,8 +117,10 @@ final class AppModel: ObservableObject {
             let pages: [(String, Route)] = [("-categories", .settings(.categories)), ("-sources", .settings(.sources)),
                                             ("-notifications", .settings(.notifications)), ("-about", .settings(.about)),
                                             ("-legal", .settings(.legal(LegalDoc.privacy.id))), ("-textsize", .settings(.textSize)),
+                                            ("-theme", .settings(.theme)), ("-words", .settings(.followed)),
                                             ("-notices", .notices), ("-widget", .settings(.widgetPreview))]
             path = pages.filter { args.contains($0.0) }.map(\.1)
+            if args.contains("-follow") { sheet = .follow(nil) }
             if args.contains("-search") { tab = .search }
             if args.contains("-black") { s.theme = .black }
             // -check runs a real background pass for followed words, also at night.

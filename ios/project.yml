@@ -61,6 +61,7 @@ targets:
           UIColorName: Paper
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
+        UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf]
         UIBackgroundModes: [fetch, audio]
         BGTaskSchedulerPermittedIdentifiers: [com.aegeanworks.gozet.refresh]
         CFBundleURLTypes:

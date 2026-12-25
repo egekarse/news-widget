@@ -1,38 +1,90 @@
 import SwiftUI
 
-/// The panels from the bottom, as tall as what they hold.
-struct SheetView: View {
+/// Shows the open panel over everything, at the full width of the screen as on Android. iOS's own sheets stand in from the edges.
+struct PanelHost: View {
     @EnvironmentObject private var model: AppModel
-    let sheet: AppSheet
-    @State private var height: CGFloat = 380
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        if case .follow(let a) = sheet {
-            FollowSheet(article: a)
-        } else {
-            ScrollView {
-                Group {
-                    switch sheet {
-                    case .actions(let s): ActionsPanel(story: s)
-                    case .more(let s): ActionsPanel(story: s, inReader: true)
-                    case .outlets(let s): OutletsPanel(story: s)
-                    case .reading: ReadingPanel()
-                    case .follow: EmptyView()
-                    }
-                }
-                .padding(.top, 26)
-                .padding(.bottom, 8)
-                .background(GeometryReader { g in
-                    Color.clear.onAppear { height = g.size.height }.onChange(of: g.size.height) { _, h in height = h }
-                })
+        ZStack(alignment: .bottom) {
+            if let sheet = model.sheet {
+                Color.black.opacity(0.5).ignoresSafeArea()
+                    .onTapGesture { model.sheet = nil }
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
+                // A new panel in place of another one starts from its own state.
+                Panel(sheet: sheet).id(sheet.id).transition(still ? .opacity : .move(edge: .bottom))
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .presentationDetents([.height(height)])
-            .presentationDragIndicator(.visible)
-            .presentationCornerRadius(24)
-            .presentationBackground { PageBackground() }
+        }
+        .animation(.easeOut(duration: still ? 0.15 : 0.25), value: model.sheet?.id)
+    }
+}
+
+/// A panel from the bottom, as tall as what it holds. Dragging it down, a tap above it or VoiceOver's escape closes it.
+private struct Panel: View {
+    @EnvironmentObject private var model: AppModel
+    let sheet: AppSheet
+    @State private var height: CGFloat = 0
+    @State private var drag: CGFloat = 0
+
+    private var close: some Gesture {
+        DragGesture(minimumDistance: 12, coordinateSpace: .global)
+            .onChanged { drag = max(0, $0.translation.height) }
+            .onEnded { d in
+                if d.translation.height > 90 || d.predictedEndTranslation.height > 260 { model.sheet = nil }
+                else { withAnimation(.easeOut(duration: 0.2)) { drag = 0 } }
+            }
+    }
+
+    private var isReading: Bool { if case .reading = sheet { true } else { false } }
+
+    var body: some View {
+        GeometryReader { g in
+            let room = max(200, g.size.height - 46)
+            VStack(spacing: 0) {
+                Capsule().fill(Color("Line")).frame(width: 40, height: 4)
+                    .padding(.top, 10).padding(.bottom, 14)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                    .gesture(close)
+                    .accessibilityHidden(true)
+                ScrollView {
+                    content.padding(.bottom, 14)
+                        .background(GeometryReader { c in
+                            Color.clear.onAppear { height = c.size.height }.onChange(of: c.size.height) { _, h in height = h }
+                        })
+                }
+                .scrollDisabled(height <= room)
+                .frame(height: min(height, room))
+            }
+            // Not over the slider, which is dragged itself, nor over a list that scrolls.
+            .highPriorityGesture(close, including: isReading || height > room ? .subviews : .all)
+            .background {
+                UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24).fill(PageFill()).ignoresSafeArea(edges: .bottom)
+            }
+            .offset(y: drag)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { model.sheet = nil }
+        .onAppear { AccessibilityNotification.ScreenChanged().post() }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch sheet {
+        case .actions(let s): ActionsPanel(story: s)
+        case .more(let s): ActionsPanel(story: s, inReader: true)
+        case .outlets(let s): OutletsPanel(story: s)
+        case .reading: ReadingPanel()
+        case .follow(let a): FollowPanel(article: a)
         }
     }
+}
+
+private struct PanelTitle: View {
+    let text: Text
+    var body: some View { text.typo(17.5, 24, .bold).foregroundStyle(Color("Ink")).accessibilityAddTraits(.isHeader) }
 }
 
 private struct PanelRow<Icon: View>: View {
@@ -44,7 +96,7 @@ private struct PanelRow<Icon: View>: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 18) {
+            HStack(spacing: 20) {
                 icon.frame(width: 24, height: 24).foregroundStyle(on ? Color("AccentColor") : Color("Ink"))
                 VStack(alignment: .leading, spacing: 0) {
                     title.typo(16, 22, .medium).foregroundStyle(on ? Color("AccentColor") : Color("Ink"))
@@ -53,7 +105,7 @@ private struct PanelRow<Icon: View>: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 20)
-            .frame(minHeight: 52)
+            .frame(minHeight: detail == nil ? 58 : 66)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -71,14 +123,14 @@ private struct ActionsPanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
+            HStack(spacing: 13) {
                 if !story.picture.isEmpty {
-                    WebPicture(url: story.picture, pixels: 300).frame(width: 52, height: 52).clipShape(RoundedRectangle(cornerRadius: 12))
+                    WebPicture(url: story.picture, pixels: 300).frame(width: 58, height: 58).clipShape(RoundedRectangle(cornerRadius: 11))
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 1) {
                     // The whole headline, also when the card had to cut it.
-                    Text(verbatim: lead.title).typo(15, 20, .semibold).foregroundStyle(Color("Ink")).fixedSize(horizontal: false, vertical: true)
-                    if !lead.source.isEmpty { Text(verbatim: lead.source).typo(12.5, 18).foregroundStyle(Color("Muted")) }
+                    Text(verbatim: lead.title).typo(15.5, 21, .semibold).foregroundStyle(Color("Ink")).fixedSize(horizontal: false, vertical: true)
+                    if !lead.source.isEmpty { Text(verbatim: lead.source).typo(13, 18).foregroundStyle(Color("Muted")) }
                 }
                 Spacer(minLength: 0)
             }
@@ -95,23 +147,21 @@ private struct ActionsPanel: View {
                     close { model.rate(lead, .less) }
                 }
             }
-            PanelRow(title: Text("following.follow"), detail: "following.detail") { symbol("number") } action: { model.sheet = .follow(lead) }
+            PanelRow(title: Text("following.follow"), detail: "following.detail") { Ico("tag") } action: { model.sheet = .follow(lead) }
             if !inReader {
-                PanelRow(title: Text("common.share")) { symbol("square.and.arrow.up") } action: {
+                PanelRow(title: Text("common.share")) { Ico("share") } action: {
                     model.sheet = nil
                     // The system's panel can only rise once this one is gone.
                     Task { try? await Task.sleep(for: .milliseconds(450)); model.share(lead) }
                 }
             }
             if !lead.source.isEmpty, !model.settings.isMuted(lead.source) {
-                PanelRow(title: Text(verbatim: String(format: NSLocalizedString("sources.hide", comment: ""), lead.source))) { symbol("eye.slash") } action: {
+                PanelRow(title: Text(verbatim: String(format: NSLocalizedString("sources.hide", comment: ""), lead.source))) { Ico("eyeoff") } action: {
                     close { model.hide(lead.source) }
                 }
             }
         }
     }
-
-    private func symbol(_ name: String) -> some View { Image(systemName: name).font(.system(size: 18, weight: .medium)) }
 
     private func close(_ act: () -> Void) {
         model.sheet = nil
@@ -132,10 +182,10 @@ private struct OutletsPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: String(format: NSLocalizedString("outlets.title", comment: ""), items.count))
-                .typo(17, 24, .semibold).foregroundStyle(Color("Ink")).padding(.horizontal, 16).padding(.bottom, 8)
+                .typo(17.5, 24, .bold).foregroundStyle(Color("Ink")).padding(.horizontal, 20).padding(.bottom, 10)
                 .accessibilityAddTraits(.isHeader)
             ForEach(items, id: \.link) { a in
-                Rectangle().fill(Color("RowLine")).frame(height: 1).padding(.horizontal, 16)
+                Rectangle().fill(Color("RowLine")).frame(height: 1).padding(.horizontal, 20)
                 Button {
                     model.sheet = nil
                     model.open(Story(items: [a] + story.items.filter { $0.link != a.link }))
@@ -150,7 +200,7 @@ private struct OutletsPanel: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 20)
                     .padding(.vertical, 12)
                     .contentShape(Rectangle())
                 }
@@ -165,9 +215,9 @@ private struct ReadingPanel: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("reader.settings").typo(18, 24, .bold).foregroundStyle(Color("Ink")).accessibilityAddTraits(.isHeader)
-            TextSizeSlider()
+        VStack(alignment: .leading, spacing: 0) {
+            PanelTitle(text: Text("reader.settings")).padding(.bottom, 18)
+            TextSizeSlider().padding(.bottom, 12)
             HStack(spacing: 16) {
                 name("reader.font")
                 Spacer(minLength: 0)
@@ -175,25 +225,25 @@ private struct ReadingPanel: View {
                     face("reader.font.plain", serif: false)
                     face("reader.font.serif", serif: true)
                 }
-                .padding(2)
                 .background(Color("Card"), in: Capsule())
-                .frame(maxWidth: 216)
+                .frame(width: 219)
             }
-            HStack(alignment: .center, spacing: 16) {
-                name("reader.colors")
+            .padding(.bottom, 18)
+            HStack(alignment: .top, spacing: 0) {
+                name("reader.colors").padding(.top, 9)
                 Spacer(minLength: 0)
-                HStack(alignment: .top, spacing: 0) { ForEach(ReaderTheme.allCases, id: \.self) { circle($0) } }
+                ForEach(ReaderTheme.allCases, id: \.self) { circle($0) }
             }
-            VStack(spacing: 14) {
-                Rectangle().fill(Color("Line")).frame(height: 1)
-                Toggle(isOn: $model.settings.readerTextOnly) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        name("reader.mode")
-                        Text("reader.mode_detail").typo(13, 18).foregroundStyle(Color("Muted"))
-                    }
+            .padding(.bottom, 16)
+            Rectangle().fill(Color("Line")).frame(height: 1).padding(.bottom, 12)
+            Toggle(isOn: $model.settings.readerTextOnly) {
+                VStack(alignment: .leading, spacing: 1) {
+                    name("reader.mode")
+                    Text("reader.mode_detail").typo(13, 18).foregroundStyle(Color("Muted"))
                 }
-                .tint(Color("AccentColor"))
             }
+            .toggleStyle(DrawnSwitch())
+            .padding(.bottom, 8)
         }
         .padding(.horizontal, 20)
     }
@@ -203,12 +253,13 @@ private struct ReadingPanel: View {
     private func face(_ key: LocalizedStringKey, serif: Bool) -> some View {
         let on = model.settings.readerSerif == serif
         return Button { model.settings.readerSerif = serif } label: {
-            Text(key).font(.system(size: 14.5, weight: on ? .semibold : .medium))
+            Text(key).font(.inter(14, on ? .semibold : .medium)).lineLimit(1).minimumScaleFactor(0.8)
                 .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
                 .frame(maxWidth: .infinity)
-                .frame(height: 32)
+                .frame(height: 34)
                 .background(on ? Color("Selected") : .clear, in: Capsule())
-                .touch(0, 6)
+                .padding(3)
+                .touch(0, 2)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -224,15 +275,15 @@ private struct ReadingPanel: View {
         }
         return Button { model.settings.readerTheme = t } label: {
             VStack(spacing: 5) {
-                Text(verbatim: "Aa").font(.system(size: 14, weight: .semibold)).foregroundStyle(ink)
-                    .frame(width: 36, height: 36)
+                Text(verbatim: "Aa").font(.inter(14.5, .semibold)).foregroundStyle(ink)
+                    .frame(width: 40, height: 40)
                     .background(page, in: Circle())
-                    .overlay(Circle().strokeBorder(on ? Color("AccentColor") : Color("Muted").opacity(0.5), lineWidth: on ? 2 : 1))
-                Text(LocalizedStringKey("reader.theme." + t.rawValue)).font(.system(size: 11, weight: on ? .semibold : .regular))
+                    .overlay(Circle().strokeBorder(on ? Color("AccentColor") : Color("Muted"), lineWidth: on ? 2 : 1))
+                Text(LocalizedStringKey("reader.theme." + t.rawValue)).font(.inter(12, on ? .semibold : .medium))
                     .foregroundStyle(on ? Color("AccentColor") : Color("Muted"))
                     .fixedSize()
             }
-            .frame(width: 54)
+            .frame(width: 54.75)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -245,19 +296,16 @@ struct TextSizeSlider: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 0) {
             HStack {
                 Text("reader.text_size").typo(15.5, 22, .medium).foregroundStyle(Color("Ink"))
                 Spacer()
-                Text(verbatim: model.settings.textScale.percent).typo(14, 20).foregroundStyle(Color("Muted")).monospacedDigit()
+                Text(verbatim: model.settings.textScale.percent).typo(14, 22, .medium).foregroundStyle(Color("Muted")).monospacedDigit()
             }
             HStack(spacing: 14) {
-                Text(verbatim: "A").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
-                // Steps of five without the system's row of dots.
-                Slider(value: Binding(get: { model.settings.textScale }, set: { model.settings.textScale = ($0 * 20).rounded() / 20 }), in: 0.7...1.8) { Text("reader.text_size") }
-                    .tint(Color("AccentColor"))
-                    .accessibilityValue(Text(verbatim: model.settings.textScale.percent))
-                Text(verbatim: "A").font(.system(size: 22, weight: .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
+                Text(verbatim: "A").font(.inter(15, .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
+                DrawnSlider(value: $model.settings.textScale, range: 0.7...1.8, step: 0.05, name: "reader.text_size")
+                Text(verbatim: "A").font(.inter(24, .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
             }
         }
     }
@@ -268,40 +316,25 @@ extension Double {
 }
 
 /// Asks for the name or topic to follow, with the headline in view (Android's FollowDialog).
-struct FollowSheet: View {
+private struct FollowPanel: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
     let article: Article?
     @State private var word = ""
-    @FocusState private var focused: Bool
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    if let article { Text(verbatim: article.title).font(.headline) }
-                    TextField("following.word", text: $word).focused($focused).submitLabel(.done).onSubmit(add)
-                } footer: { Text("following.hint") }
-                .listRowBackground(Color("Card"))
-            }
-            .paperList()
-            .navigationTitle(Text("following.follow"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("common.add", action: add).disabled(AppSettings.cleanWord(word).count < 2) }
-            }
-            .onAppear { focused = true }
+        VStack(alignment: .leading, spacing: 12) {
+            PanelTitle(text: Text("following.follow"))
+            if let article { Text(verbatim: article.title).typo(15.5, 21, .medium).foregroundStyle(Color("Ink")).fixedSize(horizontal: false, vertical: true) }
+            AddField(prompt: "following.word", button: "common.add", text: $word, ready: AppSettings.cleanWord(word).count >= 2, starts: true, add: add)
+            Text("following.hint").typo(13, 18).foregroundStyle(Color("Muted")).fixedSize(horizontal: false, vertical: true)
         }
-        .presentationDetents([.medium, .large])
-        .presentationCornerRadius(24)
-        .tint(Color("AccentColor"))
+        .padding(.horizontal, 20)
     }
 
     private func add() {
         guard AppSettings.cleanWord(word).count >= 2 else { return }
         model.settings.followed = AppSettings.adding(word, to: model.settings.followed)
-        dismiss()
+        model.sheet = nil
         model.say("following.done")
     }
 }

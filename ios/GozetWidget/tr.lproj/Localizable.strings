@@ -9,10 +9,12 @@
 "categories.shown" = "Menüde görünenler";
 "common.add" = "Ekle";
 "common.back" = "Geri";
-"common.cancel" = "İptal";
+"common.collapsed" = "Kapalı";
+"common.expanded" = "Açık";
 "common.more" = "Diğer seçenekler";
 "common.off" = "Kapalı";
 "common.on" = "Açık";
+"common.remove" = "Kaldır";
 "common.share" = "Paylaş";
 "feed.edit" = "Düzenle";
 "feed.failed" = "Haberler yüklenemedi";
@@ -135,7 +137,6 @@
 "size.sample" = "Haberlerin metni bu boyutta görünür.";
 "sort.top" = "Öne çıkanlar";
 "sources.active" = "%1$d/%2$d kaynak";
-"sources.add" = "Kaynağı ekle";
 "sources.add_title" = "Kaynak ekle";
 "sources.added" = "%@ eklendi.";
 "sources.footer" = "Kapattığın kaynak akışta, widget'ta ve bildirimlerde görünmez.";

@@ -12,7 +12,7 @@ struct SavedView: View {
                     VStack(spacing: 0) {
                         Color.clear.frame(height: 0).id("top")
                         if model.saved.isEmpty {
-                            EmptyNote(icon: "bookmark", title: "saved.empty")
+                            EmptyNote(icon: "save", title: "saved.empty")
                         } else {
                             StoryList(stories: model.saved.map { Story(items: [$0]) }, here: true)
                         }
@@ -41,34 +41,26 @@ struct NoticesView: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                if days.isEmpty { EmptyNote(icon: "bell", title: "notices.empty", detail: "notices.empty_detail") }
-                ForEach(days, id: \.day) { d in
-                    Text(verbatim: name(d.day)).typo(13, 20, .medium).foregroundStyle(Color("Muted"))
-                        .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 4)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(d.list) { n in
-                        NoticeRow(notice: n, fresh: n.at > seen)
-                        RowLine()
+        Page(Text("notices.title")) {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 13) {
+                    if days.isEmpty { EmptyNote(icon: "bell", title: "notices.empty", detail: "notices.empty_detail") }
+                    ForEach(days, id: \.day) { d in
+                        Text(verbatim: name(d.day)).typo(13.5, 20, .semibold).foregroundStyle(Color("Muted"))
+                            .padding(.leading, 2).padding(.top, 16).padding(.bottom, -4)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(d.list) { NoticeCard(notice: $0, fresh: $0.at > seen) }
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
             }
-            .padding(.bottom, 24)
-        }
-        .background(PageBackground().ignoresSafeArea())
-        .navigationTitle(Text("notices.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button { model.path.append(.settings(.notifications)) } label: { Label("settings.notifications", systemImage: "gearshape") }
-                    if !model.sentNotices.isEmpty {
-                        Button(role: .destructive) { model.clearNotices() } label: { Label("notices.clear", systemImage: "trash") }
-                    }
-                } label: { Image(systemName: "ellipsis") }
-                    .accessibilityLabel(Text("common.more"))
-            }
+        } trailing: {
+            Menu {
+                Button("settings.notifications") { model.path.append(.settings(.notifications)) }
+                if !model.sentNotices.isEmpty { Button("notices.clear", role: .destructive) { model.clearNotices() } }
+            } label: { Ico("dots").frame(width: 48, height: 48).contentShape(Rectangle()) }
+                .accessibilityLabel(Text("common.more"))
         }
         .onAppear {
             seen = model.noticesSeen
@@ -85,43 +77,86 @@ struct NoticesView: View {
     }
 }
 
-private struct NoticeRow: View {
+/// One notification on its own panel, as on Android: what kind and when, then its stories.
+private struct NoticeCard: View {
     @EnvironmentObject private var model: AppModel
     let notice: Notice
     let fresh: Bool
 
+    private var digest: Bool { notice.kind == .digest }
+
     private var icon: String {
         switch notice.kind {
-        case .breaking: "bolt"
-        case .following: "number"
-        case .digest: "newspaper"
-        case .highlight: "star"
+        case .breaking: "bell"
+        case .following: "tag"
+        case .digest, .highlight: "feed"
         }
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 7) {
-                Image(systemName: icon).font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
-                Text(LocalizedStringKey("notices.kind." + notice.kind.rawValue)).typo(12.5, 20, .medium)
-                Text(notice.at, format: .dateTime.hour().minute()).typo(12.5, 20).foregroundStyle(Color("Muted"))
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Ico(icon, 20)
+                Text(LocalizedStringKey("notices.kind." + notice.kind.rawValue)).typo(14, 20, .semibold)
                 if fresh { Circle().fill(Color("Brand")).frame(width: 7, height: 7).accessibilityLabel(Text("notices.new")) }
+                Spacer(minLength: 0)
+                Text(notice.at, format: .dateTime.hour().minute()).typo(12.5, 20, .medium).foregroundStyle(digest ? Color("OnSelected") : Color("Muted"))
             }
-            .foregroundStyle(Color("AccentColor"))
-            ForEach(Array(notice.lines.enumerated()), id: \.offset) { _, l in
-                Button { model.open(Story(items: [l.article])) } label: {
-                    Text(verbatim: l.line).typo(16, 22, .medium)
-                        .foregroundStyle(model.read.contains(l.article.link) ? Color("ReadTitle") : Color("Ink"))
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("notice")
+            .foregroundStyle(digest ? Color("OnSelected") : Color("AccentColor"))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(digest ? Color("Selected") : .clear)
+            ForEach(Array(notice.lines.enumerated()), id: \.offset) { i, l in
+                if i > 0 { Rectangle().fill(Color("Line")).frame(height: 1).padding(.horizontal, 16) }
+                story(l.article, l.line).padding(.top, i == 0 && !digest ? -8 : 0)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .background(Color("Card"))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func story(_ a: Article, _ line: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { model.open(Story(items: [a])) } label: {
+                Text(verbatim: line).typo(16, 22, .semibold)
+                    .foregroundStyle(model.read.contains(a.link) ? Color("ReadTitle") : Color("Ink"))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 4)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("notice")
+            HStack(spacing: 6) {
+                OutletBadge(a, size: 14)
+                Text(verbatim: a.source).typo(12.5, 18, .medium).foregroundStyle(Color("Muted")).lineLimit(1)
+                Spacer(minLength: 0)
+                if model.settings.personalize {
+                    vote(a, .more, "rate.more_like", "More")
+                    vote(a, .less, "rate.less_like", "Less")
+                }
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 8)
+            .frame(minHeight: model.settings.personalize ? 46 : 34)
+        }
+    }
+
+    private func vote(_ a: Article, _ r: Interests.Rating, _ name: LocalizedStringKey, _ image: String) -> some View {
+        let on = model.interests.rating(a) == r
+        return Button { model.rate(a, r) } label: {
+            Image(on ? image + "Filled" : image).resizable().frame(width: 21, height: 21)
+                .foregroundStyle(on ? Color("OnSelected") : Color("Muted"))
+                .frame(width: 36, height: 36)
+                .background(on ? Color("Selected") : .clear, in: Circle())
+                .frame(width: 46, height: 46)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(name))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

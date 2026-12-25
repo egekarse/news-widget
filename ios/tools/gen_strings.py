@@ -14,6 +14,9 @@ RES = ROOT / "app/src/main/res"
 
 UI = {
     "common.back": ("Geri", "Back"),
+    "common.remove": ("Kaldır", "Remove"),
+    "common.expanded": ("Açık", "Expanded"),
+    "common.collapsed": ("Kapalı", "Collapsed"),
     "common.on": ("Açık", "On"),
     "common.off": ("Kapalı", "Off"),
     "time.minutes": ("%d dk", "%d min"),
@@ -74,7 +77,6 @@ UI = {
     "sources.general": ("Genel haber", "General news"),
     "alert.following": ("Takip ettiğin konu: %@", "You follow: %@"),
     "common.add": ("Ekle", "Add"),
-    "common.cancel": ("İptal", "Cancel"),
     "common.more": ("Diğer seçenekler", "More options"),
     "common.share": ("Paylaş", "Share"),
     "feed.hidden": ("Gösterilecek haber kalmadı", "No stories left to show"),
@@ -117,7 +119,6 @@ UI = {
     "sources.footer": ("Kapattığın kaynak akışta, widget'ta ve bildirimlerde görünmez.", "A source you turn off stays out of the feed, the widget and alerts."),
     "sources.yours": ("Eklediğin kaynaklar", "Added outlets"),
     "sources.add_title": ("Kaynak ekle", "Add an outlet"),
-    "sources.add": ("Kaynağı ekle", "Add outlet"),
     "sources.site": ("Web sitesi, ör. reuters.com", "Website, e.g. reuters.com"),
     "sources.added": ("%@ eklendi.", "Added %@."),
     "sources.not_found": ("Haber akışını bulamadık. Site adresini kontrol edip tekrar dene.", "No news feed found on that site. Check the address and try again."),

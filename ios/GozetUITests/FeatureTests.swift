@@ -96,7 +96,7 @@ final class FeatureTests: XCTestCase {
         need(outlet, app, "search-outlet")
         shot("19-search-outlets")
         outlet.tap()
-        need(app.navigationBars["Sözcü"].firstMatch, app, "outlet-page")
+        need(label(app.staticTexts, "==", "Sözcü"), app, "outlet-page")
         _ = visible("story", app, "outlet-stories", wait: 60)
         shot("19-search-outlet-page")
         back(app)
@@ -223,6 +223,37 @@ final class FeatureTests: XCTestCase {
         need(app.buttons["site"].firstMatch, app, "notice-story")
     }
 
+    /// The panel, switch and slider Gözet draws itself still act as the system's own.
+    func testReadingPanelWorksLikeTheSystems() {
+        let app = launch("-store")
+        need(app.buttons["story"].firstMatch, app, "feed", wait: 60)
+        app.buttons["story"].firstMatch.tap()
+        let reading = app.buttons["reading"].firstMatch, site = app.buttons["site"].firstMatch, listen = app.buttons["Listen"].firstMatch
+        need(listen, app, "listen")
+        // Listen, Aa, the site, the three dots; each at least 44 points.
+        XCTAssertLessThan(listen.frame.midX, reading.frame.midX)
+        XCTAssertLessThan(reading.frame.midX, site.frame.midX)
+        XCTAssertGreaterThanOrEqual(min(reading.frame.width, reading.frame.height, site.frame.width, site.frame.height), 44)
+        reading.tap()
+        let mode = app.switches.firstMatch, size = app.sliders.firstMatch
+        need(mode, app, "switch")
+        XCTAssertEqual(mode.value as? String, "0")
+        mode.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(mode.value as? String, "1")
+        let before = size.value as? String
+        size.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)).tap()
+        XCTAssertNotEqual(size.value as? String, before)
+        app.buttons["Sans"].firstMatch.tap()
+        shot("23-reading")
+        // Dragging the panel down closes it.
+        let title = app.staticTexts["Reading settings"].firstMatch
+        let top = CGVector(dx: 0, dy: title.frame.minY - 14)
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(top)
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 260)))
+        XCTAssertTrue(mode.waitForNonExistence(timeout: 5), "the panel is still open")
+        shot("23-reader-after")
+    }
+
     func testFollowedTopicHasItsNews() {
         let app = launch()
         need(app.buttons["For you"].firstMatch, app, "for-you")
@@ -256,7 +287,7 @@ final class FeatureTests: XCTestCase {
         let field = app.textFields["Add a name or topic"].firstMatch
         need(field, app, "word-field")
         type(word + "\n", in: field, app)
-        need(app.staticTexts[word].firstMatch, app, "word-row")
+        need(app.buttons[word].firstMatch, app, "word-chip")
         shot("15-muted-words")
         back(app)
         app.buttons["Feed"].firstMatch.tap()

@@ -37,13 +37,13 @@ struct ReaderView: View {
     @State private var opened = Date()
     @StateObject private var speech = Speech()
     /// Follow the phone's own text size, then the app's setting on top.
-    @ScaledMetric(relativeTo: .body) private var titleSize = 26.0
+    @ScaledMetric(relativeTo: .body) private var titleSize = 25.5
     @ScaledMetric(relativeTo: .body) private var bodySize = 17.0
 
     private var article: Article { shown ?? story.lead }
     private var scale: Double { model.settings.textScale }
     private var colors: ReaderColors { ReaderColors(model.settings.readerTheme) }
-    private var design: Font.Design { model.settings.readerSerif ? .serif : .default }
+    private var serif: Bool { model.settings.readerSerif }
 
     var body: some View {
         BarScreen(fill: Color.clear, room: StoryRow.room) {
@@ -52,7 +52,7 @@ struct ReaderView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         headline
-                        meta.padding(.top, 8)
+                        meta.padding(.top, 10)
                         if let shown, shown.link != story.lead.link, !shown.source.isEmpty,
                            Gundem.sourceKey(shown) != Gundem.sourceKey(story.lead) {
                             Text(String(format: NSLocalizedString("reader.alternative", comment: ""), story.lead.source, shown.source))
@@ -60,7 +60,7 @@ struct ReaderView: View {
                                 .foregroundStyle(colors.muted)
                                 .padding(.top, 10)
                         }
-                        content.padding(.top, 12)
+                        content.padding(.top, 14)
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 28)
@@ -92,28 +92,29 @@ struct ReaderView: View {
 
     private var topRow: some View {
         HStack(spacing: 0) {
-            button("chevron.left", "common.back") { dismiss() }.accessibilityIdentifier("back")
+            button("back", "common.back") { dismiss() }.accessibilityIdentifier("back")
             Spacer()
             if case .text(let blocks) = result {
-                button(speech.speaking ? "stop.circle" : "headphones", speech.speaking ? "reader.stop" : "reader.listen") {
+                button(speech.speaking ? "stop" : "listen", speech.speaking ? "reader.stop" : "reader.listen") {
                     if !speech.speaking { model.record(story.lead, Interests.Signal.listen) }
                     speech.toggle(title: article.title, paragraphs: blocks.compactMap { if case .para(let t) = $0 { return t }; return nil })
                 }
             }
-            Button { openSite() } label: { icon("arrow.up.right.square") }
-                .accessibilityLabel(Text(siteLabel))
-                .accessibilityIdentifier("site")
             Button { model.sheet = .reading } label: {
-                Text(verbatim: "Aa").font(.system(size: 18, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
+                Text(verbatim: "Aa").font(.inter(18, .semibold)).frame(width: 48, height: 48).contentShape(Rectangle())
             }
             .accessibilityLabel(Text("reader.settings"))
             .accessibilityIdentifier("reading")
-            button("ellipsis", "common.more") { model.sheet = .more(story.with(article)) }.accessibilityIdentifier("more")
+            Button { openSite() } label: { icon("external") }
+                .accessibilityLabel(Text(siteLabel))
+                .accessibilityIdentifier("site")
+            button("dots", "common.more") { model.sheet = .more(story.with(article)) }.accessibilityIdentifier("more")
         }
         .buttonStyle(.plain)
         .foregroundStyle(colors.ink)
         // The arrow and the dots end on the text's own edges.
-        .padding(.horizontal, 7)
+        .padding(.leading, 4)
+        .padding(.trailing, 5)
         .frame(height: 50)
     }
 
@@ -122,7 +123,7 @@ struct ReaderView: View {
     }
 
     private func icon(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: 19, weight: .medium)).frame(width: 44, height: 44).contentShape(Rectangle())
+        Ico(name).frame(width: 48, height: 48).contentShape(Rectangle())
     }
 
     private var bottomRow: some View {
@@ -134,15 +135,15 @@ struct ReaderView: View {
                 cell("rate.less", on: rating == .less) { Image(rating == .less ? "LessFilled" : "Less").resizable() } action: { model.rate(story.lead, .less) }
             }
             cell("saved.save", on: saved) {
-                Image(systemName: saved ? "bookmark.fill" : "bookmark").font(.system(size: 19, weight: .medium))
+                Ico(saved ? "saved" : "save")
             } action: { model.toggleSaved(story) }
             cell("common.share", on: false) {
-                Image(systemName: "square.and.arrow.up").font(.system(size: 19, weight: .medium))
+                Ico("share")
             } action: { model.share(story.with(article).lead) }
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 8)
-        .frame(height: StoryRow.height)
+        .frame(minHeight: StoryRow.height)
         .overlay(alignment: .top) { Rectangle().fill(colors.line).frame(height: 1) }
     }
 
@@ -150,13 +151,11 @@ struct ReaderView: View {
         Button(action: action) {
             VStack(spacing: 0) {
                 icon().frame(width: 24, height: 24).foregroundStyle(on ? Color("AccentColor") : colors.ink)
-                Spacer(minLength: 0)
-                Text(name).font(.system(size: 11, weight: on ? .semibold : .medium)).foregroundStyle(on ? Color("AccentColor") : colors.muted).lineLimit(1)
-                    .frame(height: StoryRow.name)
+                BarName(name: name, on: on).foregroundStyle(on ? Color("AccentColor") : colors.muted).padding(.top, StoryRow.gap)
             }
             .padding(.top, StoryRow.top)
             .frame(maxWidth: .infinity)
-            .frame(height: StoryRow.height)
+            .frame(minHeight: StoryRow.height, alignment: .top)
             .contentShape(Rectangle())
         }
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -174,9 +173,8 @@ struct ReaderView: View {
     private var headline: some View {
         let size = titleSize * scale
         return Text(verbatim: story.lead.title.isEmpty ? article.title : story.lead.title)
-            .font(.system(size: size, weight: .bold, design: design))
+            .modifier(StoryText(size: size, serif: serif, weight: .bold, line: 33 / 25.5))
             .tracking(-0.008 * size)
-            .lineSpacing(size * (34.0 / 26 - 1.193))
             .foregroundStyle(colors.ink)
             .textSelection(.enabled)
             .accessibilityAddTraits(.isHeader)
@@ -201,8 +199,7 @@ struct ReaderView: View {
     private func paragraph(_ t: String) -> some View {
         let size = bodySize * scale
         return Text(verbatim: t)
-            .font(.system(size: size, design: design))
-            .lineSpacing(size * (27.0 / 17 - 1.193))
+            .modifier(StoryText(size: size, serif: serif))
             .foregroundStyle(colors.ink)
             .textSelection(.enabled)
     }
@@ -234,7 +231,7 @@ struct ReaderView: View {
                     .typo(14.5, 21)
                     .foregroundStyle(colors.muted)
                 Button { openSite() } label: {
-                    Label(siteLabel, systemImage: "arrow.up.right.square").lineLimit(1).frame(maxWidth: .infinity)
+                    HStack(spacing: 10) { Ico("external", 22); Text(siteLabel).lineLimit(1) }.frame(maxWidth: .infinity)
                 }
                 .buttonStyle(InkButton())
             }

@@ -12,26 +12,26 @@ struct SettingsView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        SettingsCard("settings.feed") {
-                            SettingsRow(.categories, "settings.categories", "newspaper", value: String(s.topics.count))
+                        RowGroup("settings.feed") {
+                            SettingsRow(.categories, "settings.categories", "feed", value: String(s.topics.count))
                             SettingsRow(.sources, "sources.title", "globe", value: s.muted.isEmpty ? "" :
                                 String(format: NSLocalizedString("sources.hidden_count", comment: ""), s.muted.count))
                             SettingsRow(.notifications, "settings.notifications", "bell",
                                         value: NSLocalizedString(s.breaking || s.digest || s.highlights ? "common.on" : "common.off", comment: ""))
-                            SettingsRow(.followed, "words.followed", "number", value: count(s.followed))
-                            SettingsRow(.hidden, "words.hidden", "eye.slash", value: count(s.mutedWords), last: true)
+                            SettingsRow(.followed, "words.followed", "tag", value: count(s.followed))
+                            SettingsRow(.hidden, "words.hidden", "eyeoff", value: count(s.mutedWords), last: true)
                         }
                         .id("top")
-                        SettingsCard("settings.look") {
-                            SettingsRow(.theme, "settings.theme", "circle.lefthalf.filled", value: NSLocalizedString("theme." + s.theme.rawValue, comment: ""))
-                            SettingsRow(.textSize, "settings.text_size", "textformat.size",
+                        RowGroup("settings.look") {
+                            SettingsRow(.theme, "settings.theme", "layout", value: NSLocalizedString("theme." + s.theme.rawValue, comment: ""))
+                            SettingsRow(.textSize, "settings.text_size", "",
                                         value: s.textScale == 1 ? NSLocalizedString("size.normal", comment: "") : s.textScale.percent)
-                            SettingsRow(.openIn, "settings.open_in", "arrow.up.right.square",
+                            SettingsRow(.openIn, "settings.open_in", "external",
                                         detail: s.openInBrowser ? "settings.open_in.browser" : "settings.open_in.reader", last: true)
                         }
-                        SettingsCard("settings.app") {
-                            SettingsRow(.widget, "settings.widget", "square.grid.2x2", value: Topic.of(s.widgetTopic)?.label ?? "")
-                            SettingsRow(.about, "settings.about", "info.circle", last: true)
+                        RowGroup("settings.app") {
+                            SettingsRow(.widget, "settings.widget", "feed", value: Topic.of(s.widgetTopic)?.label ?? "")
+                            SettingsRow(.about, "settings.about", "info", last: true)
                         }
                     }
                     .padding(.bottom, 24)
@@ -45,25 +45,6 @@ struct SettingsView: View {
 }
 
 private func count(_ list: [String]) -> String { list.isEmpty ? "" : String(list.count) }
-
-private struct SettingsCard<Rows: View>: View {
-    let title: LocalizedStringKey
-    let rows: Rows
-
-    init(_ title: LocalizedStringKey, @ViewBuilder rows: () -> Rows) {
-        self.title = title
-        self.rows = rows()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).typo(13.5, 20, .semibold).foregroundStyle(Color("Muted")).padding(.leading, 2).accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) { rows }.background(Color("Card"), in: RoundedRectangle(cornerRadius: 16))
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 16)
-    }
-}
 
 private struct SettingsRow: View {
     @EnvironmentObject private var model: AppModel
@@ -86,67 +67,39 @@ private struct SettingsRow: View {
     var body: some View {
         Button { model.path.append(.settings(page)) } label: {
             HStack(spacing: 14) {
-                Image(systemName: icon).font(.system(size: 17, weight: .medium)).foregroundStyle(Color("Muted")).frame(width: 22).accessibilityHidden(true)
+                Group {
+                    if icon.isEmpty { Text(verbatim: "Aa").font(.inter(17, .semibold)).fixedSize().accessibilityHidden(true) } else { Ico(icon) }
+                }
+                .foregroundStyle(Color("Muted")).frame(width: 24)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).typo(16, 22, .medium).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
                     if let detail { Text(detail).typo(13, 18).foregroundStyle(Color("Muted")) }
                 }
                 Spacer(minLength: 8)
                 Text(verbatim: value).typo(14.5, 20).foregroundStyle(Color("Muted")).lineLimit(1)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
+                Chevron()
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .frame(minHeight: 47)
-            .contentShape(Rectangle())
+            .groupRow()
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .bottom) { if !last { Rectangle().fill(Color("Line")).frame(height: 1).padding(.leading, 50) } }
+        .overlay(alignment: .bottom) { if !last { GroupLine(leading: 54) } }
     }
 }
 
 // MARK: Pages
 
-private extension View {
-    func settingsPage(_ title: LocalizedStringKey) -> some View {
-        paperList().navigationTitle(Text(title)).navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-private struct ChoiceRow: View {
-    let title: LocalizedStringKey
-    var detail: LocalizedStringKey?
-    let on: Bool
-    let choose: () -> Void
-
-    var body: some View {
-        Button(action: choose) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(Color("Ink"))
-                    if let detail { Text(detail).font(.footnote).foregroundStyle(Color("Muted")) }
-                }
-                Spacer()
-                if on { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Color("AccentColor")) }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-}
-
 struct ThemePage: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        List {
-            ForEach(AppTheme.allCases, id: \.self) { t in
-                ChoiceRow(title: LocalizedStringKey("theme." + t.rawValue), on: model.settings.theme == t) { model.settings.theme = t }
+        GroupsPage(title: "settings.theme") {
+            RowGroup {
+                ForEach(AppTheme.allCases, id: \.self) { t in
+                    if t != AppTheme.allCases.first { GroupLine() }
+                    ChoiceRow(title: LocalizedStringKey("theme." + t.rawValue), on: model.settings.theme == t) { model.settings.theme = t }
+                }
             }
-            .listRowBackground(Color("Card"))
         }
-        .settingsPage("settings.theme")
     }
 }
 
@@ -155,18 +108,17 @@ struct TextSizePage: View {
     @ScaledMetric(relativeTo: .body) private var size = 17.0
 
     var body: some View {
-        List {
-            Section {
-                TextSizeSlider().padding(.vertical, 4)
+        GroupsPage(title: "settings.text_size") {
+            RowGroup(note: "size.footer") {
+                TextSizeSlider().padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 6)
+                GroupLine()
                 Text("size.sample")
-                    .font(.system(size: size * model.settings.textScale, design: model.settings.readerSerif ? .serif : .default))
-                    .lineSpacing(size * model.settings.textScale * (27.0 / 17 - 1.193))
+                    .modifier(StoryText(size: size * model.settings.textScale, serif: model.settings.readerSerif))
                     .foregroundStyle(Color("Ink"))
-                    .padding(.vertical, 6)
-            } footer: { Text("size.footer") }
-            .listRowBackground(Color("Card"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+            }
         }
-        .settingsPage("settings.text_size")
     }
 }
 
@@ -174,14 +126,13 @@ struct OpenInPage: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        List {
-            Group {
+        GroupsPage(title: "settings.open_in") {
+            RowGroup {
                 ChoiceRow(title: "settings.open_in.reader", detail: "settings.open_in.reader_detail", on: !model.settings.openInBrowser) { model.settings.openInBrowser = false }
+                GroupLine()
                 ChoiceRow(title: "settings.open_in.browser", detail: "settings.open_in.browser_detail", on: model.settings.openInBrowser) { model.settings.openInBrowser = true }
             }
-            .listRowBackground(Color("Card"))
         }
-        .settingsPage("settings.open_in")
     }
 }
 
@@ -189,15 +140,14 @@ struct WidgetPage: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        List {
-            Section {
+        GroupsPage(title: "settings.widget") {
+            RowGroup("settings.widget_section") {
                 ForEach([Topic.top, Topic.latest] + Topic.choosable.map(\.id), id: \.self) { id in
+                    if id != Topic.top { GroupLine() }
                     ChoiceRow(title: LocalizedStringKey(Topic.of(id)?.label ?? id), on: model.settings.widgetTopic == id) { model.settings.widgetTopic = id }
                 }
-            } header: { Text("settings.widget_section") }
-            .listRowBackground(Color("Card"))
+            }
         }
-        .settingsPage("settings.widget")
     }
 }
 
@@ -206,25 +156,22 @@ struct NotificationSettings: View {
     @State private var denied = false
 
     var body: some View {
-        Form {
-            Group {
-                if denied {
-                    Section {
-                        Button("settings.notifications_open") {
-                            if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) }
-                        }
+        GroupsPage(title: "settings.notifications") {
+            if denied {
+                RowGroup {
+                    PageRow(title: Text("settings.notifications_open")) {
+                        if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) }
                     }
                 }
-                Section {
-                    Toggle("settings.breaking", isOn: $model.settings.breaking)
-                    Toggle("settings.digest", isOn: $model.settings.digest)
-                    Toggle("settings.highlights", isOn: $model.settings.highlights)
-                    Toggle("settings.quiet_nights", isOn: $model.settings.quietNights)
-                } footer: { Text("settings.notifications_footer") }
             }
-            .listRowBackground(Color("Card"))
+            RowGroup {
+                SwitchRow(Text("settings.breaking"), icon: "bell", on: $model.settings.breaking)
+                GroupLine(leading: 54)
+                SwitchRow(Text("settings.quiet_nights"), on: $model.settings.quietNights).padding(.leading, 38)
+            }
+            RowGroup { SwitchRow(Text("settings.digest"), icon: "feed", on: $model.settings.digest) }
+            RowGroup(note: "settings.notifications_footer") { SwitchRow(Text("settings.highlights"), icon: "feed", on: $model.settings.highlights) }
         }
-        .settingsPage("settings.notifications")
         .task {
             let s = await UNUserNotificationCenter.current().notificationSettings()
             denied = s.authorizationStatus == .denied
@@ -237,81 +184,125 @@ struct NotificationSettings: View {
     }
 }
 
+/// A row that opens a page, or does something of its own.
+struct PageRow: View {
+    let title: Text
+    var tone = Color("Ink")
+    var opens = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                title.typo(16, 22, .medium).foregroundStyle(tone).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if opens { Chevron() }
+            }
+            .groupRow()
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct AboutPage: View {
     @EnvironmentObject private var model: AppModel
     @State private var confirmClear = false
 
     var body: some View {
-        Form {
-            Group {
-                Section {
-                    Toggle("settings.personalize", isOn: $model.settings.personalize)
-                    Button("settings.clear_history", role: .destructive) { confirmClear = true }
-                } header: { Text("settings.personal") } footer: { Text("settings.personalize_footer") }
-                Section("settings.privacy") {
-                    ForEach(LegalDoc.all) { doc in
-                        NavigationLink(value: Route.settings(.legal(doc.id))) { Text(doc.title) }
-                    }
-                }
-                Section("settings.about_app") {
-                    NavigationLink(value: Route.settings(.licenses)) { Text("settings.licenses") }
-                    LabeledContent("settings.version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
-                    LabeledContent("settings.publisher", value: "Aegean Works")
+        GroupsPage(title: "settings.about") {
+            RowGroup("settings.personal", note: "settings.personalize_footer") {
+                SwitchRow(Text("settings.personalize"), on: $model.settings.personalize)
+                GroupLine()
+                PageRow(title: Text("settings.clear_history"), tone: Color("AccentColor"), opens: false) { confirmClear = true }
+            }
+            RowGroup("settings.privacy") {
+                ForEach(LegalDoc.all) { doc in
+                    if doc != LegalDoc.all.first { GroupLine() }
+                    PageRow(title: Text(doc.title)) { model.path.append(.settings(.legal(doc.id))) }
                 }
             }
-            .listRowBackground(Color("Card"))
+            RowGroup("settings.about_app") {
+                PageRow(title: Text("settings.licenses")) { model.path.append(.settings(.licenses)) }
+                GroupLine()
+                fact("settings.version", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+                GroupLine()
+                fact("settings.publisher", "Aegean Works")
+            }
         }
-        .settingsPage("settings.about")
         .confirmationDialog("settings.clear_history", isPresented: $confirmClear, titleVisibility: .visible) {
             Button("settings.clear_history", role: .destructive) { model.forgetReading(); model.say("settings.history_cleared") }
         } message: { Text("settings.clear_history_detail") }
     }
+
+    private func fact(_ name: LocalizedStringKey, _ value: String) -> some View {
+        HStack(spacing: 12) {
+            Text(name).typo(16, 22, .medium).foregroundStyle(Color("Ink"))
+            Spacer(minLength: 0)
+            Text(verbatim: value).typo(14.5, 20).foregroundStyle(Color("Muted"))
+        }
+        .groupRow()
+        .accessibilityElement(children: .combine)
+    }
 }
 
+/// The order is changed by dragging, so this one keeps the system's own list.
 struct CategoriesView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        List {
-            Group {
-                Section {
-                    ForEach(model.settings.topics, id: \.self) { id in
-                        Text(Topic.of(id)?.label ?? id)
-                    }
-                    .onMove { model.settings.topics.move(fromOffsets: $0, toOffset: $1) }
-                    .onDelete { model.settings.topics.remove(atOffsets: $0) }
-                } header: { Text("categories.shown") } footer: { Text("categories.footer") }
-                Section("categories.more") {
-                    ForEach(Topic.choosable.filter { !model.settings.topics.contains($0.id) }) { t in
-                        Button { model.settings.topics.append(t.id) } label: {
-                            Label(t.label, systemImage: "plus.circle")
+        Page(Text("settings.categories")) {
+            List {
+                Group {
+                    Section {
+                        ForEach(model.settings.topics, id: \.self) { id in
+                            Text(Topic.of(id)?.label ?? id).typo(16, 22, .medium).foregroundStyle(Color("Ink"))
                         }
-                    }
+                        .onMove { model.settings.topics.move(fromOffsets: $0, toOffset: $1) }
+                        .onDelete { model.settings.topics.remove(atOffsets: $0) }
+                    } header: { GroupTitle("categories.shown") } footer: { Text("categories.footer").typo(13, 18).foregroundStyle(Color("Muted")) }
+                    Section {
+                        Chips(names: more.map(\.label), mark: "add", hint: "common.add") { name in
+                            if let t = more.first(where: { $0.label == name }) { withAnimation { model.settings.topics.append(t.id) } }
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                    } header: { if !more.isEmpty { GroupTitle("categories.more") } }
                 }
+                .listRowBackground(Color("Card"))
+                .listRowSeparatorTint(Color("Line"))
+                .textCase(nil)
             }
-            .listRowBackground(Color("Card"))
+            .environment(\.editMode, .constant(.active))
+            .contentMargins(.horizontal, 16, for: .scrollContent)
+            .paperList()
         }
-        .environment(\.editMode, .constant(.active))
-        .settingsPage("settings.categories")
     }
+
+    private var more: [Topic] { Topic.choosable.filter { !model.settings.topics.contains($0.id) } }
 }
 
 struct LicensesView: View {
+    /// Inter's licence asks to travel with the font.
+    private var inter: String {
+        Bundle.main.url(forResource: "inter-ofl", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+    }
+
     var body: some View {
-        List {
-            Group {
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("SwiftSoup").font(.headline)
-                        Text("MIT License · Copyright (c) 2016 Nabil Chatbi").font(.footnote)
-                    }
-                }
-                Section {
-                    Text("licenses.feeds").font(.footnote)
-                }
+        GroupsPage(title: "settings.licenses") {
+            RowGroup {
+                Text("licenses.feeds").typo(13, 18).foregroundStyle(Color("Muted")).padding(16).frame(maxWidth: .infinity, alignment: .leading)
             }
-            .listRowBackground(Color("Card"))
+            RowGroup { licence("SwiftSoup", "MIT License · Copyright (c) 2016 Nabil Chatbi") }
+            RowGroup { licence("Inter", inter) }
         }
-        .settingsPage("settings.licenses")
+    }
+
+    private func licence(_ name: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: name).typo(16, 22, .semibold).foregroundStyle(Color("Ink"))
+            Text(verbatim: text).typo(13, 18).foregroundStyle(Color("Muted")).textSelection(.enabled)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -3,37 +3,78 @@ import SwiftUI
 
 // The look shared with Android (ortak tasarım): text sizes, the logo, pictures and small parts.
 
-/// The system's typeface at the design's size and line height, both following the phone's text size.
+/// Inter, the interface's typeface on both phones (Gozet/Fonts, SIL Open Font License 1.1). Stories keep the phone's own serif.
+extension Font {
+    static func inter(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .custom(weight == .bold ? "Inter-Bold" : weight == .semibold ? "Inter-SemiBold" : weight == .medium ? "Inter-Medium" : "Inter-Regular", fixedSize: size)
+    }
+
+    /// Inter's own line is 1.21 times its size, New York's 1.193.
+    static let interLine: CGFloat = 1.21
+    static let serifLine: CGFloat = 1.193
+}
+
+extension Font.Weight {
+    /// A step heavier with the phone's Bold Text setting, which only the system's own typeface follows by itself.
+    func bolder(_ on: Bool) -> Font.Weight { !on ? self : self == .regular ? .medium : self == .medium ? .semibold : .bold }
+}
+
+/// The design's size and line height, both following the phone's text size.
 struct Typo: ViewModifier {
+    @Environment(\.legibilityWeight) private var legibility
     @ScaledMetric private var size: CGFloat
     @ScaledMetric private var line: CGFloat
     private let weight: Font.Weight
-    private let design: Font.Design
     private let tracking: CGFloat
 
-    init(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, design: Font.Design = .default, tracking: CGFloat = 0) {
+    init(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, tracking: CGFloat = 0) {
         _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
         _line = ScaledMetric(wrappedValue: line, relativeTo: .body)
         self.weight = weight
-        self.design = design
         self.tracking = tracking
     }
 
     func body(content: Content) -> some View {
-        // San Francisco's own line is 1.193 times its size; the rest goes between the lines and around them.
-        let extra = max(0, line - size * 1.193)
+        // What the line has over the letters' own goes between the lines and around them.
+        let extra = max(0, line - size * Font.interLine)
         content
-            .font(.system(size: size, weight: weight, design: design))
+            .font(.inter(size, weight.bolder(legibility == .bold)))
             .tracking(tracking * size)
             .lineSpacing(extra)
             .padding(.vertical, extra / 2)
     }
 }
 
+/// Story text: the phone's serif or Inter, with the design's line height (27 for 17).
+struct StoryText: ViewModifier {
+    let size: CGFloat
+    let serif: Bool
+    var weight = Font.Weight.regular
+    var line = 27.0 / 17
+
+    func body(content: Content) -> some View {
+        content
+            .font(serif ? .system(size: size, weight: weight, design: .serif) : .inter(size, weight))
+            .lineSpacing(max(0, size * (line - (serif ? Font.serifLine : Font.interLine))))
+    }
+}
+
+/// One of the drawings shared with Android (tools/make_assets.py), in the text's colour.
+struct Ico: View {
+    let name: String
+    var size: CGFloat = 24
+
+    init(_ name: String, _ size: CGFloat = 24) {
+        self.name = name
+        self.size = size
+    }
+
+    var body: some View { Image("ic_" + name).resizable().frame(width: size, height: size).accessibilityHidden(true) }
+}
+
 extension View {
-    func typo(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight = .regular, design: Font.Design = .default,
-              tracking: CGFloat = 0) -> some View {
-        modifier(Typo(size, line, weight, design: design, tracking: tracking))
+    func typo(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight = .regular, tracking: CGFloat = 0) -> some View {
+        modifier(Typo(size, line, weight, tracking: tracking))
     }
 
     /// A larger area to touch than what is drawn, without moving anything.
@@ -56,9 +97,9 @@ struct Logo: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Image("LogoG").resizable().frame(width: 24.2, height: 24)
-            Image("LogoLetters").resizable().frame(width: 57, height: 24)
-                .frame(width: letters ? 57 : 0, alignment: .leading)
+            Image("LogoG").resizable().frame(width: 23.2, height: 23)
+            Image("LogoLetters").resizable().frame(width: 54.6, height: 23)
+                .frame(width: letters ? 54.6 : 0, alignment: .leading)
                 .clipped()
                 .opacity(letters ? 1 : 0)
         }
@@ -68,12 +109,24 @@ struct Logo: View {
     }
 }
 
+/// The names under both bars' drawings. They grow a little with the phone's text size, and the bar with them.
+struct BarName: View {
+    let name: LocalizedStringKey
+    let on: Bool
+    @ScaledMetric(relativeTo: .caption2) private var size = 11.5
+
+    var body: some View {
+        let shown = min(size, 15)
+        Text(name).font(.inter(shown, on ? .semibold : .medium)).lineLimit(1).minimumScaleFactor(0.8).frame(height: 14 * max(1, shown / 11.5))
+    }
+}
+
 /// The tab bar: 10 points, the pill (27), 2, the name (14).
 enum Bar {
     static let height: CGFloat = 53
     static let top: CGFloat = 10
     static let pill = CGSize(width: 56, height: 27)
-    static let name: CGFloat = 14
+    static let gap: CGFloat = 2
     /// From the names to the screen's edge, 6 above the home indicator.
     static let room: CGFloat = 19
 }
@@ -82,7 +135,7 @@ enum Bar {
 enum StoryRow {
     static let height: CGFloat = 52
     static let top: CGFloat = 10
-    static let name: CGFloat = 14
+    static let gap: CGFloat = 4
     static let room: CGFloat = 30
 }
 
@@ -142,10 +195,10 @@ struct Pill: View {
                 .typo(13.5, 20, on ? .semibold : .medium)
                 .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
                 .lineLimit(1)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 32)
+                .padding(.horizontal, 13)
+                .frame(minHeight: 36)
                 .background(on ? Color("Selected") : Color("Card"), in: Capsule())
-                .touch(0, 6)
+                .touch(0, 4)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -248,7 +301,7 @@ struct OutletBadge: View {
             } else {
                 letterColor.overlay {
                     Text(verbatim: String(name.first ?? " ").uppercased(with: Locale(identifier: "tr")))
-                        .font(.system(size: size * 0.6, weight: .bold)).foregroundStyle(.white)
+                        .font(.inter(size * 0.6, .bold)).foregroundStyle(.white)
                 }
             }
         }
@@ -296,7 +349,7 @@ struct InkButton: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .typo(16, 22, .semibold)
             .foregroundStyle(Color("Paper"))
             .padding(.horizontal, 24)
             .frame(minHeight: 50)
@@ -313,7 +366,8 @@ struct EmptyNote: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: icon).font(.system(size: 34, weight: .light)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
+            Ico(icon, 26).foregroundStyle(Color("OnSelected")).frame(width: 56, height: 56).background(Color("Selected"), in: Circle())
+                .padding(.bottom, 4)
             Text(title).typo(17, 24, .semibold).foregroundStyle(Color("Ink"))
             if let detail { Text(detail).typo(14.5, 20).foregroundStyle(Color("Muted")) }
             if let retry { Button("feed.retry", action: retry).buttonStyle(InkButton()).padding(.top, 8) }

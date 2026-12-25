@@ -37,6 +37,10 @@ ortak() {
   launch "${TR[@]}" "${D[@]}" -settings; shot "ortak-ayarlar-$1" 6
   launch "${TR[@]}" "${D[@]}" -notices; shot "ortak-bildirimler-$1" 7
   launch "${TR[@]}" "${D[@]}" -hard; shot "ortak-sinama-$1" 9
+  launch "${TR[@]}" "${D[@]}" -follow; shot "ortak-takip-$1" 7
+  for p in kaynaklar:-sources bildirimler:-notifications kategoriler:-categories kelimeler:-words tema:-theme yazi:-textsize hakkinda:-about; do
+    launch "${TR[@]}" "${D[@]}" -followed "${p#*:}"; shot "ortak-ayar-${p%%:*}-$1" 5
+  done
   xcrun simctl ui "$SIM" appearance light
 }
 

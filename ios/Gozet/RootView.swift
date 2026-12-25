@@ -28,11 +28,10 @@ struct RootView: View {
             .navigationDestination(for: Route.self, destination: page)
         }
         .tint(Color("AccentColor"))
-        .sheet(item: $model.sheet) { SheetView(sheet: $0).environmentObject(model).environment(\.blackPage, model.settings.theme == .black) }
         .overlay(alignment: .bottom) {
             if let notice = model.notice {
                 Text(notice)
-                    .font(.subheadline.weight(.semibold))
+                    .typo(14.5, 20, .semibold)
                     .foregroundStyle(Color("Paper"))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
@@ -45,6 +44,7 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: model.notice)
+        .overlay { PanelHost() }
         .onChange(of: model.notice) { _, n in if let n { AccessibilityNotification.Announcement(n).post() } }
         .onChange(of: model.tab, initial: true) { _, t in visited.insert(t) }
         .task { await model.rootAppeared() }
@@ -87,8 +87,8 @@ struct BottomBar: View {
     @EnvironmentObject private var model: AppModel
 
     private let tabs: [(AppModel.Tab, LocalizedStringKey, String)] = [
-        (.news, "tab.news", "newspaper"), (.search, "tab.search", "magnifyingglass"),
-        (.saved, "tab.saved", "bookmark"), (.settings, "settings.title", "slider.horizontal.3"),
+        (.news, "tab.news", "feed"), (.search, "tab.search", "search"),
+        (.saved, "tab.saved", "save"), (.settings, "settings.title", "settings"),
     ]
 
     var body: some View {
@@ -99,26 +99,22 @@ struct BottomBar: View {
                     if on { model.topTaps += 1 } else { model.tab = tab }
                 } label: {
                     VStack(spacing: 0) {
-                        Image(systemName: icon)
-                            .font(.system(size: 18, weight: .medium))
+                        Ico(icon)
                             .foregroundStyle(on ? Color("OnSelected") : Color("Muted"))
                             .frame(width: Bar.pill.width, height: Bar.pill.height)
                             .background(on ? Color("Selected") : .clear, in: Capsule())
                             .padding(.top, Bar.top)
-                        Spacer(minLength: 0)
-                        Text(name)
-                            .font(.system(size: 11, weight: on ? .semibold : .medium))
+                        BarName(name: name, on: on)
                             .foregroundStyle(on ? Color("Ink") : Color("Muted"))
-                            .lineLimit(1)
-                            .frame(height: Bar.name)
+                            .padding(.top, Bar.gap)
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: Bar.height)
+                    .frame(minHeight: Bar.height, alignment: .top)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityShowsLargeContentViewer { Label(name, systemImage: icon) }
+                .accessibilityShowsLargeContentViewer { Label { Text(name) } icon: { Image("ic_" + icon) } }
             }
         }
         .padding(.horizontal, 8)

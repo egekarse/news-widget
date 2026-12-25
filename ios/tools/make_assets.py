@@ -77,7 +77,7 @@ def wordmark(base: Path):
     write_json(wm, {"images": images, **INFO})
 
 
-# Drawn for Gözet's own cards and reader; everything else in the app is an SF Symbol.
+# The same drawings as on Android: its own vector files (ANDROID), and the ones the shared design draws itself (ICONS).
 THUMB = ("M7.7,10.7 L11.1,4.3 Q11.6,3.3 12.7,3.6 C14.2,4 15,5.3 14.7,6.8 L14.2,9.3 H18.3 C19.9,9.3 21,10.8 20.6,12.3 "
          "L18.9,18.2 C18.5,19.6 17.4,20.4 16,20.4 H7.7ZM7.7,10.7H4.9Q3.4,10.7 3.4,12.2V18.9Q3.4,20.4 4.9,20.4H7.7")
 THUMB_FILLED = ("M8.9,10.7 L11.1,4.3 Q11.6,3.3 12.7,3.6 C14.2,4 15,5.3 14.7,6.8 L14.2,9.3 H18.3 C19.9,9.3 21,10.8 20.6,12.3 "
@@ -86,11 +86,42 @@ STROKE = 'fill="none" stroke="#000000" stroke-width="1.85" stroke-linecap="round
 UP = f'<path d="{THUMB}" {STROKE}/>'
 UP_FILLED = (f'<path d="{THUMB_FILLED}" fill="#000000" stroke="#000000" stroke-width="1.85" stroke-linejoin="round"/>'
              '<rect x="2.5" y="9.8" width="3.9" height="11.5" rx="1.6" fill="#000000"/>')
+
+
+def line(path, width=1.8):
+    return f'<path d="{path}" fill="none" stroke="#000000" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
 ICONS = {
     "More": UP, "MoreFilled": UP_FILLED,
     "Less": f'<g transform="rotate(180 12 12)">{UP}</g>', "LessFilled": f'<g transform="rotate(180 12 12)">{UP_FILLED}</g>',
-    "Sort": f'<path d="M4,7H20M4,12H15M4,17H10" {STROKE}/>',
+    "ic_sort": line("M3.5,6.5H20.5M3.5,12H14.5M3.5,17.5H8.5"),
+    "ic_tag": line("M9.5,4L7.5,20M16.5,4L14.5,20M4.5,9H20.5M3.5,15H19.5"),
+    "ic_eyeoff": line("M4,4L20,20M10,5.7Q17.5,4.4 21.5,12Q20.4,14 18.9,15.4M6.4,7.3Q4,9 2.5,12Q6.5,19 13,18.4Q14.7,18.2 16.1,17.5M9.7,10.2A3,3 0,0 0,14 14.3"),
+    "ic_chevron": line("M9,5 L16,12 L9,19", 2),
+    "ic_check": line("M5,12.5L10,17.5L19,7", 2.2),
+    "ic_dots": "".join(f'<circle cx="{x}" cy="12" r="1.9" fill="#000000"/>' for x in (5, 12, 19)),
 }
+
+
+ANDROID = ["add", "back", "bell", "close", "external", "feed", "globe", "info", "layout", "listen", "more", "refresh", "save", "saved",
+           "search", "settings", "share", "stop"]
+
+
+def android(name):
+    """An Android vector drawing (24 x 24) as SVG."""
+    xml = (ROOT / f"app/src/main/res/drawable/ic_{name}.xml").read_text()
+    out = ""
+    for p in re.findall(r"<path[^>]*/>", xml, re.S):
+        def get(key):
+            m = re.search(rf'android:{key}="([^"]*)"', p)
+            return m and m[1]
+        fill, stroke = get("fillColor"), get("strokeColor")
+        out += f'<path d="{get("pathData")}" fill="{"none" if not fill or "transparent" in fill else "#000000"}"'
+        if stroke:
+            out += f' stroke="#000000" stroke-width="{get("strokeWidth")}" stroke-linecap="round" stroke-linejoin="round"'
+        out += "/>"
+    return out
 
 
 def vector(base: Path, name: str, files: list, template=False):
@@ -136,7 +167,7 @@ def main():
     g, letters = logo_parts()
     vector(app, "LogoG", g)
     vector(app, "LogoLetters", letters)
-    for name, body in ICONS.items():
+    for name, body in (ICONS | {f"ic_{n}": android(n) for n in ANDROID}).items():
         svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">{body}</svg>'
         vector(app, name, [svg], template=True)
     icon = app / "AppIcon.appiconset"

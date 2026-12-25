@@ -14,7 +14,7 @@ struct SearchView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 14) {
+            HStack(spacing: 15) {
                 Logo()
                 field
             }
@@ -48,9 +48,9 @@ struct SearchView: View {
 
     private var field: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .medium)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
+            Ico("search", 22).foregroundStyle(Color("Muted"))
             TextField(text: $text, prompt: Text("search.prompt").foregroundColor(Color("Muted"))) { Text("search.prompt") }
-                .font(.system(size: 16))
+                .font(.inter(16, .medium))
                 .foregroundStyle(Color("Ink"))
                 .focused($focused)
                 .autocorrectionDisabled()
@@ -62,7 +62,7 @@ struct SearchView: View {
                 .accessibilityIdentifier("search")
             if !text.isEmpty {
                 Button { text = ""; focused = true } label: {
-                    Image(systemName: "xmark").font(.system(size: 14, weight: .medium)).foregroundStyle(Color("Muted"))
+                    Ico("close", 20).foregroundStyle(Color("Muted"))
                         .frame(width: 32, height: 40).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -98,24 +98,24 @@ struct SearchView: View {
                 }
                 .padding(.leading, 16)
             }
-            SortMenu(order: $sort).padding(.trailing, 3)
+            SortMenu(order: $sort).padding(.trailing, 5)
         }
-        .frame(minHeight: 56)
+        .frame(minHeight: 60)
         .hairline()
         if !follows {
             HStack(spacing: 12) {
                 Text(verbatim: String(format: NSLocalizedString("search.follow", comment: ""), submitted))
-                    .typo(15, 21, .medium).foregroundStyle(Color("Ink")).lineLimit(1)
+                    .typo(14.5, 24, .medium).foregroundStyle(Color("Ink")).lineLimit(1)
                 Spacer(minLength: 0)
                 Button {
                     model.settings.followed = AppSettings.adding(submitted, to: model.settings.followed)
                     model.say("following.done")
-                } label: { Text("search.follow_button").typo(15, 21, .semibold).foregroundStyle(Color("AccentColor")).touch(10, 12) }
+                } label: { Text("search.follow_button").typo(14.5, 24, .semibold).foregroundStyle(Color("AccentColor")).touch(10, 12) }
                     .buttonStyle(.plain)
             }
             .padding(.horizontal, 16)
-            .frame(minHeight: 46)
-            RowLine()
+            .frame(minHeight: 50)
+            Rectangle().fill(Color("Line")).frame(height: 1).padding(.horizontal, 16).accessibilityHidden(true)
         }
         if let p = outlets.first(where: { Gundem.outletQuery($0.name) == Gundem.outletQuery(submitted) }) { OutletRow(outlet: p) }
         StoryResults(id: "\(window)|\(submitted)", sort: sort, empty: "search.none", filter: StoryFilter(model.settings)) { [submitted, window] in
@@ -136,25 +136,19 @@ struct OutletView: View {
     }
 
     var body: some View {
-        ScrollView {
-            StoryResults(id: name, sort: .recent, empty: "search.outlet_none", filter: filter) {
-                try await Feeds.latest(of: name, .turkiye)
-            }
-            .padding(.bottom, 16)
-        }
-        .background(PageBackground().ignoresSafeArea())
-        .navigationTitle(Text(verbatim: name))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !model.settings.isMuted(name) {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button(role: .destructive) { model.hide(name) } label: {
-                            Label(String(format: NSLocalizedString("sources.hide", comment: ""), name), systemImage: "eye.slash")
-                        }
-                    } label: { Image(systemName: "ellipsis") }
-                        .accessibilityLabel(Text("common.more"))
+        Page(Text(verbatim: name)) {
+            ScrollView {
+                StoryResults(id: name, sort: .recent, empty: "search.outlet_none", filter: filter) {
+                    try await Feeds.latest(of: name, .turkiye)
                 }
+                .padding(.bottom, 16)
+            }
+        } trailing: {
+            if !model.settings.isMuted(name) {
+                Menu {
+                    Button(String(format: NSLocalizedString("sources.hide", comment: ""), name), role: .destructive) { model.hide(name) }
+                } label: { Ico("dots").frame(width: 48, height: 48).contentShape(Rectangle()) }
+                    .accessibilityLabel(Text("common.more"))
             }
         }
     }
@@ -180,11 +174,11 @@ struct StoryResults: View {
             case .loading:
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, 48)
             case .failed:
-                EmptyNote(icon: "wifi.exclamationmark", title: "feed.failed", detail: "feed.failed.detail") { attempt += 1 }
+                EmptyNote(icon: "refresh", title: "feed.failed", detail: "feed.failed.detail") { attempt += 1 }
             case .stories(let all):
                 // Asked for by the reader, so a category they turned off doesn't hide these.
                 let shown = sort.order(filter.apply(all, categories: false))
-                if shown.isEmpty { EmptyNote(icon: "magnifyingglass", title: empty) }
+                if shown.isEmpty { EmptyNote(icon: "search", title: empty) }
                 StoryList(stories: shown, hero: hero)
             }
         }
@@ -218,7 +212,7 @@ private struct OutletRow: View {
                 OutletBadge(name: outlet.name, icon: icon, size: 28)
                 Text(verbatim: outlet.name).typo(16, 22, .medium).foregroundStyle(Color("Ink"))
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
+                Chevron()
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 52)
