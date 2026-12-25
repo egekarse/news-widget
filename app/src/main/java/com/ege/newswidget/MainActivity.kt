@@ -1,5 +1,16 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.fadeIn
@@ -1309,9 +1320,13 @@ private fun FollowedFeed(
                         label = { Text(w, style = if (w == word) type.chipSelected else type.chip) },
                         shape = RoundedCornerShape(16.dp))
                 }
+                // The + is on Kil, like a selected pill (OLCULER.md).
                 FilterChip(selected = false, onClick = { adding = true },
-                    label = { Text(if (s.alertWords.isEmpty()) "+ " + stringResource(R.string.tracking) else "+", style = type.chip) },
-                    shape = RoundedCornerShape(16.dp))
+                    label = { Text(if (s.alertWords.isEmpty()) "+ " + stringResource(R.string.tracking) else "+", style = type.chipSelected) },
+                    shape = RoundedCornerShape(16.dp), border = null,
+                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer))
             }
         }) { actionsRow() }
     }
@@ -1722,24 +1737,26 @@ private fun ArticleList(
 private var newSince = 0L
 
 @Composable
-internal fun OutletLogo(article: Article, showImages: Boolean) {
+internal fun OutletLogo(article: Article, showImages: Boolean, size: androidx.compose.ui.unit.Dp = 16.dp, gap: androidx.compose.ui.unit.Dp = 5.dp) {
     if (article.source.isBlank()) return
     val icon = remember(article.site, article.link, showImages) {
         if (showImages) article.icon else ""
     }
     var failed by remember(icon) { mutableStateOf(false) }
-    Box(Modifier.padding(end = 5.dp).size(16.dp).clip(RoundedCornerShape(4.dp))
+    Box(Modifier.padding(end = gap).size(size).clip(RoundedCornerShape(4.dp))
         .background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
         if (icon.isNotEmpty() && !failed) {
             AsyncImage(model = icon, contentDescription = null, modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit, onError = { failed = true })
         } else {
             Text(article.source.trim().take(1), Modifier.clearAndSetSemantics { },
-                fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, fontWeight = FontWeight.Bold)
+                fontSize = (size.value * .62f).sp, lineHeight = (size.value * .75f).sp, maxLines = 1, fontWeight = FontWeight.Bold)
         }
     }
 }
 
+/** The shared design's story card (OLCULER.md, Haber kartı): one text block, the picture at its right and a strip with ⋮ above save. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ArticleRow(
     a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions, personalize: Boolean,
@@ -1749,7 +1766,6 @@ private fun ArticleRow(
     guide: Boolean = false,
     allowHeadline: Boolean = false,
 ) = Column(Modifier.fillMaxWidth()) {
-    var expanded by remember(a.link) { mutableStateOf(false) }
     var original by remember(a.link, a.title) { mutableStateOf(false) }
     val context = LocalContext.current
     val selected = if (allowHeadline && remember(a.title) { Gundem.vague(a.title) }) {
@@ -1763,160 +1779,232 @@ private fun ArticleRow(
     val compact = densityMode == 2
     var fullTitle by remember(a.link) { mutableStateOf(false) }
     var clipped by remember(a.link) { mutableStateOf(false) }
-    val image = if (showImages && !compact)
+    var lines by remember(a.link) { mutableStateOf(2) }
+    var menu by remember(a.link) { mutableStateOf(false) }
+    var sourcesSheet by remember(a.link) { mutableStateOf(false) }
+    val thumbnails = supportsStoryThumbnail()
+    val image = if (showImages && !compact && thumbnails)
         a.image.takeIf { it.isNotBlank() } ?: others.firstOrNull { it.image.isNotBlank() }?.image else null
-    Box(
-        Modifier.fillMaxWidth().clickable { actions.open(a, others) }
-            .padding(start = 16.dp),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 6.dp else 10.dp)
-            .heightIn(min = 96.dp).padding(end = 48.dp)) {
-            val title = if (original) a.title else selected?.takeIf { allowHeadline } ?: a.title
-            val line = if (compact) 20 else 23
-            val titleHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (4 * line).sp.toDp() }
-            Row(Modifier.fillMaxWidth().heightIn(min = titleHeight), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, modifier = Modifier.weight(1f),
-                    fontSize = (if (compact) 15 else 17).sp, lineHeight = line.sp,
-                    fontWeight = when {
-                        read -> FontWeight.Normal
-                        featured -> FontWeight.Bold
-                        else -> FontWeight.SemiBold
-                    },
-                    maxLines = if (fullTitle) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { if (!fullTitle) clipped = it.hasVisualOverflow },
-                    color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                if (image != null && supportsStoryThumbnail()) {
-                    AsyncImage(
-                        model = image, contentDescription = null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.padding(start = 12.dp).size(width = 78.dp, height = 66.dp)
-                            .clip(RoundedCornerShape(12.dp)),
-                    )
-                }
-            }
-            val updated = others.any { it.time > newSince && it.time > a.time && it.source != a.source } &&
-                newSince > 0 && a.time in 1..newSince
-            val updateText = if (updated) stringResource(R.string.coverage_update) else ""
-            val browse = actions.canBrowse(a)
-            val meta = remember(a.source, a.time, updateText, System.currentTimeMillis() / 60_000, androidx.compose.ui.platform.LocalConfiguration.current.locales) {
-                listOf(a.source, timeAgo(a.time), updateText).filter { it.isNotBlank() }.joinToString(" · ")
-            }
-            val sources = remember(others, a.source) {
-                others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
-            }
-            Row(Modifier.fillMaxWidth().heightIn(min = if (compact) 34.dp else 38.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                if (!read && newSince > 0 && a.time > newSince) {
-                    Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp))
-                        .background(Color(0xFFEB4E2D)))
-                }
-                val credit = if (selected != null && !original && allowHeadline) stringResource(R.string.selected_credit, meta) else meta
-                Box(Modifier.weight(1f)) {
-                    Row(Modifier.then(if (browse) Modifier.clickable(
-                        onClickLabel = stringResource(R.string.outlet_news, a.source)
-                    ) { actions.browse(a) } else Modifier).heightIn(min = if (compact) 34.dp else 38.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        OutletLogo(a, showImages)
-                        val accent = MaterialTheme.colorScheme.secondary
-                        val byline = remember(credit, a.source, browse, accent) {
-                            androidx.compose.ui.text.buildAnnotatedString {
-                                append(credit)
-                                val start = credit.indexOf(meta)
-                                if (browse && start >= 0) addStyle(androidx.compose.ui.text.SpanStyle(
-                                    fontWeight = FontWeight.Medium, color = accent), start, start + a.source.length)
-                            }
-                        }
-                        Text(byline, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            fontSize = 11.sp, lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                if (sources.isNotEmpty()) {
-                    Text(
-                        androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, sources.size, sources.size) + "  " + if (expanded) "▲" else "▼",
-                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.clickable { expanded = !expanded }.padding(start = 6.dp, top = 8.dp, bottom = 8.dp),
-                    )
-                }
-            }
-            AnimatedVisibility(visible = expanded) {
-                Column {
-                    others.forEach { o ->
-                        Column(
-                            Modifier.fillMaxWidth().clickable { actions.open(o, listOf(a) + others - o) }
-                                .padding(top = 8.dp),
-                        ) {
-                            Row(if (actions.canBrowse(o)) Modifier.clickable(
-                                onClickLabel = stringResource(R.string.outlet_news, o.source)
-                            ) { actions.browse(o) }.heightIn(min = 36.dp) else Modifier, verticalAlignment = Alignment.CenterVertically) {
-                                OutletLogo(o, showImages)
-                                Text(o.source,
-                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                            }
-                            Text(o.title, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-            }
-        }
-        val articleTour = LocalTour.current?.takeIf { guide }
-        // Only the article determines height. Share its full height (including the outer
-        // padding) between the actions, even at small font scales or in compact mode.
-        val iconSize = if (compact) 20.dp else 22.dp
-        Column(Modifier.matchParentSize(), horizontalAlignment = Alignment.End,
-            verticalArrangement = if (expanded || fullTitle) Arrangement.Top else Arrangement.Center) {
-            val slot = Modifier.weight(1f, fill = false)
-            Box(slot) {
-                var menu by remember(a.link) { mutableStateOf(false) }
-                var follow by remember(a.link) { mutableStateOf(false) }
-                fun finishMenu() {
-                    menu = false
-                    follow = false
-                }
-                if (follow) FollowDialog(a, ::finishMenu)
-                IconButton(onClick = { menu = true }) {
-                    Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more), Modifier.offset(y = 5.dp).size(iconSize + 2.dp))
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = ::finishMenu) {
-                    if (clipped || fullTitle) DropdownMenuItem(
-                        text = { Text(stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) },
-                        onClick = { menu = false; fullTitle = !fullTitle },
-                    )
-                    if (selected != null && allowHeadline) DropdownMenuItem(
-                        text = { Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai)) },
-                        onClick = { menu = false; original = !original; fullTitle = true },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.follow_story)) },
-                        onClick = { menu = false; follow = true },
-                    )
-                    DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
-                    if (personalize) {
-                        val reduced by Interests.less.collectAsState()
-                        val undo = remember(a.link) { heartId(a.link) } in reduced
-                        DropdownMenuItem(text = { Text(stringResource(if (undo) R.string.undo_less else R.string.less_like_this)) },
-                            onClick = { menu = false; actions.dislike(a, undo) })
-                    }
-                    if (actions.canBrowse(a)) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.hide_source, a.source)) },
-                            onClick = { menu = false; actions.mute(a.source) },
-                        )
-                    }
-                }
-            }
-            IconButton(modifier = slot.tourFocus(if (guide) TourStep.SAVE else null), onClick = {
-                if (articleTour?.step == TourStep.SAVE) {
-                    if (!saved) actions.toggleSave(a)
-                    articleTour.advance()
-                } else actions.toggleSave(a)
-            }) {
-                Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
-                    stringResource(if (saved) R.string.unsave_article else R.string.save_article), Modifier.size(iconSize + 5.dp))
-            }
-            if (personalize) ArticleHeart(a, slot.tourFocus(if (guide) TourStep.LIKE else null),
-                iconSize, iconOffset = (-5).dp, onGuidedLike = articleTour?.takeIf { it.step == TourStep.LIKE }?.advance)
+    val big = featured && image != null
+    val type = LocalGozetType.current
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.background.luminance() < .5f
+    val style = when {
+        big -> type.featured
+        featured -> type.featuredNoImage
+        else -> type.rowTitle
+    }
+    val titleColor = if (read) (if (dark) colors.outline else colors.onSurfaceVariant) else colors.onSurface
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val lineHeight = with(density) { style.lineHeight.toDp() }
+    val articleTour = LocalTour.current?.takeIf { guide }
+    val title = if (original) a.title else selected?.takeIf { allowHeadline } ?: a.title
+    val openMenu = { menu = true }
+    fun toggleSave() {
+        if (articleTour?.step == TourStep.SAVE) {
+            if (!saved) actions.toggleSave(a)
+            articleTour.advance()
+        } else actions.toggleSave(a)
+    }
+    val block: @Composable (Modifier) -> Unit = { m ->
+        Column(m) {
+            Text(title, style = style, color = titleColor,
+                maxLines = if (fullTitle) Int.MAX_VALUE else if (featured) 4 else 5, overflow = TextOverflow.Ellipsis,
+                onTextLayout = {
+                    lines = it.lineCount
+                    if (!fullTitle) clipped = it.hasVisualOverflow
+                })
+            Spacer(Modifier.height(6.dp))
+            CardSourceLine(a, others, read, showImages, allowHeadline && selected != null && !original, actions) { sourcesSheet = true }
         }
     }
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    // The text box starts 3 above the picture, so the picture's top meets the first line's capitals.
+    val textHeight = lineHeight * lines + 22.dp
+    val pictureHeight = (textHeight - 6.dp).coerceIn(64.dp, 80.dp)
+    val single = lines == 1 && !big
+    // The featured text block starts under the full-width picture (16 margins, 4 above, 12 below).
+    val bigTop = 4.dp + (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 32.dp) * (178f / 328f) + 12.dp
+    val anchorTop = 13.dp + if (single) 0.dp else 3.dp
+    val anchorHeight = if (image != null) pictureHeight else 64.dp
+    Box(Modifier.fillMaxWidth().combinedClickable(onLongClick = openMenu) { actions.open(a, others) }) {
+        // The two buttons sit at the picture's edges, or over the same span without one.
+        if (big) {
+            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp)) {
+                AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(328f / 178f).clip(RoundedCornerShape(16.dp)).alpha(if (read) .55f else 1f))
+                Spacer(Modifier.height(12.dp))
+                block(Modifier.fillMaxWidth().padding(end = 34.dp, bottom = 13.dp))
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 13.dp, bottom = 13.dp, end = 50.dp)
+                .heightIn(min = 64.dp), verticalAlignment = if (single) Alignment.CenterVertically else Alignment.Top) {
+                block(Modifier.weight(1f))
+                if (image != null) {
+                    Spacer(Modifier.width(14.dp))
+                    AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.padding(top = if (single) 0.dp else 3.dp).size(78.dp, pictureHeight)
+                            .clip(RoundedCornerShape(12.dp)).alpha(if (read) .55f else 1f))
+                }
+            }
+        }
+        // Touch: the row's height split in two, ⋮ above and save below, from the picture's edge to the screen's.
+        Column(Modifier.matchParentSize().padding(top = if (big) bigTop else 0.dp)) {
+            Row(Modifier.weight(1f)) {
+                Spacer(Modifier.weight(1f))
+                Column(Modifier.width(50.dp).fillMaxHeight()) {
+                    val more = stringResource(R.string.more)
+                    Box(Modifier.weight(1f).fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button,
+                        onClick = openMenu).semantics { contentDescription = more })
+                    val label = stringResource(if (saved) R.string.unsave_article else R.string.save_article)
+                    Box(Modifier.weight(1f).fillMaxWidth().tourFocus(if (guide) TourStep.SAVE else null)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { toggleSave() }
+                        .semantics { contentDescription = label })
+                }
+            }
+        }
+        // Drawn on top of the touch halves: 28 dp icons on one axis 24 from the right edge.
+        if (big) BigStrip(saved, bigTop + lineHeight / 2 - 14.dp) else Box(Modifier.align(Alignment.TopEnd).padding(top = anchorTop, end = 11.dp)
+            .size(28.dp, anchorHeight).clearAndSetSemantics { }) {
+            Icon(painterResource(R.drawable.ic_more), null, Modifier.align(Alignment.TopCenter).offset(y = (-4.7).dp).size(28.dp),
+                tint = colors.onSurfaceVariant)
+            Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), null,
+                Modifier.align(Alignment.BottomCenter).offset(y = 3.5.dp).size(28.dp),
+                tint = if (saved) colors.secondary else colors.onSurfaceVariant)
+        }
+    }
+    if (menu) CardMenu(a, personalize, clipped, fullTitle, selected != null && allowHeadline, original, actions,
+        onFullTitle = { fullTitle = !fullTitle },
+        onOriginal = { original = !original; fullTitle = true }) { menu = false }
+    if (sourcesSheet) SourcesSheet(a, others, showImages, actions) { sourcesSheet = false }
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant.copy(alpha = 0.5f))
+}
+
+/** The featured card's strip: ⋮ beside the title's first line, save one picture-row span (44,2) below it. */
+@Composable
+private fun BoxScope.BigStrip(saved: Boolean, dots: androidx.compose.ui.unit.Dp) {
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.matchParentSize().clearAndSetSemantics { }) {
+        Icon(painterResource(R.drawable.ic_more), null, Modifier.align(Alignment.TopEnd).padding(top = dots, end = 11.dp).size(28.dp),
+            tint = colors.onSurfaceVariant)
+        Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), null,
+            Modifier.align(Alignment.TopEnd).padding(top = dots + 44.2.dp, end = 11.dp).size(28.dp),
+            tint = if (saved) colors.secondary else colors.onSurfaceVariant)
+    }
+}
+
+/** Logo 14, the outlet in the accent colour, then time and "+N kaynak" in grey. "+N kaynak" shortens first, then the name; the time never. */
+@Composable
+private fun CardSourceLine(
+    a: Article, others: List<Article>, read: Boolean, showImages: Boolean, aiTitle: Boolean, actions: ArticleActions, onSources: () -> Unit,
+) {
+    val type = LocalGozetType.current
+    val colors = MaterialTheme.colorScheme
+    val count = remember(others, a.source) { others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct().size }
+    var short by remember(a.link) { mutableStateOf(false) }
+    val browse = actions.canBrowse(a)
+    val grey = colors.onSurfaceVariant
+    val time = remember(a.time, System.currentTimeMillis() / 60_000, androidx.compose.ui.platform.LocalConfiguration.current.locales) { timeAgo(a.time) }
+    val updated = others.any { it.time > newSince && it.time > a.time && it.source != a.source } && newSince > 0 && a.time in 1..newSince
+    val rest = listOfNotNull(time.takeIf { it.isNotBlank() }, if (updated) stringResource(R.string.coverage_update) else null,
+        if (aiTitle) stringResource(R.string.selected_credit, "").trimEnd(' ', '·') else null)
+    Row(Modifier.height(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!read && newSince > 0 && a.time > newSince) {
+            Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFEB4E2D)))
+        }
+        if (a.source.isNotBlank()) {
+            OutletLogo(a, showImages, size = 14.dp, gap = 6.dp)
+            val outletNews = stringResource(R.string.outlet_news, a.source)
+            Text(a.source, style = type.cardSource, color = colors.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                onTextLayout = { if (it.hasVisualOverflow && count > 0) short = true },
+                modifier = Modifier.weight(1f, fill = false).then(if (browse) Modifier.requiredHeight(32.dp)
+                    .clickable(onClickLabel = outletNews) { actions.browse(a) }.wrapContentHeight() else Modifier))
+        }
+        if (rest.isNotEmpty()) Text((if (a.source.isBlank()) "" else " · ") + rest.joinToString(" · "),
+            style = type.cardMeta, color = grey, maxLines = 1, softWrap = false)
+        if (count > 0) {
+            Text(" · ", style = type.cardMeta, color = grey, maxLines = 1, softWrap = false)
+            val spoken = androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, count, count)
+            Text(stringResource(if (short) R.string.more_sources_tiny else R.string.more_sources_short, count),
+                style = type.cardMeta, color = grey, maxLines = 1, softWrap = false,
+                modifier = Modifier.requiredHeight(32.dp).widthIn(min = 44.dp).clickable(role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onSources).semantics { contentDescription = spoken }.wrapContentHeight())
+        }
+    }
+}
+
+/** The ⋮ sheet, also opened by a long press: more, less, follow, share, hide the outlet, and the title choices. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CardMenu(
+    a: Article, personalize: Boolean, clipped: Boolean, fullTitle: Boolean, hasSelected: Boolean, original: Boolean,
+    actions: ArticleActions, onFullTitle: () -> Unit, onOriginal: () -> Unit, close: () -> Unit,
+) {
+    val context = LocalContext.current
+    var follow by remember { mutableStateOf(false) }
+    if (follow) { FollowDialog(a) { follow = false; close() }; return }
+    val state = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val id = remember(a.link) { heartId(a.link) }
+    val liked = id in Interests.liked.collectAsState().value
+    val reduced = id in Interests.less.collectAsState().value
+    AppSheet(onDismissRequest = close, sheetState = state) {
+        Column(Modifier.padding(bottom = 16.dp)) {
+            if (personalize) {
+                SheetRow(if (liked) R.drawable.ic_thumb_up_filled else R.drawable.ic_thumb_up, stringResource(R.string.more_like_this_short), liked) {
+                    Interests.rate(context, a, if (liked) null else Interests.Signal.LIKE); close()
+                }
+                SheetRow(if (reduced) R.drawable.ic_thumb_down_filled else R.drawable.ic_thumb_down, stringResource(R.string.less_like_this_short), reduced) {
+                    actions.dislike(a, reduced); close()
+                }
+            }
+            SheetRow(R.drawable.ic_add_alert, stringResource(R.string.follow_story)) { follow = true }
+            SheetRow(R.drawable.ic_share, stringResource(R.string.share)) { close(); actions.share(a) }
+            if (actions.canBrowse(a)) SheetRow(R.drawable.ic_block, stringResource(R.string.hide_source, a.source)) { close(); actions.mute(a.source) }
+            if (clipped || fullTitle) SheetRow(R.drawable.ic_subject, stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) {
+                close(); onFullTitle()
+            }
+            if (hasSelected) SheetRow(R.drawable.ic_subject, stringResource(if (original) R.string.selected_text else R.string.headline_ai)) {
+                close(); onOriginal()
+            }
+        }
+    }
+}
+
+@Composable
+private fun SheetRow(icon: Int, label: String, on: Boolean = false, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = onClick).padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(icon), null, Modifier.size(24.dp), tint = if (on) colors.secondary else colors.onSurfaceVariant)
+        Spacer(Modifier.width(16.dp))
+        Text(label, style = LocalGozetType.current.sheetRow, color = if (on) colors.secondary else colors.onSurface)
+    }
+}
+
+/** "+N kaynak": the outlets that wrote the same story, in a sheet. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SourcesSheet(a: Article, others: List<Article>, showImages: Boolean, actions: ArticleActions, close: () -> Unit) {
+    val state = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val type = LocalGozetType.current
+    val all = remember(a, others) { (listOf(a) + others).distinctBy { it.link } }
+    AppSheet(onDismissRequest = close, sheetState = state) {
+        Text(androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, all.size - 1, all.size - 1), style = type.sheetTitle,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.padding(bottom = 16.dp)) {
+            items(all.size) { i ->
+                val o = all[i]
+                Column(Modifier.fillMaxWidth().clickable { close(); actions.open(o, all - o) }.padding(horizontal = 24.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutletLogo(o, showImages, size = 14.dp, gap = 6.dp)
+                        Text(listOf(o.source, timeAgo(o.time)).filter { it.isNotBlank() }.joinToString(" · "),
+                            style = type.cardSource, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(o.title, style = type.sheetRow, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

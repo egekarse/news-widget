@@ -34,7 +34,7 @@ class WelcomeTest {
     }
 
     @Test fun tourOnlyExplainsVisibleControls() {
-        assertEquals(listOf(TourStep.MENU, TourStep.SAVE, TourStep.LIKE, TourStep.LIBRARY),
+        assertEquals(listOf(TourStep.MENU, TourStep.SAVE, TourStep.LIBRARY),
             tourSteps("TOP", true))
         assertFalse(TourStep.COUNTRY in tourSteps(WORLD_TOPIC, true))
         assertFalse(TourStep.LIKE in tourSteps(LATEST, false))

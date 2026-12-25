@@ -191,7 +191,7 @@ internal fun GozetBottomBar(items: List<BarItem>, selected: Any, onSelect: (Any)
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Box(Modifier.size(56.dp, 30.dp).background(if (on) colors.secondaryContainer else Color.Transparent, RoundedCornerShape(15.dp)),
                         contentAlignment = Alignment.Center) {
-                        Icon(painterResource(item.icon), null, Modifier.size(24.dp), tint = if (on) colors.secondary else colors.onSurfaceVariant)
+                        Icon(painterResource(item.icon), null, Modifier.size(24.dp), tint = if (on) colors.onSecondaryContainer else colors.onSurfaceVariant)
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(stringResource(item.label), style = if (on) type.barLabelSelected else type.barLabel,
