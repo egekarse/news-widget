@@ -604,4 +604,6 @@
     <string name="reading_mode_sub">Hides pictures, leaves only the text</string>
     <string name="back_to_top">Back to the top</string>
     <string name="notifications_unread">Notifications, new ones waiting</string>
+    <string name="search_follow_prompt">Don’t miss “%1$s”</string>
+    <string name="follow_button">Follow</string>
 </resources>

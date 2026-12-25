@@ -2150,6 +2150,29 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                     FilterChip(selected = w == window, onClick = { window = w }, label = { Text(stringResource(label)) })
                 }
             }
+            // After a search: keep up with that word, in the same list as Ayarlar > Takip ettiğin kelimeler (as on iPhone).
+            // Nothing else of the search is kept.
+            if (submitted.isNotBlank()) {
+                val word = submitted.trim().take(60)
+                val followed = s.alertWords.any { Breaking.norm(it) == Breaking.norm(word) }
+                if (!followed) {
+                    val context = LocalContext.current
+                    val scope = rememberCoroutineScope()
+                    val done = stringResource(R.string.follow_done)
+                    val type = LocalGozetType.current
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.search_follow_prompt, word), Modifier.weight(1f), style = type.cardMeta.copy(fontSize = type.settingValue.fontSize),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        TextButton(onClick = {
+                            scope.launch {
+                                context.editApp { st -> if (st.alertWords.any { Breaking.norm(it) == Breaking.norm(word) }) st
+                                    else st.copy(alertWords = st.alertWords + word) }
+                                android.widget.Toast.makeText(context, done, android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }) { Text(stringResource(R.string.follow_button), style = type.chipSelected, color = MaterialTheme.colorScheme.secondary) }
+                    }
+                }
+            }
             if (submitted.isBlank() && matches.isNotEmpty()) {
                 Text(stringResource(R.string.sources), style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))

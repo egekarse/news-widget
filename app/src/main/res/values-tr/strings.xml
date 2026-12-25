@@ -604,4 +604,6 @@
     <string name="reading_mode_sub">Görselleri gizler, yalnızca metin kalır</string>
     <string name="back_to_top">Başa dön</string>
     <string name="notifications_unread">Bildirimler, yeni bildirim var</string>
+    <string name="search_follow_prompt">“%1$s” konusunu kaçırma</string>
+    <string name="follow_button">Takip et</string>
 </resources>

@@ -111,6 +111,16 @@ if git log -1 --pretty=%B | grep -q '\[serit\]'; then   # only the feed strip an
   python3 scripts/prefs.py write app.pb '{"alert_words": ""}'; adb push app.pb /data/local/tmp/app.pb >/dev/null
   adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > files/datastore/app.preferences_pb'"
   start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 10; shot "banaozel-takipsiz-acik"
+  # Ara: follow a searched word, then search it again in other case: the row is gone and the word is there once.
+  start --es screen search; sleep 2; adb shell input text "deprem"; adb shell input keyevent 66; sleep 8; adb shell input keyevent 111; sleep 2
+  shot ara-sonuc-acik
+  tap_text "Takip et"; sleep 3; shot ara-takip-acik
+  start --es screen search; sleep 2; adb shell input text "Deprem"; adb shell input keyevent 66; sleep 8; adb shell input keyevent 111; sleep 2
+  shot ara-tekrar-acik
+  adb shell am force-stop $PKG
+  adb exec-out run-as $PKG cat files/datastore/app.preferences_pb > app.pb; python3 scripts/prefs.py read app.pb | grep alert_words > shots/ara-takip.txt
+  start --es screen settings; sleep 3; shot ayarlar-takip-acik
+  start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 10; shot banaozel-deprem-acik
   adb shell cmd uimode night yes; serit koyu
   nav threebutton; adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
   tap_text "Menü" && { sleep 2; shot menu-ucdugme-acik; }
