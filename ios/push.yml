@@ -1,0 +1,49 @@
+# The server's breaking alerts. Only in a build made with GOZET_PUSH=YES; without it the app has no FCM library, no extension and
+# no aps-environment. Turning it on waits for Ege (docs/SUNUCU.md on server/breaking-ios).
+targets:
+  Gozet:
+    dependencies:
+      - target: GozetNotifications
+      - package: Firebase
+        products: [FirebaseMessaging, FirebaseInstallations]
+    entitlements:
+      properties:
+        aps-environment: development
+    info:
+      properties:
+        # No token before the reader's settings ask for one.
+        FirebaseMessagingAutoInitEnabled: false
+        GozetCanFilter: false
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) GOZET_PUSH
+  GozetNotifications:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: GozetNotifications
+      - path: Shared
+    dependencies:
+      - package: SwiftSoup
+    entitlements:
+      path: GozetNotifications/GozetNotifications.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.aegeanworks.gozet]
+        # com.apple.developer.usernotifications.filtering: true comes here once Apple grants it, and GozetCanFilter turns true in
+        # both places. Signing fails with it before that.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet.notifications
+        PRODUCT_NAME: GozetNotifications
+        SKIP_INSTALL: YES
+    info:
+      path: GozetNotifications/Info.plist
+      properties:
+        CFBundleDisplayName: Gözet
+        CFBundleDevelopmentRegion: tr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        GozetCanFilter: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService

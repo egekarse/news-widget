@@ -468,7 +468,15 @@ final class AppModel: ObservableObject {
 
     // MARK: Notices
 
-    func refreshNotices() { notices = LocalFiles.notices }
+    func refreshNotices() {
+        // What the server's alerts left while the app was closed.
+        let pushed = Store.pushedNotices
+        if !pushed.isEmpty {
+            LocalFiles.notices = pushed.reduce(LocalFiles.notices) { Notice.adding($1, to: $0) }
+            Store.pushedNotices = []
+        }
+        notices = LocalFiles.notices
+    }
 
     /// Sent ones; a Günün Özeti waits for its hour.
     var sentNotices: [Notice] { notices.filter { $0.at <= Date() } }

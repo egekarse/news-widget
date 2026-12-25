@@ -1,4 +1,8 @@
 name: Gozet
+# Off unless GOZET_PUSH=YES is set when the project is made.
+include:
+  - path: push.yml
+    enable: ${GOZET_PUSH}
 options:
   bundleIdPrefix: com.aegeanworks
   deploymentTarget:

@@ -40,6 +40,10 @@ struct GozetApp: App {
             .task {
                 if let url = AppDelegate.pending { AppDelegate.pending = nil; model.handle(url) }
             }
+            #if GOZET_PUSH
+            .task(id: PushTopics.wanted(model.settings, allowed: true, canFilter: ServerPush.canFilter)) { await ServerPush.sync(model.settings) }
+            .onChange(of: phase) { _, p in if p == .active { Task { await ServerPush.sync(model.settings) } } }
+            #endif
             .onChange(of: phase) { _, p in
                 if p == .active, model.settings.hasAccepted { model.resume() }
                 if p == .background {
@@ -68,6 +72,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
+    #if GOZET_PUSH
+    func application(_ app: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) { ServerPush.device(token) }
+    #endif
+
     /// iOS finished a voice's download while the app was away.
     func application(_ app: UIApplication, handleEventsForBackgroundURLSession id: String, completionHandler: @escaping () -> Void) {
         guard id == VoicePacks.sessionID else { return completionHandler() }
@@ -79,7 +87,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
-        guard let s = r.notification.request.content.userInfo["url"] as? String, let url = URL(string: s) else { return }
+        let info = r.notification.request.content.userInfo
+        guard let url = (info["url"] as? String).flatMap({ URL(string: $0) }) ?? PushStory(info)?.articles.first?.deepLink else { return }
         await MainActor.run {
             AppDelegate.pending = url
             NotificationCenter.default.post(name: .gozetOpen, object: url)

@@ -42,11 +42,11 @@ enum Alerts {
         let breaking = await urgent
         let followed = await about
         guard !Task.isCancelled else { return }
-        if s.quietNights && isNight() {
+        if s.quietNights && Store.isNight() {
             for b in breaking { Store.remember(b.article, kind: Store.quietKind, related: b.related) }
             for f in followed { Store.remember(f.story.lead, kind: Store.quietKind) }
         } else {
-            var room = hourlyRoom(s.alertsPerHour)
+            var room = Store.hourlyRoom(s.alertsPerHour)
             // Two groups can tell one story; the second is already sent by then.
             for b in breaking where room > 0 && !Store.alreadySent(b.article) {
                 await post(b, kind: "breaking")
@@ -59,16 +59,6 @@ enum Alerts {
             if s.highlights, breaking.isEmpty, followed.isEmpty, let entry = highlightPick(shown, language, interests: interests) { await post(entry, kind: "highlight") }
         }
         if s.digest { await prepareDigest(shown, s) }
-    }
-
-    static func isNight(_ now: Date = Date()) -> Bool {
-        let h = Calendar.current.component(.hour, from: now)
-        return h >= 23 || h < 7
-    }
-
-    /// Breaking and followed-topic alerts still allowed in this hour.
-    static func hourlyRoom(_ limit: Int, now: Date = Date()) -> Int {
-        max(0, limit - Store.sent().filter { ["breaking", "following"].contains($0.kind) && now.timeIntervalSince($0.at) < 3600 }.count)
     }
 
     /// New stories about the followed words since the last pass, two a word at most. iOS may let hours go by between
