@@ -86,6 +86,8 @@ private struct SideMenu: View {
             }
             .padding(.horizontal, MenuLook.margin)
             .frame(minHeight: 50)
+            // The logo stays where the strip has it.
+            .padding(.top, 5)
             ScrollViewReader { proxy in
                 ScrollView {
                     MenuSections { id in if !pulled { model.show(section: id) } } edit: {
