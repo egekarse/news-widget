@@ -60,6 +60,7 @@ targets:
         embed: false
       - sdk: CoreML.framework
       - sdk: libc++.tbd
+      - sdk: libsqlite3.tbd
     entitlements:
       path: Gozet/Gozet.entitlements
       properties:
