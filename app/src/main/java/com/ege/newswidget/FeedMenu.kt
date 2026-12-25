@@ -49,7 +49,8 @@ import androidx.compose.ui.unit.min
 
 /**
  * The feed's top strip (OLCULER.md, "Akışın üst şeridi"): menu button, logo, the screen's name in the screen's middle,
- * bell. The logo becomes its G only when the name would come closer than 12 to it.
+ * bell. The logo becomes its G only when the name would come closer than 8 to it, so every default category keeps
+ * the full logo at 360 dp ("Son haberler" leaves about 11.5) and only long names like "Savunma sanayii" take the G.
  */
 @Composable
 internal fun FeedStrip(
@@ -66,9 +67,10 @@ internal fun FeedStrip(
     val logoStart = 46.dp
     val fullEnd = logoStart + LogoSize.full(type.wide)
     val gEnd = logoStart + LogoSize.g(type.wide)
-    val onlyG = screen / 2 - nameWidth / 2 - fullEnd < 12.dp
+    val gap = 8.dp
+    val onlyG = screen / 2 - nameWidth / 2 - fullEnd < gap
     // With the G too, a name that still doesn't fit ends in "…", kept centred on the screen.
-    val nameMax = screen - (maxOf(gEnd + 12.dp, 39.dp + 12.dp)) * 2
+    val nameMax = screen - (maxOf(gEnd + gap, 39.dp + gap)) * 2
     Column(Modifier.fillMaxWidth().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
         Box(Modifier.fillMaxWidth().height(50.dp)) {
             IconButton(onClick = onMenu, modifier = menuModifier.align(Alignment.CenterStart).size(48.dp)) {
