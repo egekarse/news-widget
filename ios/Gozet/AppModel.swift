@@ -18,6 +18,8 @@ enum AppSheet: Identifiable {
     case outlets(Story)
     case follow(Article?)
     case reading
+    /// Before the first summary: its language. The closure opens the summary.
+    case summaryLanguage(() -> Void)
 
     var id: String {
         switch self {
@@ -26,6 +28,7 @@ enum AppSheet: Identifiable {
         case .outlets(let s): "outlets" + s.id
         case .follow(let a): "follow" + (a?.link ?? "")
         case .reading: "reading"
+        case .summaryLanguage: "summaryLanguage"
         }
     }
 }
@@ -71,6 +74,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var noticesSeen = AppGroup.defaults.object(forKey: "notices.seen") as? Date ?? .distantPast
     /// Counts taps on the tab already open: its list goes back to the top.
     @Published var topTaps = 0
+    /// Sentences chosen in place of headlines that say nothing, by the story's address, and the ones whose own headline is asked for.
+    @Published private(set) var chosen: [String: String] = [:]
+    @Published var ownTitles: Set<String> = []
     /// A short confirmation at the bottom of the screen.
     @Published var notice: String?
 
@@ -132,6 +138,8 @@ final class AppModel: ObservableObject {
             if args.contains("s:aviation") { s.topics.append("s:aviation") }
             if args.contains("-search") { tab = .search }
             if args.contains("-black") { s.theme = .black }
+            if args.contains("-summary") { s.summaryLanguage = SummaryLanguage.original.rawValue }
+            if args.contains("-openin") { path = [.settings(.openIn)] }
             // -check runs a real background pass for followed words, also at night.
             if args.contains("-check") {
                 s.followed = ["İstanbul", "Ankara", "Erdoğan", "Türkiye"]
@@ -326,6 +334,21 @@ final class AppModel: ObservableObject {
             let list = await Self.rank(forYouPool, settings, interests, read)
             withAnimation { put(Topic.forYou, list) }
         }
+    }
+
+    // MARK: Headlines
+
+    /// The chosen sentence, unless the reader asked for the headline itself.
+    func chosenTitle(_ a: Article) -> String? {
+        settings.aiSummary && !ownTitles.contains(a.link) ? chosen[a.link] : nil
+    }
+
+    func chooseTitle(_ a: Article) async {
+        guard settings.aiSummary, chosen[a.link] == nil, Gundem.vague(a.title) else { return }
+        // Not for a card that only passes by.
+        try? await Task.sleep(for: .milliseconds(900))
+        guard !Task.isCancelled, let line = await AiSummary.shared.headline(a) else { return }
+        chosen[a.link] = line
     }
 
     private static let files = DispatchQueue(label: "gozet.files", qos: .utility)
@@ -552,6 +575,7 @@ final class AppModel: ObservableObject {
                     try? await Task.sleep(for: .seconds(3))
                     if args.contains("-aa") { sheet = .reading }
                     if args.contains("-more") { sheet = .more(story) }
+                    if args.contains("-summarypick") { sheet = .summaryLanguage {} }
                 }
                 return
             }

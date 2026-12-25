@@ -36,6 +36,7 @@ struct ReaderView: View {
     @State private var safari: URL?
     @State private var opened = Date()
     @StateObject private var speech = Speech()
+    @StateObject private var summary = StorySummary()
     /// Follow the phone's own text size, then the app's setting on top.
     @ScaledMetric(relativeTo: .body) private var titleSize = 25.5
     @ScaledMetric(relativeTo: .body) private var bodySize = 17.0
@@ -75,6 +76,10 @@ struct ReaderView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $safari) { SafariView(url: $0).ignoresSafeArea() }
         .task(id: story.id) { await load() }
+        .task(id: summary.open && !paragraphs.isEmpty) {
+            guard summary.open, let shown else { return }
+            await summary.load(shown, from: story.lead, paragraphs, in: SummaryLanguage(rawValue: model.settings.summaryLanguage) ?? .original)
+        }
         .onAppear { opened = Date() }
         .onDisappear {
             speech.stop()
@@ -94,10 +99,10 @@ struct ReaderView: View {
         HStack(spacing: 0) {
             button("back", "common.back") { dismiss() }.accessibilityIdentifier("back")
             Spacer()
-            if case .text(let blocks) = result {
+            if case .text = result {
                 button(speech.speaking ? "stop" : "listen", speech.speaking ? "reader.stop" : "reader.listen") {
                     if !speech.speaking { model.record(story.lead, Interests.Signal.listen) }
-                    speech.toggle(title: article.title, paragraphs: blocks.compactMap { if case .para(let t) = $0 { return t }; return nil })
+                    speech.toggle(title: article.title, paragraphs: paragraphs)
                 }
             }
             Button { model.sheet = .reading } label: {
@@ -204,6 +209,17 @@ struct ReaderView: View {
             .textSelection(.enabled)
     }
 
+    private var paragraphs: [String] {
+        guard case .text(let blocks) = result else { return [] }
+        return blocks.compactMap { if case .para(let t) = $0 { t } else { nil } }
+    }
+
+    @ViewBuilder private var summaryBox: some View {
+        if model.settings.aiSummary {
+            SummaryBox(summary: summary, colors: colors, size: max(14, bodySize * scale * 15 / 17), serif: serif)
+        }
+    }
+
     @ViewBuilder private var content: some View {
         switch result {
         case nil:
@@ -216,12 +232,17 @@ struct ReaderView: View {
             .accessibilityElement()
             .accessibilityLabel(Text("feed.loading"))
         case .text(let blocks)?:
+            let seen = model.settings.readerTextOnly ? blocks.filter { if case .para = $0 { true } else { false } } : blocks
+            // The summary is under the picture the text starts with, else above the text.
+            let after = seen.prefix(2).firstIndex { if case .img = $0 { true } else { false } }
             VStack(alignment: .leading, spacing: 16) {
-                ForEach(Array(blocks.enumerated()), id: \.offset) { _, b in
+                if after == nil { summaryBox }
+                ForEach(Array(seen.enumerated()), id: \.offset) { i, b in
                     switch b {
                     case .para(let t): paragraph(t)
-                    case .img(let u): if !model.settings.readerTextOnly { StoryPicture(url: u) }
+                    case .img(let u): StoryPicture(url: u)
                     }
+                    if i == after { summaryBox }
                 }
             }
         case .paywalled?, .unavailable?:

@@ -132,6 +132,18 @@ struct OpenInPage: View {
                 GroupLine()
                 ChoiceRow(title: "settings.open_in.browser", detail: "settings.open_in.browser_detail", on: model.settings.openInBrowser) { model.settings.openInBrowser = true }
             }
+            RowGroup(note: "ai.footer") {
+                SwitchRow(Text("ai.summaries"), on: $model.settings.aiSummary)
+                if model.settings.aiSummary {
+                    GroupLine()
+                    HStack(spacing: 12) {
+                        Text("ai.language").typo(16, 22, .medium).foregroundStyle(Color("Ink"))
+                        Spacer(minLength: 0)
+                        SummaryLanguageMenu(language: $model.settings.summaryLanguage)
+                    }
+                    .groupRow()
+                }
+            }
         }
     }
 }

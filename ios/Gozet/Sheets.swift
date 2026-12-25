@@ -87,6 +87,7 @@ private struct Panel: View {
         case .more(let s): ActionsPanel(story: s, inReader: true)
         case .outlets(let s): OutletsPanel(story: s)
         case .reading: ReadingPanel()
+        case .summaryLanguage(let show): SummaryLanguagePanel(show: show)
         case .follow(let a): FollowPanel(article: a)
         }
     }
@@ -168,6 +169,12 @@ private struct ActionsPanel: View {
             if !lead.source.isEmpty, !model.settings.isMuted(lead.source) {
                 PanelRow(title: Text(verbatim: String(format: NSLocalizedString("sources.hide", comment: ""), lead.source))) { Ico("eyeoff", 26) } action: {
                     close { model.hide(lead.source) }
+                }
+            }
+            if !inReader, model.settings.aiSummary, model.chosen[lead.link] != nil {
+                let own = model.ownTitles.contains(lead.link)
+                PanelRow(title: Text(own ? LocalizedStringKey("ai.sentence") : LocalizedStringKey("ai.headline"))) { Ico("info", 26) } action: {
+                    close { if own { model.ownTitles.remove(lead.link) } else { model.ownTitles.insert(lead.link) } }
                 }
             }
         }

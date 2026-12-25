@@ -122,6 +122,11 @@ enum StoreDemo {
         return ReadText(image: images + s.slug + ".jpg", paragraphs: body)
     }
 
+    /// The stand-in for Gemini's answer about the reader's story.
+    static let summary = "• Rüzgâr santralleri elektrik tüketiminin üçte birini karşılayarak günlük üretim rekoru kırdı.\n" +
+        "• Kıyı bölgelerindeki santraller neredeyse tam kapasiteyle çalıştı, önceki rekor geçen yılın şubat ayındaydı.\n" +
+        "• Fazla elektrik depolama tesislerinde biriktirildi, gelecek yıl yeni santraller devreye girecek."
+
     struct ReadText { let image: String; let paragraphs: [String] }
 }
 #endif

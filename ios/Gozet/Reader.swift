@@ -55,6 +55,9 @@ enum Reader {
         return Breaking.cluster([a] + pool).first { $0.first?.link == a.link }.map { Array($0.dropFirst()) } ?? []
     }
 
+    /// The story's own page only, for the headline's sentence.
+    static func original(_ a: Article) async -> ReadResult { GoogleLinks.isGoogle(a.link) ? .unavailable : await loadOne(a) }
+
     private static func loadOne(_ a: Article) async -> ReadResult {
         if !a.content.isEmpty, let feed = try? SwiftSoup.parse(a.content) {
             if isPaywalled(feed) { return .paywalled }

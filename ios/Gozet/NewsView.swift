@@ -160,7 +160,7 @@ struct FeedView: View {
                 EmptyNote(icon: "eyeoff", title: "feed.hidden", detail: "feed.hidden.detail")
             }
         case .stories(let stories):
-            StoryList(stories: model.arranged(topic, stories), hero: true)
+            StoryList(stories: model.arranged(topic, stories), hero: true, choosesTitles: topic != Topic.forYou && topic != Topic.kktc)
         case .failed:
             EmptyNote(icon: "refresh", title: "feed.failed", detail: "feed.failed.detail") {
                 Task { await model.load(topic, force: true) }
@@ -175,12 +175,14 @@ struct StoryList: View {
     let stories: [Story]
     var hero = false
     var here = false
+    /// The first five headlines can give way to a sentence of the story when they say nothing.
+    var choosesTitles = false
 
     var body: some View {
         LazyVStack(spacing: 0) {
             ForEach(Array(stories.enumerated()), id: \.element.id) { i, story in
                 VStack(spacing: 0) {
-                    StoryCard(story: story, hero: hero && i == 0, here: here)
+                    StoryCard(story: story, hero: hero && i == 0, here: here, choosesTitle: choosesTitles && i < 5)
                     RowLine()
                 }
                 .id(story.id)

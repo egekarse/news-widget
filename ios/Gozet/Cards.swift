@@ -59,8 +59,10 @@ struct StoryCard: View {
     var hero = false
     /// Saved stories stay in Gözet also when stories normally open in the browser.
     var here = false
+    var choosesTitle = false
 
     private var lead: Article { story.lead }
+    private var chosen: String? { choosesTitle ? model.chosenTitle(lead) : nil }
     private var isRead: Bool { model.read.contains(lead.link) }
     /// Beside very large text a picture would leave a word a line.
     private var picture: String { textSize.isAccessibilitySize && !hero ? "" : story.picture }
@@ -94,11 +96,12 @@ struct StoryCard: View {
             model.sheet = .actions(story)
         }
         .accessibilityElement(children: .contain)
+        .task(id: choosesTitle ? lead.link : "") { if choosesTitle { await model.chooseTitle(lead) } }
     }
 
     private func block(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, _ tracking: CGFloat, lines: Int) -> some View {
         VStack(alignment: .leading, spacing: 7.5) {
-            Text(verbatim: lead.title)
+            Text(verbatim: chosen ?? lead.title)
                 .typo(size, line, weight, tracking: tracking)
                 .foregroundStyle(isRead ? Color("ReadTitle") : Color("Ink"))
                 .multilineTextAlignment(.leading)
@@ -106,7 +109,8 @@ struct StoryCard: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityIdentifier("story")
                 .accessibilityAction { model.open(story, here: here) }
-            OutletLine(article: story.lead, more: story.outletCount - 1) { model.sheet = .outlets(story) }
+            OutletLine(article: story.lead, more: story.outletCount - 1,
+                       facts: chosen == nil ? nil : shortAgo(lead.time) + " · " + NSLocalizedString("ai.mark", comment: "")) { model.sheet = .outlets(story) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

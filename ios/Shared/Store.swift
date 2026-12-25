@@ -39,6 +39,10 @@ struct AppSettings: Codable, Equatable {
     /// Bana Özel learns from what the reader opens. Off, it shows only the followed words.
     var personalize = true
     var theme: AppTheme = .system
+    /// A short summary by Gemini in the story, and a sentence of the story for a headline that says nothing.
+    var aiSummary = true
+    /// SummaryLanguage's name; empty until the reader opens the first summary.
+    var summaryLanguage = ""
 
     /// Outlets turned off, by name.
     var muted: [String] = []
@@ -76,6 +80,7 @@ struct AppSettings: Codable, Equatable {
         theme = v(.theme, theme); sort = v(.sort, sort); personalize = v(.personalize, personalize)
         readerSerif = v(.readerSerif, readerSerif); readerTheme = v(.readerTheme, readerTheme)
         readerTextOnly = v(.readerTextOnly, readerTextOnly)
+        aiSummary = v(.aiSummary, aiSummary); summaryLanguage = v(.summaryLanguage, summaryLanguage)
         muted = v(.muted, muted); mutedWords = v(.mutedWords, mutedWords); followed = v(.followed, followed)
         customOutlets = v(.customOutlets, customOutlets)
         breaking = v(.breaking, breaking); digest = v(.digest, digest); highlights = v(.highlights, highlights)
