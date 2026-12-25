@@ -9,7 +9,14 @@ xcrun simctl boot "$SIM" 2>/dev/null
 xcrun simctl bootstatus "$SIM" -b >/dev/null
 xcrun simctl status_bar "$SIM" override --time 09:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 xcrun simctl install "$SIM" "$APP" || exit 1
-shot() { sleep "${2:-3}"; xcrun simctl io "$SIM" screenshot "$OUT/$1.png" >/dev/null 2>&1 && echo "$1"; }
+snap() { xcrun simctl io "$SIM" screenshot "$OUT/$1.png" >/dev/null 2>&1; }
+# A busy machine can still show the empty launch screen (a very small file): look again every 5 seconds, and say how long it took.
+shot() {
+  sleep "${2:-3}"; snap "$1"
+  local n=0
+  while [ $n -lt 5 ] && [ "$(stat -f %z "$OUT/$1.png" 2>/dev/null || echo 0)" -lt 130000 ]; do n=$((n+1)); sleep 5; snap "$1"; done
+  echo "$1$([ $n -gt 0 ] && echo " BLANK, $n more looks")"
+}
 TR=(-AppleLanguages "(tr)" -AppleLocale tr_TR)
 launch() { xcrun simctl terminate "$SIM" $ID 2>/dev/null; xcrun simctl launch "$SIM" $ID "$@" >/dev/null || echo "LAUNCH FAILED: $*"; }
 
