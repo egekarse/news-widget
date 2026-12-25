@@ -10,15 +10,16 @@ The iPhone version is distributed through the Apple App Store. For the iPhone ve
 
 ## 2. Features the iPhone version doesn't have
 
-The iPhone version has no in-app suggestion form, downloaded voice models, ad-blocking lists, ads or subscription. The parts of the texts about these features don't apply to it.
+The iPhone version has no ads or subscription. The parts of the texts about these features don't apply to it.
 
 ## 3. Personal data
 
-- The iPhone version has no analytics or tracking software. Unless you open a Gözet Account, it sends no personal data to the Developer apart from the app integrity check in section 6.
+- The iPhone version has no analytics or tracking software. Unless you open a Gözet Account, it sends no personal data to the Developer by itself apart from the app integrity check in section 6.
 - The following stay on the device. When you sign in to a Gözet Account, those listed in section 5 are also synced with it. Settings and the summary language, followed and muted words, hidden and added outlets, saved stories, the outlet, category and word scores For you learned from what you read, your More and Less choices, the addresses of the stories you opened lately (up to 600), a history of the alerts sent with their headlines (up to 50), the last headlines shown in the widget, and the record of your age statement and acceptance. If device backup is on, they may be part of your own backup with Apple.
 - Article texts are kept on the device for offline reading: a saved story's text until you remove it, and other stories you open for about three days. Texts past that time are deleted the next time Gözet opens. These texts are left out of device backup.
 - You can delete saved stories, words and outlets one by one in the app. Delete what For you learned, your More and Less choices and the list of opened stories in Settings > About and privacy > Clear reading history, where learning can also be turned off. Delete the alert history on the Notifications page. Delete the rest on the device by removing Gözet. Removing Gözet doesn't delete your account.
 - If you email the Developer, your message is processed as the Privacy Policy describes.
+- A message sent from the "Send feedback" page is kept in Google LLC's Cloud Firestore with its kind (idea or problem) and the time it was sent, and only the Developer reads it. Your name, email address, account or a device identifier is never added, so please don't write personal information in the message. Until it is known to have arrived, a draft stays on your phone and can be deleted on the same page.
 
 ## 4. Services the device connects to directly
 
@@ -28,7 +29,10 @@ News doesn't pass through a server of the Developer. The service you connect to 
 - Outlets' sites: headline lists, pictures and article text. When you add an outlet, the app connects to the site you typed; if the site offers no feed, its domain is searched on Google News.
 - Google (Google LLC): the outlet's icon shown beside a story. Only the outlet's domain is sent.
 
-Pages opened with the site button in a story are shown in Apple's Safari view. Gözet can't see what you do there.
+- easylist.to and AdGuard (filters.adtidy.org): the in-app browser's lists of ads and trackers, downloaded at most once a week and only when that browser is used with ad blocking on. The pages you visit are not sent to these services; blocking happens on your phone.
+- GitHub (GitHub, Inc.): the voice packs, when you choose or download the voices Duru or Ekin.
+
+The site button in a story opens the page in the in-app browser or, if you chose so, in your phone's browser. The in-app browser uses Apple's WebKit. Gözet doesn't keep what you type or visit there or send it to the Developer. Sites can keep their own cookies on your phone.
 
 ## 5. Gözet Account
 
@@ -49,7 +53,7 @@ Pages opened with the site button in a story are shown in Apple's Safari view. G
 
 ## 7. Listening
 
-Stories are read aloud with the iPhone's own voice, on the device.
+Stories are read aloud on your phone with the voice you choose, and the text isn't sent anywhere. Duru and Ekin are voices downloaded to your phone. The system voice is the iPhone's own. Downloaded voices are left out of device backup and are deleted with Gözet.
 
 ## 8. Terms about Apple
 

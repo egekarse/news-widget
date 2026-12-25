@@ -7,7 +7,7 @@ struct DensityRows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("density").typo(16, 22, .medium).foregroundStyle(Color("Ink"))
-            ChoiceChips(options: [1, 2], chosen: $model.settings.density) { NSLocalizedString($0 == 2 ? "compact" : "balanced", comment: "") }
+            ChoiceChips(options: [1, 2], chosen: $model.settings.density, page: true) { NSLocalizedString($0 == 2 ? "compact" : "balanced", comment: "") }
             LayoutPreview(compact: model.settings.density == 2, pictures: model.settings.showImages)
         }
         .padding(16)

@@ -430,7 +430,7 @@ final class AppModel: ObservableObject {
         Task {
             // Google News would show its own page first.
             let own = GoogleLinks.isGoogle(link) ? await GoogleLinks.decode(link) : nil
-            if await !UIApplication.shared.open(own.flatMap(URL.init) ?? url) { say("link_unavailable") }
+            if await !UIApplication.shared.open(own.flatMap { URL(string: $0) } ?? url) { say("link_unavailable") }
         }
     }
 

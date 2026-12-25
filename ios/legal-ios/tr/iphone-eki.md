@@ -10,15 +10,16 @@ iPhone sürümü Apple App Store üzerinden dağıtılır. Metinlerde geçen "Go
 
 ## 2. iPhone sürümünde bulunmayan özellikler
 
-iPhone sürümünde şunlar yoktur: uygulama içi öneri formu, indirilen ses modelleri, reklam engelleme listeleri, reklamlar ve abonelik. Metinlerin bu özelliklere ilişkin bölümleri iPhone sürümüne uygulanmaz.
+iPhone sürümünde reklam ve abonelik yoktur. Metinlerin bu özelliklere ilişkin bölümleri iPhone sürümüne uygulanmaz.
 
 ## 3. Kişisel veriler
 
-- iPhone sürümü analiz ya da izleme yazılımı içermez. Gözet Hesabı açmadığınız sürece, 6. maddedeki uygulama bütünlüğü doğrulaması dışında Geliştiriciye kişisel veri göndermez.
+- iPhone sürümü analiz ya da izleme yazılımı içermez. Gözet Hesabı açmadığınız sürece, 6. maddedeki uygulama bütünlüğü doğrulaması dışında Geliştiriciye kendiliğinden kişisel veri göndermez.
 - Aşağıdakiler cihazda tutulur. Gözet Hesabıyla giriş yaptığınızda bunlardan 5. maddede sayılanlar hesabınızla da eşitlenir. Ayarlar ve özet dili seçimi, takip edilen ve gizlenen kelimeler, gizlenen ve eklenen kaynaklar, kaydedilen haberler, Bana Özel'in okuduklarınızdan öğrendiği kaynak, kategori ve kelime puanları, Daha çok ve Daha az seçimleriniz, son açtığınız haberlerin adresleri (en çok 600), gönderilen bildirimlerin başlıklarıyla geçmişi (en çok 50), widget'ta gösterilen son haberler ile yaş beyanı ve koşulların kabul kaydı. Cihaz yedeklemesi açıksa bu bilgiler Apple'ın yedekleme hizmetindeki kendi yedeğinizde yer alabilir.
 - Çevrimdışı okuma için haber metinleri cihazda saklanır: kaydedilen haberlerin metni kayıttan çıkarılana kadar, açılan diğer haberlerin metni yaklaşık üç gün. Süresi dolan metinler Gözet'in bir sonraki açılışında silinir. Bu metinler cihaz yedeklemesine alınmaz.
 - Kaydedilen haberler, kelimeler ve kaynaklar uygulama içinde tek tek silinebilir. Bana Özel'in öğrendikleri, Daha çok ve Daha az seçimleri ve açılan haberlerin listesi Ayarlar > Hakkında ve gizlilik > Okuma geçmişini sil yoluyla silinir, öğrenme aynı sayfadan kapatılabilir. Bildirim geçmişi Bildirimler sayfasından silinir. Cihazdaki diğer bilgiler Gözet kaldırılarak silinir. Gözet'i kaldırmak hesabınızı silmez.
 - Geliştiriciye e-posta gönderirseniz yazışmanız Gizlilik Politikasında açıklandığı şekilde işlenir.
+- "Öneri veya sorun bildir" sayfasından gönderdiğiniz metin, türü (öneri veya sorun) ve gönderim zamanıyla Google LLC'nin Cloud Firestore hizmetine kaydedilir ve yalnızca Geliştirici tarafından okunur. Mesaja adınız, e-posta adresiniz, hesabınız veya cihaz kimliğiniz eklenmez. Bu nedenle mesajın içine kişisel bilgi yazmamanızı rica ederiz. Gönderildiği doğrulanana kadar taslak telefonunuzda durur ve aynı sayfadan silinebilir.
 
 ## 4. Cihazın doğrudan bağlandığı hizmetler
 
@@ -28,7 +29,10 @@ Haberler Geliştiricinin sunucusundan geçmeden alınır. Bu bağlantılarda IP 
 - Kaynak siteleri: haber listeleri, görseller ve haber metinleri. Kaynak eklediğinizde yazdığınız siteye bağlanılır, site kendi akışını sunmuyorsa alan adı Google Haberler'de aranır.
 - Google (Google LLC): haberin yanında gösterilen yayın simgesi. Yalnızca yayının alan adı iletilir.
 
-Haber ekranındaki site düğmesiyle açılan sayfalar Apple'ın Safari görünümünde gösterilir. Gözet bu sayfalardaki etkinliğinizi göremez.
+- easylist.to ve AdGuard (filters.adtidy.org): Uygulama İçi Tarayıcının reklam ve izleyici listeleri. Yalnızca bu tarayıcı kullanıldığında ve reklam engelleme açıkken, en çok haftada bir indirilir. Ziyaret ettiğiniz sayfalar bu hizmetlere iletilmez, engelleme telefonunuzda yapılır.
+- GitHub (GitHub, Inc.): Duru veya Ekin seslerini seçtiğinizde ya da indirdiğinizde ses paketleri buradan alınır.
+
+Haber ekranındaki site düğmesi, sayfayı Uygulama İçi Tarayıcıda veya seçiminize göre telefonunuzun tarayıcısında açar. Uygulama İçi Tarayıcı Apple'ın WebKit altyapısını kullanır. Gözet bu sayfalarda yazdıklarınızı ve gezindiklerinizi kaydetmez veya Geliştiriciye göndermez. Siteler kendi çerezlerini telefonunuzda saklayabilir.
 
 ## 5. Gözet Hesabı
 
@@ -49,7 +53,7 @@ Haber ekranındaki site düğmesiyle açılan sayfalar Apple'ın Safari görün�
 
 ## 7. Sesli dinleme
 
-Haberler iPhone'un kendi sesiyle, cihazda okunur.
+Haberler seçtiğiniz sesle, telefonunuzda okunur ve metin hiçbir yere gönderilmez. Duru ve Ekin telefonunuza indirilen seslerdir. Sistem sesi iPhone'un kendi sesidir. İndirilen sesler cihaz yedeklemesine alınmaz ve Gözet kaldırılınca silinir.
 
 ## 8. Apple'a ilişkin hükümler
 

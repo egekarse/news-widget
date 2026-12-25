@@ -175,7 +175,7 @@ Send your suggestions to aegeanworks.studio@gmail.com. Gözet is made in Türkiy
 
 ## Android'de olup iPhone'da olmayanlar
 
-ayarlarda arama, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, dinleme ayarları, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
+duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden dil seçimi (iOS Ayarlar > Gözet > Dil), arka plan pil ayarı.
 
 ## Android'den farklı çalışanlar
 
@@ -184,6 +184,9 @@ ayarlarda arama, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, 
 - **Arama:** Android'de kapalı kategorilerin haberleri (ör. spor kapalıyken maç haberi) aramada da gizlenir, iPhone'da görünür. Gizlenen kaynaklar ve kelimeler iki uygulamada da aramaya girmez. Arama geçmişi tutulmaz.
 - **Takip bildirimi:** Kelimeler her arka plan geçişinde aranır. Geçişlerin arası uzayabildiği için son altı saate kadar bakılır.
 - **Tema:** Uygulama içindir. Widget telefonun açık veya koyu görünümünü izler.
+- **Reklam engelleyici:** Listeler Android'dekilerle aynı, kurallar WebKit'in kendi engelleyicisine çevrilir (`AdBlockRules.swift`, `SiteView.swift`). WebKit kaç öge engellendiğini söylemediği için sayı gösterilmez. Listeler ilk kez tarayıcı açıldığında iner, o ilk sayfada henüz çalışmayabilir.
+- **Uygulama içi tarayıcı:** Kendi içinde geri gitmek için ekranın kenarından kaydırılır. Yalnızca https açar, http adreslerini https olarak dener.
+- **Tur:** Menü adımının cümlesi iPhone'daki menüye göre yazıldı.
 - **Kaynak ekleme:** iOS yalnızca güvenli (https) akışları açar.
 
 ## Yapay zekâ özetleri ve Firebase
@@ -212,7 +215,7 @@ ayarlarda arama, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, 
 
 ## Yayın öncesi riskler
 
-- **İçerik hakkı (App Review 5.2):** Okuyucu haber metnini uygulama içinde gösterir. Apple yayıncı izni sorabilir. En güvenli geri adım: okuyucuyu kapatıp haberi yayıncının sitesinde açmak ("Haberler nerede açılsın?" ayarında Tarayıcı varsayılan yapılır).
+- **İçerik hakkı (App Review 5.2):** Okuyucu haber metnini uygulama içinde gösterir. Apple yayıncı izni sorabilir. En güvenli geri adım: okuyucuyu kapatıp haberi yayıncının sitesinde açmak ("Haberler nerede açılsın?" ayarında Uygulama içi tarayıcı varsayılan yapılır).
 - **Mağaza görüntüleri (App Review 2.3):** Görüntülerde gerçek haber fotoğrafları ve mecra adları var. Apple bunların kullanım hakkını sorabilir. Sorarsa akış görüntüleri yerine ayarlar ve kategoriler öne alınabilir.
 - **Google Haberler RSS:** Google bu akışları kişisel ve ticari olmayan kullanım için sunar. Aynı durum Android için de geçerlidir.
 - **Hukuki metinler:** Ana metinler Android'e göre yazıldı. Fark, `ios/legal-ios` altındaki taslak "iPhone sürümü eki" ile kapatıldı. Ege onaylamadan yayımlanmaz. Onaydan sonra gozet.web.app'e de konmalıdır.

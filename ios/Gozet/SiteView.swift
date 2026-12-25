@@ -31,9 +31,10 @@ enum AdBlock {
             var texts: [String] = []
             for s in sources { if let t = await download(s, mobile: !have) { texts.append(t) } }
             guard !texts.isEmpty else { return }
+            let all = texts
             let (parts, count) = await Task.detached(priority: .utility) { () -> ([String], Int) in
                 var rules = AdBlockRules()
-                texts.forEach { rules.read($0) }
+                all.forEach { rules.read($0) }
                 return (rules.hosts.isEmpty ? [] : rules.parts(), rules.hosts.count)
             }.value
             var made: [WKContentRuleList] = []
@@ -180,6 +181,7 @@ struct SiteView: View {
     @StateObject private var page = SitePage()
     @StateObject private var summary = StorySummary()
     @State private var paragraphs: [String]?
+    @State private var boxHeight: CGFloat = 46
 
     private var host: String {
         let h = page.url?.host() ?? URL(string: link)?.host() ?? ""
@@ -199,12 +201,12 @@ struct SiteView: View {
                 }
             if model.settings.aiSummary, page.shown, !page.moved {
                 // A long summary scrolls on its own, so the page keeps most of the screen.
-                ViewThatFits(in: .vertical) {
-                    box
-                    ScrollView { box }
+                let room = UIScreen.main.bounds.height * 0.42
+                ScrollView {
+                    box.background(GeometryReader { g in Color.clear.onChange(of: g.size.height, initial: true) { _, h in boxHeight = h } })
                 }
-                .frame(maxHeight: summary.open ? UIScreen.main.bounds.height * 0.42 : nil)
-                .fixedSize(horizontal: false, vertical: !summary.open)
+                .scrollDisabled(boxHeight <= room)
+                .frame(height: min(boxHeight, room))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
             }

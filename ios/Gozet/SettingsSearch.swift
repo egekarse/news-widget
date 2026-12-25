@@ -17,12 +17,12 @@ enum SettingsIndex {
         var id: String { place + text }
     }
 
-    static func key(_ s: String) -> String {
+    nonisolated static func key(_ s: String) -> String {
         s.replacingOccurrences(of: "ı", with: "i").folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US"))
             .replacingOccurrences(of: "ı", with: "i").trimmingCharacters(in: .whitespaces)
     }
 
-    private static func t(_ k: String) -> String { NSLocalizedString(k, comment: "") }
+    nonisolated private static func t(_ k: String) -> String { NSLocalizedString(k, comment: "") }
 
     static func entries(signedIn: Bool) -> [Entry] {
         var all: [Entry] = []
@@ -59,8 +59,8 @@ enum SettingsIndex {
         let words = key(query).split(separator: " ").map(String.init)
         return entries.compactMap { e in
             let name = key(e.title)
-            if words.allSatisfy(name.contains) { return Hit(page: e.page, text: e.title, place: "") }
-            guard let line = e.labels.first(where: { l in let both = name + " " + key(l); return words.allSatisfy(both.contains) }) else { return nil }
+            if words.allSatisfy({ name.contains($0) }) { return Hit(page: e.page, text: e.title, place: "") }
+            guard let line = e.labels.first(where: { l in let both = name + " " + key(l); return words.allSatisfy { both.contains($0) } }) else { return nil }
             return Hit(page: e.page, text: line, place: e.title)
         }
     }

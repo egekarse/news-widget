@@ -23,13 +23,13 @@ struct AdBlockRules {
                 guard let end = line.firstIndex(of: "^") else { continue }
                 let host = line[line.index(line.startIndex, offsetBy: 2)..<end], rest = line[line.index(after: end)...]
                 // Rules for certain sites or other kinds of requests are left out.
-                guard Self.isHost(host), rest.isEmpty || (rest.first == "$" && rest.dropFirst().split(separator: ",").allSatisfy(Self.simple.contains)) else { continue }
+                guard Self.isHost(host), rest.isEmpty || (rest.first == "$" && rest.dropFirst().split(separator: ",").allSatisfy({ Self.simple.contains($0) })) else { continue }
                 hosts.insert(String(host))
                 continue
             }
-            guard let mark = line.range(of: "##"), !["#@#", "#?#", "#$#", "#%#"].contains(where: line.contains) else { continue }
+            guard let mark = line.range(of: "##"), !["#@#", "#?#", "#$#", "#%#"].contains(where: { line.contains($0) }) else { continue }
             let selector = String(line[mark.upperBound...])
-            guard !selector.allSatisfy(\.isWhitespace), !selector.contains("\t"), !Self.procedural.contains(where: selector.contains) else { continue }
+            guard !selector.allSatisfy(\.isWhitespace), !selector.contains("\t"), !Self.procedural.contains(where: { selector.contains($0) }) else { continue }
             if mark.lowerBound == line.startIndex {
                 if seen.insert(selector).inserted { generic.append(selector) }
             } else {

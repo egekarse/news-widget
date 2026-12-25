@@ -13,6 +13,8 @@ extension Int {
 struct ChoiceChips<Value: Hashable>: View {
     let options: [Value]
     @Binding var chosen: Value
+    /// On a group's own colour the others take the page's.
+    var page = false
     let name: (Value) -> String
 
     var body: some View {
@@ -24,7 +26,7 @@ struct ChoiceChips<Value: Hashable>: View {
                         .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
                         .padding(.horizontal, 16)
                         .frame(minWidth: 48, minHeight: 38)
-                        .background(on ? Color("Selected") : Color("Card"), in: Capsule())
+                        .background(on ? AnyShapeStyle(Color("Selected")) : page ? AnyShapeStyle(PageFill()) : AnyShapeStyle(Color("Card")), in: Capsule())
                         .touch(0, 4)
                 }
                 .buttonStyle(.plain)
