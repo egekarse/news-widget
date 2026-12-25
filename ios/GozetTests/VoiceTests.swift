@@ -28,7 +28,7 @@ final class VoiceTests: XCTestCase {
     @MainActor func testThePhonesVoiceKeepsTheSpeeds() async throws {
         guard let voice = AVSpeechSynthesisVoice(language: "tr-TR") else { throw XCTSkip("no Turkish voice") }
         var seconds: [Float: Double] = [:]
-        for rate: Float in [0.5, 0.375, 0.53, 0.56, 0.59, 0.62, 0.65, 0.68, 0.71] {
+        for rate: Float in [0.5, 0.15, 0.3, 0.541, 0.5825, 0.624, 0.665] {
             let synth = AVSpeechSynthesizer()
             let u = AVSpeechUtterance(string: "Merkez Bankası bugün politika faizini sabit tuttu. Karar piyasalarda beklentilere uygun karşılandı ve ekonomistler indirimin şubatta gelebileceğini söyledi.")
             u.voice = voice

@@ -160,10 +160,11 @@ final class Player: NSObject, ObservableObject {
     private var spoken = 0
     private var length: Int { paragraphs.reduce(0) { $0 + ($1 as NSString).length + 1 } }
 
-    /// AVSpeechUtterance's own scale: 0.5 is normal and it climbs steeply above that.
+    /// AVSpeechUtterance's own scale, measured with iOS's Turkish voice (VoiceTests prints it): 0.5 is normal, it climbs steeply
+    /// above that and falls slowly below.
     static func rate(_ speed: Int) -> Float {
         let v = Float(speed) / 100
-        return v <= 1 ? 0.5 * v : 0.5 + (v - 1) * 0.12
+        return v <= 1 ? max(0.05, 0.5 - (1 - v) * 1.39) : 0.5 + (v - 1) * 0.165
     }
 
     private func startPhone(_ language: String, from: Int) {
