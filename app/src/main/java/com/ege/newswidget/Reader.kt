@@ -442,10 +442,10 @@ fun ReaderScreen(
         bottomBar = {
             // Four equal cells on the app's bottom-bar grid: Daha çok, Daha az, Kaydet, Paylaş (OLCULER.md, "Alt satır").
             Surface(color = bg, contentColor = fg) {
-                // Same numbers as the app's bottom bar, so the line, icons and names don't move between the two screens.
-                Column(Modifier.barBottom()) {
+                // Its own size (StoryRowSize); the room under it follows the bottom bar's rule.
+                Column(Modifier.barBottom(story = true)) {
                     HorizontalDivider(color = fg.copy(alpha = .12f))
-                    Row(Modifier.fillMaxWidth().heightIn(min = BarSize.height - 1.dp).padding(horizontal = 8.dp)) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = StoryRowSize.height - 1.dp).padding(horizontal = 8.dp)) {
                         val ready = original.title.isNotBlank()
                         if (s.personalize && ready) ReaderFeedback(original)
                         StoryCell(if (saved) R.drawable.ic_saved else R.drawable.ic_save,
@@ -712,19 +712,19 @@ private fun RowScope.ReaderFeedback(article: Article) {
     }
 }
 
-/** One cell of the story's bottom row: a 24 dp icon centred where the bottom bar's is, its name on the bar's name line. */
+/** One cell of the story's bottom row: a 24 dp icon and its name, on the row's own numbers (StoryRowSize). */
 @Composable
 private fun RowScope.StoryCell(icon: Int, label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val type = LocalGozetType.current
     val ink = androidx.compose.material3.LocalContentColor.current
     val tint = if (on) MaterialTheme.colorScheme.secondary else ink
     Column(Modifier.weight(1f).clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-        .padding(top = BarSize.top - 1.dp).alpha(if (enabled) 1f else .4f),
+        .padding(top = StoryRowSize.top - 1.dp).alpha(if (enabled) 1f else .4f),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.height(BarSize.pillHeight), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(StoryRowSize.iconBox), contentAlignment = Alignment.Center) {
             Icon(painterResource(icon), null, Modifier.size(24.dp), tint = tint)
         }
-        Spacer(Modifier.height(BarSize.gap))
+        Spacer(Modifier.height(StoryRowSize.gap))
         Text(label, style = if (on) type.storyBarLabelSelected else type.storyBarLabel, color = if (on) tint else ink, maxLines = 1, softWrap = false)
     }
 }

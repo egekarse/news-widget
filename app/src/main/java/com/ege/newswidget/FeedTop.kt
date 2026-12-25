@@ -181,28 +181,38 @@ internal data class BarItem(val key: Any, val icon: Int, val label: Int, val tou
 
 /** The bottom bar's numbers, shared with the story's bottom row (OLCULER.md, "Alt bar ve köşeler"). */
 internal object BarSize {
-    val top = 7.dp          // from the line to the pill
+    val top = 10.dp         // from the line to the pill (Ege confirmed, Dec 25)
     val pillWidth = 56.dp
     val pillHeight = 28.dp
-    val gap = 1.dp          // pill to name
-    val height = 51.dp      // the bar itself, the touch area
+    val gap = 2.dp          // pill to name
+    val height = 55.dp      // the bar itself, the touch area
     val intoGesture = 5.dp  // how far the bar reaches into the gesture area
     val below = 4.dp        // least room under the names
 }
 
+/** The story screen's bottom row: its own size, between the old row and the bar (Ege, Dec 25; OLCULER.md). */
+internal object StoryRowSize {
+    val top = 10.dp         // from the line to the icon
+    val iconBox = 24.dp
+    val gap = 4.dp          // icon to name
+    val height = 53.dp
+    val pastGesture = 1.dp  // with gestures the room under it is the system area plus 1
+}
+
 /**
- * Room under the bar. With gesture navigation (no tappable system bar) the bar reaches 5 into the system area, leaving
- * at least 4; with three buttons it stays above them, plus 4. Never a fixed 24: the phone tells its own area.
+ * Room under the bar. With gesture navigation (no tappable system bar) the bar reaches 5 into the system area, the
+ * story row stops 1 past it, leaving at least 4; with three buttons it stays above them, plus 4. Never a fixed 24: the phone tells its own area.
  */
 @Composable
-internal fun Modifier.barBottom(): Modifier {
+internal fun Modifier.barBottom(story: Boolean = false): Modifier {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val nav = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
     val buttons = WindowInsets.tappableElement.getBottom(density) > 0
-    return padding(bottom = if (buttons) nav + BarSize.below else (nav - BarSize.intoGesture).coerceAtLeast(BarSize.below))
+    val gesture = if (story) nav + StoryRowSize.pastGesture else nav - BarSize.intoGesture
+    return padding(bottom = if (buttons) nav + BarSize.below else gesture.coerceAtLeast(BarSize.below))
 }
 
-/** The bottom bar: 51 dp, four equal cells, a 56 × 28 pill behind the selected icon, the colour reaching under the system area. */
+/** The bottom bar: 55 dp, four equal cells, a 56 × 28 pill behind the selected icon, the colour reaching under the system area. */
 @Composable
 internal fun GozetBottomBar(items: List<BarItem>, selected: Any, onSelect: (Any) -> Unit) {
     val type = LocalGozetType.current

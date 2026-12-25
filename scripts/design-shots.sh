@@ -55,6 +55,7 @@ setup() {
   adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
   adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
   start --ez skip_welcome true; sleep 15
+  start --ez skip_welcome true; sleep 5   # once more: the first open after a clear can miss it
 }
 screens() { # suffix
   setup
