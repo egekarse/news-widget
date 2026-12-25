@@ -123,7 +123,7 @@ final class FeatureTests: XCTestCase {
 
     /// Ege, Dec 25: the tab bar stays where it is, behind the keyboard, and the list still scrolls up to the keyboard's edge.
     func testKeyboardLeavesTheBarInPlace() {
-        let app = launch("-store")
+        let app = launch()
         // By its own name: the keyboard's return key is a "Search" too.
         let tab = app.buttons["tab-search"].firstMatch
         need(tab, app, "tab-search")
@@ -138,7 +138,7 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(tab.frame, place, "the bar moved with the keyboard")
         XCTAssertGreaterThan(place.minY, keys.frame.minY)
         app.buttons["Clear search"].firstMatch.tap()
-        field.typeText("a")
+        field.typeText("an")
         // Down to the last row in short pulls that stay over the keyboard.
         var last = CGRect.zero
         for _ in 0..<60 {
