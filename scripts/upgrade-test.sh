@@ -45,7 +45,7 @@ adb logcat -c
 timeout 60 adb shell am start -W -n $PKG/.MainActivity; sleep 20
 adb logcat -d | grep -E -A30 "FATAL EXCEPTION|AndroidRuntime" | head -80 > shots/crash.txt
 adb exec-out screencap -p > shots/after-akis.png
-timeout 60 adb shell am start -W -n $PKG/.MainActivity --es screen saved; sleep 6
+adb shell am force-stop $PKG; timeout 60 adb shell am start -W -n $PKG/.MainActivity --es screen saved; sleep 10
 adb exec-out screencap -p > shots/after-kayitlar.png
 adb shell input keyevent 3; sleep 40
 adb exec-out screencap -p > shots/after-widget.png
