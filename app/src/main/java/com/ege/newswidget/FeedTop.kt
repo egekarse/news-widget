@@ -1,5 +1,7 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -177,25 +179,52 @@ internal fun TodayText(modifier: Modifier = Modifier) {
 
 internal data class BarItem(val key: Any, val icon: Int, val label: Int, val tour: TourStep? = null)
 
-/** The bottom bar: 62 dp over the system's own area, four equal cells, a 56 × 30 pill behind the selected icon. */
+/** The bottom bar's numbers, shared with the story's bottom row (OLCULER.md, "Alt bar ve köşeler"). */
+internal object BarSize {
+    val top = 7.dp          // from the line to the pill
+    val pillWidth = 56.dp
+    val pillHeight = 28.dp
+    val gap = 1.dp          // pill to name
+    val height = 51.dp      // the bar itself, the touch area
+    val intoGesture = 5.dp  // how far the bar reaches into the gesture area
+    val below = 4.dp        // least room under the names
+}
+
+/**
+ * Room under the bar. With gesture navigation (no tappable system bar) the bar reaches 5 into the system area, leaving
+ * at least 4; with three buttons it stays above them, plus 4. Never a fixed 24: the phone tells its own area.
+ */
+@Composable
+internal fun Modifier.barBottom(): Modifier {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val nav = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
+    val buttons = WindowInsets.tappableElement.getBottom(density) > 0
+    return padding(bottom = if (buttons) nav + BarSize.below else (nav - BarSize.intoGesture).coerceAtLeast(BarSize.below))
+}
+
+/** The bottom bar: 51 dp, four equal cells, a 56 × 28 pill behind the selected icon, the colour reaching under the system area. */
 @Composable
 internal fun GozetBottomBar(items: List<BarItem>, selected: Any, onSelect: (Any) -> Unit) {
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
     Surface(color = colors.surfaceContainer) {
-        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(62.dp).padding(horizontal = 8.dp)) {
-            items.forEach { item ->
-                val on = item.key == selected
-                Column(Modifier.weight(1f).fillMaxHeight().tourFocus(item.tour)
-                    .selectable(on, role = Role.Tab) { onSelect(item.key) },
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Box(Modifier.size(56.dp, 30.dp).background(if (on) colors.secondaryContainer else Color.Transparent, RoundedCornerShape(15.dp)),
-                        contentAlignment = Alignment.Center) {
-                        Icon(painterResource(item.icon), null, Modifier.size(24.dp), tint = if (on) colors.onSecondaryContainer else colors.onSurfaceVariant)
+        Column(Modifier.fillMaxWidth().barBottom()) {
+            HorizontalDivider(color = colors.outlineVariant)
+            Row(Modifier.fillMaxWidth().heightIn(min = BarSize.height - 1.dp).padding(horizontal = 8.dp)) {
+                items.forEach { item ->
+                    val on = item.key == selected
+                    Column(Modifier.weight(1f).tourFocus(item.tour)
+                        .selectable(on, role = Role.Tab) { onSelect(item.key) }.padding(top = BarSize.top - 1.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(BarSize.pillWidth, BarSize.pillHeight)
+                            .background(if (on) colors.secondaryContainer else Color.Transparent, RoundedCornerShape(BarSize.pillHeight / 2)),
+                            contentAlignment = Alignment.Center) {
+                            Icon(painterResource(item.icon), null, Modifier.size(24.dp), tint = if (on) colors.onSecondaryContainer else colors.onSurfaceVariant)
+                        }
+                        Spacer(Modifier.height(BarSize.gap))
+                        Text(stringResource(item.label), style = if (on) type.barLabelSelected else type.barLabel,
+                            color = if (on) colors.onSurface else colors.onSurfaceVariant, maxLines = 1, softWrap = false)
                     }
-                    Spacer(Modifier.height(2.dp))
-                    Text(stringResource(item.label), style = if (on) type.barLabelSelected else type.barLabel,
-                        color = if (on) colors.onSurface else colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

@@ -54,6 +54,8 @@ screens() { # suffix
   start; sleep 10; shot "akis-$1"
   adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "kaymis-$1"
   start; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
+  start; tap_text "Daha fazla|Diğer" && { sleep 3; shot "satirmenu-$1"; }
+  start; tap_text "[0-9]+ kaynak daha" && { sleep 3; shot "kaynaklar-$1"; }
   start --es screen saved; shot "kayitlar-$1"
   start --es screen settings; shot "ayarlar-$1"
   start --es screen search; shot "ara-$1"
@@ -62,9 +64,17 @@ screens() { # suffix
   sleep 10; shot "haber-$1"
   tap_text "Okuma ayarları|Okuyucu ayarları|Aa" && { sleep 3; shot "aa-$1"; }
 }
+adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural; sleep 5
 adb shell wm size 1080x2361; adb shell wm density 480
 adb shell cmd uimode night no; screens acik
 adb shell cmd uimode night yes; screens koyu
+# Three-button navigation: the bar stays above the buttons (OLCULER.md).
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 5
+adb shell cmd uimode night no; start; sleep 10; shot akis-ucdugme-acik
+adb shell am force-stop $PKG
+timeout 60 adb shell am start -W -n $PKG/.MainActivity -a $PKG.OPEN_ARTICLE -d "https://ornek.gozet.web.app/ruzgar-0" --es title "'Rüzgârdan elektrik üretiminde yeni rekor'" --es source "'Kent Postası'" --ez reader true >/dev/null
+sleep 10; shot haber-ucdugme-acik
+adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural; sleep 5
 adb shell wm size reset; adb shell wm density reset
 adb shell cmd uimode night no; start; sleep 10; shot akis-411-acik
 ls -la shots
