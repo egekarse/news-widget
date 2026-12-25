@@ -130,7 +130,7 @@ final class FeatureTests: XCTestCase {
         let place = tab.frame
         let field = app.textFields["search"].firstMatch
         need(field, app, "search-field")
-        type("bilim", in: field, app)
+        type("haber", in: field, app)
         let rows = app.buttons.matching(identifier: "directory"), keys = app.keyboards.firstMatch
         need(rows.firstMatch, app, "rows")
         sleep(1)
