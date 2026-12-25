@@ -59,8 +59,8 @@ Değerler girilince `ios/testflight` dalına gönderim yüklemeyi başlatır (bk
 ### 6. Mağaza bilgileri ve inceleme
 Metinler aşağıda. Ayrıca:
 
-- **App Privacy:** Bu sürüm için **Data Not Collected**. Privacy Policy URL: `https://gozet.web.app/gizlilik`
-- **Age Rating:** Unrestricted Web Access **Yes** (haber siteleri açılır), haberlerdeki gerçek olaylar için şiddet sorusuna "Infrequent". Sonuç düşük çıkarsa yaş sınırını **18+** olarak yükselt, uygulama 18+ beyanı istiyor.
+- **App Privacy:** Yapay zekâ özetleri tek başına yanıtı değiştirmez: Google'a haberin metni gider, kullanıcıya ait bir bilgi gitmez, bu yüzden **Data Not Collected** kalır. App Check yalnız uygulamanın gerçek olduğunu doğrular ve Apple'ın listesindeki veri türlerine girmez. Hesap girişi eklenince yanıtlar değişir (bkz. hesap dalı). Privacy Policy URL: `https://gozet.web.app/gizlilik`
+- **Age Rating:** Unrestricted Web Access **Yes** (haber siteleri açılır), haberlerdeki gerçek olaylar için şiddet sorusuna "Infrequent". Son sayfada **Override to Higher Age Rating** ile **18+** seç: Gemini API'nin koşulları ve Gözet'in kendi beyanı 18 yaş ister, hesaplanan değer daha düşük çıkar.
 - **Content Rights:** "Third-party content" sorusuna **Yes**. Gerekli haklara sahip olduğunu beyan etmek Ege'nin kararıdır, aşağıdaki riski oku.
 - **Price:** Free. **Availability:** Türkiye.
 - **EU trader status (DSA):** App Store Connect sorar. Yalnızca Türkiye'de yayımlansa da beyanı Ege yapar.
@@ -69,7 +69,7 @@ Metinler aşağıda. Ayrıca:
 
 ## Mağaza metni · Türkçe
 
-Ege'nin 23 Aralık'ta seçtiği Play metninden uyarlandı. iPhone sürümünde olmayanlar (yapay zekâ özeti, hesap, eşitleme, duvar kâğıdı rengi) çıkarıldı. Haberlerin tekrar etmediği söylenmez.
+Ege'nin 23 Aralık'ta seçtiği Play metninden uyarlandı. iPhone sürümünde olmayanlar (hesap, eşitleme, duvar kâğıdı rengi) çıkarıldı. Haberlerin tekrar etmediği söylenmez.
 
 - **Name (30):** Gözet: Haber ve Gündem Özeti
 - **Subtitle (30):** Son dakika ve haber widget'ı
@@ -102,7 +102,7 @@ ARADIĞINI BUL
 Merak ettiğin konuyu haberlerde ara. Sonuçları son 24 saat ya da son 7 günle sınırla, en yenileri öne al. Sevdiğin kaynağın adını yaz, son haberlerini tek listede gör.
 
 RAHAT OKU, İSTERSEN DİNLE
-Okuma modu sayfadaki kalabalığı kaldırır, geriye haber kalır. Yazı boyutunu, yazı tipini ve sayfa rengini ayarla, koyu ya da siyah temaya geç, haberi sesli dinle. Kaydettiğin haberleri internet yokken de okuyabilirsin.
+Okuma modu sayfadaki kalabalığı kaldırır, geriye haber kalır. Uzun haberlerin yapay zekâyla hazırlanan kısa özetini açabilirsin. Yazı boyutunu, yazı tipini ve sayfa rengini ayarla, koyu ya da siyah temaya geç, haberi sesli dinle. Kaydettiğin haberleri internet yokken de okuyabilirsin.
 
 SIK SORULANLAR
 
@@ -152,7 +152,7 @@ FIND WHAT YOU'RE LOOKING FOR
 Search the news for any topic. Narrow the results to the past 24 hours or week, or put the newest first. Type an outlet's name to see its latest stories in one list.
 
 READ COMFORTABLY, OR LISTEN
-The reader leaves just the story. Set the text size, typeface and page colour, switch to the dark or black theme, or listen. Saved stories open without a connection.
+The reader leaves just the story. Open a short AI summary when a story is long. Set the text size, typeface and page colour, switch to the dark or black theme, or listen. Saved stories open without a connection.
 
 FREQUENTLY ASKED
 
@@ -170,7 +170,7 @@ Send your suggestions to aegeanworks.studio@gmail.com. Gözet is made in Türkiy
 
 ## Android'de olup iPhone'da olmayanlar
 
-Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk sürümde yok), ayarlarda arama, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, dinleme ayarları, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
+Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk sürümde yok), ayarlarda arama, görünüm yoğunluğu ve görselsiz liste, bildirim saatleri, sıklığı ve hassasiyeti, dinleme ayarları, duvar kağıdı renkli widget, yazgı sesi ve oynatıcı çubuğu, uygulama içi öneri formu, reklam engelleyici, kurulum turu.
 
 ## Android'den farklı çalışanlar
 
@@ -180,6 +180,13 @@ Yapay zekâ özetleri, Google/e-posta hesabı ve eşitleme (Ege, 23 Aralık: ilk
 - **Takip bildirimi:** Kelimeler her arka plan geçişinde aranır. Geçişlerin arası uzayabildiği için son altı saate kadar bakılır.
 - **Tema:** Uygulama içindir. Widget telefonun açık veya koyu görünümünü izler.
 - **Kaynak ekleme:** iOS yalnızca güvenli (https) akışları açar.
+
+## Yapay zekâ özetleri ve Firebase
+
+- Kod `AiSummary.swift`, `SummaryText.swift` ve `Services.swift` içinde. Android'in `AiSummary.kt`, `LocalSummary.kt`, `SharedSummaries.kt` ve `Editorial.kt` dosyalarının karşılığıdır: aynı model, aynı istem, aynı sınırlar, aynı ortak özet adresi. İki telefon birbirinin özetini okur.
+- İki Firebase projesi iPhone uygulamasını tanıyana kadar `Services.swift` içindeki değerler boştur. O zaman Gemini'ye hiç gidilmez ve haberin kendi cümleleri gösterilir. Değerler `GoogleService-Info.plist` dosyalarından gelir, Android'deki gibi herkese açık bağlantı bilgileridir.
+- App Check, App Attest kullanır. Simülatörde çalışmaz, bu yüzden simülatörde Firebase başlatılmaz ve testler uydurma bir servisle yapılır. Gerçek özet ilk kez TestFlight'ta denenir.
+- Firebase'in kullanım verisi toplaması ve uygulama temsilcisine karışması `Info.plist` içinde kapalıdır.
 
 ## iPhone'a özgü sınırlar
 
