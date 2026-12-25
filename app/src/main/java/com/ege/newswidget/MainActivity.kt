@@ -1,5 +1,18 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.fadeIn
@@ -97,6 +110,8 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -377,10 +392,20 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        // Android's regex engine folds case differently from the JVM's: checks Turkish capitals on the device.
+        if (BuildConfig.DEBUG && intent?.getBooleanExtra("test_turkish_case", false) == true) {
+            TurkishCase.probes().forEach { (name, ok) -> android.util.Log.i("PulseTest", "turkish case ${if (ok) "ok" else "FAIL"} $name") }
+            android.util.Log.i("PulseTest", "turkish case done")
+        }
         // The player: an article read aloud in the background, with the bar at the bottom.
         if (intent?.getBooleanExtra("test_player", false) == true) {
             val a = Article("Merkez Bankası faiz kararını açıkladı", "https://example.com/test", "Test Haber", System.currentTimeMillis())
             Briefing.readArticle(this, a, listOf("Merkez Bankası bugün politika faizini yüzde kırk beşte sabit tuttu. Karar piyasalarda beklentilere uygun karşılandı.", "Ekonomistler, enflasyondaki düşüşün sürmesi halinde ilk indirimin şubatta gelebileceğini söylüyor."))
+        }
+        // Debug screenshots of a notice over the feed.
+        if (BuildConfig.DEBUG) intent?.getStringExtra("notice_preview")?.let { NoticePreview.state.value = it }
+        if (BuildConfig.DEBUG) intent?.getStringExtra("set_theme")?.let { name ->
+            AppThemeMode.entries.find { it.name == name }?.let { mode -> lifecycleScope.launch { editApp { it.copy(theme = mode) } } }
         }
         // Lets automated tests go straight to the news.
         if (intent?.getBooleanExtra("skip_welcome", false) == true) {
@@ -492,7 +517,7 @@ private fun Background(s: AppSettings, allowBatteryPrompt: Boolean) {
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
     LaunchedEffect(Unit) { Highlights.schedule(context) }
     LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
-    LaunchedEffect(s.offlineAuto, s.offlineTime) { Offline.schedule(context, s) }
+    LaunchedEffect(Unit) { SharedDesign.migrate(context) }
     LaunchedEffect(s.saved.map { it.link }) {
         withContext(Dispatchers.IO) {
             TextCache.cleanup(context, s.saved)
@@ -1077,6 +1102,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     }
 
     Distribution.Startup(s, screen == Screen.NEWS && opened == null && digestTarget == null && tour == null && !showPlans && drawer.isClosed)
+    if (BuildConfig.DEBUG && NoticePreview.state.value != null) NoticePreview.Show(Modifier.navigationBarsPadding().padding(bottom = 80.dp))
 
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(screen != Screen.NEWS && !drawer.isOpen) {
@@ -1085,72 +1111,27 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
 
     fun go(to: Screen) { screen = to; scope.launch { drawer.close() } }
 
+    // The ☰ menu is back (Ege, Dec 25): only its button opens it, the edge swipe stays the system's back gesture.
+    // It covers the bottom bar too, and a choice goes to that category from its start.
+    var toTop by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     ModalNavigationDrawer(
         drawerState = drawer,
         gesturesEnabled = drawer.isOpen,
+        scrimColor = MenuStyle.scrim,
         drawerContent = {
-            ModalDrawerSheet {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(start = 28.dp, end = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.topics), Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
-                        IconButton(onClick = { settingsPage = "TOPICS"; go(Screen.SETTINGS) }) {
-                            Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_categories),
-                                modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.secondary)
-                        }
-                    }
-                    topics.forEach { t ->
-                        NavigationDrawerItem(
-                            label = { Text(topicName(t)) },
-                            selected = screen == Screen.NEWS && t.id == topic.id,
-                            onClick = { topicId = t.id; go(Screen.NEWS) },
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                        )
-                    }
-                    HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.search)) },
-                        icon = { Icon(painterResource(R.drawable.ic_search), null) },
-                        selected = screen == Screen.SEARCH,
-                        onClick = { go(Screen.SEARCH) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.tracking)) },
-                        icon = { Icon(painterResource(R.drawable.ic_notification), null) },
-                        selected = screen == Screen.TRACKING,
-                        onClick = { go(Screen.TRACKING) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                    if (Morning.SHOWN) NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.morning)) },
-                        icon = { Icon(painterResource(R.drawable.ic_listen), null) },
-                        selected = false,
-                        onClick = {
-                            (context as? MainActivity)?.playMorningPublic()
-                            scope.launch { drawer.close() }
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                    val currentUser by Account.user.collectAsState()
-                    val who = currentUser?.takeIf { it.verified }
-                    NavigationDrawerItem(
-                        label = { Text(who?.email?.ifBlank { null } ?: stringResource(R.string.sign_in_menu)) },
-                        icon = { Text((who?.email?.take(1)?.uppercase() ?: "○"), style = MaterialTheme.typography.titleLarge) },
-                        selected = screen == Screen.ACCOUNT,
-                        onClick = { go(Screen.ACCOUNT) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                }
+            ModalDrawerSheet(Modifier.width(MenuStyle.width()),
+                drawerShape = RoundedCornerShape(topEnd = MenuStyle.corner, bottomEnd = MenuStyle.corner),
+                drawerContainerColor = MenuStyle.container(), windowInsets = WindowInsets(0)) {
+                FeedMenu(topics, topic.id,
+                    onTopic = { id -> topicId = id; toTop++; go(Screen.NEWS) },
+                    onEdit = { settingsPage = "TOPICS"; go(Screen.SETTINGS) })
             }
         },
     ) {
-        val openMenu = { scope.launch { drawer.open() }; Unit }
         val playing by remember {
             Briefing.state.map { it != null }.distinctUntilChanged()
         }.collectAsState(initial = Briefing.state.value != null)
-        val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS
+        val bottom = screen == Screen.NEWS || screen == Screen.SAVED || screen == Screen.SETTINGS || screen == Screen.SEARCH
         val steps = remember(topic.id, s.personalize) { tourSteps(topic.id, s.personalize) }
         val spot = remember(tour, screen, steps) {
             val active = tour
@@ -1174,12 +1155,22 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             *listOfNotNull(LocalTour provides spot, LocalShowPlans provides openPlans,
                 monetization?.provideAds(active = adScreen)).toTypedArray(),
         ) {
-        Column(Modifier.fillMaxSize().imePadding().spotlight(spot)) {
+        // The keyboard covers the bottom bar, which stays at the bottom (Ege, Dec 25): only the page above it makes
+        // room, by the part of the keyboard that rises above the bar, and screens inside take no keyboard room again.
+        var under by remember { mutableStateOf(0) }
+        val imeRoom = with(androidx.compose.ui.platform.LocalDensity.current) {
+            (WindowInsets.ime.getBottom(this) - under).coerceAtLeast(0).toDp()
+        }
+        Column(Modifier.fillMaxSize().spotlight(spot)) {
             val destinations = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-            Box(Modifier.weight(1f).pageEntrance(screen).then(if (playing || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+            Box(Modifier.weight(1f).pageEntrance(screen).padding(bottom = imeRoom).consumeWindowInsets(WindowInsets.ime)
+                .then(if (playing || bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 destinations.SaveableStateProvider(screen.name) {
                     when (screen) {
-                        Screen.NEWS -> NewsScreen(s, topic, actions, openMenu, onInbox = { screen = Screen.INBOX })
+                        Screen.NEWS -> NewsScreen(s, topics, topic.id, { topicId = it }, actions,
+                            onInbox = { screen = Screen.INBOX },
+                            onEditTopics = { settingsPage = "TOPICS"; screen = Screen.SETTINGS },
+                            onMenu = { scope.launch { drawer.open() } }, toTop = toTop, onTop = { toTop++ })
                         Screen.INBOX -> NotificationInbox(
                             personalize = s.personalize, showImages = s.showImages, focus = inboxFocus,
                             onFocused = { inboxFocus = null }, onOpen = { actions.open(it) }, onBack = { screen = Screen.NEWS },
@@ -1216,6 +1207,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                                         onShare = actions::share, onSave = { actions.toggleSave(it) },
                                         next = next?.first(),
                                         onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
+                                        onHideSource = { source -> actions.mute(source); screen = backTo },
                                     )
                                 }
                             }
@@ -1223,41 +1215,23 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                     }
                 }
                 androidx.compose.material3.SnackbarHost(muteHost, Modifier.align(Alignment.BottomCenter)) { data ->
-                    androidx.compose.material3.Snackbar(
-                        modifier = Modifier.padding(12.dp).clickable { data.performAction() },
-                        action = { TextButton(onClick = { data.performAction() }) {
-                            Text(stringResource(R.string.settings), color = MaterialTheme.colorScheme.inversePrimary)
-                        } }
-                    ) { Text(data.visuals.message) }
+                    QuietNotice(data.visuals.message, stringResource(R.string.settings), onAction = { data.performAction() })
                 }
             }
             if (spot != null) FeedGuide(spot, drawer.isOpen) { tour = it }
+            Column(Modifier.onSizeChanged { under = it.height }) {
             NowPlayingBar(if (bottom) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
-            if (bottom) {
-                // Keep all four destination names readable at narrow widths and large font scales.
-                val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-                val navSize = with(androidx.compose.ui.platform.LocalDensity.current) {
-                    minOf(12.sp.toDp(), ((width / 4f - 16f) / 4.15f).coerceAtLeast(13f).dp).toSp()
-                }
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    listOf(
-                        Triple(Screen.NEWS, R.drawable.ic_feed, R.string.nav_news),
-                        Triple(Screen.SEARCH, R.drawable.ic_search, R.string.search),
-                        Triple(Screen.SAVED, R.drawable.ic_save, R.string.nav_saved),
-                        Triple(Screen.SETTINGS, R.drawable.ic_settings, R.string.settings),
-                    ).forEach { (target, icon, label) ->
-                        NavigationBarItem(
-                            modifier = Modifier.tourFocus(if (target == Screen.SAVED) TourStep.LIBRARY else null),
-                            selected = screen == target,
-                            onClick = {
-                                if (target == Screen.SETTINGS && screen == target) settingsPage = null
-                                screen = target
-                            },
-                            icon = { Icon(painterResource(icon), null) },
-                            label = { Text(stringResource(label), fontSize = navSize, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        )
-                    }
-                }
+            if (bottom) GozetBottomBar(listOf(
+                BarItem(Screen.NEWS, R.drawable.ic_feed, R.string.nav_news),
+                BarItem(Screen.SEARCH, R.drawable.ic_search, R.string.search),
+                BarItem(Screen.SAVED, R.drawable.ic_save, R.string.nav_saved, TourStep.LIBRARY),
+                BarItem(Screen.SETTINGS, R.drawable.ic_settings, R.string.settings),
+            ), screen) { target ->
+                target as Screen
+                if (target == Screen.SETTINGS && screen == target) settingsPage = null
+                if (target == Screen.NEWS && screen == target) toTop++
+                screen = target
+            }
             }
         }
         }
@@ -1270,7 +1244,7 @@ internal fun BackButton(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (SortMode) -> Unit) {
+internal fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (SortMode) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
@@ -1295,123 +1269,54 @@ private fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (Sort
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun NewsScreen(
-    s: AppSettings, topic: Topic, actions: ArticleActions, onMenu: () -> Unit, onInbox: () -> Unit,
-    banner: @Composable () -> Unit = {},
+    s: AppSettings, topics: List<Topic>, topicId: String, onTopic: (String) -> Unit, actions: ArticleActions,
+    onInbox: () -> Unit, onEditTopics: () -> Unit, banner: @Composable () -> Unit = {},
+    onMenu: () -> Unit = {}, toTop: Int = 0, onTop: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val tabs = s.tabs()
-    // The page count follows the settings when countries are added or removed.
-    val tabCount = androidx.compose.runtime.rememberUpdatedState(tabs.size)
-    val pager = rememberPagerState(pageCount = { tabCount.value })
-    var returnToCountry by remember { mutableStateOf<Region?>(null) }
-    LaunchedEffect(tabs) {
-        returnToCountry?.let { region ->
-            pager.scrollToPage(tabs.indexOf(region).coerceAtLeast(0))
-            returnToCountry = null
-        }
-    }
     val scope = rememberCoroutineScope()
-    val personal = topic.id == ForYou.ID
-    @Composable fun FeedSort() {
-        SortMenu(s.sort) { mode ->
-            scope.launch { context.editApp { it.copy(sort = mode) } }
-        }
+    val home = Region.TURKIYE
+    // Pages are the categories now that countries are gone (shared design); swiping changes the category.
+    val count = androidx.compose.runtime.rememberUpdatedState(topics.size)
+    val start = topics.indexOfFirst { it.id == topicId }.coerceAtLeast(0)
+    val pager = rememberPagerState(initialPage = start, pageCount = { count.value })
+    LaunchedEffect(topicId, topics) {
+        val target = topics.indexOfFirst { it.id == topicId }
+        if (target >= 0 && target != pager.currentPage) pager.scrollToPage(target)
     }
+    LaunchedEffect(pager.settledPage, topics) { topics.getOrNull(pager.settledPage)?.let { if (it.id != topicId) onTopic(it.id) } }
+    val unread = inboxUnread()
     Scaffold(
         topBar = {
-            TopAppBar(
-                expandedHeight = if (personal) 96.dp else 64.dp,
-                title = {
-                    Column(Modifier.clickable(onClick = onMenu)) {
-                        Text(topicName(topic))
-                        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-                        val date = java.time.LocalDate.now()
-                        val today = remember(locale, date) {
-                            date.format(
-                                java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL)
-                                    .withLocale(locale),
-                            )
-                        }
-                        Text(today, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
-                navigationIcon = {
-                    IconButton(modifier = Modifier.tourFocus(TourStep.MENU), onClick = onMenu) { Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu)) }
-                },
-                actions = {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        IconButton(onClick = onInbox) {
-                            Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications))
-                        }
-                        // Personal has no country row. Keep both actions in the header.
-                        if (personal) FeedSort()
-                    }
-                },
-            )
+            FeedStrip(unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox,
+                menuModifier = Modifier.tourFocus(TourStep.MENU),
+                sort = { SortMenu(s.sort) { mode -> scope.launch { context.editApp { it.copy(sort = mode) } } } })
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             banner()
-            if (!personal) {
-                // Match the trailing inset of TopAppBar. Only the country chips scroll.
-                Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (topic.id == WORLD_TOPIC) {
-                        Box(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp)) {
-                            SwitchRow(stringResource(R.string.world_international), s.international) { selected ->
-                                scope.launch {
-                                    context.editApp { it.copy(international = selected) }
-                                    Refresh.now(context)
-                                }
-                            }
-                        }
-                    } else {
-                        val current = pager.currentPage.coerceIn(0, tabs.lastIndex)
-                        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            tabs.forEachIndexed { i, r ->
-                                val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-                                LaunchedEffect(current) { if (i == current) bring.bringIntoView() }
-                                FilterChip(selected = i == current, onClick = { scope.launch { pager.animateScrollToPage(i) } },
-                                    modifier = Modifier.padding(horizontal = 3.dp).bringIntoViewRequester(bring),
-                                    leadingIcon = { CountryMark(r) }, label = { Text(regionName(r)) })
-                            }
-                            val countryTour = LocalTour.current?.takeIf { it.step == TourStep.COUNTRY }
-                            var adding by remember { mutableStateOf(false) }
-                            fun closeCountries() { adding = false; countryTour?.advance?.invoke() }
-                            IconButton(modifier = Modifier.tourFocus(TourStep.COUNTRY), onClick = { adding = true }) {
-                                Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_country))
-                            }
-                            if (adding) FeedCountriesDialog(tabs, onDismiss = ::closeCountries) { selected ->
-                                closeCountries()
-                                if (selected != tabs) {
-                                    returnToCountry = tabs[current]
-                                    scope.launch { context.editApp { it.withFeedCountries(selected) } }
-                                }
-                            }
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0, key = { topics.getOrNull(it)?.id ?: it }) { page ->
+                val topic = topics[page.coerceIn(0, topics.lastIndex)]
+                val personal = topic.id == ForYou.ID
+                val onScrolled: (Boolean) -> Unit = {}
+                val warm = home.takeIf { page == pager.currentPage && !pager.isScrollInProgress }
+                // The name and date row under the line, scrolling with the stories (the featured card adds 4 of its own).
+                val gap: @Composable () -> Unit = { FeedNameRow(topicName(topic)) }
+                androidx.compose.runtime.CompositionLocalProvider(LocalToTop provides if (page == pager.currentPage) toTop else 0) {
+                when {
+                    personal -> FeedView(personalKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
+                        ForYou.build(context, s, show)
+                    }
+                    topic.id == WORLD_TOPIC -> key(worldKey(s)) {
+                        FeedView(worldKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
+                            Feeds.fetchTopic(home, topic, s.international, preview = show)
                         }
                     }
-                    FeedSort()
-                }
-            }
-            if (topic.id == WORLD_TOPIC) {
-                val edition = worldKey(s)
-                key(edition) {
-                    FeedView(edition, s, actions, warmFrom = s.home) { show ->
-                        Feeds.fetchTopic(Region.TURKIYE, topic, s.international, preview = show)
+                    else -> FeedView(feedKey(topic.id, home, listOf(home)), s, actions, warmFrom = warm, onScrolled = onScrolled,
+                        header = gap) { show ->
+                        if (topic.id == "TOP") Feeds.topWithOutlets(home, show) else Feeds.fetchTopic(home, topic, preview = show)
                     }
                 }
-                return@Column
-            }
-            if (personal) {
-                FeedView(personalKey(s), s, actions, warmFrom = s.home) { show ->
-                    ForYou.build(context, s, show)
-                }
-                return@Column
-            }
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0) { page ->
-                val r = tabs[page.coerceIn(0, tabs.lastIndex)]
-                FeedView(feedKey(topic.id, r, tabs), s, actions,
-                    warmFrom = r.takeIf { page == pager.currentPage && !pager.isScrollInProgress }) { show ->
-                    if (topic.id == "TOP") Feeds.topWithOutlets(r, show) else Feeds.fetchTopic(r, topic, preview = show)
                 }
             }
         }
@@ -1501,6 +1406,9 @@ private fun FeedView(
     warmFrom: Region? = null,
     /** Followed words: switched-off categories don't hide these stories. */
     followed: Boolean = false,
+    /** The date row that scrolls with the list, and whether the list has scrolled past 24 dp. */
+    header: (@Composable () -> Unit)? = null,
+    onScrolled: (Boolean) -> Unit = {},
     /** Loads the list; may show a first part early through its argument. */
     fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
 ) {
@@ -1689,7 +1597,7 @@ private fun FeedView(
                         key.startsWith(ForYou.ID + "|") -> R.string.no_personal
                         else -> R.string.no_news
                     }
-                    EmptyFeed(message, R.string.try_again) { force = true; reload++ }
+                    Column { header?.invoke(); EmptyFeed(message, R.string.try_again) { force = true; reload++ } }
                 }
                 else -> Column(Modifier.graphicsLayer {
                     translationY = (24.dp.toPx() + 16.sp.toPx()) * maxOf(space, pull.distanceFraction.coerceIn(0f, 1f))
@@ -1697,7 +1605,7 @@ private fun FeedView(
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
                     }
-                    ArticleList(list, s, actions, feed = key, sort = sort)
+                    ArticleList(list, s, actions, feed = key, sort = sort, header = header, onScrolled = onScrolled)
                 }
             }
         }
@@ -1707,7 +1615,7 @@ private fun FeedView(
 @Composable
 private fun ArticleList(
     list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true,
-    sort: SortMode = s.sort, feed: String = "",
+    sort: SortMode = s.sort, feed: String = "", header: (@Composable () -> Unit)? = null, onScrolled: (Boolean) -> Unit = {},
 ) {
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
@@ -1730,7 +1638,11 @@ private fun ArticleList(
         null, groups, sort, learned, learn,
     ) {
         if (groups != null) value = withContext(Dispatchers.Default) {
-            val sorted = sort.orderStories(groups)
+            // The featured story: most outlets in the last two hours, in Gündem and the categories (not Bana Özel,
+            // Son haberler, the newest-first order, an outlet's page or a search). Worked out when the list loads.
+            val feature = featureFirst && sort == SortMode.TOP && !singleOutlet && !feed.startsWith(ForYou.ID + "|") &&
+                !feed.startsWith("search|") && !feed.startsWith("track|") && feed.substringAfter('|').substringBefore('|') != LATEST
+            val sorted = sort.orderStories(groups).let { if (feature) Featured.first(it) else it }
             if (!learn) sorted to emptyList()
             else {
                 Interests.load(context)
@@ -1752,12 +1664,19 @@ private fun ArticleList(
     var showQuiet by remember(list) { mutableStateOf(false) }
     val listActions = remember(actions, stories, quiet, feed) { actions.withQueue(stories + quiet, feed) }
     val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
+    // The logo, a menu choice or Akış tapped again takes the list to its start.
+    val toTop = LocalToTop.current
+    LaunchedEffect(toTop) { if (toTop > 0) scroll.animateScrollToItem(0) }
     var lastSort by remember { mutableStateOf(sort) }
     LaunchedEffect(sort, guiding) {
         if (guiding || lastSort != sort) scroll.scrollToItem(0)
         lastSort = sort
     }
+    val past = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.roundToPx() }
+    val moved by remember(scroll) { derivedStateOf { scroll.firstVisibleItemIndex > 0 || scroll.firstVisibleItemScrollOffset > past } }
+    LaunchedEffect(moved) { onScrolled(moved) }
     LazyColumn(Modifier.fillMaxSize(), state = scroll) {
+        if (header != null) item(key = "header", contentType = "header") { header() }
         if (agenda && updates > 0) item {
             Text(stringResource(R.string.since_visit, updates), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
@@ -1792,28 +1711,33 @@ private fun ArticleList(
     }
 }
 
+/** Grows each time the shown feed should go back to its start. */
+internal val LocalToTop = androidx.compose.runtime.compositionLocalOf { 0 }
+
 /** Set once per visit by the app screen: stories newer than this are new to the reader. */
 private var newSince = 0L
 
 @Composable
-internal fun OutletLogo(article: Article, showImages: Boolean) {
+internal fun OutletLogo(article: Article, showImages: Boolean, size: androidx.compose.ui.unit.Dp = 16.dp, gap: androidx.compose.ui.unit.Dp = 5.dp) {
     if (article.source.isBlank()) return
     val icon = remember(article.site, article.link, showImages) {
         if (showImages) article.icon else ""
     }
     var failed by remember(icon) { mutableStateOf(false) }
-    Box(Modifier.padding(end = 5.dp).size(16.dp).clip(RoundedCornerShape(4.dp))
+    Box(Modifier.padding(end = gap).size(size).clip(RoundedCornerShape(4.dp))
         .background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
         if (icon.isNotEmpty() && !failed) {
             AsyncImage(model = icon, contentDescription = null, modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit, onError = { failed = true })
         } else {
             Text(article.source.trim().take(1), Modifier.clearAndSetSemantics { },
-                fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, fontWeight = FontWeight.Bold)
+                fontSize = (size.value * .62f).sp, lineHeight = (size.value * .75f).sp, maxLines = 1, fontWeight = FontWeight.Bold)
         }
     }
 }
 
+/** The shared design's story card (OLCULER.md, Haber kartı): one text block, the picture at its right and a strip with ⋮ above save. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ArticleRow(
     a: Article, featured: Boolean, read: Boolean, saved: Boolean, actions: ArticleActions, personalize: Boolean,
@@ -1823,7 +1747,6 @@ private fun ArticleRow(
     guide: Boolean = false,
     allowHeadline: Boolean = false,
 ) = Column(Modifier.fillMaxWidth()) {
-    var expanded by remember(a.link) { mutableStateOf(false) }
     var original by remember(a.link, a.title) { mutableStateOf(false) }
     val context = LocalContext.current
     val selected = if (allowHeadline && remember(a.title) { Gundem.vague(a.title) }) {
@@ -1837,160 +1760,267 @@ private fun ArticleRow(
     val compact = densityMode == 2
     var fullTitle by remember(a.link) { mutableStateOf(false) }
     var clipped by remember(a.link) { mutableStateOf(false) }
-    val image = if (showImages && !compact)
+    var lines by remember(a.link) { mutableStateOf(2) }
+    var menu by remember(a.link) { mutableStateOf(false) }
+    var sourcesSheet by remember(a.link) { mutableStateOf(false) }
+    val thumbnails = supportsStoryThumbnail()
+    val image = if (showImages && !compact && thumbnails)
         a.image.takeIf { it.isNotBlank() } ?: others.firstOrNull { it.image.isNotBlank() }?.image else null
-    Box(
-        Modifier.fillMaxWidth().clickable { actions.open(a, others) }
-            .padding(start = 16.dp),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 6.dp else 10.dp)
-            .heightIn(min = 96.dp).padding(end = 48.dp)) {
-            val title = if (original) a.title else selected?.takeIf { allowHeadline } ?: a.title
-            val line = if (compact) 20 else 23
-            val titleHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (4 * line).sp.toDp() }
-            Row(Modifier.fillMaxWidth().heightIn(min = titleHeight), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, modifier = Modifier.weight(1f),
-                    fontSize = (if (compact) 15 else 17).sp, lineHeight = line.sp,
-                    fontWeight = when {
-                        read -> FontWeight.Normal
-                        featured -> FontWeight.Bold
-                        else -> FontWeight.SemiBold
-                    },
-                    maxLines = if (fullTitle) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { if (!fullTitle) clipped = it.hasVisualOverflow },
-                    color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                if (image != null && supportsStoryThumbnail()) {
-                    AsyncImage(
-                        model = image, contentDescription = null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.padding(start = 12.dp).size(width = 78.dp, height = 66.dp)
-                            .clip(RoundedCornerShape(12.dp)),
-                    )
-                }
-            }
-            val updated = others.any { it.time > newSince && it.time > a.time && it.source != a.source } &&
-                newSince > 0 && a.time in 1..newSince
-            val updateText = if (updated) stringResource(R.string.coverage_update) else ""
-            val browse = actions.canBrowse(a)
-            val meta = remember(a.source, a.time, updateText, System.currentTimeMillis() / 60_000, androidx.compose.ui.platform.LocalConfiguration.current.locales) {
-                listOf(a.source, timeAgo(a.time), updateText).filter { it.isNotBlank() }.joinToString(" · ")
-            }
-            val sources = remember(others, a.source) {
-                others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct()
-            }
-            Row(Modifier.fillMaxWidth().heightIn(min = if (compact) 34.dp else 38.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                if (!read && newSince > 0 && a.time > newSince) {
-                    Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp))
-                        .background(Color(0xFFEB4E2D)))
-                }
-                val credit = if (selected != null && !original && allowHeadline) stringResource(R.string.selected_credit, meta) else meta
-                Box(Modifier.weight(1f)) {
-                    Row(Modifier.then(if (browse) Modifier.clickable(
-                        onClickLabel = stringResource(R.string.outlet_news, a.source)
-                    ) { actions.browse(a) } else Modifier).heightIn(min = if (compact) 34.dp else 38.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        OutletLogo(a, showImages)
-                        val accent = MaterialTheme.colorScheme.secondary
-                        val byline = remember(credit, a.source, browse, accent) {
-                            androidx.compose.ui.text.buildAnnotatedString {
-                                append(credit)
-                                val start = credit.indexOf(meta)
-                                if (browse && start >= 0) addStyle(androidx.compose.ui.text.SpanStyle(
-                                    fontWeight = FontWeight.Medium, color = accent), start, start + a.source.length)
-                            }
-                        }
-                        Text(byline, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            fontSize = 11.sp, lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                if (sources.isNotEmpty()) {
-                    Text(
-                        androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, sources.size, sources.size) + "  " + if (expanded) "▲" else "▼",
-                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.clickable { expanded = !expanded }.padding(start = 6.dp, top = 8.dp, bottom = 8.dp),
-                    )
-                }
-            }
-            AnimatedVisibility(visible = expanded) {
-                Column {
-                    others.forEach { o ->
-                        Column(
-                            Modifier.fillMaxWidth().clickable { actions.open(o, listOf(a) + others - o) }
-                                .padding(top = 8.dp),
-                        ) {
-                            Row(if (actions.canBrowse(o)) Modifier.clickable(
-                                onClickLabel = stringResource(R.string.outlet_news, o.source)
-                            ) { actions.browse(o) }.heightIn(min = 36.dp) else Modifier, verticalAlignment = Alignment.CenterVertically) {
-                                OutletLogo(o, showImages)
-                                Text(o.source,
-                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                            }
-                            Text(o.title, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-            }
-        }
-        val articleTour = LocalTour.current?.takeIf { guide }
-        // Only the article determines height. Share its full height (including the outer
-        // padding) between the actions, even at small font scales or in compact mode.
-        val iconSize = if (compact) 20.dp else 22.dp
-        Column(Modifier.matchParentSize(), horizontalAlignment = Alignment.End,
-            verticalArrangement = if (expanded || fullTitle) Arrangement.Top else Arrangement.Center) {
-            val slot = Modifier.weight(1f, fill = false)
-            Box(slot) {
-                var menu by remember(a.link) { mutableStateOf(false) }
-                var follow by remember(a.link) { mutableStateOf(false) }
-                fun finishMenu() {
-                    menu = false
-                    follow = false
-                }
-                if (follow) FollowDialog(a, ::finishMenu)
-                IconButton(onClick = { menu = true }) {
-                    Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more), Modifier.offset(y = 5.dp).size(iconSize + 2.dp))
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = ::finishMenu) {
-                    if (clipped || fullTitle) DropdownMenuItem(
-                        text = { Text(stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) },
-                        onClick = { menu = false; fullTitle = !fullTitle },
-                    )
-                    if (selected != null && allowHeadline) DropdownMenuItem(
-                        text = { Text(stringResource(if (original) R.string.selected_text else R.string.headline_ai)) },
-                        onClick = { menu = false; original = !original; fullTitle = true },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.follow_story)) },
-                        onClick = { menu = false; follow = true },
-                    )
-                    DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; actions.share(a) })
-                    if (personalize) {
-                        val reduced by Interests.less.collectAsState()
-                        val undo = remember(a.link) { heartId(a.link) } in reduced
-                        DropdownMenuItem(text = { Text(stringResource(if (undo) R.string.undo_less else R.string.less_like_this)) },
-                            onClick = { menu = false; actions.dislike(a, undo) })
-                    }
-                    if (actions.canBrowse(a)) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.hide_source, a.source)) },
-                            onClick = { menu = false; actions.mute(a.source) },
-                        )
-                    }
-                }
-            }
-            IconButton(modifier = slot.tourFocus(if (guide) TourStep.SAVE else null), onClick = {
-                if (articleTour?.step == TourStep.SAVE) {
-                    if (!saved) actions.toggleSave(a)
-                    articleTour.advance()
-                } else actions.toggleSave(a)
-            }) {
-                Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save),
-                    stringResource(if (saved) R.string.unsave_article else R.string.save_article), Modifier.size(iconSize + 5.dp))
-            }
-            if (personalize) ArticleHeart(a, slot.tourFocus(if (guide) TourStep.LIKE else null),
-                iconSize, iconOffset = (-5).dp, onGuidedLike = articleTour?.takeIf { it.step == TourStep.LIKE }?.advance)
+    val big = featured && image != null
+    val type = LocalGozetType.current
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.background.luminance() < .5f
+    val style = when {
+        big -> type.featured
+        featured -> type.featuredNoImage
+        else -> type.rowTitle
+    }
+    val titleColor = if (read) (if (dark) colors.outline else colors.onSurfaceVariant) else colors.onSurface
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val lineHeight = with(density) { style.lineHeight.toDp() }
+    val articleTour = LocalTour.current?.takeIf { guide }
+    val title = if (original) a.title else selected?.takeIf { allowHeadline } ?: a.title
+    val openMenu = { menu = true }
+    fun toggleSave() {
+        if (articleTour?.step == TourStep.SAVE) {
+            if (!saved) actions.toggleSave(a)
+            articleTour.advance()
+        } else actions.toggleSave(a)
+    }
+    val block: @Composable (Modifier) -> Unit = { m ->
+        Column(m) {
+            Text(title, style = style, color = titleColor,
+                maxLines = if (fullTitle) Int.MAX_VALUE else if (featured) 4 else 5, overflow = TextOverflow.Ellipsis,
+                onTextLayout = {
+                    lines = it.lineCount
+                    if (!fullTitle) clipped = it.hasVisualOverflow
+                })
+            Spacer(Modifier.height(6.dp))
+            CardSourceLine(a, others, read, showImages, allowHeadline && selected != null && !original, actions) { sourcesSheet = true }
         }
     }
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    // The text box starts 3 above the picture, so the picture's top meets the first line's capitals.
+    val textHeight = lineHeight * lines + 22.dp
+    val pictureHeight = (textHeight - 6.dp).coerceIn(64.dp, 80.dp)
+    val single = lines == 1 && !big
+    // The featured text block starts under the full-width picture (16 margins, 4 above, 12 below).
+    val bigTop = 4.dp + (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 32.dp) * (178f / 328f) + 12.dp
+    val anchorTop = 13.dp + if (single) 0.dp else 3.dp
+    val anchorHeight = if (image != null) pictureHeight else 64.dp
+    Box(Modifier.fillMaxWidth().combinedClickable(onLongClick = openMenu) { actions.open(a, others) }) {
+        // The two buttons sit at the picture's edges, or over the same span without one.
+        if (big) {
+            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp)) {
+                AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(328f / 178f).clip(RoundedCornerShape(16.dp)).alpha(if (read) .55f else 1f))
+                Spacer(Modifier.height(12.dp))
+                block(Modifier.fillMaxWidth().padding(end = 34.dp, bottom = 13.dp))
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 13.dp, bottom = 13.dp, end = 50.dp)
+                .heightIn(min = 64.dp), verticalAlignment = if (single) Alignment.CenterVertically else Alignment.Top) {
+                block(Modifier.weight(1f))
+                if (image != null) {
+                    Spacer(Modifier.width(14.dp))
+                    AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.padding(top = if (single) 0.dp else 3.dp).size(78.dp, pictureHeight)
+                            .clip(RoundedCornerShape(12.dp)).alpha(if (read) .55f else 1f))
+                }
+            }
+        }
+        // Touch: the row's height split in two, ⋮ above and save below, from the picture's edge to the screen's.
+        Column(Modifier.matchParentSize().padding(top = if (big) bigTop else 0.dp)) {
+            Row(Modifier.weight(1f)) {
+                Spacer(Modifier.weight(1f))
+                Column(Modifier.width(50.dp).fillMaxHeight()) {
+                    val more = stringResource(R.string.more)
+                    Box(Modifier.weight(1f).fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button,
+                        onClick = openMenu).semantics { contentDescription = more })
+                    val label = stringResource(if (saved) R.string.unsave_article else R.string.save_article)
+                    Box(Modifier.weight(1f).fillMaxWidth()
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { toggleSave() }
+                        .semantics { contentDescription = label })
+                }
+            }
+        }
+        // Drawn on top of the touch halves: 28 dp icons on one axis 24 from the right edge.
+        if (big) BigStrip(saved, bigTop + lineHeight / 2 - 14.dp, guide) else Box(Modifier.align(Alignment.TopEnd).padding(top = anchorTop, end = 11.dp)
+            .size(28.dp, anchorHeight).clearAndSetSemantics { }) {
+            Icon(painterResource(R.drawable.ic_more), null, Modifier.align(Alignment.TopCenter).offset(y = (-4.7).dp).size(28.dp),
+                tint = colors.onSurfaceVariant)
+            Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), null,
+                Modifier.align(Alignment.BottomCenter).offset(y = 3.5.dp).size(28.dp),
+                tint = if (saved) colors.secondary else colors.onSurfaceVariant)
+        }
+        // The tour's cutout goes round the drawn save icon, not the larger touch half.
+        if (!big && guide) Box(Modifier.align(Alignment.TopEnd).padding(top = anchorTop + anchorHeight - 28.dp + 3.5.dp - 8.dp, end = 3.dp)
+            .size(44.dp).tourFocus(TourStep.SAVE))
+    }
+    if (menu) CardMenu(a, personalize, clipped, fullTitle, selected != null && allowHeadline, original, actions,
+        onFullTitle = { fullTitle = !fullTitle },
+        onOriginal = { original = !original; fullTitle = true }) { menu = false }
+    if (sourcesSheet) SourcesSheet(a, others, showImages, actions) { sourcesSheet = false }
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant.copy(alpha = 0.5f))
+}
+
+/** The featured card's strip: ⋮ beside the title's first line, save one picture-row span (44,2) below it. */
+@Composable
+private fun BoxScope.BigStrip(saved: Boolean, dots: androidx.compose.ui.unit.Dp, guide: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.matchParentSize().clearAndSetSemantics { }) {
+        Icon(painterResource(R.drawable.ic_more), null, Modifier.align(Alignment.TopEnd).padding(top = dots, end = 11.dp).size(28.dp),
+            tint = colors.onSurfaceVariant)
+        Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), null,
+            Modifier.align(Alignment.TopEnd).padding(top = dots + 44.2.dp, end = 11.dp).size(28.dp),
+            tint = if (saved) colors.secondary else colors.onSurfaceVariant)
+        // The tour's cutout goes round the drawn save icon, not the larger touch half.
+        if (guide) Box(Modifier.align(Alignment.TopEnd).padding(top = dots + 44.2.dp - 8.dp, end = 3.dp).size(44.dp).tourFocus(TourStep.SAVE))
+    }
+}
+
+/** Logo 14, the outlet in the accent colour, then time and "+N kaynak" in grey. "+N kaynak" shortens first, then the name; the time never. */
+@Composable
+private fun CardSourceLine(
+    a: Article, others: List<Article>, read: Boolean, showImages: Boolean, aiTitle: Boolean, actions: ArticleActions, onSources: () -> Unit,
+) {
+    val type = LocalGozetType.current
+    val colors = MaterialTheme.colorScheme
+    val count = remember(others, a.source) { others.map { it.source }.filter { it.isNotBlank() && it != a.source }.distinct().size }
+    var short by remember(a.link) { mutableStateOf(false) }
+    val browse = actions.canBrowse(a)
+    val grey = colors.onSurfaceVariant
+    val time = cardTime(a.time)
+    val updated = others.any { it.time > newSince && it.time > a.time && it.source != a.source } && newSince > 0 && a.time in 1..newSince
+    val rest = listOfNotNull(time.takeIf { it.isNotBlank() }, if (updated) stringResource(R.string.coverage_update) else null,
+        if (aiTitle) stringResource(R.string.selected_credit, "").trimEnd(' ', '·') else null)
+    Row(Modifier.height(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!read && newSince > 0 && a.time > newSince) {
+            Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFEB4E2D)))
+        }
+        if (a.source.isNotBlank()) {
+            OutletLogo(a, showImages, size = 14.dp, gap = 6.dp)
+            val outletNews = stringResource(R.string.outlet_news, a.source)
+            Text(a.source, style = type.cardSource, color = colors.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                onTextLayout = { if (it.hasVisualOverflow && count > 0) short = true },
+                modifier = Modifier.weight(1f, fill = false).then(if (browse) Modifier.requiredHeight(32.dp)
+                    .clickable(onClickLabel = outletNews) { actions.browse(a) }.wrapContentHeight() else Modifier))
+        }
+        if (rest.isNotEmpty()) Text((if (a.source.isBlank()) "" else " · ") + rest.joinToString(" · "),
+            style = type.cardMeta, color = grey, maxLines = 1, softWrap = false)
+        if (count > 0) {
+            Text(" · ", style = type.cardMeta, color = grey, maxLines = 1, softWrap = false)
+            val spoken = androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, count, count)
+            Text(stringResource(if (short) R.string.more_sources_tiny else R.string.more_sources_short, count),
+                style = type.cardMeta, color = grey, maxLines = 1, softWrap = false,
+                modifier = Modifier.requiredHeight(32.dp).widthIn(min = 44.dp).clickable(role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onSources).semantics { contentDescription = spoken }.wrapContentHeight())
+        }
+    }
+}
+
+/** The card's short time: "12 dk", "1 sa", "3 g" (OLCULER.md, Kaynak satırı). */
+@Composable
+internal fun cardTime(t: Long): String {
+    if (t <= 0) return ""
+    val minutes = ((System.currentTimeMillis() - t) / 60_000).coerceAtLeast(0)
+    return when {
+        minutes < 1 -> stringResource(R.string.time_now)
+        minutes < 60 -> stringResource(R.string.time_min, minutes.toInt())
+        minutes < 24 * 60 -> stringResource(R.string.time_hour, (minutes / 60).toInt())
+        else -> stringResource(R.string.time_day, (minutes / (24 * 60)).toInt())
+    }
+}
+
+/** The ⋮ sheet, also opened by a long press: more, less, follow, share, hide the outlet, and the title choices. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CardMenu(
+    a: Article, personalize: Boolean, clipped: Boolean, fullTitle: Boolean, hasSelected: Boolean, original: Boolean,
+    actions: ArticleActions, onFullTitle: () -> Unit, onOriginal: () -> Unit, close: () -> Unit,
+) {
+    val context = LocalContext.current
+    var follow by remember { mutableStateOf(false) }
+    if (follow) { FollowDialog(a) { follow = false; close() }; return }
+    val state = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val id = remember(a.link) { heartId(a.link) }
+    val liked = id in Interests.liked.collectAsState().value
+    val reduced = id in Interests.less.collectAsState().value
+    val type = LocalGozetType.current
+    AppSheet(onDismissRequest = close, sheetState = state) {
+        Column(Modifier.padding(bottom = 16.dp)) {
+            // The story it acts on: picture, title, outlet.
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (a.image.isNotBlank()) {
+                    AsyncImage(model = a.image, contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
+                    Spacer(Modifier.width(12.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(a.title, style = type.rowTitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (a.source.isNotBlank()) Text(a.source, style = type.cardMeta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                }
+            }
+            HorizontalDivider(Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+            if (personalize) {
+                SheetRow(if (liked) R.drawable.ic_thumb_up_filled else R.drawable.ic_thumb_up, stringResource(R.string.card_more_like), on = liked) {
+                    Interests.rate(context, a, if (liked) null else Interests.Signal.LIKE); close()
+                }
+                SheetRow(if (reduced) R.drawable.ic_thumb_down_filled else R.drawable.ic_thumb_down, stringResource(R.string.card_less_like), on = reduced) {
+                    actions.dislike(a, reduced); close()
+                }
+            }
+            SheetRow(R.drawable.ic_tag, stringResource(R.string.follow_this_story), sub = stringResource(R.string.follow_sub)) { follow = true }
+            SheetRow(R.drawable.ic_share, stringResource(R.string.share)) { close(); actions.share(a) }
+            if (actions.canBrowse(a)) SheetRow(R.drawable.ic_visibility_off, stringResource(R.string.hide_source, a.source)) { close(); actions.mute(a.source) }
+            if (clipped || fullTitle) SheetRow(R.drawable.ic_subject, stringResource(if (fullTitle) R.string.shorten_title else R.string.full_title)) {
+                close(); onFullTitle()
+            }
+            if (hasSelected) SheetRow(R.drawable.ic_subject, stringResource(if (original) R.string.selected_text else R.string.headline_ai)) {
+                close(); onOriginal()
+            }
+        }
+    }
+}
+
+@Composable
+private fun SheetRow(icon: Int, label: String, sub: String? = null, on: Boolean = false, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = onClick).padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(icon), null, Modifier.size(24.dp), tint = if (on) colors.secondary else colors.onSurfaceVariant)
+        Spacer(Modifier.width(16.dp))
+        Column {
+            Text(label, style = LocalGozetType.current.sheetRow, color = if (on) colors.secondary else colors.onSurface)
+            if (sub != null) Text(sub, style = LocalGozetType.current.cardMeta, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+/** "+N kaynak": the outlets that wrote the same story, in a sheet. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SourcesSheet(a: Article, others: List<Article>, showImages: Boolean, actions: ArticleActions, close: () -> Unit) {
+    val state = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val type = LocalGozetType.current
+    val all = remember(a, others) { (listOf(a) + others).distinctBy { it.link } }
+    AppSheet(onDismissRequest = close, sheetState = state) {
+        Text(androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, all.size - 1, all.size - 1), style = type.sheetTitle,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.padding(bottom = 16.dp)) {
+            items(all.size) { i ->
+                val o = all[i]
+                Column(Modifier.fillMaxWidth().clickable { close(); actions.open(o, all - o) }.padding(horizontal = 24.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutletLogo(o, showImages, size = 14.dp, gap = 6.dp)
+                        Text(listOf(o.source, cardTime(o.time)).filter { it.isNotBlank() }.joinToString(" · "),
+                            style = type.cardSource, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(o.title, style = type.sheetRow, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -2035,7 +2065,7 @@ private fun PublisherRow(publisher: Publisher, showImages: Boolean, open: (Artic
 private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf("") }
-    var region by rememberSaveable { mutableStateOf(s.home) }
+    val region = Region.TURKIYE
     var window by rememberSaveable { mutableStateOf("") }
     var searchSort by rememberSaveable { mutableStateOf(SortMode.TOP) }
     val focusManager = LocalFocusManager.current
@@ -2065,66 +2095,87 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
     }
     Scaffold(
         topBar = {
-            TopAppBar(
-                navigationIcon = { BackButton(onBack) },
-                actions = {
+            // The G at the left, the search box (40 dp) beside it (shared design).
+            val colors = MaterialTheme.colorScheme
+            Column(Modifier.fillMaxWidth().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
+                Row(Modifier.fillMaxWidth().height(50.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GozetLogo(true)
+                    Spacer(Modifier.width(12.dp))
+                    Row(Modifier.weight(1f).height(40.dp).background(colors.surfaceContainer, RoundedCornerShape(14.dp)).padding(start = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+                        Spacer(Modifier.width(8.dp))
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            if (query.isEmpty()) Text(stringResource(R.string.search_news), style = LocalGozetType.current.settingRow,
+                                color = colors.onSurfaceVariant, maxLines = 1)
+                            androidx.compose.foundation.text.BasicTextField(
+                                value = query,
+                                onValueChange = {
+                                    query = it
+                                    if (it.trim() != submitted) submitted = ""
+                                },
+                                singleLine = true,
+                                textStyle = LocalGozetType.current.settingRow.copy(color = colors.onSurface),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.secondary),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(onSearch = { submit() }),
+                                modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
+                                    if (event.key != Key.Enter && event.key != Key.NumPadEnter) false
+                                    else {
+                                        if (event.type == KeyEventType.KeyUp) submit()
+                                        true
+                                    }
+                                },
+                            )
+                        }
+                        if (query.isNotEmpty()) IconButton(onClick = {
+                            query = ""
+                            submitted = ""
+                            focus.requestFocus()
+                            keyboard?.show()
+                        }) {
+                            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search), Modifier.size(18.dp))
+                        }
+                    }
                     SortMenu(searchSort, search = true) { mode ->
                         searchSort = mode
                         if (submitted.isNotEmpty()) focusManager.clearFocus()
                     }
-                },
-                title = {
-                    TextField(
-                        value = query,
-                        onValueChange = {
-                            query = it
-                            if (it.trim() != submitted) submitted = ""
-                        },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) IconButton(onClick = {
-                                query = ""
-                                submitted = ""
-                                focus.requestFocus()
-                                keyboard?.show()
-                            }) {
-                                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search))
-                            }
-                        },
-                        placeholder = { Text(stringResource(R.string.search_news)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { submit() }),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                        ),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
-                            if (event.key != Key.Enter && event.key != Key.NumPadEnter) false
-                            else {
-                                if (event.type == KeyEventType.KeyUp) submit()
-                                true
-                            }
-                        },
-                    )
-                },
-            )
+                }
+                HorizontalDivider(color = colors.outlineVariant)
+            }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(s.tabs()) { r ->
-                    FilterChip(selected = r == region, onClick = { region = r }, leadingIcon = { CountryMark(r) }, label = { Text(regionName(r)) })
-                }
-            }
             if (submitted.isNotEmpty() || window.isNotEmpty()) LazyRow(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(listOf("" to R.string.any_time, "1d" to R.string.past_day, "7d" to R.string.past_week)) { (w, label) ->
                     FilterChip(selected = w == window, onClick = { window = w }, label = { Text(stringResource(label)) })
+                }
+            }
+            // After a search: keep up with that word, in the same list as Ayarlar > Takip ettiğin kelimeler (as on iPhone).
+            // Nothing else of the search is kept.
+            if (submitted.isNotBlank()) {
+                val word = submitted.trim().take(60)
+                val followed = s.alertWords.any { Breaking.norm(it) == Breaking.norm(word) }
+                if (!followed) {
+                    val context = LocalContext.current
+                    val scope = rememberCoroutineScope()
+                    val done = stringResource(R.string.follow_done)
+                    val type = LocalGozetType.current
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.search_follow_prompt, word), Modifier.weight(1f), style = type.cardMeta.copy(fontSize = type.settingValue.fontSize),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        TextButton(onClick = {
+                            scope.launch {
+                                context.editApp { st -> if (st.alertWords.any { Breaking.norm(it) == Breaking.norm(word) }) st
+                                    else st.copy(alertWords = st.alertWords + word) }
+                                android.widget.Toast.makeText(context, done, android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }) { Text(stringResource(R.string.follow_button), style = type.chipSelected, color = MaterialTheme.colorScheme.secondary) }
+                    }
                 }
             }
             if (submitted.isBlank() && matches.isNotEmpty()) {
@@ -2184,19 +2235,13 @@ private fun TrackingScreen(s: AppSettings, actions: ArticleActions, onBack: () -
 @Composable
 private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.saved)) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = { ScreenHeader(stringResource(R.string.nav_saved)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            var daily by rememberSaveable { mutableStateOf(false) }
-            if (s.downloaded.isNotEmpty()) {
-                Row(Modifier.padding(horizontal = 16.dp)) {
-                    ChoiceChips(listOf(false, true), daily, { stringResource(if (it) R.string.daily_tab else R.string.saved) }, { daily = it })
-                }
-            }
-            val list = if (daily && s.downloaded.isNotEmpty()) s.downloaded.filter(s::shows) else s.saved
+            // One list, the last saved first (shared design): no tabs, no note.
+            val list = s.saved
             if (list.isEmpty()) EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
             else {
-                Text(stringResource(R.string.saved_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
                 ArticleList(list, s, remember(actions) { ArticleActions(actions.context, actions.scope, OpenMode.READER, actions.onRead, actions.onOutlet, onMuted = actions.onMuted) }, featureFirst = false, sort = SortMode.TOP)
             }
         }
@@ -2235,10 +2280,10 @@ private fun AppSettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (page == null) ScreenHeader(stringResource(R.string.settings)) { SettingsSearch(settingsTitles, onPageChange) }
+            else TopAppBar(
                 title = { Text(settingsTitles[page]?.let { stringResource(it) } ?: stringResource(R.string.settings)) },
                 navigationIcon = { BackButton { goBack() } },
-                actions = { if (page == null) SettingsSearch(settingsTitles, onPageChange) },
             )
         },
     ) { padding ->
@@ -2247,7 +2292,7 @@ private fun AppSettingsScreen(
                 .verticalScroll(key(page) { rememberScrollState() }).padding(horizontal = 16.dp)
         ) {
             run {
-                if (page == null) { Distribution.Prompt(s); SettingsMenu { onPageChange(it) } }
+                if (page == null) { Distribution.Prompt(s); SettingsMenu(s) { onPageChange(it) } }
                 if (page == "ACCOUNT") {
                     monetization?.ManagePlan()
                     AccountPage(onBack)
@@ -2262,7 +2307,6 @@ private fun AppSettingsScreen(
                             }
                         }
                     }
-                    CountrySettings(s) { edit(it) }
                     PreferenceGroup {
                         SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
                         PreferenceDivider()
@@ -2274,8 +2318,7 @@ private fun AppSettingsScreen(
                         }
                         PreferenceDivider()
                         AddOutlet(s) { line -> edit {
-                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line,
-                                regions = (it.regions + Region.valueOf(line.substringBefore('\t'))).distinct())
+                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line)
                         } }
                     }
                     if (s.customOutlets.isNotEmpty()) {
@@ -2313,12 +2356,20 @@ private fun AppSettingsScreen(
                         onToggle = { enabled -> edit { it.copy(personalize = enabled) } },
                         onSourcesChanged = { NewsCache.expirePersonal(context, s) })
                 }
+                if (page == "TEXT_SIZE") PreferenceGroup { AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } } }
+                if (page == "WORDS") {
+                    if (s.alertWords.isEmpty()) Hint(stringResource(R.string.tracking_empty))
+                    WordEditor(s.alertWords,
+                        onRemove = { w -> edit { it.copy(alertWords = it.alertWords - w) } },
+                        onAdd = { w -> edit { it.copy(alertWords = (it.alertWords + w).distinct()) } })
+                }
+                if (page == "MUTED_WORDS") WordEditor(s.mutedWords,
+                    onRemove = { w -> edit { it.copy(mutedWords = it.mutedWords - w) } },
+                    onAdd = { w -> edit { it.copy(mutedWords = (it.mutedWords + w).distinct()) } })
                 if (page == "READING") {
                     PreferenceGroup {
                         PreferenceChoice(stringResource(R.string.theme), AppThemeMode.entries, s.theme,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(theme = v) } }
-                        PreferenceDivider()
-                        AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } }
                         PreferenceDivider()
                         LayoutPreview(s)
                         DensityPicker(s) { v -> edit { it.copy(density = v) } }
@@ -2326,13 +2377,13 @@ private fun AppSettingsScreen(
                             edit { it.copy(showImages = v) }
                         }
                     }
+                }
+                if (page == "OPEN_WITH") {
                     PreferenceGroup {
                         PreferenceChoice(stringResource(R.string.open_with), OpenMode.entries, s.openMode,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(openMode = v) } }
-                        if (s.openMode != OpenMode.BROWSER) PreferenceDivider()
-                        if (s.openMode == OpenMode.READER) {
-                            SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
-                        } else if (s.openMode == OpenMode.IN_APP) {
+                        if (s.openMode == OpenMode.IN_APP) {
+                            PreferenceDivider()
                             SwitchRow(stringResource(R.string.ad_block), s.adBlock) { v -> edit { it.copy(adBlock = v) } }
                         }
                         PreferenceDivider()
@@ -2398,14 +2449,6 @@ private fun AppSettingsScreen(
                         onDispose { owner.lifecycle.removeObserver(obs) }
                     }
                     PreferenceGroup {
-                        SwitchRow(stringResource(R.string.offline_auto), s.offlineAuto) { v ->
-                            edit { it.copy(offlineAuto = v, downloaded = if (v) it.downloaded else emptyList()) }
-                        }
-                        if (s.offlineAuto) PreferenceLink(stringResource(R.string.download_time), timeLabel(s.offlineTime)) {
-                            TimePickerDialog(context, { _, h, min -> edit { it.copy(offlineTime = h * 60 + min) } },
-                                s.offlineTime / 60, s.offlineTime % 60, true).show()
-                        }
-                        PreferenceDivider()
                         SwitchRow(stringResource(R.string.background_toggle), unlimited) { enable ->
                             if (enable) edit { it.copy(batteryAskedAt = 0L) }
                             else runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
@@ -2433,13 +2476,14 @@ private fun AppSettingsScreen(
     }
 }
 
-/** Type a news site's address; Pulse finds its feed and adds it to a country's outlets. */
+/** Type a news site's address; Gözet finds its feed and adds it to the outlets. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var site by remember { mutableStateOf("") }
-    var region by remember { mutableStateOf(s.home) }
+    // Every outlet is added to Türkiye's list now that countries are gone.
+    val region = Region.TURKIYE
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
     val added = stringResource(R.string.outlet_added)
@@ -2452,25 +2496,11 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
         Text(stringResource(R.string.add_outlet), color = MaterialTheme.colorScheme.secondary)
     }
     if (!expanded) return
-    var choosing by remember { mutableStateOf(false) }
-    TextButton(enabled = !busy, onClick = { choosing = true }) {
-        CountryMark(region)
-        Text("  ${regionName(region)}  ▾")
-    }
-    if (choosing) AppAlertDialog(
-        onDismissRequest = { choosing = false },
-        title = { Text(stringResource(R.string.home_country)) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            ChoiceChips(COUNTRIES, region, { regionName(it) }, { region = it; choosing = false }, marker = { CountryMark(it) })
-        } },
-        confirmButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.cancel)) } },
-    )
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             enabled = !busy, value = site, onValueChange = {
                 val before = site.substringAfter("://").substringBefore('/')
                 site = it.take(160); note = null
-                if (before != site.substringAfter("://").substringBefore('/')) suggestedRegion(site)?.let { guess -> region = guess }
             },
             label = { Text(stringResource(R.string.outlet_site)) }, singleLine = true,
             modifier = Modifier.weight(1f),
@@ -2491,18 +2521,24 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     note?.let { Hint(it) }
 }
 
+// The groups and rows of the shared design (OLCULER.md, ayarlar drawing). Tema, Yazı boyutu and "Haberler nerede
+// açılsın?" each open their own part of the old Görünüm page.
 private val settingsGroups = listOf(
     R.string.group_feed to listOf(
-        "TOPICS" to R.string.set_topics,
+        "TOPICS" to R.string.topics,
         "OUTLETS" to R.string.set_outlets,
         "NOTIFICATIONS" to R.string.set_notifications,
+        "WORDS" to R.string.set_followed_words,
+        "MUTED_WORDS" to R.string.set_muted_words,
     ),
-    R.string.group_app to listOf(
-        "READING" to R.string.set_reading,
+    R.string.group_reading to listOf(
+        "READING" to R.string.theme,
+        "TEXT_SIZE" to R.string.text_size,
+        "OPEN_WITH" to R.string.open_with,
         "AUDIO" to R.string.set_audio,
-        "GENERAL" to R.string.set_general,
     ),
     R.string.group_account to listOf(
+        "GENERAL" to R.string.set_general,
         "ABOUT" to R.string.set_about,
         "FEEDBACK" to R.string.feedback_title,
     ),
@@ -2529,7 +2565,7 @@ internal fun Modifier.pageEntrance(route: Any?): Modifier {
 }
 
 @Composable
-private fun SettingsMenu(onOpen: (String) -> Unit) {
+private fun SettingsMenu(s: AppSettings, onOpen: (String) -> Unit) {
     val subscribed = isSubscribed()
     if (monetization != null && !subscribed) {
         Surface(
@@ -2550,11 +2586,11 @@ private fun SettingsMenu(onOpen: (String) -> Unit) {
     }
     AccountSummary { onOpen("ACCOUNT") }
     settingsGroups.forEach { (group, pages) ->
-        Text(stringResource(group), Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp),
-            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        Text(stringResource(group), Modifier.padding(start = 12.dp, top = 16.dp, bottom = 6.dp),
+            style = LocalGozetType.current.groupTitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val available = if (testDistribution || BuildConfig.FEEDBACK_DEPLOYMENT.isNotBlank()) pages
             else pages.filterNot { it.first == "FEEDBACK" }
-        SettingsRows(available, onOpen)
+        SettingsRows(available, settingValues(s), onOpen)
     }
 }
 
@@ -2564,8 +2600,8 @@ private fun AccountSummary(onOpen: () -> Unit) {
     val user by Account.user.collectAsState()
     val synced by Account.lastSync.collectAsState()
     val u = user
-    Surface(onClick = onOpen, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(onClick = onOpen, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
@@ -2574,7 +2610,8 @@ private fun AccountSummary(onOpen: () -> Unit) {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (u == null) {
-                    Text(stringResource(R.string.account_sign_in_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.account_sign_in_title), style = LocalGozetType.current.settingRow.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface)
                     Text(stringResource(R.string.account_sign_in_sub), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
@@ -2591,15 +2628,32 @@ private fun AccountSummary(onOpen: () -> Unit) {
     }
 }
 
+/** A row's value at the right ("9", "Açık", "Sistem") or under its name ("Gözet okuyucusu"). */
 @Composable
-private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Unit) {
-    Column(Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+private fun settingValues(s: AppSettings): Map<String, Pair<String, Boolean>> = buildMap {
+    put("TOPICS", s.topics.size.toString() to false)
+    put("NOTIFICATIONS", stringResource(if (s.breaking || s.digest || s.highlights) R.string.set_on else R.string.off) to false)
+    if (s.alertWords.isNotEmpty()) put("WORDS", s.alertWords.size.toString() to false)
+    if (s.mutedWords.isNotEmpty()) put("MUTED_WORDS", s.mutedWords.size.toString() to false)
+    put("READING", stringResource(s.theme.labelRes) to false)
+    put("TEXT_SIZE", stringResource(s.appTextSize.labelRes) to false)
+    put("OPEN_WITH", stringResource(s.openMode.labelRes) to true)
+}
+
+@Composable
+private fun SettingsRows(pages: List<Pair<String, Int>>, values: Map<String, Pair<String, Boolean>> = emptyMap(), onOpen: (String) -> Unit) {
+    val type = LocalGozetType.current
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.clip(RoundedCornerShape(18.dp)).background(colors.surfaceContainer)) {
         pages.forEachIndexed { index, (id, title) ->
             val icon = when (id) {
                 "TOPICS" -> R.drawable.ic_feed
                 "OUTLETS" -> R.drawable.ic_globe
                 "NOTIFICATIONS" -> R.drawable.ic_bell
+                "WORDS" -> R.drawable.ic_tag
+                "MUTED_WORDS" -> R.drawable.ic_visibility_off
                 "READING" -> R.drawable.ic_layout
+                "OPEN_WITH" -> R.drawable.ic_external
                 "AUDIO" -> R.drawable.ic_listen
                 "GENERAL" -> R.drawable.ic_settings
                 "ACCOUNT" -> R.drawable.ic_person
@@ -2607,15 +2661,22 @@ private fun SettingsRows(pages: List<Pair<String, Int>>, onOpen: (String) -> Uni
                 "FEEDBACK" -> R.drawable.ic_feedback
                 else -> null
             }
-            if (index > 0) HorizontalDivider(Modifier.padding(start = if (icon == null) 16.dp else 50.dp, end = 16.dp),
-                thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-            Row(Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = 50.dp)
-                .padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+            val aa = id == "TEXT_SIZE"
+            if (index > 0) HorizontalDivider(Modifier.padding(start = if (icon == null && !aa) 16.dp else 50.dp, end = 16.dp),
+                thickness = 0.5.dp, color = colors.outlineVariant)
+            val value = values[id]
+            Row(Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = 48.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+                else if (aa) Text("Aa", Modifier.width(20.dp).clearAndSetSemantics { }, style = type.settingValue.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.onSurfaceVariant, maxLines = 1, softWrap = false)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(title), style = type.settingRow, color = colors.onSurface)
+                    if (value != null && value.second) Text(value.first, style = type.cardMeta, color = colors.onSurfaceVariant)
+                }
+                if (value != null && !value.second) Text(value.first, style = type.settingValue, color = colors.onSurfaceVariant, maxLines = 1)
+                Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
             }
         }
     }

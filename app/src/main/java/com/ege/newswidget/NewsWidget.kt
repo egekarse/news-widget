@@ -76,13 +76,6 @@ private class Palette(
 private fun fixed(c: Long, a: Float = 1f) = ColorProvider(Color(c).copy(alpha = a))
 private fun dn(d: Long, n: Long, a: Float = 1f) = DayNight(Color(d).copy(alpha = a), Color(n).copy(alpha = a))
 
-/** Wallpaper background with the opacity steps of the settings slider (0, 10 … 90 %). */
-private val WALLPAPER_BG = intArrayOf(
-    R.color.widget_wp_bg_a0, R.color.widget_wp_bg_a10, R.color.widget_wp_bg_a20, R.color.widget_wp_bg_a30,
-    R.color.widget_wp_bg_a40, R.color.widget_wp_bg_a50, R.color.widget_wp_bg_a60, R.color.widget_wp_bg_a70,
-    R.color.widget_wp_bg_a80, R.color.widget_wp_bg_a90,
-)
-
 private fun palette(theme: WidgetTheme, opacity: Int): Palette {
     val a = opacity / 100f
     val ca = if (opacity >= 100) 1f else a.coerceAtLeast(0.35f)
@@ -90,13 +83,6 @@ private fun palette(theme: WidgetTheme, opacity: Int): Palette {
         Palette(fixed(bg, a), fixed(text), fixed(sub), fixed(accent), fixed(card, ca),
             if (light) R.drawable.kesit_wordmark_light else R.drawable.kesit_wordmark_dark)
     return when (theme) {
-        // Material You: colour resources that point at the wallpaper palette. They are resolved by the
-        // launcher, so the widget follows a new wallpaper without waiting for our next update.
-        WidgetTheme.WALLPAPER -> if (Build.VERSION.SDK_INT >= 31) Palette(
-            ColorProvider(if (opacity >= 100) R.color.widget_wp_bg else WALLPAPER_BG[(opacity / 10).coerceIn(0, 9)]),
-            ColorProvider(R.color.widget_wp_text), ColorProvider(R.color.widget_wp_sub),
-            ColorProvider(R.color.widget_wp_accent), ColorProvider(R.color.widget_wp_card),
-        ) else palette(WidgetTheme.SYSTEM, opacity)
         WidgetTheme.SYSTEM -> Palette(
             dn(0xFFFFFFFF, 0xFF111317, a), dn(0xFF111317, 0xFFF4F1EA), dn(0xFF56514B, 0xFFCAC4BD),
             dn(0xFFA23015, 0xFFFF997B), dn(0xFFF4F1EA, 0xFF23262B, ca),

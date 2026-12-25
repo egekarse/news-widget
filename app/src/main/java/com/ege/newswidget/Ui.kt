@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
@@ -68,16 +69,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
-private fun storedTextSize(): TextSize {
+private fun storedTextSize(): AppTextSize {
     val context = LocalContext.current
     val sizes = remember(context) { context.appStore.data.map { it.appTextSize() }.distinctUntilChanged() }
-    return sizes.collectAsState(initial = TextSize.NORMAL).value
+    return sizes.collectAsState(initial = AppTextSize.NORMAL).value
 }
 
 @Composable
 fun AppTheme(
     mode: AppThemeMode = AppThemeMode.WALLPAPER,
-    textSize: TextSize = storedTextSize(),
+    textSize: AppTextSize = storedTextSize(),
     content: @Composable () -> Unit,
 ) {
     val dark = when (mode) {
@@ -89,10 +90,11 @@ fun AppTheme(
     // Keep Android's text preference and the original dp scale for layout and touch targets.
     val system = LocalDensity.current
     val adjusted = remember(system, textSize) {
-        if (textSize == TextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
+        if (textSize == AppTextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
     }
-    CompositionLocalProvider(LocalDensity provides adjusted) {
-        MaterialTheme(colorScheme = scheme, content = content)
+    val type = GozetType(wideScreen())
+    CompositionLocalProvider(LocalDensity provides adjusted, LocalGozetType provides type) {
+        MaterialTheme(colorScheme = scheme, typography = type.material, content = content)
     }
 }
 
@@ -106,7 +108,9 @@ internal fun AppSheet(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState) {
+    // Sheets are on the page colour with text in the main colour (drawings).
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {
         CompositionLocalProvider(LocalDensity provides density) { content() }
     }
 }
@@ -379,14 +383,16 @@ internal fun kesitColors(dark: Boolean, black: Boolean = false): androidx.compos
     val page = if (black) Color.Black else tone(0xFFFFFEFA, 0xFF111317)
     val panel = tone(0xFFF4F1EA, 0xFF23262B)
     val accent = tone(0xFFA23015, 0xFFFF997B)
-    val selected = tone(0xFFFFE6DC, 0xFF47261F)
+    // Kil (Ege, Dec 25) in the light theme; on it text and icons take a darker tone, the accent is too light there.
+    val selected = tone(0xFFDDB08E, 0xFF47261F)
+    val onSelected = tone(0xFF6E1E0B, 0xFFFF997B)
     return (if (dark) darkColorScheme() else lightColorScheme()).copy(
         primary = ink, onPrimary = tone(0xFFFFFFFF, 0xFF111317),
-        primaryContainer = selected, onPrimaryContainer = accent, inversePrimary = page,
+        primaryContainer = selected, onPrimaryContainer = onSelected, inversePrimary = page,
         secondary = accent, onSecondary = page,
-        secondaryContainer = selected, onSecondaryContainer = accent,
+        secondaryContainer = selected, onSecondaryContainer = onSelected,
         tertiary = accent, onTertiary = page,
-        tertiaryContainer = selected, onTertiaryContainer = accent,
+        tertiaryContainer = selected, onTertiaryContainer = onSelected,
         background = page, onBackground = ink, surface = page, onSurface = ink,
         surfaceVariant = panel, onSurfaceVariant = tone(0xFF56514B, 0xFFCAC4BD),
         surfaceTint = Color.Transparent, inverseSurface = ink, inverseOnSurface = page,
@@ -397,4 +403,94 @@ internal fun kesitColors(dark: Boolean, black: Boolean = false): androidx.compos
         surfaceContainerHigh = tone(0xFFEEEAE3, 0xFF2B2E33),
         surfaceContainerHighest = tone(0xFFE7E3DC, 0xFF34373D),
     )
+}
+
+/** Gözet's mark, in the ink of the current theme. */
+@Composable
+internal fun GozetMark(modifier: Modifier = Modifier) {
+    val dark = MaterialTheme.colorScheme.background.let { (it.red + it.green + it.blue) / 3f < 0.5f }
+    androidx.compose.foundation.Image(painterResource(if (dark) R.drawable.ic_gozet_mark_dark else R.drawable.ic_gozet_mark_light), null, modifier)
+}
+
+private val Kiremit = androidx.compose.ui.graphics.Color(0xFFEB4E2D)
+
+/**
+ * Play's update offer as a sheet: Gözet's mark, a headline, one line, the main button across the sheet and a quiet
+ * "Daha sonra". [ready] is the downloaded update waiting for a restart, with no "Daha sonra".
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun UpdateSheet(ready: Boolean, onUpdate: () -> Unit, onLater: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    AppSheet(onDismissRequest = onLater, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp)) {
+            // Not Kil: the logo's orange would vanish on it (OLCULER.md), so the card colour.
+            Box(Modifier.size(56.dp).background(colors.surfaceContainer, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center) { GozetMark(Modifier.size(40.dp)) }
+            androidx.compose.foundation.layout.Spacer(Modifier.size(16.dp))
+            Text(androidx.compose.ui.res.stringResource(if (ready) R.string.update_ready_title else R.string.update_sheet_title),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+            // The restart needs no explanation (Ege): mark, headline, button.
+            if (!ready) {
+                androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
+                Text(androidx.compose.ui.res.stringResource(R.string.update_sheet_body),
+                    style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.size(if (ready) 24.dp else 28.dp))
+            androidx.compose.material3.Button(
+                onClick = onUpdate, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Kiremit, contentColor = androidx.compose.ui.graphics.Color.White),
+            ) {
+                Text(androidx.compose.ui.res.stringResource(if (ready) R.string.update_restart else R.string.update_now),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+            }
+            if (ready) androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
+            else TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                Text(androidx.compose.ui.res.stringResource(R.string.update_later), color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall)
+            }
+        }
+    }
+}
+
+/** While the update downloads: a thin Kiremit line along the top of the menu, over no story. */
+@Composable
+internal fun UpdateProgress(fraction: Float?, modifier: Modifier = Modifier) {
+    val track = MaterialTheme.colorScheme.outlineVariant
+    if (fraction == null) androidx.compose.material3.LinearProgressIndicator(modifier.fillMaxWidth().height(3.dp), color = Kiremit, trackColor = track)
+    else androidx.compose.material3.LinearProgressIndicator({ fraction }, modifier.fillMaxWidth().height(3.dp), color = Kiremit, trackColor = track,
+        drawStopIndicator = {})
+}
+
+/** A short notice that rises from the top of the menu, in the sheet's colour, with one quiet action. */
+@Composable
+internal fun QuietNotice(message: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    androidx.compose.material3.Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        color = colors.surfaceContainerLow, contentColor = colors.onSurface,
+    ) {
+        Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(message, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onAction) { Text(action, color = colors.secondary, style = MaterialTheme.typography.titleSmall) }
+        }
+    }
+}
+
+/** Debug builds only: shows one notice state over the feed for screenshots (notice_preview extra). */
+internal object NoticePreview {
+    val state = androidx.compose.runtime.mutableStateOf<String?>(null)
+
+    @Composable
+    fun Show(modifier: Modifier) {
+        when (state.value) {
+            "available" -> UpdateSheet(false, {}, {})
+            "ready" -> UpdateSheet(true, {}, {})
+            "downloading" -> androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) { UpdateProgress(0.42f, modifier) }
+            "muted" -> androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) {
+                QuietNotice(androidx.compose.ui.res.stringResource(R.string.muted_notice), androidx.compose.ui.res.stringResource(R.string.settings), {}, modifier)
+            }
+        }
+    }
 }

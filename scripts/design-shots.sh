@@ -1,0 +1,169 @@
+#!/bin/bash
+# Real screens of the shared design at 360 dp (Ege's phone's width), light and dark, with the sample stories, for
+# comparing with the drawings in gozet/ortak-tasarim. Also the feed at 411 dp.
+PKG=com.ege.newswidget
+mkdir -p shots
+tap_text() {
+  python3 - "$1" <<'PY'
+import re, subprocess, sys, time, xml.etree.ElementTree as ET
+label = re.compile(sys.argv[1], re.IGNORECASE)
+# Parse actual XML: a headline can contain '>' and some nodes have no text attribute.
+for attempt in range(3):
+    if attempt:
+        time.sleep(1)
+    try:
+        subprocess.run(['adb', 'shell', 'rm', '-f', '/sdcard/ui.xml'], check=True, timeout=10)
+        subprocess.run(['adb', 'shell', 'uiautomator', 'dump', '/sdcard/ui.xml'],
+                       check=True, timeout=20, stdout=subprocess.DEVNULL)
+        root = ET.fromstring(subprocess.check_output(['adb', 'exec-out', 'cat', '/sdcard/ui.xml'], timeout=10))
+    except (ET.ParseError, subprocess.SubprocessError) as exc:
+        print('Could not read Android UI:', exc, file=sys.stderr)
+        continue
+    for node in root.iter('node'):
+        text = node.get('text', '')
+        desc = node.get('content-desc', '')
+        if not (label.fullmatch(text) or label.fullmatch(desc)):
+            continue
+        box = re.fullmatch(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', node.get('bounds', ''))
+        if not box:
+            continue
+        x1, y1, x2, y2 = map(int, box.groups())
+        if x2 <= x1 or y2 <= y1:
+            continue
+        subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)],
+                       check=True, timeout=10)
+        print('tapped', text or desc)
+        sys.exit(0)
+    break
+sys.exit(1)
+PY
+}
+shot() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell cmd statusbar collapse; sleep 1; timeout 40 adb exec-out screencap -p > "shots/$1.png"; }
+start() { adb shell am force-stop $PKG; timeout 60 adb shell am start -W -n $PKG/.MainActivity "$@" >/dev/null; sleep 12; }
+timeout 120 adb install -r gozet.apk || exit 1
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941 >/dev/null
+nav() { adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.$1; sleep 15
+  adb shell wm density 481; sleep 3; adb shell wm density 480; sleep 5; adb shell dumpsys window | grep -m3 -i "navigationBar\|tappable" || true; }
+# A fresh app for each set, so a story opened in one set doesn't show as read in the next.
+setup() {
+  adb shell pm clear $PKG >/dev/null
+  adb shell cmd locale set-app-locales $PKG --locales tr-TR
+  adb shell run-as $PKG mkdir -p no_backup
+  adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+  start --ez skip_welcome true; sleep 15
+  start --ez skip_welcome true; sleep 5   # once more: the first open after a clear can miss it
+  # Stories open in Gözet's reader (so the story shot comes from the feed, with its other outlets) and two words are
+  # followed for Bana Özel, as in the drawings.
+  adb shell am force-stop $PKG
+  F=files/datastore/app.preferences_pb
+  for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py read app.pb > /dev/null && break; sleep 3; done
+  python3 scripts/prefs.py write app.pb '{"open_mode": "READER", "open_mode_v2": true, "alert_words": "Hızlı tren\nGüneş paneli"}'
+  adb push app.pb /data/local/tmp/app.pb >/dev/null
+  adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
+}
+screens() { # suffix
+  setup
+  start; sleep 10; shot "akis-$1"
+  adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "kaymis-$1"
+  start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
+  start; tap_text "Daha fazla|Diğer" && { sleep 3; shot "satirmenu-$1"; }
+  start; tap_text "[0-9]+ kaynak daha" && { sleep 3; shot "kaynaklar-$1"; }
+  start; for i in 1 2 3; do tap_text "Kaydet"; sleep 2; done   # a few saved stories for Kayıtlar
+  start --es screen saved; shot "kayitlar-$1"
+  start --es screen settings; shot "ayarlar-$1"
+  start --es screen search; shot "ara-$1"
+  adb shell input keyevent 111; sleep 2; shot "ara-klavyesiz-$1"   # keyboard closed
+  start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
+  { tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; } && { sleep 3; shot "kaynakekle-$1"; }
+  adb shell am force-stop $PKG
+  start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"
+  sleep 10; shot "haber-$1"
+  tap_text "Okuma ayarları|Okuyucu ayarları|Aa" && { sleep 3; shot "aa-$1"; }
+}
+adb shell wm size 1080x2361; adb shell wm density 480
+nav gestural
+if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widget, light and dark
+  for m in acik koyu; do
+    [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
+    setup; adb shell am force-stop $PKG; adb shell input keyevent 3; sleep 2
+    timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 8
+    shot "widget-sor-$m"
+    tap_text "add to home screen|ana ekrana ekle|add|ekle" || { adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml > "shots/widget-ui-$m.xml"; }
+    sleep 4
+    adb shell input keyevent 3; sleep 45; shot "widget-$m"
+  done
+  ls -la shots; exit 0
+fi
+if git log -1 --pretty=%B | grep -q '\[serit\]'; then   # only the feed strip and the menu
+  serit() {   # suffix
+    setup
+    # A long-named category for the G case (Savunma sanayii) after the defaults.
+    adb shell am force-stop $PKG
+    for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat files/datastore/app.preferences_pb > app.pb; python3 scripts/prefs.py read app.pb > /dev/null && break; sleep 3; done
+    T=$(python3 -c "import json,sys; sys.path.insert(0,'scripts'); import prefs; t=prefs.read('app.pb').get('topics') or 'TOP\\nLATEST\\nWORLD\\ns:economy\\nBUSINESS\\nTECHNOLOGY\\nSCIENCE\\nHEALTH\\nSPORTS\\nENTERTAINMENT'; print(json.dumps({'topics': t + '\\ns:defense'}))")
+    python3 scripts/prefs.py write app.pb "$T"; adb push app.pb /data/local/tmp/app.pb >/dev/null
+    adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > files/datastore/app.preferences_pb'"
+    start; sleep 10; shot "akis-$1"
+    tap_text "Menü" && { sleep 2; shot "menu-$1"; }
+    tap_text "Dünya"; sleep 6; shot "kisa-$1"
+    start; tap_text "Menü"; sleep 2; tap_text "Son haberler"; sleep 6; shot "orta-$1"
+    start; tap_text "Menü"; sleep 2; adb shell input swipe 300 1900 300 700 300; sleep 1; tap_text "Savunma sanayii"; sleep 6; shot "uzun-$1"
+    start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
+    adb shell input swipe 540 1700 540 1000 400; sleep 2; shot "kaymis-$1"   # the name row scrolls away, the strip stays
+    start; tap_text "Sırala" && { sleep 2; shot "sirala-$1"; }
+  }
+  adb shell cmd uimode night no; serit acik
+  # Bana Özel with nothing followed.
+  adb shell am force-stop $PKG
+  adb exec-out run-as $PKG cat files/datastore/app.preferences_pb > app.pb
+  python3 scripts/prefs.py write app.pb '{"alert_words": ""}'; adb push app.pb /data/local/tmp/app.pb >/dev/null
+  adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > files/datastore/app.preferences_pb'"
+  start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 10; shot "banaozel-takipsiz-acik"
+  # Ara: follow a searched word, then search it again in other case: the row is gone and the word is there once.
+  start --es screen search; sleep 2; adb shell input text "deprem"; adb shell input keyevent 66; sleep 8; adb shell input keyevent 111; sleep 2
+  shot ara-sonuc-acik
+  tap_text "Takip et"; sleep 3; shot ara-takip-acik
+  start --es screen search; sleep 2; adb shell input text "Deprem"; adb shell input keyevent 66; sleep 8; adb shell input keyevent 111; sleep 2
+  shot ara-tekrar-acik
+  adb shell am force-stop $PKG
+  adb exec-out run-as $PKG cat files/datastore/app.preferences_pb > app.pb; python3 scripts/prefs.py read app.pb | grep alert_words > shots/ara-takip.txt
+  start --es screen settings; sleep 3; shot ayarlar-takip-acik
+  start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 10; shot banaozel-deprem-acik
+  adb shell cmd uimode night yes; serit koyu
+  nav threebutton; adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
+  tap_text "Menü" && { sleep 2; shot menu-ucdugme-acik; }
+  nav gestural
+  ls -la shots; exit 0
+fi
+if git log -1 --pretty=%B | grep -q '\[klavye\]'; then   # only the keyboard screens
+  for m in acik koyu; do
+    [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
+    setup; start --es screen search; shot "ara-$m"; adb shell input keyevent 111; sleep 2; shot "ara-klavyesiz-$m"
+    start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
+    { tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; } && { sleep 3; shot "kaynakekle-$m"; }
+  done
+  nav threebutton; adb shell cmd uimode night no; setup
+  start --es screen search; shot ara-ucdugme-acik
+  start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
+  { tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; } && { sleep 3; shot kaynakekle-ucdugme-acik; }
+  ls -la shots; exit 0
+fi
+adb shell cmd uimode night no; screens acik
+adb shell cmd uimode night yes; screens koyu
+# Three-button navigation: the bar stays above the buttons (OLCULER.md). The density nudge makes apps take the new insets.
+nav threebutton
+adb shell cmd uimode night no; setup; start; sleep 10; shot akis-ucdugme-acik
+start --es screen search; shot ara-ucdugme-acik
+start --es screen settings; tap_text "Kaynaklar"; sleep 3; adb shell input swipe 540 1800 540 600 300; sleep 1
+{ tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; } && { sleep 3; shot kaynakekle-ucdugme-acik; }
+adb shell am force-stop $PKG
+start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"
+sleep 10; shot haber-ucdugme-acik
+nav gestural
+adb shell wm size reset; adb shell wm density reset
+adb shell cmd uimode night no; start; sleep 10; shot akis-411-acik
+ls -la shots

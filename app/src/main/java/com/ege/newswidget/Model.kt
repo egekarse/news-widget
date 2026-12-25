@@ -25,7 +25,7 @@ enum class Region(
     AUSTRIA(R.string.region_austria, "de", "AT", "AT:de", "de"),
     BELGIUM(R.string.region_belgium, "nl", "BE", "BE:nl", "nl"),
     SWEDEN(R.string.region_sweden, "sv", "SE", "SE:sv", "sv"),
-    /** Google News has no edition for Northern Cyprus: Turkish-language news about it, and its own papers. */
+    /** A country choice before the shared design; now the addable KKTC category ([KKTC_TOPIC]). */
     KKTC(R.string.region_kktc, "tr", "TR", "TR:tr", "tr"),
 }
 
@@ -48,6 +48,7 @@ private fun q(en: String, tr: String, es: String, de: String, fr: String, it: St
 val COUNTRIES = Region.entries.filterNot { it == Region.WORLD }
 const val WORLD_TOPIC = "WORLD"
 const val LATEST = "LATEST"
+const val KKTC_TOPIC = "s:kktc"
 
 val PRESET_TOPICS = listOf(
     Topic(ForYou.ID, R.string.topic_foryou),
@@ -73,6 +74,8 @@ val PRESET_TOPICS = listOf(
     Topic("s:cars", R.string.topic_cars, queries = q("cars", "otomobil", "coches", "Autos", "automobile", "auto")),
     Topic("s:startups", R.string.topic_startups, queries = mapOf("tr" to "Girişimler", "en" to "Startups")),
     Topic("s:energy", R.string.topic_energy, queries = mapOf("tr" to "Enerji", "en" to "Energy")),
+    // Northern Cyprus has no Google edition: Turkish-language news about it, with its own papers (TRADE_FEEDS).
+    Topic(KKTC_TOPIC, R.string.region_kktc, queries = mapOf("tr" to "(KKTC OR Lefkoşa OR \"Kıbrıs Türk\")", "en" to "\"Northern Cyprus\"")),
     Topic("s:defense", R.string.topic_defense, queries = mapOf("tr" to "Savunma sanayii", "en" to "Defence industry")),
     Topic("s:logistics", R.string.topic_logistics, queries = mapOf("tr" to "Lojistik", "en" to "Logistics")),
     Topic("s:marketing", R.string.topic_marketing, queries = mapOf("tr" to "Pazarlama", "en" to "Marketing")),
@@ -148,7 +151,6 @@ enum class WidgetLayout(val labelRes: Int) {
 }
 
 enum class WidgetTheme(val labelRes: Int, val swatch: Long?) {
-    WALLPAPER(R.string.theme_wallpaper, null),
     SYSTEM(R.string.theme_system, 0xFF9AA0A6),
     LIGHT(R.string.theme_light, 0xFFFFFFFF),
     DARK(R.string.theme_dark, 0xFF202124),
@@ -157,6 +159,12 @@ enum class WidgetTheme(val labelRes: Int, val swatch: Long?) {
     MIDNIGHT(R.string.theme_midnight, 0xFF0E1A2B),
     FOREST(R.string.theme_forest, 0xFF14241C),
     ROSE(R.string.theme_rose, 0xFFFFE0E7),
+}
+
+/** The app's own text size (app_text_size_v2); the widget keeps [TextSize]. */
+enum class AppTextSize(val labelRes: Int, val scale: Float) {
+    SMALL(R.string.size_small, 0.88f), NORMAL(R.string.size_normal, 1f),
+    LARGE(R.string.size_large, 1.15f), HUGE(R.string.size_huge, 1.3f), MAX(R.string.size_max, 1.47f),
 }
 
 enum class TextSize(val labelRes: Int, val scale: Float) {
@@ -171,7 +179,9 @@ data class WidgetSettings(
     val regions: List<Region> = listOf(Region.TURKIYE),
     val count: Int = 5,
     val layout: WidgetLayout = WidgetLayout.LIST,
-    val theme: WidgetTheme = WidgetTheme.WALLPAPER,
+    // The wallpaper colours are gone (Ege, Dec 25): a stored WALLPAPER no longer matches and reads as SYSTEM, our own
+    // colours following the phone's light or dark setting, with the person's opacity kept.
+    val theme: WidgetTheme = WidgetTheme.SYSTEM,
     val textSize: TextSize = TextSize.NORMAL,
     val opacity: Int = 100,
     val showHeader: Boolean = true,
@@ -221,7 +231,8 @@ fun Preferences.widgetSettings(): WidgetSettings {
             Region.WORLD in previous && WORLD_TOPIC !in topics -> topics + WORLD_TOPIC
             else -> topics
         },
-        regions = previous.filterNot { it == Region.WORLD }.ifEmpty { d.regions },
+        // No countries any more: a widget that showed another country shows Türkiye; the old choice stays stored.
+        regions = d.regions,
         count = this[Keys.count] ?: d.count,
         layout = enumOr(this[Keys.layout], d.layout),
         theme = enumOr(this[Keys.theme], d.theme),
@@ -237,10 +248,11 @@ fun Preferences.widgetSettings(): WidgetSettings {
 
 fun MutablePreferences.put(s: WidgetSettings) {
     this[Keys.topics] = s.topics.joinToString("\n")
-    this[Keys.regions] = s.regions.joinToString(",") { it.name }
     this[Keys.count] = s.count
     this[Keys.layout] = s.layout.name
     this[Keys.theme] = s.theme.name
+    // The widget's own, local list: Türkiye now, so a legacy World choice is not read again.
+    this[Keys.regions] = s.regions.joinToString(",") { it.name }
     this[Keys.textSize] = s.textSize.name
     this[Keys.opacity] = s.opacity
     this[Keys.showHeader] = s.showHeader

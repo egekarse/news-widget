@@ -35,7 +35,7 @@ object Account {
     val lastSync = MutableStateFlow(0L)
 
     /** Settings that belong to this phone only, so they don't travel. */
-    private val LOCAL_ONLY = setOf("app_text_size", "speaker", "alerts_from", "onboarded", "downloaded_daily", "read", "notified", "alert_times", "highlight_times", "battery_asked_at", "update_asked_for", "update_asked_at", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
+    private val LOCAL_ONLY = setOf("app_text_size", "app_text_size_v2", "reader_scale_v2", "speaker", "alerts_from", "onboarded", "downloaded_daily", "read", "notified", "alert_times", "highlight_times", "battery_asked_at", "update_asked_for", "update_asked_at", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
     internal fun canSync(key: String) = key !in LOCAL_ONLY && key in settingTypes
 
     private fun auth() = FirebaseAuth.getInstance()
@@ -284,7 +284,15 @@ object Account {
 
     private suspend fun upload(ctx: Context, uid: String, state: android.content.SharedPreferences) {
         val prefs = ctx.appStore.data.first().asMap()
+        // Settings this version no longer reads (countries, line spacing, daily download) stay in the account as they
+        // were, so a second phone on an older version keeps them: start from what the account holds.
+        val held = state.getString("remote_$uid", null) ?: runCatching {
+            doc(uid).get(com.google.firebase.firestore.Source.SERVER).await().getString("settings")
+        }.getOrNull()
         val settings = JSONObject()
+        held?.let { raw -> runCatching { JSONObject(raw) }.getOrNull() }?.let { old ->
+            old.keys().forEach { k -> if (!canSync(k)) settings.put(k, old.get(k)) }
+        }
         prefs.forEach { (k, v) ->
             if (!canSync(k.name)) return@forEach
             val tag = settingTypes.getValue(k.name)
@@ -301,7 +309,7 @@ object Account {
             SetOptions.merge(),
         ).await()
         if (auth().currentUser?.uid == uid) lastSync.value = now
-        state.edit().putInt("uploaded_$uid", fingerprint).apply()
+        state.edit().putInt("uploaded_$uid", fingerprint).putString("remote_$uid", settings.toString()).apply()
     }
 
     /** Puts the user's saved settings on this phone. False if there's nothing saved yet. */
@@ -310,6 +318,7 @@ object Account {
         check(auth().currentUser?.uid == uid)
         val raw = snap.getString("settings") ?: return false
         val settings = JSONObject(raw)
+        ctx.getSharedPreferences("account_sync", Context.MODE_PRIVATE).edit().putString("remote_$uid", raw).apply()
         ctx.appStore.edit { p ->
             check(auth().currentUser?.uid == uid)
             settings.keys().forEach { k ->

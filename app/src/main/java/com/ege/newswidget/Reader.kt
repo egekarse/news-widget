@@ -1,9 +1,22 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -260,14 +273,14 @@ object ArticleText {
         val url = listOf("src", "data-src", "data-lazy-src", "data-original")
             .map { e.absUrl(it).ifBlank { e.attr(it) } }
             .firstOrNull { it.startsWith("https://") } ?: return null
-        if (url.contains(Regex("\\.(svg|gif|ico)(\\?|$)", RegexOption.IGNORE_CASE))) return null
+        if (url.contains(turkishRegex("\\.(svg|gif|ico)(\\?|$)"))) return null
         if (JUNK_IMG.containsMatchIn(url.substringAfter("://").substringAfter('/'))) return null
         // Logos, icons, author photos and share or follow buttons, by their own or their wrappers' names.
         var p: org.jsoup.nodes.Element? = e
         repeat(4) {
             val el = p ?: return@repeat
             if (JUNK_IMG.containsMatchIn(el.className() + " " + el.id() + " " + el.attr("alt") + " " + el.attr("title"))) return null
-            if (el.tagName() == "a" && el.absUrl("href").let { h -> h.isNotBlank() && Regex("google\\.com|news\\.google|twitter|x\\.com|facebook|instagram|whatsapp|t\\.me|linkedin|/yazar|/author", RegexOption.IGNORE_CASE).containsMatchIn(h) }) return null
+            if (el.tagName() == "a" && el.absUrl("href").let { h -> h.isNotBlank() && turkishRegex("google\\.com|news\\.google|twitter|x\\.com|facebook|instagram|whatsapp|t\\.me|linkedin|/yazar|/author").containsMatchIn(h) }) return null
             p = el.parent()
         }
         val w = e.attr("width").toIntOrNull()
@@ -281,19 +294,15 @@ object ArticleText {
     private fun norm(t: String) = t.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
     /** Pictures that aren't part of the story. */
-    private val JUNK_IMG = Regex(
+    private val JUNK_IMG = turkishRegex(
         "logo|icon|ikon|avatar|author|yazar|profil|badge|rozet|sprite|emoji|button|btn|follow|takip|share|paylas|social|" +
-            "google|gnews|placeholder|pixel|1x1|spacer|loading|banner|reklam|\\bads?\\b|app-?store|play-?store",
-        RegexOption.IGNORE_CASE,
-    )
+            "google|gnews|placeholder|pixel|1x1|spacer|loading|banner|reklam|\\bads?\\b|app-?store|play-?store")
 
     /** Lists of other stories, share bars, tags and the like, by their usual names (also Turkish ones). */
-    private val JUNK = Regex(
+    private val JUNK = turkishRegex(
         "related|recommend|most-?read|popular|trending|\\btags?\\b|share|social|newsletter|comment|breadcrumb|promo|" +
             "outbrain|taboola|sponsor|sidebar|more-news|read-?also|also-?read|ilgili|diger-?haber|cok-?okunan|okunan|etiket|" +
-            "haber-?listesi|news-?list|son-?dakika-?list|gallery-?list|video-?list",
-        RegexOption.IGNORE_CASE,
-    )
+            "haber-?listesi|news-?list|son-?dakika-?list|gallery-?list|video-?list")
 
     /** How much of an element's text is links: lists of headlines are mostly links. */
     private fun linkShare(e: org.jsoup.nodes.Element): Double {
@@ -368,7 +377,7 @@ internal fun ReaderAppearance(theme: ReaderTheme, content: @Composable () -> Uni
 fun ReaderScreen(
     article: Article, alternatives: List<Article>, s: AppSettings, saved: Boolean,
     onBack: () -> Unit, onOpenSite: (Article) -> Unit, onShare: (Article) -> Unit, onSave: (Article) -> Unit,
-    next: Article? = null, onNext: () -> Unit = {},
+    next: Article? = null, onNext: () -> Unit = {}, onHideSource: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -378,7 +387,8 @@ fun ReaderScreen(
         Briefing.state.map { it?.link == article.link && Briefing.kind == Briefing.Kind.ARTICLE }.distinctUntilChanged()
     }.collectAsState(initial = Briefing.isReading(article.link))
     var sheet by remember { mutableStateOf(false) }
-    var readingMode by androidx.compose.runtime.saveable.rememberSaveable(article.link, s.readingDefault) { mutableStateOf(s.readingDefault) }
+    // Reading mode (no pictures) is one switch in Aa and stays on for the next stories (shared design).
+    val readingMode = s.readingDefault
     LaunchedEffect(article.link) {
         // A deterministic slow page for the emulator's loading-state screenshot only.
         if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) delay(9_000)
@@ -417,8 +427,9 @@ fun ReaderScreen(
     val bg = MaterialTheme.colorScheme.background
     val fg = MaterialTheme.colorScheme.onBackground
     val family = if (s.readerFont == ReaderFont.SERIF) FontFamily.Serif else FontFamily.SansSerif
-    val size = 18f * s.readerScale / 100f
-    val spacing = s.readerSpacing.factor
+    val type = LocalGozetType.current
+    val size = type.storyBodySize * s.readerScale / 100f
+    val spacing = type.storyBodyLine
     val body = TextStyle(fontSize = size.sp, lineHeight = (size * spacing).sp, fontFamily = family, color = fg)
     val openSite = if (shown.source.isBlank()) stringResource(R.string.reader_site)
         else stringResource(R.string.reader_open_site, shown.source)
@@ -432,16 +443,17 @@ fun ReaderScreen(
     Scaffold(
         containerColor = bg,
         bottomBar = {
+            // Four equal cells on the app's bottom-bar grid: Daha çok, Daha az, Kaydet, Paylaş (OLCULER.md, "Alt satır").
             Surface(color = bg, contentColor = fg) {
-                Column(Modifier.navigationBarsPadding()) {
+                // Its own size (StoryRowSize); the room under it follows the bottom bar's rule.
+                Column(Modifier.barBottom(story = true)) {
                     HorizontalDivider(color = fg.copy(alpha = .12f))
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
-                        if (s.personalize && original.title.isNotBlank()) ReaderFeedback(original)
-                        IconButton(enabled = original.title.isNotBlank(), onClick = { onSave(original) }) {
-                            Icon(painterResource(if (saved) R.drawable.ic_saved else R.drawable.ic_save), stringResource(if (saved) R.string.unsave_article else R.string.save_article))
-                        }
-                        IconButton(onClick = { onShare(shown) }) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
+                    Row(Modifier.fillMaxWidth().heightIn(min = StoryRowSize.height - 1.dp).padding(horizontal = 8.dp)) {
+                        val ready = original.title.isNotBlank()
+                        if (s.personalize && ready) ReaderFeedback(original)
+                        StoryCell(if (saved) R.drawable.ic_saved else R.drawable.ic_save,
+                            stringResource(if (saved) R.string.saved_short else R.string.save_short), saved, ready) { onSave(original) }
+                        StoryCell(R.drawable.ic_share, stringResource(R.string.share), false) { onShare(shown) }
                     }
                 }
             }
@@ -457,27 +469,33 @@ fun ReaderScreen(
                 },
                 actions = {
                     val paras = (showResult as? ReadResult.Text)?.paragraphs ?: listOfNotNull(shown.summary.ifBlank { null })
-                    val switchLabel = stringResource(if (readingMode) R.string.article_view else R.string.reading_mode)
-                    if (LocalConfiguration.current.screenWidthDp < 320 || LocalDensity.current.fontScale > 1.3f) {
-                        IconButton(onClick = { readingMode = !readingMode }) {
-                            Icon(painterResource(R.drawable.ic_layout), switchLabel)
-                        }
-                    } else TextButton(onClick = { readingMode = !readingMode }) {
-                        Text(switchLabel, color = fg, maxLines = 1)
-                    }
                     IconButton(enabled = showResult != null || speaking, onClick = { speak(showTitle, paras) }) {
                         Icon(
                             painterResource(if (speaking) R.drawable.ic_stop else R.drawable.ic_listen),
                             stringResource(if (speaking) R.string.reader_stop else R.string.reader_listen),
                         )
                     }
-                    IconButton(onClick = { onOpenSite(shown) }) {
-                        Icon(painterResource(R.drawable.ic_external), openSite)
-                    }
                     IconButton(onClick = { sheet = true }) {
                         val label = stringResource(R.string.reader_settings)
                         Text("Aa", color = fg, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clearAndSetSemantics { contentDescription = label })
+                    }
+                    IconButton(onClick = { onOpenSite(shown) }) {
+                        Icon(painterResource(R.drawable.ic_external), openSite, Modifier.size(24.dp))
+                    }
+                    // Two choices only: follow this subject, hide the outlet (shared design).
+                    Box {
+                        var more by remember { mutableStateOf(false) }
+                        var follow by remember { mutableStateOf(false) }
+                        IconButton(onClick = { more = true }) { Icon(painterResource(R.drawable.ic_more_horiz), stringResource(R.string.more_options)) }
+                        DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.follow_this_story)) },
+                                onClick = { more = false; follow = true })
+                            if (onHideSource != null && shown.source.isNotBlank()) DropdownMenuItem(
+                                text = { Text(stringResource(R.string.hide_source, shown.source)) },
+                                onClick = { more = false; onHideSource(shown.source) })
+                        }
+                        if (follow) FollowDialog(shown) { follow = false }
                     }
                 },
             )
@@ -513,36 +531,8 @@ fun ReaderScreen(
                 if (got == null && local == null) failed = true else summary = got ?: local
             }
         }
-        LazyColumn(
-            Modifier.padding(padding).fillMaxSize().background(bg),
-            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            // Only when the text really comes from another outlet. The same outlet can be spelled
-            // differently in Google News and in its own feed ("Savunma Sanayi ST", "SavunmaSanayiST").
-            if (result is ReadResult.Text && shown.source.isNotBlank() && article.source.isNotBlank() &&
-                Gundem.sourceKey(shown) != Gundem.sourceKey(article)) {
-                item {
-                    Text(
-                        stringResource(R.string.reader_alternative, article.source, shown.source),
-                        style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.7f),
-                    )
-                }
-            }
-            item {
-                val minutes = (result as? ReadResult.Text)?.let { r -> (r.length / 1100).coerceAtLeast(1) }
-                val meta = listOfNotNull(
-                    shown.source, timeAgo(shown.time), minutes?.let { stringResource(R.string.minutes_read, it) },
-                ).filter { it.isNotBlank() }.joinToString(" · ")
-                // The site link lives in the top bar, so a long outlet name can use the whole line.
-                Text(meta, style = MaterialTheme.typography.labelMedium, color = fg.copy(alpha = .78f))
-                Text(
-                    showTitle,
-                    style = TextStyle(fontSize = (size * 1.45f).sp, lineHeight = (size * (spacing + .30f)).sp, fontFamily = family, fontWeight = FontWeight.Bold, color = fg),
-                )
-            }
-            if (summaryText != null) run {
-                item(key = "ai") {
+        val aiAfter = (showResult as? ReadResult.Text)?.let { displayedBlocks.indexOfFirst { it is Block.Img }.takeIf { i -> i in 0..1 } }
+        val aiBox: @Composable () -> Unit = {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -566,8 +556,46 @@ fun ReaderScreen(
                             if (open && sum != null) StreamingSummary(sum, size = (size * .84f).coerceAtLeast(14f), family = family, spacing = spacing - .13f)
                         }
                     }
+        }
+        LazyColumn(
+            Modifier.padding(padding).fillMaxSize().background(bg),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // Only when the text really comes from another outlet. The same outlet can be spelled
+            // differently in Google News and in its own feed ("Savunma Sanayi ST", "SavunmaSanayiST").
+            if (result is ReadResult.Text && shown.source.isNotBlank() && article.source.isNotBlank() &&
+                Gundem.sourceKey(shown) != Gundem.sourceKey(article)) {
+                item {
+                    Text(
+                        stringResource(R.string.reader_alternative, article.source, shown.source),
+                        style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.7f),
+                    )
                 }
             }
+            item {
+                val minutes = (result as? ReadResult.Text)?.let { r -> (r.length / 1100).coerceAtLeast(1) }
+                val others = alternatives.map { Gundem.sourceKey(it) }.filter { it.isNotEmpty() && it != Gundem.sourceKey(shown) }.distinct().size
+                val rest = listOfNotNull(cardTime(shown.time).takeIf { it.isNotBlank() }, minutes?.let { stringResource(R.string.minutes_read, it) },
+                    others.takeIf { it > 0 }?.let { stringResource(R.string.more_sources_short, it) }).filter { it.isNotBlank() }
+                Text(
+                    showTitle,
+                    style = TextStyle(fontSize = (size * type.storyTitleRatio).sp, lineHeight = (size * type.storyTitleRatio * 30f / 23f).sp,
+                        fontFamily = family, fontWeight = FontWeight.Bold, letterSpacing = (-0.008).em, color = fg),
+                )
+                // Under the title (drawing): logo, outlet in the accent colour, time, reading time and other outlets; the site link is in the top bar.
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (shown.source.isNotBlank()) { OutletLogo(shown, s.showImages); Spacer(Modifier.width(6.dp)) }
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        withStyle(type.storySource.toSpanStyle().copy(color = MaterialTheme.colorScheme.secondary)) { append(shown.source) }
+                        if (rest.isNotEmpty()) withStyle(type.storyMeta.toSpanStyle().copy(color = fg.copy(alpha = .72f))) {
+                            append((if (shown.source.isBlank()) "" else " · ") + rest.joinToString(" · "))
+                        }
+                    }, style = type.storyMeta, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                }
+            }
+            // The summary sits under the story's picture when the text starts with one (drawing), else above the text.
+            if (summaryText != null && aiAfter == null) item(key = "ai") { aiBox() }
             when (val r = showResult) {
                 null -> {
                     item(key = "reader-loading") { ArticleSkeleton(fg, size) }
@@ -590,6 +618,7 @@ fun ReaderScreen(
                             )
                         }
                     }
+                    if (summaryText != null && index == aiAfter) Box(Modifier.padding(top = 16.dp)) { aiBox() }
                     if (index in breaks) monetization?.ReaderAd(article)
                 }
                 else -> {
@@ -634,32 +663,7 @@ fun ReaderScreen(
         AppSheet(onDismissRequest = { sheet = false },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
-                Text(stringResource(R.string.reader_settings), style = MaterialTheme.typography.titleMedium)
-                SectionTitle(stringResource(R.string.text_size) + "  ${s.readerScale}%")
-                Slider(
-                    value = s.readerScale.toFloat(),
-                    onValueChange = { v -> edit { it.copy(readerScale = (v / 5).toInt() * 5) } },
-                    valueRange = 70f..180f,
-                )
-                SectionTitle(stringResource(R.string.font))
-                ChoiceChips(ReaderFont.entries, s.readerFont, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerFont = v) } })
-                SectionTitle(stringResource(R.string.line_spacing))
-                ChoiceChips(ReaderSpacing.entries, s.readerSpacing, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerSpacing = v) } })
-                SectionTitle(stringResource(R.string.reader_theme))
-                ChoiceChips(
-                    ReaderTheme.entries, s.readerTheme, { stringResource(it.labelRes) }, { v -> edit { it.copy(readerTheme = v) } },
-                    swatch = { t -> t.bg?.let { Color(it) } },
-                )
-                SectionTitle(stringResource(R.string.listen_speed))
-                ChoiceChips(Voice.SPEEDS, s.speechRate, { speedLabel(it) }, { v ->
-                    if (speaking) Briefing.command(context, BriefingService.SPEED, v)
-                    else edit { it.copy(speechRate = v) }
-                })
-                SwitchRow(stringResource(R.string.reading_default), s.readingDefault) { v -> edit { it.copy(readingDefault = v) } }
-                SectionTitle(stringResource(R.string.next_open_with))
-                ChoiceChips(OpenMode.entries, s.openMode, { stringResource(it.labelRes) }, { v -> edit { it.copy(openMode = v) } })
-            }
+            ReadingSheet(s) { change -> edit(change) }
         }
     }
 }
@@ -682,20 +686,35 @@ private fun ArticleSkeleton(ink: Color, size: Float) {
     }
 }
 
+/** Daha çok and Daha az: one cancels the other, a second tap takes it back (the old like and "less" logic). */
 @Composable
-private fun ReaderFeedback(article: Article) {
+private fun RowScope.ReaderFeedback(article: Article) {
     val context = LocalContext.current
-    val reduced by Interests.less.collectAsState()
-    val selected = remember(article.link) { heartId(article.link) } in reduced
-    ArticleHeart(article)
-    IconToggleButton(checked = selected, onCheckedChange = {
-        Interests.rate(context, article, if (it) Interests.Signal.DISLIKE else null)
-    }) {
-        Icon(
-            painterResource(if (selected) R.drawable.ic_less_filled else R.drawable.ic_less),
-            stringResource(if (selected) R.string.undo_less else R.string.less_like_this),
-            tint = if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onBackground,
-        )
+    val id = remember(article.link) { heartId(article.link) }
+    val liked = id in Interests.liked.collectAsState().value
+    val reduced = id in Interests.less.collectAsState().value
+    StoryCell(if (liked) R.drawable.ic_thumb_up_filled else R.drawable.ic_thumb_up, stringResource(R.string.more_like_this_short), liked) {
+        Interests.rate(context, article, if (liked) null else Interests.Signal.LIKE)
+    }
+    StoryCell(if (reduced) R.drawable.ic_thumb_down_filled else R.drawable.ic_thumb_down, stringResource(R.string.less_like_this_short), reduced) {
+        Interests.rate(context, article, if (reduced) null else Interests.Signal.DISLIKE)
+    }
+}
+
+/** One cell of the story's bottom row: a 24 dp icon and its name, on the row's own numbers (StoryRowSize). */
+@Composable
+private fun RowScope.StoryCell(icon: Int, label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    val type = LocalGozetType.current
+    val ink = androidx.compose.material3.LocalContentColor.current
+    val tint = if (on) MaterialTheme.colorScheme.secondary else ink
+    Column(Modifier.weight(1f).clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+        .padding(top = StoryRowSize.top - 1.dp).alpha(if (enabled) 1f else .4f),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.height(StoryRowSize.iconBox), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), null, Modifier.size(24.dp), tint = tint)
+        }
+        Spacer(Modifier.height(StoryRowSize.gap))
+        Text(label, style = if (on) type.storyBarLabelSelected else type.storyBarLabel, color = if (on) tint else ink, maxLines = 1, softWrap = false)
     }
 }
 
@@ -740,4 +759,85 @@ internal fun StreamingSummary(
 fun speedLabel(p: Int): String {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     return remember(p, locale) { java.text.NumberFormat.getNumberInstance(locale).format(p / 100.0) + "×" }
+}
+
+/** The Aa sheet as drawn: size slider between a small and a large A, a two-part font switch, four colour circles, reading mode. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReadingSheet(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit) {
+    val type = LocalGozetType.current
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+        Text(stringResource(R.string.reader_settings), style = type.sheetTitle, color = colors.onSurface)
+        Spacer(Modifier.height(18.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.text_size), Modifier.weight(1f), style = type.sheetRow, color = colors.onSurface)
+            Text("%${s.readerScale}", style = type.settingValue, color = colors.onSurfaceVariant)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("A", style = type.settingValue, color = colors.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics { })
+            val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            val sliderColors = androidx.compose.material3.SliderDefaults.colors(thumbColor = colors.secondary,
+                activeTrackColor = colors.secondary, inactiveTrackColor = colors.surfaceContainerHighest)
+            Slider(
+                value = s.readerScale.toFloat(),
+                onValueChange = { v -> edit { it.copy(readerScale = (v / 5).toInt() * 5) } },
+                valueRange = 70f..210f, modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+                interactionSource = interaction, colors = sliderColors,
+                thumb = { Box(Modifier.size(22.dp).background(colors.secondary, androidx.compose.foundation.shape.CircleShape)) },
+                track = { state ->
+                    androidx.compose.material3.SliderDefaults.Track(sliderState = state, modifier = Modifier.height(4.dp),
+                        colors = sliderColors, drawStopIndicator = null, thumbTrackGapSize = 0.dp)
+                },
+            )
+            Text("A", style = type.sheetTitle.copy(fontSize = type.sheetTitle.fontSize * 1.4f), color = colors.onSurface,
+                modifier = Modifier.clearAndSetSemantics { })
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.font), Modifier.weight(1f), style = type.sheetRow, color = colors.onSurface)
+            Row(Modifier.width(228.dp).height(36.dp).background(colors.surfaceContainer, RoundedCornerShape(18.dp))) {
+                ReaderFont.entries.forEach { f ->
+                    val on = f == s.readerFont
+                    Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp))
+                        .background(if (on) colors.secondaryContainer else Color.Transparent)
+                        .selectable(on, role = androidx.compose.ui.semantics.Role.RadioButton) { edit { it.copy(readerFont = f) } },
+                        contentAlignment = Alignment.Center) {
+                        Text(stringResource(f.labelRes), style = if (on) type.chipSelected else type.chip,
+                            color = if (on) colors.onSecondaryContainer else colors.onSurface)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Row(verticalAlignment = Alignment.Top) {
+            Text(stringResource(R.string.reader_colors_short), Modifier.weight(1f).padding(top = 8.dp), style = type.sheetRow, color = colors.onSurface)
+            ReaderTheme.entries.forEach { t ->
+                val on = t == s.readerTheme
+                val bg = t.bg?.let { Color(it) } ?: colors.background
+                val fg = t.fg?.let { Color(it) } ?: colors.onSurface
+                Column(Modifier.width(57.dp).selectable(on, role = androidx.compose.ui.semantics.Role.RadioButton) { edit { it.copy(readerTheme = t) } },
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(36.dp).background(bg, androidx.compose.foundation.shape.CircleShape)
+                        .border(if (on) 2.dp else 1.dp, if (on) colors.secondary else colors.outlineVariant, androidx.compose.foundation.shape.CircleShape),
+                        contentAlignment = Alignment.Center) {
+                        Text("Aa", color = fg, style = type.chipSelected, modifier = Modifier.clearAndSetSemantics { })
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(t.labelRes), style = if (on) type.cardSource else type.cardMeta,
+                        color = if (on) colors.secondary else colors.onSurfaceVariant, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+        HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 4.dp), color = colors.outlineVariant)
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .toggleable(s.readingDefault, role = androidx.compose.ui.semantics.Role.Switch) { v -> edit { it.copy(readingDefault = v) } },
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.reading_mode), style = type.sheetRow, color = colors.onSurface)
+                Text(stringResource(R.string.reading_mode_sub), style = type.cardMeta, color = colors.onSurfaceVariant)
+            }
+            KesitSwitch(s.readingDefault)
+        }
+    }
 }

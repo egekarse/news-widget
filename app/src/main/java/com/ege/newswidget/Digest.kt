@@ -34,13 +34,9 @@ object Digest {
     private const val WORK = "digest"
     private const val CHANNEL = "digest"
 
-    /** The country the phone is in, from the mobile network; the home country if unknown. */
-    fun regionNow(context: Context, s: AppSettings): Region {
-        s.digestRegion?.let { return it }
-        val iso = runCatching { context.getSystemService(TelephonyManager::class.java)?.networkCountryIso }
-            .getOrNull().orEmpty().uppercase()
-        return Region.entries.firstOrNull { it != Region.WORLD && it.gl == iso } ?: s.home
-    }
+    /** Günün Özeti is Türkiye's since countries are gone (shared design). */
+    @Suppress("UNUSED_PARAMETER")
+    fun regionNow(context: Context, s: AppSettings): Region = Region.TURKIYE
 
     fun delayToNext(times: List<Int>, now: Calendar = Calendar.getInstance()): Long {
         val nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
@@ -86,7 +82,8 @@ object Digest {
      */
     internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
                         preferences: NotificationPreferences = NotificationPreferences.NONE,
-                        interest: (Article) -> Float = { 0f }, language: String = "tr", digest: Boolean = false): List<Entry> {
+                        interest: (Article) -> Float = { 0f }, language: String = "tr", digest: Boolean = false,
+                        limit: Int = 3): List<Entry> {
         val seen = (if (digest) s.digestSeen else s.digestSeen + s.notified).toHashSet()
         val recent = if (digest) s.digestSeen.filterNot { it.startsWith("url:") }.takeLast(12).map { Breaking.words(Breaking.cleanTitle(it)) }
             else Breaking.recentStories(s)
@@ -124,33 +121,115 @@ object Digest {
             val personal = if (s.personalize) (interest(entry.article) / 2f).toInt().coerceIn(-2, 3) else 0
             val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference + personal
             score to entry
-        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }.let(::oneLinePerTopic)
+        }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }
+            .let { val news = todaysNames(ranked, now)
+                if (digest) balanced(oneLinePerTopic(it, limit + 5, news)).take(limit) else oneLinePerTopic(it, limit, news) }
     }
+
+    private val incidentWords = Regex(
+        """kaza|devril|çarpış|şarampole|yaralı|cinayet|öldürül|bıçakl|silahlı saldırı|kurşunla|yangın|patlama|""" +
+            """hayatını kaybetti|cansız bedeni|boğul|göçük|enkaz"""
+    )
+    private val toll = Regex("""(?<!\d)(?:[3-9]|[1-9]\d+) (?:\p{L}+ )?(?:öl|hayatını kaybet)|(?:can kaybı|ölü sayısı) (?:[3-9]|[1-9]\d+)""")
+
+    /** An accident or a crime: these score high on their own, and on a quiet afternoon could fill all three lines. */
+    internal fun incident(line: String) = AlertPriority.disaster(line) || incidentWords.containsMatchIn(Breaking.norm(line))
+
+    /**
+     * Günün Özeti carries at most one accident or crime story among its three lines, unless five or more outlets
+     * carry it or it names three or more dead, and a court ruling on an accident comes after the other stories
+     * (Ege, Dec 24). The ones held back move after the remaining stories.
+     */
+    internal fun balanced(entries: List<Entry>): List<Entry> {
+        // A court ruling on an old accident is not the accident: its death toll doesn't put it ahead (Ege, Dec 24).
+        fun ruling(e: Entry) = incident(e.line) && verdict.containsMatchIn(Breaking.norm(e.line))
+        fun strong(e: Entry) = Gundem.sourceCount(e.related) >= 5 || (!ruling(e) && toll.containsMatchIn(Breaking.norm(e.line)))
+        val out = mutableListOf<Entry>(); val later = mutableListOf<Entry>()
+        for (e in entries) {
+            val held = incident(e.line) && !strong(e) && (out.any { incident(it.line) } || ruling(e))
+            if (out.size < 3 && held) later += e else out += e
+        }
+        // A held ruling still fills a place that no other story can.
+        return out + later
+    }
+    private val verdict = Regex("""karar|hapis|dava|duruşma|mahkeme|ceza|sanık""")
 
     /**
      * Three different subjects: two lines that share two or more key words (like "asgari ücret") count as one,
      * unless each names places or people the other doesn't (an earthquake in Van and another in İzmir).
      */
-    internal fun oneLinePerTopic(entries: List<Entry>): List<Entry> {
+    internal fun oneLinePerTopic(entries: List<Entry>, limit: Int = 3, news: Set<String> = emptySet()): List<Entry> {
         val picked = mutableListOf<Entry>()
         for (e in entries) {
-            val words = Breaking.words(e.line)
-            val names = names(e.line)
-            if (picked.none { other ->
-                    Breaking.words(other.line).count { it in words } >= 2 &&
-                        !(names.isNotEmpty() && names(other.line).let { it.isNotEmpty() && it.none(names::contains) })
-                }) picked += e
-            if (picked.size == 3) break
+            if (picked.none { sameTopic(e, it, news) }) picked += e
+            if (picked.size == limit) break
         }
         return picked
     }
 
+    /**
+     * Two lines are one subject when they share two or more key words (like "asgari ücret"), unless each names places
+     * or people the other doesn't (an earthquake in Van and another in İzmir). A reaction to the day's event often
+     * shares only the event's name with it ("KAAN ilk uçuşunu yaptı" and "Erdoğan: Türkiye Yüzyılı KAAN'ın
+     * kanatlarında yükselecek"). So two lines are also one subject when both stories are about a name that is
+     * today's news ([news]): nearly all its mentions in the feeds are from the last hours, unlike a name that is in
+     * the news every day (Erdoğan, İmamoğlu, İstanbul), which alone never joins two stories.
+     */
+    internal fun sameTopic(a: Entry, b: Entry, news: Set<String> = emptySet()): Boolean {
+        val mine = names(a.line); val theirs = names(b.line)
+        if (mine.isNotEmpty() && theirs.isNotEmpty() && mine.none(theirs::contains)) return false
+        // Shared names alone ("Özgür Özel", "Cumhurbaşkanı Erdoğan") don't make two stories one.
+        val named = nameWords(a.line) + nameWords(b.line)
+        if (Breaking.words(a.line).count { it in Breaking.words(b.line) && it !in named } >= 2) return true
+        fun about(e: Entry, name: String) = e.related.count { name in names(Breaking.cleanTitle(it.title)) } * 2 >= e.related.size
+        // The one who speaks ("Erdoğan:", "Duran'dan") is not what the line is about.
+        val subjects = subjectNames(a.line).intersect(subjectNames(b.line))
+        return subjects.any { it in news && about(a, it) && about(b, it) }
+    }
+
+    private val speaker = Regex("""^[^:]{0,40}?(\p{Lu}[\p{L}]+)(?:['’](?:dan|den|tan|ten)\b|\s*:)""")
+
+    private val place = Regex("""(\p{Lu}[\p{L}]*)['’](?:da|de|ta|te|dan|den|tan|ten|daki|deki)\b""")
+
+    /**
+     * The line's names without its speaker and without places: in "Cumhurbaşkanı Erdoğan: KAAN'ın kanatlarında" only
+     * KAAN is its subject, and in "Van'da otobüs devrildi" Van is where it happened, not what it is about.
+     */
+    internal fun subjectNames(line: String): Set<String> {
+        val who = speaker.find(line)?.groupValues?.get(1)?.let { Breaking.norm(it) }
+        val where = place.findAll(line).map { Breaking.norm(it.groupValues[1]) }.toSet()
+        return names(line) - setOfNotNull(who) - where
+    }
+
+    /** Names whose mentions in the feeds are nearly all from the last twelve hours: today's news, not a daily name. */
+    internal fun todaysNames(ranked: List<Article>, now: Long): Set<String> {
+        val total = HashMap<String, Int>(); val recent = HashMap<String, Int>()
+        for (a in ranked.distinctBy { it.link }) {
+            val fresh = a.time > now - 12 * 3600_000L
+            for (n in names(Breaking.cleanTitle(a.title))) { total.merge(n, 1, Int::plus); if (fresh) recent.merge(n, 1, Int::plus) }
+        }
+        return total.filter { (n, t) -> t >= 3 && (recent[n] ?: 0) >= t * 0.85 }.keys
+    }
+
     // Capitalised words without their suffix (Van'da -> van). The first word counts only with a suffix,
     // since any headline starts with a capital.
-    private fun names(line: String): Set<String> = line.split(Regex("""[^\p{L}'’]+""")).filter { it.isNotEmpty() }
-        .filterIndexed { i, w -> i > 0 || '\'' in w || '’' in w }
-        .filter { it.length >= 2 && it[0].isUpperCase() && it.drop(1).any(Char::isLowerCase) }
-        .mapTo(HashSet()) { Breaking.norm(it.substringBefore('\'').substringBefore('’')) }
+    /** The key words that belong to names, with a leading title or first name ("Cumhurbaşkanı Erdoğan", "Özgür Özel"). */
+    private fun nameWords(line: String): Set<String> {
+        val raw = line.split(Regex("""[^\p{L}'’]+""")).filter { it.isNotEmpty() }
+        val lead = raw.firstOrNull()?.takeIf { raw.size > 1 && raw[1][0].isUpperCase() }
+        return Breaking.words((names(line) + listOfNotNull(lead)).joinToString(" "))
+    }
+
+    // Short capitals (KAAN, MSB, TBMM) count as names too, unless the whole headline is in capitals.
+    private fun names(line: String): Set<String> {
+        val letters = line.filter(Char::isLetter)
+        val shouting = letters.isNotEmpty() && letters.count(Char::isUpperCase) * 10 > letters.length * 6
+        return line.split(Regex("""[^\p{L}'’]+""")).filter { it.isNotEmpty() }
+            .filterIndexed { i, w -> i > 0 || '\'' in w || '’' in w }
+            .filter { w -> w.length >= 2 && w[0].isUpperCase() && (w.drop(1).any(Char::isLowerCase) ||
+                (!shouting && w.length <= 6 && w.all(Char::isUpperCase))) }
+            .mapTo(HashSet()) { Breaking.norm(it.substringBefore('\'').substringBefore('’')) }
+    }
 
     internal suspend fun post(context: Context, entries: List<Entry>) {
         if (entries.isEmpty()) return

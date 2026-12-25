@@ -66,11 +66,6 @@ internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSet
         AnimatedVisibility(s.breaking) {
             Column {
                 PreferenceDivider()
-                PreferenceEditor(stringResource(R.string.breaking_countries),
-                    selectionSummary(s.breakingRegions.map { regionName(it) })) {
-                    RegionPicker(s.breakingRegions) { regions -> edit { it.copy(breakingRegions = regions) } }
-                }
-                PreferenceDivider()
                 PreferenceEditor(stringResource(R.string.alert_sensitivity),
                     stringResource(R.string.frequency_summary, stringResource(s.sensitivity.labelRes), s.alertsPerHour)) {
                     ChoiceChips(Sensitivity.entries, s.sensitivity, { stringResource(it.labelRes) },
@@ -101,13 +96,6 @@ internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSet
         }
         AnimatedVisibility(daily) {
             Column {
-                PreferenceDivider()
-                PreferenceChoice(stringResource(R.string.digest_country), listOf<Region?>(null) + COUNTRIES,
-                    s.digestRegion, { if (it == null) stringResource(R.string.where_i_am) else regionName(it) },
-                    marker = {
-                        if (it == null) Icon(painterResource(R.drawable.ic_location), null)
-                        else CountryMark(it)
-                    }) { r -> edit { it.copy(digestRegion = r) } }
                 PreferenceDivider()
                 PreferenceEditor(stringResource(R.string.digest_times), s.digestTimes.joinToString(" · ", transform = ::timeLabel)) {
                     DigestTimes(s.digestTimes, edit)
