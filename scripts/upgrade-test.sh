@@ -9,6 +9,7 @@ set -x
 adb shell settings put global hide_error_dialogs 1
 adb shell wm size 1080x2361; adb shell wm density 480   # 360 dp, Ege's phone's width
 timeout 120 adb install old.apk || exit 1
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true   # the permission prompt would cover the widget's pin dialog
 adb shell run-as $PKG mkdir -p no_backup
 adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
 adb shell cmd locale set-app-locales $PKG --locales tr-TR

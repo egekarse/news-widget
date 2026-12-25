@@ -47,4 +47,4 @@ jobs:
           mkdir -p /tmp/up && cp -r shots/* /tmp/up/ 2>/dev/null || true
           git config user.name "Gozet CI"; git config user.email "ci@users.noreply.github.com"
           git fetch -q origin design-shots && git checkout -q -B design-shots origin/design-shots
-          rm -rf upgrade && mkdir upgrade && cp -r /tmp/up/* upgrade/ && git add upgrade && git commit -qm "Update test ${{ github.run_number }}" && git push -q origin design-shots
+          rm -rf upgrade && mkdir upgrade && cp -r /tmp/up/* upgrade/ && git add upgrade && git commit -qm "Update test ${{ github.run_number }}" && for i in 1 2 3 4; do git push -q origin design-shots && break; git pull -q --rebase origin design-shots; done

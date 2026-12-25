@@ -18,7 +18,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-x86_64-debug.apk Kesit.apk && ./gradlew --stop
+      - run: ./gradlew --no-daemon assembleDebug -PgithubApks && cp app/build/outputs/apk/debug/app-x86_64-debug.apk Kesit.apk && ./gradlew --stop
         env:
           KESIT_ARTICLE_HOST: ${{ vars.KESIT_ARTICLE_HOST }}
           KESIT_FEEDBACK_DEPLOYMENT: ${{ vars.KESIT_FEEDBACK_DEPLOYMENT }}
@@ -45,4 +45,4 @@ jobs:
           mkdir -p /tmp/rt && cp -r shots/* /tmp/rt/ 2>/dev/null || true
           git config user.name "Gozet CI"; git config user.email "ci@users.noreply.github.com"
           git fetch -q origin design-shots && git checkout -q -B design-shots origin/design-shots
-          rm -rf release-test && mkdir release-test && cp -r /tmp/rt/* release-test/ && git add release-test && git commit -qm "Release test ${{ github.run_number }}" && git push -q origin design-shots
+          rm -rf release-test && mkdir release-test && cp -r /tmp/rt/* release-test/ && git add release-test && git commit -qm "Release test ${{ github.run_number }}" && for i in 1 2 3 4; do git push -q origin design-shots && break; git pull -q --rebase origin design-shots; done
