@@ -210,8 +210,8 @@ struct StoryList: View {
         LazyVStack(spacing: 0) {
             ForEach(Array(stories.enumerated()), id: \.element.id) { i, story in
                 VStack(spacing: 0) {
-                    if i > 0 { RowLine() }
                     StoryCard(story: story, hero: hero && i == 0, here: here)
+                    RowLine()
                 }
                 .id(story.id)
             }

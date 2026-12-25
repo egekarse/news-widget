@@ -65,8 +65,10 @@ struct GroupsPage<Content: View>: View {
     var body: some View {
         Page(Text(title)) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) { content }.padding(.bottom, 32)
+                VStack(alignment: .leading, spacing: 0) { content }.padding(.bottom, 18)
             }
+            // Also keeps a whole field, not only its text, over the keyboard.
+            .safeAreaPadding(.bottom, 14)
             .scrollDismissesKeyboard(.interactively)
         }
     }

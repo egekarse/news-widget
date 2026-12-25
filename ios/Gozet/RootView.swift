@@ -114,6 +114,7 @@ struct BottomBar: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier("tab-" + icon)
                 .accessibilityShowsLargeContentViewer { Label { Text(name) } icon: { Image("ic_" + icon) } }
             }
         }

@@ -11,13 +11,19 @@ struct PanelHost: View {
                 Color.black.opacity(0.5).ignoresSafeArea()
                     .onTapGesture { model.sheet = nil }
                     .accessibilityHidden(true)
-                    .transition(.opacity)
+                    .transition(.modifier(active: Leaving(gone: true), identity: Leaving(gone: false)))
                 // A new panel in place of another one starts from its own state.
                 Panel(sheet: sheet).id(sheet.id).transition(still ? .opacity : .move(edge: .bottom))
             }
         }
         .animation(.easeOut(duration: still ? 0.15 : 0.25), value: model.sheet?.id)
     }
+}
+
+/// The dark above a panel lets touches through as soon as it starts to fade, so the next tap already reaches the list.
+private struct Leaving: ViewModifier {
+    let gone: Bool
+    func body(content: Content) -> some View { content.opacity(gone ? 0 : 1).allowsHitTesting(!gone) }
 }
 
 /// A panel from the bottom, as tall as what it holds. Dragging it down, a tap above it or VoiceOver's escape closes it.
