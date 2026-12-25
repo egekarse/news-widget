@@ -2,7 +2,7 @@ import XCTest
 
 /// The account's document must stay the one Android writes (Account.kt), so these texts are in Android's own form.
 final class AccountTests: XCTestCase {
-    private let android = #"{"topics":{"t":"s","v":"TOP\\nLATEST\\nSPORTS\\ns:kktc\\ns:yarin"},"theme":{"t":"s","v":"WALLPAPER"},"open_mode":{"t":"s","v":"BROWSER"},"open_mode_v2":{"t":"b","v":"true"},"voice":{"t":"s","v":"EMA"},"sensitivity":{"t":"s","v":"HIGH"},"alerts_per_hour":{"t":"i","v":"5"},"digest_times":{"t":"s","v":"540,1260"},"regions":{"t":"s","v":"TURKIYE,SPAIN"},"quiet_nights":{"t":"b","v":"false"},"reader_font":{"t":"s","v":"SANS"},"alert_words":{"t":"s","v":"Merkez Bankası\\nTÜBİTAK"},"custom_outlets":{"t":"s","v":"TURKIYE\\tÖrnek Gazete\\thttps://ornek.example/feed"},"saved":{"t":"s","v":"Başlık\\thttps://ornek.example/1\\tÖrnek\\t1700000000000\\tÖzet\\thttps://ornek.example/1.jpg\\t"}}"#
+    private let android = #"{"topics":{"t":"s","v":"TOP\nLATEST\nSPORTS\ns:kktc\ns:yarin"},"theme":{"t":"s","v":"WALLPAPER"},"open_mode":{"t":"s","v":"BROWSER"},"open_mode_v2":{"t":"b","v":"true"},"voice":{"t":"s","v":"EMA"},"sensitivity":{"t":"s","v":"HIGH"},"alerts_per_hour":{"t":"i","v":"5"},"digest_times":{"t":"s","v":"540,1260"},"regions":{"t":"s","v":"TURKIYE,SPAIN"},"quiet_nights":{"t":"b","v":"false"},"reader_font":{"t":"s","v":"SANS"},"alert_words":{"t":"s","v":"Merkez Bankası\nTÜBİTAK"},"custom_outlets":{"t":"s","v":"TURKIYE\tÖrnek Gazete\thttps://ornek.example/feed"},"saved":{"t":"s","v":"Başlık\thttps://ornek.example/1\tÖrnek\t1700000000000\tÖzet\thttps://ornek.example/1.jpg\t"}}"#
 
     private func fresh() -> SyncedState { SyncedState(settings: AppSettings(), saved: [], interests: "{}") }
     private func value(_ raw: String, _ key: String) -> String? {
@@ -54,8 +54,8 @@ final class AccountTests: XCTestCase {
         var other = Interests()
         other.restore(i.snapshot)
         XCTAssertEqual(other.scores.count, i.scores.count)
-        XCTAssertEqual(other.scores["src:örnek"] ?? 0, 2, accuracy: 0.001)
-        other.restore(#"{"src:x":50,"kind:y":-3,"avoid:a|b":-2,"_hearts":"z","odd":4,"_decay":\(nowMillis())}"#)
+        XCTAssertEqual(other.scores["src:Örnek"] ?? 0, 2, accuracy: 0.001)
+        other.restore(#"{"src:x":50,"kind:y":-3,"avoid:a|b":-2,"_hearts":"z","odd":4,"_decay":\#(nowMillis())}"#)
         XCTAssertEqual(other.scores, ["src:x": 20, "avoid:a|b": -2])
     }
 

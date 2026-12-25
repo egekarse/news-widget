@@ -17,8 +17,8 @@ struct Interests: Codable, Equatable {
 
     private static func features(_ a: Article) -> [(key: String, weight: Double)] {
         var out: [(key: String, weight: Double)] = []
-        let source = Gundem.sourceKey(a)
-        if !source.isEmpty { out.append(("src:" + source, 1)) }
+        // The outlet's name as it stands: the account carries these scores between the phones.
+        if !a.source.allSatisfy(\.isWhitespace) { out.append(("src:" + a.source, 1)) }
         if let kind = Classify.of(a) { out.append(("kind:" + kind, 1)) }
         for w in ordered(Breaking.words(a.title), in: a.title).prefix(8) { out.append(("w:" + w, 0.4)) }
         return out
