@@ -46,26 +46,29 @@ struct ReaderView: View {
     private var design: Font.Design { model.settings.readerSerif ? .serif : .default }
 
     var body: some View {
-        VStack(spacing: 0) {
-            topRow
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    headline
-                    meta.padding(.top, 8)
-                    if let shown, shown.link != story.lead.link, !shown.source.isEmpty,
-                       Gundem.sourceKey(shown) != Gundem.sourceKey(story.lead) {
-                        Text(String(format: NSLocalizedString("reader.alternative", comment: ""), story.lead.source, shown.source))
-                            .typo(13, 18)
-                            .foregroundStyle(colors.muted)
-                            .padding(.top, 10)
+        BarScreen {
+            VStack(spacing: 0) {
+                topRow
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        headline
+                        meta.padding(.top, 8)
+                        if let shown, shown.link != story.lead.link, !shown.source.isEmpty,
+                           Gundem.sourceKey(shown) != Gundem.sourceKey(story.lead) {
+                            Text(String(format: NSLocalizedString("reader.alternative", comment: ""), story.lead.source, shown.source))
+                                .typo(13, 18)
+                                .foregroundStyle(colors.muted)
+                                .padding(.top, 10)
+                        }
+                        content.padding(.top, 12)
                     }
-                    content.padding(.top, 12)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 28)
+                    .frame(maxWidth: 720, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 28)
-                .frame(maxWidth: 720, alignment: .leading)
-                .frame(maxWidth: .infinity)
             }
+        } bar: {
             bottomRow
         }
         .background { page.ignoresSafeArea() }
@@ -139,19 +142,22 @@ struct ReaderView: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 8)
-        .frame(height: 58, alignment: .top)
+        .frame(height: Bar.height)
         .overlay(alignment: .top) { Rectangle().fill(colors.line).frame(height: 1) }
     }
 
     private func cell(_ name: LocalizedStringKey, on: Bool, @ViewBuilder icon: () -> some View, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 3) {
+            VStack(spacing: 0) {
                 icon().frame(width: 24, height: 24).foregroundStyle(on ? Color("AccentColor") : colors.ink)
+                Spacer(minLength: 0)
                 Text(name).font(.system(size: 11, weight: .medium)).foregroundStyle(on ? Color("AccentColor") : colors.muted).lineLimit(1)
+                    .frame(height: Bar.name)
             }
-            .padding(.top, 9)
+            .padding(.top, Bar.icon - 12)
+            .padding(.bottom, Bar.foot)
             .frame(maxWidth: .infinity)
-            .frame(height: 58, alignment: .top)
+            .frame(height: Bar.height)
             .contentShape(Rectangle())
         }
         .accessibilityAddTraits(on ? .isSelected : [])

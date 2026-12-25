@@ -9,7 +9,7 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $model.path) {
-            VStack(spacing: 0) {
+            BarScreen {
                 ZStack {
                     ForEach(AppModel.Tab.allCases, id: \.self) { tab in
                         if tab == model.tab || visited.contains(tab) {
@@ -20,10 +20,9 @@ struct RootView: View {
                         }
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } bar: {
                 BottomBar()
             }
-            .ignoresSafeArea(.keyboard, edges: .bottom)
             .background(PageBackground().ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self, destination: page)
@@ -40,7 +39,7 @@ struct RootView: View {
                     .padding(.vertical, 12)
                     .background(Color("Ink"), in: RoundedRectangle(cornerRadius: 14))
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 70)
+                    .padding(.bottom, 56)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
@@ -99,20 +98,23 @@ struct BottomBar: View {
                 Button {
                     if on { model.topTaps += 1 } else { model.tab = tab }
                 } label: {
-                    VStack(spacing: 2) {
+                    VStack(spacing: 0) {
                         Image(systemName: icon)
                             .font(.system(size: 18, weight: .medium))
                             .foregroundStyle(on ? Color("OnSelected") : Color("Muted"))
-                            .frame(width: 56, height: 28)
+                            .frame(width: Bar.pill.width, height: Bar.pill.height)
                             .background(on ? Color("Selected") : .clear, in: Capsule())
+                            .padding(.top, Bar.icon - Bar.pill.height / 2)
+                        Spacer(minLength: 0)
                         Text(name)
                             .font(.system(size: 11, weight: on ? .semibold : .medium))
                             .foregroundStyle(on ? Color("Ink") : Color("Muted"))
                             .lineLimit(1)
-                            .frame(height: 16)
+                            .frame(height: Bar.name)
                     }
+                    .padding(.bottom, Bar.foot)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 54)
+                    .frame(height: Bar.height)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

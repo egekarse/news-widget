@@ -169,6 +169,30 @@ final class FeatureTests: XCTestCase {
         shot("21-card-buttons")
     }
 
+    /// The tab bar and the story's row reach into the home indicator's area: touches on their lowest points still count.
+    func testBarsWorkDownToTheHomeIndicator() {
+        let app = launch("-store")
+        need(app.buttons["story"].firstMatch, app, "feed", wait: 60)
+        let foot = CGVector(dx: 0.5, dy: 0.97)
+        // Bar.height, and the 34 points of the indicator less Bar.into.
+        let height = 50.0, below = 24.0
+        let screen = app.windows.firstMatch.frame.maxY
+        for name in ["Saved", "Settings", "Search", "Feed"] {
+            let tab = app.buttons[name].firstMatch
+            XCTAssertEqual(tab.frame.height, height, accuracy: 0.5)
+            XCTAssertEqual(screen - tab.frame.maxY, below, accuracy: 0.5)
+            tab.coordinate(withNormalizedOffset: foot).tap()
+            XCTAssertTrue(tab.wait(for: \.isSelected, toEqual: true, timeout: 5), name)
+        }
+        app.buttons["story"].firstMatch.tap()
+        let less = app.buttons["Less"].firstMatch
+        need(less, app, "less")
+        XCTAssertEqual(screen - less.frame.maxY, below, accuracy: 0.5)
+        less.coordinate(withNormalizedOffset: foot).tap()
+        XCTAssertTrue(less.wait(for: \.isSelected, toEqual: true, timeout: 5))
+        shot("22-story-row")
+    }
+
     /// "Daha çok" and "Daha az" exclude each other and stay chosen; the outlets' panel opens a story.
     func testMoreLessAndTheOutletsPanel() {
         let app = launch("-store")
