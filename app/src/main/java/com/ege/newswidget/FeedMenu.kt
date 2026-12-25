@@ -107,7 +107,7 @@ internal object MenuStyle {
     val screenGap = 76.dp
     val corner = 24.dp
     val scrim = Color.Black.copy(alpha = .5f)
-    val top = 50.dp           // logo and date, under the status bar
+    val top = 50.dp           // logo and date, under the status bar; 14 dp top padding puts them level with the strip
     val edge = 16.dp          // cards from the panel's sides
     val cardCorner = 16.dp
     val cardInset = 4.dp      // inside a card, above and below its rows
@@ -171,7 +171,7 @@ internal fun FeedMenu(topics: List<Topic>, current: String, onTopic: (String) ->
     val first = topics.filter { it.id in fixed }
     val own = topics.filter { it.id !in fixed }
     Column(Modifier.fillMaxHeight().background(MenuStyle.container())) {
-        Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(MenuStyle.top).padding(horizontal = 16.dp)) {
+        Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(MenuStyle.top).padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
             GozetLogo(false, Modifier.align(Alignment.CenterStart))
             TodayText(Modifier.align(Alignment.CenterEnd), style = type.menuDate)
         }

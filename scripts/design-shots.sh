@@ -69,7 +69,7 @@ screens() { # suffix
   setup
   start; sleep 10; shot "akis-$1"
   adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "kaymis-$1"
-  start; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
+  start; tap_text "Menü"; sleep 2; tap_text "Bana Özel"; sleep 8; shot "banaozel-$1"
   start; tap_text "Daha fazla|Diğer" && { sleep 3; shot "satirmenu-$1"; }
   start; tap_text "[0-9]+ kaynak daha" && { sleep 3; shot "kaynaklar-$1"; }
   start; for i in 1 2 3; do tap_text "Kaydet"; sleep 2; done   # a few saved stories for Kayıtlar
