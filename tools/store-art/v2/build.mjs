@@ -32,20 +32,23 @@ async function widget(mode, x, y, w) {
 }
 // Istanbul at sunset, graded to Kiremit. The full stop turns Obsidyen here, because Kiremit would vanish on it.
 const first = name => (async () => slide(name, [
-  await cover(photo('trafik'), { x: 0, y: 0, w: W, h: 1150, focus: [0.5, 0.56], zoom: 1.25 }), head('1-gundem', C.krem, { size: 196, y: 332, soft: C.krem, mark: C.obsidyen }),
-  await ui('1-gundem-acik', [0, 90, 1080, 1050], { x: 0, y: 960, w: W, r: [60, 60, 0, 0] })]))()
+  await cover(photo('trafik'), { x: 0, y: 0, w: W, h: 1000, focus: [0.5, 0.56], zoom: 1.25 }), head('1-gundem', C.krem, { size: 196, y: 332, soft: C.krem, mark: C.obsidyen }),
+  await ui('1-gundem-acik', [0, TOP, 1080, TOP + H - 800], { x: 0, y: 800, w: W, r: [60, 60, 0, 0] })]))()
 const second = name => (async () => slide(name, [
   await cover(photo('kumul'), { x: 0, y: 0, w: W, h: H, focus: [0.3, 0.5] }), head('2-widget', C.krem, { soft: C.krem }),
   await widget('acik', 54, 640, 972)]))()
 // The feature graphic keeps the logo and the Kiremit full stop on Krem, where both read clearly; the photo carries the colour.
 const feature = name => (async () => save(name, 1024, 500, [rect(0, 0, 1024, 500, C.krem), await cover(photo('trafik'), { x: 560, y: 0, w: 464, h: 500, focus: [0.52, 0.6], zoom: 1.12 }),
   lockup(84, 96, 172), title(copy.oneCikan.baslik, { x: 80, y: 282, size: 96, fill: C.obsidyen }), line(copy.not, { x: 84, y: 444, size: 17, fill: C.gri }),
-  await ui('1-gundem-acik', [0, 90, 1080, 1480], { x: 632, y: 92, w: 320, r: [26, 26, 0, 0], shadow: { blur: 26, dy: 12, a: 0.35, color: '#1A0A06' } })].join('\n'), OUT))()
+  await ui('1-gundem-acik', [0, TOP, 1080, TOP + 1390], { x: 632, y: 92, w: 320, r: [26, 26, 0, 0], shadow: { blur: 26, dy: 12, a: 0.35, color: '#1A0A06' } })].join('\n'), OUT))()
 
 /** A light screen on cream: rounded on top, running off the lower edge. */
 const panel = (name, y0, top) => ui(name, [0, y0, 1080, y0 + (H + 4 - top) * 1080 / (W - 2 * M)], { x: M, y: top, w: W - 2 * M, r: [48, 48, 0, 0], line: '#DEDAD3', shadow: { blur: 34, dy: 22, a: 0.1 } })
 /** A dark screen on obsidian: the app's own background is the same #111317, so it needs no frame at all. */
 const melt = (name, y0, top) => ui(name, [0, y0, 1080, y0 + H - top], { x: 0, y: top, w: W })
+
+/** One of the app's bottom sheets, from its own top edge down to the lower edge of the picture. */
+const sheet = (name, y0, top) => ui(name, [0, y0, 1080, y0 + H - top], { x: 0, y: top, w: W, r: [84, 84, 0, 0] })
 
 /** A photo set lower than the top edge. Above it: the average colour of its own top rows, and the photo fades into that. */
 async function sky(name, x0, y, h) {
@@ -62,13 +65,14 @@ async function set() {
   await first('1-gundem')
   await second('2-widget')
   await feature('one-cikan')
-  await slide('3-ozet', [cream, head('3-ozet', C.obsidyen), await panel('2-ozet-acik', 95, 650)])
-  await slide('4-kaynaklar', [night, head('4-kaynaklar', C.krem), await melt('4-kaynaklar-koyu', 392, 640)])
+  await slide('3-ozet', [cream, head('3-ozet', C.obsidyen), await panel('2-ozet-acik', 268, 575)])
+  await slide('4-kaynaklar', [night, head('4-kaynaklar', C.krem), await sheet('4-kaynaklar-koyu', SOURCES, 670)])
   await slide('5-dinle', [await sky('ruzgar', 470, 340, 1060), head('5-dinle', C.obsidyen),
-    await ui('5-oynatici-tam-acik', [0, PLAYER, 1080, PLAYER + 1020], { x: 0, y: 900, w: W, r: [73, 73, 0, 0] })])
-  await slide('6-bildirimler', [night, head('6-bildirimler', C.krem), await melt('6-gelen-kutusu-koyu', 250, 700)])
+    await sheet('5-oynatici-tam-acik', PLAYER, 800)])
+  await slide('6-bildirimler', [night, head('6-bildirimler', C.krem), await melt('6-gelen-kutusu-koyu', 320, 700)])
   await slide('7-secimler', [cream, head('7-secimler', C.obsidyen, { note: false }), await panel('7-kategoriler', 262, 650)])
-  await slide('8-okuma', [night, head('8-okuma', C.krem), await melt('8-okuma-koyu', 95, 600)])
+  await slide('8-okuma', [night, await sky('ay', 0, 560, 760), head('8-okuma', C.krem, { note: false }), await sheet('8-yazi-ayarlari-koyu', READING, 920)])
 }
-const PLAYER = 659 // top edge of the player sheet in a 1080 px wide capture
+// Measured in a 1080 px wide capture: the end of the status bar, and the top edge of each bottom sheet.
+const TOP = 105, PLAYER = 674, SOURCES = 985, READING = 1220
 await set()

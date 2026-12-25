@@ -8,7 +8,7 @@
         "özü."
       ],
       "alt": "Günün önemli gelişmeleri tek akışta.",
-      "altMetin": "Gözet'in Gündem ekranı: günün haberleri fotoğrafları ve kaynaklarıyla tek akışta, arkada İstanbul'da gün batımı."
+      "altMetin": "Gözet'in Gündem ekranı: en üstte büyük fotoğraflı trafik haberi, arkada İstanbul'da gün batımı."
     },
     {
       "ad": "2-widget",
@@ -35,7 +35,7 @@
         "yazmış?"
       ],
       "alt": "Aynı haberi farklı kaynaklardan oku.",
-      "altMetin": "Aynı örnek haberin beş farklı kaynaktaki başlıkları koyu temada alt alta açılmış."
+      "altMetin": "Kaynak listesi: aynı örnek haberin beş farklı kaynaktaki başlıkları koyu temada alt alta."
     },
     {
       "ad": "5-dinle",
@@ -76,8 +76,8 @@
         "Okuması",
         "rahat."
       ],
-      "alt": "Yazı boyutunu, yazı tipini ve temayı seç.",
-      "altMetin": "Koyu temada okuma ekranı: Ay'a iniş haberi, Ay yüzeyi fotoğrafı ve büyük, rahat okunan metin."
+      "alt": "Yazı boyutunu, yazı tipini ve renkleri seç.",
+      "altMetin": "Koyu temada Okuma ayarları: yazı boyutu, yazı tipi ve renk seçenekleri, arkada Ay yüzeyi fotoğrafı."
     }
   ],
   "oneCikan": {

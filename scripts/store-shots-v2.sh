@@ -42,8 +42,8 @@ adb root; sleep 4; adb wait-for-device
 adb shell cmd alarm set-timezone Europe/Istanbul
 adb shell settings put global auto_time 0
 adb shell date $(date +%m%d)1200$(date +%Y).00
-adb shell wm size 1440x3148
-adb shell wm density 640
+# The widget's grid cell needs the roomier phone (411 dp), or the fifth story is cut off.
+if [ "$PART" = widget ]; then adb shell wm size 1440x2880; adb shell wm density 560; else adb shell wm size 1440x3148; adb shell wm density 640; fi
 timeout 120 adb install -r gozet.apk || exit 1
 adb shell cmd locale set-app-locales $PKG --locales tr-TR
 sleep 45
