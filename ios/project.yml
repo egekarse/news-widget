@@ -55,12 +55,11 @@ targets:
       - package: Firebase
         products: [FirebaseAILogic, FirebaseAppCheck, FirebaseAuth, FirebaseFirestore]
       - package: GoogleSignIn
-      # The natural voices' engine, the same as on Android. tools/onnx.sh puts it there.
+      # The natural voices' engine, as on Android. tools/onnx.sh puts it there.
       - framework: Frameworks/onnxruntime.xcframework
         embed: false
       - sdk: CoreML.framework
       - sdk: libc++.tbd
-      - sdk: libsqlite3.tbd
     entitlements:
       path: Gozet/Gozet.entitlements
       properties:

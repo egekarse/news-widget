@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Puts Microsoft's ONNX Runtime for iOS into ios/Frameworks: from its NuGet package, since the Swift package and the pod archives are gone.
-# The version is the Android app's.
+# Not newer than 1.28.0 without a look inside: later ones (Android has 1.32.0, with it switched off) carry Microsoft's telemetry, on by
+# default. This one has no network code at all.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-V=1.32.0
-SHA=339162cb352a4220321548b8387bc753e1b845633106c8c9cb9791ef2668b65e
+V=1.28.0
+SHA=0299c13fb655fe8a23ad752fa049f78d6b983d905b101ba125fd2ccd4b69304d
 [ "$(cat Frameworks/onnxruntime.version 2>/dev/null)" = "$V" ] && exit 0
 T=$(mktemp -d)
 trap 'rm -r "$T"' EXIT

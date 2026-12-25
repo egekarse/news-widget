@@ -225,7 +225,7 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 - `.github/workflows/ios.yml`: `ios/**` dallarına her gönderimde derler, birim testlerini çalıştırır, simülatör görüntülerini `ios-screenshots` dalına koyar. İmza ve yükleme yoktur.
 - Commit mesajında `[skip screens]` görüntüleri, `[skip widget]` ana ekran testini atlar; `[full]` bütün ekranları, `[ortak]` ortak tasarımın ekranlarını çizimlerdeki uydurma haberlerle açık ve koyu, `[store]` mağaza için iPhone Pro Max boyunda (1320 × 2868) görüntüleri çeker.
 - Mac çalıştırıcıları ücretsiz ama bazen dolu. İş "not acquired" ile düşerse yeniden başlatmak yeterli.
-- Duru ve Ekin'in çalıştığı ONNX Runtime, Microsoft'un NuGet paketinden iner (`ios/tools/onnx.sh`, sürüm Android'dekiyle aynı, parmak izi denetlenir). Microsoft'un Swift paketi ve eski iOS arşivleri Kasım 2026'da kapandı.
+- Duru ve Ekin'in çalıştığı ONNX Runtime, Microsoft'un NuGet paketinden iner (`ios/tools/onnx.sh`, sürüm 1.28.0, parmak izi denetlenir). Daha yeni sürümlerde Microsoft'un varsayılan olarak açık telemetrisi var, 1.28.0'da hiç ağ kodu yok, bu yüzden yükseltmeden önce içine bakılmalı. Microsoft'un Swift paketi ve eski iOS arşivleri Kasım 2026'da kapandı.
 - Mac'te elle: `brew install xcodegen && cd ios && bash tools/onnx.sh && xcodegen generate && open Gozet.xcodeproj`.
 - Depo gizli yapılırsa macOS dakikaları ücretsiz kotadan 10 kat sayılır.
 
