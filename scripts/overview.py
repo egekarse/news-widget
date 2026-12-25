@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
-order = ['akis', 'menu', 'banaozel', 'satirmenu', 'kaynaklar', 'haber', 'aa', 'ara', 'kayitlar', 'ayarlar', 'kaymis']
+order = ['akis', 'menu', 'banaozel', 'satirmenu', 'kaynaklar', 'haber', 'aa', 'ara', 'ara-sonuc', 'kayitlar', 'ayarlar', 'kaymis', 'widget']
 W, GAP, COLS = 500, 24, 5
 for mode in ['acik', 'koyu']:
     shots = [Image.open(src / f'{n}-{mode}.png').convert('RGB') for n in order if (src / f'{n}-{mode}.png').exists()]
