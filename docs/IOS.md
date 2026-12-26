@@ -203,7 +203,7 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 - Eşitleme Android'deki gibidir: giriş yapan telefona hesaptaki ayarlar gelir, sonra her telefon kendi değişikliğini yazar. İki telefon birden kullanılırsa son yazan kalır.
 - **Apple ile giren biri Android'de:** Android'de Apple düğmesi yok. iPhone'daki hesap sayfasında "Android'de giriş için şifre belirle" satırı hesabın adresine Firebase'in şifre bağlantısını gönderir. Android'de o adres ve şifreyle girilir. Gizli iletim adresinde de çalışır, yeter ki `noreply@pulse-9353c.firebaseapp.com` Apple'ın e-posta iletim listesinde olsun.
 - **Aynı e-posta, iki yol:** Bir adresin tek hesabı vardır. Android'de Google ile açılmış bir hesaba iPhone'da aynı adresle Apple üzerinden girilmek istenirse Firebase reddedebilir, ekranda ilk giriş yolunu kullanması yazar.
-- `hosting/auth/.well-known/apple-app-site-association` içindeki `TEAMID`, Ege'nin Team ID'si ile değişir ve `firebase deploy --only hosting:auth` ile yayına alınır. O zamana kadar e-postadaki bağlantı kopyalanıp yapıştırılır.
+- `hosting/auth/.well-known/apple-app-site-association` Ege'nin Team ID'si ile hazır. `hosting/` içinde `firebase deploy --only hosting:auth` ile, Ege'nin onayıyla yayına alınır. O zamana kadar e-postadaki bağlantı kopyalanıp yapıştırılır.
 - Google ile giriş için `Services.swift` içine istemci kimliği, `project.yml` içindeki `CFBundleURLSchemes` listesine de tersi eklenir (ikisi de `GoogleService-Info.plist` içinde: `CLIENT_ID`, `REVERSED_CLIENT_ID`).
 
 ## iPhone'a özgü sınırlar
