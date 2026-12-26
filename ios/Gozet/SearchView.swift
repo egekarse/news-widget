@@ -258,6 +258,7 @@ struct OlderStories: View {
             Group {
                 if waiting { ProgressView().frame(maxWidth: .infinity, minHeight: 52) }
                 else if !next.isEmpty { TextButton(title: "older.title", act: show).accessibilityIdentifier("older") }
+                else if !added.isEmpty && !looking { Text("older.none").typo(14.5, 20).foregroundStyle(Color("Muted")).frame(maxWidth: .infinity, minHeight: 52) }
                 else { Color.clear.frame(height: 1) }
             }
             .id("end\(added.count)\(start ?? "")")

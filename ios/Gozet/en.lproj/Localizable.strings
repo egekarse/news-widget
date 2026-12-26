@@ -103,6 +103,7 @@
 "notices.kind.highlight" = "Highlight";
 "notices.new" = "New notifications";
 "notices.title" = "Notifications";
+"older.none" = "No older stories found.";
 "older.title" = "Older stories";
 "outlets.more" = "Other outlets: %d";
 "outlets.title" = "%d outlets with this story";

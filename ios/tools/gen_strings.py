@@ -77,6 +77,7 @@ UI = {
     "search.close": ("Aramayı kapat", "Close search"),
     "search.in_outlet": ("%@ içinde ara", "Search %@"),
     "older.title": ("Daha eski haberler", "Older stories"),
+    "older.none": ("Daha eski haber bulamadık.", "No older stories found."),
     "advanced.title": ("Gelişmiş arama", "Advanced search"),
     "advanced.words": ("Geçsin", "Include"),
     "advanced.without": ("Geçmesin", "Exclude"),
