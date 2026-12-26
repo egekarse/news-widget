@@ -112,7 +112,7 @@ if git log -1 --pretty=%B | grep -q '\[ads\]'; then   # AdMob test ads: the cons
     adb shell input swipe 540 1700 540 600 300; sleep 1; shot "ads-giris-alt-$m"
     adb logcat -d -s GozetAds > shots/ads-once-$m.txt
     tap_text "18 yaşımı doldurdum.*" || true; tap_text "Kullanım koşullarını okudum.*" || true
-    tap_text "Kabul etmiyorum"; sleep 1; shot "ads-secim-$m"
+    sleep 1; shot "ads-secim-$m"
     tap_text "Giriş yapmadan devam et" || true; sleep 10
     adb logcat -d -s GozetAds > shots/ads-sonra-$m.txt
     # The feed with ads: the 7th story is followed by a test ad.
@@ -124,7 +124,7 @@ if git log -1 --pretty=%B | grep -q '\[ads\]'; then   # AdMob test ads: the cons
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml > shots/ads-akis-$m.xml
     adb logcat -d -s GozetAds Ads > shots/ads-akis-log-$m.txt
     start --es screen settings; sleep 3; for i in 1 2 3; do adb shell input swipe 540 1800 540 600 300; done; sleep 1
-    tap_text "Hakkında"; sleep 2; tap_text "Reklam tercihleri"; sleep 2; shot "ads-tercih-$m"
+    tap_text "Hakkında"; sleep 2; shot "ads-hakkinda-$m"; tap_text "Reklam tercihleri"; sleep 2; shot "ads-tercih-$m"
   done
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/ads-crash.txt
   ls -la shots; exit 0
