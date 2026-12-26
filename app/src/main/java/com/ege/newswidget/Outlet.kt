@@ -84,7 +84,12 @@ internal fun outletQuery(text: String) = buildString {
 }
 
 internal fun outletDirectory(region: Region, custom: Map<Region, List<Publisher>>): List<Publisher> {
-    val sections = if (region == Region.TURKIYE) TRADE_FEEDS.values.flatten() else emptyList()
-    return (custom[region].orEmpty() + PUBLISHERS[region].orEmpty() + sections)
+    val sections = when (region) {
+        Region.TURKIYE -> TRADE_FEEDS.values.flatten()
+        Region.WORLD -> ENGLISH_FEEDS.values.flatten()
+        else -> emptyList()
+    }
+    // Every outlet the person added, whichever list it went into (search in own outlets, Halit).
+    return (custom.values.flatten() + PUBLISHERS[region].orEmpty() + sections)
         .distinctBy { it.name }.sortedBy { outletQuery(it.name) }
 }

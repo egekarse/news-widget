@@ -304,6 +304,17 @@ object ArticleText {
             "outbrain|taboola|sponsor|sidebar|more-news|read-?also|also-?read|ilgili|diger-?haber|cok-?okunan|okunan|etiket|" +
             "haber-?listesi|news-?list|son-?dakika-?list|gallery-?list|video-?list")
 
+    /**
+     * Google's "preferred source" band and lines like it, kept when its logo drops out: "'u Favori Basketbol
+     * kaynağınız olarak kullanın" (Halit, TestFlight). Only short lines, so a story about Google isn't cut.
+     */
+    private val PROMO = turkishRegex(
+        "(tercih edilen kaynak|kaynağınız olarak (kullanın|ekleyin|seçin)|google'?(da|de) .{0,40}(kaynak|takip)|" +
+            "google haberler'?(de|den) (takip|abone)|google news'?(te|ten) (takip|abone)|preferred source|" +
+            "add .{0,60} (as a|to your) (preferred|favou?rite) source|follow us on google news|on google news$)")
+
+    internal fun promo(line: String) = line.length < 220 && PROMO.containsMatchIn(line)
+
     /** How much of an element's text is links: lists of headlines are mostly links. */
     private fun linkShare(e: org.jsoup.nodes.Element): Double {
         val all = e.text().length
@@ -340,7 +351,7 @@ object ArticleText {
                 if (e.tagName() == "img") {
                     imageUrl(e)?.takeIf { pictures < 8 && seen.add(it) }?.let { pictures++; Block.Img(it) }
                 } else {
-                    e.text().trim().takeIf { it.length >= 25 && linkShare(e) < 0.6 && seen.add(it) }?.let { Block.Para(it) }
+                    e.text().trim().takeIf { it.length >= 25 && linkShare(e) < 0.6 && !promo(it) && seen.add(it) }?.let { Block.Para(it) }
                 }
             }
         }

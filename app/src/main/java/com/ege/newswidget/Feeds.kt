@@ -36,6 +36,8 @@ object Feeds {
             .removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore('?')
             .removePrefix("www.")
         if (!host.contains('.') || host.any { it.isWhitespace() || it == '@' }) return@withContext null
+        // An outlet the app already knows keeps its checked feed (GameSpot turns the usual addresses away).
+        known(host)?.let { return@withContext it }
         var name = host
         val found = mutableListOf<String>()
         for (base in listOf("https://$host", "https://www.$host")) {
@@ -49,12 +51,29 @@ object Feeds {
             }.isSuccess
             if (ok) break
         }
-        if (found.isEmpty()) found += listOf("/feed", "/rss", "/rss.xml", "/feed.xml", "/index.xml", "/atom.xml").map { "https://$host$it" }
-        for (u in found.distinct().take(6)) {
-            if (runCatching { parse(get(u), google = false).isNotEmpty() }.getOrDefault(false)) return@withContext Publisher(name, u)
+        if (found.isEmpty()) found += listOf("/feed", "/rss", "/rss.xml", "/feed.xml", "/index.xml", "/atom.xml", "/feeds/mashup/",
+            "/feeds/news/", "/rss/news.xml").map { "https://$host$it" }
+        val now = System.currentTimeMillis()
+        var stale: Publisher? = null
+        for (u in found.distinct().take(9)) {
+            // One more try on a slow answer; a feed whose newest story is weeks old (VG247's) stays a last resort.
+            val stories = runCatching { parse(get(u), google = false) }.recoverCatching { parse(get(u), google = false) }.getOrNull().orEmpty()
+            if (stories.isEmpty()) continue
+            val newest = stories.maxOf { it.time }
+            if (newest != 0L && newest < now - 14 * 24 * 3600_000L) { stale = stale ?: Publisher(name, u); continue }
+            return@withContext Publisher(name, u)
         }
-        val g = "https://news.google.com/rss/search?q=" + URLEncoder.encode("site:$host when:2d", "UTF-8") + "&" + loc(r)
-        if (runCatching { parse(get(g), google = true).isNotEmpty() }.getOrDefault(false)) Publisher(name, g) else null
+        val g = "https://news.google.com/rss/search?q=" + URLEncoder.encode("site:$host when:7d", "UTF-8") + "&" + loc(r)
+        if (runCatching { parse(get(g), google = true).isNotEmpty() }.getOrDefault(false)) Publisher(name, g) else stale
+    }
+
+    /** The app's own outlet for a site, from every list, when the person types its address. */
+    private fun known(host: String): Publisher? {
+        val all = PUBLISHERS.values.flatten() + TRADE_FEEDS.values.flatten() + ENGLISH_FEEDS.values.flatten()
+        return all.firstOrNull { p ->
+            !p.url.startsWith("https://news.google.com/") &&
+                runCatching { java.net.URI(p.url).host }.getOrNull()?.removePrefix("www.")?.removePrefix("feeds.")?.let { it == host } == true
+        }
     }
 
     private fun loc(r: Region) = "hl=${r.hl}&gl=${r.gl}&ceid=${r.ceid}"

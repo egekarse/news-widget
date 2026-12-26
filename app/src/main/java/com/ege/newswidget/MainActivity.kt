@@ -1,6 +1,9 @@
 package com.ege.newswidget
 
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.layout.onSizeChanged
@@ -1316,7 +1319,7 @@ private fun NewsScreen(
                             Feeds.forLanguage(s, topic, show)
                         }
                     }
-                    else -> FeedView(feedKey(topic.id, home, if (topic.id == MINE_TOPIC) listOf(home) else s.regions), s, actions,
+                    else -> FeedView(languageKey(topic.id, s), s, actions,
                         warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
                         Feeds.forLanguage(s, topic, show)
                     }
@@ -2069,20 +2072,23 @@ private fun PublisherRow(publisher: Publisher, showImages: Boolean, open: (Artic
 private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf("") }
-    val region = Region.TURKIYE
+    val region = s.home
     var window by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable(stateSaver = SearchFilterSaver) { mutableStateOf(SearchFilter()) }
+    var filtering by rememberSaveable { mutableStateOf(false) }
     var searchSort by rememberSaveable { mutableStateOf(SortMode.TOP) }
     val focusManager = LocalFocusManager.current
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     fun submit() {
         submitted = query.trim()
-        if (submitted.isNotEmpty()) {
-            keyboard?.hide()
-            focusManager.clearFocus(force = true)
-        }
+        // The keyboard's search key always closes it (Halit: it stayed open).
+        keyboard?.hide()
+        focusManager.clearFocus(force = true)
     }
-    val directory = remember(region, s.customOutlets) { outletDirectory(region, s.customMap()) }
+    val directory = remember(s.contentLanguage, s.customOutlets) {
+        s.contentLanguage.editions.flatMap { outletDirectory(it, s.customMap()) }.distinctBy { it.name }.sortedBy { outletQuery(it.name) }
+    }
     val term = remember(query) { outletQuery(query) }
     val matches = remember(directory, term) {
         if (term.isEmpty()) directory else directory.filter { term in outletQuery(it.name) }
@@ -2141,6 +2147,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search), Modifier.size(18.dp))
                         }
                     }
+                    AdvancedSearchButton(filter) { keyboard?.hide(); focusManager.clearFocus(force = true); filtering = true }
                     SortMenu(searchSort, search = true) { mode ->
                         searchSort = mode
                         if (submitted.isNotEmpty()) focusManager.clearFocus()
@@ -2150,14 +2157,34 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            if (submitted.isNotEmpty() || window.isNotEmpty()) LazyRow(
+        if (filtering) AdvancedSearchSheet(s, filter, { filtering = false }) { f -> filter = f; filtering = false }
+        val searching = submitted.isNotBlank() || filter.active
+        // Scrolling the list or tapping beside it closes the keyboard (Halit).
+        val hideKeyboard = remember(keyboard, focusManager) {
+            object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource):
+                    androidx.compose.ui.geometry.Offset {
+                    if (source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput && available.y != 0f) {
+                        keyboard?.hide(); focusManager.clearFocus()
+                    }
+                    return androidx.compose.ui.geometry.Offset.Zero
+                }
+            }
+        }
+        Column(Modifier.padding(padding).fillMaxSize()
+            .nestedScroll(hideKeyboard)
+            .pointerInput(Unit) { detectTapGestures { keyboard?.hide(); focusManager.clearFocus() } }) {
+            val range = filter.from != null || filter.to != null
+            if (searching || window.isNotEmpty()) LazyRow(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(listOf("" to R.string.any_time, "1d" to R.string.past_day, "7d" to R.string.past_week)) { (w, label) ->
-                    FilterChip(selected = w == window, onClick = { window = w }, label = { Text(stringResource(label)) })
+                    FilterChip(selected = !range && w == window, onClick = { window = w; filter = filter.copy(from = null, to = null) },
+                        label = { Text(stringResource(label)) })
                 }
+                item { FilterChip(selected = range, onClick = { filtering = true },
+                    label = { Text(if (range) rangeLabel(filter.from, filter.to) else stringResource(R.string.adv_range)) }) }
             }
             // After a search: keep up with that word, in the same list as Ayarlar > Takip ettiğin kelimeler (as on iPhone).
             // Nothing else of the search is kept.
@@ -2182,7 +2209,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                     }
                 }
             }
-            if (submitted.isBlank() && matches.isNotEmpty()) {
+            if (!searching && matches.isNotEmpty()) {
                 Text(stringResource(R.string.sources), style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 key(region, term) {
@@ -2193,15 +2220,17 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                     }
                 }
             }
-            if (submitted.isNotBlank()) {
-                matches.firstOrNull { term.isNotBlank() && outletQuery(it.name) == term }?.let {
+            if (searching) {
+                if (submitted.isNotBlank()) matches.firstOrNull { term.isNotBlank() && outletQuery(it.name) == term }?.let {
                     PublisherRow(it, s.showImages, ::openSource)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
                 val q = submitted
-                val r = region
                 val w = window
-                FeedView("search|${r.name}|$w|$q", s, actions, sort = searchSort) { Feeds.search(r, q, w.ifEmpty { null }) }
+                val f = filter
+                FeedView("search|${s.contentLanguage}|$w|$q|${f.hashCode()}", s, actions, sort = searchSort) {
+                    AdvancedSearch.run(s, q, f, w.ifEmpty { null })
+                }
             }
         }
     }
