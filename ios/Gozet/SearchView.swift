@@ -187,7 +187,7 @@ struct OutletView: View {
                         if asked.isEmpty {
                             // Back from a search the list stands as it was.
                             StoryResults(id: name, sort: .recent, empty: "search.outlet_none", filter: filter, alone: true, loaded: $loaded) {
-                                loaded.isEmpty ? try await Feeds.latest(of: name) : loaded.map(\.lead)
+                                try await (loaded.isEmpty ? Feeds.latest(of: name) : loaded.map(\.lead))
                             }
                             OlderStories(outlets: [name], shown: loaded, filter: filter)
                         } else {
