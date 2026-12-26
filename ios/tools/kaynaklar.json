@@ -1,0 +1,2297 @@
+{
+ "version": 1,
+ "updated": "2026-12-26",
+ "about": "Gözet's shared outlet list. gundem: top stories and latest news by language; categories: by category id and language. google: a Google News feed scoped to the outlet; older: the feed's page parameter for older stories (?paged=2 or ?page=2). Every direct feed answered with recent stories on the date above.",
+ "gundem": {
+  "tr": [
+   {
+    "name": "Hürriyet",
+    "url": "https://www.hurriyet.com.tr/rss/anasayfa"
+   },
+   {
+    "name": "TRT Haber",
+    "url": "https://www.trthaber.com/manset_articles.rss"
+   },
+   {
+    "name": "CNN Türk",
+    "url": "https://www.cnnturk.com/feed/rss/all/news"
+   },
+   {
+    "name": "Habertürk",
+    "url": "https://www.haberturk.com/rss/manset.xml"
+   },
+   {
+    "name": "BBC Türkçe",
+    "url": "https://feeds.bbci.co.uk/turkce/rss.xml"
+   },
+   {
+    "name": "Anadolu Ajansı",
+    "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel"
+   },
+   {
+    "name": "Sözcü",
+    "url": "https://www.sozcu.com.tr/feeds-rss-category-gundem"
+   },
+   {
+    "name": "Milliyet",
+    "url": "https://www.milliyet.com.tr/rss/rssnew/gundemrss.xml"
+   },
+   {
+    "name": "Sabah",
+    "url": "https://www.sabah.com.tr/rss/gundem.xml"
+   },
+   {
+    "name": "Cumhuriyet",
+    "url": "https://www.cumhuriyet.com.tr/rss/son_dakika.xml"
+   },
+   {
+    "name": "Yeni Şafak",
+    "url": "https://www.yenisafak.com/rss?xml=gundem"
+   },
+   {
+    "name": "DW Türkçe",
+    "url": "https://rss.dw.com/rdf/rss-tur-all"
+   },
+   {
+    "name": "Diken",
+    "url": "https://www.diken.com.tr/feed/",
+    "older": "paged"
+   },
+   {
+    "name": "Karar",
+    "url": "https://www.karar.com/service/rss.php"
+   },
+   {
+    "name": "A Haber",
+    "url": "https://www.ahaber.com.tr/rss/gundem.xml"
+   },
+   {
+    "name": "Bloomberg HT",
+    "url": "https://www.bloomberght.com/rss"
+   },
+   {
+    "name": "NTV",
+    "url": "https://www.ntv.com.tr/gundem.rss"
+   },
+   {
+    "name": "BirGün",
+    "url": "https://www.birgun.net/rss/home"
+   },
+   {
+    "name": "bianet",
+    "url": "https://www.bianet.org/bianet.rss"
+   },
+   {
+    "name": "T24",
+    "url": "https://news.google.com/rss/search?q=site%3At24.com.tr%2Fgundem+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+    "google": true
+   },
+   {
+    "name": "DHA",
+    "url": "https://news.google.com/rss/search?q=site%3Adha.com.tr%2Fgundem+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+    "google": true
+   },
+   {
+    "name": "İHA",
+    "url": "https://news.google.com/rss/search?q=site%3Aiha.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+    "google": true
+   },
+   {
+    "name": "Euronews Türkçe",
+    "url": "https://tr.euronews.com/rss?level=theme&name=news"
+   },
+   {
+    "name": "Halk TV",
+    "url": "https://halktv.com.tr/service/rss.php"
+   },
+   {
+    "name": "Odatv",
+    "url": "https://www.odatv.com/export/rss"
+   },
+   {
+    "name": "TELE1",
+    "url": "https://www.tele1.com.tr/rss"
+   },
+   {
+    "name": "Haber7",
+    "url": "https://news.google.com/rss/search?q=site%3Ahaber7.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+    "google": true
+   }
+  ],
+  "en": [
+   {
+    "name": "BBC News",
+    "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+   },
+   {
+    "name": "Al Jazeera",
+    "url": "https://www.aljazeera.com/xml/rss/all.xml"
+   },
+   {
+    "name": "DW",
+    "url": "https://rss.dw.com/rdf/rss-en-all"
+   },
+   {
+    "name": "NPR",
+    "url": "https://feeds.npr.org/1004/rss.xml"
+   },
+   {
+    "name": "France 24",
+    "url": "https://www.france24.com/en/rss"
+   },
+   {
+    "name": "Sky News",
+    "url": "https://feeds.skynews.com/feeds/rss/world.xml"
+   },
+   {
+    "name": "CBC",
+    "url": "https://www.cbc.ca/webfeed/rss/rss-world"
+   },
+   {
+    "name": "Euronews",
+    "url": "https://www.euronews.com/rss?level=theme&name=news"
+   },
+   {
+    "name": "The New York Times",
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+   },
+   {
+    "name": "The Washington Post",
+    "url": "https://feeds.washingtonpost.com/rss/world"
+   },
+   {
+    "name": "CNBC",
+    "url": "https://www.cnbc.com/id/100727362/device/rss/rss.html"
+   },
+   {
+    "name": "The Wall Street Journal",
+    "url": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews"
+   },
+   {
+    "name": "The Guardian",
+    "url": "https://www.theguardian.com/world/rss"
+   },
+   {
+    "name": "Financial Times",
+    "url": "https://www.ft.com/world?format=rss",
+    "older": "page"
+   },
+   {
+    "name": "Bloomberg",
+    "url": "https://feeds.bloomberg.com/politics/news.rss"
+   },
+   {
+    "name": "AFP",
+    "url": "https://news.google.com/rss/search?q=site%3Aafp.com+%28intitle%3Awar+OR+intitle%3Aelection+OR+intitle%3Agovernment+OR+intitle%3Aceasefire+OR+intitle%3Aclimate+OR+intitle%3Asanctions%29+when%3A14d&hl=en-US&gl=US&ceid=US:en",
+    "google": true
+   },
+   {
+    "name": "Forbes",
+    "url": "https://news.google.com/rss/search?q=site%3Aforbes.com+%28tariffs+OR+geopolitical+OR+sanctions+OR+trade+policy%29+when%3A14d&hl=en-US&gl=US&ceid=US:en",
+    "google": true
+   },
+   {
+    "name": "The Economist",
+    "url": "https://news.google.com/rss/search?q=site%3Aeconomist.com+%28global+OR+international+OR+war+OR+election%29+when%3A14d&hl=en-GB&gl=GB&ceid=GB:en",
+    "google": true
+   },
+   {
+    "name": "ABC News",
+    "url": "https://abcnews.go.com/abcnews/internationalheadlines"
+   },
+   {
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com/latest/rss/world"
+   },
+   {
+    "name": "NBC News",
+    "url": "https://feeds.nbcnews.com/nbcnews/public/world"
+   },
+   {
+    "name": "ABC Australia",
+    "url": "https://www.abc.net.au/news/feed/2942460/rss.xml"
+   },
+   {
+    "name": "South China Morning Post",
+    "url": "https://www.scmp.com/rss/91/feed"
+   },
+   {
+    "name": "Time",
+    "url": "https://time.com/feed/",
+    "older": "page"
+   }
+  ]
+ },
+ "categories": {
+  "s:kktc": {
+   "tr": [
+    {
+     "name": "Yenidüzen",
+     "url": "https://www.yeniduzen.com/rss"
+    },
+    {
+     "name": "Havadis",
+     "url": "https://www.havadiskibris.com/rss"
+    },
+    {
+     "name": "Kıbrıs Genç TV",
+     "url": "https://www.kibrisgenctv.com/rss"
+    },
+    {
+     "name": "Gündem Kıbrıs",
+     "url": "https://www.gundemkibris.com/rss"
+    },
+    {
+     "name": "Diyalog",
+     "url": "https://www.diyaloggazetesi.com/rss"
+    },
+    {
+     "name": "Kıbrıs Gazetesi",
+     "url": "https://www.kibrisgazetesi.com/rss",
+     "older": "paged"
+    },
+    {
+     "name": "Kıbrıs Time",
+     "url": "https://www.kibristime.com/rss"
+    },
+    {
+     "name": "Yeni Bakış",
+     "url": "https://www.yenibakisgazetesi.com/rss",
+     "older": "paged"
+    }
+   ],
+   "en": []
+  },
+  "TECHNOLOGY": {
+   "tr": [
+    {
+     "name": "Webrazzi",
+     "url": "https://webrazzi.com/feed/"
+    },
+    {
+     "name": "ShiftDelete.Net",
+     "url": "https://shiftdelete.net/feed"
+    },
+    {
+     "name": "DonanımHaber",
+     "url": "https://donanimhaber.com/rss/tum/"
+    },
+    {
+     "name": "LOG",
+     "url": "https://log.com.tr/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Dijital Gündem",
+     "url": "https://news.google.com/rss/search?q=site%3Adijitalgundem.net+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Webtekno",
+     "url": "https://www.webtekno.com/rss.xml"
+    },
+    {
+     "name": "CHIP Online",
+     "url": "https://news.google.com/rss/search?q=site%3Achip.com.tr%2Fhaber+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Technopat",
+     "url": "https://www.technopat.net/feed/"
+    },
+    {
+     "name": "Tamindir",
+     "url": "https://www.tamindir.com/rss/haber/"
+    },
+    {
+     "name": "Hardware Plus",
+     "url": "https://hwp.com.tr/feed",
+     "older": "paged"
+    },
+    {
+     "name": "Digital Age",
+     "url": "https://digitalage.com.tr/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "The Verge",
+     "url": "https://www.theverge.com/rss/index.xml"
+    },
+    {
+     "name": "Ars Technica",
+     "url": "https://feeds.arstechnica.com/arstechnica/index"
+    },
+    {
+     "name": "TechCrunch",
+     "url": "https://techcrunch.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Wired",
+     "url": "https://www.wired.com/feed/rss",
+     "older": "page"
+    },
+    {
+     "name": "Engadget",
+     "url": "https://www.engadget.com/rss.xml"
+    },
+    {
+     "name": "BBC Technology",
+     "url": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+    },
+    {
+     "name": "The New York Times",
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml"
+    },
+    {
+     "name": "The Guardian",
+     "url": "https://www.theguardian.com/uk/technology/rss"
+    },
+    {
+     "name": "9to5Mac",
+     "url": "https://9to5mac.com/feed/"
+    },
+    {
+     "name": "9to5Google",
+     "url": "https://9to5google.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Android Authority",
+     "url": "https://www.androidauthority.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "MacRumors",
+     "url": "https://feeds.macrumors.com/MacRumors-All"
+    },
+    {
+     "name": "Tom's Hardware",
+     "url": "https://www.tomshardware.com/feeds/all"
+    },
+    {
+     "name": "ZDNET",
+     "url": "https://www.zdnet.com/news/rss.xml"
+    },
+    {
+     "name": "CNET",
+     "url": "https://www.cnet.com/rss/news/"
+    },
+    {
+     "name": "The Register",
+     "url": "https://www.theregister.com/headlines.atom",
+     "older": "page"
+    },
+    {
+     "name": "GSMArena",
+     "url": "https://www.gsmarena.com/rss-news-reviews.php3"
+    }
+   ]
+  },
+  "BUSINESS": {
+   "tr": [
+    {
+     "name": "Dünya",
+     "url": "https://www.dunya.com/rss"
+    },
+    {
+     "name": "Ekonomim",
+     "url": "https://www.ekonomim.com/rss"
+    },
+    {
+     "name": "Ekonomist",
+     "url": "https://www.ekonomist.com.tr/rss"
+    },
+    {
+     "name": "Borsa Gündem",
+     "url": "https://www.borsagundem.com.tr/rss"
+    },
+    {
+     "name": "Patronlar Dünyası",
+     "url": "https://www.patronlardunyasi.com/feed"
+    },
+    {
+     "name": "Capital",
+     "url": "https://www.capital.com.tr/rss/all"
+    },
+    {
+     "name": "Inbusiness",
+     "url": "https://www.inbusiness.com.tr/rss/anasayfa.xml"
+    },
+    {
+     "name": "Harvard Business Review Türkiye",
+     "url": "https://hbrturkiye.com/export/rss"
+    },
+    {
+     "name": "Forbes Türkiye",
+     "url": "https://www.forbes.com.tr/rss"
+    },
+    {
+     "name": "Fast Company Türkiye",
+     "url": "https://fastcompany.com.tr/feed/"
+    },
+    {
+     "name": "Fortune Türkiye",
+     "url": "https://www.fortuneturkey.com/feed",
+     "older": "paged"
+    },
+    {
+     "name": "Platin",
+     "url": "https://news.google.com/rss/search?q=site%3Aplatinonline.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Perakende.org",
+     "url": "https://news.google.com/rss/search?q=site%3Aperakende.org+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    }
+   ],
+   "en": [
+    {
+     "name": "BBC Business",
+     "url": "https://feeds.bbci.co.uk/news/business/rss.xml"
+    },
+    {
+     "name": "CNBC",
+     "url": "https://www.cnbc.com/id/10001147/device/rss/rss.html"
+    },
+    {
+     "name": "The Guardian",
+     "url": "https://www.theguardian.com/uk/business/rss"
+    },
+    {
+     "name": "The New York Times",
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"
+    },
+    {
+     "name": "The Wall Street Journal",
+     "url": "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"
+    },
+    {
+     "name": "Financial Times",
+     "url": "https://www.ft.com/companies?format=rss",
+     "older": "page"
+    },
+    {
+     "name": "MarketWatch",
+     "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories"
+    },
+    {
+     "name": "Business Insider",
+     "url": "https://feeds.businessinsider.com/custom/all"
+    },
+    {
+     "name": "Fast Company",
+     "url": "https://www.fastcompany.com/latest/rss",
+     "older": "page"
+    },
+    {
+     "name": "Fortune",
+     "url": "https://fortune.com/feed/"
+    }
+   ]
+  },
+  "HEALTH": {
+   "tr": [
+    {
+     "name": "Medikal Akademi",
+     "url": "https://www.medikalakademi.com.tr/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Sağlık Aktüel",
+     "url": "https://www.saglikaktuel.com/service/rss.php"
+    },
+    {
+     "name": "Medimagazin",
+     "url": "https://news.google.com/rss/search?q=site%3Amedimagazin.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "TRT Haber",
+     "url": "https://www.trthaber.com/saglik_articles.rss"
+    },
+    {
+     "name": "NTV",
+     "url": "https://www.ntv.com.tr/saglik.rss"
+    },
+    {
+     "name": "Sözcü",
+     "url": "https://www.sozcu.com.tr/feeds-rss-category-saglik"
+    },
+    {
+     "name": "Habertürk",
+     "url": "https://www.haberturk.com/rss/saglik.xml"
+    },
+    {
+     "name": "Sabah",
+     "url": "https://www.sabah.com.tr/rss/saglik.xml"
+    }
+   ],
+   "en": [
+    {
+     "name": "BBC Health",
+     "url": "https://feeds.bbci.co.uk/news/health/rss.xml"
+    },
+    {
+     "name": "The New York Times",
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml"
+    },
+    {
+     "name": "STAT",
+     "url": "https://www.statnews.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "NPR Health",
+     "url": "https://feeds.npr.org/1128/rss.xml"
+    },
+    {
+     "name": "The Guardian",
+     "url": "https://www.theguardian.com/society/health/rss"
+    },
+    {
+     "name": "ScienceDaily Health",
+     "url": "https://www.sciencedaily.com/rss/health_medicine.xml"
+    },
+    {
+     "name": "KFF Health News",
+     "url": "https://kffhealthnews.org/feed/",
+     "older": "paged"
+    }
+   ]
+  },
+  "s:aviation": {
+   "tr": [
+    {
+     "name": "HavaHaber",
+     "url": "https://havahaber.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Haber Aero",
+     "url": "https://www.haber.aero/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Aeroportist",
+     "url": "https://www.aeroportist.com/feed/"
+    },
+    {
+     "name": "AirportHaber",
+     "url": "https://www.airporthaber.com/rss"
+    },
+    {
+     "name": "Bağımsız Havacılar",
+     "url": "https://www.bagimsizhavacilar.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "AirTürkHaber",
+     "url": "https://www.airturkhaber.com/feed/"
+    },
+    {
+     "name": "AirlineHaber",
+     "url": "https://www.airlinehaber.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "HavaSosyalMedya",
+     "url": "https://havasosyalmedya.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Evrim Ağacı",
+     "url": "https://evrimagaci.org/kategori/astronomi-205/rss.xml"
+    },
+    {
+     "name": "Tolga Özbek",
+     "url": "https://tolgaozbek.com/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "Simple Flying",
+     "url": "https://simpleflying.com/feed/"
+    },
+    {
+     "name": "AeroTime",
+     "url": "https://www.aerotime.aero/feed",
+     "older": "paged"
+    },
+    {
+     "name": "AirlineGeeks",
+     "url": "https://airlinegeeks.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "SpaceNews",
+     "url": "https://spacenews.com/feed/"
+    },
+    {
+     "name": "NASASpaceflight",
+     "url": "https://www.nasaspaceflight.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Paddle Your Own Kanoo",
+     "url": "https://www.paddleyourownkanoo.com/feed/",
+     "older": "paged"
+    }
+   ]
+  },
+  "s:travel": {
+   "tr": [
+    {
+     "name": "Turizm Ajansı",
+     "url": "https://www.turizmajansi.com/rss"
+    },
+    {
+     "name": "Turizm Günlüğü",
+     "url": "https://www.turizmgunlugu.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Turizm Gazetesi",
+     "url": "https://www.turizmgazetesi.com/rss"
+    },
+    {
+     "name": "Turizm Güncel",
+     "url": "https://www.turizmguncel.com/rss.xml"
+    },
+    {
+     "name": "Tourism Today",
+     "url": "https://www.tourismtoday.net/rss"
+    },
+    {
+     "name": "Turizm Aktüel",
+     "url": "https://www.turizmaktuel.com/rss"
+    }
+   ],
+   "en": [
+    {
+     "name": "Condé Nast Traveler",
+     "url": "https://www.cntraveler.com/feed/rss",
+     "older": "page"
+    },
+    {
+     "name": "The Points Guy",
+     "url": "https://thepointsguy.com/feed/"
+    },
+    {
+     "name": "Skift",
+     "url": "https://skift.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "The Guardian Travel",
+     "url": "https://www.theguardian.com/uk/travel/rss"
+    },
+    {
+     "name": "The New York Times Travel",
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Travel.xml"
+    },
+    {
+     "name": "One Mile at a Time",
+     "url": "https://onemileatatime.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "View from the Wing",
+     "url": "https://viewfromthewing.com/feed/",
+     "older": "paged"
+    }
+   ]
+  },
+  "s:startups": {
+   "tr": [
+    {
+     "name": "egirişim",
+     "url": "https://egirisim.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Webrazzi",
+     "url": "https://webrazzi.com/feed/"
+    },
+    {
+     "name": "Girişim Haber",
+     "url": "https://www.girisimhaber.com/syndication.axd"
+    },
+    {
+     "name": "Swipeline",
+     "url": "https://news.google.com/rss/search?q=site%3Aswipeline.co+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "FounderN",
+     "url": "https://foundern.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Girişimci Kafası",
+     "url": "https://www.girisimcikafasi.com/feed/"
+    },
+    {
+     "name": "Webrazzi Girişim",
+     "url": "https://webrazzi.com/kategori/girisimler/feed/"
+    }
+   ],
+   "en": [
+    {
+     "name": "TechCrunch Startups",
+     "url": "https://techcrunch.com/category/startups/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Sifted",
+     "url": "https://sifted.eu/feed",
+     "older": "page"
+    },
+    {
+     "name": "Crunchbase News",
+     "url": "https://news.crunchbase.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "EU-Startups",
+     "url": "https://www.eu-startups.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Entrepreneur",
+     "url": "https://www.entrepreneur.com/latest.rss"
+    }
+   ]
+  },
+  "s:defense": {
+   "tr": [
+    {
+     "name": "Defence Turk",
+     "url": "https://www.defenceturk.net/feed",
+     "older": "paged"
+    },
+    {
+     "name": "SavunmaSanayiST",
+     "url": "https://www.savunmasanayist.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "SavunmaTR",
+     "url": "https://www.savunmatr.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Tolga Özbek",
+     "url": "https://tolgaozbek.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Defence Turkey",
+     "url": "https://news.google.com/rss/search?q=site%3Adefenceturkey.com+T%C3%BCrk+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "C4Defence",
+     "url": "https://news.google.com/rss/search?q=site%3Ac4defence.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "DefenseHere",
+     "url": "https://defensehere.com/tr/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "Defense News",
+     "url": "https://www.defensenews.com/arc/outboundfeeds/rss/"
+    },
+    {
+     "name": "Breaking Defense",
+     "url": "https://breakingdefense.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "The War Zone",
+     "url": "https://www.twz.com/feed"
+    },
+    {
+     "name": "Naval News",
+     "url": "https://www.navalnews.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Defense One",
+     "url": "https://www.defenseone.com/rss/all/"
+    },
+    {
+     "name": "UK Defence Journal",
+     "url": "https://ukdefencejournal.org.uk/feed/"
+    },
+    {
+     "name": "The Defense Post",
+     "url": "https://thedefensepost.com/feed/",
+     "older": "paged"
+    }
+   ]
+  },
+  "s:energy": {
+   "tr": [
+    {
+     "name": "Enerji Günlüğü",
+     "url": "https://www.enerjigunlugu.net/service/rss.php"
+    },
+    {
+     "name": "Petrotürk",
+     "url": "https://www.petroturk.com/feed",
+     "older": "paged"
+    },
+    {
+     "name": "Enerji Ekonomisi",
+     "url": "https://www.enerjiekonomisi.com/rss.xml"
+    },
+    {
+     "name": "Yeşil Ekonomi",
+     "url": "https://yesilekonomi.com/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "OilPrice.com",
+     "url": "https://oilprice.com/rss/main"
+    },
+    {
+     "name": "Utility Dive",
+     "url": "https://www.utilitydive.com/feeds/news/"
+    },
+    {
+     "name": "pv magazine",
+     "url": "https://www.pv-magazine.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "CleanTechnica",
+     "url": "https://cleantechnica.com/feed/"
+    },
+    {
+     "name": "Rigzone",
+     "url": "https://www.rigzone.com/news/rss/rigzone_latest.aspx"
+    },
+    {
+     "name": "Canary Media",
+     "url": "https://www.canarymedia.com/rss.rss"
+    },
+    {
+     "name": "Electrek",
+     "url": "https://electrek.co/feed/",
+     "older": "paged"
+    }
+   ]
+  },
+  "s:logistics": {
+   "tr": [
+    {
+     "name": "Transmedya",
+     "url": "https://www.transmedya.com/rss"
+    },
+    {
+     "name": "MarineDeal News",
+     "url": "https://www.marinedealnews.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Deniz Haber",
+     "url": "https://www.denizhaber.net/rss"
+    },
+    {
+     "name": "Lojiport",
+     "url": "https://www.lojiport.com/service/rss.php"
+    },
+    {
+     "name": "Taşıma Dünyası",
+     "url": "https://www.tasimadunyasi.com/rss"
+    },
+    {
+     "name": "Kargo Haber",
+     "url": "https://www.kargohaber.com/service/rss.php"
+    },
+    {
+     "name": "Deniz Haber Ajansı",
+     "url": "https://www.denizhaber.com/rss"
+    }
+   ],
+   "en": [
+    {
+     "name": "FreightWaves",
+     "url": "https://www.freightwaves.com/news/feed",
+     "older": "paged"
+    },
+    {
+     "name": "The Loadstar",
+     "url": "https://theloadstar.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Supply Chain Dive",
+     "url": "https://www.supplychaindive.com/feeds/news/"
+    },
+    {
+     "name": "Splash247",
+     "url": "https://splash247.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "gCaptain",
+     "url": "https://gcaptain.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Logistics Manager",
+     "url": "https://www.logisticsmanager.com/feed/",
+     "older": "paged"
+    }
+   ]
+  },
+  "s:marketing": {
+   "tr": [
+    {
+     "name": "MediaCat",
+     "url": "https://mediacat.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Marketing Türkiye",
+     "url": "https://www.marketingturkiye.com.tr/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Campaign Türkiye",
+     "url": "https://www.campaigntr.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Pazarlama Türkiye",
+     "url": "https://pazarlamaturkiye.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Pazarlamasyon",
+     "url": "https://news.google.com/rss/search?q=site%3Apazarlamasyon.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "BrandMap",
+     "url": "https://www.brandmap.com.tr/blog-feed.xml"
+    },
+    {
+     "name": "Digital Age",
+     "url": "https://digitalage.com.tr/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "The Brand Age",
+     "url": "https://news.google.com/rss/search?q=site%3Athebrandage.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Perakende.org",
+     "url": "https://news.google.com/rss/search?q=site%3Aperakende.org+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    }
+   ],
+   "en": [
+    {
+     "name": "Adweek",
+     "url": "https://www.adweek.com/feed/"
+    },
+    {
+     "name": "Marketing Dive",
+     "url": "https://www.marketingdive.com/feeds/news/"
+    },
+    {
+     "name": "MarTech",
+     "url": "https://martech.org/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Social Media Today",
+     "url": "https://www.socialmediatoday.com/feeds/news/"
+    },
+    {
+     "name": "Digiday",
+     "url": "https://digiday.com/feed/",
+     "older": "paged"
+    }
+   ]
+  },
+  "NATION": {
+   "tr": [
+    {
+     "name": "Medyascope",
+     "url": "https://medyascope.tv/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Independent Türkçe",
+     "url": "https://www.indyturk.com/rss.xml"
+    },
+    {
+     "name": "T24",
+     "url": "https://news.google.com/rss/search?q=site%3At24.com.tr%2Fgundem+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "DHA",
+     "url": "https://news.google.com/rss/search?q=site%3Adha.com.tr%2Fgundem+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "İHA",
+     "url": "https://news.google.com/rss/search?q=site%3Aiha.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Posta",
+     "url": "https://news.google.com/rss/search?q=site%3Aposta.com.tr%2Fgundem+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Akşam",
+     "url": "https://news.google.com/rss/search?q=site%3Aaksam.com.tr%2Fguncel+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "BirGün",
+     "url": "https://www.birgun.net/rss/kategori/guncel-7"
+    },
+    {
+     "name": "Hürriyet",
+     "url": "https://www.hurriyet.com.tr/rss/gundem"
+    },
+    {
+     "name": "TRT Haber",
+     "url": "https://www.trthaber.com/turkiye_articles.rss"
+    },
+    {
+     "name": "Anadolu Ajansı",
+     "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel"
+    },
+    {
+     "name": "Sabah",
+     "url": "https://www.sabah.com.tr/rss/gundem.xml"
+    },
+    {
+     "name": "Milliyet",
+     "url": "https://www.milliyet.com.tr/rss/rssnew/gundemrss.xml"
+    },
+    {
+     "name": "Sözcü",
+     "url": "https://www.sozcu.com.tr/feeds-rss-category-gundem"
+    },
+    {
+     "name": "Diken",
+     "url": "https://www.diken.com.tr/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "Daily Sabah",
+     "url": "https://www.dailysabah.com/rss/turkiye"
+    },
+    {
+     "name": "Hürriyet Daily News",
+     "url": "https://www.hurriyetdailynews.com/rss/turkey"
+    },
+    {
+     "name": "Turkish Minute",
+     "url": "https://www.turkishminute.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Anadolu Agency",
+     "url": "https://www.aa.com.tr/en/rss/default?cat=turkiye"
+    },
+    {
+     "name": "bianet English",
+     "url": "https://bianet.org/english/rss"
+    },
+    {
+     "name": "Al-Monitor",
+     "url": "https://www.al-monitor.com/rss"
+    }
+   ]
+  },
+  "WORLD": {
+   "tr": [
+    {
+     "name": "Anadolu Ajansı",
+     "url": "https://www.aa.com.tr/tr/rss/default?cat=dunya"
+    },
+    {
+     "name": "TRT Haber",
+     "url": "https://www.trthaber.com/dunya_articles.rss"
+    },
+    {
+     "name": "NTV",
+     "url": "https://www.ntv.com.tr/dunya.rss"
+    },
+    {
+     "name": "Sözcü",
+     "url": "https://www.sozcu.com.tr/feeds-rss-category-dunya"
+    },
+    {
+     "name": "Hürriyet",
+     "url": "https://www.hurriyet.com.tr/rss/dunya"
+    },
+    {
+     "name": "Habertürk",
+     "url": "https://www.haberturk.com/rss/dunya.xml"
+    },
+    {
+     "name": "Milliyet",
+     "url": "https://www.milliyet.com.tr/rss/rssnew/dunyarss.xml"
+    },
+    {
+     "name": "Cumhuriyet",
+     "url": "https://www.cumhuriyet.com.tr/rss/dunya.xml"
+    },
+    {
+     "name": "CNN Türk",
+     "url": "https://www.cnnturk.com/feed/rss/dunya/news"
+    },
+    {
+     "name": "DHA",
+     "url": "https://news.google.com/rss/search?q=site%3Adha.com.tr%2Fdunya+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Posta",
+     "url": "https://news.google.com/rss/search?q=site%3Aposta.com.tr%2Fdunya+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Sabah",
+     "url": "https://www.sabah.com.tr/rss/dunya.xml"
+    },
+    {
+     "name": "Akşam",
+     "url": "https://news.google.com/rss/search?q=site%3Aaksam.com.tr%2Fdunya+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "BirGün",
+     "url": "https://www.birgun.net/rss/kategori/dunya-13"
+    },
+    {
+     "name": "İHA",
+     "url": "https://news.google.com/rss/search?q=site%3Aiha.com.tr+%28intitle%3AABD+OR+intitle%3A%C4%B0ran+OR+intitle%3AAvrupa+OR+intitle%3ARusya+OR+intitle%3A%C3%87in+OR+intitle%3A%C4%B0srail+OR+intitle%3AGazze+OR+intitle%3AUkrayna+OR+intitle%3ASuriye+OR+intitle%3ABM%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    }
+   ],
+   "en": [
+    {
+     "name": "BBC News",
+     "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+    },
+    {
+     "name": "Al Jazeera",
+     "url": "https://www.aljazeera.com/xml/rss/all.xml"
+    },
+    {
+     "name": "DW",
+     "url": "https://rss.dw.com/rdf/rss-en-all"
+    },
+    {
+     "name": "NPR",
+     "url": "https://feeds.npr.org/1004/rss.xml"
+    },
+    {
+     "name": "France 24",
+     "url": "https://www.france24.com/en/rss"
+    },
+    {
+     "name": "Sky News",
+     "url": "https://feeds.skynews.com/feeds/rss/world.xml"
+    },
+    {
+     "name": "CBC",
+     "url": "https://www.cbc.ca/webfeed/rss/rss-world"
+    },
+    {
+     "name": "Euronews",
+     "url": "https://www.euronews.com/rss?level=theme&name=news"
+    },
+    {
+     "name": "The New York Times",
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+    },
+    {
+     "name": "The Washington Post",
+     "url": "https://feeds.washingtonpost.com/rss/world"
+    },
+    {
+     "name": "CNBC",
+     "url": "https://www.cnbc.com/id/100727362/device/rss/rss.html"
+    },
+    {
+     "name": "The Wall Street Journal",
+     "url": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews"
+    },
+    {
+     "name": "The Guardian",
+     "url": "https://www.theguardian.com/world/rss"
+    },
+    {
+     "name": "Financial Times",
+     "url": "https://www.ft.com/world?format=rss",
+     "older": "page"
+    },
+    {
+     "name": "Bloomberg",
+     "url": "https://feeds.bloomberg.com/politics/news.rss"
+    },
+    {
+     "name": "AFP",
+     "url": "https://news.google.com/rss/search?q=site%3Aafp.com+%28intitle%3Awar+OR+intitle%3Aelection+OR+intitle%3Agovernment+OR+intitle%3Aceasefire+OR+intitle%3Aclimate+OR+intitle%3Asanctions%29+when%3A14d&hl=en-US&gl=US&ceid=US:en",
+     "google": true
+    },
+    {
+     "name": "Forbes",
+     "url": "https://news.google.com/rss/search?q=site%3Aforbes.com+%28tariffs+OR+geopolitical+OR+sanctions+OR+trade+policy%29+when%3A14d&hl=en-US&gl=US&ceid=US:en",
+     "google": true
+    },
+    {
+     "name": "The Economist",
+     "url": "https://news.google.com/rss/search?q=site%3Aeconomist.com+%28global+OR+international+OR+war+OR+election%29+when%3A14d&hl=en-GB&gl=GB&ceid=GB:en",
+     "google": true
+    }
+   ]
+  },
+  "SCIENCE": {
+   "tr": [
+    {
+     "name": "Sarkaç",
+     "url": "https://sarkac.org/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Arkeofili",
+     "url": "https://arkeofili.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "TRT Haber",
+     "url": "https://www.trthaber.com/bilim_teknoloji_articles.rss"
+    },
+    {
+     "name": "Evrim Ağacı",
+     "url": "https://evrimagaci.org/rss.xml"
+    },
+    {
+     "name": "Anadolu Ajansı",
+     "url": "https://www.aa.com.tr/tr/rss/default?cat=bilim-teknoloji"
+    },
+    {
+     "name": "NTV",
+     "url": "https://www.ntv.com.tr/teknoloji.rss"
+    }
+   ],
+   "en": [
+    {
+     "name": "ScienceDaily",
+     "url": "https://www.sciencedaily.com/rss/all.xml"
+    },
+    {
+     "name": "New Scientist",
+     "url": "https://www.newscientist.com/feed/home/",
+     "older": "paged"
+    },
+    {
+     "name": "Scientific American",
+     "url": "https://www.scientificamerican.com/platform/syndication/rss/"
+    },
+    {
+     "name": "Phys.org",
+     "url": "https://phys.org/rss-feed/"
+    },
+    {
+     "name": "Live Science",
+     "url": "https://www.livescience.com/feeds/all"
+    },
+    {
+     "name": "Space.com",
+     "url": "https://www.space.com/feeds/all"
+    },
+    {
+     "name": "NASA",
+     "url": "https://www.nasa.gov/news-release/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "BBC Science",
+     "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+    },
+    {
+     "name": "Quanta Magazine",
+     "url": "https://api.quantamagazine.org/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Smithsonian",
+     "url": "https://www.smithsonianmag.com/rss/latest_articles/"
+    },
+    {
+     "name": "Ars Technica Science",
+     "url": "https://feeds.arstechnica.com/arstechnica/science"
+    }
+   ]
+  },
+  "SPORTS": {
+   "tr": [
+    {
+     "name": "Anadolu Ajansı",
+     "url": "https://www.aa.com.tr/tr/rss/default?cat=spor"
+    },
+    {
+     "name": "TRT Haber",
+     "url": "https://www.trthaber.com/spor_articles.rss"
+    },
+    {
+     "name": "Sözcü",
+     "url": "https://www.sozcu.com.tr/feeds-rss-category-spor"
+    },
+    {
+     "name": "Eurohoops",
+     "url": "https://www.eurohoops.net/tr/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Basket Dergisi",
+     "url": "https://basketdergisi.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Fanatik",
+     "url": "https://news.google.com/rss/search?q=site%3Afanatik.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Fotomaç",
+     "url": "https://news.google.com/rss/search?q=site%3Afotomac.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Sporx",
+     "url": "https://news.google.com/rss/search?q=site%3Asporx.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "NTV Spor",
+     "url": "https://www.ntvspor.net/rss/anasayfa"
+    },
+    {
+     "name": "TRT Spor",
+     "url": "https://news.google.com/rss/search?q=site%3Atrtspor.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Maçkolik",
+     "url": "https://arsiv.mackolik.com/Rss"
+    },
+    {
+     "name": "Transfermarkt Türkiye",
+     "url": "https://www.transfermarkt.com.tr/rss/news"
+    },
+    {
+     "name": "Fotospor",
+     "url": "https://news.google.com/rss/search?q=site%3Afotospor.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Motorsport Türkiye",
+     "url": "https://tr.motorsport.com/rss/all/news/"
+    },
+    {
+     "name": "TrendBasket",
+     "url": "https://trendbasket.net/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "BBC Sport",
+     "url": "https://feeds.bbci.co.uk/sport/rss.xml"
+    },
+    {
+     "name": "Sky Sports",
+     "url": "https://www.skysports.com/rss/12040"
+    },
+    {
+     "name": "The Guardian",
+     "url": "https://www.theguardian.com/uk/sport/rss"
+    },
+    {
+     "name": "CBS Sports",
+     "url": "https://www.cbssports.com/rss/headlines/"
+    },
+    {
+     "name": "Yahoo Sports",
+     "url": "https://sports.yahoo.com/rss/"
+    },
+    {
+     "name": "Eurohoops",
+     "url": "https://www.eurohoops.net/en/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Autosport",
+     "url": "https://www.autosport.com/rss/all/news/"
+    },
+    {
+     "name": "Motorsport.com",
+     "url": "https://www.motorsport.com/rss/all/news/"
+    }
+   ]
+  },
+  "ENTERTAINMENT": {
+   "tr": [
+    {
+     "name": "Habertürk",
+     "url": "https://www.haberturk.com/rss/magazin.xml"
+    },
+    {
+     "name": "Sözcü",
+     "url": "https://www.sozcu.com.tr/feeds-rss-category-magazin"
+    },
+    {
+     "name": "Vogue Türkiye",
+     "url": "https://news.google.com/rss/search?q=site%3Avogue.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "ELLE Türkiye",
+     "url": "https://www.elle.com.tr/rss"
+    },
+    {
+     "name": "Marie Claire Türkiye",
+     "url": "https://www.marieclaire.com.tr/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "InStyle Türkiye",
+     "url": "https://www.instyle.com.tr/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Şamdan Plus",
+     "url": "https://news.google.com/rss/search?q=site%3Asamdan.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Milliyet",
+     "url": "https://www.milliyet.com.tr/rss/rssnew/magazinrss.xml"
+    },
+    {
+     "name": "Snob Magazin",
+     "url": "https://news.google.com/rss/search?q=site%3Asnobmagazin.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Gecce",
+     "url": "https://www.gecce.com.tr/rss.xml"
+    },
+    {
+     "name": "MagazinSortie",
+     "url": "https://www.magazinsortie.com/rss"
+    },
+    {
+     "name": "Alem",
+     "url": "https://news.google.com/rss/search?q=site%3Aalem.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Sabah",
+     "url": "https://www.sabah.com.tr/rss/magazin.xml"
+    },
+    {
+     "name": "Hürriyet",
+     "url": "https://www.hurriyet.com.tr/rss/kelebek"
+    },
+    {
+     "name": "Onedio",
+     "url": "https://news.google.com/rss/search?q=site%3Aonedio.com+%28%C3%BCnl%C3%BC+OR+oyuncu+OR+magazin+OR+%C5%9Fark%C4%B1c%C4%B1%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    }
+   ],
+   "en": [
+    {
+     "name": "Variety",
+     "url": "https://variety.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "The Hollywood Reporter",
+     "url": "https://www.hollywoodreporter.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Deadline",
+     "url": "https://deadline.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Rolling Stone",
+     "url": "https://www.rollingstone.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Billboard",
+     "url": "https://www.billboard.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "BBC Entertainment",
+     "url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml"
+    },
+    {
+     "name": "The Guardian Film",
+     "url": "https://www.theguardian.com/film/rss"
+    }
+   ]
+  },
+  "s:politics": {
+   "tr": [
+    {
+     "name": "YetkinReport",
+     "url": "https://yetkinreport.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Medyascope",
+     "url": "https://medyascope.tv/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "T24",
+     "url": "https://news.google.com/rss/search?q=site%3At24.com.tr%2Fpolitika+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "BirGün",
+     "url": "https://www.birgun.net/rss/kategori/siyaset-8"
+    },
+    {
+     "name": "Cumhuriyet",
+     "url": "https://www.cumhuriyet.com.tr/rss/siyaset.xml"
+    },
+    {
+     "name": "Hürriyet",
+     "url": "https://www.hurriyet.com.tr/rss/siyaset"
+    },
+    {
+     "name": "TELE1",
+     "url": "https://www.tele1.com.tr/rss/siyaset"
+    },
+    {
+     "name": "Haber7",
+     "url": "https://news.google.com/rss/search?q=site%3Ahaber7.com%2Fsiyaset+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "DHA",
+     "url": "https://news.google.com/rss/search?q=site%3Awww.dha.com.tr%2Fpolitika+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Diken",
+     "url": "https://news.google.com/rss/search?q=site%3Adiken.com.tr+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Sözcü",
+     "url": "https://news.google.com/rss/search?q=site%3Asozcu.com.tr+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Yeni Şafak",
+     "url": "https://news.google.com/rss/search?q=site%3Ayenisafak.com+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Sabah",
+     "url": "https://news.google.com/rss/search?q=site%3Asabah.com.tr+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Milliyet",
+     "url": "https://news.google.com/rss/search?q=site%3Amilliyet.com.tr+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "TRT Haber",
+     "url": "https://news.google.com/rss/search?q=site%3Atrthaber.com+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Odatv",
+     "url": "https://news.google.com/rss/search?q=site%3Aodatv.com+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Halk TV",
+     "url": "https://news.google.com/rss/search?q=site%3Ahalktv.com.tr+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Anadolu Ajansı",
+     "url": "https://news.google.com/rss/search?q=site%3Aaa.com.tr+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "İHA",
+     "url": "https://news.google.com/rss/search?q=site%3Aiha.com.tr+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Euronews Türkçe",
+     "url": "https://news.google.com/rss/search?q=site%3Atr.euronews.com+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "BBC Türkçe",
+     "url": "https://news.google.com/rss/search?q=site%3Abbc.com%2Fturkce+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Independent Türkçe",
+     "url": "https://news.google.com/rss/search?q=site%3Aindyturk.com+%28TBMM+OR+h%C3%BCk%C3%BCmet+OR+CHP+OR+Erdo%C4%9Fan+OR+AK+Parti+OR+siyaset%29+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    }
+   ],
+   "en": [
+    {
+     "name": "The Hill",
+     "url": "https://thehill.com/news/feed/"
+    },
+    {
+     "name": "The Guardian",
+     "url": "https://www.theguardian.com/politics/rss"
+    },
+    {
+     "name": "BBC Politics",
+     "url": "https://feeds.bbci.co.uk/news/politics/rss.xml"
+    },
+    {
+     "name": "The New York Times",
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"
+    },
+    {
+     "name": "NPR Politics",
+     "url": "https://feeds.npr.org/1014/rss.xml"
+    },
+    {
+     "name": "Foreign Policy",
+     "url": "https://foreignpolicy.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Axios",
+     "url": "https://api.axios.com/feed/"
+    }
+   ]
+  },
+  "s:economy": {
+   "tr": [
+    {
+     "name": "Bloomberg HT",
+     "url": "https://www.bloomberght.com/rss"
+    },
+    {
+     "name": "Ekonomim",
+     "url": "https://www.ekonomim.com/rss"
+    },
+    {
+     "name": "Dünya",
+     "url": "https://www.dunya.com/rss"
+    },
+    {
+     "name": "Anadolu Ajansı",
+     "url": "https://www.aa.com.tr/tr/rss/default?cat=ekonomi"
+    },
+    {
+     "name": "Patronlar Dünyası",
+     "url": "https://www.patronlardunyasi.com/feed"
+    },
+    {
+     "name": "Capital",
+     "url": "https://www.capital.com.tr/rss/all"
+    },
+    {
+     "name": "Inbusiness",
+     "url": "https://www.inbusiness.com.tr/rss/anasayfa.xml"
+    },
+    {
+     "name": "Forbes Türkiye",
+     "url": "https://www.forbes.com.tr/rss"
+    },
+    {
+     "name": "Fortune Türkiye",
+     "url": "https://www.fortuneturkey.com/feed",
+     "older": "paged"
+    },
+    {
+     "name": "Platin",
+     "url": "https://news.google.com/rss/search?q=site%3Aplatinonline.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Bigpara",
+     "url": "https://news.google.com/rss/search?q=site%3Abigpara.hurriyet.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Uzmanpara",
+     "url": "https://news.google.com/rss/search?q=site%3Auzmanpara.milliyet.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Investing.com Türkiye",
+     "url": "https://tr.investing.com/rss/news.rss"
+    },
+    {
+     "name": "ParaAnaliz",
+     "url": "https://news.google.com/rss/search?q=site%3Aparaanaliz.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Borsa Gündem",
+     "url": "https://www.borsagundem.com.tr/rss"
+    },
+    {
+     "name": "ParaMedya",
+     "url": "https://www.paramedya.com/feed/"
+    },
+    {
+     "name": "Finans Gündem",
+     "url": "https://www.finansgundem.com.tr/rss"
+    },
+    {
+     "name": "Döviz.com",
+     "url": "https://news.google.com/rss/search?q=site%3Adoviz.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Foreks",
+     "url": "https://www.foreks.com/rss"
+    },
+    {
+     "name": "Matriks",
+     "url": "https://news.google.com/rss/search?q=site%3Amatriksdata.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Ekonomist",
+     "url": "https://www.ekonomist.com.tr/rss"
+    },
+    {
+     "name": "Sözcü",
+     "url": "https://www.sozcu.com.tr/feeds-rss-category-ekonomi"
+    },
+    {
+     "name": "Sabah",
+     "url": "https://www.sabah.com.tr/rss/ekonomi.xml"
+    },
+    {
+     "name": "Borsa ve Gündem",
+     "url": "https://www.borsavegundem.com/rss"
+    }
+   ],
+   "en": [
+    {
+     "name": "The Economist",
+     "url": "https://www.economist.com/finance-and-economics/rss.xml"
+    },
+    {
+     "name": "Financial Times",
+     "url": "https://www.ft.com/global-economy?format=rss",
+     "older": "page"
+    },
+    {
+     "name": "The Wall Street Journal",
+     "url": "https://feeds.content.dowjones.io/public/rss/socialeconomyfeed"
+    },
+    {
+     "name": "The New York Times",
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml"
+    },
+    {
+     "name": "Bloomberg",
+     "url": "https://feeds.bloomberg.com/economics/news.rss"
+    },
+    {
+     "name": "CNBC",
+     "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html"
+    },
+    {
+     "name": "The Guardian",
+     "url": "https://www.theguardian.com/business/economics/rss"
+    }
+   ]
+  },
+  "s:ai": {
+   "tr": [
+    {
+     "name": "Türkiye Yapay Zekâ İnisiyatifi",
+     "url": "https://turkiye.ai/feed/"
+    },
+    {
+     "name": "Webrazzi",
+     "url": "https://webrazzi.com/kategori/yapay-zeka/feed/"
+    },
+    {
+     "name": "ShiftDelete.Net",
+     "url": "https://shiftdelete.net/rss?kategori=yapay-zeka"
+    },
+    {
+     "name": "Webtekno",
+     "url": "https://news.google.com/rss/search?q=site%3Awebtekno.com+intitle%3Azeka+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    }
+   ],
+   "en": [
+    {
+     "name": "MIT Technology Review",
+     "url": "https://www.technologyreview.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "The Verge AI",
+     "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
+    },
+    {
+     "name": "TechCrunch AI",
+     "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Wired AI",
+     "url": "https://www.wired.com/feed/tag/ai/latest/rss"
+    },
+    {
+     "name": "MarkTechPost",
+     "url": "https://www.marktechpost.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "The Decoder",
+     "url": "https://the-decoder.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "OpenAI",
+     "url": "https://openai.com/news/rss.xml"
+    },
+    {
+     "name": "Google AI",
+     "url": "https://blog.google/technology/ai/rss/"
+    }
+   ]
+  },
+  "s:crypto": {
+   "tr": [
+    {
+     "name": "Koin Bülteni",
+     "url": "https://koinbulteni.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "CoinTürk",
+     "url": "https://coin-turk.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "BTCHaber",
+     "url": "https://www.btchaber.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "CoinKolik",
+     "url": "https://www.coinkolik.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "KoinFinans",
+     "url": "https://www.koinfinans.com/feed/"
+    },
+    {
+     "name": "Kripto Para Haber",
+     "url": "https://www.kriptoparahaber.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Uzmancoin",
+     "url": "https://uzmancoin.com/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "Cointelegraph",
+     "url": "https://cointelegraph.com/rss"
+    },
+    {
+     "name": "Decrypt",
+     "url": "https://decrypt.co/feed"
+    },
+    {
+     "name": "The Block",
+     "url": "https://www.theblock.co/rss.xml",
+     "older": "paged"
+    },
+    {
+     "name": "Bitcoin Magazine",
+     "url": "https://bitcoinmagazine.com/feed",
+     "older": "paged"
+    },
+    {
+     "name": "CryptoSlate",
+     "url": "https://cryptoslate.com/feed/"
+    },
+    {
+     "name": "The Defiant",
+     "url": "https://thedefiant.io/feed"
+    }
+   ]
+  },
+  "s:climate": {
+   "tr": [
+    {
+     "name": "İklim Haber",
+     "url": "https://iklimhaber.org/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Yeşil Gazete",
+     "url": "https://yesilgazete.org/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "EKOIQ",
+     "url": "https://www.ekoiq.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "EkoYapı",
+     "url": "https://ekoyapidergisi.org/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Yeşil Ekonomi",
+     "url": "https://yesilekonomi.com/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "The Guardian Environment",
+     "url": "https://www.theguardian.com/environment/rss"
+    },
+    {
+     "name": "Inside Climate News",
+     "url": "https://insideclimatenews.org/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Carbon Brief",
+     "url": "https://www.carbonbrief.org/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Grist",
+     "url": "https://grist.org/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Yale Environment 360",
+     "url": "https://e360.yale.edu/feed.xml"
+    },
+    {
+     "name": "The New York Times Climate",
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml"
+    }
+   ]
+  },
+  "s:cars": {
+   "tr": [
+    {
+     "name": "Motor1 Türkiye",
+     "url": "https://tr.motor1.com/rss/news/all/"
+    },
+    {
+     "name": "Oto Ajanda",
+     "url": "https://www.otoajanda.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Otomobil",
+     "url": "https://www.otomobil.com.tr/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Otomobil Tutkunu",
+     "url": "https://www.otomobiltutkunu.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Otohaber",
+     "url": "https://www.otohaber.com.tr/rss/anasayfa.xml"
+    },
+    {
+     "name": "Otomobil Gazetesi",
+     "url": "https://news.google.com/rss/search?q=site%3Aotomobilgazetesi.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "arabam.com",
+     "url": "https://www.arabam.com/blog/feed/"
+    },
+    {
+     "name": "Dolubatarya",
+     "url": "https://news.google.com/rss/search?q=site%3Adolubatarya.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    }
+   ],
+   "en": [
+    {
+     "name": "Autocar",
+     "url": "https://www.autocar.co.uk/rss"
+    },
+    {
+     "name": "Car and Driver",
+     "url": "https://www.caranddriver.com/rss/all.xml/"
+    },
+    {
+     "name": "Motor1",
+     "url": "https://www.motor1.com/rss/news/all/"
+    },
+    {
+     "name": "Road & Track",
+     "url": "https://www.roadandtrack.com/rss/all.xml/"
+    },
+    {
+     "name": "The Drive",
+     "url": "https://www.thedrive.com/feed"
+    },
+    {
+     "name": "Jalopnik",
+     "url": "https://jalopnik.com/rss"
+    },
+    {
+     "name": "Electrek",
+     "url": "https://electrek.co/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "InsideEVs",
+     "url": "https://insideevs.com/rss/news/all/"
+    },
+    {
+     "name": "Carscoops",
+     "url": "https://www.carscoops.com/feed/"
+    }
+   ]
+  },
+  "s:culture": {
+   "tr": [
+    {
+     "name": "Sanatatak",
+     "url": "https://sanatatak.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Edebiyat Haber",
+     "url": "https://www.edebiyathaber.net/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Arkeofili",
+     "url": "https://arkeofili.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "TRT Haber",
+     "url": "https://www.trthaber.com/kultur_sanat_articles.rss"
+    },
+    {
+     "name": "Artful Living",
+     "url": "https://news.google.com/rss/search?q=site%3Aartfulliving.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Beyazperde",
+     "url": "https://news.google.com/rss/search?q=site%3Abeyazperde.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Bant Mag",
+     "url": "https://bantmag.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Arkitera",
+     "url": "https://www.arkitera.com/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "The Guardian Culture",
+     "url": "https://www.theguardian.com/culture/rss",
+     "older": "page"
+    },
+    {
+     "name": "The New York Times Arts",
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml"
+    },
+    {
+     "name": "Artnet News",
+     "url": "https://news.artnet.com/feed"
+    },
+    {
+     "name": "Literary Hub",
+     "url": "https://lithub.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Pitchfork",
+     "url": "https://pitchfork.com/rss/news/"
+    },
+    {
+     "name": "NPR Arts",
+     "url": "https://feeds.npr.org/1008/rss.xml"
+    },
+    {
+     "name": "ARTnews",
+     "url": "https://www.artnews.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Colossal",
+     "url": "https://www.thisiscolossal.com/feed/",
+     "older": "paged"
+    }
+   ]
+  },
+  "s:gaming": {
+   "tr": [
+    {
+     "name": "Merlin’in Kazanı",
+     "url": "https://www.merlininkazani.com/rss"
+    },
+    {
+     "name": "Oyungezer",
+     "url": "https://news.google.com/rss/search?q=site%3Aoyungezer.com.tr+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Turkmmo",
+     "url": "https://www.turkmmo.com/feed"
+    },
+    {
+     "name": "Espor Gazetesi",
+     "url": "https://www.esporgazetesi.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "FRPNET",
+     "url": "https://frpnet.net/feed",
+     "older": "paged"
+    },
+    {
+     "name": "Webtekno",
+     "url": "https://news.google.com/rss/search?q=site%3Awebtekno.com+intitle%3Aoyun+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
+     "google": true
+    },
+    {
+     "name": "Bigumigu",
+     "url": "https://bigumigu.com/feed/",
+     "older": "paged"
+    }
+   ],
+   "en": [
+    {
+     "name": "IGN",
+     "url": "https://feeds.ign.com/ign/all"
+    },
+    {
+     "name": "GameSpot",
+     "url": "https://www.gamespot.com/feeds/mashup/"
+    },
+    {
+     "name": "Polygon",
+     "url": "https://www.polygon.com/rss/index.xml"
+    },
+    {
+     "name": "Kotaku",
+     "url": "https://kotaku.com/rss",
+     "older": "paged"
+    },
+    {
+     "name": "PC Gamer",
+     "url": "https://www.pcgamer.com/rss/"
+    },
+    {
+     "name": "Eurogamer",
+     "url": "https://www.eurogamer.net/feed"
+    },
+    {
+     "name": "Game Rant",
+     "url": "https://gamerant.com/feed/"
+    },
+    {
+     "name": "Rock Paper Shotgun",
+     "url": "https://www.rockpapershotgun.com/feed"
+    },
+    {
+     "name": "GamesRadar+",
+     "url": "https://www.gamesradar.com/rss/"
+    },
+    {
+     "name": "Destructoid",
+     "url": "https://www.destructoid.com/feed/",
+     "older": "paged"
+    },
+    {
+     "name": "Nintendo Life",
+     "url": "https://www.nintendolife.com/feeds/latest"
+    },
+    {
+     "name": "Push Square",
+     "url": "https://www.pushsquare.com/feeds/latest"
+    },
+    {
+     "name": "Pure Xbox",
+     "url": "https://www.purexbox.com/feeds/latest"
+    },
+    {
+     "name": "TheGamer",
+     "url": "https://www.thegamer.com/feed/"
+    },
+    {
+     "name": "VGC",
+     "url": "https://www.videogameschronicle.com/feed/"
+    },
+    {
+     "name": "Gematsu",
+     "url": "https://www.gematsu.com/feed"
+    }
+   ]
+  }
+ }
+}

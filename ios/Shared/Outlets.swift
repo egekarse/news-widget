@@ -5,12 +5,11 @@ extension Feeds {
     /// Sites whose feed isn't announced on their front page or that turn an app away there. The address is the outlet's own.
     static let known: [String: Publisher] = {
         var all: [String: Publisher] = [
-            "gamespot.com": Publisher(name: "GameSpot", url: "https://www.gamespot.com/feeds/news"),
             "vg247.com": Publisher(name: "VG247", url: "https://www.vg247.com/feed/news"),
-            "gamerant.com": Publisher(name: "GameRant", url: "https://gamerant.com/feed/"),
         ]
         for p in ENGLISH_FEEDS.keys.sorted().flatMap({ ENGLISH_FEEDS[$0] ?? [] }) + Region.allCases.flatMap({ PUBLISHERS[$0] ?? [] }) + TRADE_FEEDS.keys.sorted().flatMap({ TRADE_FEEDS[$0] ?? [] }) {
-            let host = outletHost(p.url)
+            var host = outletHost(p.url)
+            for start in ["feeds.", "feed.", "rss."] where host.hasPrefix(start) { host.removeFirst(start.count) }
             if !host.isEmpty, all[host] == nil { all[host] = p }
         }
         return all

@@ -93,7 +93,9 @@ final class HalitTests: XCTestCase {
     }
 
     func testOlderPages() {
-        XCTAssertEqual(Feeds.paged("https://webrazzi.com/feed/", 2), "https://webrazzi.com/feed/?paged=2")
+        XCTAssertEqual(Feeds.paged("https://havahaber.com/feed/", 2), "https://havahaber.com/feed/?paged=2")
+        XCTAssertNil(Feeds.paged("https://www.hurriyet.com.tr/rss/anasayfa", 2), "its feed has no older pages")
+        XCTAssertEqual(Feeds.paged("https://www.cntraveler.com/feed/rss", 2), "https://www.cntraveler.com/feed/rss?page=2")
         XCTAssertEqual(Feeds.paged("https://a.example/rss?cat=3&paged=2", 3), "https://a.example/rss?cat=3&paged=3")
         XCTAssertNil(Feeds.paged(Feeds.siteSearch("a.example", .usa, window: "7d"), 2))
         var cal = Calendar(identifier: .gregorian)

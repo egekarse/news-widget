@@ -177,12 +177,17 @@ extension Feeds {
 
     // MARK: Older news
 
-    /// The next page of a site's own feed, as WordPress and its like give it.
+    /// The next page of a site's own feed. The shared list says which ones have them; one the reader added is asked the way
+    /// WordPress and its like take it.
     static func paged(_ url: String, _ page: Int) -> String? {
+        let key = OLDER_PAGES[url] ?? "paged"
+        if OLDER_PAGES[url] == nil, listed.contains(url) { return nil }
         guard siteScope(Publisher(name: "", url: url)) == nil, var c = URLComponents(string: url), c.host != "news.google.com" else { return nil }
-        c.queryItems = (c.queryItems ?? []).filter { $0.name != "paged" } + [URLQueryItem(name: "paged", value: String(page))]
+        c.queryItems = (c.queryItems ?? []).filter { $0.name != key } + [URLQueryItem(name: key, value: String(page))]
         return c.url?.absoluteString
     }
+
+    private static let listed = Set((PUBLISHERS.values.flatMap { $0 } + TRADE_FEEDS.values.flatMap { $0 } + ENGLISH_FEEDS.values.flatMap { $0 }).map(\.url))
 
     /// Google News for the site before a day, in widening steps back.
     static func olderSearch(_ host: String, before: Date, days: Int?, calendar: Calendar = .current) -> String {
