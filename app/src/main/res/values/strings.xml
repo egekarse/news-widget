@@ -477,7 +477,6 @@
     <string name="allow_personal">Allow personalised ads</string>
     <string name="ad_choice_line">Gözet is free and supported by ads. You can allow ads chosen around your interests. If you don\'t, every feature stays the same and ads aren\'t chosen around your interests. You can change this any time in Settings > About > Ad privacy choices.</string>
     <string name="ad_accept">I agree</string>
-    <string name="ad_decline">I don\'t agree</string>
     <string name="ad_personal">Personalised ads</string>
     <string name="email_login">Sign in with email</string>
     <string name="account_methods">‹ Other sign-in options</string>
