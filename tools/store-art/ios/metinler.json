@@ -1,0 +1,75 @@
+{
+  "not": "Örnek içerik",
+  "slaytlar": [
+    {
+      "ad": "1-gundem",
+      "baslik": [
+        "Gündemin",
+        "özü."
+      ],
+      "alt": "Günün önemli gelişmeleri tek akışta."
+    },
+    {
+      "ad": "2-widget",
+      "baslik": [
+        "Manşetler",
+        "ana ekranında."
+      ],
+      "alt": "Uygulamayı açmadan gündemi takip et."
+    },
+    {
+      "ad": "3-ozet",
+      "baslik": [
+        "Uzun haberin",
+        "kısası."
+      ],
+      "alt": "Önemli noktaları birkaç maddede öğren."
+    },
+    {
+      "ad": "4-kaynaklar",
+      "baslik": [
+        "Kim nasıl",
+        "yazmış?"
+      ],
+      "alt": "Aynı haberi farklı kaynaklardan oku."
+    },
+    {
+      "ad": "5-dinle",
+      "baslik": [
+        "Vaktin yoksa",
+        "dinle."
+      ],
+      "alt": [
+        "Haberler sesli okunurken",
+        "işine devam et."
+      ]
+    },
+    {
+      "ad": "6-bildirimler",
+      "baslik": [
+        "Önemli olandan",
+        "haberin olsun."
+      ],
+      "alt": [
+        "Son dakika, Günün Özeti",
+        "ve takip ettiğin kelimeler."
+      ]
+    },
+    {
+      "ad": "7-secimler",
+      "baslik": [
+        "Senin gündemin,",
+        "senin seçimin."
+      ],
+      "alt": "Konuları ve haber kaynaklarını kendin belirle."
+    },
+    {
+      "ad": "8-okuma",
+      "baslik": [
+        "Okuması",
+        "rahat."
+      ],
+      "alt": "Yazı boyutunu, yazı tipini ve renkleri seç."
+    }
+  ]
+}
