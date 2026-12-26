@@ -633,7 +633,6 @@
     <string name="adv_range">Tarih aralığı</string>
     <string name="adv_from">Başlangıç</string>
     <string name="adv_to">Bitiş</string>
-    <string name="adv_date_note">Siteler genelde son haberleri verir; çok eski tarihlerde sonuç az olabilir.</string>
     <string name="adv_clear">Temizle</string>
     <string name="adv_apply">Uygula</string>
     <string name="adv_filters_on">Gelişmiş arama, filtreler açık</string>

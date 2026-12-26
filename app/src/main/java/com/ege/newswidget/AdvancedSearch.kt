@@ -204,8 +204,6 @@ internal fun AdvancedSearchSheet(s: AppSettings, start: SearchFilter, onDismiss:
                 })
                 if (range) TextButton(onClick = { f = f.copy(from = null, to = null) }) { Text(stringResource(R.string.adv_clear)) }
             }
-            Text(stringResource(R.string.adv_date_note), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant)
             Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { f = SearchFilter() }) { Text(stringResource(R.string.adv_clear)) }
                 Spacer(Modifier.weight(1f))

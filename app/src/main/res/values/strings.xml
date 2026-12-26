@@ -633,7 +633,6 @@
     <string name="adv_range">Date range</string>
     <string name="adv_from">From</string>
     <string name="adv_to">To</string>
-    <string name="adv_date_note">Outlets mostly publish recent stories, so older dates may show few results.</string>
     <string name="adv_clear">Clear</string>
     <string name="adv_apply">Apply</string>
     <string name="adv_filters_on">Advanced search, filters on</string>
