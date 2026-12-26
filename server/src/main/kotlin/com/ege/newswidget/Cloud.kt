@@ -7,6 +7,8 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /** Google's REST APIs with the service's own identity. No key file and no client library. */
 internal class Google(val project: String, private val host: (String) -> String = { "https://$it.googleapis.com" },
@@ -14,18 +16,19 @@ internal class Google(val project: String, private val host: (String) -> String 
     fun api(name: String) = host(name)
 
     private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build()
+    private val lock = ReentrantLock()
     private var token = ""
     private var expires = 0L
 
-    @Synchronized private fun token(): String {
-        if (System.currentTimeMillis() < expires) return token
+    private fun token(): String = lock.withLock {
+        if (System.currentTimeMillis() < expires) return@withLock token
         val r = http.send(HttpRequest.newBuilder(URI("$metadata/computeMetadata/v1/instance/service-accounts/default/token"))
             .header("Metadata-Flavor", "Google").timeout(Duration.ofSeconds(5)).build(), HttpResponse.BodyHandlers.ofString())
         check(r.statusCode() == 200) { "token ${r.statusCode()}" }
         val o = JSONObject(r.body())
         token = o.getString("access_token")
         expires = System.currentTimeMillis() + (o.getLong("expires_in") - 120) * 1000
-        return token
+        token
     }
 
     fun send(method: String, url: String, body: String? = null): HttpResponse<String> =

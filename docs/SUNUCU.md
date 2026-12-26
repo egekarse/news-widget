@@ -2,6 +2,8 @@
 
 Durum (24 Aralık 2026): saat 15.52'de Ege tarafından dinleme kipinde kuruldu (sürüm `gozet-son-dakika-00001-skg`). Kimseye bildirim göndermiyor ve gönderme izni yok. Birleştirme, yayımlama ve gönderimi açma Ege'nin onayını bekliyor.
 
+**24–26 Aralık arası hiçbir haber okunmadı.** Kontroller her dakika çalıştı ama 28 akışın hepsi 9 saniyelik sınırda kaldı, liste bu yüzden boştu. Neden: istekler sanal iş parçacığında kilit tutarak bekliyordu; tek işlemcili serviste bu, akışları okuyacak iş parçacıklarının hiç başlamaması demek. Dinleme denemesi aynı kodu başka yoldan çağırdığı için görmemişti. Artık istekler normal iş parçacığında çalışır, testler tek işlemciyle ve gerçek `POST /check` yolundan geçer. Okunamayan kaynaklar nedeniyle birlikte günlüğe yazılır, `liste.sh` önce sunucunun haber alıp almadığını söyler.
+
 ## Nasıl çalışır
 
 1. Cloud Scheduler dakikada bir `gozet-son-dakika` servisini (Cloud Run, Belçika) çağırır.

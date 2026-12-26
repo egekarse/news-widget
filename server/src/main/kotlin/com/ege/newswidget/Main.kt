@@ -5,13 +5,11 @@ import org.json.JSONObject
 import java.net.InetSocketAddress
 
 /** Cloud Run calls POST /check on a schedule. Only the scheduler's identity may, which Cloud Run enforces before the call gets here. */
-private fun serve() {
-    val google = Google(System.getenv("PROJECT") ?: error("PROJECT is not set"))
-    val mode = Mode.entries.find { it.name == System.getenv("MODE") } ?: Mode.LISTEN
-    val region = Region.TURKIYE
-    val checker = Checker(region, mode, System.getenv("FAST_RULE") == "on", Store(google, System.getenv("BUCKET") ?: error("BUCKET is not set"), region), Push(google, mode == Mode.VALIDATE))
-    val server = HttpServer.create(InetSocketAddress(System.getenv("PORT")?.toInt() ?: 8080), 0)
-    server.executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()
+internal fun serve(checker: Checker, port: Int): HttpServer {
+    val server = HttpServer.create(InetSocketAddress(port), 0)
+    // Platform threads. A virtual thread that waits while holding a lock keeps the only carrier of a one-processor
+    // service busy, and the feeds' own virtual threads never start.
+    server.executor = java.util.concurrent.Executors.newFixedThreadPool(2)
     server.createContext("/") { x ->
         val (code, body) = when {
             x.requestURI.path != "/check" || x.requestMethod != "POST" -> 404 to JSONObject()
@@ -25,6 +23,15 @@ private fun serve() {
         x.sendResponseHeaders(code, bytes.size.toLong()); x.responseBody.use { it.write(bytes) }
     }
     server.start()
+    return server
+}
+
+private fun serve() {
+    val google = Google(System.getenv("PROJECT") ?: error("PROJECT is not set"))
+    val mode = Mode.entries.find { it.name == System.getenv("MODE") } ?: Mode.LISTEN
+    val region = Region.TURKIYE
+    serve(Checker(region, mode, System.getenv("FAST_RULE") == "on", Store(google, System.getenv("BUCKET") ?: error("BUCKET is not set"), region), Push(google, mode == Mode.VALIDATE)),
+        System.getenv("PORT")?.toInt() ?: 8080)
 }
 
 fun main(args: Array<String>) {

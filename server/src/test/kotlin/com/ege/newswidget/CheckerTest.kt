@@ -91,4 +91,27 @@ class CheckerTest {
         quiet(); val c = checker(Mode.SEND); feeds["Karar"] = ""; c.check(start); quake()
         assertEquals(2, c.check(start + 120_000).getInt("sent"))
     }
+
+    @Test fun `says why the feeds failed, and learns nothing from silence`() {
+        for (n in listOf("top", "NTV", "Sabah", "Karar")) feeds[n] = ""
+        val c = checker(Mode.LISTEN)
+        assertEquals("no news", c.check(start).getString("skipped")); assertNull(saved)
+        val sources = Sources(Source("Google", "$base/feed/top"), listOf(Source("NTV", "http://127.0.0.1:1/")))
+        val line = Checker.problem(sources.refresh(start), sources.failed, true)!!
+        assertEquals("ERROR", line.getString("severity"))
+        for (part in listOf("Hiçbir kaynaktan", "HTTP 503 ×1 (Google)", "ConnectException ×1 (NTV)")) assertTrue(line.getString("message"), part in line.getString("message"))
+        // The first round with news is still the first one.
+        quiet(); quake()
+        assertEquals(0, c.check(start + 120_000).getInt("chosen")); assertEquals(1L, generation)
+    }
+
+    /** The way Cloud Run calls it. From 24 to 26 December every feed timed out here, while direct calls to check() worked. */
+    @Test fun `reads the feeds when called over HTTP`() {
+        quiet(); val http = serve(checker(Mode.LISTEN), 0)
+        try {
+            val r = java.net.http.HttpClient.newHttpClient().send(java.net.http.HttpRequest.newBuilder(java.net.URI("http://127.0.0.1:${http.address.port}/check"))
+                .POST(java.net.http.HttpRequest.BodyPublishers.noBody()).build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+            assertEquals(r.body(), 3, JSONObject(r.body()).getInt("feeds"))
+        } finally { http.stop(0) }
+    }
 }

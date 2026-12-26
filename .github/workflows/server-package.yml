@@ -33,6 +33,10 @@ jobs:
           docker run -d --name srv "${IN[@]}" -p 8080:8080 -e PROJECT=x -e BUCKET=x $IMG "${ARGS[@]}"; sleep 4
           docker logs srv
           test "$(curl -s -o /dev/null -w "%{http_code}" localhost:8080/)" = 404
+          # The real feeds over the scheduler's path. Without Google's storage it ends in a 500, after the feeds were read.
+          curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" -X POST localhost:8080/check; docker logs srv
+          docker logs srv 2>&1 | grep -q "check failed"
+          if docker logs srv 2>&1 | grep -qE "Hiçbir kaynaktan|TimeoutException ×[0-9]{2}"; then exit 1; fi
           mkdir -m 777 /tmp/out; docker run --rm "${IN[@]}" -v /tmp/out:/out $IMG "${ARGS[@]}" listen 1 40 /out
           cat /tmp/out/rounds.tsv; cut -f1,4,8,11 /tmp/out/feeds.tsv
           # Every outlet but Halk TV (it turns servers away) must give stories with a time.

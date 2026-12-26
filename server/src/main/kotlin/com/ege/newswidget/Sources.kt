@@ -30,6 +30,7 @@ class Source(val name: String, val url: String, val scope: String? = null) {
     /** Asking sooner than the publisher's own cache allows returns the same page, so wait it out, up to five minutes. */
     fun succeeded(now: Long, fresh: Long) {
         failures = 0
+        error = ""
         next = now + maxOf(base, minOf(fresh, 5 * MINUTE)) - SLACK
     }
 
@@ -37,6 +38,7 @@ class Source(val name: String, val url: String, val scope: String? = null) {
     fun failed(now: Long, code: Int, retryAfter: Long) {
         failures++
         status = code
+        if (code != 0) error = "HTTP $code"
         val wait = if (code in setOf(401, 403, 404, 410, 451)) HOUR else (MINUTE shl minOf(failures - 1, 5)).coerceAtMost(30 * MINUTE)
         next = now + maxOf(wait, retryAfter) - SLACK
     }
@@ -59,6 +61,10 @@ class Sources(val top: Source, val outlets: List<Source>, private val deadline: 
     private val http = HttpClient.newBuilder().executor(executor).followRedirects(HttpClient.Redirect.NORMAL)
         .connectTimeout(Duration.ofSeconds(4)).build()
 
+    /** The feeds that gave no answer, or no usable one, in the last round. */
+    var failed = emptyList<Source>()
+        private set
+
     /** Asks every feed that is due, all at once. A slow one keeps its last answer; the check never waits for it. */
     fun refresh(now: Long): Int {
         val due = (listOf(top) + outlets).filter { it.due(now) }
@@ -66,6 +72,7 @@ class Sources(val top: Source, val outlets: List<Source>, private val deadline: 
         due.zip(jobs).forEach { (s, job) ->
             try { job.join() } catch (e: Exception) { s.error = (e.cause ?: e).toString().take(200); s.failed(now, 0, 0) }
         }
+        failed = due.filter { it.failures > 0 }
         return due.size
     }
 
