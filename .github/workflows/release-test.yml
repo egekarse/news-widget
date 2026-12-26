@@ -1,14 +1,15 @@
 name: Release test on the design branch
 # The release's own emulator test (scripts/emulator-test.sh), run on design/** before a merge, with no release.
-# Runs only when the commit message has [release-test]. Results go to design-shots/release-test.
+# Runs when the commit message has [release-test], or by hand on a design branch. Results go to design-shots/release-test.
 on:
   push:
     branches: ["design/**"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   test:
-    if: contains(github.event.head_commit.message, '[release-test]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-test]')
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:

@@ -72,6 +72,14 @@ internal fun DensityPicker(s: AppSettings, change: (Int) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OutletChoices(s: AppSettings, list: List<Publisher>, toggle: (String) -> Unit) {
+    val names = list.map { it.name }.distinct()
+    // Select all / Clear all for the group (davranis.md, 3).
+    val allOn = names.none { it in s.muted }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = { names.filter { (it in s.muted) != allOn }.forEach(toggle) }) {
+            Text(stringResource(if (allOn) R.string.clear_all else R.string.select_all), color = MaterialTheme.colorScheme.secondary)
+        }
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         list.distinctBy { it.name }.forEach { p ->
             val on = p.name !in s.muted
@@ -147,13 +155,20 @@ internal fun CountrySettings(s: AppSettings, edit: ((AppSettings) -> AppSettings
 @Composable
 internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) -> Unit) {
     val local = Region.TURKIYE in s.tabs()
+    val english = Region.WORLD in s.tabs()
     val ctx = LocalContext.current
-    val topics = PRESET_TOPICS.filter { (local || it.id == WORLD_TOPIC) && it.id in TRADE_FEEDS && (!selectedOnly || it.id in s.topics) }
-        .sortedByDescending { it.id in s.topics }
+    val topics = PRESET_TOPICS.filter {
+        ((local && it.id in TRADE_FEEDS) || (english && (it.id in ENGLISH_FEEDS || it.id == WORLD_TOPIC)) || it.id == WORLD_TOPIC) &&
+            (!selectedOnly || it.id in s.topics)
+    }.sortedByDescending { it.id in s.topics }
     if (topics.isEmpty()) return
     var expanded by rememberSaveable { mutableStateOf(false) }
     var open by rememberSaveable { mutableStateOf("") }
-    fun outlets(id: String) = if (id == WORLD_TOPIC) Feeds.worldPublishers(s.international) else TRADE_FEEDS.getValue(id)
+    // The lists of the news language: Turkish outlets, the English ones, or both (davranis.md, 1).
+    fun outlets(id: String) = ((if (!local) emptyList() else if (id == WORLD_TOPIC) Feeds.worldPublishers(s.international)
+        else TRADE_FEEDS[id].orEmpty()) +
+        (if (!english) emptyList() else if (id == WORLD_TOPIC) PUBLISHERS.getValue(Region.WORLD) else ENGLISH_FEEDS[id].orEmpty()))
+        .distinctBy { it.name }
     val active = topics.filter { it.id in s.topics }.flatMap { outlets(it.id) }
         .map { it.name }.distinct().count { it !in s.muted }
     if (!selectedOnly) {

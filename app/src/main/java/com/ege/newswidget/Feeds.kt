@@ -21,17 +21,28 @@ object Feeds {
     /** The user's own outlets, set from the settings by the app and the background jobs. */
     @Volatile var custom: Map<Region, List<Publisher>> = emptyMap()
 
-    fun outlets(r: Region) = PUBLISHERS[r].orEmpty() + custom[r].orEmpty()
+    fun outlets(r: Region) = PUBLISHERS[r].orEmpty() + (if (r == Region.WORLD) ENGLISH_FEEDS["gundem"].orEmpty() else emptyList()) +
+        custom[r].orEmpty()
+
+    /** Every outlet the person added, in any language (Kaynaklarım). */
+    fun mineOutlets() = custom.values.flatten().distinctBy { it.url }
 
     /**
      * Finds a news feed for a website the user typed: the feed the site itself points to, a usual
      * feed address, or else Google News for that site. Returns null if nothing has stories.
      */
-    suspend fun discover(input: String, r: Region): Publisher? = withContext(Dispatchers.IO) {
+    /** A found feed, and whether it has a story from the last two weeks (VG247's own feed stopped in June). */
+    data class Found(val publisher: Publisher, val fresh: Boolean)
+
+    suspend fun discover(input: String, r: Region): Publisher? = find(input, r)?.publisher
+
+    suspend fun find(input: String, r: Region): Found? = withContext(Dispatchers.IO) {
         val host = input.trim().lowercase()
             .removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore('?')
             .removePrefix("www.")
         if (!host.contains('.') || host.any { it.isWhitespace() || it == '@' }) return@withContext null
+        // An outlet the app already knows keeps its checked feed (GameSpot turns the usual addresses away).
+        known(host)?.let { return@withContext Found(it, true) }
         var name = host
         val found = mutableListOf<String>()
         for (base in listOf("https://$host", "https://www.$host")) {
@@ -45,12 +56,32 @@ object Feeds {
             }.isSuccess
             if (ok) break
         }
-        if (found.isEmpty()) found += listOf("/feed", "/rss", "/rss.xml", "/feed.xml", "/index.xml", "/atom.xml").map { "https://$host$it" }
-        for (u in found.distinct().take(6)) {
-            if (runCatching { parse(get(u), google = false).isNotEmpty() }.getOrDefault(false)) return@withContext Publisher(name, u)
+        if (found.isEmpty()) found += listOf("/feed", "/rss", "/rss.xml", "/feed.xml", "/index.xml", "/atom.xml", "/feeds/mashup/",
+            "/feeds/news/", "/rss/news.xml").map { "https://$host$it" }
+        val now = System.currentTimeMillis()
+        var stale: Publisher? = null
+        for (u in found.distinct().take(9)) {
+            // One more try on a slow answer; a feed whose newest story is weeks old (VG247's) stays a last resort.
+            val stories = runCatching { parse(get(u), google = false) }.recoverCatching { parse(get(u), google = false) }.getOrNull().orEmpty()
+            if (stories.isEmpty()) continue
+            val newest = stories.maxOf { it.time }
+            if (newest != 0L && newest < now - 14 * 24 * 3600_000L) { stale = stale ?: Publisher(name, u); continue }
+            return@withContext Found(Publisher(name, u), true)
         }
-        val g = "https://news.google.com/rss/search?q=" + URLEncoder.encode("site:$host when:2d", "UTF-8") + "&" + loc(r)
-        if (runCatching { parse(get(g), google = true).isNotEmpty() }.getOrDefault(false)) Publisher(name, g) else null
+        // The site's own feed is quiet or missing: Google News for the site, in whichever edition carries it.
+        val (edition, recent) = searchSite("site:$host", "7d", r)
+        if (recent.isNotEmpty()) Found(Publisher(name, "https://news.google.com/rss/search?q=" +
+            URLEncoder.encode("site:$host when:7d", "UTF-8") + "&" + loc(edition)), true)
+        else stale?.let { Found(it, false) }
+    }
+
+    /** The app's own outlet for a site, from every list, when the person types its address. */
+    private fun known(host: String): Publisher? {
+        val all = PUBLISHERS.values.flatten() + TRADE_FEEDS.values.flatten() + ENGLISH_FEEDS.values.flatten()
+        return all.firstOrNull { p ->
+            !p.url.startsWith("https://news.google.com/") &&
+                runCatching { java.net.URI(p.url).host }.getOrNull()?.removePrefix("www.")?.removePrefix("feeds.")?.let { it == host } == true
+        }
     }
 
     private fun loc(r: Region) = "hl=${r.hl}&gl=${r.gl}&ceid=${r.ceid}"
@@ -102,9 +133,13 @@ object Feeds {
                            sample: TopicSample? = null,
                            preview: ((List<Article>) -> Unit)? = null): List<Article> =
         when {
+            t.id == MINE_TOPIC -> mine(preview)
+            // English (davranis.md, 1): the international outlets for World, the English lists for the categories.
+            r == Region.WORLD && t.id == WORLD_TOPIC -> sector(r, t, PUBLISHERS.getValue(Region.WORLD), sample, preview, english = true)
             t.id == WORLD_TOPIC -> world(international, sample, preview)
             t.id == LATEST -> fetchLatest(r, preview)
-            r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t, sample, preview)
+            r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t, TRADE_FEEDS.getValue(t.id), sample, preview)
+            r == Region.WORLD && t.id in ENGLISH_FEEDS -> sector(r, t, ENGLISH_FEEDS.getValue(t.id), sample, preview, english = true)
             else -> withContext(Dispatchers.IO) { rss(googleUrl(r, t), google = true) }
         }
 
@@ -145,16 +180,19 @@ object Feeds {
 
     private val tradeSlots = kotlinx.coroutines.sync.Semaphore(5)
 
-    private suspend fun sector(r: Region, t: Topic, sample: TopicSample?, preview: ((List<Article>) -> Unit)?) = coroutineScope {
-        val all = TRADE_FEEDS.getValue(t.id)
+    private suspend fun sector(r: Region, t: Topic, all: List<Publisher>, sample: TopicSample?, preview: ((List<Article>) -> Unit)?,
+                               english: Boolean = false) = coroutineScope {
         val publishers = sample?.select(all) ?: all
-        val google = async(Dispatchers.IO) { runCatching { rss(googleUrl(r, t), true).filter { localHeadline(t.id, it) } }.getOrDefault(emptyList()) }
+        // The English lists are each outlet's own section, so no Turkish headline check; "National" there is Türkiye in English.
+        fun fits(a: Article) = english || localHeadline(t.id, a)
+        val search = if (english && t.id == "NATION") Topic("NATION", keyword = "Türkiye OR Turkey") else t
+        val google = async(Dispatchers.IO) { runCatching { rss(googleUrl(r, search), true).filter(::fits) }.getOrDefault(emptyList()) }
         val now = System.currentTimeMillis()
         val direct = publishers.map { p ->
             async(Dispatchers.IO) {
                 tradeSlots.withPermit {
                     runCatching { publisher(p) }.getOrDefault(emptyList()).asSequence()
-                        .filter { localHeadline(t.id, it) }
+                        .filter(::fits)
                         .filter { it.time in (now - 72 * 3600000L)..(now + 900000L) }
 
                         .take(6).map { it.copy(content = "") }.toList()
@@ -177,6 +215,18 @@ object Feeds {
         FeedWarmup.request {
             parse(get("https://news.google.com/rss/search?q=" + URLEncoder.encode(term, "UTF-8") + "&" + loc(r)), google = true)
         }
+    }
+
+    /**
+     * A site search in the Turkish edition, then the English one: Google's Turkish edition leaves out English sites
+     * (Game Rant, VG247 answer only in the English one; feed check of Dec 26). Gives the edition that answered.
+     */
+    suspend fun searchSite(q: String, window: String? = null, first: Region = Region.TURKIYE): Pair<Region, List<Article>> {
+        for (r in listOf(first, Region.TURKIYE, Region.WORLD).distinct()) {
+            val got = runCatching { search(r, q, window) }.getOrDefault(emptyList())
+            if (got.isNotEmpty()) return r to got
+        }
+        return first to emptyList()
     }
 
     internal suspend fun publisher(p: Publisher): List<Article> {
@@ -205,6 +255,64 @@ object Feeds {
         check(lists.any { it.isNotEmpty() }) { "No outlets answered for ${r.name}" }
         withContext(Dispatchers.Default) {
             lists.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+        }
+    }
+
+    /**
+     * Older stories of some outlets (davranis.md, 10): the next page of each site's own feed where it has one
+     * (?paged=N or ?page=N), else Google News for the site before [before]. Empty when nothing older comes.
+     */
+    suspend fun older(feeds: List<Publisher>, host: String, page: Int, before: Long): List<Article> = coroutineScope {
+        val direct = feeds.filterNot { it.url.startsWith("https://news.google.com/") }.map { p ->
+            async(Dispatchers.IO) {
+                val sep = if ('?' in p.url) "&" else "?"
+                for (param in listOf("paged", "page")) {
+                    val got = runCatching { publisher(Publisher(p.name, p.url + sep + param + "=" + page)) }.getOrDefault(emptyList())
+                        .filter { it.time in 1 until before }
+                    if (got.isNotEmpty()) return@async got
+                }
+                emptyList()
+            }
+        }.awaitAll().flatten()
+        if (direct.isNotEmpty() || host.isEmpty()) return@coroutineScope direct.distinctBy { it.link }
+        // Google: twenty-odd stories a page, so each press goes a step further back from the oldest story shown.
+        val day = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(before)
+        val name = feeds.firstOrNull()?.name.orEmpty()
+        // Google's Turkish edition leaves out English sites (GameRant), so the English one is asked when it has nothing.
+        val q = "site:$host before:$day"
+        searchSite(q).second.filter { it.time in 1 until before }.map { if (name.isEmpty()) it else it.copy(source = name) }.distinctBy { it.link }
+    }
+
+    /** Kaynaklarım: the person's own outlets in any language, newest first, the last week. */
+    suspend fun mine(preview: ((List<Article>) -> Unit)? = null): List<Article> = coroutineScope {
+        val now = System.currentTimeMillis()
+        val lists = mineOutlets().map { p ->
+            async(Dispatchers.IO) {
+                runCatching { publisher(p) }.getOrDefault(emptyList()).asSequence()
+                    .filter { it.time == 0L || it.time in (now - 7 * 24 * 3600000L)..(now + 900000L) }.take(50).toList()
+            }
+        }.withPreview(preview = preview, checkpoint = preview.checkpoint { batches ->
+            batches.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+        })
+        check(lists.any { it.isNotEmpty() }) { "No own outlets answered" }
+        lists.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+    }
+
+    /**
+     * One page in the news language (davranis.md, 1): Türkiye, World (English) or both, the two lists taking turns.
+     * Top stories keep each edition's own ranking before they mix.
+     */
+    suspend fun forLanguage(s: AppSettings, t: Topic, preview: ((List<Article>) -> Unit)? = null): List<Article> {
+        suspend fun one(r: Region, show: ((List<Article>) -> Unit)?) =
+            if (t.id == "TOP") topWithOutlets(r, show) else fetchTopic(r, t, s.international, preview = show)
+        val editions = s.contentLanguage.editions
+        if (editions.size == 1 || t.id == MINE_TOPIC || t.id == ForYou.ID) return one(editions.first(), preview)
+        return coroutineScope {
+            val lists = editions.mapIndexed { i, r ->
+                async { runCatching { one(r, if (i == 0) preview else null) }.getOrDefault(emptyList()) }
+            }.awaitAll()
+            check(lists.any { it.isNotEmpty() }) { "No news for ${t.id}" }
+            interleave(lists.filter { it.isNotEmpty() })
         }
     }
 

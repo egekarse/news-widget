@@ -20,6 +20,8 @@ import java.text.Collator
 import java.util.Locale
 
 private val starterTopics = listOf("TOP", LATEST)
+/** The categories the first step offers; one of them has to be picked before Next. */
+internal val welcomeIds by lazy { PRESET_TOPICS.map { it.id }.filterNot { it == ForYou.ID || it == MINE_TOPIC || it in starterTopics }.toSet() }
 
 // Apply only at the end of initial setup. Replaying the tour must respect later removals.
 internal fun AppSettings.completeWelcome(now: Long) = if (onboarded) this else copy(
@@ -29,7 +31,7 @@ internal fun AppSettings.completeWelcome(now: Long) = if (onboarded) this else c
 
 internal fun welcomeChoices(locale: Locale, label: (Topic) -> String): List<Topic> {
     val collator = Collator.getInstance(locale)
-    return PRESET_TOPICS.filterNot { it.id == ForYou.ID || it.id in starterTopics }
+    return PRESET_TOPICS.filterNot { it.id == ForYou.ID || it.id == MINE_TOPIC || it.id in starterTopics }
         .sortedWith(compareBy(collator) { label(it) })
 }
 

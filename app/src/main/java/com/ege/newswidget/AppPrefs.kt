@@ -62,6 +62,13 @@ enum class ReaderTheme(val labelRes: Int, val bg: Long?, val fg: Long?) {
     BLACK(R.string.theme_black, 0xFF000000, 0xFFDADADA),
 }
 
+/** The language of the news (davranis.md, 1): Türkiye's Turkish feeds, the English international ones, or both. */
+enum class ContentLanguage(val labelRes: Int, val editions: List<Region>) {
+    TR(R.string.content_language_tr, listOf(Region.TURKIYE)),
+    EN(R.string.content_language_en, listOf(Region.WORLD)),
+    BOTH(R.string.content_language_both, listOf(Region.TURKIYE, Region.WORLD)),
+}
+
 data class AppSettings(
     val home: Region = Region.TURKIYE,
     val regions: List<Region> = listOf(Region.TURKIYE),
@@ -137,6 +144,7 @@ data class AppSettings(
     val voice: VoiceEngine = VoiceEngine.YAZGI,
     val international: Boolean = false,
     val digestSeen: List<String> = emptyList(),
+    val contentLanguage: ContentLanguage = ContentLanguage.TR,
 ) {
     /** Home country first, then the others in list order. */
     fun tabs(): List<Region> = (listOf(home) + regions).filterNot { it == Region.WORLD }.distinct().ifEmpty { listOf(Region.TURKIYE) }
@@ -222,6 +230,7 @@ private object AK {
     val voice = stringPreferencesKey("voice")
     val international = booleanPreferencesKey("world_international")
     val digestSeen = stringPreferencesKey("digest_seen")
+    val contentLanguage = stringPreferencesKey("content_language")
 }
 
 private fun lines(s: String?) = s?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
@@ -256,12 +265,15 @@ fun Preferences.appSettings(): AppSettings {
         listOf(Region.TURKIYE, Region.WORLD, Region.SPAIN) else d.regions
     // Countries are gone (shared design): everyone reads Türkiye. The old choices stay stored, unread, for an older
     // second phone; a KKTC choice became a category once (SharedDesign.migrate).
-    val home = Region.TURKIYE
+    // The news language picks the editions: Türkiye (Turkish) and/or World (English). Stored home and countries stay unread.
+    val language = enumOr(this[AK.contentLanguage], d.contentLanguage)
+    val home = language.editions.first()
     val topics = topicsOf(this[AK.topics]) ?: d.topics
     val hadWorld = Region.WORLD in previous || previousHome == Region.WORLD
     return AppSettings(
         home = home,
-        regions = listOf(home),
+        regions = language.editions,
+        contentLanguage = language,
         // A World country choice became the World category; after the shared design's one-time step it is written.
         topics = if (hadWorld && this[AK.sharedDesign] != true && WORLD_TOPIC !in topics) topics + WORLD_TOPIC else topics,
         international = this[AK.international] ?: false,
@@ -283,7 +295,7 @@ fun Preferences.appSettings(): AppSettings {
         readerFont = enumOr(this[AK.readerFont], d.readerFont),
         readerTheme = enumOr(this[AK.readerTheme], d.readerTheme),
         breaking = this[AK.breaking] ?: d.breaking,
-        breakingRegions = listOf(home),
+        breakingRegions = language.editions,
         alertWords = lines(this[AK.alertWords]),
         sensitivity = enumOr(this[AK.sensitivity], d.sensitivity),
         muted = lines(this[AK.muted]),
@@ -367,6 +379,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.voice] = s.voice.name
     this[AK.international] = s.international
     this[AK.digestSeen] = s.digestSeen.takeLast(100).joinToString("\n")
+    this[AK.contentLanguage] = s.contentLanguage.name
 }
 
 /** Reads the latest settings, changes them and saves, in one step. */

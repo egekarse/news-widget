@@ -101,8 +101,8 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     0 -> {
                         WelcomeTopics(s.topics) { id ->
                             edit { old ->
-                                val ids = if (id in old.topics) old.topics - id else old.topics + id
-                                if (ids.isEmpty()) old else old.copy(topics = ids)
+                                // The last category can go too; Next asks for one (davranis.md, 3).
+                                old.copy(topics = if (id in old.topics) old.topics - id else old.topics + id)
                             }
                         }
                     }
@@ -151,10 +151,13 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     }
                 } }
                 androidx.compose.material3.HorizontalDivider()
+                val noTopic = step == 0 && s.topics.none { it in welcomeIds }
+                if (noTopic) Text(stringResource(R.string.pick_one_topic), Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) TextButton(onClick = { step-- }) { Text(stringResource(R.string.back)) }
-                    Button(enabled = !requesting, onClick = {
+                    Button(enabled = !requesting && !noTopic, onClick = {
                         if (step < 3) step++ else startReading()
                     }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                         Text(stringResource(if (step == 3) R.string.start_reading else R.string.next))

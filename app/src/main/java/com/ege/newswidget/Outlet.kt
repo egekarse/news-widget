@@ -24,15 +24,19 @@ internal data class Outlet(val name: String, val host: String, val region: Regio
         val regional = editions[region].orEmpty().ifEmpty {
             editions.values.firstOrNull { it.isNotEmpty() }.orEmpty()
         }
-        val trade = TRADE_FEEDS.values.flatten().filter { it.name.equals(name, true) }
+        val trade = (TRADE_FEEDS.values.flatten() + ENGLISH_FEEDS.values.flatten()).filter { it.name.equals(name, true) }
         val named = (regional + trade).distinctBy { it.url }
         if (named.isNotEmpty()) return named
         // Google News sometimes supplies a different spelling for the same publisher.
         if (host.isEmpty() || host == "news.google.com") return emptyList()
-        val sameHost = (byRegion[region].orEmpty() + byRegion.values.flatten() + TRADE_FEEDS.values.flatten())
+        val sameHost = (byRegion[region].orEmpty() + byRegion.values.flatten() + TRADE_FEEDS.values.flatten() + ENGLISH_FEEDS.values.flatten())
             .filter { (it.siteScope() ?: outletHost(it.url)) == host }.distinctBy { it.url }
         return sameHost.takeIf { rows -> rows.map { it.name }.distinct().size == 1 }.orEmpty()
     }
+
+    /** The next older page of this outlet (davranis.md, 10). */
+    suspend fun older(page: Int, before: Long) = Feeds.older(feeds(Feeds.custom), host.takeIf { it != "news.google.com" }.orEmpty(), page, before)
+        .map { if (it.source == name) it else it.copy(source = name) }
 
     suspend fun latest(): List<Article> = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
@@ -48,7 +52,7 @@ internal data class Outlet(val name: String, val host: String, val region: Regio
         val items = direct.ifEmpty {
             // Only send a site query to Google News. Never request a feed from a story-supplied URL.
             val query = if (host.isNotEmpty()) "site:$host" else "\"" + name.replace("\"", "") + "\""
-            Feeds.search(region, query, "7d").filter(::matches)
+            Feeds.searchSite(query, "7d", region).second.filter(::matches)
         }
         items.distinctBy { it.link }.sortedByDescending { it.time }.take(100)
             .map { if (it.source == name) it else it.copy(source = name) }
@@ -61,6 +65,11 @@ private fun outletHost(url: String): String = runCatching {
     uri.host?.lowercase()?.removePrefix("www.")?.trimEnd('.')
         ?.takeIf { '.' in it && it != "news.google.com" && it.any(Char::isLetter) }.orEmpty()
 }.getOrDefault("")
+
+/** The site a saved feed belongs to: its own host, or the site: of a Google News search feed. */
+internal fun Publisher.siteHost(): String = outletHost(url).ifEmpty {
+    Regex("site:([A-Za-z0-9.-]+)").find(java.net.URLDecoder.decode(url, "UTF-8"))?.groupValues?.get(1)?.lowercase()?.removePrefix("www.").orEmpty()
+}
 
 internal fun Article.outletHost() = outletHost(site).ifEmpty { outletHost(link) }
 
@@ -84,7 +93,12 @@ internal fun outletQuery(text: String) = buildString {
 }
 
 internal fun outletDirectory(region: Region, custom: Map<Region, List<Publisher>>): List<Publisher> {
-    val sections = if (region == Region.TURKIYE) TRADE_FEEDS.values.flatten() else emptyList()
-    return (custom[region].orEmpty() + PUBLISHERS[region].orEmpty() + sections)
+    val sections = when (region) {
+        Region.TURKIYE -> TRADE_FEEDS.values.flatten()
+        Region.WORLD -> ENGLISH_FEEDS.values.flatten()
+        else -> emptyList()
+    }
+    // Every outlet the person added, whichever list it went into (search in own outlets, Halit).
+    return (custom.values.flatten() + PUBLISHERS[region].orEmpty() + sections)
         .distinctBy { it.name }.sortedBy { outletQuery(it.name) }
 }

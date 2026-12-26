@@ -304,6 +304,17 @@ object ArticleText {
             "outbrain|taboola|sponsor|sidebar|more-news|read-?also|also-?read|ilgili|diger-?haber|cok-?okunan|okunan|etiket|" +
             "haber-?listesi|news-?list|son-?dakika-?list|gallery-?list|video-?list")
 
+    /**
+     * Google's "preferred source" band and lines like it, kept when its logo drops out: "'u Favori Basketbol
+     * kaynağınız olarak kullanın" (Halit, TestFlight). Only short lines, so a story about Google isn't cut.
+     */
+    private val PROMO = turkishRegex(
+        "(tercih edilen kaynak|kaynağınız olarak (kullanın|ekleyin|seçin)|google'?(da|de) .{0,40}(kaynak|takip)|" +
+            "google haberler'?(de|den) (takip|abone)|google news'?(te|ten) (takip|abone)|preferred source|" +
+            "add .{0,60} (as a|to your) (preferred|favou?rite) source|follow us on google news|on google news$)")
+
+    internal fun promo(line: String) = line.length < 220 && PROMO.containsMatchIn(line)
+
     /** How much of an element's text is links: lists of headlines are mostly links. */
     private fun linkShare(e: org.jsoup.nodes.Element): Double {
         val all = e.text().length
@@ -340,7 +351,7 @@ object ArticleText {
                 if (e.tagName() == "img") {
                     imageUrl(e)?.takeIf { pictures < 8 && seen.add(it) }?.let { pictures++; Block.Img(it) }
                 } else {
-                    e.text().trim().takeIf { it.length >= 25 && linkShare(e) < 0.6 && seen.add(it) }?.let { Block.Para(it) }
+                    e.text().trim().takeIf { it.length >= 25 && linkShare(e) < 0.6 && !promo(it) && seen.add(it) }?.let { Block.Para(it) }
                 }
             }
         }
@@ -505,6 +516,8 @@ fun ReaderScreen(
         // list, so scrolling the card away neither closes it nor stops a summary being written.
         var draft by remember(article.link) { mutableStateOf<String?>(null) }
         var summary by remember(article.link) { mutableStateOf<String?>(null) }
+        // What the summary has typed so far, kept while the box is closed, so opening it again shows the whole summary.
+        val typed = androidx.compose.runtime.saveable.rememberSaveable(article.link) { mutableStateOf("") }
         var open by remember(article.link) { mutableStateOf(false) }
         var failed by remember(article.link) { mutableStateOf(false) }
         var picking by remember(article.link) { mutableStateOf(false) }
@@ -553,7 +566,7 @@ fun ReaderScreen(
                                 color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 4.dp),
                             )
                             if (open && sum == null && !failed) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                            if (open && sum != null) StreamingSummary(sum, size = (size * .84f).coerceAtLeast(14f), family = family, spacing = spacing - .13f)
+                            if (open && sum != null) StreamingSummary(sum, size = (size * .84f).coerceAtLeast(14f), family = family, spacing = spacing - .13f, typed = typed)
                         }
                     }
         }
@@ -721,12 +734,15 @@ private fun RowScope.StoryCell(icon: Int, label: String, on: Boolean, enabled: B
 @Composable
 internal fun StreamingSummary(
     text: String, modifier: Modifier = Modifier, size: Float = 15f, family: FontFamily? = null, spacing: Float = 1.42f,
+    /** Held by the caller where the summary can be closed and opened again: it types only the first time. */
+    typed: androidx.compose.runtime.MutableState<String>? = null,
 ) {
     // Normalise only when a chunk arrives. A new bullet never shifts earlier lines to the right.
     val points = remember(text) { AiSummary.points(text).take(5) }
     val target = remember(points) { points.joinToString("\n") }
     // Saved with the list item, so scrolling away and back shows the finished summary instead of retyping it.
-    var shown by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val own = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var shown by (typed ?: own)
     LaunchedEffect(target) {
         if (!target.startsWith(shown)) shown = shown.commonPrefixWith(target)
         var position = shown.length

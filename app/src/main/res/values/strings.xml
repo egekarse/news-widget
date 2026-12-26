@@ -491,6 +491,9 @@
     <string name="cancel_subscription">Cancel my subscription</string>
     <string name="link_expired">The link is invalid or has expired. Request a new link.</string>
     <string name="outlet_news">News from %s</string>
+    <string name="outlet_no_match">No stories from this outlet match your search.</string>
+    <string name="outlet_added_quiet">%1$s added, but this site hasn\'t published anything new in the last two weeks.</string>
+    <string name="no_older_stories">No older stories found.</string>
     <string name="no_outlet_news">No recent stories from this outlet.</string>
     <string name="edit_categories">Edit categories</string>
     <string name="edit_sources">Edit sources</string>
@@ -604,4 +607,46 @@
     <string name="notifications_unread">Notifications, new ones waiting</string>
     <string name="search_follow_prompt">Don’t miss “%1$s”</string>
     <string name="follow_button">Follow</string>
+    <string name="content_language">News language</string>
+    <string name="content_language_tr">Turkish</string>
+    <string name="content_language_en">English</string>
+    <string name="content_language_both">Turkish and English</string>
+    <string name="content_language_note">Top stories, categories, breaking alerts and summaries come in this language. Outlets you add yourself always show in My sources.</string>
+    <string name="topic_mine">My sources</string>
+    <string name="pick_one_topic">Pick at least one category to continue.</string>
+    <string name="select_all">Select all</string>
+    <string name="clear_all">Clear all</string>
+    <string name="search_saved">Search saved stories</string>
+    <string name="saved_no_match">No saved stories match.</string>
+    <string name="search_in_outlet">Search %1$s</string>
+    <string name="more_results">More results</string>
+    <string name="advanced_search">Advanced search</string>
+    <string name="adv_include">Include</string>
+    <string name="adv_include_hint">e.g. earthquake Izmir</string>
+    <string name="adv_exclude">Exclude</string>
+    <string name="adv_exclude_hint">e.g. gossip</string>
+    <string name="adv_outlets">Sources</string>
+    <string name="adv_only">Only these</string>
+    <string name="adv_except">All but these</string>
+    <string name="adv_choose_outlets">Choose outlets</string>
+    <string name="adv_date">Date</string>
+    <string name="adv_range">Pick dates</string>
+    <string name="adv_from">From</string>
+    <string name="adv_to">To</string>
+    <string name="adv_clear">Clear</string>
+    <string name="adv_apply">Apply</string>
+    <string name="adv_add_word">Add a word</string>
+    <string name="adv_all">All</string>
+    <plurals name="adv_only_n"><item quantity="one">Only %d source</item><item quantity="other">Only %d sources</item></plurals>
+    <plurals name="adv_except_n"><item quantity="one">All but %d source</item><item quantity="other">All but %d sources</item></plurals>
+    <plurals name="adv_apply_n"><item quantity="one">Apply %d source</item><item quantity="other">Apply %d sources</item></plurals>
+    <string name="adv_all_sources">All sources</string>
+    <string name="adv_any">All</string>
+    <string name="adv_today">Today</string>
+    <string name="adv_3d">Last 3 days</string>
+    <string name="adv_7d">Last 7 days</string>
+    <string name="adv_search">Search</string>
+    <string name="adv_remove_word">Remove %1$s</string>
+    <string name="adv_filters_on">Advanced search, filters on</string>
+    <string name="older_stories">Older stories</string>
 </resources>

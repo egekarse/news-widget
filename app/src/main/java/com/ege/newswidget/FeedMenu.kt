@@ -128,6 +128,7 @@ internal object MenuStyle {
 internal fun categoryIcon(id: String): Int = when {
     id == ForYou.ID -> R.drawable.ic_person
     id == "TOP" -> R.drawable.ic_feed
+    id == MINE_TOPIC -> R.drawable.ic_cat_mine
     id == LATEST -> R.drawable.ic_cat_latest
     id == WORLD_TOPIC -> R.drawable.ic_globe
     id.startsWith("k:") -> R.drawable.ic_cat_keyword
@@ -167,7 +168,7 @@ internal fun categoryIcon(id: String): Int = when {
 internal fun FeedMenu(topics: List<Topic>, current: String, onTopic: (String) -> Unit, onEdit: () -> Unit) {
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
-    val fixed = setOf(ForYou.ID, "TOP", LATEST)
+    val fixed = setOf(ForYou.ID, "TOP", LATEST, MINE_TOPIC)
     val first = topics.filter { it.id in fixed }
     val own = topics.filter { it.id !in fixed }
     Column(Modifier.fillMaxHeight().background(MenuStyle.container())) {

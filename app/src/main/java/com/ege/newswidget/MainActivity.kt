@@ -1,5 +1,13 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.selection.selectable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -1033,8 +1041,10 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         return
     }
     // Bana özel always heads the menu.
-    val topics = (listOf(ForYou.ID) + s.topics.filter { it != ForYou.ID }).mapNotNull { topicOf(it) }
-    val topic = topics.find { it.id == topicId } ?: topics.first()
+    // Bana Özel, Gündem and Son haberler always; Kaynaklarım once the person has an outlet of their own (davranis.md, 2-3).
+    val mine = if (s.customOutlets.isNotEmpty()) listOf(MINE_TOPIC) else emptyList()
+    val topics = (listOf(ForYou.ID, "TOP", LATEST) + mine + s.topics.filter { it != MINE_TOPIC }).distinct().mapNotNull { topicOf(it) }
+    val topic = topics.find { it.id == topicId } ?: topics.find { it.id == "TOP" } ?: topics.first()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val registrationLink by Account.registrationLink.collectAsState()
     LaunchedEffect(registrationLink) {
@@ -1275,7 +1285,7 @@ private fun NewsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val home = Region.TURKIYE
+    val home = s.home
     // Pages are the categories now that countries are gone (shared design); swiping changes the category.
     val count = androidx.compose.runtime.rememberUpdatedState(topics.size)
     val start = topics.indexOfFirst { it.id == topicId }.coerceAtLeast(0)
@@ -1309,12 +1319,22 @@ private fun NewsScreen(
                     }
                     topic.id == WORLD_TOPIC -> key(worldKey(s)) {
                         FeedView(worldKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
-                            Feeds.fetchTopic(home, topic, s.international, preview = show)
+                            Feeds.forLanguage(s, topic, show)
                         }
                     }
-                    else -> FeedView(feedKey(topic.id, home, listOf(home)), s, actions, warmFrom = warm, onScrolled = onScrolled,
-                        header = gap) { show ->
-                        if (topic.id == "TOP") Feeds.topWithOutlets(home, show) else Feeds.fetchTopic(home, topic, preview = show)
+                    else -> FeedView(languageKey(topic.id, s), s, actions,
+                        warmFrom = warm, onScrolled = onScrolled, header = gap,
+                        // Kaynaklarım goes further back where the person's sites have feed pages (davranis.md, 10).
+                        footer = if (topic.id != MINE_TOPIC) null else { shown ->
+                            OlderStories(shown, s, actions) { page, before ->
+                                // Each own outlet on its own: its feed's older pages, or Google's dated search for its site.
+                                coroutineScope {
+                                    Feeds.mineOutlets().map { p -> async { runCatching { Feeds.older(listOf(p), p.siteHost(), page, before) }.getOrDefault(emptyList()) } }
+                                        .awaitAll().flatten().distinctBy { it.link }
+                                }
+                            }
+                        }) { show ->
+                        Feeds.forLanguage(s, topic, show)
                     }
                 }
                 }
@@ -1409,6 +1429,8 @@ private fun FeedView(
     /** The date row that scrolls with the list, and whether the list has scrolled past 24 dp. */
     header: (@Composable () -> Unit)? = null,
     onScrolled: (Boolean) -> Unit = {},
+    /** Under the list, with the stories shown (older stories, davranis.md 10). */
+    footer: (@Composable (List<Article>) -> Unit)? = null,
     /** Loads the list; may show a first part early through its argument. */
     fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
 ) {
@@ -1593,11 +1615,14 @@ private fun FeedView(
                         failed -> R.string.load_failed
                         key.startsWith("search|") -> R.string.search_empty
                         key.startsWith("track|") -> R.string.no_matches
+                        key.startsWith("outlet|") && "|q=" in key -> R.string.outlet_no_match
                         key.startsWith("outlet|") -> R.string.no_outlet_news
                         key.startsWith(ForYou.ID + "|") -> R.string.no_personal
                         else -> R.string.no_news
                     }
-                    Column { header?.invoke(); EmptyFeed(message, R.string.try_again) { force = true; reload++ } }
+                    // A search with no match has nothing to retry.
+                    val retry = failed || message != R.string.outlet_no_match
+                    Column { header?.invoke(); EmptyFeed(message, if (retry) R.string.try_again else null) { force = true; reload++ } }
                 }
                 else -> Column(Modifier.graphicsLayer {
                     translationY = (24.dp.toPx() + 16.sp.toPx()) * maxOf(space, pull.distanceFraction.coerceIn(0f, 1f))
@@ -1605,7 +1630,7 @@ private fun FeedView(
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
                     }
-                    ArticleList(list, s, actions, feed = key, sort = sort, header = header, onScrolled = onScrolled)
+                    ArticleList(list, s, actions, feed = key, sort = sort, header = header, onScrolled = onScrolled, footer = footer)
                 }
             }
         }
@@ -1616,6 +1641,7 @@ private fun FeedView(
 private fun ArticleList(
     list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true,
     sort: SortMode = s.sort, feed: String = "", header: (@Composable () -> Unit)? = null, onScrolled: (Boolean) -> Unit = {},
+    footer: (@Composable (List<Article>) -> Unit)? = null,
 ) {
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
@@ -1656,7 +1682,7 @@ private fun ArticleList(
     // Keep the same target for both the bookmark and heart steps.
     val guiding = LocalTour.current?.step.let { it == TourStep.SAVE || it == TourStep.LIKE }
     val (stories, quiet) = if (guiding) remember(feed) { current } else current
-    val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
+    val agenda = feed.substringBefore('|').split('+').all { e -> e in Region.entries.map { it.name } } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
     val updates = remember(stories, newSince) {
         if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
     }
@@ -1708,6 +1734,43 @@ private fun ArticleList(
                 }
             }
         }
+        if (footer != null) item(key = "footer", contentType = "footer") { footer(list) }
+    }
+}
+
+/**
+ * "Daha eski haberler" under one outlet's list or Kaynaklarım (davranis.md, 10): each press loads the site's next feed
+ * page, or else Google News for the site before the oldest story shown. When nothing older comes, the row goes away.
+ */
+@Composable
+private fun OlderStories(shown: List<Article>, s: AppSettings, actions: ArticleActions,
+                         load: suspend (page: Int, before: Long) -> List<Article>) {
+    var older by remember { mutableStateOf(emptyList<Article>()) }
+    var page by remember { androidx.compose.runtime.mutableIntStateOf(1) }
+    var busy by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
+    var none by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val read = remember(s.read) { s.read.toHashSet() }
+    val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
+    Column(Modifier.fillMaxWidth()) {
+        older.forEach { a -> ArticleRow(a, false, a.link in read, a.link in saved, actions, s.personalize, showImages = s.showImages, densityMode = s.density) }
+        val oldest = (shown + older).filter { it.time > 0L }.minOfOrNull { it.time }
+        if (!done && oldest != null) Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
+            if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+            else TextButton(onClick = {
+                busy = true
+                scope.launch {
+                    val seen = (shown + older).map { it.link }.toHashSet()
+                    val next = runCatching { load(page + 1, oldest) }.getOrDefault(emptyList()).filter { it.link !in seen }
+                    if (next.isEmpty()) { done = true; none = true } else { older = older + next.sortedByDescending { it.time }; page++ }
+                    busy = false
+                }
+            }) { Text(stringResource(R.string.older_stories), color = MaterialTheme.colorScheme.secondary) }
+        }
+        if (none) Text(stringResource(R.string.no_older_stories), Modifier.fillMaxWidth().padding(16.dp),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -2032,16 +2095,58 @@ private fun OutletScreen(outlet: Outlet, s: AppSettings, actions: ArticleActions
     val feed = listOf("outlet", outlet.region.name, outlet.host, outlet.name).joinToString("|")
     // Explicit browsing of a saved source does not change the user's mute preferences.
     val prefs = remember(s, outlet) { if (outlet.name in s.muted) s.copy(muted = s.muted - outlet.name) else s }
+    // Search in this outlet (davranis.md, 6): its loaded stories and Google News for the site, newest first.
+    var searching by rememberSaveable(feed) { mutableStateOf(false) }
+    var query by rememberSaveable(feed) { mutableStateOf("") }
+    var asked by rememberSaveable(feed) { mutableStateOf("") }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = remember { FocusRequester() }
+    BackHandler(searching) { searching = false; query = ""; asked = "" }
     Scaffold(topBar = {
-        TopAppBar(navigationIcon = { BackButton(onBack) }, title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        TopAppBar(navigationIcon = { BackButton { if (searching) { searching = false; query = ""; asked = "" } else onBack() } }, title = {
+            if (searching) {
+                androidx.compose.foundation.text.BasicTextField(query, { query = it }, Modifier.fillMaxWidth().focusRequester(focus),
+                    singleLine = true, textStyle = LocalGozetType.current.settingRow.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.secondary),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { asked = query.trim(); keyboard?.hide() }),
+                    decorationBox = { field ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (query.isEmpty()) Text(stringResource(R.string.search_in_outlet, outlet.name), style = LocalGozetType.current.settingRow,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            field()
+                        }
+                    })
+                LaunchedEffect(Unit) { focus.requestFocus() }
+            } else Row(verticalAlignment = Alignment.CenterVertically) {
                 OutletLogo(icon, s.showImages)
                 Text(outlet.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }, actions = {
+            if (!searching) IconButton(onClick = { searching = true }) {
+                Icon(painterResource(R.drawable.ic_search), stringResource(R.string.search_in_outlet, outlet.name))
+            } else if (query.isNotEmpty()) IconButton(onClick = { query = ""; asked = "" }) {
+                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search), Modifier.size(18.dp))
             }
         })
     }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
-            FeedView(feed, prefs, actions, sort = SortMode.RECENT) { outlet.latest() }
+            if (asked.isBlank()) FeedView(feed, prefs, actions, sort = SortMode.RECENT,
+                footer = { shown -> OlderStories(shown, prefs, actions) { page, before -> outlet.older(page, before) } }) { outlet.latest() }
+            else FeedView("$feed|q=$asked", prefs, actions, sort = SortMode.RECENT) {
+                coroutineScope {
+                    val words = AdvancedSearch.terms(asked)
+                    val own = async { outlet.latest().filter { AdvancedSearch.fits(it, words, emptyList(), null, null) } }
+                    val site = async {
+                        if (outlet.host.isEmpty() || outlet.host == "news.google.com") emptyList()
+                        // One more try: Google News sometimes answers a site search empty.
+                        // Both editions: Google's Turkish one leaves out English sites.
+                        else Feeds.searchSite("site:${outlet.host} $asked", first = outlet.region).second.filter(outlet::matches)
+                    }
+                    (own.await() + site.await()).distinctBy { it.link }.sortedByDescending { it.time }
+                        .map { if (it.source == outlet.name) it else it.copy(source = outlet.name) }
+                }
+            }
         }
     }
 }
@@ -2065,20 +2170,23 @@ private fun PublisherRow(publisher: Publisher, showImages: Boolean, open: (Artic
 private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf("") }
-    val region = Region.TURKIYE
+    val region = s.home
     var window by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable(stateSaver = SearchFilterSaver) { mutableStateOf(SearchFilter()) }
+    var filtering by rememberSaveable { mutableStateOf(false) }
     var searchSort by rememberSaveable { mutableStateOf(SortMode.TOP) }
     val focusManager = LocalFocusManager.current
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     fun submit() {
         submitted = query.trim()
-        if (submitted.isNotEmpty()) {
-            keyboard?.hide()
-            focusManager.clearFocus(force = true)
-        }
+        // The keyboard's search key always closes it (Halit: it stayed open).
+        keyboard?.hide()
+        focusManager.clearFocus(force = true)
     }
-    val directory = remember(region, s.customOutlets) { outletDirectory(region, s.customMap()) }
+    val directory = remember(s.contentLanguage, s.customOutlets) {
+        s.contentLanguage.editions.flatMap { outletDirectory(it, s.customMap()) }.distinctBy { it.name }.sortedBy { outletQuery(it.name) }
+    }
     val term = remember(query) { outletQuery(query) }
     val matches = remember(directory, term) {
         if (term.isEmpty()) directory else directory.filter { term in outletQuery(it.name) }
@@ -2137,6 +2245,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search), Modifier.size(18.dp))
                         }
                     }
+                    AdvancedSearchButton(filter) { keyboard?.hide(); focusManager.clearFocus(force = true); filtering = true }
                     SortMenu(searchSort, search = true) { mode ->
                         searchSort = mode
                         if (submitted.isNotEmpty()) focusManager.clearFocus()
@@ -2146,14 +2255,35 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            if (submitted.isNotEmpty() || window.isNotEmpty()) LazyRow(
+        if (filtering) AdvancedSearchSheet(s, filter, window, { filtering = false }) { f, w -> filter = f; window = w; filtering = false }
+        val searching = submitted.isNotBlank() || filter.active
+        // Scrolling the list or tapping beside it closes the keyboard (Halit).
+        val hideKeyboard = remember(keyboard, focusManager) {
+            object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource):
+                    androidx.compose.ui.geometry.Offset {
+                    if (source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput && available.y != 0f) {
+                        keyboard?.hide(); focusManager.clearFocus()
+                    }
+                    return androidx.compose.ui.geometry.Offset.Zero
+                }
+            }
+        }
+        Column(Modifier.padding(padding).fillMaxSize()
+            .nestedScroll(hideKeyboard)
+            .pointerInput(Unit) { detectTapGestures { keyboard?.hide(); focusManager.clearFocus() } }) {
+            val range = filter.from != null || filter.to != null
+            if (searching || window.isNotEmpty()) LazyRow(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(listOf("" to R.string.any_time, "1d" to R.string.past_day, "7d" to R.string.past_week)) { (w, label) ->
-                    FilterChip(selected = w == window, onClick = { window = w }, label = { Text(stringResource(label)) })
+                // The same choices as the advanced search sheet's dates.
+                items(listOf("" to R.string.adv_any, "1d" to R.string.adv_today, "3d" to R.string.adv_3d, "7d" to R.string.adv_7d)) { (w, label) ->
+                    FilterChip(selected = !range && w == window, onClick = { window = w; filter = filter.copy(from = null, to = null) },
+                        label = { Text(stringResource(label)) })
                 }
+                item { FilterChip(selected = range, onClick = { filtering = true },
+                    label = { Text(if (range) rangeLabel(filter.from, filter.to) else stringResource(R.string.adv_range)) }) }
             }
             // After a search: keep up with that word, in the same list as Ayarlar > Takip ettiğin kelimeler (as on iPhone).
             // Nothing else of the search is kept.
@@ -2178,7 +2308,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                     }
                 }
             }
-            if (submitted.isBlank() && matches.isNotEmpty()) {
+            if (!searching && matches.isNotEmpty()) {
                 Text(stringResource(R.string.sources), style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 key(region, term) {
@@ -2189,15 +2319,17 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                     }
                 }
             }
-            if (submitted.isNotBlank()) {
-                matches.firstOrNull { term.isNotBlank() && outletQuery(it.name) == term }?.let {
+            if (searching) {
+                if (submitted.isNotBlank()) matches.firstOrNull { term.isNotBlank() && outletQuery(it.name) == term }?.let {
                     PublisherRow(it, s.showImages, ::openSource)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
                 val q = submitted
-                val r = region
                 val w = window
-                FeedView("search|${r.name}|$w|$q", s, actions, sort = searchSort) { Feeds.search(r, q, w.ifEmpty { null }) }
+                val f = filter
+                FeedView("search|${s.contentLanguage}|$w|$q|${f.hashCode()}", s, actions, sort = searchSort) {
+                    AdvancedSearch.run(s, q, f, w.ifEmpty { null })
+                }
             }
         }
     }
@@ -2234,13 +2366,55 @@ private fun TrackingScreen(s: AppSettings, actions: ArticleActions, onBack: () -
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
+    // Search in Kayıtlar (davranis.md, 5): title, outlet and saved summary, Turkish letters folded.
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    BackHandler(searching) { searching = false; query = "" }
     Scaffold(
-        topBar = { ScreenHeader(stringResource(R.string.nav_saved)) },
+        topBar = {
+            if (!searching) ScreenHeader(stringResource(R.string.nav_saved)) {
+                if (s.saved.isNotEmpty()) IconButton(onClick = { searching = true }) {
+                    Icon(painterResource(R.drawable.ic_search), stringResource(R.string.search_saved))
+                }
+            } else {
+                val colors = MaterialTheme.colorScheme
+                Column(Modifier.fillMaxWidth().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
+                    Row(Modifier.fillMaxWidth().height(50.dp).padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        BackButton { searching = false; query = "" }
+                        androidx.compose.foundation.text.BasicTextField(query, { query = it }, Modifier.weight(1f).focusRequester(focus),
+                            singleLine = true, textStyle = LocalGozetType.current.settingRow.copy(color = colors.onSurface),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.secondary),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                            decorationBox = { field ->
+                                Box(contentAlignment = Alignment.CenterStart) {
+                                    if (query.isEmpty()) Text(stringResource(R.string.search_saved), style = LocalGozetType.current.settingRow,
+                                        color = colors.onSurfaceVariant, maxLines = 1)
+                                    field()
+                                }
+                            })
+                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
+                            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search), Modifier.size(18.dp))
+                        }
+                    }
+                    HorizontalDivider(color = colors.outlineVariant)
+                }
+                LaunchedEffect(Unit) { focus.requestFocus() }
+            }
+        },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             // One list, the last saved first (shared design): no tabs, no note.
-            val list = s.saved
-            if (list.isEmpty()) EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
+            val words = remember(query) { AdvancedSearch.terms(query) }
+            val list = remember(s.saved, words) {
+                if (words.isEmpty()) s.saved
+                else s.saved.filter { a -> AdvancedSearch.fits(a.copy(summary = a.summary + " " + a.source), words, emptyList(), null, null) }
+            }
+            if (s.saved.isEmpty()) EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
+            else if (list.isEmpty()) Text(stringResource(R.string.saved_no_match), Modifier.fillMaxWidth().padding(24.dp),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             else {
                 ArticleList(list, s, remember(actions) { ArticleActions(actions.context, actions.scope, OpenMode.READER, actions.onRead, actions.onOutlet, onMuted = actions.onMuted) }, featureFirst = false, sort = SortMode.TOP)
             }
@@ -2299,6 +2473,12 @@ private fun AppSettingsScreen(
                 }
                 if (page == "PREMIUM") monetization?.Plans()
                 if (page == "OUTLETS") {
+                    // Adding an outlet comes first (Halit: it sat at the bottom).
+                    PreferenceGroup {
+                        AddOutlet(s) { line -> edit {
+                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line)
+                        } }
+                    }
                     if (s.muted.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.hidden_sources))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2316,10 +2496,6 @@ private fun AppSettingsScreen(
                                 Refresh.now(context)
                             }
                         }
-                        PreferenceDivider()
-                        AddOutlet(s) { line -> edit {
-                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line)
-                        } }
                     }
                     if (s.customOutlets.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.your_outlets))
@@ -2329,7 +2505,10 @@ private fun AppSettingsScreen(
                                     FilterChip(
                                         selected = true,
                                         onClick = { edit { it.copy(customOutlets = it.customOutlets - customLine(r, p)) } },
-                                        leadingIcon = { CountryMark(r) },
+                                        leadingIcon = {
+                                            val host = remember(p.url) { p.siteHost() }
+                                            if (host.isNotEmpty()) OutletLogo(Article("", "", p.name, 0, site = "https://$host"), s.showImages, gap = 0.dp)
+                                        },
                                         label = { Text(p.name) },
                                         trailingIcon = { Icon(painterResource(R.drawable.ic_close), null, Modifier.size(16.dp)) },
                                     )
@@ -2343,7 +2522,7 @@ private fun AppSettingsScreen(
                     PreferenceGroup {
                         PreferenceEditor(stringResource(R.string.feed_topics),
                             stringResource(R.string.selected_count, s.topics.size)) {
-                            TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
+                            TopicPicker(s.topics, app = true) { l -> edit { it.copy(topics = l) } }
                         }
                         PreferenceDivider()
                         PreferenceEditor(stringResource(R.string.hidden_keywords), selectionSummary(s.mutedWords)) {
@@ -2355,6 +2534,22 @@ private fun AppSettingsScreen(
                     PersonalisationSettings(s,
                         onToggle = { enabled -> edit { it.copy(personalize = enabled) } },
                         onSourcesChanged = { NewsCache.expirePersonal(context, s) })
+                }
+                if (page == "LANGUAGE") {
+                    // Türkçe, İngilizce or both (davranis.md, 1); Turkish stays the default.
+                    PreferenceGroup {
+                        Column(Modifier.selectableGroup()) {
+                            ContentLanguage.entries.forEach { option ->
+                                Row(Modifier.fillMaxWidth().selectable(option == s.contentLanguage, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                                    if (option != s.contentLanguage) edit { it.copy(contentLanguage = option) }
+                                }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(option.labelRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                    androidx.compose.material3.RadioButton(selected = option == s.contentLanguage, onClick = null)
+                                }
+                            }
+                        }
+                    }
+                    Hint(stringResource(R.string.content_language_note))
                 }
                 if (page == "TEXT_SIZE") PreferenceGroup { AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } } }
                 if (page == "WORDS") {
@@ -2488,6 +2683,7 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     var note by remember { mutableStateOf<String?>(null) }
     val added = stringResource(R.string.outlet_added)
     val none = stringResource(R.string.outlet_not_found)
+    val quiet = stringResource(R.string.outlet_added_quiet)
     var expanded by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { expanded = !expanded }.heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2509,11 +2705,13 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
             busy = true; note = null
             scope.launch {
                 val destination = region
-                val p = Feeds.discover(site, destination)
+                val found = Feeds.find(site, destination)
                 busy = false
-                if (p == null) note = none else {
+                if (found == null) note = none else {
+                    val p = found.publisher
                     onAdd(customLine(destination, p)); site = ""
-                    note = added.format(p.name)
+                    // Said at once when the site has published nothing for two weeks (davranis.md, 11).
+                    note = (if (found.fresh) added else quiet).format(p.name)
                 }
             }
         }) { if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.add)) }
@@ -2526,6 +2724,7 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
 private val settingsGroups = listOf(
     R.string.group_feed to listOf(
         "TOPICS" to R.string.topics,
+        "LANGUAGE" to R.string.content_language,
         "OUTLETS" to R.string.set_outlets,
         "NOTIFICATIONS" to R.string.set_notifications,
         "WORDS" to R.string.set_followed_words,
@@ -2632,6 +2831,7 @@ private fun AccountSummary(onOpen: () -> Unit) {
 @Composable
 private fun settingValues(s: AppSettings): Map<String, Pair<String, Boolean>> = buildMap {
     put("TOPICS", s.topics.size.toString() to false)
+    put("LANGUAGE", stringResource(s.contentLanguage.labelRes) to false)
     put("NOTIFICATIONS", stringResource(if (s.breaking || s.digest || s.highlights) R.string.set_on else R.string.off) to false)
     if (s.alertWords.isNotEmpty()) put("WORDS", s.alertWords.size.toString() to false)
     if (s.mutedWords.isNotEmpty()) put("MUTED_WORDS", s.mutedWords.size.toString() to false)
@@ -2649,6 +2849,7 @@ private fun SettingsRows(pages: List<Pair<String, Int>>, values: Map<String, Pai
             val icon = when (id) {
                 "TOPICS" -> R.drawable.ic_feed
                 "OUTLETS" -> R.drawable.ic_globe
+                "LANGUAGE" -> R.drawable.ic_subject
                 "NOTIFICATIONS" -> R.drawable.ic_bell
                 "WORDS" -> R.drawable.ic_tag
                 "MUTED_WORDS" -> R.drawable.ic_visibility_off

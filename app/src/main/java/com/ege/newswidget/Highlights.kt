@@ -91,7 +91,8 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         val s = ctx.appStore.data.first().appSettings()
         if (!s.onboarded || !s.highlights || !channelAllowed(ctx, Highlights.CHANNEL) || !Highlights.due(s.highlightTimes)) return Result.success()
         return try {
-            val region = Digest.regionNow(ctx, s)
+            // The news language's first edition (davranis.md, 1): English top stories for English readers.
+            val region = s.home
             Feeds.custom = s.customMap()
             val ranked = Feeds.topWithOutlets(region)
             // Same lock as breaking alerts and the digest, so one story never goes out twice.
