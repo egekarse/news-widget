@@ -137,6 +137,8 @@ if has main; then
   # An outlet that comes through Google News, so the link has to be decoded first.
   launch "${TR[@]}" -demo -outlet T24; shot 03-google-news 15
 fi
+# One store picture on its own: [store] [set:dinleme].
+if has dinleme; then launch "${TR[@]}" -demo -store -phonevoice -reader -listen -player; shot store-8-dinleme 18; fi
 if has store; then
   # Invented stories, outlets and drawn pictures only (StoreDemo): no publisher's name, photo or real person in the store.
   launch "${TR[@]}" -demo -store; shot store-1-gundem 18
@@ -145,7 +147,7 @@ if has store; then
   launch "${TR[@]}" -demo -store -sidemenu; shot store-5-menu 12
   launch "${TR[@]}" -demo -store -topic FORYOU; shot store-6-bana-ozel 12
   launch "${TR[@]}" -demo -store -search "hafta sonu"; shot store-7-arama 12
-  launch "${TR[@]}" -demo -store -reader -listen -player; shot store-8-dinleme 18
+  launch "${TR[@]}" -demo -store -phonevoice -reader -listen -player; shot store-8-dinleme 18
   launch "${TR[@]}" -demo -store -tab-saved; shot store-9-kayitlar 12
   launch "${TR[@]}" -demo -store -black; shot store-10-siyah-tema 12
   # Spares: App Store Connect takes ten.

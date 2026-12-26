@@ -160,6 +160,7 @@ final class AppModel: ObservableObject {
             if args.contains("-search") { tab = .search }
             if args.contains("-accountpage") { path = [.settings(.account)] }
             if args.contains("-black") { s.theme = .black }
+            if args.contains("-phonevoice") { s.voice = .phone }
             if args.contains("-summary") { s.summaryLanguage = SummaryLanguage.original.rawValue }
             if args.contains("-openin") { path = [.settings(.openIn)] }
             if args.contains("-frequency") { path = [.settings(.notifications)]; sheet = .alertFrequency }
