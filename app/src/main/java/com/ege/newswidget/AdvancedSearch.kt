@@ -256,7 +256,7 @@ private fun OutletChooser(s: AppSettings, start: List<String>, onDismiss: () -> 
             }
             OutlinedTextField(find, { find = it }, Modifier.fillMaxWidth(), singleLine = true,
                 leadingIcon = { Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp)) },
-                placeholder = { Text(stringResource(R.string.search_news)) })
+                placeholder = { Text(stringResource(R.string.source_search)) })
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                 items(shown, key = { it.name }) { p ->
                     val on = p.name in chosen
