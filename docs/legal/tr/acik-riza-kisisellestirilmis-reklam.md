@@ -10,7 +10,7 @@ Gözet'i geliştiren ve işleten Kaan Ege Karse ("Geliştirici") tarafından Gö
 
 ## Bilmem gerekenler
 
-- Rıza vermek isteğe bağlıdır ve Gözet'i kullanmanın şartı değildir. "Kabul ediyorum" ve "Kabul etmiyorum" seçenekleri eşit şekilde sunulur ve hiçbiri önceden seçili değildir.
+- Rıza vermek isteğe bağlıdır ve Gözet'i kullanmanın şartı değildir. Rıza, Gözet'i ilk açtığımda "Kişiselleştirilmiş reklamlar" anahtarını açmamla verilir; anahtar kapalı başlar ve kapalı bırakırsam rıza vermemiş olurum.
 - Rıza vermezsem veya rızamı geri alırsam, Gözet'te yalnızca kişiselleştirilmemiş Reklamlar gösterilir. Kişiselleştirilmemiş Reklamlar da reklam kimliğimi ve IP adresimi; Reklamların gösterilmesi, ölçülmesi, gösterim sıklığının sınırlanması ve sahteciliğin önlenmesi için kullanır.
 - Google, kişiselleştirilmiş Reklam için verileri kendi gizlilik politikası (policies.google.com/privacy) uyarınca bağımsız veri sorumlusu olarak işler. Kişiselleştirilmiş reklama rıza, tek başına yurt dışına aktarım izni vermez. Aktarımın ayrı hukuki dayanağı için Gizlilik Politikasının 8.2. maddesine bakın.
 - Rızamı dilediğim zaman, hiçbir gerekçe göstermeden ve ücretsiz olarak Gözet'te Ayarlar > Hakkında > Reklam tercihleri bölümünden geri alabilirim. Geri alma, geri alma anından sonraki Reklam istekleri için hemen uygulanır ve önceki işlemelerin hukuka uygunluğunu etkilemez.
@@ -18,4 +18,3 @@ Gözet'i geliştiren ve işleten Kaan Ege Karse ("Geliştirici") tarafından Gö
 - Son reklam tercihiniz, rastgele bir kimlik, metin sürümü ve tarihle birlikte yalnızca cihazınızda tutulur. Yeni tercih eskisinin yerini alır. Uygulama verilerini temizlediğinizde veya Gözet’i kaldırdığınızda kayıt silinir.
 - Ayrıntılı bilgi Gözet KVKK Aydınlatma Metni ve Gizlilik Politikasında yer alır.
 
-**[Kabul ediyorum]** **[Kabul etmiyorum]**

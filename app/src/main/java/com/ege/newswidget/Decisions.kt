@@ -10,9 +10,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.background
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.layout.*
@@ -110,32 +108,26 @@ internal fun AdPreferences() {
 }
 
 /**
- * The personalised-ads choice on the entry screen: a short line, the consent text one tap away, and two equal buttons.
- * Neither is chosen in advance; "Kabul etmiyorum" keeps every feature and shows ads that aren't personalised.
+ * The personalised-ads choice on the entry screen (Ege, Dec 27): the title with a switch on its right, off until the
+ * person turns it on, one line under it and the consent text one tap away. Off keeps every feature.
  */
 @Composable
-private fun AdDecision(picked: Boolean?, pick: (Boolean) -> Unit) {
+private fun AdDecision(allowed: Boolean, change: (Boolean) -> Unit) {
     var details by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(colors.surfaceContainer, RoundedCornerShape(20.dp)).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.ad_personal), style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(R.string.ad_choice_line), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-        TextButton(onClick = { details = true }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 40.dp)) {
-            Text(stringResource(R.string.legal_ads), color = colors.secondary, textDecoration = TextDecoration.Underline)
+    val label = stringResource(R.string.ad_personal)
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(colors.surfaceContainer, RoundedCornerShape(20.dp))
+        .padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(allowed, role = Role.Switch) { change(it) }
+            .semantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            KesitSwitch(allowed)
         }
-        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            listOf(true to R.string.ad_accept, false to R.string.ad_decline).forEach { (v, label) ->
-                val on = picked == v
-                OutlinedButton(onClick = { pick(v) }, Modifier.weight(1f).heightIn(min = 48.dp)
-                    .semantics { selected = on },
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (on) colors.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
-                        contentColor = if (on) colors.onSecondaryContainer else colors.onSurface),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, if (on) colors.secondaryContainer else colors.outline)) {
-                    Text(stringResource(label), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                }
-            }
+        Text(stringResource(R.string.ad_choice_line), Modifier.padding(end = 4.dp), style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant)
+        TextButton(onClick = { details = true }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 40.dp)) {
+            Text(stringResource(R.string.legal_ads), color = colors.secondary, textDecoration = TextDecoration.Underline,
+                style = MaterialTheme.typography.bodySmall)
         }
     }
     if (details) LegalDialog(Legal.ADS, onClose = { details = false }, onConsent = null)
@@ -172,8 +164,8 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
     }
     var adult by rememberSaveable { mutableStateOf(false) }
     var accepted by rememberSaveable { mutableStateOf(false) }
-    // KVKK: an explicit choice with two equal buttons, nothing picked in advance (davranis: reklam onayı).
-    var personal by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    // KVKK: consent is an active choice, so the switch starts off; leaving it off means no (Ege, Dec 27).
+    var personal by rememberSaveable { mutableStateOf(false) }
     fun proceed(signIn: Boolean) {
         if (!current) {
             Decisions.recordPresentation(ctx, accepting = !terms)
@@ -182,7 +174,7 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
             current = true
         }
         if (!ads && !subscribed) {
-            Decisions.record(ctx, adKey, personal == true)
+            Decisions.record(ctx, adKey, personal)
             ads = true
         }
         account = signIn && Account.user.value?.verified != true
@@ -204,16 +196,15 @@ internal fun EntryGate(onboarded: Boolean, content: @Composable () -> Unit) {
                     if (!ads && !subscribed) AdDecision(personal) { personal = it }
                 }
                 val signedIn = user?.verified == true || (terms && !current)
-                val decided = ads || subscribed || personal != null
                 Button(
-                    enabled = (terms || (accepted && adult)) && decided,
+                    enabled = terms || (accepted && adult),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 52.dp),
                     onClick = { proceed(!signedIn) },
                 ) {
                     Text(stringResource(if (signedIn) R.string.entry_continue else R.string.entry_account))
                 }
                 if (!signedIn) TextButton(
-                    enabled = (terms || (accepted && adult)) && decided,
+                    enabled = terms || (accepted && adult),
                     modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
                     onClick = { proceed(false) },
                 ) {

@@ -204,32 +204,51 @@ internal fun AdCard(
 
 private fun Context.dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
+// Compact, close to a story row (Ege, Dec 27: "Küçült"): text on the left, the media at 120 x 120 dp on the right, the
+// smallest Google allows for a media view (native ads guidelines, support.google.com/admob/answer/6329638). The headline
+// keeps three lines so its first 25 characters are never cut, and the "Reklam" badge is well over 15 px.
 private fun adView(ctx: Context, fg: Int, muted: Int, accent: Int, onAccent: Int, label: String): NativeAdView {
     val root = NativeAdView(ctx)
+    val row = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        setPadding(ctx.dp(14), ctx.dp(12), ctx.dp(12), ctx.dp(12))
+    }
     val col = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(ctx.dp(14), ctx.dp(12), ctx.dp(14), ctx.dp(12))
+        layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = ctx.dp(12) }
     }
     val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-    val icon = ImageView(ctx).apply { layoutParams = LinearLayout.LayoutParams(ctx.dp(22), ctx.dp(22)).apply { marginEnd = ctx.dp(8) }; clipToOutline = true }
     val badge = TextView(ctx).apply {
         text = label; setTextColor(onAccent); textSize = 10f; typeface = Typeface.DEFAULT_BOLD
         setPadding(ctx.dp(6), ctx.dp(1), ctx.dp(6), ctx.dp(1))
         background = GradientDrawable().apply { setColor(accent); cornerRadius = ctx.dp(4).toFloat() }
-        layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ctx.dp(8) }
+        layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ctx.dp(6) }
     }
-    val advertiser = TextView(ctx).apply { setTextColor(muted); textSize = 12f; maxLines = 1 }
-    top.addView(icon); top.addView(badge); top.addView(advertiser)
-    val headline = TextView(ctx).apply { setTextColor(fg); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, ctx.dp(8), 0, ctx.dp(4)) }
-    val media = MediaView(ctx).apply { layoutParams = LinearLayout.LayoutParams(-1, ctx.dp(180)).apply { topMargin = ctx.dp(4) } }
-    val body = TextView(ctx).apply { setTextColor(muted); textSize = 14f; maxLines = 3; setPadding(0, ctx.dp(6), 0, 0) }
+    val icon = ImageView(ctx).apply { layoutParams = LinearLayout.LayoutParams(ctx.dp(16), ctx.dp(16)).apply { marginEnd = ctx.dp(5) }; clipToOutline = true }
+    val advertiser = TextView(ctx).apply { setTextColor(muted); textSize = 11f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+    top.addView(badge); top.addView(icon); top.addView(advertiser)
+    val headline = TextView(ctx).apply {
+        setTextColor(fg); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; maxLines = 3
+        ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, ctx.dp(6), 0, 0)
+    }
+    val body = TextView(ctx).apply { setTextColor(muted); textSize = 12f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, ctx.dp(2), 0, 0) }
     val cta = Button(ctx).apply {
-        setTextColor(onAccent); isAllCaps = false
-        background = GradientDrawable().apply { setColor(accent); cornerRadius = ctx.dp(20).toFloat() }
-        layoutParams = LinearLayout.LayoutParams(-2, ctx.dp(40)).apply { topMargin = ctx.dp(10) }
+        setTextColor(onAccent); isAllCaps = false; textSize = 12f; minHeight = 0; minimumHeight = 0
+        setPadding(ctx.dp(12), 0, ctx.dp(12), 0)
+        background = GradientDrawable().apply { setColor(accent); cornerRadius = ctx.dp(14).toFloat() }
+        layoutParams = LinearLayout.LayoutParams(-2, ctx.dp(28)).apply { topMargin = ctx.dp(8) }
     }
-    col.addView(top); col.addView(headline); col.addView(media); col.addView(body); col.addView(cta)
-    root.addView(col)
+    col.addView(top); col.addView(headline); col.addView(body); col.addView(cta)
+    val media = MediaView(ctx).apply {
+        layoutParams = LinearLayout.LayoutParams(ctx.dp(120), ctx.dp(120))
+        setImageScaleType(ImageView.ScaleType.CENTER_CROP)
+        clipToOutline = true
+        outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, ctx.dp(10).toFloat())
+        }
+    }
+    row.addView(col); row.addView(media)
+    root.addView(row)
     root.headlineView = headline; root.bodyView = body; root.callToActionView = cta; root.iconView = icon
     root.advertiserView = advertiser; root.mediaView = media
     return root

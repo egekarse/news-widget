@@ -12,7 +12,7 @@ Pursuant to Art. 5(1) of Law No. 6698 on the Protection of Personal Data ("KVKK"
 
 ## What I need to know
 
-- Giving consent is optional and is not a condition for using Gözet. "I agree" and "I don't agree" are offered equally and neither is selected in advance.
+- Giving consent is optional and is not a condition for using Gözet. I give consent by turning on the "Personalised ads" switch when I first open Gözet; the switch starts off, and leaving it off means I have not given consent.
 - If I do not give consent or if I withdraw my consent, only non-personalised Ads are displayed in Gözet. Non-personalised Ads also use my advertising ID and IP address for displaying and measuring Ads, limiting how often they are shown and preventing fraud.
 - Google processes data for personalised Ads as an independent data controller in accordance with its own privacy policy (policies.google.com/privacy). Consent to personalised Ads does not itself authorise an international transfer. See section 8.2 of the Privacy Policy for the separate transfer mechanism.
 - I can withdraw my consent at any time, without giving any reason and free of charge, in Gözet under Settings > About > Ad privacy choices. Withdrawal applies immediately to Ad requests made after the moment of withdrawal and does not affect the lawfulness of earlier processing.
@@ -20,4 +20,3 @@ Pursuant to Art. 5(1) of Law No. 6698 on the Protection of Personal Data ("KVKK"
 - Your latest advertising choice, a random ID, text version and date are stored only on your device. A new choice replaces the previous one. Clearing app data or uninstalling Gözet removes this record.
 - Detailed information is set out in the Gözet KVKK Information Notice and Privacy Policy.
 
-**[I agree]** **[I do not agree]**
