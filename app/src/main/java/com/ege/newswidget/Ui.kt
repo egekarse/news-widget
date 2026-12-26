@@ -358,13 +358,15 @@ fun WordEditor(words: List<String>, onRemove: (String) -> Unit, onAdd: (String) 
 /** Preset topics plus the user's own keywords. Never lets the list go empty. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TopicPicker(selected: List<String>, onChange: (List<String>) -> Unit) {
+fun TopicPicker(selected: List<String>, app: Boolean = false, onChange: (List<String>) -> Unit) {
     fun toggle(id: String) {
         val n = if (id in selected) selected - id else selected + id
-        if (n.isNotEmpty()) onChange(n)
+        // In the app the last category can go too (davranis.md, 3): Bana Özel, Gündem and Son haberler always stay in
+        // the menu, so they aren't offered here. A widget keeps at least one.
+        if (app || n.isNotEmpty()) onChange(n)
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PRESET_TOPICS.filter { it.id != ForYou.ID }.forEach { t ->
+        PRESET_TOPICS.filter { it.id != ForYou.ID && it.id != MINE_TOPIC && !(app && (it.id == "TOP" || it.id == LATEST)) }.forEach { t ->
             FilterChip(selected = t.id in selected, onClick = { toggle(t.id) }, label = { Text(topicName(t)) })
         }
     }

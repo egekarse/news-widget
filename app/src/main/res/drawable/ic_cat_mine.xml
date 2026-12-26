@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Kaynaklarım: a page with lines and a plus, the outlets the person added. -->
+    <path android:strokeColor="#FF000000" android:strokeWidth="1.8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M12.5,20H6.2Q4.5,20 4.5,18.3V5.7Q4.5,4 6.2,4H15.8Q17.5,4 17.5,5.7V11.5M8,8.5H14M8,12H14M8,15.5H11M18.5,15V21M15.5,18H21.5" />
+</vector>

@@ -1,5 +1,7 @@
 package com.ege.newswidget
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -1033,8 +1035,10 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
         return
     }
     // Bana özel always heads the menu.
-    val topics = (listOf(ForYou.ID) + s.topics.filter { it != ForYou.ID }).mapNotNull { topicOf(it) }
-    val topic = topics.find { it.id == topicId } ?: topics.first()
+    // Bana Özel, Gündem and Son haberler always; Kaynaklarım once the person has an outlet of their own (davranis.md, 2-3).
+    val mine = if (s.customOutlets.isNotEmpty()) listOf(MINE_TOPIC) else emptyList()
+    val topics = (listOf(ForYou.ID, "TOP", LATEST) + mine + s.topics.filter { it != MINE_TOPIC }).distinct().mapNotNull { topicOf(it) }
+    val topic = topics.find { it.id == topicId } ?: topics.find { it.id == "TOP" } ?: topics.first()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val registrationLink by Account.registrationLink.collectAsState()
     LaunchedEffect(registrationLink) {
@@ -1275,7 +1279,7 @@ private fun NewsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val home = Region.TURKIYE
+    val home = s.home
     // Pages are the categories now that countries are gone (shared design); swiping changes the category.
     val count = androidx.compose.runtime.rememberUpdatedState(topics.size)
     val start = topics.indexOfFirst { it.id == topicId }.coerceAtLeast(0)
@@ -1309,12 +1313,12 @@ private fun NewsScreen(
                     }
                     topic.id == WORLD_TOPIC -> key(worldKey(s)) {
                         FeedView(worldKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
-                            Feeds.fetchTopic(home, topic, s.international, preview = show)
+                            Feeds.forLanguage(s, topic, show)
                         }
                     }
-                    else -> FeedView(feedKey(topic.id, home, listOf(home)), s, actions, warmFrom = warm, onScrolled = onScrolled,
-                        header = gap) { show ->
-                        if (topic.id == "TOP") Feeds.topWithOutlets(home, show) else Feeds.fetchTopic(home, topic, preview = show)
+                    else -> FeedView(feedKey(topic.id, home, if (topic.id == MINE_TOPIC) listOf(home) else s.regions), s, actions,
+                        warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
+                        Feeds.forLanguage(s, topic, show)
                     }
                 }
                 }
@@ -1656,7 +1660,7 @@ private fun ArticleList(
     // Keep the same target for both the bookmark and heart steps.
     val guiding = LocalTour.current?.step.let { it == TourStep.SAVE || it == TourStep.LIKE }
     val (stories, quiet) = if (guiding) remember(feed) { current } else current
-    val agenda = feed.substringBefore('|') in Region.entries.map { it.name } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
+    val agenda = feed.substringBefore('|').split('+').all { e -> e in Region.entries.map { it.name } } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
     val updates = remember(stories, newSince) {
         if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
     }
@@ -2343,7 +2347,7 @@ private fun AppSettingsScreen(
                     PreferenceGroup {
                         PreferenceEditor(stringResource(R.string.feed_topics),
                             stringResource(R.string.selected_count, s.topics.size)) {
-                            TopicPicker(s.topics) { l -> edit { it.copy(topics = l) } }
+                            TopicPicker(s.topics, app = true) { l -> edit { it.copy(topics = l) } }
                         }
                         PreferenceDivider()
                         PreferenceEditor(stringResource(R.string.hidden_keywords), selectionSummary(s.mutedWords)) {
@@ -2355,6 +2359,22 @@ private fun AppSettingsScreen(
                     PersonalisationSettings(s,
                         onToggle = { enabled -> edit { it.copy(personalize = enabled) } },
                         onSourcesChanged = { NewsCache.expirePersonal(context, s) })
+                }
+                if (page == "LANGUAGE") {
+                    // Türkçe, İngilizce or both (davranis.md, 1); Turkish stays the default.
+                    PreferenceGroup {
+                        Column(Modifier.selectableGroup()) {
+                            ContentLanguage.entries.forEach { option ->
+                                Row(Modifier.fillMaxWidth().selectable(option == s.contentLanguage, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                                    if (option != s.contentLanguage) edit { it.copy(contentLanguage = option) }
+                                }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(option.labelRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                    androidx.compose.material3.RadioButton(selected = option == s.contentLanguage, onClick = null)
+                                }
+                            }
+                        }
+                    }
+                    Hint(stringResource(R.string.content_language_note))
                 }
                 if (page == "TEXT_SIZE") PreferenceGroup { AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } } }
                 if (page == "WORDS") {
@@ -2526,6 +2546,7 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
 private val settingsGroups = listOf(
     R.string.group_feed to listOf(
         "TOPICS" to R.string.topics,
+        "LANGUAGE" to R.string.content_language,
         "OUTLETS" to R.string.set_outlets,
         "NOTIFICATIONS" to R.string.set_notifications,
         "WORDS" to R.string.set_followed_words,
@@ -2632,6 +2653,7 @@ private fun AccountSummary(onOpen: () -> Unit) {
 @Composable
 private fun settingValues(s: AppSettings): Map<String, Pair<String, Boolean>> = buildMap {
     put("TOPICS", s.topics.size.toString() to false)
+    put("LANGUAGE", stringResource(s.contentLanguage.labelRes) to false)
     put("NOTIFICATIONS", stringResource(if (s.breaking || s.digest || s.highlights) R.string.set_on else R.string.off) to false)
     if (s.alertWords.isNotEmpty()) put("WORDS", s.alertWords.size.toString() to false)
     if (s.mutedWords.isNotEmpty()) put("MUTED_WORDS", s.mutedWords.size.toString() to false)
@@ -2649,6 +2671,7 @@ private fun SettingsRows(pages: List<Pair<String, Int>>, values: Map<String, Pai
             val icon = when (id) {
                 "TOPICS" -> R.drawable.ic_feed
                 "OUTLETS" -> R.drawable.ic_globe
+                "LANGUAGE" -> R.drawable.ic_subject
                 "NOTIFICATIONS" -> R.drawable.ic_bell
                 "WORDS" -> R.drawable.ic_tag
                 "MUTED_WORDS" -> R.drawable.ic_visibility_off

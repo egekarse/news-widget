@@ -24,6 +24,7 @@ private fun settingsLabels(page: String, subscribed: Boolean, signedIn: Boolean)
     "READING" -> listOf(R.string.theme, R.string.theme_dark, R.string.theme_light, R.string.density, R.string.balanced, R.string.compact,
         R.string.show_images)
     "TEXT_SIZE" -> listOf(R.string.text_size)
+    "LANGUAGE" -> listOf(R.string.content_language, R.string.content_language_tr, R.string.content_language_en)
     "OPEN_WITH" -> listOf(R.string.open_with, R.string.open_reader, R.string.open_in_app_browser,
         R.string.ad_block, R.string.ai_summary_switch, R.string.summary_language)
     "WORDS" -> listOf(R.string.alert_words, R.string.tracking)

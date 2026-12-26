@@ -21,7 +21,11 @@ object Feeds {
     /** The user's own outlets, set from the settings by the app and the background jobs. */
     @Volatile var custom: Map<Region, List<Publisher>> = emptyMap()
 
-    fun outlets(r: Region) = PUBLISHERS[r].orEmpty() + custom[r].orEmpty()
+    fun outlets(r: Region) = PUBLISHERS[r].orEmpty() + (if (r == Region.WORLD) ENGLISH_FEEDS["gundem"].orEmpty() else emptyList()) +
+        custom[r].orEmpty()
+
+    /** Every outlet the person added, in any language (Kaynaklarım). */
+    fun mineOutlets() = custom.values.flatten().distinctBy { it.url }
 
     /**
      * Finds a news feed for a website the user typed: the feed the site itself points to, a usual
@@ -102,9 +106,13 @@ object Feeds {
                            sample: TopicSample? = null,
                            preview: ((List<Article>) -> Unit)? = null): List<Article> =
         when {
+            t.id == MINE_TOPIC -> mine(preview)
+            // English (davranis.md, 1): the international outlets for World, the English lists for the categories.
+            r == Region.WORLD && t.id == WORLD_TOPIC -> sector(r, t, PUBLISHERS.getValue(Region.WORLD), sample, preview, english = true)
             t.id == WORLD_TOPIC -> world(international, sample, preview)
             t.id == LATEST -> fetchLatest(r, preview)
-            r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t, sample, preview)
+            r == Region.TURKIYE && t.id in TRADE_FEEDS -> sector(r, t, TRADE_FEEDS.getValue(t.id), sample, preview)
+            r == Region.WORLD && t.id in ENGLISH_FEEDS -> sector(r, t, ENGLISH_FEEDS.getValue(t.id), sample, preview, english = true)
             else -> withContext(Dispatchers.IO) { rss(googleUrl(r, t), google = true) }
         }
 
@@ -145,16 +153,19 @@ object Feeds {
 
     private val tradeSlots = kotlinx.coroutines.sync.Semaphore(5)
 
-    private suspend fun sector(r: Region, t: Topic, sample: TopicSample?, preview: ((List<Article>) -> Unit)?) = coroutineScope {
-        val all = TRADE_FEEDS.getValue(t.id)
+    private suspend fun sector(r: Region, t: Topic, all: List<Publisher>, sample: TopicSample?, preview: ((List<Article>) -> Unit)?,
+                               english: Boolean = false) = coroutineScope {
         val publishers = sample?.select(all) ?: all
-        val google = async(Dispatchers.IO) { runCatching { rss(googleUrl(r, t), true).filter { localHeadline(t.id, it) } }.getOrDefault(emptyList()) }
+        // The English lists are each outlet's own section, so no Turkish headline check; "National" there is Türkiye in English.
+        fun fits(a: Article) = english || localHeadline(t.id, a)
+        val search = if (english && t.id == "NATION") Topic("NATION", keyword = "Türkiye OR Turkey") else t
+        val google = async(Dispatchers.IO) { runCatching { rss(googleUrl(r, search), true).filter(::fits) }.getOrDefault(emptyList()) }
         val now = System.currentTimeMillis()
         val direct = publishers.map { p ->
             async(Dispatchers.IO) {
                 tradeSlots.withPermit {
                     runCatching { publisher(p) }.getOrDefault(emptyList()).asSequence()
-                        .filter { localHeadline(t.id, it) }
+                        .filter(::fits)
                         .filter { it.time in (now - 72 * 3600000L)..(now + 900000L) }
 
                         .take(6).map { it.copy(content = "") }.toList()
@@ -205,6 +216,39 @@ object Feeds {
         check(lists.any { it.isNotEmpty() }) { "No outlets answered for ${r.name}" }
         withContext(Dispatchers.Default) {
             lists.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+        }
+    }
+
+    /** Kaynaklarım: the person's own outlets in any language, newest first, the last week. */
+    suspend fun mine(preview: ((List<Article>) -> Unit)? = null): List<Article> = coroutineScope {
+        val now = System.currentTimeMillis()
+        val lists = mineOutlets().map { p ->
+            async(Dispatchers.IO) {
+                runCatching { publisher(p) }.getOrDefault(emptyList()).asSequence()
+                    .filter { it.time == 0L || it.time in (now - 7 * 24 * 3600000L)..(now + 900000L) }.take(50).toList()
+            }
+        }.withPreview(preview = preview, checkpoint = preview.checkpoint { batches ->
+            batches.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+        })
+        check(lists.any { it.isNotEmpty() }) { "No own outlets answered" }
+        lists.flatten().distinctBy { it.link }.sortedByDescending { it.time }
+    }
+
+    /**
+     * One page in the news language (davranis.md, 1): Türkiye, World (English) or both, the two lists taking turns.
+     * Top stories keep each edition's own ranking before they mix.
+     */
+    suspend fun forLanguage(s: AppSettings, t: Topic, preview: ((List<Article>) -> Unit)? = null): List<Article> {
+        suspend fun one(r: Region, show: ((List<Article>) -> Unit)?) =
+            if (t.id == "TOP") topWithOutlets(r, show) else fetchTopic(r, t, s.international, preview = show)
+        val editions = s.contentLanguage.editions
+        if (editions.size == 1 || t.id == MINE_TOPIC || t.id == ForYou.ID) return one(editions.first(), preview)
+        return coroutineScope {
+            val lists = editions.mapIndexed { i, r ->
+                async { runCatching { one(r, if (i == 0) preview else null) }.getOrDefault(emptyList()) }
+            }.awaitAll()
+            check(lists.any { it.isNotEmpty() }) { "No news for ${t.id}" }
+            interleave(lists.filter { it.isNotEmpty() })
         }
     }
 

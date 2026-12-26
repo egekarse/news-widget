@@ -49,11 +49,14 @@ val COUNTRIES = Region.entries.filterNot { it == Region.WORLD }
 const val WORLD_TOPIC = "WORLD"
 const val LATEST = "LATEST"
 const val KKTC_TOPIC = "s:kktc"
+/** Kaynaklarım: the outlets the person added, in any language (davranis.md, 2). */
+const val MINE_TOPIC = "MINE"
 
 val PRESET_TOPICS = listOf(
     Topic(ForYou.ID, R.string.topic_foryou),
     Topic("TOP", R.string.topic_top),
     Topic(LATEST, R.string.topic_latest),
+    Topic(MINE_TOPIC, R.string.topic_mine),
     Topic("WORLD", R.string.topic_world, section = "WORLD"),
     Topic("NATION", R.string.topic_nation, section = "NATION"),
     Topic("BUSINESS", R.string.topic_business, section = "BUSINESS"),
