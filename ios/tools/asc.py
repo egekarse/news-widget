@@ -2,7 +2,8 @@
 
 asc.py check           the three values look right and Apple accepts them (before the long build)
 asc.py wait <build>    until Apple has processed this build number
-Needs ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8. Reads only; the upload itself is xcodebuild's.
+asc.py notes <build>   puts TestFlight's "What to Test" (testflight-notlari.txt) on this build
+Needs ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8. Only notes writes anything; the upload itself is xcodebuild's.
 """
 import base64
 import json
@@ -51,8 +52,10 @@ def token():
     return text + "." + b64(raw(r.stdout))
 
 
-def get(path):
-    q = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/" + path, headers={"Authorization": "Bearer " + token()})
+def get(path, method="GET", data=None):
+    q = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/" + path, method=method,
+                               data=json.dumps({"data": data}).encode() if data else None,
+                               headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(q, timeout=60) as r:
             return json.load(r)["data"]
@@ -110,5 +113,24 @@ def wait(number):
     print(f"::warning::Apple is still processing build {number}.")
 
 
+def notes(number):
+    text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "testflight-notlari.txt"), encoding="utf-8").read().strip()
+    a = app()
+    build = get(f"builds?filter[app]={a}&filter[version]={number}&fields[builds]=version")[0]["id"]
+    have = get(f"builds/{build}/betaBuildLocalizations")
+    for l in have:
+        get("betaBuildLocalizations/" + l["id"], "PATCH", {"type": "betaBuildLocalizations", "id": l["id"], "attributes": {"whatsNew": text}})
+    if not have:
+        get("betaBuildLocalizations", "POST", {"type": "betaBuildLocalizations", "attributes": {"locale": "tr", "whatsNew": text},
+                                               "relationships": {"build": {"data": {"type": "builds", "id": build}}}})
+    print("What to Test is on build", number)
+    # Whether the testers get it by themselves; no names, this log is public.
+    for g in get(f"betaGroups?filter[app]={a}&fields[betaGroups]=isInternalGroup,hasAccessToAllBuilds"):
+        print("Tester group, internal:", g["attributes"].get("isInternalGroup"), "gets every build:", g["attributes"].get("hasAccessToAllBuilds"))
+
+
 if __name__ == "__main__":
-    check() if sys.argv[1] == "check" else wait(sys.argv[2])
+    if sys.argv[1] == "check":
+        check()
+    else:
+        {"wait": wait, "notes": notes}[sys.argv[1]](sys.argv[2])

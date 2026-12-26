@@ -1,0 +1,17 @@
+Bu sürümde yeni olanlar
+• Haber dili: Ayarlar > Haber dili bölümünden Türkçe, İngilizce ya da ikisi birden seçilebiliyor.
+• Gelişmiş arama: Ara sekmesinde arama kutusunun yanındaki düğme. Geçsin, geçmesin, kaynak ve tarih.
+• Kaynaklarım: eklediğin kaynakların haberleri menüde ayrı bir bölümde.
+• Daha eski haberler: tek kaynağın sayfasında ve Kaynaklarım'da listenin sonunda.
+• Kayıtlar'da ve tek kaynağın sayfasında arama.
+• Kaynaklarda Tümünü seç ve Tümünü kaldır, bütün kategorileri kapatabilme, Kaynak ekle artık yukarıda.
+• Çok daha geniş kaynak listesi.
+
+Denenecekler
+1. GameSpot, VG247 ve Game Rant'ı ekle. Haberleri geliyor mu?
+2. Bir haberin başındaki "favori kaynağınız" tanıtım yazısı gitti mi?
+3. Yapay zekâ özetini kapatıp aç. Yeniden yazılmadan hemen görünmeli.
+4. Aramadan sonra klavye kapanıyor mu?
+5. Haber dilini İngilizce yap. Gündem, kategoriler ve bildirimler İngilizce mi?
+6. Gelişmiş aramada kelime, kaynak ve tarih filtrelerini birlikte dene.
+7. Daha eski haberler düğmesi yeni haber getiriyor mu?

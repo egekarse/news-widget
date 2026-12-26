@@ -9,3 +9,4 @@ ios/Gozet.xcodeproj/
 ios/**/Info.plist
 ios/**/*.entitlements
 ios/Frameworks/
+__pycache__/

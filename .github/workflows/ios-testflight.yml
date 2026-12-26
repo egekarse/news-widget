@@ -80,3 +80,9 @@ jobs:
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: python3 tools/asc.py wait "$(plutil -extract CFBundleVersion raw /tmp/Gozet.xcarchive/Products/Applications/Gozet.app/Info.plist)"
+      - name: What to Test
+        if: env.DEVELOPMENT_TEAM != ''
+        continue-on-error: true
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/asc.py notes "$(plutil -extract CFBundleVersion raw /tmp/Gozet.xcarchive/Products/Applications/Gozet.app/Info.plist)"
