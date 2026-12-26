@@ -2140,9 +2140,8 @@ private fun OutletScreen(outlet: Outlet, s: AppSettings, actions: ArticleActions
                     val site = async {
                         if (outlet.host.isEmpty() || outlet.host == "news.google.com") emptyList()
                         // One more try: Google News sometimes answers a site search empty.
-                        else (1..2).firstNotNullOfOrNull {
-                            runCatching { Feeds.search(outlet.region, "site:${outlet.host} $asked") }.getOrNull()?.filter(outlet::matches)?.ifEmpty { null }
-                        }.orEmpty()
+                        // Both editions: Google's Turkish one leaves out English sites.
+                        else Feeds.searchSite("site:${outlet.host} $asked", first = outlet.region).second.filter(outlet::matches)
                     }
                     (own.await() + site.await()).distinctBy { it.link }.sortedByDescending { it.time }
                         .map { if (it.source == outlet.name) it else it.copy(source = outlet.name) }

@@ -284,7 +284,7 @@ private fun WordField(title: Int, words: String, typed: String, onTyped: (String
             }
             androidx.compose.foundation.text.BasicTextField(typed, { v ->
                 if (',' in v) onChange(AdvancedSearch.add(words, v.replace(',', ' ')), "") else onTyped(v.take(80))
-            }, Modifier.widthIn(min = 120.dp).heightIn(min = 36.dp).wrapContentHeight(Alignment.CenterVertically),
+            }, Modifier.widthIn(min = 96.dp).heightIn(min = 36.dp).wrapContentHeight(Alignment.CenterVertically),
                 singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, color = colors.onSurface),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.secondary),
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),

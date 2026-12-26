@@ -52,7 +52,7 @@ internal data class Outlet(val name: String, val host: String, val region: Regio
         val items = direct.ifEmpty {
             // Only send a site query to Google News. Never request a feed from a story-supplied URL.
             val query = if (host.isNotEmpty()) "site:$host" else "\"" + name.replace("\"", "") + "\""
-            Feeds.search(region, query, "7d").filter(::matches)
+            Feeds.searchSite(query, "7d", region).second.filter(::matches)
         }
         items.distinctBy { it.link }.sortedByDescending { it.time }.take(100)
             .map { if (it.source == name) it else it.copy(source = name) }

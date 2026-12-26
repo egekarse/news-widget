@@ -111,7 +111,7 @@ if git log -1 --pretty=%B | grep -q '\[sheet\]'; then   # the advanced search sh
     tap_text "Kelime ekle" 2; sleep 1; adb shell input text "magazin"; adb shell input keyevent 66; sleep 1
     adb shell input keyevent 111; sleep 1
     tap_text "Kaynaklar"; sleep 2
-    for o in "Anadolu Ajansı" "BBC News Türkçe" "Bloomberg HT"; do tap_text "$o"; sleep 1; done
+    for o in "Aeroportist" "A Haber" "Akşam"; do tap_text "$o"; sleep 1; done
     shot "sheet-kaynak-$1"
     tap_text "3 kaynağı uygula"; sleep 2
     tap_text "Son 7 gün"; sleep 1; shot "sheet-dolu-$1"
@@ -121,7 +121,7 @@ if git log -1 --pretty=%B | grep -q '\[sheet\]'; then   # the advanced search sh
   adb shell cmd uimode night yes; setup; sheet koyu
   adb shell cmd uimode night no; adb shell wm density 540; sleep 3; setup; sheet dar; adb shell wm density reset
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/sheet-crash.txt
-  ls -la shots; exit 0
+  git log -1 --pretty=%B | grep -q '\[halit2\]' || { ls -la shots; exit 0; }
 fi
 if git log -1 --pretty=%B | grep -q '\[halit2\]'; then   # fixes asked after the first look: logos, empty search, quiet feeds, older stories
   adb shell cmd uimode night no
@@ -145,6 +145,10 @@ for n in ET.fromstring(sys.stdin.read()).iter('node'):
   go() { start "$@"; sleep 10; tap_text "Daha sonra" >/dev/null 2>&1 && sleep 2; }
   setup; adb shell run-as $PKG rm -f no_backup/store-demo
   prefs "$(python3 -c "import json; print(json.dumps({'custom_outlets': 'TURKIYE\tGame Rant\thttps://gamerant.com/feed/\nTURKIYE\tGameSpot\thttps://www.gamespot.com/feeds/mashup/'}))")"
+  # Older stories first, before the other searches use up Google's patience with the test machine.
+  go --es screen search; sleep 2; adb shell input text "Game"; sleep 2; adb shell input keyevent 111; sleep 1
+  tap_text "Game Rant"; sleep 15; older outlet
+  go; tap_text "Menü"; sleep 2; tap_text "Kaynaklarım"; sleep 20; older mine
   go --es screen settings; tap_text "Kaynaklar"; sleep 3
   tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; sleep 1; adb shell input text "vg247.com"; sleep 1
   adb shell input keyevent 111; sleep 1; tap_text "Ekle"; sleep 30; shot halit2-ekle-vg247; texts > shots/halit2-ekle-vg247.txt
@@ -166,9 +170,6 @@ PY
   tap_text "Game Rant"; sleep 15
   tap_text "Game Rant içinde ara"; sleep 1; adb shell input text "zqxwvj"; adb shell input keyevent 66; sleep 20
   adb shell input keyevent 111; sleep 1; shot halit2-outlet-yok; texts > shots/halit2-outlet-yok.txt
-  go --es screen search; sleep 2; adb shell input text "Game"; sleep 2; adb shell input keyevent 111; sleep 1
-  tap_text "Game Rant"; sleep 15; older outlet
-  go; tap_text "Menü"; sleep 2; tap_text "Kaynaklarım"; sleep 20; older mine
   go --es screen settings; tap_text "Kaynaklar"; sleep 3; shot halit2-kaynaklar
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/halit2-crash.txt
   ls -la shots; exit 0

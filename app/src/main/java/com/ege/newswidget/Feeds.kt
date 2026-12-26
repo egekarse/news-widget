@@ -68,8 +68,11 @@ object Feeds {
             if (newest != 0L && newest < now - 14 * 24 * 3600_000L) { stale = stale ?: Publisher(name, u); continue }
             return@withContext Found(Publisher(name, u), true)
         }
-        val g = "https://news.google.com/rss/search?q=" + URLEncoder.encode("site:$host when:7d", "UTF-8") + "&" + loc(r)
-        if (runCatching { parse(get(g), google = true).isNotEmpty() }.getOrDefault(false)) Found(Publisher(name, g), true) else stale?.let { Found(it, false) }
+        // The site's own feed is quiet or missing: Google News for the site, in whichever edition carries it.
+        val (edition, recent) = searchSite("site:$host", "7d", r)
+        if (recent.isNotEmpty()) Found(Publisher(name, "https://news.google.com/rss/search?q=" +
+            URLEncoder.encode("site:$host when:7d", "UTF-8") + "&" + loc(edition)), true)
+        else stale?.let { Found(it, false) }
     }
 
     /** The app's own outlet for a site, from every list, when the person types its address. */
@@ -214,6 +217,18 @@ object Feeds {
         }
     }
 
+    /**
+     * A site search in the Turkish edition, then the English one: Google's Turkish edition leaves out English sites
+     * (Game Rant, VG247 answer only in the English one; feed check of Dec 26). Gives the edition that answered.
+     */
+    suspend fun searchSite(q: String, window: String? = null, first: Region = Region.TURKIYE): Pair<Region, List<Article>> {
+        for (r in listOf(first, Region.TURKIYE, Region.WORLD).distinct()) {
+            val got = runCatching { search(r, q, window) }.getOrDefault(emptyList())
+            if (got.isNotEmpty()) return r to got
+        }
+        return first to emptyList()
+    }
+
     internal suspend fun publisher(p: Publisher): List<Article> {
         val scope = p.siteScope()
         val stories = corrected(rss(p.url, google = p.url.startsWith("https://news.google.com/")), System.currentTimeMillis())
@@ -265,9 +280,7 @@ object Feeds {
         val name = feeds.firstOrNull()?.name.orEmpty()
         // Google's Turkish edition leaves out English sites (GameRant), so the English one is asked when it has nothing.
         val q = "site:$host before:$day"
-        listOf(Region.TURKIYE, Region.WORLD).firstNotNullOfOrNull { r ->
-            runCatching { search(r, q) }.getOrDefault(emptyList()).filter { it.time in 1 until before }.ifEmpty { null }
-        }.orEmpty().map { if (name.isEmpty()) it else it.copy(source = name) }.distinctBy { it.link }
+        searchSite(q).second.filter { it.time in 1 until before }.map { if (name.isEmpty()) it else it.copy(source = name) }.distinctBy { it.link }
     }
 
     /** Kaynaklarım: the person's own outlets in any language, newest first, the last week. */
