@@ -85,6 +85,14 @@ def check():
     get("certificates?limit=1")
     get("profiles?limit=1")
     get("users?limit=1")
+    # Apple's record of each App ID holds the team it belongs to.
+    team = os.environ.get("DEVELOPMENT_TEAM", "").strip()
+    ids = {b["attributes"]["identifier"]: b["attributes"]["seedId"] for b in get("bundleIds?limit=200&fields[bundleIds]=identifier,seedId")}
+    for b in (APP, APP + ".widget"):
+        if b not in ids:
+            stop(f"The team has no App ID {b}.")
+        if ids[b] != team:
+            stop(f"APPLE_TEAM_ID is not the team that owns {b}.")
     print("Apple accepts the upload key, it sees the app and may sign it.")
 
 

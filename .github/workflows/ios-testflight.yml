@@ -33,8 +33,20 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: python3 tools/asc.py check
       - run: bash tools/ci_setup.sh
+      # A build whose upload failed is kept, so the next try starts at the signing.
+      - id: kept
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/Gozet.xcarchive
+          key: archive-${{ hashFiles('ios/Gozet/**', 'ios/GozetWidget/**', 'ios/Shared/**', 'ios/legal-ios/**', 'docs/legal/**', 'ios/project.yml', 'ios/tools/archive.sh', 'ios/tools/onnx.sh') }}
       - name: Archive
+        if: steps.kept.outputs.cache-hit != 'true'
         run: bash tools/archive.sh /tmp/Gozet.xcarchive "$GITHUB_RUN_NUMBER"
+      - uses: actions/cache/save@v4
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/Gozet.xcarchive
+          key: ${{ steps.kept.outputs.cache-primary-key }}
       - name: Sign and upload to TestFlight
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -53,9 +65,10 @@ jobs:
             -c "Add :uploadSymbols bool true" -c "Add :manageAppVersionAndBuildNumber bool false" /tmp/export.plist
           xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath /tmp/export \
             -exportOptionsPlist /tmp/export.plist -allowProvisioningUpdates \
-            -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" ||
+            { bash tools/export_reason.sh; exit 1; }
       - name: Apple has processed the build
         if: env.DEVELOPMENT_TEAM != ''
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python3 tools/asc.py wait "$GITHUB_RUN_NUMBER"
+        run: python3 tools/asc.py wait "$(plutil -extract CFBundleVersion raw /tmp/Gozet.xcarchive/Products/Applications/Gozet.app/Info.plist)"
