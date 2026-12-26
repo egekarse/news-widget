@@ -3,12 +3,12 @@ import SwiftUI
 /// Android's "Ara": outlets while typing, news after Search is pressed. Searches aren't kept.
 struct SearchView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var text = ""
     @State private var sort = SearchSort.relevant
     @FocusState private var focused: Bool
 
     /// What the results are for; nil while the reader is still typing.
     private var query: NewsQuery? { model.asked }
+    private var text: String { model.searchText }
     private var outlets: [Publisher] { Feeds.matching(text, in: Feeds.directory(model.settings.language)) }
     private var word: String { query?.words ?? "" }
     private var follows: Bool { model.settings.followed.contains { Breaking.norm($0) == Breaking.norm(word) } }
@@ -17,7 +17,7 @@ struct SearchView: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 Logo().padding(.trailing, 15)
-                SearchBox(prompt: Text("search.prompt"), text: $text, focus: $focused, id: "search", submit: submit)
+                SearchBox(prompt: Text("search.prompt"), text: $model.searchText, focus: $focused, id: "search", submit: submit)
                 filterButton
             }
             .padding(.leading, 16)
@@ -48,10 +48,8 @@ struct SearchView: View {
         .onChange(of: text) { _, t in
             if t.trimmingCharacters(in: .whitespacesAndNewlines) != model.search.words { model.search.words = ""; model.asked = nil }
         }
-        // Gelişmiş arama changed the words too.
         .onChange(of: model.asked) { _, q in
             guard let q else { return }
-            text = q.words
             focused = false
             if q.filtered { sort = .recent }
         }
@@ -59,7 +57,7 @@ struct SearchView: View {
         .task {
             // -search WORDS opens the results, for the pictures.
             let args = ProcessInfo.processInfo.arguments
-            if text.isEmpty, let i = args.firstIndex(of: "-search"), i + 1 < args.count, !args[i + 1].hasPrefix("-") { text = args[i + 1]; submit() }
+            if text.isEmpty, let i = args.firstIndex(of: "-search"), i + 1 < args.count, !args[i + 1].hasPrefix("-") { model.searchText = args[i + 1]; submit() }
         }
         #endif
     }

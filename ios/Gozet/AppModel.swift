@@ -102,6 +102,8 @@ final class AppModel: ObservableObject {
     @Published var notice: String?
     /// Ara's words and filters, and the search whose results are on the screen. Gone when the app closes.
     @Published var search = NewsQuery()
+    /// What stands in its field.
+    @Published var searchText = ""
     @Published var asked: NewsQuery?
 
     enum Tab: Hashable, CaseIterable { case news, search, saved, settings }

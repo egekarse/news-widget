@@ -686,7 +686,7 @@ final class FeatureTests: XCTestCase {
         app.buttons["saved-search-button"].firstMatch.tap()
         let field = app.textFields["saved-search"].firstMatch
         need(field, app, "saved-search")
-        field.typeText("zzzz")
+        type("zzzz", in: field, app)
         need(app.staticTexts["No saved stories match."].firstMatch, app, "saved-none")
         app.buttons["saved-search-close"].firstMatch.tap()
         need(rows.firstMatch, app, "saved-again")
@@ -698,9 +698,9 @@ final class FeatureTests: XCTestCase {
         app.buttons["outlet-search-button"].firstMatch.tap()
         let inside = app.textFields["outlet-search"].firstMatch
         need(inside, app, "outlet-search")
-        inside.typeText("zzzz")
+        type("zzzz", in: inside, app)
         need(app.buttons["more-results"].firstMatch, app, "more-results")
-        XCTAssertFalse(app.buttons["story"].firstMatch.isHittable)
+        XCTAssertFalse(app.buttons.matching(identifier: "story").allElementsBoundByIndex.contains { $0.exists && $0.isHittable })
         app.buttons["outlet-search-close"].firstMatch.tap()
         _ = visible("story", app, "outlet-again")
     }

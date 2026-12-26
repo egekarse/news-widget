@@ -411,6 +411,8 @@ struct SearchBox: View {
         .frame(minHeight: 40)
         .background(Color("Card"), in: RoundedRectangle(cornerRadius: 14))
         .onTapGesture { focus.wrappedValue = true }
+        // One that was just opened is typed in at once.
+        .task { if close != nil { focus.wrappedValue = true } }
     }
 }
 

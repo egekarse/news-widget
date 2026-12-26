@@ -52,6 +52,7 @@ struct AdvancedSearchView: View {
         var s = model.search
         s.words = s.words.trimmingCharacters(in: .whitespacesAndNewlines)
         model.search = s
+        model.searchText = s.words
         // Without words or chosen outlets the filters wait for the next search.
         model.asked = s.ready ? s : nil
         model.path.removeAll { $0 == .advancedSearch || $0 == .searchOutlets }
