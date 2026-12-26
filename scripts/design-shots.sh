@@ -102,6 +102,21 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
   done
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full at the list's start, G once scrolled, full again on return and on another category
+  logo() {   # $1 name suffix
+    start; sleep 10; shot "logo-ust-$1"
+    adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "logo-kaymis-$1"
+    adb shell input swipe 540 1500 540 1480 200; sleep 2; shot "logo-azkaymis-$1"   # small move while scrolled: stays G
+    adb shell input swipe 540 900 540 1900 300; sleep 1; adb shell input swipe 540 900 540 1900 300; sleep 2; shot "logo-geri-$1"
+    adb shell input swipe 540 1700 540 1100 400; sleep 2
+    adb shell input swipe 900 1300 150 1300 300; sleep 6; shot "logo-sayfa-$1"   # next category, at its start: full
+    adb shell input swipe 150 1300 900 1300 300; sleep 4; shot "logo-donus-$1"     # back: that list is still scrolled, G
+  }
+  adb shell cmd uimode night no; setup; logo acik
+  adb shell cmd uimode night yes; setup; logo koyu
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[sheet\]'; then   # the advanced search sheet in Ege's layout: empty, filled, sources; light, dark, narrow
   sheet() {   # $1 name suffix
     start --es screen search; sleep 2; adb shell input keyevent 111; sleep 1
