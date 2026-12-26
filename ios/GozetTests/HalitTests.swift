@@ -95,6 +95,11 @@ final class HalitTests: XCTestCase {
         XCTAssertFalse(NewsQuery.ended("\"son,"), "the quotation is still open")
     }
 
+    func testListingsAreNoStories() {
+        XCTAssertTrue(Feeds.isListing("Güncel haberler, Tüm Haberler - Sözcü"))
+        XCTAssertFalse(Feeds.isListing("Ankara'da yarın bazı yollar araç trafiğine kapatılacak"))
+    }
+
     func testReadyAndFiltered() {
         var q = NewsQuery()
         XCTAssertFalse(q.ready || q.filtered)

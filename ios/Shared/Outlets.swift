@@ -111,7 +111,7 @@ extension Feeds {
         if let host {
             let u = "https://news.google.com/rss/search?q=" + enc(q.google(hosts: [host])) + "&" + loc(editions(host)[0])
             // An empty answer is asked for once more: Google now and then gives one for words it knows.
-            for _ in 0..<2 where google?.isEmpty ?? true { google = (try? await rss(u, google: true).filter { fromSite($0, host) }) ?? google }
+            for _ in 0..<2 where google?.isEmpty ?? true { google = (try? await rss(u, google: true).filter { fromSite($0, host) && !isListing($0.title) }) ?? google }
         }
         let own = await recent
         if own == nil && google == nil { throw URLError(.cannotLoadFromNetwork) }

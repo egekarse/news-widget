@@ -151,6 +151,12 @@ extension Feeds {
         return all
     }
 
+    /// Google now and then lists a site's own page of headlines as a story ("Güncel haberler, Tüm Haberler").
+    static func isListing(_ title: String) -> Bool {
+        let t = NewsQuery.fold(title)
+        return t.hasPrefix("guncel haberler") || t.contains("tum haberler")
+    }
+
     /// Ara's results: Google News in the reader's language, and the reader's own outlets (or the chosen ones) also from their own
     /// feeds, which Google may not carry. Throws only when nothing could be reached.
     static func find(_ q: NewsQuery, _ language: ContentLanguage, own: [Publisher]) async throws -> [Article] {
@@ -191,7 +197,7 @@ extension Feeds {
             return (g, f)
         }
         if !(google + feeds).contains(where: { $0 != nil }) { throw URLError(.cannotLoadFromNetwork) }
-        let fits = google.map { ($0 ?? []).filter { q.allows($0) } } + [feeds.flatMap { ($0 ?? []).filter { q.finds($0) } }]
+        let fits = google.map { ($0 ?? []).filter { q.allows($0) && !isListing($0.title) } } + [feeds.flatMap { ($0 ?? []).filter { q.finds($0) } }]
         // Google's own order of fitness, the lists in turn.
         return oncePerOutlet(alternate(fits)).filter { q.outlets.isEmpty || isChosen($0) != q.except }
     }
