@@ -30,7 +30,7 @@ private fun serve() {
     val google = Google(System.getenv("PROJECT") ?: error("PROJECT is not set"))
     val mode = Mode.entries.find { it.name == System.getenv("MODE") } ?: Mode.LISTEN
     val region = Region.TURKIYE
-    serve(Checker(region, mode, System.getenv("FAST_RULE") == "on", Store(google, System.getenv("BUCKET") ?: error("BUCKET is not set"), region), Push(google, mode == Mode.VALIDATE)),
+    serve(Checker(region, mode, System.getenv("FAST_RULE") == "on", Store(google, System.getenv("BUCKET") ?: error("BUCKET is not set"), region, System.getenv("K_REVISION").orEmpty()), Push(google, mode == Mode.VALIDATE)),
         System.getenv("PORT")?.toInt() ?: 8080)
 }
 

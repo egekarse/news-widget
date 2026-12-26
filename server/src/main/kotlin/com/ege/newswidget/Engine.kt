@@ -109,6 +109,7 @@ internal class Engine(private val region: Region, private val withFast: Boolean,
     private fun line(story: List<Article>): Pair<Article, String>? {
         val usable = story.map { it to Breaking.cleanTitle(it.title) }.filter { Breaking.usableLine(it.second) }
         usable.firstOrNull { Gundem.publicOutcome(it.second) }?.let { return it }
+        usable.firstOrNull { AlertPriority.statesRegulation(it.second) }?.let { return it }
         usable.firstOrNull()?.let { return it }
         for (a in story) Breaking.bestSentence(a, a.summary, 165).takeIf { it.isNotBlank() }?.let { return a to it }
         return null

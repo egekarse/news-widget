@@ -42,9 +42,12 @@ internal class Google(val project: String, private val host: (String) -> String 
  * What the server remembers between checks: one small file in a bucket of its own. The service has no access to
  * Firestore, where the accounts are.
  */
-internal class Store(private val google: Google, private val bucket: String, region: Region) {
+internal class Store(private val google: Google, private val bucket: String, region: Region, private val revision: String = "") {
     private val name = "breaking_${region.name}.json"
     private var version = -1L
+    /** True until this installed version has saved for the first time. */
+    var updated = false
+        private set
 
     /** Null when nothing was ever saved. */
     fun read(): MutableList<Told>? {
@@ -52,16 +55,20 @@ internal class Store(private val google: Google, private val bucket: String, reg
         if (r.statusCode() == 404) { version = 0L; return null }
         check(r.statusCode() == 200) { "state ${r.statusCode()}" }
         version = r.headers().firstValue("x-goog-generation").orElseThrow().toLong()
-        return JSONArray(r.body()).mapTo(mutableListOf()) { Told.of(it as JSONObject) }
+        // Before 27 December the file held only the list.
+        val o = r.body().trim().let { if (it.startsWith("[")) JSONObject().put("told", JSONArray(it)) else JSONObject(it) }
+        updated = o.optString("revision") != revision
+        return o.getJSONArray("told").mapTo(mutableListOf()) { Told.of(it as JSONObject) }
     }
 
     /** Saves before anything is sent. False when another copy of the server saved first: that one sends, this one doesn't. */
     fun save(told: List<Told>): Boolean {
         val r = google.send("POST", "${google.api("storage")}/upload/storage/v1/b/$bucket/o?uploadType=media&name=$name&ifGenerationMatch=$version",
-            JSONArray(told.map { it.json() }).toString())
+            JSONObject().put("revision", revision).put("told", JSONArray(told.map { it.json() })).toString())
         if (r.statusCode() == 412) return false
         check(r.statusCode() == 200) { "save ${r.statusCode()}" }
         version = JSONObject(r.body()).getString("generation").toLong()
+        updated = false
         return true
     }
 }

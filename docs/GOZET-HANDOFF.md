@@ -43,7 +43,7 @@ Ege'nin seçimiyle eklendi (`AlertPriority.kt`):
 ## Widget düzeni · 22 Aralık 2026
 
 - Widget başlığını değiştirme ayarı kaldırıldı. Üst satırda solda güncellenme saati, ortada Gözet logosu, sağda yenile ve ayarlar düğmeleri var. Ayardaki anahtarın adı "Logo ve düğmeler".
-- "Duvar kağıdı renkleri" eskiden neredeyse renksiz nötr tonlar kullanıyordu, bu yüzden sistem temasından ayırt edilmiyordu. Artık Android 12+ duvar kağıdı paletinin vurgu tonlarını renk kaynağı olarak kullanıyor; başlatıcı duvar kağıdı değişince widget'ı kendisi yeniden boyuyor. Android 12 altında sistem temasına düşer.
+- (25 Aralık: "Duvar kağıdı renkleri" Ege'nin isteğiyle kaldırıldı; kayıtlı seçim Sistem'e döner, saydamlık kalır.) "Duvar kağıdı renkleri" eskiden neredeyse renksiz nötr tonlar kullanıyordu, bu yüzden sistem temasından ayırt edilmiyordu. Artık Android 12+ duvar kağıdı paletinin vurgu tonlarını renk kaynağı olarak kullanıyor; başlatıcı duvar kağıdı değişince widget'ı kendisi yeniden boyuyor. Android 12 altında sistem temasına düşer.
 - Widget seçicideki önizleme gerçek widget'ın düzenini gösteriyor: üst satır, ülke etiketi ve küçük görselli üç örnek satır.
 
 ## 142 sonrası · 21 Aralık 2026

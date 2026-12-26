@@ -36,11 +36,14 @@ internal class Checker(private val region: Region, private val mode: Mode, priva
         // Until the save below succeeds, the choice doesn't count.
         told = null
         val decisions = engine.decide(top, outlets, now)
-        if ((decisions.isNotEmpty() || first) && !store.save(engine.told)) return summary.put("skipped", "another copy saved first")
+        // A new version may choose stories the old one had left out, up to an hour late. They are remembered, not told.
+        val late = if (store.updated) decisions.filterTo(HashSet()) { d -> now - d.group.minOf { it.time } > LATE } else emptySet()
+        if (late.isNotEmpty()) summary.put("late", late.size)
+        if ((decisions.isNotEmpty() || first || store.updated) && !store.save(engine.told)) return summary.put("skipped", "another copy saved first")
         told = engine.told
-        val live = if (first) emptyList() else decisions.filterNot { it.held }
+        val live = if (first) emptyList() else decisions.filterNot { it.held || it in late }
         // The "would have sent" list: one log line for each choice, with what is needed to judge it.
-        if (!first) for (d in decisions) println(entry(d, now, seen).put("mode", mode.name).put("severity", "NOTICE").put("message", "karar: ${d.story.line}"))
+        if (!first) for (d in decisions - late) println(entry(d, now, seen).put("mode", mode.name).put("severity", "NOTICE").put("message", "karar: ${d.story.line}"))
         var sent = 0
         if (mode != Mode.LISTEN) for (d in live) {
             val result = push.send(d)
@@ -51,6 +54,8 @@ internal class Checker(private val region: Region, private val mode: Mode, priva
     }
 
     companion object {
+        private const val LATE = 15 * Source.MINUTE
+
         /** One line for all feeds that failed in this round, with the reasons. An error when the server has no news at all. */
         fun problem(asked: Int, failed: List<Source>, silent: Boolean): JSONObject? = if (failed.isEmpty()) null else JSONObject()
             .put("severity", if (silent) "ERROR" else "WARNING").put("silent", silent)

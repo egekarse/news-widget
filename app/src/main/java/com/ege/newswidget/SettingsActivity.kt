@@ -116,18 +116,13 @@ private fun WidgetSettingsScreen(appWidgetId: Int, onGone: () -> Unit, onSaved: 
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
         ) {
             PreferenceGroup {
-                PreferenceEditor(stringResource(R.string.countries), selectionSummary(s.regions.map { regionName(it) })) {
-                    Hint(stringResource(R.string.widget_countries_hint))
-                    RegionPicker(s.regions) { s = s.copy(regions = it) }
-                }
-                PreferenceDivider()
                 PreferenceEditor(stringResource(R.string.topics),
                     stringResource(R.string.selected_count, s.topics.size)) {
                     Hint(stringResource(R.string.widget_topics_hint))
                     TopicPicker(s.topics) { s = s.copy(topics = it) }
                 }
                 PreferenceDivider()
-                PreferenceChoice(stringResource(R.string.headlines_per_country), COUNT_OPTIONS, s.count,
+                PreferenceChoice(stringResource(R.string.headline_count), COUNT_OPTIONS, s.count,
                     { "$it" }) { s = s.copy(count = it) }
             }
             PreferenceGroup {

@@ -57,7 +57,7 @@ object AiSummary {
     // shared with the server build (server/)
     /** The same story gets the same key on every phone: no scheme, www, fragment or tracking tags. */
     fun key(kind: String, link: String): String {
-        var u = link.trim().substringBefore('#').replace(Regex("^https?://(www\\.)?", RegexOption.IGNORE_CASE), "")
+        var u = link.trim().substringBefore('#').replace(turkishRegex("^https?://(www\\.)?"), "")
         val host = u.substringBefore('/').lowercase()
         u = host + u.removePrefix(u.substringBefore('/'))
         if (host == "news.google.com") u = u.substringBefore('?')
@@ -142,7 +142,7 @@ object AiSummary {
         return withTimeoutOrNull(20_000) {
             runCatching { model.generateContent(prompt).text }.onFailure { e ->
                 val m = (e.message ?: "") + " " + e.javaClass.simpleName
-                if (Regex("429|quota|exhaust|rate", RegexOption.IGNORE_CASE).containsMatchIn(m)) {
+                if (turkishRegex("429|quota|exhaust|rate").containsMatchIn(m)) {
                     pausedUntil = System.currentTimeMillis() + 60 * 60_000L
                 }
             }.getOrNull()
@@ -249,7 +249,7 @@ object AiSummary {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (Regex("429|quota|exhaust|rate.limit", RegexOption.IGNORE_CASE).containsMatchIn(e.toString())) {
+                if (turkishRegex("429|quota|exhaust|rate.limit").containsMatchIn(e.toString())) {
                     pausedUntil = System.currentTimeMillis() + 60 * 60_000L
                 }
                 null

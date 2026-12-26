@@ -51,7 +51,7 @@ class EditorialTest {
         assertFalse(Editorial.allowed("https://someone@webrazzi.com/haber"))
         assertFalse(Editorial.allowed("http://webrazzi.com/haber"))
         assertTrue(TRADE_FEEDS.keys.all { topicOf(it) != null })
-        assertEquals(PRESET_TOPICS.map { it.id }.toSet() - setOf("TOP", LATEST, ForYou.ID), TRADE_FEEDS.keys)
+        assertEquals(PRESET_TOPICS.map { it.id }.toSet() - setOf("TOP", LATEST, ForYou.ID, MINE_TOPIC), TRADE_FEEDS.keys)
         assertTrue(TRADE_FEEDS.values.all { it.isNotEmpty() && it.distinctBy(Publisher::url).size == it.size })
     }
 }

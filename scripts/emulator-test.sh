@@ -120,32 +120,17 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || exit 1
 if adb exec-out cat /sdcard/ui.xml | grep -q 'Remove ads'; then
   echo "Unexpected subscription promotion in launch edition"; exit 1
 fi
-tap_text "Appearance"
-sleep 3; shot 06a-appearance
-tap_text "Compact"
-sleep 2; shot 06b-appearance-compact
-tap_text "Balanced"
-sleep 1
-adb shell input keyevent 4
-sleep 2
-tap_text "countries and outlets"
-sleep 3; shot 07-settings-outlets
-adb shell input swipe 500 1600 500 300 300
-sleep 2; shot 07a-settings-outlets-more
-adb shell input keyevent 4
-sleep 2
-tap_text "notifications"
-sleep 3; shot 07c-settings-notifications
-if tap_text "Alert frequency"; then
-  sleep 1; shot 07c-frequency
-  adb shell input keyevent BACK; sleep 2
-fi
-if tap_text "Times"; then
-  sleep 1; shot 07c-times
-  adb shell input keyevent BACK; sleep 2
-fi
-adb shell input keyevent 4
-sleep 2
+# Settings in the shared design: grouped rows, each opening its own page. A missing row stops the release.
+open_page() {
+  if tap_text "$1"; then sleep 3; shot "$2"; adb shell input keyevent 4; sleep 2
+  else echo "Settings row missing: $1"; exit 1; fi
+}
+open_page "Categories" 06-settings-categories
+open_page "Outlets" 07-settings-outlets
+open_page "Notifications" 07c-settings-notifications
+open_page "Followed words" 07c-settings-followed
+open_page "Theme" 06a-appearance
+open_page "Text size" 06b-text-size
 # The account block now sits at the top of Settings.
 tap_text "^Sign in" || exit 1
 sleep 3; shot 07d-settings-account
@@ -172,17 +157,17 @@ adb shell am force-stop "$PKG"
 timeout 90 adb shell am start -W -n "$PKG/.MainActivity" --es screen settings
 sleep 7
 shot 07-settings-dark
-for label in "Listening" "Categories and personalisation" "Notifications"; do
+for label in "Listening" "Hidden words" "Open articles in"; do
   if tap_text "$label"; then
     sleep 2; shot "07-settings-${label%% *}"
     adb shell input keyevent BACK; sleep 2
   fi
 done
 if tap_text "Search settings"; then
-  sleep 2; adb shell input text "theme"
+  sleep 2; adb shell input text "size"
   sleep 1; shot 07-search-theme
-  # Tap the destination label, not the identical text in the focused search field.
-  tap_text "Appearance"
+  # Tap the destination label, not the text in the focused search field.
+  tap_text "Text size"
   sleep 2; shot 07-appearance
   adb shell input keyevent BACK; sleep 2
 fi
@@ -325,6 +310,10 @@ sleep 150
 adb pull /sdcard/Android/data/$PKG/files/ema-test.wav shots/ema-test.wav >/dev/null 2>&1 || true
 # Waits up to $2 seconds for a PulseTest log line.
 wait_log() { for _ in $(seq 1 $(( $2 / 5 ))); do require_device; timeout 15 adb logcat -d | grep -q "PulseTest.*$1" && return 0; sleep 5; done; return 1; }
+# Turkish capitals in case-insensitive patterns, as Android's own regex engine reads them.
+timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_turkish_case true >/dev/null
+wait_log "turkish case done" 60 || echo "turkish case check timed out"
+if timeout 15 adb logcat -d | grep -q "PulseTest.*turkish case FAIL"; then adb logcat -d | grep "turkish case"; exit 1; fi
 timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_gundem true >/dev/null
 sleep 30
 # The yazgı voice on the device: download, timing, and a sample.
@@ -421,6 +410,13 @@ tap_text "Sonraki" || exit 1
 sleep 2; shot 22o-balanced-tr
 tap_text "Kompakt" || exit 1
 sleep 1; shot 22p-compact-tr
+# The reading step is not always the last one (theme and voice follow): move on until the last button shows.
+for attempt in 1 2 3; do
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml | grep -q 'Okumaya başla' && break
+  tap_text "Sonraki" || break
+  sleep 2
+done
 tap_text "Okumaya başla" || exit 1
 sleep 3; capture_screen 22q-notification-permission
 tap_text "Allow|İzin ver" || exit 1

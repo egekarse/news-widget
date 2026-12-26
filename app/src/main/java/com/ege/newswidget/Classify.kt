@@ -12,7 +12,7 @@ object Classify {
         "transfermarkt", "fotospor", "sabahspor", "haberturk.com/spor", "hurriyet.com.tr/sporarena", "milliyet.com.tr/skorer",
         "sozcu.com.tr/spor", "ntv.com.tr/spor", "bbc.com/sport", "bbc.co.uk/sport", "theathletic", "uefa.com", "fifa.com",
     )
-    private val SPORTS_PATH = Regex("/(spor|sport|sports|futbol|football|deportes|calcio|fussball|basketbol|basketball|skorer|sporarena)(/|-|$)", RegexOption.IGNORE_CASE)
+    private val SPORTS_PATH = turkishRegex("/(spor|sport|sports|futbol|football|deportes|calcio|fussball|basketbol|basketball|skorer|sporarena)(/|-|$)")
     private val SPORTS_WORDS = listOf(
         "süper lig", "superlig", "maçı", "maçta", "maçın", "golü", "gol attı", "teknik direktör", "transfer", "derbi",
         "milli takım", "şampiyonlar ligi",
@@ -31,10 +31,10 @@ object Classify {
             "futbolcu|basketbolcu|voleybolcu|kaleci|antrenör)",
     )
     // Not the club: the district, the school, the university.
-    private val NOT_CLUB = Regex("belediye|üniversite|lisesi|ilçe|kaymakam", RegexOption.IGNORE_CASE)
+    private val NOT_CLUB = turkishRegex("belediye|üniversite|lisesi|ilçe|kaymakam")
 
     private val SHOWBIZ_SITES = listOf("magazin", "medyafaresi", "showtv", "starbilgi", "ntvmsnbc.com/magazin")
-    private val SHOWBIZ_PATH = Regex("/(magazin|kelebek|televizyon|dizi|showbiz|entertainment|celebrity|gente|famosos)(/|-|$)", RegexOption.IGNORE_CASE)
+    private val SHOWBIZ_PATH = turkishRegex("/(magazin|kelebek|televizyon|dizi|showbiz|entertainment|celebrity|gente|famosos)(/|-|$)")
     private val SHOWBIZ_WORDS = listOf("dizisi", "yeni bölüm", "fragman", "reyting", "ünlü oyuncu", "magazin", "netflix dizi", "sevdan bir ateş")
 
     /** "SPORTS", "ENTERTAINMENT", or null when it can't tell. */

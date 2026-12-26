@@ -8,7 +8,7 @@ class FeedSpeedTest {
     private val story = Article("Made in EU görüşmeleri askıya alındı", "https://example.org/a", "A", 100000L)
 
     @Test fun catalogCoversRegionsAndTopicsWithoutRepeats() {
-        val topics = PRESET_TOPICS.map { it.id }.toSet() - setOf(ForYou.ID, "TOP", LATEST)
+        val topics = PRESET_TOPICS.map { it.id }.toSet() - setOf(ForYou.ID, "TOP", LATEST, MINE_TOPIC)
         assertEquals(topics, TRADE_FEEDS.keys)
         assertEquals(Region.entries.toSet(), PUBLISHERS.keys)
         for (list in PUBLISHERS.values + TRADE_FEEDS.values) {

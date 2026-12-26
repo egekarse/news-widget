@@ -105,6 +105,8 @@ class BrowserActivity : ComponentActivity() {
                 var aiFailed by remember { mutableStateOf(false) }
                 var aiOpen by remember { mutableStateOf(false) }
                 var aiFor by remember { mutableStateOf("") }
+                // Typed once per page: closing and opening the box shows the whole summary.
+                val aiTyped = remember(aiFor) { mutableStateOf("") }
                 BackHandler(canBack) { web?.goBack() }
                 Scaffold(
                     bottomBar = { NowPlayingBar() },
@@ -207,7 +209,7 @@ class BrowserActivity : ComponentActivity() {
                                     val t = aiText ?: aiDraft
                                     if (aiOpen && t != null) StreamingSummary(t,
                                         Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * .42f).dp)
-                                            .verticalScroll(rememberScrollState()))
+                                            .verticalScroll(rememberScrollState()), typed = aiTyped)
                                 }
                             }
                         }

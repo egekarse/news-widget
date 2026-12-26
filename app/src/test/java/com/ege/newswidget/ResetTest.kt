@@ -17,11 +17,13 @@ class ResetTest {
             stringPreferencesKey("digest_region") to "WORLD",
         )
         val s = prefs.appSettings()
-        assertEquals(Region.FRANCE, s.home)
-        assertEquals(listOf(Region.FRANCE), s.tabs())
+        // No countries in the shared design: everyone reads Türkiye, the old choices stay stored and unread.
+        assertEquals(Region.TURKIYE, s.home)
+        assertEquals(listOf(Region.TURKIYE), s.tabs())
         assertEquals(listOf("TOP", WORLD_TOPIC), s.topics)
-        assertEquals(listOf(Region.GERMANY), s.breakingRegions)
-        assertEquals(Region.FRANCE, s.digestRegion)
+        assertEquals(listOf(Region.TURKIYE), s.breakingRegions)
+        assertEquals(null, s.digestRegion)
+        assertEquals("WORLD,FRANCE", prefs[stringPreferencesKey("regions")])
         assertFalse(s.international)
         assertFalse(Region.WORLD in COUNTRIES)
         prefs[stringPreferencesKey("home")] = "FRANCE"
@@ -38,8 +40,9 @@ class ResetTest {
             stringPreferencesKey("topics") to "TOP\nHEALTH",
         )
         val s = prefs.widgetSettings()
-        assertEquals(listOf(Region.TURKIYE, Region.FRANCE, Region.WORLD), s.sections)
-        assertEquals(listOf("TOP", "HEALTH"), s.topicsFor(Region.FRANCE))
+        // A widget that showed France shows Türkiye now.
+        assertEquals(listOf(Region.TURKIYE, Region.WORLD), s.sections)
+        assertEquals(listOf("TOP", "HEALTH"), s.topicsFor(Region.TURKIYE))
         assertEquals(listOf(WORLD_TOPIC), s.topicsFor(Region.WORLD))
         prefs[stringPreferencesKey("regions")] = "WORLD"
         assertEquals(listOf(WORLD_TOPIC, "HEALTH"), prefs.widgetSettings().topics)
@@ -69,18 +72,34 @@ class ResetTest {
     @Test fun appTypeIsLocalAndIndependentOfReaderAndWidget() {
         val key = stringPreferencesKey("app_text_size")
         val prefs = mutablePreferencesOf(intPreferencesKey("reader_scale") to 120, stringPreferencesKey("text_size") to "HUGE")
-        assertEquals(TextSize.NORMAL, prefs.appSettings().appTextSize)
+        ScreenClass.narrow = true
+        assertEquals(AppTextSize.NORMAL, prefs.appSettings().appTextSize)
         prefs[key] = "INVALID"
-        assertEquals(TextSize.NORMAL, prefs.appSettings().appTextSize)
-        for (size in TextSize.entries) {
-            prefs[key] = size.name
+        assertEquals(AppTextSize.NORMAL, prefs.appSettings().appTextSize)
+        // A size chosen before the smaller type looks the same on a narrow phone (OLCULER.md, "Kayıtlı yazı boyutları").
+        val moved = mapOf(TextSize.SMALL to AppTextSize.NORMAL, TextSize.NORMAL to AppTextSize.NORMAL,
+            TextSize.LARGE to AppTextSize.HUGE, TextSize.HUGE to AppTextSize.MAX)
+        for ((old, new) in moved) {
+            prefs[key] = old.name
             val s = prefs.appSettings()
-            assertEquals(size, s.appTextSize)
-            assertEquals(120, s.readerScale)
+            assertEquals(new, s.appTextSize)
+            // The story percentage grows only where the app size was Normal, so nothing grows twice.
+            assertEquals(if (old == TextSize.NORMAL) 140 else 120, s.readerScale)
             assertEquals(TextSize.HUGE, prefs.widgetSettings().textSize)
         }
-        assertEquals("s", settingTypes["app_text_size"])
+        ScreenClass.narrow = false
+        prefs[key] = "LARGE"
+        assertEquals(AppTextSize.LARGE, prefs.appSettings().appTextSize)
+        ScreenClass.narrow = true
+        // Once written, the new keys win and the old ones stay for an older second phone.
+        prefs[stringPreferencesKey("app_text_size_v2")] = "SMALL"
+        prefs[intPreferencesKey("reader_scale_v2")] = 100
+        assertEquals(AppTextSize.SMALL, prefs.appSettings().appTextSize)
+        assertEquals(100, prefs.appSettings().readerScale)
+        assertEquals("s", settingTypes["app_text_size_v2"])
         assertFalse(Account.canSync("app_text_size"))
+        assertFalse(Account.canSync("app_text_size_v2"))
+        assertFalse(Account.canSync("reader_scale_v2"))
     }
 
     @Test fun homeIsFirstAndNeverDuplicated() {
@@ -100,7 +119,7 @@ class ResetTest {
         assertEquals(AppSettings().openMode, fresh.openMode)
         assertFalse(fresh.readingDefault)
         assertFalse(Account.canSync("unknown_key"))
-        assertEquals("i", settingTypes["reader_scale"])
+        assertEquals("i", settingTypes["reader_scale_v2"])
         assertEquals("s", settingTypes["saved"])
         assertEquals(old.saved, fresh.saved)
         assertFalse(fresh.personalize || fresh.aiSummary || fresh.breaking || fresh.digest)

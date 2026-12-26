@@ -35,21 +35,17 @@ internal class TopicSample(
     }
 }
 
-private val politics = Regex(
-    """\b(?:TBMM|hükümet|meclis|cumhurbaşkan|bakan|siyas|seçim|milletvekil|parti|muhalefet|CHP|MHP|DEM Parti|AK Parti|AKP|İYİ Parti|Erdoğan|Bahçeli|Özgür Özel|İmamoğlu|kurultay|anayasa)""",
-    RegexOption.IGNORE_CASE,
-)
+private val politics = turkishRegex(
+    """\b(?:TBMM|hükümet|meclis|cumhurbaşkan|bakan|siyas|seçim|milletvekil|parti|muhalefet|CHP|MHP|DEM Parti|AK Parti|AKP|İYİ Parti|Erdoğan|Bahçeli|Özgür Özel|İmamoğlu|kurultay|anayasa)""")
 // Some business outlets also syndicate their entire general-news wire.
 private val mixedBusiness = setOf("Dünya", "Ekonomim", "Patronlar Dünyası", "Borsa Gündem", "Finans Gündem", "Borsa ve Gündem")
-private val economy = Regex(
+private val economy = turkishRegex(
     """ekonom|ticaret|yatırım|üretim|ihracat|ithalat|hisse|borsa|faiz|istihdam|işsiz|maaş|ücret|şirket|satış|gelir|""" +
         """dolar|euro\b|lira|petrol|döviz|altın\b|gümüş|endeks|banka|kredi|enflasyon|vergi|piyasa|maliye|finans|""" +
-        """\b(?:zam|bist|spk|fed|imf|bddk|tcmb|kobi|ceo|sgk|bütçe|kirala|sigorta|halka arz)|sermaye|sanayi|sektör|fiyat|holding|temettü""",
-    RegexOption.IGNORE_CASE,
-)
+        """\b(?:zam|bist|spk|fed|imf|bddk|tcmb|kobi|ceo|sgk|bütçe|kirala|sigorta|halka arz)|sermaye|sanayi|sektör|fiyat|holding|temettü""")
 private val excluded = setOf("PC Gamer", "GamesRadar+", "TechCrunch", "Space.com", "NASA")
-private val turkish = Regex("""(?-i:[çğıöşüÇĞİÖŞÜ])|\b(?:ve|ile|bir|için|yeni|olan|oldu|etti|ilk|son|daha|kadar|bu|oyun|geldi|yok|var)\b""", RegexOption.IGNORE_CASE)
-private val english = Regex("""\b(?:the|and|are|from|with|for|this|that|after|into|has|its|how|why|will|what|you|your|of|to|in|on|is|at)\b""", RegexOption.IGNORE_CASE)
+private val turkish = turkishRegex("""(?-i:[çğıöşüÇĞİÖŞÜ])|\b(?:ve|ile|bir|için|yeni|olan|oldu|etti|ilk|son|daha|kadar|bu|oyun|geldi|yok|var)\b""")
+private val english = turkishRegex("""\b(?:the|and|are|from|with|for|this|that|after|into|has|its|how|why|will|what|you|your|of|to|in|on|is|at)\b""")
 
 internal fun localHeadline(topic: String, a: Article): Boolean {
     if (a.source in excluded) return false

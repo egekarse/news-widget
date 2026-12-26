@@ -46,9 +46,9 @@ class CheckerTest {
     private val start = java.time.Instant.parse("2026-12-24T09:00:00Z").toEpochMilli()
     private fun feed(vararg items: Pair<String, Int>) = "<rss><channel>" + items.joinToString("") { (t, m) ->
         "<item><title>$t</title><link>https://x.example/${t.hashCode()}</link><pubDate>${java.time.Instant.ofEpochMilli(start + m * 60_000L)}</pubDate></item>" } + "</channel></rss>"
-    private fun checker(mode: Mode): Checker {
+    private fun checker(mode: Mode, revision: String = ""): Checker {
         val google = Google("p", { base }, base)
-        return Checker(Region.TURKIYE, mode, false, Store(google, "b", Region.TURKIYE), Push(google, false),
+        return Checker(Region.TURKIYE, mode, false, Store(google, "b", Region.TURKIYE, revision), Push(google, false),
             Sources(Source("Google", "$base/feed/top"), listOf("NTV", "Sabah", "Karar").map { Source(it, "$base/feed/$it") }))
     }
     private fun quiet() { for (n in listOf("top", "NTV", "Sabah", "Karar")) feeds[n] = feed("Sıradan bir haber $n" to -10) }
@@ -76,6 +76,21 @@ class CheckerTest {
     @Test fun `what was already out when the server first starts is not news`() {
         quiet(); quake()
         assertEquals(0, checker(Mode.SEND).check(start + 120_000).getInt("chosen")); assertTrue(pushes.isEmpty())
+    }
+
+    @Test fun `a new version doesn't tell old stories late`() {
+        // The list the version before left behind, in its format.
+        saved = "[]"; generation = 1; quiet(); quake()
+        val c = checker(Mode.SEND, "2")
+        val r = c.check(start + 40 * 60_000)
+        assertEquals(0, r.getInt("sent")); assertEquals(2, r.getInt("late")); assertTrue(pushes.isEmpty())
+        // Neither in the next round nor after a restart, and new stories go out as usual.
+        assertEquals(0, checker(Mode.SEND, "2").check(start + 42 * 60_000).getInt("sent"))
+        feeds["NTV"] = feed("İzmir'de 6,6 büyüklüğünde deprem" to 43); feeds["Sabah"] = feed("İzmir'de 6,6 büyüklüğünde deprem oldu" to 43)
+        assertEquals(2, checker(Mode.SEND, "2").check(start + 44 * 60_000).getInt("sent"))
+        // A story that breaks while a version is being installed still goes out.
+        feeds["NTV"] = feed("Van'da 6,1 büyüklüğünde deprem" to 50); feeds["Sabah"] = feed("Van'da 6,1 büyüklüğünde deprem oldu" to 50)
+        assertEquals(2, checker(Mode.SEND, "3").check(start + 52 * 60_000).getInt("sent"))
     }
 
     @Test fun `two copies never send the same story`() {

@@ -1,0 +1,64 @@
+HEALTH	tr	TRT Haber	https://www.trthaber.com/saglik_articles.rss
+HEALTH	tr	NTV	https://www.ntv.com.tr/saglik.rss
+HEALTH	tr	Sözcü	https://www.sozcu.com.tr/feeds-rss-category-saglik
+HEALTH	tr	Anadolu Ajansı	https://www.aa.com.tr/tr/rss/default?cat=saglik
+HEALTH	tr	Habertürk	https://www.haberturk.com/rss/saglik.xml
+HEALTH	tr	Hürriyet	https://www.hurriyet.com.tr/rss/saglik
+HEALTH	tr	Milliyet	https://www.milliyet.com.tr/rss/rssnew/saglikrss.xml
+HEALTH	tr	Sabah	https://www.sabah.com.tr/rss/saglik.xml
+SCIENCE	tr	Anadolu Ajansı	https://www.aa.com.tr/tr/rss/default?cat=bilim-teknoloji
+SCIENCE	tr	Popular Science Türkiye	https://popsci.com.tr/feed/
+SCIENCE	tr	Bilimfili	https://bilimfili.com/feed
+SCIENCE	tr	Gerçek Bilim	https://www.gercekbilim.com/feed/
+SCIENCE	tr	Fizikist	https://www.fizikist.com/feed
+SCIENCE	tr	Kozmik Anafor	https://www.kozmikanafor.com/feed/
+SCIENCE	tr	NTV	https://www.ntv.com.tr/teknoloji.rss
+SCIENCE	tr	Bilim ve Gelecek	https://bilimvegelecek.com.tr/feed/
+s:ai	tr	Webrazzi	https://webrazzi.com/kategori/yapay-zeka/feed/
+s:ai	tr	ShiftDelete.Net	https://shiftdelete.net/yapay-zeka/feed
+s:ai	tr	Webtekno	https://www.webtekno.com/rss/yapay-zeka.xml
+s:ai	tr	Donanım Arşivi	https://www.donanimarsivi.com/feed/
+s:ai	tr	Yapay Zeka Türkiye	https://yapayzekaturkiye.com/feed/
+s:energy	tr	Enerji Günlüğü	https://www.enerjigunlugu.net/rss
+s:energy	tr	Yeşil Ekonomi	https://yesilekonomi.com/feed/
+s:energy	tr	Enerji Portalı	https://www.enerjiportali.com/feed/
+s:energy	tr	Petrogas	https://www.petrogas.com.tr/feed/
+s:energy	tr	Enerji Enstitüsü	https://enerjienstitusu.com/feed/
+s:energy	tr	Anadolu Ajansı Enerji	https://www.aa.com.tr/tr/rss/default?cat=enerji
+s:crypto	tr	Koin Bülteni	https://koinbulteni.com/feed
+s:crypto	tr	Kripto Para Haber	https://www.kriptoparahaber.com/feed/
+s:crypto	tr	CoinTürk	https://coin-turk.com/feed
+s:crypto	tr	BTCHaber	https://www.btchaber.com/feed/
+s:crypto	tr	Uzmancoin	https://uzmancoin.com/feed/
+s:climate	tr	Yeşil Gazete	https://yesilgazete.org/feed/
+s:climate	tr	İklim Haber	https://www.iklimhaber.org/feed/
+s:climate	tr	Yeşil Ekonomi	https://yesilekonomi.com/feed/
+s:climate	tr	Doğa Derneği	https://www.dogadernegi.org/feed/
+s:climate	tr	Ekoiq	https://www.ekoiq.com/feed/
+s:gaming	tr	Merlin'in Kazanı	https://www.merlininkazani.com/rss
+s:gaming	tr	Oyungezer	https://oyungezer.com.tr/feed
+s:gaming	tr	Bigumigu	https://bigumigu.com/feed/
+s:gaming	tr	Mobidictum	https://mobidictum.com/tr/feed/
+s:gaming	tr	Turuncu Levye	https://turunculevye.com/feed/
+s:gaming	tr	Frpnet	https://frpnet.net/feed
+s:culture	tr	Bant Mag	https://bantmag.com/feed/
+s:culture	tr	Arkitera	https://www.arkitera.com/feed/
+s:culture	tr	Sanatatak	https://www.sanatatak.com/rss
+s:culture	tr	K24 Kitap	https://www.k24kitap.org/feed
+s:culture	tr	Kültür Servisi	https://kulturservisi.com/feed
+s:culture	tr	Bianet Kültür	https://bianet.org/kategori/kultur/rss
+s:culture	tr	Artful Living	https://www.artfulliving.com.tr/feed/
+s:travel	tr	Turizm Güncel	https://www.turizmguncel.com/rss
+s:travel	tr	Turizm Ajansı	https://www.turizmajansi.com/rss
+s:travel	tr	Gezi Rehberi	https://www.gezimanya.com/feed
+s:travel	tr	Seyahat Haberleri	https://www.seyahathaberleri.com/rss
+s:travel	tr	Gezenti Dergi	https://www.gezentidergi.com/feed/
+s:startups	tr	Egirisim	https://egirisim.com/feed/
+s:startups	tr	Startup Medya	https://startupmedya.com/feed/
+s:startups	tr	Webrazzi Girişim	https://webrazzi.com/kategori/girisimler/feed/
+s:startups	tr	StartupTürkiye	https://startupturkiye.com/feed/
+s:logistics	tr	Lojistik Hattı	https://www.lojistikhatti.com/rss
+s:logistics	tr	Lojistik Kulübü	https://www.lojistikkulubu.com/feed/
+s:logistics	tr	Kargo Haber	https://www.kargohaber.com/service/rss.php
+s:logistics	tr	Transport Dergisi	https://www.transportdergisi.com/rss
+s:logistics	tr	Deniz Haber Ajansı	https://www.denizhaber.com/rss

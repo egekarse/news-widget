@@ -8,11 +8,9 @@ import java.util.Locale
  */
 internal object LocalSummary {
     private val split = Regex("(?<=[.!?…])\\s+(?=[\\p{Lu}0-9\"“‘'])")
-    private val skip = Regex(
+    private val skip = turkishRegex(
         "^(ve |ancak |bunun |böylece |ayrıca |dolayısıyla |o ise |öte yandan |and |but |also |meanwhile )|https?://|" +
-            "devamı|tıkla|abone ol|sponsorlu|reklam|haberimizde|fotoğraf:|kaynak:|©|click here|subscribe|read more",
-        RegexOption.IGNORE_CASE,
-    )
+            "devamı|tıkla|abone ol|sponsorlu|reklam|haberimizde|fotoğraf:|kaynak:|©|click here|subscribe|read more")
     private val token = Regex("[\\p{L}\\p{N}]+")
     private val digit = Regex("\\d")
     private val stop = setOf(

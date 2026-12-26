@@ -2,16 +2,14 @@ package com.ege.newswidget
 
 /** Picks the day's important stories for Gündem. */
 object Gundem {
-    private val FILLER = Regex(
+    private val FILLER = turkishRegex(
         "(kılavuz|tercih (işlemleri|ekranı|nasıl)|nasıl (yapılır|başvurulur|alınır|izlenir)|ne zaman (açıklanacak|yatacak|başlıyor|bitiyor)|" +
             "saat kaçta|hangi kanalda|canlı izle|şifresiz|burç|namaz vakt|ezan vakt|imsakiye|iftar vakt|sahur vakt|çekiliş sonuç|" +
             "milli piyango|şans topu|sayısal loto|on numara|süper loto|nöbetçi eczane|elektrik kesinti|su kesinti|kimdir|kaç yaşında|" +
             "nereli|evli mi|yeni bölüm|fragman|reyting|ne demek|anlamı ne|tarifi|puan durumu|başvuru şart|açıklandı mı|maç özeti|" +
-            "hangi gün|tatil mi|güncel liste|borsa güne|döviz fiyatları|altın fiyatları|döviz kurları|bugün hava nasıl|izle\\b|bedava)",
-        RegexOption.IGNORE_CASE,
-    )
-    private val QUESTION = Regex("\\b(mi|mı|mu|mü|nedir|kimdir|nerede|kaç)\\b[^.!]*\\?\\s*$", RegexOption.IGNORE_CASE)
-    private val SEO_TAIL = Regex("son dakika\\W*$|\\|\\|", RegexOption.IGNORE_CASE)
+            "hangi gün|tatil mi|güncel liste|borsa güne|döviz fiyatları|altın fiyatları|döviz kurları|bugün hava nasıl|izle\\b|bedava)")
+    private val QUESTION = turkishRegex("\\b(mi|mı|mu|mü|nedir|kimdir|nerede|kaç)\\b[^.!]*\\?\\s*$")
+    private val SEO_TAIL = turkishRegex("son dakika\\W*$|\\|\\|")
 
     /** Search bait and service pieces rather than news. */
     fun filler(title: String): Boolean {
@@ -26,17 +24,15 @@ object Gundem {
         return shouting || FILLER.containsMatchIn(title) || QUESTION.containsMatchIn(title) || SEO_TAIL.containsMatchIn(title)
     }
 
-    private val bait = Regex("inanamayacaksınız|şoke etti|herkes bunu konuşuyor|bakın (ne|kim)|bunu (yapan|duyan)|işte (o|detaylar)|ortalık karıştı|görenler|ağızları açık|nefesler tutuldu|şok gelişme|yer yerinden|[!?]{2,}", RegexOption.IGNORE_CASE)
-    private val impact = Regex("kredi kartı.*(yapılandır|düzenleme)|vergi sistemi|yaptırım paketi|faiz karar|politika faiz|merkez bankası|asgari ücret|ateşkes|sıkıyönetim|seçim sonuç|olağanüstü hal|tahliye kararı|tsunami|meclis.*kabul edildi|salgın ilan", RegexOption.IGNORE_CASE)
+    private val bait = turkishRegex("inanamayacaksınız|şoke etti|herkes bunu konuşuyor|bakın (ne|kim)|bunu (yapan|duyan)|işte (o|detaylar)|ortalık karıştı|görenler|ağızları açık|nefesler tutuldu|şok gelişme|yer yerinden|[!?]{2,}")
+    private val impact = turkishRegex("kredi kartı.*(yapılandır|düzenleme)|vergi sistemi|yaptırım paketi|faiz karar|politika faiz|merkez bankası|asgari ücret|ateşkes|sıkıyönetim|seçim sonuç|olağanüstü hal|tahliye kararı|tsunami|meclis.*kabul edildi|salgın ilan")
 
-    internal val largeQuake = Regex(
+    internal val largeQuake = turkishRegex(
         """(?<![\d.:,])[5-9][,.]\d\s*(?:büyüklüğünde|şiddetinde|büyüklüğündeki)\s+(?:bir\s+)?deprem|""" +
-            """deprem(?:in)?\s*[:–-]?\s*(?:büyüklüğü\s*)?[5-9][,.]\d(?![\d.:])""",
-        RegexOption.IGNORE_CASE,
-    )
-    private val urgent = Regex("acil tahliye|tsunami|darbe girişimi|hava sahası kapatıldı|savaş ilan|afet bölgesi|seferberlik|terör saldırısı|patlama meydana geldi|ceasefire|evacuation order|state of emergency", RegexOption.IGNORE_CASE)
+            """deprem(?:in)?\s*[:–-]?\s*(?:büyüklüğü\s*)?[5-9][,.]\d(?![\d.:])""")
+    private val urgent = turkishRegex("acil tahliye|tsunami|darbe girişimi|hava sahası kapatıldı|savaş ilan|afet bölgesi|seferberlik|terör saldırısı|patlama meydana geldi|ceasefire|evacuation order|state of emergency")
     // Distinguish a decision with public consequences from a headline that just mentions the topic.
-    private val decision = Regex(
+    private val decision = turkishRegex(
         """(?:hava sahası|gemi trafiği|deniz trafiği|sınır kapı).{0,40}(?:kapat|kapan|durdur|yeniden aç)|""" +
             """(?:zorunluluğu|zorunluluk|düzenleme|yasası|kanunu|yönetmeliği|yasağı) (?:geldi|ertelendi|kaldırıldı|kabul edildi|yürürlüğe girdi)|""" +
             """(?:müzakere|görüşme|anlaşma|ticaret anlaşması).{0,24}(?:askıya alındı|iptal edildi|yürürlüğe girdi)|""" +
@@ -44,22 +40,18 @@ object Gundem {
             """(?:faizi|faiz oranı).{0,32}(?:sabit tut|indirdi|artırdı|düşürdü)|""" +
             """(?:asgari ücret|emekli maaş).{0,40}(?:lira oldu|liraya yüksel|zam yapıldı|belli oldu|açıklandı)|""" +
             """ateşkes (?:ilan edildi|sağlandı|başladı|yürürlüğe girdi)|tahliye emri|salgın ilan|geniş çaplı saldırı|""" +
-            """airspace closed|interest rates? (?:cut|raised|held)|ceasefire agreed|evacuation order""",
-        RegexOption.IGNORE_CASE,
-    )
+            """airspace closed|interest rates? (?:cut|raised|held)|ceasefire agreed|evacuation order""")
     internal fun publicOutcome(title: String) = !title.endsWith("?") &&
         (urgent.containsMatchIn(title) || decision.containsMatchIn(title) || largeQuake.containsMatchIn(title) ||
             AlertPriority.disaster(title))
     fun highImpact(title: String) = impact.containsMatchIn(title) || publicOutcome(title)
 
-    private val indirect = Regex(
+    private val indirect = turkishRegex(
         """(?:detayları(?:nı)?|ayrıntıları(?:nı)?|perde arkasını|toplantıyı|görüşmeyi) (?:paylaştı|anlattı|açıkladı)[.!…]*$|""" +
-            """(?:gördü|beğendi).{0,60}dan istedi[.!…]*$|(?:tarihi belli oldu|ortak çağrı|geri sayım başladı)[.!…]*$""",
-        RegexOption.IGNORE_CASE,
-    )
+            """(?:gördü|beğendi).{0,60}dan istedi[.!…]*$|(?:tarihi belli oldu|ortak çağrı|geri sayım başladı)[.!…]*$""")
 
     // Service and teaser pieces: "...: İşte 2027 tutarları", "269 kalemi tek tek açıkladı", "kimsenin bilmediği detay".
-    private val teaser = Regex("""(?:^|[:!.,;–-]\s*)işte\b|tek tek (?:açıkladı|anlattı|sıraladı|hesapladı)|kimsenin bilmediği|bilinmeyen (?:detay|ayrıntı)""", RegexOption.IGNORE_CASE)
+    private val teaser = turkishRegex("""(?:^|[:!.,;–-]\s*)işte\b|tek tek (?:açıkladı|anlattı|sıraladı|hesapladı)|kimsenin bilmediği|bilinmeyen (?:detay|ayrıntı)""")
 
     fun vague(title: String) = title.length > 110 || bait.containsMatchIn(title) || indirect.containsMatchIn(title) ||
         teaser.containsMatchIn(title) || title.endsWith("?")

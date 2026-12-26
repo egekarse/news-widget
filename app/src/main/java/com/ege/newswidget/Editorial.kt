@@ -9,7 +9,7 @@ import java.net.URI
 
 internal object Editorial {
     private val sentences = Regex("(?<=[.!?])\\s+")
-    private val fragment = Regex("^(ve |ancak |bunun|böylece |o ise |bu (durum|karar|gelişme)|ayrıca |dolayısıyla )|https?://|devamı|tıkla|detaylar|haberimizde|sponsorlu", RegexOption.IGNORE_CASE)
+    private val fragment = turkishRegex("^(ve |ancak |bunun|böylece |o ise |bu (durum|karar|gelişme)|ayrıca |dolayısıyla )|https?://|devamı|tıkla|detaylar|haberimizde|sponsorlu")
     fun candidates(a: Article, text: String, max: Int = 105): List<String> {
         val original = Breaking.norm(a.title).trimEnd('.')
         return sentences.split(text.take(6000)).map { it.trim() }.filter {
