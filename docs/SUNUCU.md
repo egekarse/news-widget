@@ -52,8 +52,8 @@ Durum (25 Aralık 2026): sunucu kısmı `server/breaking-ios` dalında, uygulama
 
 - iOS sessiz mesajla uygulamayı güvenilir biçimde uyandırmaz. Bu yüzden iPhone mesajı ekranda görünen bildirimdir (`ApplePush.kt`) ve kişisel ayarlar mümkün olduğunca grup olarak uygulanır.
 - Gruplar: `ios_son-dakika_TURKIYE_NORMAL_3` (ülke, sıklık, saatlik sınır). Gece sessizliğini kapatanlar ayrıca `ios_gece_…` grubundadır, gece mesajı yalnız oraya gider. Sunucu son bir saatte kaç haber gönderdiğini bilir ve sınırı dolan gruba göndermez.
-- Mesajı telefonda eleyip hiç göstermemek [Apple'ın ayrı iznine](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.usernotifications.filtering) bağlı. İzin gelene kadar **kaynak veya kelime gizleyenler gruplara alınmaz**, telefonun kendi kontrolüyle devam eder. Gizledikleri sunucuya gitmez.
-- Uygulamanın bildirim eklentisi (`com.aegeanworks.gozet.notifications`) mesajı gösterilmeden önce görür: haberi geçmişe yazar ki telefonun kendi kontrolü aynısını yeniden bildirmesin. Telefon o haberi zaten bildirdiyse ya da haber kapalı bir kategoridense bildirim sessiz gelir. İzin gelince aynı eklenti hiç göstermez.
+- iOS bir mesajı telefonda eleyip hiç göstermemeyi yalnız birkaç uygulama türüne (uçtan uca şifreli mesajlaşma, deprem uyarısı, eğitim, hasta bakımı) izin veriyor. Gözet bunlardan değil. Bu yüzden **kaynak veya kelime gizleyenler gruplara hiç alınmaz**, kalıcı olarak telefonun kendi kontrolüyle devam eder. Gizledikleri sunucuya gitmez.
+- Uygulamanın bildirim eklentisi (`com.aegeanworks.gozet.notifications`) mesajı gösterilmeden önce görür: haberi geçmişe yazar ki telefonun kendi kontrolü aynısını yeniden bildirmesin. Telefon o haberi zaten bildirdiyse ya da haber kapalı bir kategoridense bildirim sessiz gelir.
 - Telefon kapalıyken biriken mesajlar yarım saat sonra düşer.
 
 ### iPhone'a gönderimi açmadan önce
