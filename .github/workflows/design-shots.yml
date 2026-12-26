@@ -27,7 +27,8 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          # Native test ads need the Play Store on the emulator (the ads SDK fails app-install ads without it).
+          target: ${{ contains(github.event.head_commit.message, '[ads]') && 'playstore' || 'google_apis' }}
           arch: x86_64
           profile: pixel_6
           cores: 4

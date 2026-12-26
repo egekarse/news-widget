@@ -108,7 +108,7 @@ if git log -1 --pretty=%B | grep -q '\[ads\]'; then   # AdMob test ads: the cons
     # The entry screen as a new person sees it: no smoke gate, so terms and the ad choice show.
     adb shell pm clear $PKG >/dev/null; adb shell cmd locale set-app-locales $PKG --locales tr-TR
     adb shell run-as $PKG mkdir -p no_backup; adb shell run-as $PKG touch no_backup/emulator-tests
-    adb logcat -c; start --ez skip_welcome true; sleep 8; shot "ads-giris-$m"
+    adb logcat -c; start --ez skip_welcome true; sleep 15; shot "ads-giris-$m"
     adb shell input swipe 540 1700 540 600 300; sleep 1; shot "ads-giris-alt-$m"
     adb logcat -d -s GozetAds > shots/ads-once-$m.txt
     tap_text "18 yaşımı doldurdum.*" || true; tap_text "Kullanım koşullarını okudum.*" || true

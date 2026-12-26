@@ -1,6 +1,6 @@
 # Gözet Privacy Policy
 
-Personal Data Protection and Processing Policy · Version 1.4 · Last updated: 21 December 2026
+Personal Data Protection and Processing Policy · Version 1.5 · Last updated: 27 December 2026
 
 *This English text is provided for convenience. In case of any discrepancy, the Turkish text prevails.*
 
@@ -103,15 +103,15 @@ Gözet retrieves news and files by connecting directly from your device to the r
 
 ### 8.4. Advertising
 
-8.4.1. When Gözet displays ads, they are served through Google LLC's AdMob service. Ads appear in news lists and in the reader, marked "Ad". No ads appear in notifications or the widget, and no full-screen ads are shown.
+8.4.1. When Gözet displays ads, they are served through Google LLC's AdMob service. Ads appear only in news lists, after about every seventh story, in a card of their own marked "Ad". No ads appear in the reader, within a story's text, in notifications or in the widget, and no full-screen ads are used.
 
 8.4.2. To request ads, Google's advertising software connects directly from your device to Google. Your advertising ID, IP address and the approximate location derived from it, device and operating system information, Gözet's name and version and your interactions with ads are sent to Google. Google processes this data as an independent data controller under its own privacy policy (policies.google.com/privacy) and stores it on servers abroad, including in the USA. The Developer has no access to this data and receives only aggregated ad reports from Google.
 
-8.4.3. Non-personalised ads rely on the Developer's legitimate interest (KVKK Art. 5(2)(f)) in displaying and measuring ads, limiting how often they are shown and preventing fraud, provided this does not harm your fundamental rights and freedoms. Ads personalised to your interests rely solely on the explicit consent you give through the Explicit Consent Notice for Personalised Advertising (KVKK Art. 5(1)). Declining does not affect your use of Gözet. You can withdraw your consent at any time under Settings > About > Ad preferences.
+8.4.3. Non-personalised ads rely on the Developer's legitimate interest (KVKK Art. 5(2)(f)) in displaying and measuring ads, limiting how often they are shown and preventing fraud, provided this does not harm your fundamental rights and freedoms. Ads personalised to your interests rely solely on the explicit consent you give through the Explicit Consent Notice for Personalised Advertising (KVKK Art. 5(1)). Declining does not affect your use of Gözet. You are asked with two equal choices when you first open Gözet, and you can change your choice at any time under Settings > About > Ad privacy choices. In the European Economic Area, the UK and Switzerland, Google's consent form is also shown; your choices there can be changed with "Google ad choices" in the same place. The advertising software does not start before these choices are made.
 
 8.4.4. You can reset or delete your advertising ID in Android settings. Your ad preference is stored only on your device.
 
-8.4.5. If a subscription for ad-free use is offered, it is purchased through Google Play. Google Play, not the Developer, processes your payment details. The Developer only learns whether the subscription is active.
+8.4.5. Gözet has no paid subscription or in-app purchase. Gözet does not collect payment details.
 
 ## 9. Retention periods
 
