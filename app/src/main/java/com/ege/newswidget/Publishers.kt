@@ -251,7 +251,6 @@ val TRADE_FEEDS = mapOf(
         Publisher("Petrotürk", "https://www.petroturk.com/feed"),
         Publisher("Enerji Ekonomisi", "https://www.enerjiekonomisi.com/rss.xml"),
         Publisher("Yeşil Ekonomi", "https://yesilekonomi.com/feed/"),
-        Publisher("Enerji Günlüğü", "https://www.enerjigunlugu.net/rss"),
     ),
     "s:logistics" to listOf(
         Publisher("Transmedya", "https://www.transmedya.com/rss"),
@@ -411,9 +410,7 @@ val TRADE_FEEDS = mapOf(
         Publisher("BTCHaber", "https://www.btchaber.com/feed/"),
         Publisher("CoinKolik", "https://www.coinkolik.com/feed/"),
         Publisher("KoinFinans", "https://www.koinfinans.com/feed/"),
-        Publisher("Koin Bülteni", "https://koinbulteni.com/feed"),
         Publisher("Kripto Para Haber", "https://www.kriptoparahaber.com/feed/"),
-        Publisher("CoinTürk", "https://coin-turk.com/feed"),
         Publisher("Uzmancoin", "https://uzmancoin.com/feed/"),
     ),
     "s:climate" to listOf(
@@ -422,7 +419,6 @@ val TRADE_FEEDS = mapOf(
         Publisher("EKOIQ", "https://www.ekoiq.com/feed/"),
         Publisher("EkoYapı", "https://ekoyapidergisi.org/feed/"),
         Publisher("Yeşil Ekonomi", "https://yesilekonomi.com/feed/"),
-        Publisher("İklim Haber", "https://www.iklimhaber.org/feed/"),
     ),
     "s:cars" to listOf(
         Publisher("Motor1 Türkiye", "https://tr.motor1.com/rss/news/all/"),
@@ -443,7 +439,6 @@ val TRADE_FEEDS = mapOf(
         Publisher("Beyazperde", "https://news.google.com/rss/search?q=site%3Abeyazperde.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
         Publisher("Bant Mag", "https://bantmag.com/feed/"),
         Publisher("Arkitera", "https://www.arkitera.com/feed/"),
-        Publisher("Sanatatak", "https://www.sanatatak.com/rss"),
     ),
     "s:gaming" to listOf(
         Publisher("Merlin’in Kazanı", "https://www.merlininkazani.com/rss"),
@@ -689,8 +684,5 @@ val ENGLISH_FEEDS: Map<String, List<Publisher>> = mapOf(
         Publisher("NPR Arts", "https://feeds.npr.org/1008/rss.xml"),
         Publisher("ARTnews", "https://www.artnews.com/feed/"),
         Publisher("Colossal", "https://www.thisiscolossal.com/feed/"),
-    ),
-    KKTC_TOPIC to listOf(
-        Publisher("Cyprus Mail", "https://cyprus-mail.com/feed/"),
     ),
 )

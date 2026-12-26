@@ -98,6 +98,49 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
   done
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[halit\]'; then   # the Halit package's new screens, light
+  adb shell cmd uimode night no
+  prefs() {   # json: write into the app's settings
+    adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb
+    for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py read app.pb > /dev/null && break; sleep 3; done
+    python3 scripts/prefs.py write app.pb "$1"; adb push app.pb /data/local/tmp/app.pb >/dev/null
+    adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
+  }
+  SAVED=$(printf 'Kaydedilmiş haber: deprem raporu\thttps://ornek.gozet.web.app/kayit-1\tKent Postası\t1798100000000\tDeprem raporunun özeti\t\t\nİkinci kayıt\thttps://ornek.gozet.web.app/kayit-2\tGünlük Bülten\t1798000000000\tBaşka bir özet\t\t')
+  setup; prefs "$(python3 -c "import json,sys; print(json.dumps({'saved': sys.argv[1]}))" "$SAVED")"
+  start --es screen settings; sleep 3; shot halit-ayarlar
+  tap_text "Haber dili"; sleep 2; shot halit-dil
+  start --es screen settings; tap_text "Kaynaklar"; sleep 3; shot halit-kaynaklar
+  tap_text "Sektör.*|Uzman.*" ; sleep 2; tap_text "Teknoloji"; sleep 2; shot halit-kaynaklar-acik
+  start --es screen search; sleep 2; adb shell input keyevent 111; sleep 1
+  tap_text "Gelişmiş arama"; sleep 2; shot halit-gelismis
+  tap_text "Kaynak seç"; sleep 2; shot halit-kaynak-sec
+  adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+  start --es screen saved; sleep 3; tap_text "Kayıtlarda ara"; sleep 1; adb shell input text "deprem"; sleep 2; adb shell input keyevent 111; sleep 1
+  shot halit-kayit-ara
+  # Real feeds from here (no sample stories): English, Kaynaklarım, an outlet's search and older stories, adding outlets.
+  adb shell run-as $PKG rm -f no_backup/store-demo
+  prefs "$(python3 -c "import json; print(json.dumps({'content_language': 'EN', 'custom_outlets': 'TURKIYE\tGame Rant\thttps://gamerant.com/feed/'}))")"
+  start; sleep 25; shot halit-en-gundem
+  tap_text "Menü"; sleep 2; shot halit-en-menu
+  tap_text "Kaynaklarım"; sleep 20; shot halit-mine
+  for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 300 200; done; sleep 1
+  tap_text "Daha eski haberler" && { sleep 15; shot halit-mine-eski; }
+  start --es screen search; sleep 2; adb shell input text "Game"; sleep 2; adb shell input keyevent 111; sleep 1
+  tap_text "Game Rant"; sleep 15; shot halit-outlet
+  tap_text "Game Rant içinde ara"; sleep 1; adb shell input text "review"; adb shell input keyevent 66; sleep 15; shot halit-outlet-ara
+  prefs "$(python3 -c "import json; print(json.dumps({'content_language': 'BOTH'}))")"
+  start; sleep 25; shot halit-iki-dil
+  for site in gamespot.com vg247.com; do
+    start --es screen settings; tap_text "Kaynaklar"; sleep 3
+    tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; sleep 1; adb shell input text "$site"; sleep 1
+    adb shell input keyevent 111; sleep 1; tap_text "Ekle"; sleep 25; shot "halit-ekle-${site%%.*}"
+  done
+  adb shell am force-stop $PKG; adb exec-out run-as $PKG cat files/datastore/app.preferences_pb > app.pb
+  python3 scripts/prefs.py read app.pb | grep -E "custom_outlets|content_language" > shots/halit-prefs.txt
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/halit-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[serit\]'; then   # only the feed strip and the menu
   serit() {   # suffix
     setup

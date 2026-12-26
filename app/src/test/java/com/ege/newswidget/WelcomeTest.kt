@@ -30,7 +30,7 @@ class WelcomeTest {
             "s:aviation" to "Havacılık", "BUSINESS" to "İş dünyası")
         val choices = welcomeChoices(Locale.forLanguageTag("tr-TR")) { names[it.id] ?: it.id }
         assertEquals(listOf("Girişimcilik", "Havacılık", "İklim", "İş dünyası"), choices.mapNotNull { names[it.id] })
-        assertEquals(PRESET_TOPICS.map { it.id }.toSet() - setOf("TOP", LATEST, ForYou.ID), choices.map { it.id }.toSet())
+        assertEquals(PRESET_TOPICS.map { it.id }.toSet() - setOf("TOP", LATEST, ForYou.ID, MINE_TOPIC), choices.map { it.id }.toSet())
     }
 
     @Test fun tourOnlyExplainsVisibleControls() {
