@@ -17,7 +17,7 @@ struct AdvancedSearchPanel: View {
     var body: some View {
         PanelColumn(room: room) {
             HStack(spacing: 8) {
-                PanelTitle(text: Text("advanced.title"))
+                Text("advanced.title").typo(20, 26, .semibold).foregroundStyle(Color("Ink")).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Button { withAnimation { model.draft = NewsQuery(); word = ""; without = "" } } label: {
                     Text("advanced.clear").typo(15, 22, .medium).foregroundStyle(untouched ? Color("Muted").opacity(0.6) : Color("AccentColor")).touch(8, 12)
@@ -74,7 +74,7 @@ struct AdvancedSearchPanel: View {
 
     private var chosen: String {
         if q.outlets.isEmpty { return NSLocalizedString("advanced.all", comment: "") }
-        return String(format: NSLocalizedString(q.except ? "advanced.except_count" : "advanced.only_count", comment: ""), q.outlets.count)
+        return NewsQuery.counted(q.except ? "advanced.except_count" : "advanced.only_count", q.outlets.count)
     }
 
     /// A word that is still being typed counts too.
@@ -104,7 +104,7 @@ struct AdvancedSearchPanel: View {
             .accessibilityIdentifier(id)
     }
 
-    /// Each word becomes a chip at a space, a comma or Return; words between quotation marks stay together.
+    /// Each word becomes a chip at a comma or Return; words between quotation marks stay together.
     private struct WordField: View {
         let title: LocalizedStringKey
         let id: String
@@ -180,7 +180,7 @@ struct SearchOutletsPanel: View {
         let shown = shown
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                PanelTitle(text: Text("sources.title"))
+                Text("sources.title").typo(20, 26, .semibold).foregroundStyle(Color("Ink")).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 if !shown.isEmpty { AllButton(all: chosen.isSuperset(of: shown)) { on in if on { chosen.formUnion(shown) } else { chosen.subtract(shown) } } }
             }
@@ -205,7 +205,7 @@ struct SearchOutletsPanel: View {
             }
             .scrollDismissesKeyboard(.immediately)
             Button(action: apply) {
-                Text(verbatim: chosen.isEmpty ? NSLocalizedString("advanced.apply_none", comment: "") : String(format: NSLocalizedString("advanced.apply_count", comment: ""), chosen.count))
+                Text(verbatim: chosen.isEmpty ? NSLocalizedString("advanced.apply_none", comment: "") : NewsQuery.counted("advanced.apply_count", chosen.count))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(InkButton())
@@ -292,11 +292,15 @@ struct PanelColumn<Top: View, Content: View, Footer: View>: View {
 }
 
 extension NewsQuery {
+    static func counted(_ key: String, _ n: Int) -> String {
+        String(format: NSLocalizedString(n == 1 ? key + ".one" : key, comment: ""), n)
+    }
+
     /// "Bugün", or the chosen days themselves.
     func name(_ w: When) -> String {
         guard w == .range else { return NSLocalizedString(["search.any", "search.day", "search.three", "search.week"][When.allCases.firstIndex(of: w)!], comment: "") }
         guard when == .range else { return NSLocalizedString("advanced.range", comment: "") }
-        return (min(from, to)..<max(from, to)).formatted(.interval.day().month(.abbreviated))
+        return [min(from, to), max(from, to)].map { $0.formatted(.dateTime.day().month(.abbreviated).year()) }.joined(separator: " – ")
     }
 }
 

@@ -92,7 +92,7 @@ final class HalitTests: XCTestCase {
         XCTAssertEqual(NewsQuery.removing("son dakika", from: "deprem \"son dakika\" Van"), "deprem Van")
         XCTAssertTrue(NewsQuery.ended("deprem,"))
         XCTAssertFalse(NewsQuery.ended("deprem"))
-        XCTAssertFalse(NewsQuery.ended("\"son "), "the quotation is still open")
+        XCTAssertFalse(NewsQuery.ended("\"son,"), "the quotation is still open")
     }
 
     func testReadyAndFiltered() {

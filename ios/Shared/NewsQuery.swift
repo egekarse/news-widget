@@ -37,9 +37,9 @@ struct NewsQuery: Hashable {
 
     private static let quotes = "\"“”„«»"
 
-    /// A typed word is finished: a space or a comma after it, outside quotation marks.
+    /// A typed word is finished: a comma after it, outside quotation marks.
     static func ended(_ text: String) -> Bool {
-        guard let last = text.last, last.isWhitespace || last == "," else { return false }
+        guard text.last == "," else { return false }
         return text.filter { quotes.contains($0) }.count.isMultiple(of: 2)
     }
 
