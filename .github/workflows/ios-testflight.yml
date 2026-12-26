@@ -65,7 +65,7 @@ jobs:
             -c "Add :uploadSymbols bool true" -c "Add :manageAppVersionAndBuildNumber bool false" /tmp/export.plist
           # One of Apple's servers may refuse a new key that the others already know, so the signing is tried again after a while.
           set -o pipefail
-          for try in 1 2; do
+          for try in 1; do
             echo "Try $try"
             if xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath /tmp/export \
               -exportOptionsPlist /tmp/export.plist -allowProvisioningUpdates \

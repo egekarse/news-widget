@@ -10,5 +10,33 @@ grep -ahoE "got status code [0-9]+ to a [A-Z]+ request to URL: [^ ]+|status code
 echo "Requests and answers while signing:"
 grep -ahoE "https://[A-Za-z0-9./_-]+|\"status\" : \"[0-9]+\"|\"code\" : \"[A-Z_.]+\"|status code: [0-9]+|statusCode=[0-9]+|\"resultCode\" : [0-9]+" "$d"/IDEDistributionProvisioning.log \
   | clean | uniq | head -60
-echo "Around the first refusal:"
-grep -ahE -m1 -B45 "\"code\" : \"NOT_AUTHORIZED\"" "$d"/IDEDistributionProvisioning.log | clean | cut -c1-260
+echo "App Groups each App ID is tied to:"
+python3 - "$d"/IDEDistributionProvisioning.log <<'PY'
+import json, re, sys
+text = open(sys.argv[1], errors="replace").read()
+seen = set()
+for m in re.finditer(r"Response payload: (?=\{)", text):
+    try:
+        body = json.JSONDecoder().raw_decode(text, m.end())[0]
+    except ValueError:
+        continue
+    data = body.get("data")
+    if not isinstance(data, dict) or data.get("type") != "bundleIds":
+        continue
+    kinds = {}
+    for item in body.get("included", []):
+        a = item.get("attributes", {})
+        if item.get("type") == "bundleIdCapabilities":
+            rel = item.get("relationships", {})
+            cap = (rel.get("capability", {}).get("data") or {}).get("id", "?")
+            groups = rel.get("appGroups", {}).get("data")
+            kinds[cap] = (a.get("enabled"), None if groups is None else len(groups))
+        elif item.get("type") == "appGroups":
+            kinds["group " + str(a.get("identifier"))] = (a.get("name"),)
+    line = f"{data['attributes'].get('identifier')}: {kinds}"
+    if line not in seen:
+        seen.add(line)
+        print(line)
+PY
+echo "What Xcode wants to mend:"
+grep -ahiE "repairable|missing|doesn.t (support|include|match)|needs? (to|update)" "$d"/IDEDistributionProvisioning.log "$d"/IDEDistribution.standard.log | clean | cut -c1-420 | awk '!seen[substr($0,150)]++' | head -20
