@@ -66,6 +66,11 @@ private fun outletHost(url: String): String = runCatching {
         ?.takeIf { '.' in it && it != "news.google.com" && it.any(Char::isLetter) }.orEmpty()
 }.getOrDefault("")
 
+/** The site a saved feed belongs to: its own host, or the site: of a Google News search feed. */
+internal fun Publisher.siteHost(): String = outletHost(url).ifEmpty {
+    Regex("site:([A-Za-z0-9.-]+)").find(java.net.URLDecoder.decode(url, "UTF-8"))?.groupValues?.get(1)?.lowercase()?.removePrefix("www.").orEmpty()
+}
+
 internal fun Article.outletHost() = outletHost(site).ifEmpty { outletHost(link) }
 
 internal fun Article.outlet(feed: String, home: Region): Outlet {

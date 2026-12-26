@@ -2,6 +2,7 @@ package com.ege.newswidget
 
 import androidx.compose.foundation.selection.selectable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -1325,7 +1326,13 @@ private fun NewsScreen(
                         warmFrom = warm, onScrolled = onScrolled, header = gap,
                         // Kaynaklarım goes further back where the person's sites have feed pages (davranis.md, 10).
                         footer = if (topic.id != MINE_TOPIC) null else { shown ->
-                            OlderStories(shown, s, actions) { page, before -> Feeds.older(Feeds.mineOutlets(), "", page, before) }
+                            OlderStories(shown, s, actions) { page, before ->
+                                // Each own outlet on its own: its feed's older pages, or Google's dated search for its site.
+                                coroutineScope {
+                                    Feeds.mineOutlets().map { p -> async { runCatching { Feeds.older(listOf(p), p.siteHost(), page, before) }.getOrDefault(emptyList()) } }
+                                        .awaitAll().flatten().distinctBy { it.link }
+                                }
+                            }
                         }) { show ->
                         Feeds.forLanguage(s, topic, show)
                     }
@@ -1608,11 +1615,14 @@ private fun FeedView(
                         failed -> R.string.load_failed
                         key.startsWith("search|") -> R.string.search_empty
                         key.startsWith("track|") -> R.string.no_matches
+                        key.startsWith("outlet|") && "|q=" in key -> R.string.outlet_no_match
                         key.startsWith("outlet|") -> R.string.no_outlet_news
                         key.startsWith(ForYou.ID + "|") -> R.string.no_personal
                         else -> R.string.no_news
                     }
-                    Column { header?.invoke(); EmptyFeed(message, R.string.try_again) { force = true; reload++ } }
+                    // A search with no match has nothing to retry.
+                    val retry = failed || message != R.string.outlet_no_match
+                    Column { header?.invoke(); EmptyFeed(message, if (retry) R.string.try_again else null) { force = true; reload++ } }
                 }
                 else -> Column(Modifier.graphicsLayer {
                     translationY = (24.dp.toPx() + 16.sp.toPx()) * maxOf(space, pull.distanceFraction.coerceIn(0f, 1f))
@@ -1739,6 +1749,7 @@ private fun OlderStories(shown: List<Article>, s: AppSettings, actions: ArticleA
     var page by remember { androidx.compose.runtime.mutableIntStateOf(1) }
     var busy by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
+    var none by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
@@ -1752,11 +1763,14 @@ private fun OlderStories(shown: List<Article>, s: AppSettings, actions: ArticleA
                 scope.launch {
                     val seen = (shown + older).map { it.link }.toHashSet()
                     val next = runCatching { load(page + 1, oldest) }.getOrDefault(emptyList()).filter { it.link !in seen }
-                    if (next.isEmpty()) done = true else { older = older + next.sortedByDescending { it.time }; page++ }
+                    if (next.isEmpty()) { done = true; none = true } else { older = older + next.sortedByDescending { it.time }; page++ }
                     busy = false
                 }
             }) { Text(stringResource(R.string.older_stories), color = MaterialTheme.colorScheme.secondary) }
         }
+        if (none) Text(stringResource(R.string.no_older_stories), Modifier.fillMaxWidth().padding(16.dp),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -2125,7 +2139,10 @@ private fun OutletScreen(outlet: Outlet, s: AppSettings, actions: ArticleActions
                     val own = async { outlet.latest().filter { AdvancedSearch.fits(it, words, emptyList(), null, null) } }
                     val site = async {
                         if (outlet.host.isEmpty() || outlet.host == "news.google.com") emptyList()
-                        else runCatching { Feeds.search(outlet.region, "site:${outlet.host} $asked") }.getOrDefault(emptyList()).filter(outlet::matches)
+                        // One more try: Google News sometimes answers a site search empty.
+                        else (1..2).firstNotNullOfOrNull {
+                            runCatching { Feeds.search(outlet.region, "site:${outlet.host} $asked") }.getOrNull()?.filter(outlet::matches)?.ifEmpty { null }
+                        }.orEmpty()
                     }
                     (own.await() + site.await()).distinctBy { it.link }.sortedByDescending { it.time }
                         .map { if (it.source == outlet.name) it else it.copy(source = outlet.name) }
@@ -2488,7 +2505,10 @@ private fun AppSettingsScreen(
                                     FilterChip(
                                         selected = true,
                                         onClick = { edit { it.copy(customOutlets = it.customOutlets - customLine(r, p)) } },
-                                        leadingIcon = { CountryMark(r) },
+                                        leadingIcon = {
+                                            val host = remember(p.url) { p.siteHost() }
+                                            if (host.isNotEmpty()) OutletLogo(Article("", "", p.name, 0, site = "https://$host"), s.showImages, gap = 0.dp)
+                                        },
                                         label = { Text(p.name) },
                                         trailingIcon = { Icon(painterResource(R.drawable.ic_close), null, Modifier.size(16.dp)) },
                                     )
@@ -2663,6 +2683,7 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
     var note by remember { mutableStateOf<String?>(null) }
     val added = stringResource(R.string.outlet_added)
     val none = stringResource(R.string.outlet_not_found)
+    val quiet = stringResource(R.string.outlet_added_quiet)
     var expanded by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { expanded = !expanded }.heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2684,11 +2705,13 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
             busy = true; note = null
             scope.launch {
                 val destination = region
-                val p = Feeds.discover(site, destination)
+                val found = Feeds.find(site, destination)
                 busy = false
-                if (p == null) note = none else {
+                if (found == null) note = none else {
+                    val p = found.publisher
                     onAdd(customLine(destination, p)); site = ""
-                    note = added.format(p.name)
+                    // Said at once when the site has published nothing for two weeks (davranis.md, 11).
+                    note = (if (found.fresh) added else quiet).format(p.name)
                 }
             }
         }) { if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.add)) }

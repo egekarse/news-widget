@@ -491,6 +491,9 @@
     <string name="cancel_subscription">Aboneliğimi iptal et</string>
     <string name="link_expired">Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.</string>
     <string name="outlet_news">%s haberleri</string>
+    <string name="outlet_no_match">Bu kaynakta aramana uyan haber bulamadık.</string>
+    <string name="outlet_added_quiet">%1$s eklendi, ancak bu site son iki haftada yeni haber yayımlamamış.</string>
+    <string name="no_older_stories">Daha eski haber bulamadık.</string>
     <string name="no_outlet_news">Bu kaynaktan gösterilecek yeni haber yok.</string>
     <string name="edit_categories">Kategorileri düzenle</string>
     <string name="edit_sources">Kaynakları düzenle</string>

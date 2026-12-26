@@ -16,15 +16,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun EmptyFeed(message: Int, action: Int, onClick: () -> Unit) {
+internal fun EmptyFeed(message: Int, action: Int?, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Text(stringResource(message), style = MaterialTheme.typography.bodyLarge,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Spacer(Modifier.height(16.dp))
-        FilledTonalButton(onClick = onClick) { Text(stringResource(action)) }
+        if (action != null) {
+            Spacer(Modifier.height(16.dp))
+            FilledTonalButton(onClick = onClick) { Text(stringResource(action)) }
+        }
     }
 }
 

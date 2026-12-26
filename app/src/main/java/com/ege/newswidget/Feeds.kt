@@ -31,13 +31,18 @@ object Feeds {
      * Finds a news feed for a website the user typed: the feed the site itself points to, a usual
      * feed address, or else Google News for that site. Returns null if nothing has stories.
      */
-    suspend fun discover(input: String, r: Region): Publisher? = withContext(Dispatchers.IO) {
+    /** A found feed, and whether it has a story from the last two weeks (VG247's own feed stopped in June). */
+    data class Found(val publisher: Publisher, val fresh: Boolean)
+
+    suspend fun discover(input: String, r: Region): Publisher? = find(input, r)?.publisher
+
+    suspend fun find(input: String, r: Region): Found? = withContext(Dispatchers.IO) {
         val host = input.trim().lowercase()
             .removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore('?')
             .removePrefix("www.")
         if (!host.contains('.') || host.any { it.isWhitespace() || it == '@' }) return@withContext null
         // An outlet the app already knows keeps its checked feed (GameSpot turns the usual addresses away).
-        known(host)?.let { return@withContext it }
+        known(host)?.let { return@withContext Found(it, true) }
         var name = host
         val found = mutableListOf<String>()
         for (base in listOf("https://$host", "https://www.$host")) {
@@ -61,10 +66,10 @@ object Feeds {
             if (stories.isEmpty()) continue
             val newest = stories.maxOf { it.time }
             if (newest != 0L && newest < now - 14 * 24 * 3600_000L) { stale = stale ?: Publisher(name, u); continue }
-            return@withContext Publisher(name, u)
+            return@withContext Found(Publisher(name, u), true)
         }
         val g = "https://news.google.com/rss/search?q=" + URLEncoder.encode("site:$host when:7d", "UTF-8") + "&" + loc(r)
-        if (runCatching { parse(get(g), google = true).isNotEmpty() }.getOrDefault(false)) Publisher(name, g) else stale
+        if (runCatching { parse(get(g), google = true).isNotEmpty() }.getOrDefault(false)) Found(Publisher(name, g), true) else stale?.let { Found(it, false) }
     }
 
     /** The app's own outlet for a site, from every list, when the person types its address. */

@@ -98,6 +98,56 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
   done
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[halit2\]'; then   # fixes asked after the first look: logos, empty search, quiet feeds, older stories
+  adb shell cmd uimode night no
+  prefs() {
+    adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb
+    for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py read app.pb > /dev/null && break; sleep 3; done
+    python3 scripts/prefs.py write app.pb "$1"; adb push app.pb /data/local/tmp/app.pb >/dev/null
+    adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
+  }
+  texts() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml | python3 -c "
+import sys, xml.etree.ElementTree as ET
+for n in ET.fromstring(sys.stdin.read()).iter('node'):
+    t = n.get('text') or ''
+    if t.strip(): print(t)"; }
+  end() { for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1900 540 300 150; done; sleep 2; }
+  older() {   # $1 name: press the button at the end of the list, then list the ages shown after it
+    end; texts > shots/halit2-$1-once.txt
+    if tap_text "Daha eski haberler"; then sleep 20; end; end; texts > shots/halit2-$1-sonra.txt; shot halit2-$1-eski
+    else echo "no button" > shots/halit2-$1-sonra.txt; fi
+  }
+  go() { start "$@"; sleep 10; tap_text "Daha sonra" >/dev/null 2>&1 && sleep 2; }
+  setup; adb shell run-as $PKG rm -f no_backup/store-demo
+  prefs "$(python3 -c "import json; print(json.dumps({'custom_outlets': 'TURKIYE\tGame Rant\thttps://gamerant.com/feed/\nTURKIYE\tGameSpot\thttps://www.gamespot.com/feeds/mashup/'}))")"
+  go --es screen settings; tap_text "Kaynaklar"; sleep 3
+  tap_text "Kaynak ekle"; sleep 2; tap_text "Web sitesi.*"; sleep 1; adb shell input text "vg247.com"; sleep 1
+  adb shell input keyevent 111; sleep 1; tap_text "Ekle"; sleep 30; shot halit2-ekle-vg247; texts > shots/halit2-ekle-vg247.txt
+  # Game Rant's page: search a word from its first listed story, then a word that is in none.
+  go --es screen search; sleep 2; adb shell input text "Game"; sleep 2; adb shell input keyevent 111; sleep 1
+  tap_text "Game Rant"; sleep 15; texts > shots/halit2-outlet.txt
+  WORD=$(python3 - shots/halit2-outlet.txt <<'PY'
+import re, sys
+lines = [l for l in open(sys.argv[1]).read().splitlines() if len(l) > 25 and 'Game Rant' not in l]
+words = [w for w in re.findall(r"[A-Za-z]{6,}", lines[0] if lines else "") if w.lower() not in {"gamers", "players", "season", "official"}]
+print(max(words, key=len) if words else "Review")
+PY
+)
+  echo "$WORD" > shots/halit2-kelime.txt
+  tap_text "Game Rant içinde ara"; sleep 1; adb shell input text "$WORD"; adb shell input keyevent 66; sleep 20
+  adb shell input keyevent 111; sleep 1; shot halit2-outlet-ara; texts > shots/halit2-outlet-ara.txt
+  tap_text "Temizle|Clear.*" >/dev/null 2>&1; adb shell input keyevent 4; sleep 2
+  go --es screen search; sleep 2; adb shell input text "Game"; sleep 2; adb shell input keyevent 111; sleep 1
+  tap_text "Game Rant"; sleep 15
+  tap_text "Game Rant içinde ara"; sleep 1; adb shell input text "zqxwvj"; adb shell input keyevent 66; sleep 20
+  adb shell input keyevent 111; sleep 1; shot halit2-outlet-yok; texts > shots/halit2-outlet-yok.txt
+  go --es screen search; sleep 2; adb shell input text "Game"; sleep 2; adb shell input keyevent 111; sleep 1
+  tap_text "Game Rant"; sleep 15; older outlet
+  go; tap_text "Menü"; sleep 2; tap_text "Kaynaklarım"; sleep 20; older mine
+  go --es screen settings; tap_text "Kaynaklar"; sleep 3; shot halit2-kaynaklar
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/halit2-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[halit\]'; then   # the Halit package's new screens, light
   adb shell cmd uimode night no
   prefs() {   # json: write into the app's settings
