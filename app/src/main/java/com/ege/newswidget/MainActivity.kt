@@ -2256,7 +2256,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
             }
         },
     ) { padding ->
-        if (filtering) AdvancedSearchSheet(s, filter, { filtering = false }) { f -> filter = f; filtering = false }
+        if (filtering) AdvancedSearchSheet(s, filter, window, { filtering = false }) { f, w -> filter = f; window = w; filtering = false }
         val searching = submitted.isNotBlank() || filter.active
         // Scrolling the list or tapping beside it closes the keyboard (Halit).
         val hideKeyboard = remember(keyboard, focusManager) {
@@ -2278,7 +2278,8 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(listOf("" to R.string.any_time, "1d" to R.string.past_day, "7d" to R.string.past_week)) { (w, label) ->
+                // The same choices as the advanced search sheet's dates.
+                items(listOf("" to R.string.adv_any, "1d" to R.string.adv_today, "3d" to R.string.adv_3d, "7d" to R.string.adv_7d)) { (w, label) ->
                     FilterChip(selected = !range && w == window, onClick = { window = w; filter = filter.copy(from = null, to = null) },
                         label = { Text(stringResource(label)) })
                 }

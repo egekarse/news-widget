@@ -43,4 +43,11 @@ class HalitPackageTest {
         assertFalse(AdvancedSearch.fits(a, listOf("izmir"), listOf("körfez"), null, null))
         assertFalse(AdvancedSearch.fits(a, emptyList(), emptyList(), day + 2 * 86_400_000L, null))
     }
+
+    @Test fun wordsBecomeChipsOnce() {
+        assertEquals("deprem Van", AdvancedSearch.add("deprem", "Van"))
+        assertEquals("deprem Van", AdvancedSearch.add("deprem Van", "DEPREM"))
+        assertEquals("deprem \"İzmir Körfezi\"", AdvancedSearch.add("deprem", "\"İzmir Körfezi\""))
+        assertEquals("", AdvancedSearch.add("", "  "))
+    }
 }

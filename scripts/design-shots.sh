@@ -4,9 +4,10 @@
 PKG=com.ege.newswidget
 mkdir -p shots
 tap_text() {
-  python3 - "$1" <<'PY'
+  python3 - "$1" "${2:-1}" <<'PY'
 import re, subprocess, sys, time, xml.etree.ElementTree as ET
 label = re.compile(sys.argv[1], re.IGNORECASE)
+want, seen = int(sys.argv[2]), 0   # tap the want-th match
 # Parse actual XML: a headline can contain '>' and some nodes have no text attribute.
 for attempt in range(3):
     if attempt:
@@ -29,6 +30,9 @@ for attempt in range(3):
             continue
         x1, y1, x2, y2 = map(int, box.groups())
         if x2 <= x1 or y2 <= y1:
+            continue
+        seen += 1
+        if seen < want:
             continue
         subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)],
                        check=True, timeout=10)
@@ -96,6 +100,27 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
     sleep 4
     adb shell input keyevent 3; sleep 45; shot "widget-$m"
   done
+  ls -la shots; exit 0
+fi
+if git log -1 --pretty=%B | grep -q '\[sheet\]'; then   # the advanced search sheet in Ege's layout: empty, filled, sources; light, dark, narrow
+  sheet() {   # $1 name suffix
+    start --es screen search; sleep 2; adb shell input keyevent 111; sleep 1
+    tap_text "Gelişmiş arama"; sleep 2; shot "sheet-bos-$1"
+    tap_text "Kelime ekle"; sleep 1; adb shell input text "deprem"; adb shell input keyevent 66; sleep 1
+    adb shell input text "Van,"; sleep 1; shot "sheet-klavye-$1"
+    tap_text "Kelime ekle" 2; sleep 1; adb shell input text "magazin"; adb shell input keyevent 66; sleep 1
+    adb shell input keyevent 111; sleep 1
+    tap_text "Kaynaklar"; sleep 2
+    for o in "Anadolu Ajansı" "BBC News Türkçe" "Bloomberg HT"; do tap_text "$o"; sleep 1; done
+    shot "sheet-kaynak-$1"
+    tap_text "3 kaynağı uygula"; sleep 2
+    tap_text "Son 7 gün"; sleep 1; shot "sheet-dolu-$1"
+    tap_text "Ara"; sleep 15; shot "sheet-sonuc-$1"
+  }
+  adb shell cmd uimode night no; setup; sheet acik
+  adb shell cmd uimode night yes; setup; sheet koyu
+  adb shell cmd uimode night no; adb shell wm density 540; sleep 3; setup; sheet dar; adb shell wm density reset
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/sheet-crash.txt
   ls -la shots; exit 0
 fi
 if git log -1 --pretty=%B | grep -q '\[halit2\]'; then   # fixes asked after the first look: logos, empty search, quiet feeds, older stories

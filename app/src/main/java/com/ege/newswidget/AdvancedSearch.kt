@@ -1,6 +1,21 @@
 package com.ege.newswidget
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,18 +36,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
@@ -86,6 +94,9 @@ internal object AdvancedSearch {
 
     private fun norm(t: String) = outletQuery(t)
 
+    /** The words with the newly typed ones added, each once. */
+    fun add(words: String, typed: String): String = (terms(words) + terms(typed)).distinctBy { norm(it) }.joinToString(" ")
+
     /** Whether a story fits the filter's words and dates (for feeds that Google doesn't search). */
     fun fits(a: Article, words: List<String>, out: List<String>, from: Long?, to: Long?): Boolean {
         val text = norm(a.title + " " + a.summary)
@@ -128,7 +139,7 @@ internal object AdvancedSearch {
         val chosen = all.filter { it.name in f.outlets }
         val sites = chosen.mapNotNull(::site).distinct()
         val q = query(words, out, sites, f.except, window, f.from, f.to)
-        val since = f.from ?: when (window) { "1d" -> System.currentTimeMillis() - 24 * 3600_000L; "7d" -> System.currentTimeMillis() - 7 * 24 * 3600_000L; else -> null }
+        val since = f.from ?: when (window) { "1d" -> 1; "3d" -> 3; "7d" -> 7; else -> null }?.let { System.currentTimeMillis() - it * 24 * 3600_000L }
         coroutineScope {
             val google = s.contentLanguage.editions.map { r -> async { runCatching { Feeds.search(r, q) }.getOrDefault(emptyList()) } }
             val direct = ((if (f.except) emptyList() else chosen.filter { site(it) == null || !it.url.startsWith("https://news.google.com/") }) +
@@ -161,66 +172,129 @@ internal fun AdvancedSearchButton(filter: SearchFilter, onClick: () -> Unit) {
     }
 }
 
-/** The sheet the button opens (davranis.md, 7). */
+/** The sheet the button opens (davranis.md, 7; Ege's layout of Dec 26). [window] is the Ara page's time choice. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun AdvancedSearchSheet(s: AppSettings, start: SearchFilter, onDismiss: () -> Unit, onApply: (SearchFilter) -> Unit) {
+internal fun AdvancedSearchSheet(s: AppSettings, start: SearchFilter, window: String, onDismiss: () -> Unit,
+                                 onApply: (SearchFilter, String) -> Unit) {
     var f by rememberSaveable(stateSaver = SearchFilterSaver) { mutableStateOf(start) }
+    var w by rememberSaveable { mutableStateOf(window) }
+    var include by rememberSaveable { mutableStateOf("") }
+    var exclude by rememberSaveable { mutableStateOf("") }
     var choosing by rememberSaveable { mutableStateOf(false) }
     var dates by rememberSaveable { mutableStateOf(false) }
-    val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
+    val range = f.from != null || f.to != null
+    val set = f.active || w.isNotEmpty() || include.isNotBlank() || exclude.isNotBlank()
+    // A word still being typed counts when Ara is pressed.
+    fun done() = f.copy(include = AdvancedSearch.add(f.include, include), exclude = AdvancedSearch.add(f.exclude, exclude))
     AppSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding()) {
-            Text(stringResource(R.string.advanced_search), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.heightIn(min = 16.dp))
-            OutlinedTextField(f.include, { f = f.copy(include = it) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(stringResource(R.string.adv_include)) }, placeholder = { Text(stringResource(R.string.adv_include_hint)) })
-            Spacer(Modifier.heightIn(min = 10.dp))
-            OutlinedTextField(f.exclude, { f = f.copy(exclude = it) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(stringResource(R.string.adv_exclude)) }, placeholder = { Text(stringResource(R.string.adv_exclude_hint)) })
-            Spacer(Modifier.heightIn(min = 18.dp))
-            Text(stringResource(R.string.adv_outlets), style = type.groupTitle, color = colors.onSurfaceVariant)
-            Spacer(Modifier.heightIn(min = 8.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                listOf(false to R.string.adv_only, true to R.string.adv_except).forEachIndexed { i, (except, label) ->
-                    SegmentedButton(selected = f.except == except, onClick = { f = f.copy(except = except) },
-                        shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(stringResource(label)) }
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.advanced_search), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold))
+                TextButton(enabled = set, onClick = { f = SearchFilter(); w = ""; include = ""; exclude = "" }) {
+                    Text(stringResource(R.string.adv_clear), fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                        color = if (set) colors.secondary else colors.outline.copy(alpha = 0.7f))
                 }
             }
-            if (f.outlets.isNotEmpty()) FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                f.outlets.forEach { name ->
-                    InputChip(selected = true, onClick = { f = f.copy(outlets = f.outlets - name) }, label = { Text(name) },
-                        trailingIcon = { Icon(painterResource(R.drawable.ic_close), null, Modifier.size(16.dp)) })
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                Spacer(Modifier.height(14.dp))
+                Column(Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(20.dp)).padding(horizontal = 16.dp)) {
+                    WordField(R.string.adv_include, f.include, include, { include = it }) { all, typed -> f = f.copy(include = all); include = typed }
+                    HorizontalDivider(color = colors.outlineVariant)
+                    WordField(R.string.adv_exclude, f.exclude, exclude, { exclude = it }) { all, typed -> f = f.copy(exclude = all); exclude = typed }
                 }
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainer)
+                    .clickable { choosing = true }.heightIn(min = 60.dp).padding(start = 16.dp, end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.adv_outlets), Modifier.weight(1f), fontSize = 16.sp, color = colors.onSurface)
+                    val n = f.outlets.size
+                    Text(when {
+                        n == 0 -> stringResource(R.string.adv_all)
+                        f.except -> pluralStringResource(R.plurals.adv_except_n, n, n)
+                        else -> pluralStringResource(R.plurals.adv_only_n, n, n)
+                    }, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = if (n == 0) colors.onSurfaceVariant else colors.secondary)
+                    Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.padding(start = 4.dp).size(18.dp), tint = colors.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(20.dp))
+                Text(stringResource(R.string.adv_date), Modifier.padding(start = 4.dp), fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                    color = colors.onSurfaceVariant)
+                FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("" to R.string.adv_any, "1d" to R.string.adv_today, "3d" to R.string.adv_3d, "7d" to R.string.adv_7d).forEach { (v, label) ->
+                        SheetChip(stringResource(label), !range && w == v) { w = v; f = f.copy(from = null, to = null) }
+                    }
+                    SheetChip(if (range) rangeLabel(f.from, f.to) else stringResource(R.string.adv_range), range) { dates = true }
+                }
+                Spacer(Modifier.height(24.dp))
             }
-            TextButton(onClick = { choosing = true }) { Text(stringResource(R.string.adv_choose_outlets), color = colors.secondary) }
-            Spacer(Modifier.heightIn(min = 8.dp))
-            Text(stringResource(R.string.adv_date), style = type.groupTitle, color = colors.onSurfaceVariant)
-            val range = f.from != null || f.to != null
-            FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = range, onClick = { dates = true }, label = {
-                    Text(if (range) rangeLabel(f.from, f.to) else stringResource(R.string.adv_range))
-                })
-                if (range) TextButton(onClick = { f = f.copy(from = null, to = null) }) { Text(stringResource(R.string.adv_clear)) }
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { f = SearchFilter() }) { Text(stringResource(R.string.adv_clear)) }
-                Spacer(Modifier.weight(1f))
-                Button(onClick = { onApply(f) }) { Text(stringResource(R.string.adv_apply)) }
+            Button(onClick = { onApply(done(), if (range) "" else w) },
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp).height(52.dp),
+                shape = RoundedCornerShape(26.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.background)) {
+                Text(stringResource(R.string.adv_search), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
-    if (choosing) OutletChooser(s, f.outlets, { choosing = false }) { f = f.copy(outlets = it); choosing = false }
+    if (choosing) OutletChooser(s, f.outlets, f.except, { choosing = false }) { list, except -> f = f.copy(outlets = list, except = except); choosing = false }
     if (dates) {
         val state = rememberDateRangePickerState(initialSelectedStartDateMillis = f.from, initialSelectedEndDateMillis = f.to)
         DatePickerDialog(onDismissRequest = { dates = false }, confirmButton = {
             TextButton(onClick = {
-                f = f.copy(from = state.selectedStartDateMillis, to = state.selectedEndDateMillis ?: state.selectedStartDateMillis)
+                if (state.selectedStartDateMillis != null) {
+                    f = f.copy(from = state.selectedStartDateMillis, to = state.selectedEndDateMillis ?: state.selectedStartDateMillis)
+                }
                 dates = false
             }) { Text(stringResource(R.string.adv_apply)) }
         }, dismissButton = { TextButton(onClick = { dates = false }) { Text(stringResource(R.string.cancel)) } }) {
             DateRangePicker(state, Modifier.heightIn(max = 520.dp), title = { Text(stringResource(R.string.adv_range), Modifier.padding(start = 24.dp, top = 16.dp)) })
+        }
+    }
+}
+
+/** A chip of the sheet: 40 dp, the card colour, Kil when chosen (Ege's layout). */
+@Composable
+private fun SheetChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
+        .background(if (selected) colors.secondaryContainer else colors.surfaceContainer)
+        .selectable(selected, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
+        .padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (selected) colors.onSecondaryContainer else colors.onSurface)
+    }
+}
+
+/** Include or exclude: the words as chips with an x, then the box for the next word. Enter or a comma makes a chip. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WordField(title: Int, words: String, typed: String, onTyped: (String) -> Unit, onChange: (String, String) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val list = AdvancedSearch.terms(words)
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+        Text(stringResource(title), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = colors.onSurfaceVariant)
+        FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            list.forEach { word ->
+                val remove = stringResource(R.string.adv_remove_word, word.trim('"'))
+                Row(Modifier.heightIn(min = 36.dp).clip(RoundedCornerShape(18.dp)).background(colors.secondaryContainer)
+                    .clickable(onClickLabel = remove) { onChange(list.filter { it != word }.joinToString(" "), typed) }
+                    .padding(start = 14.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(word.trim('"'), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = colors.onSecondaryContainer)
+                    Icon(painterResource(R.drawable.ic_close), null, Modifier.padding(start = 6.dp).size(14.dp), tint = colors.onSecondaryContainer)
+                }
+            }
+            androidx.compose.foundation.text.BasicTextField(typed, { v ->
+                if (',' in v) onChange(AdvancedSearch.add(words, v.replace(',', ' ')), "") else onTyped(v.take(80))
+            }, Modifier.widthIn(min = 120.dp).heightIn(min = 36.dp).wrapContentHeight(Alignment.CenterVertically),
+                singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, color = colors.onSurface),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.secondary),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { onChange(AdvancedSearch.add(words, typed), "") }),
+                decorationBox = { field ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (typed.isEmpty()) Text(stringResource(R.string.adv_add_word), fontSize = if (list.isEmpty()) 16.sp else 15.sp, color = colors.outline)
+                        field()
+                    }
+                })
         }
     }
 }
@@ -231,45 +305,81 @@ internal fun rangeLabel(from: Long?, to: Long?): String {
     return listOfNotNull(from, to).distinct().joinToString(" – ") { fmt.format(java.util.Date(it)) }
 }
 
-/** Every outlet in the app and the person's own, with a search box and Select all / Clear all. */
+/** Every outlet in the app and the person's own: only these or all but these, a search box, Select all, round marks. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun OutletChooser(s: AppSettings, start: List<String>, onDismiss: () -> Unit, onDone: (List<String>) -> Unit) {
+private fun OutletChooser(s: AppSettings, start: List<String>, startExcept: Boolean, onDismiss: () -> Unit,
+                          onDone: (List<String>, Boolean) -> Unit) {
     val all = remember(s.contentLanguage, s.customOutlets) {
         (Feeds.mineOutlets() + s.contentLanguage.editions.flatMap { outletDirectory(it, Feeds.custom) }).distinctBy { it.name }
             .sortedBy { outletQuery(it.name) }
     }
+    // The ones chosen when the page opened come first.
+    val order = remember(all) { all.sortedBy { it.name !in start } }
     var picked by rememberSaveable { mutableStateOf(start.joinToString("\n")) }
+    var except by rememberSaveable { mutableStateOf(startExcept) }
     val chosen = picked.split('\n').filter(String::isNotBlank).toSet()
     var find by rememberSaveable { mutableStateOf("") }
-    val shown = all.filter { find.isBlank() || outletQuery(find) in outletQuery(it.name) }
+    val shown = order.filter { find.isBlank() || outletQuery(find) in outletQuery(it.name) }
+    val colors = MaterialTheme.colorScheme
     AppSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).navigationBarsPadding()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.adv_choose_outlets), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.adv_outlets), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold))
                 val allOn = shown.isNotEmpty() && shown.all { it.name in chosen }
                 TextButton(onClick = {
                     picked = (if (allOn) chosen - shown.map { it.name }.toSet() else chosen + shown.map { it.name }).joinToString("\n")
-                }) { Text(stringResource(if (allOn) R.string.clear_all else R.string.select_all), color = MaterialTheme.colorScheme.secondary) }
+                }) { Text(stringResource(if (allOn) R.string.clear_all else R.string.select_all), fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.secondary) }
             }
-            OutlinedTextField(find, { find = it }, Modifier.fillMaxWidth(), singleLine = true,
-                leadingIcon = { Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp)) },
-                placeholder = { Text(stringResource(R.string.source_search)) })
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                items(shown, key = { it.name }) { p ->
-                    val on = p.name in chosen
-                    Row(Modifier.fillMaxWidth().clickable {
-                        picked = (if (on) chosen - p.name else chosen + p.name).joinToString("\n")
-                    }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = on, onCheckedChange = null)
-                        Spacer(Modifier.width(12.dp))
-                        Text(p.name, style = type().settingRow)
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().height(44.dp)
+                .background(colors.surfaceContainer, RoundedCornerShape(22.dp)).padding(3.dp).selectableGroup()) {
+                listOf(false to R.string.adv_only, true to R.string.adv_except).forEach { (v, label) ->
+                    val on = except == v
+                    Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(19.dp))
+                        .background(if (on) colors.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
+                        .selectable(on, role = androidx.compose.ui.semantics.Role.RadioButton) { except = v }, contentAlignment = Alignment.Center) {
+                        Text(stringResource(label), fontSize = 14.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (on) colors.onSecondaryContainer else colors.onSurface)
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                Spacer(Modifier.weight(1f))
-                Button(onClick = { onDone(all.map { it.name }.filter { it in chosen }) }) { Text(stringResource(R.string.adv_apply)) }
+            Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(46.dp).background(colors.surfaceContainer, RoundedCornerShape(23.dp))
+                .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+                Spacer(Modifier.width(10.dp))
+                androidx.compose.foundation.text.BasicTextField(find, { find = it }, Modifier.weight(1f), singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, color = colors.onSurface),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.secondary),
+                    decorationBox = { field ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (find.isEmpty()) Text(stringResource(R.string.source_search), fontSize = 15.sp, color = colors.onSurfaceVariant)
+                            field()
+                        }
+                    })
+            }
+            LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth().padding(top = 6.dp)) {
+                items(shown, key = { it.name }) { p ->
+                    val on = p.name in chosen
+                    Column {
+                        Row(Modifier.fillMaxWidth().selectable(on, role = androidx.compose.ui.semantics.Role.Checkbox) {
+                            picked = (if (on) chosen - p.name else chosen + p.name).joinToString("\n")
+                        }.heightIn(min = 52.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(p.name, Modifier.weight(1f), fontSize = 16.sp, color = colors.onSurface)
+                            if (on) Box(Modifier.size(24.dp).background(colors.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+                                Icon(painterResource(R.drawable.ic_check), null, Modifier.size(14.dp), tint = colors.onSecondaryContainer)
+                            } else Box(Modifier.size(24.dp).border(1.6.dp, colors.outline, CircleShape))
+                        }
+                        HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = colors.outlineVariant.copy(alpha = 0.6f))
+                    }
+                }
+            }
+            val n = chosen.size
+            Button(onClick = { onDone(all.map { it.name }.filter { it in chosen }, except) },
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp).height(52.dp),
+                shape = RoundedCornerShape(26.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.background)) {
+                Text(if (n == 0) stringResource(R.string.adv_all_sources) else pluralStringResource(R.plurals.adv_apply_n, n, n),
+                    fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
