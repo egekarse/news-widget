@@ -101,6 +101,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.aegeanworks.gozet
             CFBundleURLSchemes: [gozet]
+          # Google's sign-in page comes back through this one.
+          - CFBundleURLName: com.google.signin
+            CFBundleURLSchemes: [com.googleusercontent.apps.60260775416-2a8s7cshj9m4gm3eh60i1frsrj2rs8qd]
   GozetWidget:
     type: app-extension
     platform: iOS

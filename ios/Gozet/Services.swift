@@ -15,15 +15,20 @@ enum Services {
         var client: String? = nil
     }
 
-    // From the GoogleService-Info.plist of each project, once com.aegeanworks.gozet is added there (docs/IOS.md).
-    static let accounts: Project? = nil
-    static let gemini: Project? = nil
+    // From the GoogleService-Info.plist of each project (docs/IOS.md).
+    static let accounts: Project? = Project(
+        app: "1:60260775416:ios:22cdfb792ed4337a6a920d", sender: "60260775416",
+        project: "pulse-9353c", key: "AIzaSyDp_dhGp0pF-WgdNjVP_43wW0jThOhvc4A",
+        client: "60260775416-2a8s7cshj9m4gm3eh60i1frsrj2rs8qd.apps.googleusercontent.com")
+    static let gemini: Project? = Project(
+        app: "1:781777314023:ios:d77d7c6a10376e08b68242", sender: "781777314023",
+        project: "gozet-ai", key: "AIzaSyAu2BPh9eG5LbdIn0QNtzMmc9-fua3cADM")
 
     private static let geminiName = "gozet-ai"
     private static let lock = NSLock()
     nonisolated(unsafe) private static var started = false
 
-    /// Both apps, or nil while the projects don't know the iPhone app yet.
+    /// Both apps, or nil in the simulator.
     static func start() -> (accounts: FirebaseApp, gemini: FirebaseApp)? {
         guard let accounts, let gemini else { return nil }
         #if targetEnvironment(simulator)

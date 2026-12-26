@@ -64,6 +64,11 @@ jobs:
           echo TEST_RUNNER_REPLAY_DIR=/tmp/replay >> "$GITHUB_ENV"
       - name: Unit tests
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetTests
+      # [archive]: the App Store build as ios-testflight.yml makes it, for a real iPhone. No secrets, nothing is uploaded.
+      - name: App Store archive
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(github.event.head_commit.message, '[archive]') && matrix.os == 'macos-26' }}
+        timeout-minutes: 40
+        run: bash tools/archive.sh /tmp/Gozet.xcarchive "$GITHUB_RUN_NUMBER"
       - name: Screenshots
         env:
           SETS: ${{ contains(github.event.head_commit.message, '[store]') && 'store' || contains(github.event.head_commit.message, '[ortak]') && 'ortak' || contains(github.event.head_commit.message, '[ozet]') && 'ozet' || contains(github.event.head_commit.message, '[hesap]') && 'hesap' || contains(github.event.head_commit.message, '[full]') && 'main dark extra' || 'main' }}

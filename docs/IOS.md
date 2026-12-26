@@ -192,7 +192,7 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 ## Yapay zekâ özetleri ve Firebase
 
 - Kod `AiSummary.swift`, `SummaryText.swift` ve `Services.swift` içinde. Android'in `AiSummary.kt`, `LocalSummary.kt`, `SharedSummaries.kt` ve `Editorial.kt` dosyalarının karşılığıdır: aynı model, aynı istem, aynı sınırlar, aynı ortak özet adresi. İki telefon birbirinin özetini okur.
-- İki Firebase projesi iPhone uygulamasını tanıyana kadar `Services.swift` içindeki değerler boştur. O zaman Gemini'ye hiç gidilmez ve haberin kendi cümleleri gösterilir. Değerler `GoogleService-Info.plist` dosyalarından gelir, Android'deki gibi herkese açık bağlantı bilgileridir.
+- Simülatörde Gemini'ye hiç gidilmez ve haberin kendi cümleleri gösterilir. `Services.swift` içindeki değerler iki Firebase projesinin `GoogleService-Info.plist` dosyalarından gelir, Android'deki gibi herkese açık bağlantı bilgileridir.
 - App Check, App Attest kullanır. Simülatörde çalışmaz, bu yüzden simülatörde Firebase başlatılmaz ve testler uydurma bir servisle yapılır. Gerçek özet ilk kez TestFlight'ta denenir.
 - Firebase'in kullanım verisi toplaması ve uygulama temsilcisine karışması `Info.plist` içinde kapalıdır.
 
@@ -204,7 +204,7 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 - **Apple ile giren biri Android'de:** Android'de Apple düğmesi yok. iPhone'daki hesap sayfasında "Android'de giriş için şifre belirle" satırı hesabın adresine Firebase'in şifre bağlantısını gönderir. Android'de o adres ve şifreyle girilir. Gizli iletim adresinde de çalışır, yeter ki `noreply@pulse-9353c.firebaseapp.com` Apple'ın e-posta iletim listesinde olsun.
 - **Aynı e-posta, iki yol:** Bir adresin tek hesabı vardır. Android'de Google ile açılmış bir hesaba iPhone'da aynı adresle Apple üzerinden girilmek istenirse Firebase reddedebilir, ekranda ilk giriş yolunu kullanması yazar.
 - `hosting/auth/.well-known/apple-app-site-association` Ege'nin Team ID'si ile hazır. `hosting/` içinde `firebase deploy --only hosting:auth` ile, Ege'nin onayıyla yayına alınır. O zamana kadar e-postadaki bağlantı kopyalanıp yapıştırılır.
-- Google ile giriş için `Services.swift` içine istemci kimliği, `project.yml` içindeki `CFBundleURLSchemes` listesine de tersi eklenir (ikisi de `GoogleService-Info.plist` içinde: `CLIENT_ID`, `REVERSED_CLIENT_ID`).
+- Google ile giriş, `Services.swift` içindeki istemci kimliğini ve `project.yml` içindeki `CFBundleURLSchemes` listesinde onun tersini kullanır (`GoogleService-Info.plist`: `CLIENT_ID`, `REVERSED_CLIENT_ID`).
 
 ## iPhone'a özgü sınırlar
 
