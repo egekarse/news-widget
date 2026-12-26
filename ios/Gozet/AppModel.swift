@@ -161,10 +161,6 @@ final class AppModel: ObservableObject {
                 section = Topic.mine
             }
             if args.contains("-english") { s.language = .en }
-            if args.contains("-filters") {
-                search.words = "deprem İzmir"; search.without = "magazin"; search.when = .range
-                search.outlets = ["Anadolu Ajansı", "NTV", "BBC Türkçe"]
-            }
             if args.contains("-impersonal") { s.personalize = false; s.followed = [] }
             if args.contains("-follow") { sheet = .follow(nil) }
             // The drawing's sections in its order, then all the others and a word.
@@ -199,6 +195,12 @@ final class AppModel: ObservableObject {
         #endif
         settings = s
         Feeds.use(s)
+        #if DEBUG
+        if args.contains("-filters") {
+            search.words = "deprem İzmir"; search.without = "magazin"; search.when = .range
+            search.outlets = ["Anadolu Ajansı", "NTV", "BBC Türkçe"]
+        }
+        #endif
         LocalFiles.removeDaily()
     }
 
