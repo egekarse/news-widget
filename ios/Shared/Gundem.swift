@@ -9,6 +9,13 @@ enum Gundem {
         #"nereli|evli mi|yeni bölüm|fragman|reyting|ne demek|anlamı ne|tarifi|puan durumu|başvuru şart|açıklandı mı|maç özeti|"# +
         #"hangi gün|tatil mi|güncel liste|borsa güne|döviz fiyatları|altın fiyatları|döviz kurları|bugün hava nasıl|izle\b|bedava)"#,
         ignoreCase: true)
+    /// The same in English: service pieces, shopping and puzzles.
+    private static let englishFiller = Rx(
+        #"\bhow to (?:watch|stream|get|buy)\b|\bwhere to (?:watch|buy)\b|\blive stream\b|\bwhat time (?:is|does)\b|\bhoroscopes?\b|"# +
+        #"\bwordle\b|\bnyt (?:connections|strands|mini)\b|\bconnections hints?\b|\bcrosswords?\b|\bquiz\b|\bpowerball\b|\bmega millions\b|"# +
+        #"\b(?:promo|coupon|discount) codes?\b|\bcoupons?\b|\bbest .{0,40}\bdeals?\b|\b(?:prime day|black friday|cyber monday)\b|\bdeals? of the (?:day|week)\b|"# +
+        #"\bgift (?:guide|ideas)\b|\bon sale\b.{0,20}\$|\b\d+% off\b|\bphotos of the (?:day|week)\b|\bsponsored\b|\bnewsletter\b|\bpodcast:"#,
+        ignoreCase: true)
     private static let question = Rx(#"\b(mi|mı|mu|mü|nedir|kimdir|nerede|kaç)\b[^.!]*\?\s*$"#, ignoreCase: true)
     private static let seoTail = Rx(#"son dakika\W*$|\|\|"#, ignoreCase: true)
 
@@ -21,7 +28,7 @@ enum Gundem {
         }
         let shouting = letters > 14 && Double(upper) > Double(letters) * 0.6
         if AlertPriority.overridesFiller(title) { return false }
-        return shouting || filler.matches(title) || question.matches(title) || seoTail.matches(title)
+        return shouting || filler.matches(title) || englishFiller.matches(title) || question.matches(title) || seoTail.matches(title)
     }
 
     private static let bait = Rx(#"inanamayacaksınız|şoke etti|herkes bunu konuşuyor|bakın (ne|kim)|bunu (yapan|duyan)|işte (o|detaylar)|ortalık karıştı|görenler|ağızları açık|nefesler tutuldu|şok gelişme|yer yerinden|[!?]{2,}"#, ignoreCase: true)

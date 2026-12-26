@@ -146,7 +146,7 @@ enum Reader {
             let sentences = Rx(#"(?<=[.!?])\s+"#).split(clean)
             src = stride(from: 0, to: sentences.count, by: 3).map { sentences[$0..<min($0 + 3, sentences.count)].joined(separator: " ") }
         }
-        return src.filter { $0.count >= 25 }.map { .para($0) }
+        return src.filter { $0.count >= 25 && !Promo.matches($0) }.map { .para($0) }
     }
 
     private static func withLead(_ blocks: [Block], _ lead: String) -> [Block] {
@@ -240,7 +240,7 @@ enum Reader {
                     return .img(u)
                 }
                 let t = ((try? e.text()) ?? "").trimmingCharacters(in: .whitespaces)
-                guard t.count >= 25, linkShare(e) < 0.6, !(t.count < 160 && credit.matches(t)), seen.insert(t).inserted else { return nil }
+                guard t.count >= 25, linkShare(e) < 0.6, !(t.count < 160 && credit.matches(t)), !Promo.matches(t), seen.insert(t).inserted else { return nil }
                 return .para(t)
             }
         }

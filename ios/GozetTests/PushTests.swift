@@ -39,6 +39,11 @@ final class PushTests: XCTestCase {
         XCTAssertEqual(verdict(settings { $0.muted = ["Birinci", "İkinci"] }).loud, false)
     }
 
+    func testOnlyTurkishNewsComesFromTheServer() {
+        XCTAssertFalse(PushTopics.wanted(settings(), allowed: true).isEmpty)
+        for l in [ContentLanguage.en, .both] { XCTAssertTrue(PushTopics.wanted(settings { $0.language = l }, allowed: true).isEmpty) }
+    }
+
     func testGroupsTellNothingAboutWordsAndOutlets() {
         func topics(_ allowed: Bool = true, _ change: (inout AppSettings) -> Void = { _ in }) -> Set<String> {
             PushTopics.wanted(settings(change), allowed: allowed)

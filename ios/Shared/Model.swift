@@ -34,6 +34,7 @@ struct Topic: Hashable, Identifiable {
 
     var label: String {
         if let keyword { return keyword }
+        if id == Topic.mine { return NSLocalizedString("sources.mine", comment: "") }
         if id == Topic.kktc { return NSLocalizedString("region_kktc", comment: "") }
         let key = "topic_" + id.replacingOccurrences(of: "s:", with: "").lowercased()
         return NSLocalizedString(key, comment: "")
@@ -45,6 +46,8 @@ struct Topic: Hashable, Identifiable {
     static let top = "TOP"
     static let latest = "LATEST"
     static let world = "WORLD"
+    /// Kaynaklarım: only the outlets the reader added. There while there is one.
+    static let mine = "MINE"
     /// The news of KKTC's own outlets, as a section.
     static let kktc = "KKTC"
 
@@ -56,6 +59,7 @@ struct Topic: Hashable, Identifiable {
         Topic(id: forYou),
         Topic(id: top),
         Topic(id: latest),
+        Topic(id: mine),
         Topic(id: "WORLD", section: "WORLD"),
         Topic(id: "NATION", section: "NATION"),
         Topic(id: "BUSINESS", section: "BUSINESS"),
@@ -79,11 +83,11 @@ struct Topic: Hashable, Identifiable {
         Topic(id: "s:logistics", queries: ["tr": "Lojistik", "en": "Logistics"]),
         Topic(id: "s:marketing", queries: ["tr": "Pazarlama", "en": "Marketing"]),
         Topic(id: "s:culture", queries: q("culture", "kültür sanat", "cultura", "Kultur", "culture", "cultura")),
-        Topic(id: kktc),
+        Topic(id: kktc, queries: ["en": "\"Northern Cyprus\" OR TRNC"]),
     ]
 
     /// Sections a reader can turn on and off (the fixed screens are always there).
-    static let choosable: [Topic] = presets.filter { ![forYou, top, latest].contains($0.id) }
+    static let choosable: [Topic] = presets.filter { ![forYou, top, latest, mine].contains($0.id) }
 
     static func of(_ id: String) -> Topic? {
         if let t = presets.first(where: { $0.id == id }) { return t }

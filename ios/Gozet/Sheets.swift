@@ -9,7 +9,7 @@ struct PanelHost: View {
         ZStack(alignment: .bottom) {
             if let sheet = model.sheet {
                 Color.black.opacity(0.5).ignoresSafeArea()
-                    .onTapGesture { model.sheet = nil }
+                    .onTapGesture { model.closeSheet() }
                     .accessibilityHidden(true)
                     .transition(.leaving)
                 // A new panel in place of another one starts from its own state.
@@ -41,13 +41,13 @@ private struct Panel: View {
         DragGesture(minimumDistance: 12, coordinateSpace: .global)
             .onChanged { drag = max(0, $0.translation.height) }
             .onEnded { d in
-                if d.translation.height > 90 || d.predictedEndTranslation.height > 260 { model.sheet = nil }
+                if d.translation.height > 90 || d.predictedEndTranslation.height > 260 { model.closeSheet() }
                 else { withAnimation(.easeOut(duration: 0.2)) { drag = 0 } }
             }
     }
 
     /// Panels with something that is dragged itself: the slider and the wheel of hours.
-    private var hasDial: Bool { switch sheet { case .reading, .digestTimes, .player: true; default: false } }
+    private var hasDial: Bool { switch sheet { case .reading, .digestTimes, .player, .advancedSearch, .searchOutlets: true; default: false } }
 
     var body: some View {
         GeometryReader { g in
@@ -59,14 +59,16 @@ private struct Panel: View {
                     .contentShape(Rectangle())
                     .gesture(close)
                     .accessibilityHidden(true)
-                ScrollView {
+                if case .advancedSearch = sheet { AdvancedSearchPanel(room: room - 28) }
+                else if case .searchOutlets = sheet { SearchOutletsPanel(room: room - 28) }
+                else { ScrollView {
                     content.padding(.bottom, 14)
                         .background(GeometryReader { c in
                             Color.clear.onAppear { height = c.size.height }.onChange(of: c.size.height) { _, h in height = h }
                         })
                 }
                 .scrollDisabled(height <= room)
-                .frame(height: min(height, room))
+                .frame(height: min(height, room)) }
             }
             // Not over a dial, nor over a list that scrolls.
             .highPriorityGesture(close, including: hasDial || height > room ? .subviews : .all)
@@ -78,7 +80,7 @@ private struct Panel: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
-        .accessibilityAction(.escape) { model.sheet = nil }
+        .accessibilityAction(.escape) { model.closeSheet() }
         .onAppear { AccessibilityNotification.ScreenChanged().post() }
     }
 
@@ -95,6 +97,7 @@ private struct Panel: View {
         case .player: PlayerPanel()
         case .listenSpeed: ListenSpeedPanel()
         case .settingsSearch: SettingsSearchPanel()
+        case .advancedSearch, .searchOutlets: EmptyView()
         }
     }
 }

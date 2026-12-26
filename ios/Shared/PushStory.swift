@@ -45,7 +45,8 @@ enum PushTopics {
     /// Empty: the phone's own background check is on its own, as before. So it always is for whoever hides words or outlets:
     /// the server never learns what they hide, and iOS doesn't let Gözet drop a message.
     static func wanted(_ s: AppSettings, allowed: Bool) -> Set<String> {
-        guard allowed, s.hasAccepted, s.breaking, s.muted.isEmpty, s.mutedWords.isEmpty else { return [] }
+        // The server only looks at Türkiye's news.
+        guard allowed, s.language == .tr, s.hasAccepted, s.breaking, s.muted.isEmpty, s.mutedWords.isEmpty else { return [] }
         let end = "_\(s.home.rawValue)_\(s.sensitivity.rawValue.uppercased())_\(limits.last { $0 <= s.alertsPerHour } ?? 1)"
         return s.quietNights ? ["ios_son-dakika" + end] : ["ios_son-dakika" + end, "ios_gece" + end]
     }

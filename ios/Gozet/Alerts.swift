@@ -34,11 +34,19 @@ enum Alerts {
         let interests = s.personalize ? LocalFiles.interests : Interests()
         async let about = s.breaking ? followedPicks(s) : []
         async let urgent = s.breaking ? breakingPicks(s, interests) : []
-        guard let stories = try? await Feeds.gundem(s.home) else { return }
-        let shown = StoryFilter(s).apply(stories)
-        Store.saveSnapshot(.init(stories: shown, updated: Date(), region: s.home, topic: Topic.top))
-        WidgetCenter.shared.reloadAllTimelines()
-        let language = s.home.params.lang
+        // The widget and Günün Özeti stay in Turkish whatever Haber dili is; the other alerts follow it.
+        async let turkish = try? Feeds.gundem(.turkiye)
+        async let chosen = s.language == .tr ? nil : (try? Feeds.gundem(s.language))
+        let filter = StoryFilter(s)
+        let shown = await turkish.map { filter.apply($0) }
+        if let shown {
+            Store.saveSnapshot(.init(stories: shown, updated: Date(), region: s.home, topic: Topic.top))
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        let picks = s.language == .tr ? shown : await chosen.map { filter.apply($0) }
+        guard shown != nil || picks != nil else { return }
+        // Any language will do for both together.
+        let language = s.language == .tr ? "tr" : "en"
         let breaking = await urgent
         let followed = await about
         guard !Task.isCancelled else { return }
@@ -56,9 +64,9 @@ enum Alerts {
                 await post(.init(article: st.lead, line: Breaking.cleanTitle(st.lead.title), related: st.items), kind: "following", word: word)
                 room -= 1
             }
-            if s.highlights, breaking.isEmpty, followed.isEmpty, let entry = highlightPick(shown, language, interests: interests) { await post(entry, kind: "highlight") }
+            if s.highlights, breaking.isEmpty, followed.isEmpty, let entry = highlightPick(picks ?? [], language, interests: interests) { await post(entry, kind: "highlight") }
         }
-        if s.digest { await prepareDigest(shown, s) }
+        if s.digest, let shown { await prepareDigest(shown, s) }
     }
 
     /// New stories about the followed words since the last pass, two a word at most. iOS may let hours go by between
@@ -68,7 +76,7 @@ enum Alerts {
         let now = Date()
         let last = AppGroup.defaults.object(forKey: "following.checked") as? Date ?? now.addingTimeInterval(-3600)
         let hours = min(6, max(1, Int((now.timeIntervalSince(last) / 3600).rounded(.up))))
-        let found = await Feeds.searches(s.followed, s.home, window: "\(hours)h")
+        let found = await Feeds.searches(s.followed, s.language, window: "\(hours)h")
         // Nothing got through: the next pass looks back over the same hours.
         if found.contains(where: { $0.stories != nil }) { AppGroup.defaults.set(now, forKey: "following.checked") }
         return choose(found, filter: StoryFilter(s), since: Int64(now.timeIntervalSince1970 * 1000) - Int64(hours) * 3_600_000)
@@ -89,12 +97,18 @@ enum Alerts {
 
     /// The front page and the outlets' news, chosen by the reader's frequency; the feeds are the ones Gündem loads in the same pass.
     private static func breakingPicks(_ s: AppSettings, _ interests: Interests) async -> [Digest.Entry] {
-        async let own = (try? await Feeds.fetchLatest(s.home)) ?? []
-        let top = (try? await Feeds.fetchTopic(s.home, Topic.of(Topic.top)!)) ?? []
+        var out: [Digest.Entry] = []
+        for l in s.language.parts { out += await breakingPicks(s, interests, l) }
+        return out
+    }
+
+    private static func breakingPicks(_ s: AppSettings, _ interests: Interests, _ l: ContentLanguage) async -> [Digest.Entry] {
+        async let own = (try? await Feeds.latest(l)) ?? []
+        let top = (try? await Feeds.frontPage(l)) ?? []
         return AlertPriority.candidates(top: top, outlets: await own, s, interests: interests).compactMap { st in
             guard !st.items.contains(where: { Store.alreadySent($0) }) else { return nil }
             // A story with no line that tells the news waits for one.
-            guard let entry = Breaking.alertLine(st.items, s.home.params.lang) else { return nil }
+            guard let entry = Breaking.alertLine(st.items, l.code) else { return nil }
             return .init(article: entry.article, line: entry.line, related: st.items)
         }
     }

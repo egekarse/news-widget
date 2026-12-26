@@ -15,7 +15,9 @@ enum AlertPriority {
         #"(?:ohal|olağanüstü hal|seferberlik|savaş|salgın) ilan (?:edildi|etti)|darbe girişimi|"# +
         #"terör saldırısı(?:$|[!:,]| düzenlendi| gerçekleşti)|geniş çaplı saldırı başlat|"# +
         #"(?:ateşkes|barış anlaşması) (?:ilan edildi|sağlandı|başladı|yürürlüğe girdi|imzalandı)|"# +
-        #"tsunami warning|evacuation order|airspace closed|state of emergency declared|ceasefire (?:agreed|begins)|"# +
+        #"tsunami warning|evacuation order|orders? evacuations?|airspace closed|closes? (?:its )?airspace|state of emergency declared|"# +
+        #"declares? (?:a )?(?:state of emergency|martial law|war)|coup attempt|"# +
+        #"ceasefire (?:agreed|begins|announced|takes effect)|(?:agree|sign)s? (?:to )?(?:a )?(?:ceasefire|peace deal)|"# +
         #"(?:magnitude )?[5-9][.,]\d(?:-magnitude)? earthquake"#)
 
     private static let decision = Rx(
@@ -37,7 +39,9 @@ enum AlertPriority {
         #"(?:uçağı|uçak|helikopteri?|jeti?) düştü|(?:uçağı|uçak).{0,40}(?:pistten çıktı|kaza kırıma uğradı|gövde üstü)|"# +
         #"acil iniş.{0,40}(?:yangın|alev|duman|motor arızası|bomba)|(?:yangın|alev|duman|motor arızası|bomba ihbarı).{0,40}acil iniş|(?:hava|füze) saldırısı|(?:can kaybı|ölü sayısı).{0,24}yükseldi|"# +
         #"(?:[1-9]\d+ kişi (?:öldü|hayatını kaybetti))|(?:başkent|ülke geneli).{0,24}(?:patlama|alarm)|"# +
-        #"(?:election results|resigns|missile strike|plane crash|wins election)"#)
+        #"(?:election results|resigns|missile strike|plane crash|wins (?:the )?(?:presidential |general )?election)|"# +
+        #"(?:airstrikes?|air strikes?|missiles?|drones?|bombing|shooting|explosion|blast|crash|fire|floods?).{0,40}kill(?:s|ed)? (?:at least )?\d+|"# +
+        #"at least \d+ (?:people )?(?:dead|killed)|death toll rises|assassinat(?:ed|ion)|(?:president|prime minister|pope) .{0,30}(?:dies|dead|ousted|impeached)"#)
 
     private static let disasterWords = Rx(
         #"(?:(?<!\p{L})(?:bina|apartman|köprü|baraj|cami|okul|otel|avm)(?:sı|si|su|sü|ı|i|lar|ler)?(?!\p{L})|istinat duvarı|maden ocağı).{0,24}(?:çöktü|yıkıldı)|"# +

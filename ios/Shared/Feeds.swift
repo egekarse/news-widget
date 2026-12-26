@@ -10,18 +10,38 @@ enum Feeds {
     /// The reader's own outlets. Set before loading, in the app, the widget and background passes.
     static func use(_ s: AppSettings) {
         // Türkiye is the only edition: an outlet the reader added is part of it, wherever it is from.
-        let own = s.customOutlets.map { Publisher(name: $0.name, url: $0.url) }
+        let own = s.customOutlets.map { mended(Publisher(name: $0.name, url: $0.url)) }
         customLock.withLock { customByRegion = [.turkiye: own] }
+    }
+
+    /// The reader's own outlets.
+    static func own() -> [Publisher] { customLock.withLock { customByRegion[.turkiye] ?? [] } }
+
+    /// Kaynaklarım: each outlet's own stories together, the newest first.
+    static func mine() async throws -> [Article] {
+        #if DEBUG
+        if StoreDemo.on { return StoreDemo.feed() }
+        #endif
+        let names = own().map(\.name)
+        let lists: [[Article]?] = await withTaskGroup(of: [Article]?.self) { group in
+            for n in Set(names) { group.addTask { try? await latest(of: n) } }
+            var out: [[Article]?] = []
+            for await l in group { out.append(l) }
+            return out
+        }
+        let all = lists.compactMap { $0 }.flatMap { $0.prefix(60) }
+        if all.isEmpty { throw URLError(.cannotLoadFromNetwork) }
+        return distinctByLink(all).sorted { $0.time > $1.time }.map { var a = $0; a.content = ""; return a }
     }
 
     static func outlets(_ r: Region) -> [Publisher] { (PUBLISHERS[r] ?? []) + customLock.withLock { customByRegion[r] ?? [] } }
 
-    private static func loc(_ r: Region) -> String {
+    static func loc(_ r: Region) -> String {
         let p = r.params
         return "hl=\(p.hl)&gl=\(p.gl)&ceid=\(p.ceid)"
     }
 
-    private static func enc(_ s: String) -> String {
+    static func enc(_ s: String) -> String {
         var allowed = CharacterSet.alphanumerics
         allowed.insert(charactersIn: "-._~")
         return s.addingPercentEncoding(withAllowedCharacters: allowed) ?? s
@@ -54,6 +74,14 @@ enum Feeds {
         return URLSession(configuration: c)
     }()
 
+    /// For a page the reader opened to see one outlet: they wait for a slow site rather than read that it failed.
+    static let patient: URLSession = {
+        let c = session.configuration
+        c.timeoutIntervalForRequest = 25
+        c.timeoutIntervalForResource = 40
+        return URLSession(configuration: c)
+    }()
+
     #if DEBUG
     /// For the UI test of offline reading: every download fails.
     static let offline = ProcessInfo.processInfo.arguments.contains("-offline")
@@ -61,22 +89,22 @@ enum Feeds {
     static let offline = false
     #endif
 
-    static func get(_ url: String) async throws -> Data {
+    static func get(_ url: String, patient wait: Bool = false) async throws -> Data {
         if offline { throw URLError(.notConnectedToInternet) }
         guard let u = URL(string: url) else { throw URLError(.badURL) }
-        let (data, response) = try await session.data(from: u)
+        let (data, response) = try await (wait ? patient : session).data(from: u)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return data
     }
 
     private static let cache = FeedCache()
 
-    static func rss(_ url: String, google: Bool) async throws -> [Article] {
+    static func rss(_ url: String, google: Bool, patient: Bool = false) async throws -> [Article] {
         #if DEBUG
         if StoreDemo.on { return StoreDemo.feed() }
         #endif
         return try await cache.load(url) {
-            let data = try await get(url)
+            let data = try await get(url, patient: patient)
             let list = FeedParser.parse(data, google: google, limit: google ? 100 : 60)
             // A page in place of the feed (a busy or blocked service) is a failure, not an empty list.
             if list.isEmpty && google && data.range(of: Data("<rss".utf8)) == nil { throw URLError(.cannotParseResponse) }
@@ -87,19 +115,19 @@ enum Feeds {
     // MARK: Topics
 
     static func fetchTopic(_ r: Region, _ t: Topic, international: Bool = false) async throws -> [Article] {
-        if t.id == Topic.world { return try await world(international: international) }
+        if t.id == Topic.world { return try await world((TRADE_FEEDS[Topic.world] ?? []) + (international ? outlets(.world) : [])) }
         if t.id == Topic.latest { return try await fetchLatest(r) }
         if t.id == Topic.kktc { return try await gundem(.kktc).flatMap(\.items) }
         if r == .turkiye, TRADE_FEEDS[t.id] != nil { return try await sector(r, t) }
         return try await rss(googleURL(r, t), google: true)
     }
 
-    static func publisher(_ p: Publisher) async throws -> [Article] {
+    static func publisher(_ p: Publisher, patient: Bool = false) async throws -> [Article] {
         #if DEBUG
         if StoreDemo.on { return StoreDemo.feed() }
         #endif
         let scope = siteScope(p)
-        let stories = corrected(try await rss(p.url, google: p.url.hasPrefix("https://news.google.com/")), now: nowMillis())
+        let stories = corrected(try await rss(p.url, google: p.url.hasPrefix("https://news.google.com/"), patient: patient), now: nowMillis())
         return stories.filter { a in
             (scope == nil || fromSite(a, scope!)) && !a.title.hasPrefix("Mobile-Video Haber Detay") &&
                 (p.name != "Defence Turkey" || localHeadline("s:defense", a))
@@ -119,7 +147,7 @@ enum Feeds {
     }
 
     /// Several outlet feeds at once; one that fails is skipped.
-    private static func many(_ ps: [Publisher], window: Int64, take: Int, keep: @escaping (Article) -> Bool = { _ in true }) async -> [[Article]] {
+    static func many(_ ps: [Publisher], window: Int64, take: Int, keep: @escaping (Article) -> Bool = { _ in true }) async -> [[Article]] {
         await withTaskGroup(of: (Int, [Article]).self) { group in
             for (i, p) in ps.enumerated() {
                 group.addTask {
@@ -135,14 +163,15 @@ enum Feeds {
         }
     }
 
-    static func fetchLatest(_ r: Region) async throws -> [Article] {
-        let lists = await many(outlets(r), window: 72 * 3_600_000, take: 50)
+    static func fetchLatest(_ r: Region) async throws -> [Article] { try await newest(outlets(r)) }
+
+    static func newest(_ publishers: [Publisher]) async throws -> [Article] {
+        let lists = await many(publishers, window: 72 * 3_600_000, take: 50)
         guard lists.contains(where: { !$0.isEmpty }) else { throw URLError(.cannotLoadFromNetwork) }
         return distinctByLink(lists.flatMap { $0 }).sorted { $0.time > $1.time }
     }
 
-    private static func world(international: Bool) async throws -> [Article] {
-        let publishers = (TRADE_FEEDS[Topic.world] ?? []) + (international ? outlets(.world) : [])
+    static func world(_ publishers: [Publisher]) async throws -> [Article] {
         let lists = await many(publishers, window: 48 * 3_600_000, take: 12) { !Gundem.isFiller($0.title) }
         guard lists.contains(where: { !$0.isEmpty }) else { throw URLError(.cannotLoadFromNetwork) }
         let pool = distinctByLink(lists.flatMap { $0 }).sorted { $0.time > $1.time }
@@ -215,7 +244,7 @@ enum Feeds {
         return list.filter { seen.insert($0.link).inserted }
     }
 
-    private static func interleave(_ feeds: [[Article]]) -> [Article] {
+    static func interleave(_ feeds: [[Article]]) -> [Article] {
         let n = feeds.map(\.count).max() ?? 0
         var out: [Article] = []
         for i in 0..<n { for f in feeds where i < f.count { out.append(f[i]) } }

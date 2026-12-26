@@ -189,6 +189,13 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 - **Tur:** Menü adımının cümlesi iPhone'daki menüye göre yazıldı.
 - **Kaynak ekleme:** iOS yalnızca güvenli (https) akışları açar.
 
+## Haber dili, kaynak listesi ve arama
+
+- Kaynaklar iki dosyadan üretilir: Android'in `Publishers.kt` dosyası ve iki uygulamanın ortak listesi `ios/tools/kaynaklar.json`. Değişince `python3 ios/tools/gen_publishers.py` çalıştırılır.
+- Haber dili (`content_language`: TR, EN, BOTH) Gündem'i, Son haberler'i, kategorileri ve bildirimleri değiştirir. Widget ve Günün Özeti Türkçe kalır.
+- Gelişmiş arama (`AdvancedSearch.swift`, `NewsQuery.swift`): Google Haberler araması ile kaynakların kendi akışları aynı süzgeçten geçer. Aranan kelimeler ve filtreler saklanmaz.
+- Daha eski haberler yalnızca listede `older` işareti olan akışlarda sayfa sayfa, diğerlerinde sitenin Google Haberler aramasıyla gelir. Yeni bir şey yoksa düğme görünmez.
+
 ## Yapay zekâ özetleri ve Firebase
 
 - Kod `AiSummary.swift`, `SummaryText.swift` ve `Services.swift` içinde. Android'in `AiSummary.kt`, `LocalSummary.kt`, `SharedSummaries.kt` ve `Editorial.kt` dosyalarının karşılığıdır: aynı model, aynı istem, aynı sınırlar, aynı ortak özet adresi. İki telefon birbirinin özetini okur.

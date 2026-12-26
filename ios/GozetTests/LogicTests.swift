@@ -257,7 +257,7 @@ final class LogicTests: XCTestCase {
     }
 
     func testSearchFindsOutletsOnAnAsciiKeyboard() {
-        let list = Feeds.directory(.turkiye)
+        let list = Feeds.directory(.tr)
         XCTAssertEqual(Set(list.map(\.name)).count, list.count)
         XCTAssertTrue(Feeds.matching("sozcu", in: list).contains { $0.name == "Sözcü" })
         XCTAssertTrue(Feeds.matching("webrazzi", in: list).contains { $0.name == "Webrazzi" })

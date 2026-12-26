@@ -49,7 +49,7 @@ struct GozetApp: App {
                 if p == .background {
                     Account.shared.leaving()
                     Alerts.schedule()
-                    if model.settings.digest, case .stories(let s)? = model.feeds[Topic.top] {
+                    if model.settings.digest, model.settings.language == .tr, case .stories(let s)? = model.feeds[Topic.top] {
                         Task { await Alerts.prepareDigest(s, model.settings) }
                     }
                 }
