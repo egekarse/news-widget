@@ -19,7 +19,9 @@ class HouseBannerTest {
             <div class="post-inline-content-block"><a href="https://bit.ly/4tJNENq"><img src="$cdn/2026/6/j453hjreghepng.png" width="1200" height="300" alt="Kaynak olarak ekle"></a></div>
             <p>Patlamada yaralanan vatandaşlar çevredeki hastanelere kaldırıldı, binada hasar tespit çalışması sürüyor.</p>
             <p><img src="$cdn/2026/12/pendik3.jpg" width="1200" height="800" alt=""></p>
+            <p>İtfaiye ekipleri soğutma çalışmalarını tamamladı, binadaki daireler kontrol için boşaltıldı.</p>
             <p><a href="https://www.sozcu.com.tr/"><img src="$cdn/2026/6/abone-ol.jpg" width="1200" height="300" alt=""></a></p>
+            <p>Valilik, patlamanın nedenine ilişkin incelemenin sürdüğünü ve yaralıların durumunun iyi olduğunu açıkladı.</p>
           </div>
         </article></body></html>
     """.trimIndent()
