@@ -27,9 +27,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Apple accepts the upload key
+        if: env.DEVELOPMENT_TEAM != ''
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/asc.py check
       - run: bash tools/ci_setup.sh
+      # A build whose upload failed is kept, so the next try starts at the signing.
+      - id: kept
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/Gozet.xcarchive
+          key: archive-${{ hashFiles('ios/Gozet/**', 'ios/GozetWidget/**', 'ios/Shared/**', 'ios/legal-ios/**', 'docs/legal/**', 'ios/project.yml', 'ios/tools/archive.sh', 'ios/tools/onnx.sh') }}
       - name: Archive
+        if: steps.kept.outputs.cache-hit != 'true'
         run: bash tools/archive.sh /tmp/Gozet.xcarchive "$GITHUB_RUN_NUMBER"
+      - uses: actions/cache/save@v4
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/Gozet.xcarchive
+          key: ${{ steps.kept.outputs.cache-primary-key }}
       - name: Sign and upload to TestFlight
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -38,12 +55,28 @@ jobs:
             echo "::warning::Apple secrets are missing, so nothing was uploaded. See docs/IOS.md."
             exit 0
           fi
+          # A space or line break pasted along with a value would make Apple refuse it.
+          for n in ASC_KEY_ID ASC_ISSUER_ID DEVELOPMENT_TEAM; do export "$n=$(printf %s "${!n}" | tr -d '[:space:]')"; done
           key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           trap 'rm -f "$key"' EXIT
           (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key")
           /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string upload" \
             -c "Add :signingStyle string automatic" -c "Add :teamID string $DEVELOPMENT_TEAM" \
             -c "Add :uploadSymbols bool true" -c "Add :manageAppVersionAndBuildNumber bool false" /tmp/export.plist
-          xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath /tmp/export \
-            -exportOptionsPlist /tmp/export.plist -allowProvisioningUpdates \
-            -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          bash tools/sign_parts.sh /tmp/Gozet.xcarchive
+          export_app() {
+            xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath "$1" -exportOptionsPlist "$2" -allowProvisioningUpdates \
+              -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+              || { bash tools/export_reason.sh; exit 1; }
+          }
+          # First to a file here, so a wrong signature is seen before anything reaches App Store Connect.
+          cp /tmp/export.plist /tmp/local.plist
+          /usr/libexec/PlistBuddy -c "Set :destination export" /tmp/local.plist
+          export_app /tmp/local /tmp/local.plist
+          bash tools/check_signature.sh /tmp/local/*.ipa
+          export_app /tmp/export /tmp/export.plist
+      - name: Apple has processed the build
+        if: env.DEVELOPMENT_TEAM != ''
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/asc.py wait "$(plutil -extract CFBundleVersion raw /tmp/Gozet.xcarchive/Products/Applications/Gozet.app/Info.plist)"
