@@ -20,14 +20,14 @@ extension Feeds {
         // Four at a time: a site asked for everything at once may turn the phone away.
         let usual = usualFeeds(host).filter { !found.contains($0) }
         for i in stride(from: 0, to: usual.count, by: 4) {
-            let some = Array(usual[i..<min(i + 4, usual.count)])
+            let batch = Array(usual[i..<min(i + 4, usual.count)])
             let good = await withTaskGroup(of: String?.self) { group in
-                for u in some { group.addTask { await gives(u) ? u : nil } }
+                for u in batch { group.addTask { await gives(u) ? u : nil } }
                 var out = Set<String>()
                 for await u in group { if let u { out.insert(u) } }
                 return out
             }
-            if let u = some.first(where: good.contains) { return Publisher(name: name, url: u) }
+            if let u = batch.first(where: good.contains) { return Publisher(name: name, url: u) }
         }
         for r in editions(host) {
             let g = siteSearch(host, r, window: "14d")

@@ -46,18 +46,25 @@ extension Feeds {
     }
 
     static func gundem(_ l: ContentLanguage) async throws -> [Story] {
-        alternate(try await each(l) { $0 == .en ? try await englishGundem() : try await gundem(.turkiye) })
+        alternate(try await each(l) { l in
+            if l == .en { return try await englishGundem() }
+            return try await gundem(Region.turkiye)
+        })
     }
 
     /// Son haberler stays in the order of time in both languages together too.
     static func latest(_ l: ContentLanguage) async throws -> [Article] {
-        let lists = try await each(l) { $0 == .en ? try await newest(english(Topic.top)) : try await fetchLatest(.turkiye) }
+        let lists = try await each(l) { l in
+            if l == .en { return try await newest(english(Topic.top)) }
+            return try await fetchLatest(.turkiye)
+        }
         return lists.count == 1 ? lists[0] : distinctByLink(lists.flatMap { $0 }).sorted { $0.time > $1.time }
     }
 
     static func section(_ t: Topic, _ l: ContentLanguage, international: Bool) async throws -> [Article] {
-        distinctByLink(alternate(try await each(l) {
-            $0 == .en ? try await englishSection(t) : try await fetchTopic(.turkiye, t, international: international)
+        distinctByLink(alternate(try await each(l) { l in
+            if l == .en { return try await englishSection(t) }
+            return try await fetchTopic(.turkiye, t, international: international)
         }))
     }
 

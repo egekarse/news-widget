@@ -141,14 +141,14 @@ extension Feeds {
         func add(_ query: String, _ r: Region) { addresses.append("https://news.google.com/rss/search?q=" + enc(query) + "&" + loc(r)) }
         if only {
             // A few sites a search, each in the edition that knows it.
-            for (r, some) in Dictionary(grouping: hosts.sorted(), by: { editions($0)[0] }) {
-                for i in stride(from: 0, to: min(some.count, 40), by: 8) { add(q.google(hosts: Array(some[i..<min(i + 8, some.count)])), r) }
+            for (r, sites) in Dictionary(grouping: hosts.sorted(), by: { editions($0)[0] }) {
+                for i in stride(from: 0, to: min(sites.count, 40), by: 8) { add(q.google(hosts: Array(sites[i..<min(i + 8, sites.count)])), r) }
             }
         } else {
             for l in language.parts { add(q.google(notHosts: q.except ? hosts.sorted() : []), l.edition) }
             let mine = own.map(host(of:)).filter { !$0.isEmpty && !(q.except && hosts.contains($0)) }
-            for (r, some) in Dictionary(grouping: Set(mine).sorted(), by: { editions($0)[0] }) {
-                for i in stride(from: 0, to: min(some.count, 40), by: 8) { add(q.google(hosts: Array(some[i..<min(i + 8, some.count)])), r) }
+            for (r, sites) in Dictionary(grouping: Set(mine).sorted(), by: { editions($0)[0] }) {
+                for i in stride(from: 0, to: min(sites.count, 40), by: 8) { add(q.google(hosts: Array(sites[i..<min(i + 8, sites.count)])), r) }
             }
         }
         var urls = Set<String>()
