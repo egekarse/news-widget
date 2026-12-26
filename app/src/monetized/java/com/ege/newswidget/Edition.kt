@@ -29,7 +29,7 @@ internal val monetization: Monetization? = object : Monetization {
     override fun openSubscriptions(context: Context) = com.ege.newswidget.openSubscriptions(context)
     @Composable override fun subscribed() = PlayBilling.adFree.collectAsState().value
     @Composable override fun privacyOptions(activity: Activity) {
-        if (Ads.privacyOptionsRequired()) {
+        if (Ads.privacyRequired.collectAsState().value) {
             TextButton(onClick = { Ads.showPrivacyOptions(activity) }) { Text(stringResource(R.string.google_privacy)) }
         }
     }

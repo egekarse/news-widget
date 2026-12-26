@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,7 @@ internal val monetization: Monetization? = object : Monetization {
     override fun openSubscriptions(context: Context) = false
     @Composable override fun subscribed() = false
     @Composable override fun privacyOptions(activity: Activity) {
-        if (Ads.privacyOptionsRequired()) {
+        if (Ads.privacyRequired.collectAsState().value) {
             TextButton(onClick = { Ads.showPrivacyOptions(activity) }) { Text(stringResource(R.string.google_privacy)) }
         }
     }

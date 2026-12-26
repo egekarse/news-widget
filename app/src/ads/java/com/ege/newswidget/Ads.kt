@@ -72,7 +72,11 @@ object Ads {
         android.util.Log.i("GozetAds", "consent check")
         val info = UserMessagingPlatform.getConsentInformation(activity).also { consent = it }
         info.requestConsentInfoUpdate(activity, ConsentRequestParameters.Builder().build(), {
-            UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ -> if (info.canRequestAds()) initialize(activity) }
+            privacyRequired.value = privacyOptionsRequired()
+            UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ ->
+                privacyRequired.value = privacyOptionsRequired()
+                if (info.canRequestAds()) initialize(activity)
+            }
         }, { _ -> if (info.canRequestAds()) initialize(activity) })
         if (info.canRequestAds()) initialize(activity)
     }
@@ -87,6 +91,12 @@ object Ads {
     }
 
     /** The privacy choices form, for the settings entry; only where the law asks for one. */
+    /**
+     * Whether Google asks for a privacy options entry here (Europe, some US states). In Türkiye it doesn't, and the
+     * "Google reklam seçenekleri" row stays hidden, since it would open nothing. Known after the consent check.
+     */
+    val privacyRequired = MutableStateFlow(false)
+
     fun privacyOptionsRequired() =
         consent?.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
 
