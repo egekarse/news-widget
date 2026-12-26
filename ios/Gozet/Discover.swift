@@ -3,10 +3,12 @@ import SwiftSoup
 
 extension Feeds {
     /// Finds a news feed for a website the reader typed (Feeds.kt discover): the feed the site itself points to,
-    /// a usual feed address, or else Google News for that site. Nil when nothing has stories.
+    /// a usual feed address, or else Google News for that site. A feed that stopped weeks ago is taken only when Google News
+    /// has nothing either. Nil when nothing has stories.
     static func discover(_ input: String) async -> Publisher? {
         guard let host = typedHost(input) else { return nil }
-        if let p = known[host], await gives(p.url) { return p }
+        if let p = known[host], await gives(p.url) == true { return p }
+        var stopped: String?
         var name = known[host]?.name ?? host
         var found: [String] = []
         for base in ["https://\(host)", "https://www.\(host)"] {
@@ -16,18 +18,23 @@ extension Feeds {
             if known[host] == nil, let n = page.name { name = n }
             break
         }
-        for u in found.prefix(6) where await gives(u) { return Publisher(name: name, url: u) }
+        for u in found.prefix(6) {
+            guard let on = await gives(u) else { continue }
+            if on { return Publisher(name: name, url: u) }
+            stopped = stopped ?? u
+        }
         // Four at a time: a site asked for everything at once may turn the phone away.
         let usual = usualFeeds(host).filter { !found.contains($0) }
         for i in stride(from: 0, to: usual.count, by: 4) {
             let batch = Array(usual[i..<min(i + 4, usual.count)])
-            let good = await withTaskGroup(of: String?.self) { group in
-                for u in batch { group.addTask { await gives(u) ? u : nil } }
-                var out = Set<String>()
-                for await u in group { if let u { out.insert(u) } }
+            let good = await withTaskGroup(of: (String, Bool?).self) { group in
+                for u in batch { group.addTask { (u, await gives(u)) } }
+                var out: [String: Bool] = [:]
+                for await (u, on) in group { if let on { out[u] = on } }
                 return out
             }
-            if let u = batch.first(where: good.contains) { return Publisher(name: name, url: u) }
+            if let u = batch.first(where: { good[$0] == true }) { return Publisher(name: name, url: u) }
+            stopped = stopped ?? batch.first { good[$0] == false }
         }
         for r in editions(host) {
             let g = siteSearch(host, r, window: "14d")
@@ -35,19 +42,21 @@ extension Feeds {
                 return Publisher(name: name, url: g)
             }
         }
-        return nil
+        return stopped.map { Publisher(name: name, url: $0) }
     }
 
     /// The feed is there, but its newest story is over two weeks old.
     static func quiet(_ p: Publisher) async -> Bool {
         guard let data = try? await get(p.url, patient: true) else { return false }
-        let list = FeedParser.parse(data, google: siteScope(p) != nil, limit: 20), line = nowMillis() - 14 * 86_400_000
-        return !list.isEmpty && list.allSatisfy { $0.time > 0 && $0.time < line }
+        let list = FeedParser.parse(data, google: siteScope(p) != nil, limit: 20)
+        return !list.isEmpty && !goesOn(list)
     }
 
-    private static func gives(_ url: String) async -> Bool {
-        guard let data = try? await get(url, patient: true) else { return false }
-        return !FeedParser.parse(data, google: false, limit: 5).isEmpty
+    /// Nil without stories; false when the feed stopped.
+    private static func gives(_ url: String) async -> Bool? {
+        guard let data = try? await get(url, patient: true) else { return nil }
+        let list = FeedParser.parse(data, google: false, limit: 20)
+        return list.isEmpty ? nil : goesOn(list)
     }
 
     /// Feeds the page announces and the site's own name. iOS only opens secure addresses.

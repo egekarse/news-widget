@@ -13,9 +13,12 @@ enum Promo {
     /// What is left behind a dropped logo: a Turkish ending with nothing before it.
     private static let cut = Rx(#"^['’‘]\s?(?:[yns]?[ıiuüaeoö]|[dt][ae]n?|n[ıiuü]n|[ıiuü]n|yl[ae]|l[ae])\s"#)
 
+    /// "Bu haberi, T24 abonelerinin de sağladığı katkıyla okuyorsunuz." Printed in capitals, so looked for in small letters.
+    private static let subscribers = Rx(#"abone\p{L}*\s(?:\p{L}+\s){0,3}katkı\p{L}*\s(?:\p{L}+\s)?oku|abone ol(?:un|unuz)?[,.!]?\s(?:bağımsız|özgür)\s(?:\p{L}+\s)?gazetecili"#)
+
     static func matches(_ paragraph: String) -> Bool {
         let t = paragraph.trimmingCharacters(in: .whitespacesAndNewlines)
         // A real paragraph that happens to mention one of these is longer.
-        return t.count < 220 && (cut.matches(t) || outlet.matches(t))
+        return t.count < 220 && (cut.matches(t) || outlet.matches(t) || subscribers.matches(t.lowercased(with: Locale(identifier: "tr_TR"))))
     }
 }

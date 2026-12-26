@@ -8,26 +8,40 @@ final class HalitTests: XCTestCase {
 
     func testPromotionLinesLeaveTheStory() {
         for t in ["'u Favori Basketbol kaynağınız olarak kullanın", "Google'da Sözcü'yü tercih edilen kaynak olarak ekleyin",
-                  "Add GameRant as a preferred source on Google", "Follow us on Google News for more", "WhatsApp kanalımıza katılın, haberleri kaçırmayın"] {
+                  "Add GameRant as a preferred source on Google", "Follow us on Google News for more", "WhatsApp kanalımıza katılın, haberleri kaçırmayın",
+                  "BU HABERİ, T24 ABONELERİNİN DE SAĞLADIĞI KATKIYLA OKUYORSUNUZ. T24'E ABONE OL, BAĞIMSIZ GAZETECİLİĞİ DESTEKLE"] {
             XCTAssertTrue(Promo.matches(t), t)
         }
         for t in ["Avrupa'nın en güvenilir enerji kaynağı olarak görülen doğalgazda fiyatlar arttı.", "'O gün hepimiz oradaydık' diyen tanık olayı anlattı.",
                   "Google, yapay zekâ modellerinin kaynak olarak haber sitelerini kullandığını açıkladı.", "’Ya hep ya hiç’ dedi teknik direktör maçın ardından.",
-                  "Telegram kanalı üzerinden dolandırıcılık yapan şebeke çökertildi.", "Bakan, öncelikli kaynak olarak kullanacağız dedi."] {
+                  "Telegram kanalı üzerinden dolandırıcılık yapan şebeke çökertildi.", "Bakan, öncelikli kaynak olarak kullanacağız dedi.",
+                  "Kampanyaya abone olanlara devlet desteği verilecek.", "Gazete abonelerinin katkı payı bu yıl artırıldı."] {
             XCTAssertFalse(Promo.matches(t), t)
         }
     }
 
     func testAKnownFeedReplacesAGoogleSearchForTheSite() {
-        let kept = Publisher(name: "VG247", url: Feeds.siteSearch("vg247.com", .turkiye, window: "14d"))
-        XCTAssertEqual(Feeds.host(of: kept), "vg247.com")
-        XCTAssertTrue(Feeds.mended(kept).url.hasPrefix("https://www.vg247.com/"))
+        let kept = Publisher(name: "Game Rant", url: Feeds.siteSearch("gamerant.com", .turkiye, window: "14d"))
+        XCTAssertEqual(Feeds.host(of: kept), "gamerant.com")
+        XCTAssertEqual(Feeds.mended(kept).url, "https://gamerant.com/feed/")
+        // VG247's own feeds stopped: from Türkiye's edition, which hasn't its stories, to the American one, never to the feed.
+        let vg = Feeds.mended(Publisher(name: "VG247", url: Feeds.siteSearch("vg247.com", .turkiye, window: "14d")))
+        XCTAssertEqual(vg.url, Feeds.siteSearch("vg247.com", .usa, window: "14d"))
+        XCTAssertEqual(Feeds.mended(vg), vg)
+        XCTAssertEqual(Feeds.host(of: vg), "vg247.com")
         let unknown = Publisher(name: "Bir", url: Feeds.siteSearch("bir.example", .turkiye, window: "14d"))
         XCTAssertEqual(Feeds.mended(unknown), unknown)
         for h in ["gamespot.com", "vg247.com", "gamerant.com"] { XCTAssertNotNil(Feeds.known[h], h) }
         XCTAssertTrue(Feeds.usualFeeds("bir.example").contains("https://www.bir.example/feeds/news"))
         XCTAssertEqual(Feeds.editions("gamerant.com").first, .usa)
         XCTAssertEqual(Feeds.editions("sozcu.com.tr").first, .turkiye)
+    }
+
+    func testAFeedThatStopped() {
+        XCTAssertFalse(Feeds.goesOn([story("Haziran haberi", ago: 24 * 180), story("Mayıs haberi", ago: 24 * 200)]))
+        XCTAssertFalse(Feeds.goesOn([]))
+        XCTAssertTrue(Feeds.goesOn([story("Eski", ago: 24 * 180), story("Dünkü", ago: 24)]))
+        XCTAssertEqual(Feeds.recent([story("Eski", ago: 24 * 15), story("Yeni", ago: 24 * 13)]), 1)
     }
 
     func testGooglesCopyOfAStoryGoes() {

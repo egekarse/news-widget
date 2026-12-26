@@ -2,10 +2,11 @@ import Foundation
 
 /// One outlet on its own: finding its feed, and its stories when the feed is slow, shut or short.
 extension Feeds {
-    /// Sites whose feed isn't announced on their front page or that turn an app away there. The address is the outlet's own.
+    /// Sites whose feed isn't announced on their front page or that turn an app away there, with the outlet's own address.
+    /// VG247's feeds stopped in June 2026 while the site goes on, so it comes from Google News.
     static let known: [String: Publisher] = {
         var all: [String: Publisher] = [
-            "vg247.com": Publisher(name: "VG247", url: "https://www.vg247.com/feed/news"),
+            "vg247.com": Publisher(name: "VG247", url: siteSearch("vg247.com", .usa, window: "14d")),
         ]
         for p in ENGLISH_FEEDS.keys.sorted().flatMap({ ENGLISH_FEEDS[$0] ?? [] }) + Region.allCases.flatMap({ PUBLISHERS[$0] ?? [] }) + TRADE_FEEDS.keys.sorted().flatMap({ TRADE_FEEDS[$0] ?? [] }) {
             var host = outletHost(p.url)
@@ -19,6 +20,15 @@ extension Feeds {
     static func mended(_ p: Publisher) -> Publisher {
         guard let host = siteScope(p), let own = known[host], own.url != p.url else { return p }
         return Publisher(name: p.name, url: own.url)
+    }
+
+    /// Whether a feed goes on: something from the last two weeks, or stories without a date.
+    static func goesOn(_ list: [Article], now: Int64 = nowMillis()) -> Bool {
+        recent(list, now: now) > 0
+    }
+
+    static func recent(_ list: [Article], now: Int64 = nowMillis()) -> Int {
+        list.filter { $0.time <= 0 || $0.time > now - 14 * 86_400_000 }.count
     }
 
     static func host(of p: Publisher) -> String { siteScope(p) ?? outletHost(p.url) }
@@ -64,7 +74,8 @@ extension Feeds {
             .filter { ($0.name == name || key($0.name) == wanted) && urls.insert($0.url).inserted }
     }
 
-    /// An outlet's stories, the newest first: everything its own feeds hold, filled up from Google News when that is little. A site
+    /// An outlet's stories, the newest first: everything its own feeds hold, filled up from Google News when little of
+    /// that is recent. A site
     /// that doesn't answer this time gives what it gave before.
     static func latest(of name: String) async throws -> [Article] {
         #if DEBUG
@@ -79,7 +90,7 @@ extension Feeds {
         }
         var found = lists.flatMap { $0 }
         let host = feeds.map(host(of:)).first { !$0.isEmpty }
-        if found.count < 20 {
+        if recent(found) < 20 {
             do {
                 if let host { found += try await onGoogle(host) }
                 else if found.isEmpty {
