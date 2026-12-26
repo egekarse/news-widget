@@ -492,7 +492,7 @@
     <string name="link_expired">The link is invalid or has expired. Request a new link.</string>
     <string name="outlet_news">News from %s</string>
     <string name="outlet_no_match">No stories from this outlet match your search.</string>
-    <string name="outlet_added_quiet">%1$s added, but this site hasn't published anything new in the last two weeks.</string>
+    <string name="outlet_added_quiet">%1$s added, but this site hasn\'t published anything new in the last two weeks.</string>
     <string name="no_older_stories">No older stories found.</string>
     <string name="no_outlet_news">No recent stories from this outlet.</string>
     <string name="edit_categories">Edit categories</string>
