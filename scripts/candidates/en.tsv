@@ -1,0 +1,220 @@
+gundem	en	ABC News	https://abcnews.go.com/abcnews/internationalheadlines
+gundem	en	CBS News	https://www.cbsnews.com/latest/rss/world
+gundem	en	NBC News	https://feeds.nbcnews.com/nbcnews/public/world
+gundem	en	The Independent	https://www.independent.co.uk/news/world/rss
+gundem	en	Politico Europe	https://www.politico.eu/feed/
+gundem	en	ABC Australia	https://www.abc.net.au/news/feed/2942460/rss.xml
+gundem	en	South China Morning Post	https://www.scmp.com/rss/91/feed
+gundem	en	Time	https://time.com/feed/
+NATION	en	Daily Sabah	https://www.dailysabah.com/rss/turkiye
+NATION	en	Hürriyet Daily News	https://www.hurriyetdailynews.com/rss/turkey
+NATION	en	Türkiye Today	https://www.turkiyetoday.com/feed/
+NATION	en	Turkish Minute	https://www.turkishminute.com/feed/
+NATION	en	Anadolu Agency	https://www.aa.com.tr/en/rss/default?cat=turkiye
+NATION	en	TRT World	https://www.trtworld.com/feed/rss
+NATION	en	bianet English	https://bianet.org/english/rss
+NATION	en	Medyascope English	https://medyascope.tv/en/feed/
+NATION	en	Al-Monitor	https://www.al-monitor.com/rss
+BUSINESS	en	BBC Business	https://feeds.bbci.co.uk/news/business/rss.xml
+BUSINESS	en	CNBC	https://www.cnbc.com/id/10001147/device/rss/rss.html
+BUSINESS	en	The Guardian	https://www.theguardian.com/uk/business/rss
+BUSINESS	en	The New York Times	https://rss.nytimes.com/services/xml/rss/nyt/Business.xml
+BUSINESS	en	The Wall Street Journal	https://feeds.content.dowjones.io/public/rss/RSSMarketsMain
+BUSINESS	en	Financial Times	https://www.ft.com/companies?format=rss
+BUSINESS	en	Bloomberg	https://feeds.bloomberg.com/markets/news.rss
+BUSINESS	en	MarketWatch	https://feeds.content.dowjones.io/public/rss/mw_topstories
+BUSINESS	en	Business Insider	https://feeds.businessinsider.com/custom/all
+BUSINESS	en	Harvard Business Review	https://feeds.hbr.org/harvardbusiness
+BUSINESS	en	Fast Company	https://www.fastcompany.com/latest/rss
+BUSINESS	en	Fortune	https://fortune.com/feed/
+TECHNOLOGY	en	The Verge	https://www.theverge.com/rss/index.xml
+TECHNOLOGY	en	Ars Technica	https://feeds.arstechnica.com/arstechnica/index
+TECHNOLOGY	en	TechCrunch	https://techcrunch.com/feed/
+TECHNOLOGY	en	Wired	https://www.wired.com/feed/rss
+TECHNOLOGY	en	Engadget	https://www.engadget.com/rss.xml
+TECHNOLOGY	en	BBC Technology	https://feeds.bbci.co.uk/news/technology/rss.xml
+TECHNOLOGY	en	The New York Times	https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml
+TECHNOLOGY	en	The Guardian	https://www.theguardian.com/uk/technology/rss
+TECHNOLOGY	en	9to5Mac	https://9to5mac.com/feed/
+TECHNOLOGY	en	9to5Google	https://9to5google.com/feed/
+TECHNOLOGY	en	Android Authority	https://www.androidauthority.com/feed/
+TECHNOLOGY	en	MacRumors	https://feeds.macrumors.com/MacRumors-All
+TECHNOLOGY	en	Tom's Hardware	https://www.tomshardware.com/feeds/all
+TECHNOLOGY	en	ZDNET	https://www.zdnet.com/news/rss.xml
+TECHNOLOGY	en	CNET	https://www.cnet.com/rss/news/
+TECHNOLOGY	en	The Register	https://www.theregister.com/headlines.atom
+TECHNOLOGY	en	GSMArena	https://www.gsmarena.com/rss-news-reviews.php3
+SCIENCE	en	ScienceDaily	https://www.sciencedaily.com/rss/all.xml
+SCIENCE	en	New Scientist	https://www.newscientist.com/feed/home/
+SCIENCE	en	Scientific American	https://www.scientificamerican.com/platform/syndication/rss/
+SCIENCE	en	Nature	https://www.nature.com/nature.rss
+SCIENCE	en	Phys.org	https://phys.org/rss-feed/
+SCIENCE	en	Live Science	https://www.livescience.com/feeds/all
+SCIENCE	en	Space.com	https://www.space.com/feeds/all
+SCIENCE	en	NASA	https://www.nasa.gov/news-release/feed/
+SCIENCE	en	BBC Science	https://feeds.bbci.co.uk/news/science_and_environment/rss.xml
+SCIENCE	en	Quanta Magazine	https://api.quantamagazine.org/feed/
+SCIENCE	en	Smithsonian	https://www.smithsonianmag.com/rss/latest_articles/
+SCIENCE	en	Ars Technica Science	https://feeds.arstechnica.com/arstechnica/science
+HEALTH	en	BBC Health	https://feeds.bbci.co.uk/news/health/rss.xml
+HEALTH	en	The New York Times	https://rss.nytimes.com/services/xml/rss/nyt/Health.xml
+HEALTH	en	STAT	https://www.statnews.com/feed/
+HEALTH	en	Medical News Today	https://www.medicalnewstoday.com/newsfeeds/rss/medical_all
+HEALTH	en	WHO	https://www.who.int/rss-feeds/news-english.xml
+HEALTH	en	NPR Health	https://feeds.npr.org/1128/rss.xml
+HEALTH	en	The Guardian	https://www.theguardian.com/society/health/rss
+HEALTH	en	ScienceDaily Health	https://www.sciencedaily.com/rss/health_medicine.xml
+HEALTH	en	KFF Health News	https://kffhealthnews.org/feed/
+SPORTS	en	BBC Sport	https://feeds.bbci.co.uk/sport/rss.xml
+SPORTS	en	ESPN	https://www.espn.com/espn/rss/news
+SPORTS	en	Sky Sports	https://www.skysports.com/rss/12040
+SPORTS	en	The Guardian	https://www.theguardian.com/uk/sport/rss
+SPORTS	en	CBS Sports	https://www.cbssports.com/rss/headlines/
+SPORTS	en	Yahoo Sports	https://sports.yahoo.com/rss/
+SPORTS	en	The New York Times	https://rss.nytimes.com/services/xml/rss/nyt/Sports.xml
+SPORTS	en	Eurohoops	https://www.eurohoops.net/en/feed/
+SPORTS	en	Autosport	https://www.autosport.com/rss/all/news/
+SPORTS	en	Motorsport.com	https://www.motorsport.com/rss/all/news/
+SPORTS	en	ESPN Soccer	https://www.espn.com/espn/rss/soccer/news
+ENTERTAINMENT	en	Variety	https://variety.com/feed/
+ENTERTAINMENT	en	The Hollywood Reporter	https://www.hollywoodreporter.com/feed/
+ENTERTAINMENT	en	Deadline	https://deadline.com/feed/
+ENTERTAINMENT	en	Entertainment Weekly	https://ew.com/feed/
+ENTERTAINMENT	en	Rolling Stone	https://www.rollingstone.com/feed/
+ENTERTAINMENT	en	Billboard	https://www.billboard.com/feed/
+ENTERTAINMENT	en	BBC Entertainment	https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml
+ENTERTAINMENT	en	The Guardian Film	https://www.theguardian.com/film/rss
+ENTERTAINMENT	en	Vulture	https://www.vulture.com/rss/index.xml
+ENTERTAINMENT	en	People	https://people.com/feed/
+s:politics	en	Politico	https://rss.politico.com/politics-news.xml
+s:politics	en	The Hill	https://thehill.com/news/feed/
+s:politics	en	The Guardian	https://www.theguardian.com/politics/rss
+s:politics	en	BBC Politics	https://feeds.bbci.co.uk/news/politics/rss.xml
+s:politics	en	The New York Times	https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml
+s:politics	en	Politico Europe	https://www.politico.eu/feed/
+s:politics	en	NPR Politics	https://feeds.npr.org/1014/rss.xml
+s:politics	en	Foreign Policy	https://foreignpolicy.com/feed/
+s:politics	en	Axios	https://api.axios.com/feed/
+s:economy	en	The Economist	https://www.economist.com/finance-and-economics/rss.xml
+s:economy	en	Financial Times	https://www.ft.com/global-economy?format=rss
+s:economy	en	The Wall Street Journal	https://feeds.content.dowjones.io/public/rss/socialeconomyfeed
+s:economy	en	The New York Times	https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml
+s:economy	en	Bloomberg	https://feeds.bloomberg.com/economics/news.rss
+s:economy	en	CNBC	https://www.cnbc.com/id/20910258/device/rss/rss.html
+s:economy	en	The Guardian	https://www.theguardian.com/business/economics/rss
+s:aviation	en	Simple Flying	https://simpleflying.com/feed/
+s:aviation	en	Aviation Week	https://aviationweek.com/rss.xml
+s:aviation	en	AeroTime	https://www.aerotime.aero/feed
+s:aviation	en	AirlineGeeks	https://airlinegeeks.com/feed/
+s:aviation	en	SpaceNews	https://spacenews.com/feed/
+s:aviation	en	NASASpaceflight	https://www.nasaspaceflight.com/feed/
+s:aviation	en	Paddle Your Own Kanoo	https://www.paddleyourownkanoo.com/feed/
+s:aviation	en	Air Cargo News	https://www.aircargonews.net/feed/
+s:aviation	en	FlightGlobal	https://www.flightglobal.com/rss
+s:ai	en	VentureBeat	https://venturebeat.com/category/ai/feed/
+s:ai	en	MIT Technology Review	https://www.technologyreview.com/feed/
+s:ai	en	The Verge AI	https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+s:ai	en	TechCrunch AI	https://techcrunch.com/category/artificial-intelligence/feed/
+s:ai	en	Wired AI	https://www.wired.com/feed/tag/ai/latest/rss
+s:ai	en	AI News	https://www.artificialintelligence-news.com/feed/
+s:ai	en	MarkTechPost	https://www.marktechpost.com/feed/
+s:ai	en	The Decoder	https://the-decoder.com/feed/
+s:ai	en	OpenAI	https://openai.com/news/rss.xml
+s:ai	en	Google AI	https://blog.google/technology/ai/rss/
+s:crypto	en	CoinDesk	https://www.coindesk.com/arc/outboundfeeds/rss/
+s:crypto	en	Cointelegraph	https://cointelegraph.com/rss
+s:crypto	en	Decrypt	https://decrypt.co/feed
+s:crypto	en	The Block	https://www.theblock.co/rss.xml
+s:crypto	en	Bitcoin Magazine	https://bitcoinmagazine.com/feed
+s:crypto	en	CryptoSlate	https://cryptoslate.com/feed/
+s:crypto	en	The Defiant	https://thedefiant.io/feed
+s:climate	en	The Guardian Environment	https://www.theguardian.com/environment/rss
+s:climate	en	Inside Climate News	https://insideclimatenews.org/feed/
+s:climate	en	Carbon Brief	https://www.carbonbrief.org/feed/
+s:climate	en	Grist	https://grist.org/feed/
+s:climate	en	Yale Environment 360	https://e360.yale.edu/feed.xml
+s:climate	en	The New York Times Climate	https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml
+s:climate	en	Climate Home News	https://www.climatechangenews.com/feed/
+s:travel	en	Condé Nast Traveler	https://www.cntraveler.com/feed/rss
+s:travel	en	The Points Guy	https://thepointsguy.com/feed/
+s:travel	en	Skift	https://skift.com/feed/
+s:travel	en	The Guardian Travel	https://www.theguardian.com/uk/travel/rss
+s:travel	en	The New York Times Travel	https://rss.nytimes.com/services/xml/rss/nyt/Travel.xml
+s:travel	en	One Mile at a Time	https://onemileatatime.com/feed/
+s:travel	en	View from the Wing	https://viewfromthewing.com/feed/
+s:travel	en	Travel + Leisure	https://www.travelandleisure.com/feed
+s:gaming	en	IGN	https://feeds.ign.com/ign/all
+s:gaming	en	GameSpot	https://www.gamespot.com/feeds/mashup/
+s:gaming	en	Polygon	https://www.polygon.com/rss/index.xml
+s:gaming	en	Kotaku	https://kotaku.com/rss
+s:gaming	en	PC Gamer	https://www.pcgamer.com/rss/
+s:gaming	en	Eurogamer	https://www.eurogamer.net/feed
+s:gaming	en	VG247	https://www.vg247.com/feed
+s:gaming	en	Game Rant	https://gamerant.com/feed/
+s:gaming	en	Rock Paper Shotgun	https://www.rockpapershotgun.com/feed
+s:gaming	en	GamesRadar+	https://www.gamesradar.com/rss/
+s:gaming	en	Destructoid	https://www.destructoid.com/feed/
+s:gaming	en	Nintendo Life	https://www.nintendolife.com/feeds/latest
+s:gaming	en	Push Square	https://www.pushsquare.com/feeds/latest
+s:gaming	en	Pure Xbox	https://www.purexbox.com/feeds/latest
+s:gaming	en	TheGamer	https://www.thegamer.com/feed/
+s:gaming	en	VGC	https://www.videogameschronicle.com/feed/
+s:gaming	en	Gematsu	https://www.gematsu.com/feed
+s:cars	en	Autocar	https://www.autocar.co.uk/rss
+s:cars	en	Car and Driver	https://www.caranddriver.com/rss/all.xml/
+s:cars	en	Motor1	https://www.motor1.com/rss/news/all/
+s:cars	en	Road & Track	https://www.roadandtrack.com/rss/all.xml/
+s:cars	en	The Drive	https://www.thedrive.com/feed
+s:cars	en	Jalopnik	https://jalopnik.com/rss
+s:cars	en	Electrek	https://electrek.co/feed/
+s:cars	en	InsideEVs	https://insideevs.com/rss/news/all/
+s:cars	en	Autoblog	https://www.autoblog.com/rss.xml
+s:cars	en	Carscoops	https://www.carscoops.com/feed/
+s:startups	en	TechCrunch Startups	https://techcrunch.com/category/startups/feed/
+s:startups	en	Sifted	https://sifted.eu/feed
+s:startups	en	Crunchbase News	https://news.crunchbase.com/feed/
+s:startups	en	EU-Startups	https://www.eu-startups.com/feed/
+s:startups	en	Tech.eu	https://tech.eu/feed/
+s:startups	en	VentureBeat	https://venturebeat.com/feed/
+s:startups	en	Entrepreneur	https://www.entrepreneur.com/latest.rss
+s:energy	en	OilPrice.com	https://oilprice.com/rss/main
+s:energy	en	Utility Dive	https://www.utilitydive.com/feeds/news/
+s:energy	en	pv magazine	https://www.pv-magazine.com/feed/
+s:energy	en	CleanTechnica	https://cleantechnica.com/feed/
+s:energy	en	Rigzone	https://www.rigzone.com/news/rss/rigzone_latest.aspx
+s:energy	en	Offshore Energy	https://www.offshore-energy.biz/feed/
+s:energy	en	Canary Media	https://www.canarymedia.com/rss.rss
+s:energy	en	Electrek	https://electrek.co/feed/
+s:defense	en	Defense News	https://www.defensenews.com/arc/outboundfeeds/rss/
+s:defense	en	Breaking Defense	https://breakingdefense.com/feed/
+s:defense	en	The War Zone	https://www.twz.com/feed
+s:defense	en	Naval News	https://www.navalnews.com/feed/
+s:defense	en	Defense One	https://www.defenseone.com/rss/all/
+s:defense	en	UK Defence Journal	https://ukdefencejournal.org.uk/feed/
+s:defense	en	The Defense Post	https://thedefensepost.com/feed/
+s:logistics	en	FreightWaves	https://www.freightwaves.com/news/feed
+s:logistics	en	The Loadstar	https://theloadstar.com/feed/
+s:logistics	en	Supply Chain Dive	https://www.supplychaindive.com/feeds/news/
+s:logistics	en	Splash247	https://splash247.com/feed/
+s:logistics	en	gCaptain	https://gcaptain.com/feed/
+s:logistics	en	Air Cargo News	https://www.aircargonews.net/feed/
+s:logistics	en	Logistics Manager	https://www.logisticsmanager.com/feed/
+s:marketing	en	Adweek	https://www.adweek.com/feed/
+s:marketing	en	Marketing Week	https://www.marketingweek.com/feed/
+s:marketing	en	The Drum	https://www.thedrum.com/rss
+s:marketing	en	Marketing Dive	https://www.marketingdive.com/feeds/news/
+s:marketing	en	MarTech	https://martech.org/feed/
+s:marketing	en	Search Engine Land	https://searchengineland.com/feed
+s:marketing	en	Social Media Today	https://www.socialmediatoday.com/feeds/news/
+s:marketing	en	Digiday	https://digiday.com/feed/
+s:culture	en	The Guardian Culture	https://www.theguardian.com/culture/rss
+s:culture	en	The New York Times Arts	https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml
+s:culture	en	Artnet News	https://news.artnet.com/feed
+s:culture	en	Hyperallergic	https://hyperallergic.com/feed/
+s:culture	en	Literary Hub	https://lithub.com/feed/
+s:culture	en	Pitchfork	https://pitchfork.com/rss/news/
+s:culture	en	NPR Arts	https://feeds.npr.org/1008/rss.xml
+s:culture	en	ARTnews	https://www.artnews.com/feed/
+s:culture	en	Colossal	https://www.thisiscolossal.com/feed/
+s:kktc	en	LGC News	https://www.lgcnews.com/feed/
+s:kktc	en	Cyprus Mail	https://cyprus-mail.com/feed/
