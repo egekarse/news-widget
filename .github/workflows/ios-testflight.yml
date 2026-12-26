@@ -63,10 +63,19 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string upload" \
             -c "Add :signingStyle string automatic" -c "Add :teamID string $DEVELOPMENT_TEAM" \
             -c "Add :uploadSymbols bool true" -c "Add :manageAppVersionAndBuildNumber bool false" /tmp/export.plist
-          xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath /tmp/export \
-            -exportOptionsPlist /tmp/export.plist -allowProvisioningUpdates \
-            -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" ||
-            { bash tools/export_reason.sh; exit 1; }
+          # One of Apple's servers may refuse a new key that the others already know, so the signing is tried again after a while.
+          set -o pipefail
+          for try in 1 2 3 4; do
+            echo "Try $try"
+            if xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath /tmp/export \
+              -exportOptionsPlist /tmp/export.plist -allowProvisioningUpdates \
+              -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee /tmp/export.log; then exit 0; fi
+            bash tools/export_reason.sh
+            # Only a refusal is worth another try: anything after it (the upload itself) must not run twice.
+            grep -q "Authentication failed" /tmp/export.log || exit 1
+            sleep 90
+          done
+          exit 1
       - name: Apple has processed the build
         if: env.DEVELOPMENT_TEAM != ''
         env:
