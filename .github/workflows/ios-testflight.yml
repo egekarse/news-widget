@@ -63,19 +63,18 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string upload" \
             -c "Add :signingStyle string automatic" -c "Add :teamID string $DEVELOPMENT_TEAM" \
             -c "Add :uploadSymbols bool true" -c "Add :manageAppVersionAndBuildNumber bool false" /tmp/export.plist
-          # One of Apple's servers may refuse a new key that the others already know, so the signing is tried again after a while.
-          set -o pipefail
-          for try in 1; do
-            echo "Try $try"
-            if xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath /tmp/export \
-              -exportOptionsPlist /tmp/export.plist -allowProvisioningUpdates \
-              -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee /tmp/export.log; then exit 0; fi
-            bash tools/export_reason.sh
-            # Only a refusal is worth another try: anything after it (the upload itself) must not run twice.
-            grep -q "Authentication failed" /tmp/export.log || exit 1
-            sleep 90
-          done
-          exit 1
+          bash tools/sign_parts.sh /tmp/Gozet.xcarchive
+          export_app() {
+            xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath "$1" -exportOptionsPlist "$2" -allowProvisioningUpdates \
+              -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+              || { bash tools/export_reason.sh; exit 1; }
+          }
+          # First to a file here, so a wrong signature is seen before anything reaches App Store Connect.
+          cp /tmp/export.plist /tmp/local.plist
+          /usr/libexec/PlistBuddy -c "Set :destination export" /tmp/local.plist
+          export_app /tmp/local /tmp/local.plist
+          bash tools/check_signature.sh /tmp/local/*.ipa
+          export_app /tmp/export /tmp/export.plist
       - name: Apple has processed the build
         if: env.DEVELOPMENT_TEAM != ''
         env:

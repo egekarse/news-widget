@@ -7,6 +7,7 @@ clean() {
 }
 echo "Apple's answers:"
 grep -ahoE "got status code [0-9]+ to a [A-Z]+ request to URL: [^ ]+|status code: [0-9]+ \([a-z ]+\)" "$d"/*.log | clean | cut -c1-330 | awk '!seen[$0]++' | head -40
+grep -q "NOT_AUTHORIZED" "$d"/IDEDistributionProvisioning.log || exit 0
 echo "Requests and answers while signing:"
 grep -ahoE "https://[A-Za-z0-9./_-]+|\"status\" : \"[0-9]+\"|\"code\" : \"[A-Z_.]+\"|status code: [0-9]+|statusCode=[0-9]+|\"resultCode\" : [0-9]+" "$d"/IDEDistributionProvisioning.log \
   | clean | uniq | head -60
