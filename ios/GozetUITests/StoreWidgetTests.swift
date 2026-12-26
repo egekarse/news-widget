@@ -15,6 +15,8 @@ final class StoreWidgetTests: XCTestCase {
         }
         let app = XCUIApplication()
         app.launchArguments = ["-demo", "-store"]
+        // [set:magaza]: the stories of Android's store set.
+        if FileManager.default.fileExists(atPath: "/tmp/store-widget-turkiye") { app.launchArguments.append("-turkiye") }
         app.launch()
         XCTAssertTrue(app.buttons["story"].firstMatch.waitForExistence(timeout: 40))
         XCUIDevice.shared.press(.home)

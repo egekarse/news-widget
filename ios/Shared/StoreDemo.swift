@@ -11,7 +11,7 @@ enum StoreDemo {
     private static let turned = ProcessInfo.processInfo.arguments.contains("-black")
 
     private static let images = "https://raw.githubusercontent.com/egekarse/news-widget/main/docs/store-demo/img/"
-    private static let host = "https://ornek.gozet.web.app/"
+    static let host = "https://ornek.gozet.web.app/"
     private static let outlets = ["Kent Postası", "Günlük Bülten", "Haber Masası", "Yeni Satır", "Ortak Gazete"]
     private static let minutes = [12, 34, 58, 75, 96, 130, 160, 190, 230, 270]
 
@@ -44,6 +44,7 @@ enum StoreDemo {
     }
 
     private static func usual() -> [Article] {
+        if local { return localFeed() }
         let now = nowMillis()
         let order = turned ? Array(stories[5...] + stories[..<5]) : stories
         return (0..<3).flatMap { j in
@@ -76,7 +77,7 @@ enum StoreDemo {
     static func search(_ q: String) -> [Article] {
         let turkish = Locale(identifier: "tr")
         let word = q.replacingOccurrences(of: "\"", with: "").lowercased(with: turkish)
-        return (feed() + more()).filter { $0.title.lowercased(with: turkish).contains(word) }
+        return (feed() + (local ? [] : more())).filter { $0.title.lowercased(with: turkish).contains(word) }
     }
 
     /// Only for the search picture ("hafta sonu").
@@ -91,27 +92,35 @@ enum StoreDemo {
         }
     }
 
-    static var publishers: [Publisher] { outlets.map { Publisher(name: $0, url: host + "feed") } }
+    static var publishers: [Publisher] { (local ? localOutlets : outlets).map { Publisher(name: $0, url: host + "feed") } }
 
-    static let followed = ["Hızlı tren", "Güneş paneli", "Kütüphane", "Rüzgâr", "Köprü"]
+    static let followed = local ? ["milli takım", "yapay zekâ", "elektrikli otomobil"] : ["Hızlı tren", "Güneş paneli", "Kütüphane", "Rüzgâr", "Köprü"]
 
-    static var saved: [Article] { ["kitap", "uydu", "gol", "fener", "gunes"].compactMap { s in usual().first { $0.link == "\(host)\(s)-0" } } }
+    static var saved: [Article] { (local ? ["ruzgar", "batarya"] : ["kitap", "uydu", "gol", "fener", "gunes"]).compactMap { s in usual().first { $0.link == "\(host)\(s)-0" } } }
 
     private static func first(_ slug: String) -> Article { usual().first { $0.link == "\(host)\(slug)-0" }! }
 
     /// Opened before, so its card shows how a read story looks.
-    static var read: Set<String> { [first("gunes").link] }
+    static var read: Set<String> { local ? [] : [first("gunes").link] }
 
     static var notices: [Notice] {
         func at(_ hours: Double) -> Date { Date().addingTimeInterval(-hours * 3600) }
         func line(_ slug: String) -> Notice.Line { let a = first(slug); return .init(article: a, line: a.title) }
+        // What the app really sends: sport comes through a followed word, a story every outlet carries as breaking.
+        if local {
+            return [Notice(at: at(0.1), kind: .breaking, lines: [line("ay")]), Notice(at: at(0.3), kind: .following, lines: [line("milli-takim")]),
+                    Notice(at: at(1.2), kind: .digest, lines: [line("trafik"), line("ruzgar"), line("liman")])]
+        }
         return [Notice(at: at(0.4), kind: .breaking, lines: [line("ruzgar")]), Notice(at: at(2.5), kind: .following, lines: [line("tren")]),
                 Notice(at: at(26), kind: .digest, lines: [line("uydu"), line("kitap"), line("sehir")])]
     }
 
-    static var readerStory: Story { Story(items: usual().filter { $0.link.contains("/ruzgar-") }) }
+    static var readerStory: Story { Story(items: usual().filter { $0.link.contains("/\(local ? localReader : "ruzgar")-") }) }
 
     static func text(_ link: String) -> ReadText? {
+        if local, let s = localStories.first(where: { link.hasPrefix(host + $0.slug + "-") }) {
+            return ReadText(image: localImages + s.slug + ".jpg", paragraphs: s.body)
+        }
         guard link.hasPrefix(host), let s = stories.first(where: { link.hasPrefix(host + $0.slug + "-") }) else { return nil }
         let body = s.slug == "ruzgar" ? [
             "Rüzgâr santralleri dün gün boyunca toplam elektrik tüketiminin üçte birini karşılayarak yeni bir günlük üretim rekoru kırdı.",
@@ -123,7 +132,8 @@ enum StoreDemo {
     }
 
     /// The stand-in for Gemini's answer about the reader's story.
-    static let summary = "• Rüzgâr santralleri elektrik tüketiminin üçte birini karşılayarak günlük üretim rekoru kırdı.\n" +
+    static let summary = local ? localStories.first { $0.slug == localReader }?.summary ?? "" :
+        "• Rüzgâr santralleri elektrik tüketiminin üçte birini karşılayarak günlük üretim rekoru kırdı.\n" +
         "• Kıyı bölgelerindeki santraller neredeyse tam kapasiteyle çalıştı, önceki rekor geçen yılın şubat ayındaydı.\n" +
         "• Fazla elektrik depolama tesislerinde biriktirildi, gelecek yıl yeni santraller devreye girecek."
 

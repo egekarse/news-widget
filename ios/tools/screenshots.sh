@@ -111,6 +111,42 @@ yeni() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# The real widget on the Home Screen: store_widget NAME [launch arguments].
+store_widget() {
+  local name=$1; shift
+  # The real widget: a UI test adds it while the simulator speaks English, then the simulator restarts in Turkish.
+  touch /tmp/store-widget
+  LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests/StoreWidgetTests -retry-tests-on-failure -test-iterations 2
+  rm -f /tmp/store-widget
+  # The test runner's own icon would show on the Home Screen.
+  xcrun simctl listapps "$SIM" | grep -o 'com[A-Za-z.]*xctrunner' | sort -u | while read -r r; do xcrun simctl uninstall "$SIM" "$r"; done
+  xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array tr
+  xcrun simctl spawn "$SIM" defaults write -g AppleLocale tr_TR
+  xcrun simctl shutdown "$SIM"; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b >/dev/null
+  xcrun simctl status_bar "$SIM" override --time 09:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+  sleep 20
+  launch "${TR[@]}" -demo -store "$@"; sleep 15
+  xcrun simctl terminate "$SIM" $ID; shot "$name" 20
+  xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array en
+  xcrun simctl spawn "$SIM" defaults write -g AppleLocale en_US
+  xcrun simctl shutdown "$SIM"; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b >/dev/null
+}
+
+# [set:magaza]: the screens inside the App Store set (tools/store-art/ios), with the stories of Android's store set.
+magaza() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store -turkiye)
+  launch "${TR[@]}" "${D[@]}"; shot "magaza-gundem-$1" 14
+  launch "${TR[@]}" "${D[@]}" -reader -summary; shot "magaza-ozet-$1" 20
+  launch "${TR[@]}" "${D[@]}" -outlets; shot "magaza-kaynaklar-$1" 12
+  launch "${TR[@]}" "${D[@]}" -reader -story ruzgar -phonevoice -listen -player; shot "magaza-oynatici-telefon-$1" 18
+  launch "${TR[@]}" "${D[@]}" -reader -story ruzgar -ekin -listen -player; shot "magaza-oynatici-$1" 45
+  launch "${TR[@]}" "${D[@]}" -notices; shot "magaza-bildirimler-$1" 8
+  launch "${TR[@]}" "${D[@]}" -setup -step 1; shot "magaza-secimler-$1" 8
+  launch "${TR[@]}" "${D[@]}" -reader -story ay -aa; shot "magaza-okuma-$1" 14
+  xcrun simctl ui "$SIM" appearance light
+}
+
 SETS=${PICK_SETS:-${SETS:-}}
 has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 
@@ -153,22 +189,15 @@ if has store; then
   # Spares: App Store Connect takes ten.
   launch "${TR[@]}" -demo -store -sources; shot store-yedek-kaynaklar 8
   launch "${TR[@]}" -demo -store -settings; shot store-yedek-ayarlar 8
-  # The real widget: a UI test adds it while the simulator speaks English, then the simulator restarts in Turkish.
-  touch /tmp/store-widget
-  LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests/StoreWidgetTests -retry-tests-on-failure -test-iterations 2
-  rm -f /tmp/store-widget
-  # The test runner's own icon would show on the Home Screen.
-  xcrun simctl listapps "$SIM" | grep -o 'com[A-Za-z.]*xctrunner' | sort -u | while read -r r; do xcrun simctl uninstall "$SIM" "$r"; done
-  xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array tr
-  xcrun simctl spawn "$SIM" defaults write -g AppleLocale tr_TR
-  xcrun simctl shutdown "$SIM"; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b >/dev/null
-  xcrun simctl status_bar "$SIM" override --time 09:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-  sleep 20
-  launch "${TR[@]}" -demo -store; sleep 15
-  xcrun simctl terminate "$SIM" $ID; shot store-2-widget 20
-  xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array en
-  xcrun simctl spawn "$SIM" defaults write -g AppleLocale en_US
-  xcrun simctl shutdown "$SIM"; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b >/dev/null
+  store_widget store-2-widget
+fi
+if has magaza; then
+  # The test leaves Ekin on the phone, so the player shows a natural voice at work.
+  LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests/FeatureTests/testANaturalVoiceDownloadsAndReads
+  magaza acik light; magaza koyu dark
+  touch /tmp/store-widget-turkiye
+  store_widget magaza-widget -turkiye
+  rm -f /tmp/store-widget-turkiye
 fi
 if has dark; then
   xcrun simctl ui "$SIM" appearance dark

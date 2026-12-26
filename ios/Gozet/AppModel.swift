@@ -129,6 +129,7 @@ final class AppModel: ObservableObject {
             }
             // -store shows invented stories (StoreDemo), here and in the widget.
             AppGroup.defaults.set(StoreDemo.on, forKey: StoreDemo.flag)
+            AppGroup.defaults.set(StoreDemo.local, forKey: StoreDemo.localFlag)
             if StoreDemo.on {
                 LocalFiles.saved = StoreDemo.saved
                 saved = StoreDemo.saved
@@ -161,6 +162,7 @@ final class AppModel: ObservableObject {
             if args.contains("-accountpage") { path = [.settings(.account)] }
             if args.contains("-black") { s.theme = .black }
             if args.contains("-phonevoice") { s.voice = .phone }
+            if args.contains("-ekin") { s.voice = .ema }
             if args.contains("-summary") { s.summaryLanguage = SummaryLanguage.original.rawValue }
             if args.contains("-openin") { path = [.settings(.openIn)] }
             if args.contains("-frequency") { path = [.settings(.notifications)]; sheet = .alertFrequency }
