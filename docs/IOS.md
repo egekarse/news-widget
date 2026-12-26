@@ -81,7 +81,7 @@ Ege'nin 23 Aralık'ta seçtiği Play metninden uyarlandı. iPhone sürümünde o
 - **Keywords (100):** gazete,manşet,haberler,arama,dünya,ekonomi,siyaset,teknoloji,spor,bilim,sağlık,magazin,bildirim,kktc
 - **Promotional text (170):** Son dakika haber bildirimleri, gündem, kelime takibi ve haber widget'ı. Günün öne çıkan haberleri 200'den fazla kaynaktan tek uygulamada.
 - **Support URL:** https://gozet.web.app
-- **Ekran görüntüleri (6,9 inç, 1320 × 2868):** /mnt/project-files/gozet/app-store/ içinde on görüntü hazır. Haberler, kaynak adları ve çizimler uydurmadır, gerçek yayıncı veya kişi yoktur.
+- **Ekran görüntüleri (6,9 inç, 1320 × 2868):** /mnt/project-files/gozet/app-store/ içinde on görüntü (`[store]` ile çekilir): gündem, widget, okuyucu, yapay zekâ özeti, menü, Bana Özel, arama, dinleme, kayıtlar, siyah tema. Haberler, kaynak adları ve çizimler uydurmadır, gerçek yayıncı veya kişi yoktur.
 - **Description (4000):**
 
 ```
