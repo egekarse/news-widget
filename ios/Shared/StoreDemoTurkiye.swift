@@ -14,6 +14,8 @@ extension StoreDemo {
     static let localFlag = "store.demo.turkiye"
     static let local: Bool = ProcessInfo.processInfo.arguments.contains("-turkiye")
         || (Bundle.main.bundlePath.hasSuffix(".appex") && AppGroup.defaults.bool(forKey: localFlag))
+    /// Its own addresses, so a story kept from the other set never opens in its place.
+    static let localHost = host + "tr/"
     static let localImages = "https://raw.githubusercontent.com/egekarse/news-widget/store/visuals-v2/docs/store-demo/photo/"
     static let localOutlets = ["Yelkovan Bülteni", "Mavi Satır", "Ihlamur Defteri", "Rıhtım Sayfası", "Poyraz Bülteni"]
     /// -story SLUG: the story the reader opens.
@@ -26,7 +28,7 @@ extension StoreDemo {
         let now = nowMillis()
         return localStories.enumerated().flatMap { i, s in
             s.titles.enumerated().map { j, title in
-                Article(title: title, link: "\(host)\(s.slug)-\(j)", source: localOutlets[(i + j) % localOutlets.count],
+                Article(title: title, link: "\(localHost)\(s.slug)-\(j)", source: localOutlets[(i + j) % localOutlets.count],
                         time: now - Int64(s.minutes + j * 6) * 60_000, summary: s.body[0], image: localImages + s.slug + ".jpg")
             }
         }

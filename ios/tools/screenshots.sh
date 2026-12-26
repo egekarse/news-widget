@@ -139,8 +139,6 @@ magaza() {
   launch "${TR[@]}" "${D[@]}"; shot "magaza-gundem-$1" 14
   launch "${TR[@]}" "${D[@]}" -reader -summary; shot "magaza-ozet-$1" 20
   launch "${TR[@]}" "${D[@]}" -outlets; shot "magaza-kaynaklar-$1" 12
-  launch "${TR[@]}" "${D[@]}" -reader -story ruzgar -phonevoice -listen -player; shot "magaza-oynatici-telefon-$1" 18
-  launch "${TR[@]}" "${D[@]}" -reader -story ruzgar -ekin -listen -player; shot "magaza-oynatici-$1" 45
   launch "${TR[@]}" "${D[@]}" -notices; shot "magaza-bildirimler-$1" 8
   launch "${TR[@]}" "${D[@]}" -setup -step 1; shot "magaza-secimler-$1" 8
   launch "${TR[@]}" "${D[@]}" -reader -story ay -aa; shot "magaza-okuma-$1" 14
@@ -191,9 +189,14 @@ if has store; then
   launch "${TR[@]}" -demo -store -settings; shot store-yedek-ayarlar 8
   store_widget store-2-widget
 fi
-if has magaza; then
-  # The test leaves Ekin on the phone, so the player shows a natural voice at work.
+if has magazases; then
+  # The test leaves Ekin on the phone, so the player shows a natural voice at work. The story takes under a minute to read.
   LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetUITests/FeatureTests/testANaturalVoiceDownloadsAndReads
+  launch "${TR[@]}" -demo -store -turkiye -reader -story ruzgar -phonevoice -listen -player; shot magaza-oynatici-telefon 18
+  launch "${TR[@]}" -demo -store -turkiye -reader -story ruzgar -ekin -listen -player
+  shot magaza-oynatici-1 12; for n in 2 3 4 5; do shot "magaza-oynatici-$n" 5; done
+fi
+if has magaza; then
   magaza acik light; magaza koyu dark
   touch /tmp/store-widget-turkiye
   store_widget magaza-widget -turkiye

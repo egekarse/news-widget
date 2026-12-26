@@ -3,7 +3,7 @@
 set -euo pipefail
 ls /tmp/shots/*.png >/dev/null 2>&1 || exit 0
 rm -rf /tmp/publish && cp -R /tmp/shots /tmp/publish && cd /tmp/publish
-[ -n "${STORE:-}" ] || [[ " ${PICK_SETS:-} " == *" magaza "* ]] || sips --resampleWidth 603 ./*.png >/dev/null
+[ -n "${STORE:-}" ] || [[ " ${PICK_SETS:-} " == *" magaza"* ]] || sips --resampleWidth 603 ./*.png >/dev/null
 echo "$GITHUB_SHA $(sw_vers -productVersion)" > commit.txt
 git init -q -b "$BRANCH"
 git config user.name "github-actions[bot]"

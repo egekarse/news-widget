@@ -96,9 +96,9 @@ enum StoreDemo {
 
     static let followed = local ? ["milli takım", "yapay zekâ", "elektrikli otomobil"] : ["Hızlı tren", "Güneş paneli", "Kütüphane", "Rüzgâr", "Köprü"]
 
-    static var saved: [Article] { (local ? ["ruzgar", "batarya"] : ["kitap", "uydu", "gol", "fener", "gunes"]).compactMap { s in usual().first { $0.link == "\(host)\(s)-0" } } }
+    static var saved: [Article] { (local ? ["ruzgar", "batarya"] : ["kitap", "uydu", "gol", "fener", "gunes"]).compactMap { s in usual().first { $0.link == "\(local ? localHost : host)\(s)-0" } } }
 
-    private static func first(_ slug: String) -> Article { usual().first { $0.link == "\(host)\(slug)-0" }! }
+    private static func first(_ slug: String) -> Article { usual().first { $0.link == "\(local ? localHost : host)\(slug)-0" }! }
 
     /// Opened before, so its card shows how a read story looks.
     static var read: Set<String> { local ? [] : [first("gunes").link] }
@@ -118,7 +118,7 @@ enum StoreDemo {
     static var readerStory: Story { Story(items: usual().filter { $0.link.contains("/\(local ? localReader : "ruzgar")-") }) }
 
     static func text(_ link: String) -> ReadText? {
-        if local, let s = localStories.first(where: { link.hasPrefix(host + $0.slug + "-") }) {
+        if local, let s = localStories.first(where: { link.hasPrefix(localHost + $0.slug + "-") }) {
             return ReadText(image: localImages + s.slug + ".jpg", paragraphs: s.body)
         }
         guard link.hasPrefix(host), let s = stories.first(where: { link.hasPrefix(host + $0.slug + "-") }) else { return nil }
