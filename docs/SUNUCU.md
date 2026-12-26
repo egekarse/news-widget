@@ -4,6 +4,10 @@ Durum (24 Aralık 2026): saat 15.52'de Ege tarafından dinleme kipinde kuruldu (
 
 **24–26 Aralık arası hiçbir haber okunmadı.** Kontroller her dakika çalıştı ama 28 akışın hepsi 9 saniyelik sınırda kaldı, liste bu yüzden boştu. Neden: istekler sanal iş parçacığında kilit tutarak bekliyordu; tek işlemcili serviste bu, akışları okuyacak iş parçacıklarının hiç başlamaması demek. Dinleme denemesi aynı kodu başka yoldan çağırdığı için görmemişti. Artık istekler normal iş parçacığında çalışır, testler tek işlemciyle ve gerçek `POST /check` yolundan geçer. Okunamayan kaynaklar nedeniyle birlikte günlüğe yazılır, `liste.sh` önce sunucunun haber alıp almadığını söyler.
 
+**27 Aralık:** düzeltilmiş sürüm kuruldu (`00002-wfs`), 25 yayın okunuyor; Halk TV ve Odatv 403 veriyor. Ardından 1023'ün kuralları alındı (kurum kararları, Türkçe büyük harfler). KAAN düzeltmesi yalnızca Günün Özeti'ndedir, sunucuyu ilgilendirmez. 24 Aralık 21.53 kaydında yeni sürüm BDDK'nın kart limiti kararını 22.00'de seçiyor, eskisi hiç seçmiyordu. Hız kuralı aynı gün üç sıradan haber daha seçti (iki görüşme, bir duruşma).
+
+Yeni kurulan sürüm, 15 dakikadan eski haberleri ilk turda yalnızca öğrenir. Kurallar değiştiğinde eski haber geç gitmesin diye, hafıza dosyasında son yazan sürümün adı durur.
+
 ## Nasıl çalışır
 
 1. Cloud Scheduler dakikada bir `gozet-son-dakika` servisini (Cloud Run, Belçika) çağırır.
