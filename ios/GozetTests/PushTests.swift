@@ -12,8 +12,8 @@ final class PushTests: XCTestCase {
         change(&s)
         return s
     }
-    private func verdict(_ s: AppSettings, drop: Bool = false, sent: Bool = false, room: Int = 3, night: Bool = false) -> PushStory.Verdict {
-        story().verdict(s, canDrop: drop, sent: { _ in sent }, room: room, night: night)
+    private func verdict(_ s: AppSettings, sent: Bool = false, room: Int = 3, night: Bool = false) -> PushStory.Verdict {
+        story().verdict(s, sent: { _ in sent }, room: room, night: night)
     }
 
     func testTheMessageIsRead() {
@@ -24,34 +24,32 @@ final class PushTests: XCTestCase {
         XCTAssertNil(PushStory(["url": "gozet://article"]))
     }
 
-    func testAFittingStoryIsLoudAndTheRestSilentOrDropped() {
+    func testAFittingStoryIsLoudAndTheRestSilent() {
         let first = story().articles[0]
-        XCTAssertEqual(verdict(settings()), .show("Meclis yeni yasayı kabul etti", first, loud: true))
+        XCTAssertEqual(verdict(settings()), .init(line: "Meclis yeni yasayı kabul etti", article: first, loud: true))
         for (s, sent, room, night) in [(settings(), true, 3, false), (settings(), false, 0, false), (settings(), false, 3, true),
                                        (settings { $0.breaking = false }, false, 3, false), (settings { $0.mutedWords = ["yasa"] }, false, 3, false)] {
-            XCTAssertEqual(verdict(s, sent: sent, room: room, night: night), .show("Meclis yeni yasayı kabul etti", first, loud: false))
-            XCTAssertEqual(verdict(s, drop: true, sent: sent, room: room, night: night), .drop)
+            XCTAssertEqual(verdict(s, sent: sent, room: room, night: night), .init(line: "Meclis yeni yasayı kabul etti", article: first, loud: false))
         }
-        XCTAssertEqual(verdict(settings { $0.quietNights = false }, night: true), .show("Meclis yeni yasayı kabul etti", first, loud: true))
+        XCTAssertEqual(verdict(settings { $0.quietNights = false }, night: true), .init(line: "Meclis yeni yasayı kabul etti", article: first, loud: true))
     }
 
     func testAnotherOutletSpeaksForAHiddenOne() {
-        XCTAssertEqual(verdict(settings { $0.muted = ["Birinci"] }), .show("Yeni yasa Meclis'ten geçti, oylama gece bitti", story().articles[1], loud: true))
-        XCTAssertEqual(verdict(settings { $0.muted = ["Birinci", "İkinci"] }, drop: true), .drop)
+        XCTAssertEqual(verdict(settings { $0.muted = ["Birinci"] }), .init(line: "Yeni yasa Meclis'ten geçti, oylama gece bitti", article: story().articles[1], loud: true))
+        XCTAssertEqual(verdict(settings { $0.muted = ["Birinci", "İkinci"] }).loud, false)
     }
 
     func testGroupsTellNothingAboutWordsAndOutlets() {
-        func topics(_ filter: Bool = false, _ allowed: Bool = true, _ change: (inout AppSettings) -> Void = { _ in }) -> Set<String> {
-            PushTopics.wanted(settings(change), allowed: allowed, canFilter: filter)
+        func topics(_ allowed: Bool = true, _ change: (inout AppSettings) -> Void = { _ in }) -> Set<String> {
+            PushTopics.wanted(settings(change), allowed: allowed)
         }
         XCTAssertEqual(topics(), ["ios_son-dakika_TURKIYE_NORMAL_3"])
         XCTAssertEqual(topics { $0.sensitivity = .high; $0.alertsPerHour = 7; $0.quietNights = false }, ["ios_son-dakika_TURKIYE_HIGH_5", "ios_gece_TURKIYE_HIGH_5"])
-        XCTAssertEqual(topics(false, false), [])
+        XCTAssertEqual(topics(false), [])
         XCTAssertEqual(topics { $0.breaking = false }, [])
-        // Whoever hides something keeps the phone's own check until Apple's permission comes.
+        // Whoever hides something keeps the phone's own check.
         XCTAssertEqual(topics { $0.mutedWords = ["futbol"] }, [])
         XCTAssertEqual(topics { $0.muted = ["Birinci"] }, [])
-        XCTAssertEqual(topics(true) { $0.mutedWords = ["futbol"]; $0.muted = ["Birinci"] }, ["ios_son-dakika_TURKIYE_NORMAL_3"])
-        XCTAssertEqual(PushTopics.wanted(AppSettings(), allowed: true, canFilter: true), [])
+        XCTAssertEqual(PushTopics.wanted(AppSettings(), allowed: true), [])
     }
 }

@@ -41,7 +41,7 @@ struct GozetApp: App {
                 if let url = AppDelegate.pending { AppDelegate.pending = nil; model.handle(url) }
             }
             #if GOZET_PUSH
-            .task(id: PushTopics.wanted(model.settings, allowed: true, canFilter: ServerPush.canFilter)) { await ServerPush.sync(model.settings) }
+            .task(id: PushTopics.wanted(model.settings, allowed: true)) { await ServerPush.sync(model.settings) }
             .onChange(of: phase) { _, p in if p == .active { Task { await ServerPush.sync(model.settings) } } }
             #endif
             .onChange(of: phase) { _, p in

@@ -12,8 +12,6 @@ enum ServerPush {
     private static var working = false
     private static var again = false
 
-    static var canFilter: Bool { Bundle.main.object(forInfoDictionaryKey: "GozetCanFilter") as? Bool ?? false }
-
     /// Apple's address for this phone, which Firebase needs before a group can be joined.
     static func device(_ token: Data) {
         guard Services.start() != nil else { return }
@@ -34,7 +32,7 @@ enum ServerPush {
         // Firebase starts only after the notice and terms are accepted.
         guard s.hasAccepted else { return }
         let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-        let wanted = PushTopics.wanted(s, allowed: status == .authorized, canFilter: canFilter)
+        let wanted = PushTopics.wanted(s, allowed: status == .authorized)
         let d = UserDefaults.standard
         let joined = Set(d.stringArray(forKey: topicsKey) ?? [])
         let recent = Date().timeIntervalSince(d.object(forKey: dateKey) as? Date ?? .distantPast) < 7 * 86_400

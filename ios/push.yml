@@ -13,7 +13,6 @@ targets:
       properties:
         # No token before the reader's settings ask for one.
         FirebaseMessagingAutoInitEnabled: false
-        GozetCanFilter: false
     settings:
       base:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) GOZET_PUSH
@@ -29,8 +28,6 @@ targets:
       path: GozetNotifications/GozetNotifications.entitlements
       properties:
         com.apple.security.application-groups: [group.com.aegeanworks.gozet]
-        # com.apple.developer.usernotifications.filtering: true comes here once Apple grants it, and GozetCanFilter turns true in
-        # both places. Signing fails with it before that.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet.notifications
@@ -43,7 +40,6 @@ targets:
         CFBundleDevelopmentRegion: tr
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        GozetCanFilter: false
         NSExtension:
           NSExtensionPointIdentifier: com.apple.usernotifications.service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
