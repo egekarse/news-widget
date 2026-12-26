@@ -1,6 +1,8 @@
 package com.ege.newswidget
 
 import androidx.compose.foundation.selection.selectable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -1320,7 +1322,11 @@ private fun NewsScreen(
                         }
                     }
                     else -> FeedView(languageKey(topic.id, s), s, actions,
-                        warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
+                        warmFrom = warm, onScrolled = onScrolled, header = gap,
+                        // Kaynaklarım goes further back where the person's sites have feed pages (davranis.md, 10).
+                        footer = if (topic.id != MINE_TOPIC) null else { shown ->
+                            OlderStories(shown, s, actions) { page, before -> Feeds.older(Feeds.mineOutlets(), "", page, before) }
+                        }) { show ->
                         Feeds.forLanguage(s, topic, show)
                     }
                 }
@@ -1416,6 +1422,8 @@ private fun FeedView(
     /** The date row that scrolls with the list, and whether the list has scrolled past 24 dp. */
     header: (@Composable () -> Unit)? = null,
     onScrolled: (Boolean) -> Unit = {},
+    /** Under the list, with the stories shown (older stories, davranis.md 10). */
+    footer: (@Composable (List<Article>) -> Unit)? = null,
     /** Loads the list; may show a first part early through its argument. */
     fetch: suspend (show: (List<Article>) -> Unit) -> List<Article>,
 ) {
@@ -1612,7 +1620,7 @@ private fun FeedView(
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
                     }
-                    ArticleList(list, s, actions, feed = key, sort = sort, header = header, onScrolled = onScrolled)
+                    ArticleList(list, s, actions, feed = key, sort = sort, header = header, onScrolled = onScrolled, footer = footer)
                 }
             }
         }
@@ -1623,6 +1631,7 @@ private fun FeedView(
 private fun ArticleList(
     list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true,
     sort: SortMode = s.sort, feed: String = "", header: (@Composable () -> Unit)? = null, onScrolled: (Boolean) -> Unit = {},
+    footer: (@Composable (List<Article>) -> Unit)? = null,
 ) {
     val read = remember(s.read) { s.read.toHashSet() }
     val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
@@ -1714,6 +1723,39 @@ private fun ArticleList(
                     ArticleRow(a, false, a.link in read, a.link in saved, listActions, s.personalize, remember(story) { story.drop(1) }, s.showImages, s.density)
                 }
             }
+        }
+        if (footer != null) item(key = "footer", contentType = "footer") { footer(list) }
+    }
+}
+
+/**
+ * "Daha eski haberler" under one outlet's list or Kaynaklarım (davranis.md, 10): each press loads the site's next feed
+ * page, or else Google News for the site before the oldest story shown. When nothing older comes, the row goes away.
+ */
+@Composable
+private fun OlderStories(shown: List<Article>, s: AppSettings, actions: ArticleActions,
+                         load: suspend (page: Int, before: Long) -> List<Article>) {
+    var older by remember { mutableStateOf(emptyList<Article>()) }
+    var page by remember { androidx.compose.runtime.mutableIntStateOf(1) }
+    var busy by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val read = remember(s.read) { s.read.toHashSet() }
+    val saved = remember(s.saved) { s.saved.map { it.link }.toHashSet() }
+    Column(Modifier.fillMaxWidth()) {
+        older.forEach { a -> ArticleRow(a, false, a.link in read, a.link in saved, actions, s.personalize, showImages = s.showImages, densityMode = s.density) }
+        val oldest = (shown + older).filter { it.time > 0L }.minOfOrNull { it.time }
+        if (!done && oldest != null) Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
+            if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+            else TextButton(onClick = {
+                busy = true
+                scope.launch {
+                    val seen = (shown + older).map { it.link }.toHashSet()
+                    val next = runCatching { load(page + 1, oldest) }.getOrDefault(emptyList()).filter { it.link !in seen }
+                    if (next.isEmpty()) done = true else { older = older + next.sortedByDescending { it.time }; page++ }
+                    busy = false
+                }
+            }) { Text(stringResource(R.string.older_stories), color = MaterialTheme.colorScheme.secondary) }
         }
     }
 }
@@ -2039,16 +2081,56 @@ private fun OutletScreen(outlet: Outlet, s: AppSettings, actions: ArticleActions
     val feed = listOf("outlet", outlet.region.name, outlet.host, outlet.name).joinToString("|")
     // Explicit browsing of a saved source does not change the user's mute preferences.
     val prefs = remember(s, outlet) { if (outlet.name in s.muted) s.copy(muted = s.muted - outlet.name) else s }
+    // Search in this outlet (davranis.md, 6): its loaded stories and Google News for the site, newest first.
+    var searching by rememberSaveable(feed) { mutableStateOf(false) }
+    var query by rememberSaveable(feed) { mutableStateOf("") }
+    var asked by rememberSaveable(feed) { mutableStateOf("") }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = remember { FocusRequester() }
+    BackHandler(searching) { searching = false; query = ""; asked = "" }
     Scaffold(topBar = {
-        TopAppBar(navigationIcon = { BackButton(onBack) }, title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        TopAppBar(navigationIcon = { BackButton { if (searching) { searching = false; query = ""; asked = "" } else onBack() } }, title = {
+            if (searching) {
+                androidx.compose.foundation.text.BasicTextField(query, { query = it }, Modifier.fillMaxWidth().focusRequester(focus),
+                    singleLine = true, textStyle = LocalGozetType.current.settingRow.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.secondary),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { asked = query.trim(); keyboard?.hide() }),
+                    decorationBox = { field ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (query.isEmpty()) Text(stringResource(R.string.search_in_outlet, outlet.name), style = LocalGozetType.current.settingRow,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            field()
+                        }
+                    })
+                LaunchedEffect(Unit) { focus.requestFocus() }
+            } else Row(verticalAlignment = Alignment.CenterVertically) {
                 OutletLogo(icon, s.showImages)
                 Text(outlet.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }, actions = {
+            if (!searching) IconButton(onClick = { searching = true }) {
+                Icon(painterResource(R.drawable.ic_search), stringResource(R.string.search_in_outlet, outlet.name))
+            } else if (query.isNotEmpty()) IconButton(onClick = { query = ""; asked = "" }) {
+                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search), Modifier.size(18.dp))
             }
         })
     }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
-            FeedView(feed, prefs, actions, sort = SortMode.RECENT) { outlet.latest() }
+            if (asked.isBlank()) FeedView(feed, prefs, actions, sort = SortMode.RECENT,
+                footer = { shown -> OlderStories(shown, prefs, actions) { page, before -> outlet.older(page, before) } }) { outlet.latest() }
+            else FeedView("$feed|q=$asked", prefs, actions, sort = SortMode.RECENT) {
+                coroutineScope {
+                    val words = AdvancedSearch.terms(asked)
+                    val own = async { outlet.latest().filter { AdvancedSearch.fits(it, words, emptyList(), null, null) } }
+                    val site = async {
+                        if (outlet.host.isEmpty() || outlet.host == "news.google.com") emptyList()
+                        else runCatching { Feeds.search(outlet.region, "site:${outlet.host} $asked") }.getOrDefault(emptyList()).filter(outlet::matches)
+                    }
+                    (own.await() + site.await()).distinctBy { it.link }.sortedByDescending { it.time }
+                        .map { if (it.source == outlet.name) it else it.copy(source = outlet.name) }
+                }
+            }
         }
     }
 }
@@ -2267,13 +2349,55 @@ private fun TrackingScreen(s: AppSettings, actions: ArticleActions, onBack: () -
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SavedScreen(s: AppSettings, actions: ArticleActions, onBack: () -> Unit) {
+    // Search in Kayıtlar (davranis.md, 5): title, outlet and saved summary, Turkish letters folded.
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    BackHandler(searching) { searching = false; query = "" }
     Scaffold(
-        topBar = { ScreenHeader(stringResource(R.string.nav_saved)) },
+        topBar = {
+            if (!searching) ScreenHeader(stringResource(R.string.nav_saved)) {
+                if (s.saved.isNotEmpty()) IconButton(onClick = { searching = true }) {
+                    Icon(painterResource(R.drawable.ic_search), stringResource(R.string.search_saved))
+                }
+            } else {
+                val colors = MaterialTheme.colorScheme
+                Column(Modifier.fillMaxWidth().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
+                    Row(Modifier.fillMaxWidth().height(50.dp).padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        BackButton { searching = false; query = "" }
+                        androidx.compose.foundation.text.BasicTextField(query, { query = it }, Modifier.weight(1f).focusRequester(focus),
+                            singleLine = true, textStyle = LocalGozetType.current.settingRow.copy(color = colors.onSurface),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.secondary),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                            decorationBox = { field ->
+                                Box(contentAlignment = Alignment.CenterStart) {
+                                    if (query.isEmpty()) Text(stringResource(R.string.search_saved), style = LocalGozetType.current.settingRow,
+                                        color = colors.onSurfaceVariant, maxLines = 1)
+                                    field()
+                                }
+                            })
+                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
+                            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.clear_search), Modifier.size(18.dp))
+                        }
+                    }
+                    HorizontalDivider(color = colors.outlineVariant)
+                }
+                LaunchedEffect(Unit) { focus.requestFocus() }
+            }
+        },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             // One list, the last saved first (shared design): no tabs, no note.
-            val list = s.saved
-            if (list.isEmpty()) EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
+            val words = remember(query) { AdvancedSearch.terms(query) }
+            val list = remember(s.saved, words) {
+                if (words.isEmpty()) s.saved
+                else s.saved.filter { a -> AdvancedSearch.fits(a.copy(summary = a.summary + " " + a.source), words, emptyList(), null, null) }
+            }
+            if (s.saved.isEmpty()) EmptyFeed(R.string.saved_empty, R.string.nav_news, onBack)
+            else if (list.isEmpty()) Text(stringResource(R.string.saved_no_match), Modifier.fillMaxWidth().padding(24.dp),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             else {
                 ArticleList(list, s, remember(actions) { ArticleActions(actions.context, actions.scope, OpenMode.READER, actions.onRead, actions.onOutlet, onMuted = actions.onMuted) }, featureFirst = false, sort = SortMode.TOP)
             }
@@ -2332,6 +2456,12 @@ private fun AppSettingsScreen(
                 }
                 if (page == "PREMIUM") monetization?.Plans()
                 if (page == "OUTLETS") {
+                    // Adding an outlet comes first (Halit: it sat at the bottom).
+                    PreferenceGroup {
+                        AddOutlet(s) { line -> edit {
+                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line)
+                        } }
+                    }
                     if (s.muted.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.hidden_sources))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2349,10 +2479,6 @@ private fun AppSettingsScreen(
                                 Refresh.now(context)
                             }
                         }
-                        PreferenceDivider()
-                        AddOutlet(s) { line -> edit {
-                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line)
-                        } }
                     }
                     if (s.customOutlets.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.your_outlets))

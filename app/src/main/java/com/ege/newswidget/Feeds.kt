@@ -238,6 +238,33 @@ object Feeds {
         }
     }
 
+    /**
+     * Older stories of some outlets (davranis.md, 10): the next page of each site's own feed where it has one
+     * (?paged=N or ?page=N), else Google News for the site before [before]. Empty when nothing older comes.
+     */
+    suspend fun older(feeds: List<Publisher>, host: String, page: Int, before: Long): List<Article> = coroutineScope {
+        val direct = feeds.filterNot { it.url.startsWith("https://news.google.com/") }.map { p ->
+            async(Dispatchers.IO) {
+                val sep = if ('?' in p.url) "&" else "?"
+                for (param in listOf("paged", "page")) {
+                    val got = runCatching { publisher(Publisher(p.name, p.url + sep + param + "=" + page)) }.getOrDefault(emptyList())
+                        .filter { it.time in 1 until before }
+                    if (got.isNotEmpty()) return@async got
+                }
+                emptyList()
+            }
+        }.awaitAll().flatten()
+        if (direct.isNotEmpty() || host.isEmpty()) return@coroutineScope direct.distinctBy { it.link }
+        // Google: twenty-odd stories a page, so each press goes a step further back from the oldest story shown.
+        val day = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(before)
+        val name = feeds.firstOrNull()?.name.orEmpty()
+        // Google's Turkish edition leaves out English sites (GameRant), so the English one is asked when it has nothing.
+        val q = "site:$host before:$day"
+        listOf(Region.TURKIYE, Region.WORLD).firstNotNullOfOrNull { r ->
+            runCatching { search(r, q) }.getOrDefault(emptyList()).filter { it.time in 1 until before }.ifEmpty { null }
+        }.orEmpty().map { if (name.isEmpty()) it else it.copy(source = name) }.distinctBy { it.link }
+    }
+
     /** Kaynaklarım: the person's own outlets in any language, newest first, the last week. */
     suspend fun mine(preview: ((List<Article>) -> Unit)? = null): List<Article> = coroutineScope {
         val now = System.currentTimeMillis()

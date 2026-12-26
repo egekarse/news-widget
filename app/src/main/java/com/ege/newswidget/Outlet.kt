@@ -24,15 +24,19 @@ internal data class Outlet(val name: String, val host: String, val region: Regio
         val regional = editions[region].orEmpty().ifEmpty {
             editions.values.firstOrNull { it.isNotEmpty() }.orEmpty()
         }
-        val trade = TRADE_FEEDS.values.flatten().filter { it.name.equals(name, true) }
+        val trade = (TRADE_FEEDS.values.flatten() + ENGLISH_FEEDS.values.flatten()).filter { it.name.equals(name, true) }
         val named = (regional + trade).distinctBy { it.url }
         if (named.isNotEmpty()) return named
         // Google News sometimes supplies a different spelling for the same publisher.
         if (host.isEmpty() || host == "news.google.com") return emptyList()
-        val sameHost = (byRegion[region].orEmpty() + byRegion.values.flatten() + TRADE_FEEDS.values.flatten())
+        val sameHost = (byRegion[region].orEmpty() + byRegion.values.flatten() + TRADE_FEEDS.values.flatten() + ENGLISH_FEEDS.values.flatten())
             .filter { (it.siteScope() ?: outletHost(it.url)) == host }.distinctBy { it.url }
         return sameHost.takeIf { rows -> rows.map { it.name }.distinct().size == 1 }.orEmpty()
     }
+
+    /** The next older page of this outlet (davranis.md, 10). */
+    suspend fun older(page: Int, before: Long) = Feeds.older(feeds(Feeds.custom), host.takeIf { it != "news.google.com" }.orEmpty(), page, before)
+        .map { if (it.source == name) it else it.copy(source = name) }
 
     suspend fun latest(): List<Article> = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
