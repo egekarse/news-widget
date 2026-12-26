@@ -311,6 +311,8 @@ struct Chips: View {
     /// "add" before the name, or "close" after it.
     let mark: String
     let hint: LocalizedStringKey
+    /// The outlet's own mark before its name.
+    var icon: ((String) -> String)?
     let tap: (String) -> Void
 
     var body: some View {
@@ -320,6 +322,7 @@ struct Chips: View {
                 Button { tap(name) } label: {
                     HStack(spacing: 6) {
                         if !removes { Ico(mark, 16) }
+                        if let icon { OutletBadge(name: name, icon: icon(name), size: 18) }
                         Text(verbatim: name).typo(13.5, 20, removes ? .semibold : .medium).lineLimit(1)
                         if removes { Ico(mark, 16) }
                     }

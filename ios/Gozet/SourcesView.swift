@@ -25,9 +25,14 @@ struct SourcesView: View {
         return muted.filter { !grouped.contains($0) }
     }
 
+    private func icon(_ name: String) -> String {
+        guard let o = model.settings.customOutlets.first(where: { $0.name == name }) else { return "" }
+        return Article(title: "", link: "https://" + Feeds.host(of: Publisher(name: o.name, url: o.url)), source: name, time: 0).icon
+    }
+
     var body: some View {
         GroupsPage(title: "sources.title") {
-            SearchBox(prompt: Text("sources.search"), text: $query, focus: $looking, id: "sources-search") { looking = false }
+            SearchBox(prompt: Text("sources.search"), text: $query, focus: $looking, id: "sources-search", submit: { looking = false })
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
 
@@ -42,7 +47,7 @@ struct SourcesView: View {
                 if !model.settings.customOutlets.isEmpty {
                     VStack(alignment: .leading, spacing: 9) {
                         GroupTitle("sources.yours")
-                        Chips(names: model.settings.customOutlets.map(\.name), mark: "close", hint: "common.remove") { name in
+                        Chips(names: model.settings.customOutlets.map(\.name), mark: "close", hint: "common.remove", icon: icon) { name in
                             withAnimation { model.settings.customOutlets.removeAll { $0.name == name } }
                         }
                     }
@@ -193,11 +198,12 @@ private struct AddOutletPart: View {
         note = nil
         Task {
             let p = await Feeds.discover(input)
+            let quiet = if let p { await Feeds.quiet(p) } else { false }
             busy = false
             guard let p else { note = NSLocalizedString("sources.not_found", comment: ""); return }
             let o = CustomOutlet(region: r, name: p.name, url: p.url)
             model.settings.customOutlets = model.settings.customOutlets.filter { $0.id != o.id } + [o]
-            note = String(format: NSLocalizedString("sources.added", comment: ""), p.name)
+            note = String(format: NSLocalizedString(quiet ? "sources.added_quiet" : "sources.added", comment: ""), p.name)
             site = ""
         }
     }

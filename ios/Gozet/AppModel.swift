@@ -8,8 +8,6 @@ enum Route: Hashable {
     /// The outlet's own page in Gözet's browser.
     case site(Story, link: String)
     case outlet(String)
-    case advancedSearch
-    case searchOutlets
     case notices
     case settings(SettingsPage)
 }
@@ -29,6 +27,9 @@ enum AppSheet: Identifiable {
     case player
     case listenSpeed
     case settingsSearch
+    case advancedSearch
+    /// The outlets of advanced search, opened from it and going back to it.
+    case searchOutlets
 
     var id: String {
         switch self {
@@ -43,6 +44,8 @@ enum AppSheet: Identifiable {
         case .player: "player"
         case .listenSpeed: "listenSpeed"
         case .settingsSearch: "settingsSearch"
+        case .advancedSearch: "advancedSearch"
+        case .searchOutlets: "searchOutlets"
         }
     }
 }
@@ -102,6 +105,8 @@ final class AppModel: ObservableObject {
     @Published var notice: String?
     /// Ara's words and filters, and the search whose results are on the screen. Gone when the app closes.
     @Published var search = NewsQuery()
+    /// The same while Gelişmiş arama is open.
+    @Published var draft = NewsQuery()
     /// What stands in its field.
     @Published var searchText = ""
     @Published var asked: NewsQuery?
@@ -154,7 +159,7 @@ final class AppModel: ObservableObject {
                                             ("-notifications", .settings(.notifications)), ("-about", .settings(.about)),
                                             ("-legal", .settings(.legal(LegalDoc.privacy.id))), ("-textsize", .settings(.textSize)),
                                             ("-theme", .settings(.theme)), ("-words", .settings(.followed)),
-                                            ("-advanced", .advancedSearch), ("-chooseoutlets", .searchOutlets), ("-language", .settings(.language)),
+                                            ("-language", .settings(.language)),
                                             ("-outletpage", .outlet("Anadolu Ajansı")), ("-notices", .notices), ("-widget", .settings(.widgetPreview))]
             path = pages.filter { args.contains($0.0) }.map(\.1)
             if args.contains("-mine") {
@@ -201,7 +206,11 @@ final class AppModel: ObservableObject {
         if args.contains("-filters") {
             search.words = "deprem İzmir"; search.without = "magazin"; search.when = .range
             search.outlets = ["Anadolu Ajansı", "NTV", "BBC Türkçe"]
+            if args.contains("-week") { search.when = .week }
         }
+        draft = search
+        if args.contains("-advanced") { sheet = .advancedSearch }
+        if args.contains("-chooseoutlets") { sheet = .searchOutlets }
         #endif
         LocalFiles.removeDaily()
     }
@@ -443,6 +452,11 @@ final class AppModel: ObservableObject {
     }
 
     // MARK: Opening
+
+    /// A panel dragged away or left with a tap above it. One opened from another goes back to it.
+    func closeSheet() {
+        if case .searchOutlets = sheet { sheet = .advancedSearch } else { sheet = nil }
+    }
 
     func open(_ s: Story, here: Bool = false) {
         record(s.lead, .open)

@@ -98,6 +98,26 @@ extension Feeds {
     }
 
     /// The newest first, a story once: Google's copy of one the feed holds goes.
+    /// A search inside one outlet: its own recent stories with the words and Google News for its site, newest first.
+    static func find(_ words: String, in name: String) async throws -> [Article] {
+        #if DEBUG
+        if StoreDemo.on { return StoreDemo.search(words) }
+        #endif
+        var q = NewsQuery()
+        q.words = words
+        async let recent = try? await latest(of: name)
+        let host = feeds(of: name).map(host(of:)).first { !$0.isEmpty }
+        var google: [Article]?
+        if let host {
+            let u = "https://news.google.com/rss/search?q=" + enc(q.google(hosts: [host])) + "&" + loc(editions(host)[0])
+            // An empty answer is asked for once more: Google now and then gives one for words it knows.
+            for _ in 0..<2 where google?.isEmpty ?? true { google = (try? await rss(u, google: true).filter { fromSite($0, host) }) ?? google }
+        }
+        let own = await recent
+        if own == nil && google == nil { throw URLError(.cannotLoadFromNetwork) }
+        return oneOfEach((own ?? []).filter { q.finds($0) } + (google ?? []), source: name)
+    }
+
     static func oneOfEach(_ list: [Article], source: String? = nil) -> [Article] {
         var titles = Set<String>()
         let limit = nowMillis() + 900_000

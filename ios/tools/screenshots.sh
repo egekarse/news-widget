@@ -98,9 +98,9 @@ halit() {
   launch "${TR[@]}" "${D[@]}" -tab-saved; shot "halit-kayitlar-$1" 7
   launch "${TR[@]}" "${D[@]}" -outletpage; shot "halit-kaynak-$1" 7
   launch "${TR[@]}" "${D[@]}" -search "hafta sonu"; shot "halit-ara-$1" 7
-  launch "${TR[@]}" "${D[@]}" -search -filters -advanced; shot "halit-gelismis-$1" 6
+  launch "${TR[@]}" "${D[@]}" -search -filters -week -advanced; shot "halit-gelismis-$1" 6
+  launch "${TR[@]}" "${D[@]}" -search -filters -advanced; shot "halit-gelismis-tarih-$1" 6
   launch "${TR[@]}" "${D[@]}" -search -filters -chooseoutlets; shot "halit-secim-$1" 6
-  launch "${TR[@]}" -demo -english; shot "halit-gundem-en-$1" 14
   xcrun simctl ui "$SIM" appearance light
 }
 

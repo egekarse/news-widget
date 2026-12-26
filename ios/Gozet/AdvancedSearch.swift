@@ -1,184 +1,302 @@
 import SwiftUI
 
-/// "Gelişmiş arama": words in and out, outlets in or out, and the time. Nothing happens until Uygula.
-struct AdvancedSearchView: View {
+/// "Gelişmiş arama" (drawn in gozet/halit-paketi/cizim): words in and out as chips, outlets in one row, ready-made times and
+/// one button. Nothing changes until Ara.
+struct AdvancedSearchPanel: View {
     @EnvironmentObject private var model: AppModel
+    let room: CGFloat
+    @State private var word = ""
+    @State private var without = ""
     @FocusState private var field: Field?
 
     private enum Field { case words, without }
 
-    private var q: Binding<NewsQuery> { $model.search }
+    private var q: NewsQuery { model.draft }
+    private var untouched: Bool { q.words.isEmpty && !q.filtered && q.when == .any && word.isEmpty && without.isEmpty }
 
     var body: some View {
-        VStack(spacing: 0) {
-            GroupsPage(title: "advanced.title") {
-                box("advanced.words", "advanced.words_hint", q.words, .words)
-                box("advanced.without", "advanced.without_hint", q.without, .without)
-                outlets
-                RowGroup("advanced.date", note: "advanced.date_note") {
-                    ForEach([(NewsQuery.When.any, "search.any"), (.day, "search.day"), (.week, "search.week"), (.range, "advanced.range")], id: \.0) { w, name in
-                        if w != .any { GroupLine() }
-                        ChoiceRow(title: LocalizedStringKey(name), on: model.search.when == w) { withAnimation(.easeOut(duration: 0.2)) { model.search.when = w } }
-                    }
-                    if model.search.when == .range {
-                        GroupLine()
-                        day("advanced.from", q.from, "advanced-from")
-                        GroupLine()
-                        day("advanced.to", q.to, "advanced-to")
-                    }
-                }
-            }
-            HStack(spacing: 4) {
-                Button { withAnimation { model.search = NewsQuery() } } label: {
-                    Text("advanced.clear").typo(16, 22, .semibold).foregroundStyle(Color("Ink")).frame(minWidth: 96, minHeight: 50).contentShape(Rectangle())
+        PanelColumn(room: room) {
+            HStack(spacing: 8) {
+                PanelTitle(text: Text("advanced.title"))
+                Spacer(minLength: 0)
+                Button { withAnimation { model.draft = NewsQuery(); word = ""; without = "" } } label: {
+                    Text("advanced.clear").typo(15, 22, .medium).foregroundStyle(untouched ? Color("Muted").opacity(0.6) : Color("AccentColor")).touch(8, 12)
                 }
                 .buttonStyle(.plain)
+                .disabled(untouched)
                 .accessibilityIdentifier("advanced-clear")
-                Button(action: apply) { Text("advanced.apply").frame(maxWidth: .infinity) }
-                    .buttonStyle(InkButton())
-                    .accessibilityIdentifier("advanced-apply")
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 12)
+        } content: {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(spacing: 0) {
+                    WordField(title: "advanced.words", id: "advanced-words", terms: $model.draft.words, typed: $word, focus: $field, me: .words)
+                    GroupLine()
+                    WordField(title: "advanced.without", id: "advanced-without", terms: $model.draft.without, typed: $without, focus: $field, me: .without)
+                }
+                .background(Color("Card"), in: RoundedRectangle(cornerRadius: 20))
+                .padding(.bottom, 12)
+                Button { field = nil; take(); model.sheet = .searchOutlets } label: {
+                    HStack(spacing: 8) {
+                        Text("sources.title").typo(16, 22).foregroundStyle(Color("Ink"))
+                        Spacer(minLength: 8)
+                        Text(verbatim: chosen).typo(15, 22, .medium).foregroundStyle(q.outlets.isEmpty ? Color("Muted") : Color("AccentColor")).lineLimit(1)
+                        Chevron()
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 60)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .background(Color("Card"), in: RoundedRectangle(cornerRadius: 20))
+                .accessibilityIdentifier("advanced-choose")
+                Text("advanced.date").typo(13, 18, .medium).foregroundStyle(Color("Muted")).padding(.horizontal, 4).padding(.top, 16).padding(.bottom, 8)
+                    .accessibilityAddTraits(.isHeader)
+                ChoiceChips(options: NewsQuery.When.allCases, chosen: Binding(get: { q.when }, set: { w in withAnimation(.easeOut(duration: 0.2)) { field = nil; model.draft.when = w } }), name: q.name)
+                if q.when == .range {
+                    VStack(spacing: 0) {
+                        day("advanced.from", $model.draft.from, "advanced-from")
+                        GroupLine()
+                        day("advanced.to", $model.draft.to, "advanced-to")
+                    }
+                    .background(Color("Card"), in: RoundedRectangle(cornerRadius: 20))
+                    .padding(.top, 12)
+                }
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .hairline(.top)
-            .background(PageFill())
+        } footer: {
+            Button(action: apply) { Text("advanced.apply").frame(maxWidth: .infinity) }
+                .buttonStyle(InkButton())
+                .accessibilityIdentifier("advanced-apply")
         }
-        .background(PageBackground().ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var chosen: String {
+        if q.outlets.isEmpty { return NSLocalizedString("advanced.all", comment: "") }
+        return String(format: NSLocalizedString(q.except ? "advanced.except_count" : "advanced.only_count", comment: ""), q.outlets.count)
+    }
+
+    /// A word that is still being typed counts too.
+    private func take() {
+        model.draft.words = NewsQuery.adding(word, to: q.words)
+        model.draft.without = NewsQuery.adding(without, to: q.without)
+        word = ""
+        without = ""
     }
 
     private func apply() {
         field = nil
-        var s = model.search
-        s.words = s.words.trimmingCharacters(in: .whitespacesAndNewlines)
+        take()
+        let s = model.draft
+        model.sheet = nil
         model.search = s
         model.searchText = s.words
         // Without words or chosen outlets the filters wait for the next search.
         model.asked = s.ready ? s : nil
-        model.path.removeAll { $0 == .advancedSearch || $0 == .searchOutlets }
-    }
-
-    private func box(_ title: LocalizedStringKey, _ hint: LocalizedStringKey, _ text: Binding<String>, _ f: Field) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            GroupTitle(title)
-            TextField(text: text, prompt: Text(hint).foregroundColor(Color("Muted"))) { Text(title) }
-                .font(.inter(16)).foregroundStyle(Color("Ink"))
-                .autocorrectionDisabled()
-                .submitLabel(.done)
-                .focused($field, equals: f)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 46)
-                .background(Color("Card"), in: RoundedRectangle(cornerRadius: 14))
-                .accessibilityIdentifier(f == .words ? "advanced-words" : "advanced-without")
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 16)
-    }
-
-    private var outlets: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            GroupTitle("sources.title")
-            HStack(spacing: 8) {
-                Pill(title: NSLocalizedString("advanced.only", comment: ""), on: !model.search.except) { model.search.except = false }
-                Pill(title: NSLocalizedString("advanced.except", comment: ""), on: model.search.except) { model.search.except = true }
-            }
-            VStack(spacing: 0) {
-                Button { field = nil; model.path.append(.searchOutlets) } label: {
-                    HStack {
-                        Text("advanced.choose").typo(16, 22, .medium).foregroundStyle(Color("Ink"))
-                        Spacer(minLength: 8)
-                        Text(verbatim: model.search.outlets.isEmpty ? "" : String(model.search.outlets.count)).typo(14.5, 20).foregroundStyle(Color("Muted"))
-                        Chevron()
-                    }
-                    .groupRow()
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("advanced-choose")
-            }
-            .background(Color("Card"), in: RoundedRectangle(cornerRadius: 16))
-            if !model.search.outlets.isEmpty && model.search.outlets.count <= 24 {
-                Chips(names: model.search.outlets, mark: "close", hint: "common.remove") { name in
-                    withAnimation { model.search.outlets.removeAll { $0 == name } }
-                }
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 16)
     }
 
     private func day(_ title: LocalizedStringKey, _ date: Binding<Date>, _ id: String) -> some View {
-        DatePicker(selection: date, in: ...Date(), displayedComponents: .date) { Text(title).typo(16, 22, .medium).foregroundStyle(Color("Ink")) }
+        DatePicker(selection: date, in: ...Date(), displayedComponents: .date) { Text(title).typo(16, 22).foregroundStyle(Color("Ink")) }
             .datePickerStyle(.compact)
             .tint(Color("AccentColor"))
             .groupRow()
             .accessibilityIdentifier(id)
     }
+
+    /// Each word becomes a chip at a space, a comma or Return; words between quotation marks stay together.
+    private struct WordField: View {
+        let title: LocalizedStringKey
+        let id: String
+        @Binding var terms: String
+        @Binding var typed: String
+        var focus: FocusState<Field?>.Binding
+        let me: Field
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title).typo(13, 18, .medium).foregroundStyle(Color("Muted")).accessibilityHidden(true)
+                FlowRows(spacing: 8) {
+                    ForEach(NewsQuery.terms(terms), id: \.self) { t in
+                        Button { withAnimation { terms = NewsQuery.removing(t, from: terms) } } label: {
+                            HStack(spacing: 6) {
+                                Text(verbatim: t).typo(14, 20, .medium).lineLimit(1)
+                                Ico("close", 16)
+                            }
+                            .foregroundStyle(Color("OnSelected"))
+                            .padding(.leading, 14)
+                            .padding(.trailing, 10)
+                            .frame(minHeight: 36)
+                            .background(Color("Selected"), in: Capsule())
+                            .touch(0, 4)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: t))
+                        .accessibilityHint(Text("common.remove"))
+                    }
+                    TextField(text: $typed, prompt: Text("advanced.add_word").foregroundColor(Color("Muted"))) { Text(title) }
+                        .font(.inter(16)).foregroundStyle(Color("Ink"))
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .focused(focus, equals: me)
+                        .onSubmit { let more = !typed.isEmpty; add(); if more { focus.wrappedValue = me } }
+                        .frame(minWidth: 120, minHeight: 36)
+                        .accessibilityIdentifier(id)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 13)
+            .padding(.bottom, 10)
+            .contentShape(Rectangle())
+            .onTapGesture { focus.wrappedValue = me }
+            .onChange(of: typed) { _, t in if NewsQuery.ended(t) { add() } }
+        }
+
+        private func add() {
+            terms = NewsQuery.adding(typed, to: terms)
+            typed = ""
+        }
+    }
 }
 
-/// Every outlet the app knows, the reader's own first, to choose several.
-struct SearchOutletsView: View {
+/// Every outlet the app knows to choose several, for only these or all but these. What is chosen already stands first, then
+/// the reader's own.
+struct SearchOutletsPanel: View {
     @EnvironmentObject private var model: AppModel
+    let room: CGFloat
     @State private var query = ""
+    @State private var chosen: Set<String> = []
+    @State private var except = false
+    @State private var names: [String] = []
     @FocusState private var looking: Bool
-    private let own = OutletLists.names(Feeds.own())
-    private let all: [String]
 
-    init() {
-        let mine = Set(own)
-        all = OutletLists.names(Feeds.everyOutlet()).filter { !mine.contains($0) }
-    }
-
-    private func found(_ list: [String]) -> [String] {
+    private var shown: [String] {
         let q = Gundem.outletQuery(query)
-        return q.isEmpty ? list : list.filter { Gundem.outletQuery($0).contains(q) }
+        return q.isEmpty ? names : names.filter { Gundem.outletQuery($0).contains(q) }
     }
 
     var body: some View {
-        let mine = found(own), others = found(all)
-        GroupsPage(title: "advanced.choose") {
-            SearchBox(prompt: Text("sources.search"), text: $query, focus: $looking, id: "sources-search") { looking = false }
-                .padding(.horizontal, 16)
-                .padding(.top, 14)
-            if mine.isEmpty && others.isEmpty {
-                Text("sources.none").typo(14.5, 20).foregroundStyle(Color("Muted")).padding(18)
-            } else {
-                HStack {
-                    Text(verbatim: String(format: NSLocalizedString("selected_count", comment: ""), model.search.outlets.count))
-                        .typo(13.5, 20, .semibold).foregroundStyle(Color("Muted"))
-                    Spacer(minLength: 8)
-                    let shown = Set(mine + others), chosen = Set(model.search.outlets)
-                    AllButton(all: shown.isSubset(of: chosen)) { on in
-                        model.search.outlets = model.search.outlets.filter { !shown.contains($0) } + (on ? mine + others : [])
-                    }
-                }
-                .padding(.horizontal, 18)
-                .padding(.top, 14)
+        let shown = shown
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                PanelTitle(text: Text("sources.title"))
+                Spacer(minLength: 0)
+                if !shown.isEmpty { AllButton(all: chosen.isSuperset(of: shown)) { on in if on { chosen.formUnion(shown) } else { chosen.subtract(shown) } } }
             }
-            if !mine.isEmpty { RowGroup("sources.mine") { rows(mine) } }
-            if !others.isEmpty { RowGroup { rows(others) } }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 12)
+            HStack(spacing: 0) {
+                side("advanced.only", false)
+                side("advanced.except", true)
+            }
+            .background(Color("Card"), in: Capsule())
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
+            SearchBox(prompt: Text("sources.search"), text: $query, focus: $looking, id: "sources-search", submit: { looking = false })
+                .padding(.horizontal, 16)
+                .padding(.bottom, 6)
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(shown, id: \.self) { row($0) }
+                    if shown.isEmpty { Text("sources.none").typo(14.5, 20).foregroundStyle(Color("Muted")).padding(24) }
+                }
+                .padding(.horizontal, 20)
+            }
+            .scrollDismissesKeyboard(.immediately)
+            Button(action: apply) {
+                Text(verbatim: chosen.isEmpty ? NSLocalizedString("advanced.apply_none", comment: "") : String(format: NSLocalizedString("advanced.apply_count", comment: ""), chosen.count))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(InkButton())
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .accessibilityIdentifier("outlets-apply")
+        }
+        .frame(height: room)
+        .onAppear {
+            chosen = Set(model.draft.outlets)
+            except = model.draft.except
+            let first = model.draft.outlets + OutletLists.names(Feeds.own())
+            var seen = Set<String>()
+            names = (first + OutletLists.names(Feeds.everyOutlet())).filter { seen.insert($0).inserted }
         }
     }
 
-    private func rows(_ names: [String]) -> some View {
-        let chosen = Set(model.search.outlets)
-        return LazyVStack(spacing: 0) {
-            ForEach(names, id: \.self) { name in
-                if name != names.first { GroupLine() }
-                let on = chosen.contains(name)
-                Button {
-                    if on { model.search.outlets.removeAll { $0 == name } } else { model.search.outlets.append(name) }
-                } label: {
-                    HStack(spacing: 12) {
-                        Text(verbatim: name).typo(16, 22, on ? .semibold : .medium).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                        if on { Ico("check", 20).foregroundStyle(Color("AccentColor")) }
-                    }
-                    .groupRow()
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
+    private func side(_ title: LocalizedStringKey, _ value: Bool) -> some View {
+        let on = except == value
+        return Button { withAnimation(.easeOut(duration: 0.15)) { except = value } } label: {
+            Text(title).typo(14, 20, on ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.8)
+                .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .background(on ? Color("Selected") : .clear, in: Capsule())
+                .padding(3)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func row(_ name: String) -> some View {
+        let on = chosen.contains(name)
+        return Button { if on { chosen.remove(name) } else { chosen.insert(name) } } label: {
+            HStack(spacing: 12) {
+                Text(verbatim: name).typo(16, 22).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if on { Ico("check", 16).foregroundStyle(Color("OnSelected")).frame(width: 24, height: 24).background(Color("Selected"), in: Circle()) }
+                else { Circle().strokeBorder(Color("Muted"), lineWidth: 1.6).frame(width: 24, height: 24) }
+            }
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .overlay(alignment: .bottom) { Rectangle().fill(Color("RowLine")).frame(height: 1).accessibilityHidden(true) }
+    }
+
+    private func apply() {
+        // Every outlet chosen is the same as no choice.
+        model.draft.outlets = !except && chosen.count == names.count ? [] : names.filter(chosen.contains)
+        model.draft.except = except
+        model.sheet = .advancedSearch
+    }
+}
+
+/// A panel with a fixed top and a button that stays in place while what is between scrolls, when it has to.
+struct PanelColumn<Top: View, Content: View, Footer: View>: View {
+    let room: CGFloat
+    @ViewBuilder let top: Top
+    @ViewBuilder let content: Content
+    @ViewBuilder let footer: Footer
+    @State private var height: CGFloat = 0
+    @State private var rest: CGFloat = 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            measured($rest) { top }
+            ScrollView {
+                measured($height) { content.padding(.bottom, 8) }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
+            .frame(height: max(0, min(height, room - rest - 74)))
+            footer.padding(.horizontal, 16).padding(.vertical, 12)
+        }
+    }
+
+    private func measured<V: View>(_ size: Binding<CGFloat>, @ViewBuilder _ view: () -> V) -> some View {
+        view().background(GeometryReader { c in
+            Color.clear.onAppear { size.wrappedValue = c.size.height }.onChange(of: c.size.height) { _, h in size.wrappedValue = h }
+        })
+    }
+}
+
+extension NewsQuery {
+    /// "Bugün", or the chosen days themselves.
+    func name(_ w: When) -> String {
+        guard w == .range else { return NSLocalizedString(["search.any", "search.day", "search.three", "search.week"][When.allCases.firstIndex(of: w)!], comment: "") }
+        guard when == .range else { return NSLocalizedString("advanced.range", comment: "") }
+        return (min(from, to)..<max(from, to)).formatted(.interval.day().month(.abbreviated))
     }
 }
 

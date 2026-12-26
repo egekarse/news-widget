@@ -72,8 +72,6 @@ struct RootView: View {
         switch route {
         case .story(let s, let here): ReaderView(story: s, here: here)
         case .outlet(let name): OutletView(name: name)
-        case .advancedSearch: AdvancedSearchView()
-        case .searchOutlets: SearchOutletsView()
         case .notices: NoticesView()
         case .settings(let p): p.view
         case .site(let s, let link): SiteView(story: s, link: link)

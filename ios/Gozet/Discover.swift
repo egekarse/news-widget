@@ -38,6 +38,13 @@ extension Feeds {
         return nil
     }
 
+    /// The feed is there, but its newest story is over two weeks old.
+    static func quiet(_ p: Publisher) async -> Bool {
+        guard let data = try? await get(p.url, patient: true) else { return false }
+        let list = FeedParser.parse(data, google: siteScope(p) != nil, limit: 20), line = nowMillis() - 14 * 86_400_000
+        return !list.isEmpty && list.allSatisfy { $0.time > 0 && $0.time < line }
+    }
+
     private static func gives(_ url: String) async -> Bool {
         guard let data = try? await get(url, patient: true) else { return false }
         return !FeedParser.parse(data, google: false, limit: 5).isEmpty

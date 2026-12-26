@@ -2,7 +2,7 @@ import Foundation
 
 /// What the reader looks for in Ara, with Gelişmiş arama's filters. Never stored: they are gone when the app closes.
 struct NewsQuery: Hashable {
-    enum When: Hashable { case any, day, week, range }
+    enum When: Hashable, CaseIterable { case any, day, three, week, range }
 
     var words = ""
     var without = ""
@@ -27,13 +27,33 @@ struct NewsQuery: Hashable {
             now = ""
         }
         for c in text {
-            if "\"“”„«»".contains(c) { end(); quoted.toggle() }
+            if quotes.contains(c) { end(); quoted.toggle() }
             else if !quoted && (c.isWhitespace || c == ",") { end() }
             else { now.append(c) }
         }
         end()
         return out
     }
+
+    private static let quotes = "\"“”„«»"
+
+    /// A typed word is finished: a space or a comma after it, outside quotation marks.
+    static func ended(_ text: String) -> Bool {
+        guard let last = text.last, last.isWhitespace || last == "," else { return false }
+        return text.filter { quotes.contains($0) }.count.isMultiple(of: 2)
+    }
+
+    static func joined(_ terms: [String]) -> String {
+        terms.map { $0.contains { $0.isWhitespace || $0 == "," } ? "\"\($0)\"" : $0 }.joined(separator: " ")
+    }
+
+    static func adding(_ typed: String, to text: String) -> String {
+        var list = terms(text)
+        for t in terms(typed) where !list.contains(where: { fold($0) == fold(t) }) { list.append(t) }
+        return joined(list)
+    }
+
+    static func removing(_ term: String, from text: String) -> String { joined(terms(text).filter { $0 != term }) }
 
     /// Letters as typed on any keyboard: capitals, dots and hats don't matter ("cıkti" finds "ÇIKTI").
     static func fold(_ s: String) -> String {
@@ -49,7 +69,8 @@ struct NewsQuery: Hashable {
         func ms(_ d: Date) -> Int64 { Int64(d.timeIntervalSince1970 * 1000) }
         switch when {
         case .any: return nil
-        case .day: return ms(now) - 86_400_000...ms(now) + 900_000
+        case .day: return ms(calendar.startOfDay(for: now))...ms(now) + 900_000
+        case .three: return ms(now) - 3 * 86_400_000...ms(now) + 900_000
         case .week: return ms(now) - 7 * 86_400_000...ms(now) + 900_000
         case .range:
             let a = calendar.startOfDay(for: min(from, to)), b = calendar.startOfDay(for: max(from, to))
@@ -74,6 +95,7 @@ struct NewsQuery: Hashable {
         switch when {
         case .any: break
         case .day: parts.append("when:1d")
+        case .three: parts.append("when:3d")
         case .week: parts.append("when:7d")
         case .range:
             let a = min(from, to), b = max(from, to)

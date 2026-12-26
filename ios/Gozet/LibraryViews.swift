@@ -12,7 +12,7 @@ struct SavedView: View {
         let found = NewsQuery.terms(text).isEmpty ? all : all.filter { NewsQuery.matches(text, $0) }
         VStack(spacing: 0) {
             if looking {
-                SearchBox(prompt: Text("saved.search"), text: $text, focus: $focused, id: "saved-search") { focused = false } close: { stop() }
+                SearchBox(prompt: Text("saved.search"), text: $text, focus: $focused, id: "saved-search", submit: { focused = false }, close: { stop() })
                     .padding(.horizontal, 16)
                     .frame(minHeight: 50)
                     .hairline()

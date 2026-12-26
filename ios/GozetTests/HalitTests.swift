@@ -70,9 +70,29 @@ final class HalitTests: XCTestCase {
         q.words = "van"
         XCTAssertTrue(q.finds(story("Van'da kar yolları kapattı")))
         XCTAssertFalse(q.finds(story("Divan toplandı")))
-        q.when = .day
-        XCTAssertFalse(q.finds(story("Van'da kar", ago: 30)))
+        q.when = .three
+        XCTAssertFalse(q.finds(story("Van'da kar", ago: 80)))
         XCTAssertTrue(q.allows(story("Başka", ago: 3)))
+    }
+
+    /// "Bugün" begins at midnight, not a day ago.
+    func testToday() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let noon = Date(timeIntervalSince1970: 1_796_990_400)
+        let span = NewsQuery(when: .day).span(now: noon, calendar: cal)!
+        XCTAssertEqual(span.lowerBound, Int64(noon.timeIntervalSince1970 - 43_200) * 1000)
+        XCTAssertEqual(NewsQuery(words: "a", when: .three).google(), "a when:3d")
+    }
+
+    /// Words turn into chips and back.
+    func testWordChips() {
+        XCTAssertEqual(NewsQuery.adding("deprem ", to: ""), "deprem")
+        XCTAssertEqual(NewsQuery.adding("\"son dakika\", Deprem", to: "deprem"), "deprem \"son dakika\"")
+        XCTAssertEqual(NewsQuery.removing("son dakika", from: "deprem \"son dakika\" Van"), "deprem Van")
+        XCTAssertTrue(NewsQuery.ended("deprem,"))
+        XCTAssertFalse(NewsQuery.ended("deprem"))
+        XCTAssertFalse(NewsQuery.ended("\"son "), "the quotation is still open")
     }
 
     func testReadyAndFiltered() {

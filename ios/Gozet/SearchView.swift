@@ -72,7 +72,7 @@ struct SearchView: View {
         Button {
             focused = false
             model.search.words = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            model.path.append(.advancedSearch)
+            openFilters()
         } label: {
             Ico("tune").foregroundStyle(Color("Ink"))
                 .overlay(alignment: .topTrailing) {
@@ -99,6 +99,11 @@ struct SearchView: View {
         }
     }
 
+    private func openFilters() {
+        model.draft = model.search
+        model.sheet = .advancedSearch
+    }
+
     private func time(_ w: NewsQuery.When) {
         model.search.when = w
         model.asked?.when = w
@@ -108,12 +113,8 @@ struct SearchView: View {
         HStack(spacing: 0) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    if q.when == .range {
-                        Pill(title: NSLocalizedString("advanced.range", comment: ""), on: true) { model.path.append(.advancedSearch) }
-                    }
-                    ForEach([(NewsQuery.When.any, "search.any"), (.day, "search.day"), (.week, "search.week")], id: \.0) { value, name in
-                        Pill(title: NSLocalizedString(name, comment: ""), on: q.when == value) { time(value) }
-                    }
+                    if q.when == .range { Pill(title: q.name(.range), on: true) { openFilters() } }
+                    ForEach(NewsQuery.When.allCases.filter { $0 != .range }, id: \.self) { w in Pill(title: q.name(w), on: q.when == w) { time(w) } }
                 }
                 .padding(.leading, 16)
             }
@@ -158,8 +159,8 @@ struct OutletView: View {
     @State private var looking = false
     @State private var text = ""
     @State private var loaded: [Story] = []
-    /// The words Google News was asked for, for this outlet only.
-    @State private var more: String?
+    /// The words the list below answers.
+    @State private var asked = ""
     @FocusState private var focused: Bool
 
     private var filter: StoryFilter {
@@ -174,28 +175,25 @@ struct OutletView: View {
         Page(Text(verbatim: name), room: 100) {
             VStack(spacing: 0) {
                 if looking {
-                    SearchBox(prompt: Text(verbatim: String(format: NSLocalizedString("search.in_outlet", comment: ""), name)), text: $text, focus: $focused, id: "outlet-search") {
+                    SearchBox(prompt: Text(verbatim: String(format: NSLocalizedString("search.in_outlet", comment: ""), name)), text: $text, focus: $focused, id: "outlet-search", submit: {
                         focused = false
-                    } close: { stop() }
+                        asked = words
+                    }, close: { stop() })
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
                 }
                 ScrollView {
                     VStack(spacing: 0) {
-                        StoryResults(id: name, sort: .recent, empty: "search.outlet_none", filter: filter, alone: true, query: words, loaded: $loaded) {
-                            try await Feeds.latest(of: name)
-                        }
-                        if words.isEmpty {
-                            OlderStories(outlets: [name], shown: loaded, filter: filter)
-                        } else if let more {
-                            StoryResults(id: name + more, sort: .recent, empty: "search.none", filter: filter, alone: true, except: Set(loaded.map { OlderNews.key($0.lead) })) {
-                                var q = NewsQuery()
-                                q.words = more
-                                q.outlets = [name]
-                                return try await Feeds.find(q, .tr, own: [])
+                        if asked.isEmpty {
+                            // Back from a search the list stands as it was.
+                            StoryResults(id: name, sort: .recent, empty: "search.outlet_none", filter: filter, alone: true, loaded: $loaded) {
+                                loaded.isEmpty ? try await Feeds.latest(of: name) : loaded.map(\.lead)
                             }
-                        } else if !loaded.isEmpty {
-                            TextButton(title: "search.more_results") { focused = false; more = words }.accessibilityIdentifier("more-results")
+                            OlderStories(outlets: [name], shown: loaded, filter: filter)
+                        } else {
+                            StoryResults(id: name + "|" + asked, sort: .recent, empty: "search.outlet_no_match", filter: filter, alone: true) { [name, asked] in
+                                try await Feeds.find(asked, in: name)
+                            }
                         }
                     }
                     .padding(.bottom, 16)
@@ -215,13 +213,14 @@ struct OutletView: View {
                     .accessibilityLabel(Text("common.more"))
             }
         }
-        .onChange(of: text) { _, _ in more = nil }
+        .onChange(of: words) { _, w in if w.isEmpty { asked = "" } }
     }
 
     private func stop() {
         looking = false
         focused = false
         text = ""
+        asked = ""
     }
 }
 
@@ -316,10 +315,6 @@ struct StoryResults: View {
     let filter: StoryFilter
     /// Each story by itself: one outlet's news is never the same story twice.
     var alone = false
-    /// Only the loaded stories with these words.
-    var query = ""
-    /// Headlines that stand in the list above.
-    var except: Set<String> = []
     var loaded: Binding<[Story]>?
     let load: () async throws -> [Article]
 
@@ -337,9 +332,7 @@ struct StoryResults: View {
                 EmptyNote(icon: "refresh", title: "feed.failed", detail: "feed.failed.detail") { attempt += 1 }
             case .stories(let all):
                 // Asked for by the reader, so a category they turned off doesn't hide these.
-                let shown = sort.order(filter.apply(all, categories: false)).filter { st in
-                    (query.isEmpty || NewsQuery.matches(query, st)) && (except.isEmpty || !except.contains(OlderNews.key(st.lead)))
-                }
+                let shown = sort.order(filter.apply(all, categories: false))
                 if shown.isEmpty { EmptyNote(icon: "search", title: empty) }
                 StoryList(stories: shown)
             }
