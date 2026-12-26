@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       ads:
-        description: Feed ads (needs the real-ads switch and AdMob IDs in the repository's variables)
+        description: Feed ads (needs the repository variable GOZET_REAL_ADS set to true)
         type: boolean
         default: false
 permissions:
@@ -37,17 +37,16 @@ jobs:
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-          # Ads: off unless chosen. Real units come from the repository's variables (not secrets; AdMob IDs are public).
+          # Ads: off unless chosen. The real units (in gradle.properties) are used only when the repository variable
+          # GOZET_REAL_ADS is true; a bundle with ads and the switch off is refused by the build.
           GOZET_ADS: ${{ inputs.ads }}
           GOZET_REAL_ADS: ${{ vars.GOZET_REAL_ADS }}
-          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
-          ADMOB_NATIVE_UNIT_ID: ${{ vars.ADMOB_NATIVE_UNIT_ID }}
         run: |
           # Play version codes start at 1000 and rise with each run of this workflow.
           ndk=$(ls "$ANDROID_HOME/ndk" | sort -V | tail -1)
           echo "NDK $ndk"
           ./gradlew testDebugUnitTest assembleRelease bundleRelease -PversionCode=$((1000 + ${{ github.run_number }})) -PndkVersion=$ndk \
-            -PgozetAds="$GOZET_ADS" -PgozetRealAds="$GOZET_REAL_ADS" -PadmobAppId="$ADMOB_APP_ID" -PadmobNativeUnitId="$ADMOB_NATIVE_UNIT_ID"
+            -PgozetAds="$GOZET_ADS" -PgozetRealAds="$GOZET_REAL_ADS"
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
           # The signing certificate's fingerprints are public (Firebase App Check, Play); printed for setup.
           keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E "SHA(1|256):" || true

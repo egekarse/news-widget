@@ -117,11 +117,14 @@ if git log -1 --pretty=%B | grep -q '\[ads\]'; then   # AdMob test ads: the cons
     adb logcat -d -s GozetAds > shots/ads-sonra-$m.txt
     # The feed with ads: the 7th story is followed by a test ad.
     setup; adb logcat -c; start; sleep 20
-    for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 700 400; sleep 2; tap_text "Reklam|Test Ad" >/dev/null 2>&1 && break; done
-    sleep 3; adb shell input swipe 540 1400 540 1100 300; sleep 3; shot "ads-akis-$m"
+    # Scroll until the ad's label is on screen, without touching it (a tap opens the advertiser).
+    for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 900 500; sleep 3
+      adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml | grep -q 'text="Reklam"' && break; done
+    sleep 2; shot "ads-akis-$m"
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml > shots/ads-akis-$m.xml
     adb logcat -d -s GozetAds Ads > shots/ads-akis-log-$m.txt
-    start --es screen settings; sleep 3; tap_text "Hakkında"; sleep 2; tap_text "Reklam tercihleri"; sleep 2; shot "ads-tercih-$m"
+    start --es screen settings; sleep 3; for i in 1 2 3; do adb shell input swipe 540 1800 540 600 300; done; sleep 1
+    tap_text "Hakkında"; sleep 2; tap_text "Reklam tercihleri"; sleep 2; shot "ads-tercih-$m"
   done
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/ads-crash.txt
   ls -la shots; exit 0
