@@ -15,6 +15,8 @@ struct ChoiceChips<Value: Hashable>: View {
     @Binding var chosen: Value
     /// On a group's own colour the others take the page's.
     var page = false
+    /// As in Gelişmiş arama's drawing: four stand side by side.
+    var tight = false
     let name: (Value) -> String
 
     var body: some View {
@@ -22,10 +24,10 @@ struct ChoiceChips<Value: Hashable>: View {
             ForEach(options, id: \.self) { o in
                 let on = o == chosen
                 Button { chosen = o } label: {
-                    Text(verbatim: name(o)).typo(14.5, 20, on ? .semibold : .medium).monospacedDigit()
+                    Text(verbatim: name(o)).typo(tight ? 14 : 14.5, 20, on && !tight ? .semibold : .medium).monospacedDigit()
                         .foregroundStyle(on ? Color("OnSelected") : Color("Ink"))
-                        .padding(.horizontal, 16)
-                        .frame(minWidth: 48, minHeight: 38)
+                        .padding(.horizontal, tight ? 13 : 16)
+                        .frame(minWidth: 48, minHeight: tight ? 40 : 38)
                         .background(on ? AnyShapeStyle(Color("Selected")) : page ? AnyShapeStyle(PageFill()) : AnyShapeStyle(Color("Card")), in: Capsule())
                         .touch(0, 4)
                 }

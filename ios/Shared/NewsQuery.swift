@@ -142,8 +142,13 @@ struct NewsQuery: Hashable {
 extension Feeds {
     /// Every outlet the app knows by name, the reader's own among them.
     static func everyOutlet() -> [Publisher] {
-        outlets(.turkiye) + outlets(.kktc) + outlets(.world) + TRADE_FEEDS.keys.sorted().flatMap { TRADE_FEEDS[$0] ?? [] } +
-            ENGLISH_FEEDS.keys.sorted().flatMap { ENGLISH_FEEDS[$0] ?? [] }
+        var all: [Publisher] = outlets(.turkiye)
+        all += outlets(.kktc)
+        all += outlets(.world)
+        for lists in [TRADE_FEEDS, ENGLISH_FEEDS] {
+            for topic in lists.keys.sorted() { all += lists[topic] ?? [] }
+        }
+        return all
     }
 
     /// Ara's results: Google News in the reader's language, and the reader's own outlets (or the chosen ones) also from their own

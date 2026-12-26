@@ -53,7 +53,7 @@ struct AdvancedSearchPanel: View {
                 .accessibilityIdentifier("advanced-choose")
                 Text("advanced.date").typo(13, 18, .medium).foregroundStyle(Color("Muted")).padding(.horizontal, 4).padding(.top, 16).padding(.bottom, 8)
                     .accessibilityAddTraits(.isHeader)
-                ChoiceChips(options: NewsQuery.When.allCases, chosen: Binding(get: { q.when }, set: { w in withAnimation(.easeOut(duration: 0.2)) { field = nil; model.draft.when = w } }), name: q.name)
+                ChoiceChips(options: NewsQuery.When.allCases, chosen: Binding(get: { q.when }, set: { w in withAnimation(.easeOut(duration: 0.2)) { field = nil; model.draft.when = w } }), tight: true, name: q.name)
                 if q.when == .range {
                     VStack(spacing: 0) {
                         day("advanced.from", $model.draft.from, "advanced-from")
