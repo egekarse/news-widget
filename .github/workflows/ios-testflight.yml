@@ -27,6 +27,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Apple accepts the upload key
+        if: env.DEVELOPMENT_TEAM != ''
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/asc.py check
       - run: bash tools/ci_setup.sh
       - name: Archive
         run: bash tools/archive.sh /tmp/Gozet.xcarchive "$GITHUB_RUN_NUMBER"
@@ -47,3 +52,8 @@ jobs:
           xcodebuild -exportArchive -archivePath /tmp/Gozet.xcarchive -exportPath /tmp/export \
             -exportOptionsPlist /tmp/export.plist -allowProvisioningUpdates \
             -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Apple has processed the build
+        if: env.DEVELOPMENT_TEAM != ''
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/asc.py wait "$GITHUB_RUN_NUMBER"
