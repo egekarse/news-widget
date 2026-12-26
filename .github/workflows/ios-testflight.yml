@@ -43,6 +43,8 @@ jobs:
             echo "::warning::Apple secrets are missing, so nothing was uploaded. See docs/IOS.md."
             exit 0
           fi
+          # A space or line break pasted along with a value would make Apple refuse it.
+          for n in ASC_KEY_ID ASC_ISSUER_ID DEVELOPMENT_TEAM; do export "$n=$(printf %s "${!n}" | tr -d '[:space:]')"; done
           key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           trap 'rm -f "$key"' EXIT
           (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key")

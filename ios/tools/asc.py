@@ -70,12 +70,22 @@ def app():
 
 
 def check():
+    for n in ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8", "DEVELOPMENT_TEAM"):
+        v = os.environ.get(n, "")
+        if v != v.strip():
+            print(f"::notice::{n} has a space or line break around it; it is taken off here.")
+    if not re.fullmatch(r"[A-Z0-9]{10}", os.environ.get("DEVELOPMENT_TEAM", "").strip()):
+        stop("APPLE_TEAM_ID should be the 10 letters and digits of the membership page.")
     if not re.fullmatch(r"[A-Z0-9]{10}", KEY):
         stop("ASC_KEY_ID should be the 10 letters and digits beside the key's name.")
     if not re.fullmatch(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", ISSUER):
         stop("ASC_ISSUER_ID should be the long Issuer ID above the list of Team Keys.")
     app()
-    print("Apple accepts the upload key and it sees the app.")
+    # Signing asks for more than reading: 403 here means the key isn't an Admin one.
+    get("certificates?limit=1")
+    get("profiles?limit=1")
+    get("users?limit=1")
+    print("Apple accepts the upload key, it sees the app and may sign it.")
 
 
 def wait(number):
