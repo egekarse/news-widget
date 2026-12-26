@@ -7,6 +7,10 @@ import androidx.compose.runtime.ProvidedValue
 
 /** Implemented only in the optional store edition. No ad or billing types cross this boundary. */
 internal interface Monetization {
+    /** Sells the ad-free subscription (store edition); the ads edition doesn't. */
+    val sellsPlans: Boolean
+    /** Places ads inside long articles (store edition only; Gözet's ads edition keeps the reader free of ads). */
+    val readerAds: Boolean
     fun start(context: Context)
     fun refresh(context: Context)
     fun startAds(activity: Activity, personalised: Boolean)

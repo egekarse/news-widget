@@ -102,6 +102,30 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
   done
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[ads\]'; then   # AdMob test ads: the consent choice first, then feed ads; light and dark
+  for m in acik koyu; do
+    [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
+    # The entry screen as a new person sees it: no smoke gate, so terms and the ad choice show.
+    adb shell pm clear $PKG >/dev/null; adb shell cmd locale set-app-locales $PKG --locales tr-TR
+    adb shell run-as $PKG mkdir -p no_backup; adb shell run-as $PKG touch no_backup/emulator-tests
+    adb logcat -c; start --ez skip_welcome true; sleep 8; shot "ads-giris-$m"
+    adb shell input swipe 540 1700 540 600 300; sleep 1; shot "ads-giris-alt-$m"
+    adb logcat -d -s GozetAds > shots/ads-once-$m.txt
+    tap_text "18 yaşımı doldurdum.*" || true; tap_text "Kullanım koşullarını okudum.*" || true
+    tap_text "Kabul etmiyorum"; sleep 1; shot "ads-secim-$m"
+    tap_text "Giriş yapmadan devam et" || true; sleep 10
+    adb logcat -d -s GozetAds > shots/ads-sonra-$m.txt
+    # The feed with ads: the 7th story is followed by a test ad.
+    setup; adb logcat -c; start; sleep 20
+    for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 700 400; sleep 2; tap_text "Reklam|Test Ad" >/dev/null 2>&1 && break; done
+    sleep 3; adb shell input swipe 540 1400 540 1100 300; sleep 3; shot "ads-akis-$m"
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml > shots/ads-akis-$m.xml
+    adb logcat -d -s GozetAds Ads > shots/ads-akis-log-$m.txt
+    start --es screen settings; sleep 3; tap_text "Hakkında"; sleep 2; tap_text "Reklam tercihleri"; sleep 2; shot "ads-tercih-$m"
+  done
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/ads-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[sheet\]'; then   # the advanced search sheet in Ege's layout: empty, filled, sources; light, dark, narrow
   sheet() {   # $1 name suffix
     start --es screen search; sleep 2; adb shell input keyevent 111; sleep 1

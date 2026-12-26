@@ -51,11 +51,11 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Ads: native ads that look like Pulse's own story cards, marked "Reklam", every 7th story in lists and at most two within the text
- * of a long article. None in the widget, notifications or the player, and no full-screen ads. Google's consent form comes
- * first where the law asks for it; without consent the ads aren't personalised. Ad-free subscribers see none.
- *
- * Debug and GitHub always use Google's test IDs. Play IDs are supplied at build time.
+ * Ads: native ads in a card of their own, marked "Reklam", after every 7th story in news lists. Gözet's ads edition shows
+ * none in the reader, the widget, notifications or the player, and no full-screen ads (the store edition with a
+ * subscription may also place them in long articles). Google's consent form comes first where the law asks for it,
+ * and the person's KVKK choice decides personalisation; without it the ads aren't personalised. Nothing of the ads SDK
+ * starts before both. Every build uses Google's test units unless the real-ads switch is on (app/build.gradle.kts).
  */
 object Ads {
     const val NATIVE_UNIT = BuildConfig.ADMOB_NATIVE_UNIT
@@ -69,6 +69,7 @@ object Ads {
 
     /** Asks for consent where needed, then starts the ads SDK. Called when the main screen opens. */
     fun start(activity: Activity) {
+        android.util.Log.i("GozetAds", "consent check")
         val info = UserMessagingPlatform.getConsentInformation(activity).also { consent = it }
         info.requestConsentInfoUpdate(activity, ConsentRequestParameters.Builder().build(), {
             UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ -> if (info.canRequestAds()) initialize(activity) }
@@ -78,6 +79,8 @@ object Ads {
 
     private fun initialize(context: Context) {
         if (started.getAndSet(true)) return
+        // Tests read this line to see that the SDK starts only after both consent steps.
+        android.util.Log.i("GozetAds", "initialize personalised=${personalised.value}")
         CoroutineScope(Dispatchers.IO).launch {
             MobileAds.initialize(context.applicationContext) { ready.value = true }
         }
@@ -89,7 +92,7 @@ object Ads {
 
     fun showPrivacyOptions(activity: Activity) = UserMessagingPlatform.showPrivacyOptionsForm(activity) { consentRevision.value++ }
 
-    fun shows(): Boolean = ready.value && !PlayBilling.adFree.value && consent?.canRequestAds() == true
+    fun shows(): Boolean = ready.value && !adFreeFlow.value && consent?.canRequestAds() == true
 }
 
 private val LocalAdBuffer = androidx.compose.runtime.compositionLocalOf<AdBuffer<NativeAd>?> { null }
@@ -117,7 +120,7 @@ private fun loadNextAd(context: Context, personalised: Boolean, done: (NativeAd?
 internal fun provideNativeAds(active: Boolean): androidx.compose.runtime.ProvidedValue<AdBuffer<NativeAd>?> {
     val context = LocalContext.current
     val ready by Ads.ready.collectAsState()
-    val adFree by PlayBilling.adFree.collectAsState()
+    val adFree by adFreeFlow.collectAsState()
     val personalised by Ads.personalised.collectAsState()
     val revision by Ads.consentRevision.collectAsState()
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -177,7 +180,7 @@ fun NativeAdSlot(footerAlignment: Alignment.Horizontal, modifier: Modifier = Mod
     }
 }
 
-/** One visual card. Only the creative belongs to AdMob; the footer opens Kesit's own plans. */
+/** One visual card. Only the creative belongs to AdMob; in the store edition a footer opens Gözet's own plans. */
 @Composable
 internal fun AdCard(
     footerAlignment: Alignment.Horizontal,
@@ -189,9 +192,12 @@ internal fun AdCard(
     Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
         .background(colors.surfaceContainerLow, RoundedCornerShape(16.dp))) {
         creative()
-        HorizontalDivider(Modifier.padding(horizontal = 14.dp), thickness = 0.5.dp, color = colors.outlineVariant)
-        TextButton(onClick = showPlans, modifier = Modifier.align(footerAlignment).padding(horizontal = 6.dp)) {
-            Text(stringResource(R.string.remove_ads), style = MaterialTheme.typography.labelLarge, color = colors.secondary)
+        // Only the store edition sells an ad-free plan; the ads edition has no footer.
+        if (sellsAdFree) {
+            HorizontalDivider(Modifier.padding(horizontal = 14.dp), thickness = 0.5.dp, color = colors.outlineVariant)
+            TextButton(onClick = showPlans, modifier = Modifier.align(footerAlignment).padding(horizontal = 6.dp)) {
+                Text(stringResource(R.string.remove_ads), style = MaterialTheme.typography.labelLarge, color = colors.secondary)
+            }
         }
     }
 }
@@ -235,6 +241,7 @@ private fun bind(v: NativeAdView, n: NativeAd) {
     (v.callToActionView as Button).apply { text = n.callToAction; visibility = if (n.callToAction.isNullOrBlank()) View.GONE else View.VISIBLE }
     (v.advertiserView as TextView).text = n.advertiser ?: n.store ?: ""
     (v.iconView as ImageView).apply { setImageDrawable(n.icon?.drawable); visibility = if (n.icon == null) View.GONE else View.VISIBLE }
-    v.mediaView?.mediaContent = n.mediaContent
+    // An ad without media takes no empty space.
+    v.mediaView?.apply { mediaContent = n.mediaContent; visibility = if (n.mediaContent == null) View.GONE else View.VISIBLE }
     v.setNativeAd(n)
 }

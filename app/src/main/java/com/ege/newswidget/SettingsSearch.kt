@@ -42,7 +42,7 @@ private fun settingsLabels(page: String, subscribed: Boolean, signedIn: Boolean)
         listOfNotNull(R.string.manage_plan.takeIf { subscribed })
     "ABOUT" -> listOf(R.string.licenses, R.string.revisit_setup)
     "LEGAL" -> listOf(R.string.legal_notice, R.string.legal_terms, R.string.legal_privacy, R.string.legal_delete) +
-        listOfNotNull(R.string.legal_plan.takeIf { monetization != null })
+        listOfNotNull(R.string.legal_plan.takeIf { monetization?.sellsPlans == true })
     "AD_PREFS" -> listOf(R.string.ad_personal)
     "PREMIUM" -> listOf(R.string.remove_ads, R.string.restore_plan, R.string.ad_free_monthly, R.string.ad_free_yearly)
     else -> emptyList()

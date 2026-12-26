@@ -828,11 +828,11 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(u.email, style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(when {
-                        proof != null -> if (monetization == null) R.string.delete_without_plan else R.string.delete_account_text
+                        proof != null -> if (monetization?.sellsPlans != true) R.string.delete_without_plan else R.string.delete_account_text
                         needsPassword -> R.string.delete_password_info
                         else -> R.string.delete_google_info
                     }))
-                    if (proof != null && monetization != null) {
+                    if (proof != null && monetization?.sellsPlans == true) {
                         OutlinedButton(enabled = !busy, onClick = { playError = !monetization.openSubscriptions(context) },
                             modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel_subscription)) }
                         if (playError) Hint(stringResource(R.string.manage_failed))
@@ -1012,7 +1012,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
     var showPlans by rememberSaveable { mutableStateOf(false) }
     val openPlans = remember { { showPlans = true } }
-    if (monetization != null && showPlans && opened == null && digestTarget == null) {
+    if (monetization?.sellsPlans == true && showPlans && opened == null && digestTarget == null) {
         AppSheet(
             onDismissRequest = { showPlans = false },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -2748,7 +2748,7 @@ private val aboutRows = listOfNotNull(
     "LEGAL" to R.string.legal_title,
     "LICENSES" to R.string.licenses,
 )
-private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + ("ACCOUNT" to R.string.set_account) + listOfNotNull(("PREMIUM" to R.string.ad_free_title).takeIf { monetization != null })).toMap()
+private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + ("ACCOUNT" to R.string.set_account) + listOfNotNull(("PREMIUM" to R.string.ad_free_title).takeIf { monetization?.sellsPlans == true })).toMap()
 
 /** Animate only the incoming surface so outgoing screens cannot keep collecting or handling back. */
 @Composable
@@ -2766,7 +2766,7 @@ internal fun Modifier.pageEntrance(route: Any?): Modifier {
 @Composable
 private fun SettingsMenu(s: AppSettings, onOpen: (String) -> Unit) {
     val subscribed = isSubscribed()
-    if (monetization != null && !subscribed) {
+    if (monetization?.sellsPlans == true && !subscribed) {
         Surface(
             onClick = { onOpen("PREMIUM") },
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),

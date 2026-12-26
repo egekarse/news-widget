@@ -110,5 +110,5 @@ internal fun LegalDialog(doc: Legal, onClose: () -> Unit, onConsent: (() -> Unit
 
 @Composable
 internal fun LegalSection() {
-    DocumentList(*Legal.entries.filter { monetization != null || (it != Legal.PLAN && it != Legal.ADS) }.toTypedArray())
+    DocumentList(*Legal.entries.filter { (it != Legal.PLAN || monetization?.sellsPlans == true) && (it != Legal.ADS || monetization != null) }.toTypedArray())
 }

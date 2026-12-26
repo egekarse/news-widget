@@ -13,7 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
+internal val adFreeFlow get() = PlayBilling.adFree
+internal const val sellsAdFree = true
+
 internal val monetization: Monetization? = object : Monetization {
+    override val sellsPlans = true
+    override val readerAds = true
     override fun start(context: Context) = PlayBilling.start(context)
     override fun refresh(context: Context) = PlayBilling.refresh(context)
     override fun startAds(activity: Activity, personalised: Boolean) {

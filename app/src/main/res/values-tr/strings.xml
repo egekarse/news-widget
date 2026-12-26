@@ -475,6 +475,9 @@
     <string name="entry_account">Giriş yap veya hesap oluştur</string>
     <string name="entry_guest">Giriş yapmadan devam et</string>
     <string name="allow_personal">Kişiselleştirilmiş reklamlara izin ver</string>
+    <string name="ad_choice_line">Gözet ücretsizdir ve reklamla desteklenir. İlgi alanına göre seçilen reklamlara izin verebilirsin. İzin vermezsen her özellik aynı kalır, reklamlar ilgi alanına göre seçilmez. Kararını Ayarlar > Hakkında > Reklam tercihleri\'nden istediğin zaman değiştirebilirsin.</string>
+    <string name="ad_accept">Kabul ediyorum</string>
+    <string name="ad_decline">Kabul etmiyorum</string>
     <string name="ad_personal">Kişiselleştirilmiş reklamlar</string>
     <string name="email_login">E-postayla giriş yap</string>
     <string name="account_methods">‹ Diğer giriş seçenekleri</string>

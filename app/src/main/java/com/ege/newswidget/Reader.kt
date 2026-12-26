@@ -449,7 +449,7 @@ fun ReaderScreen(
         val blocks = (showResult as? ReadResult.Text)?.blocks.orEmpty()
         if (readingMode) blocks.filterIsInstance<Block.Para>() else blocks
     }
-    val breaks = remember(displayedBlocks) { if (monetization == null) emptyList() else readerAdBreaks(displayedBlocks) }
+    val breaks = remember(displayedBlocks) { if (monetization?.readerAds != true) emptyList() else readerAdBreaks(displayedBlocks) }
 
     Scaffold(
         containerColor = bg,
