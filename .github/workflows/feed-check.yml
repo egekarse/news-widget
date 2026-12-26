@@ -7,16 +7,19 @@ permissions:
   contents: write
 jobs:
   check:
-    if: contains(github.event.head_commit.message, '[feeds]')
+    if: contains(github.event.head_commit.message, '[feeds]') || contains(github.event.head_commit.message, '[probe]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/check-candidates.py
+        if: contains(github.event.head_commit.message, '[feeds]')
+      - run: python3 scripts/probe-google.py
+        if: contains(github.event.head_commit.message, '[probe]')
       - name: Keep the results
         if: always()
         run: |
           mkdir -p /tmp/fc && cp -r feeds/* /tmp/fc/ 2>/dev/null || true
           git config user.name "Gozet CI"; git config user.email "ci@users.noreply.github.com"
           git fetch -q origin design-shots && git checkout -q -B design-shots origin/design-shots
-          rm -rf feeds && mkdir feeds && cp -r /tmp/fc/* feeds/ && git add feeds && git commit -qm "Feed candidates ${{ github.run_number }}" && for i in 1 2 3 4; do git push -q origin design-shots && break; git pull -q --rebase origin design-shots; done
+          mkdir -p feeds && cp -r /tmp/fc/* feeds/ && git add feeds && git commit -qm "Feed candidates ${{ github.run_number }}" && for i in 1 2 3 4; do git push -q origin design-shots && break; git pull -q --rebase origin design-shots; done
