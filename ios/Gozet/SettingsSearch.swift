@@ -32,6 +32,7 @@ enum SettingsIndex {
         }
         all += [
             Entry(page: .categories, title: t("settings.categories"), labels: [t("categories.shown"), t("categories.more")] + Topic.choosable.map(\.label)),
+            Entry(page: .language, title: t("language.title"), labels: ContentLanguage.allCases.map(\.title)),
             Entry(page: .sources, title: t("sources.title"),
                   labels: ["sources.add_title", "sources.sectors", "sources.hidden", "sources.general", "settings.world_international"].map(t)),
             Entry(page: .notifications, title: t("settings.notifications"), labels:

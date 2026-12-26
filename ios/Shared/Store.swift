@@ -45,6 +45,8 @@ struct AppSettings: Codable, Equatable {
     /// Sections shown after Gündem and Son haberler.
     var topics: [String] = ["WORLD", "s:economy", "s:politics", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS"]
     var internationalWorld = false
+    /// Haber dili.
+    var language = ContentLanguage.tr
     var textScale: Double = 1.0
     var openMode: OpenMode = .reader
     /// In Gözet's own browser.
@@ -109,7 +111,7 @@ struct AppSettings: Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func v<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
         topics = v(.topics, topics)
-        internationalWorld = v(.internationalWorld, internationalWorld)
+        internationalWorld = v(.internationalWorld, internationalWorld); language = v(.language, language)
         textScale = v(.textScale, textScale); openMode = v(.openMode, openMode); adBlock = v(.adBlock, adBlock)
         density = v(.density, density) == 2 ? 2 : 1; showImages = v(.showImages, showImages)
         theme = v(.theme, theme); sort = v(.sort, sort); personalize = v(.personalize, personalize)
@@ -135,9 +137,11 @@ struct AppSettings: Codable, Equatable {
 
     func isMuted(_ outlet: String) -> Bool { muted.contains(outlet) }
 
-    mutating func setMuted(_ outlet: String, _ off: Bool) {
-        muted.removeAll { $0 == outlet }
-        if off { muted.append(outlet) }
+    mutating func setMuted(_ outlet: String, _ off: Bool) { setMuted([outlet], off) }
+
+    mutating func setMuted(_ outlets: [String], _ off: Bool) {
+        let these = Set(outlets)
+        muted = muted.filter { !these.contains($0) } + (off ? outlets : [])
     }
 
     /// Günün Özeti is off without a time, so an account that holds none still leaves the usual ones.

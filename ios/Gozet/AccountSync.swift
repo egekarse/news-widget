@@ -69,6 +69,7 @@ enum AccountFormat {
         choice("voice", \.voice, [(.yazgi, "YAZGI"), (.ema, "EMA"), (.phone, "PHONE")]),
         Field(key: "speech_rate", type: "i", get: { s, _ in String(s.settings.speechRate) },
               set: { s, v in if let n = Int(v) { s.settings.speechRate = min(300, max(50, n)) } }),
+        choice("content_language", \.language, ContentLanguage.allCases.map { ($0, $0.rawValue) }),
         flag("world_international", \.internationalWorld), flag("ai_summary", \.aiSummary),
         Field(key: "summary_language", type: "s", get: { s, _ in s.settings.summaryLanguage }, set: { s, v in s.settings.summaryLanguage = v }),
         Field(key: "saved", type: "s", get: { s, _ in Saved.write(s.saved) }, set: { s, v in s.saved = Saved.read(v) }),
@@ -128,7 +129,7 @@ enum AccountFormat {
 
         static func read(_ v: String) -> [String] {
             var seen = Set<String>()
-            return lines(v).map(here).filter { !own.contains($0) && $0 != Topic.forYou && Topic.of($0) != nil && seen.insert($0).inserted }
+            return lines(v).map(here).filter { !own.contains($0) && $0 != Topic.forYou && $0 != Topic.mine && Topic.of($0) != nil && seen.insert($0).inserted }
         }
 
         static func write(_ topics: [String], _ held: String) -> String {

@@ -1,29 +1,61 @@
 import SwiftUI
 
-/// Saved stories, the newest save first. Their texts are kept on the phone (Offline.fill).
+/// Saved stories, the newest save first, with a search in them. Their texts are kept on the phone (Offline.fill).
 struct SavedView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var looking = false
+    @State private var text = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
+        let all = model.saved.map { Story(items: [$0]) }
+        let found = NewsQuery.terms(text).isEmpty ? all : all.filter { NewsQuery.matches(text, $0) }
         VStack(spacing: 0) {
-            TitleBar(title: "tab.saved")
+            if looking {
+                SearchBox(prompt: Text("saved.search"), text: $text, focus: $focused, id: "saved-search") { focused = false } close: { stop() }
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 50)
+                    .hairline()
+            } else {
+                TitleBar(title: "tab.saved")
+                    .overlay(alignment: .trailing) {
+                        if !model.saved.isEmpty {
+                            Button { looking = true; focused = true } label: { Ico("search").foregroundStyle(Color("Ink")).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                                .buttonStyle(.plain)
+                                .padding(.trailing, 5)
+                                .accessibilityLabel(Text("saved.search"))
+                                .accessibilityIdentifier("saved-search-button")
+                        }
+                    }
+            }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
                         Color.clear.frame(height: 0).id("top")
                         if model.saved.isEmpty {
                             EmptyNote(icon: "save", title: "saved.empty")
+                        } else if found.isEmpty {
+                            EmptyNote(icon: "search", title: "saved.none")
                         } else {
-                            StoryList(stories: model.saved.map { Story(items: [$0]) }, here: true)
+                            StoryList(stories: found, here: true)
                         }
                     }
                     .padding(.bottom, 16)
                 }
+                .scrollDismissesKeyboard(.immediately)
+                .modifier(KeyboardRoom())
                 .onChange(of: model.topTaps) { _, _ in
                     if model.tab == .saved { withAnimation { proxy.scrollTo("top", anchor: .top) } }
                 }
             }
         }
+        .onChange(of: model.saved.isEmpty) { _, empty in if empty { stop() } }
+    }
+
+    private func stop() {
+        looking = false
+        focused = false
+        text = ""
     }
 }
 

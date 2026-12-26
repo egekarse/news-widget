@@ -8,6 +8,8 @@ enum Route: Hashable {
     /// The outlet's own page in Gözet's browser.
     case site(Story, link: String)
     case outlet(String)
+    case advancedSearch
+    case searchOutlets
     case notices
     case settings(SettingsPage)
 }
@@ -54,7 +56,7 @@ final class AppModel: ObservableObject {
             Store.save(settings)
             Account.shared.changed()
             if settings.customOutlets != oldValue.customOutlets { Feeds.use(settings) }
-            if settings.topics != oldValue.topics || settings.internationalWorld != oldValue.internationalWorld ||
+            if settings.topics != oldValue.topics || settings.internationalWorld != oldValue.internationalWorld || settings.language != oldValue.language ||
                 settings.customOutlets != oldValue.customOutlets {
                 feeds.removeAll()
                 raw.removeAll()
@@ -98,6 +100,9 @@ final class AppModel: ObservableObject {
     var tourWaits = false
     /// A short confirmation at the bottom of the screen.
     @Published var notice: String?
+    /// Ara's words and filters, and the search whose results are on the screen. Gone when the app closes.
+    @Published var search = NewsQuery()
+    @Published var asked: NewsQuery?
 
     enum Tab: Hashable, CaseIterable { case news, search, saved, settings }
 
@@ -147,8 +152,19 @@ final class AppModel: ObservableObject {
                                             ("-notifications", .settings(.notifications)), ("-about", .settings(.about)),
                                             ("-legal", .settings(.legal(LegalDoc.privacy.id))), ("-textsize", .settings(.textSize)),
                                             ("-theme", .settings(.theme)), ("-words", .settings(.followed)),
-                                            ("-notices", .notices), ("-widget", .settings(.widgetPreview))]
+                                            ("-advanced", .advancedSearch), ("-chooseoutlets", .searchOutlets), ("-language", .settings(.language)),
+                                            ("-outletpage", .outlet("Anadolu Ajansı")), ("-notices", .notices), ("-widget", .settings(.widgetPreview))]
             path = pages.filter { args.contains($0.0) }.map(\.1)
+            if args.contains("-mine") {
+                s.customOutlets = [CustomOutlet(region: .usa, name: "GameSpot", url: "https://www.gamespot.com/feeds/news"),
+                                   CustomOutlet(region: .turkiye, name: "Webrazzi", url: "https://webrazzi.com/feed/")]
+                section = Topic.mine
+            }
+            if args.contains("-english") { s.language = .en }
+            if args.contains("-filters") {
+                search.words = "deprem İzmir"; search.without = "magazin"; search.when = .range
+                search.outlets = ["Anadolu Ajansı", "NTV", "BBC Türkçe"]
+            }
             if args.contains("-impersonal") { s.personalize = false; s.followed = [] }
             if args.contains("-follow") { sheet = .follow(nil) }
             // The drawing's sections in its order, then all the others and a word.
@@ -201,8 +217,11 @@ final class AppModel: ObservableObject {
         topTaps += 1
     }
 
-    /// The screens of the menu, in order: Bana Özel, Gündem, Son haberler, then the reader's sections.
-    var screens: [String] { [Topic.forYou, Topic.top, Topic.latest] + settings.topics.filter { Topic.of($0) != nil } }
+    /// The screens of the menu, in order: Bana Özel, Gündem, Son haberler, Kaynaklarım, then the reader's sections.
+    var screens: [String] { ownScreens + settings.topics.filter { Topic.of($0) != nil } }
+
+    /// Kaynaklarım comes with the first outlet the reader adds and goes with the last.
+    var ownScreens: [String] { [Topic.forYou, Topic.top, Topic.latest] + (settings.customOutlets.isEmpty ? [] : [Topic.mine]) }
 
     private var loads: [String: Task<Void, Never>] = [:]
     private var loadedAt: [String: Date] = [:]
@@ -242,7 +261,7 @@ final class AppModel: ObservableObject {
             } catch { Self.trace("\(topic): \(error)") }
         }
         // Settings changed meanwhile: these stories may not fit them any more.
-        if s.topics != settings.topics || s.internationalWorld != settings.internationalWorld ||
+        if s.topics != settings.topics || s.internationalWorld != settings.internationalWorld || s.language != settings.language ||
             s.customOutlets != settings.customOutlets ||
             (topic == Topic.forYou && (s.followed != settings.followed || s.personalize != settings.personalize)) {
             await download(topic)
@@ -264,9 +283,9 @@ final class AppModel: ObservableObject {
         raw[topic] = stories
         let list = StoryFilter(settings).apply(stories)
         featured[topic] = nil
-        if topic != Topic.latest, topic != Topic.forYou, let f = Gundem.featured(list) {
+        if ![Topic.latest, Topic.forYou, Topic.mine].contains(topic), let f = Gundem.featured(list) {
             var items = f.items
-            if let best = Gundem.headline(items, Region.turkiye.params.lang), let i = items.firstIndex(of: best), i > 0 {
+            if let best = Gundem.headline(items, ContentLanguage.of(f.lead.title).code), let i = items.firstIndex(of: best), i > 0 {
                 items.remove(at: i)
                 items.insert(best, at: 0)
             }
@@ -276,7 +295,8 @@ final class AppModel: ObservableObject {
     }
 
     private func saveWidgetStories() {
-        guard case .stories(let list)? = feeds[Topic.top] else { return }
+        // The widget stays in Turkish and loads its own news when Gündem is in another language.
+        guard settings.language == .tr, case .stories(let list)? = feeds[Topic.top] else { return }
         Store.saveSnapshot(.init(stories: list, updated: loadedAt[Topic.top] ?? Date(), region: .turkiye, topic: Topic.top))
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -294,14 +314,16 @@ final class AppModel: ObservableObject {
     nonisolated static func fetch(_ topic: String, settings: AppSettings) async throws -> [Story] {
         switch topic {
         case Topic.top:
-            return try await Feeds.gundem(.turkiye)
-        case Topic.kktc:
+            return try await Feeds.gundem(settings.language)
+        case Topic.kktc where settings.language == .tr:
             return try await Feeds.gundem(.kktc)
         case Topic.latest:
-            return try await Feeds.fetchLatest(.turkiye).prefix(120).map { Story(items: [$0]) }
+            return try await Feeds.latest(settings.language).prefix(120).map { Story(items: [$0]) }
+        case Topic.mine:
+            return try await Feeds.mine().prefix(200).map { Story(items: [$0]) }
         default:
             guard let t = Topic.of(topic) else { return [] }
-            let list = try await Feeds.fetchTopic(.turkiye, t, international: settings.internationalWorld)
+            let list = try await Feeds.section(t, settings.language, international: settings.internationalWorld)
             return group(Feeds.fresh(list))
         }
     }
@@ -324,16 +346,16 @@ final class AppModel: ObservableObject {
     /// the followed words. Also says whether anything could be reached.
     nonisolated private static func forYouPool(_ s: AppSettings) async -> (pool: [ForYou.Candidate], reached: Bool) {
         let own = Set(s.customOutlets.map(\.name))
-        async let found = Feeds.searches(Array(s.followed.prefix(8)), .turkiye, window: "2d")
+        async let found = Feeds.searches(Array(s.followed.prefix(8)), s.language, window: "2d")
         var pool: [ForYou.Candidate] = []
         var reached = !s.personalize && s.followed.isEmpty
         if s.personalize {
-            async let outlets = try? Feeds.fetchLatest(.turkiye)
+            async let outlets = try? Feeds.latest(s.language)
             await withTaskGroup(of: [ForYou.Candidate]?.self) { group in
                 for id in s.topics {
                     guard let t = Topic.of(id) else { continue }
                     group.addTask {
-                        guard let list = try? await Feeds.fetchTopic(.turkiye, t, international: s.internationalWorld) else { return nil }
+                        guard let list = try? await Feeds.section(t, s.language, international: s.internationalWorld) else { return nil }
                         return list.prefix(12).map { .init(article: $0, score: 2.5, why: "t:" + id) }
                     }
                 }

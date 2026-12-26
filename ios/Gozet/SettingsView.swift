@@ -22,6 +22,7 @@ struct SettingsView: View {
                         AccountRow().id("top")
                         RowGroup("settings.feed") {
                             SettingsRow(.categories, "settings.categories", "feed", value: String(s.topics.count))
+                            SettingsRow(.language, "language.title", "language", value: s.language.title)
                             SettingsRow(.sources, "sources.title", "globe", value: s.muted.isEmpty ? "" :
                                 String(format: NSLocalizedString("sources.hidden_count", comment: ""), s.muted.count))
                             SettingsRow(.notifications, "settings.notifications", "bell",
@@ -218,7 +219,7 @@ struct NotificationSettings: View {
             Task {
                 await Alerts.cancelDigest()
                 // A time soon enough gets the headlines the app already has.
-                if model.settings.digest, case .stories(let all)? = model.feeds[Topic.top] { await Alerts.prepareDigest(all, model.settings) }
+                if model.settings.digest, model.settings.language == .tr, case .stories(let all)? = model.feeds[Topic.top] { await Alerts.prepareDigest(all, model.settings) }
             }
         }
     }

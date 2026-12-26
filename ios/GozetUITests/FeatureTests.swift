@@ -129,7 +129,7 @@ final class FeatureTests: XCTestCase {
         _ = visible("story", app, "search-list-kept", wait: 5)
     }
 
-    /// Ege, Dec 25: the tab bar stays where it is, behind the keyboard, and the list still scrolls up to the keyboard's edge.
+    /// Ege, Dec 25: the tab bar stays where it is, behind the keyboard.
     func testKeyboardLeavesTheBarInPlace() {
         let app = launch()
         // By its own name: the keyboard's return key is a "Search" too.
@@ -147,16 +147,10 @@ final class FeatureTests: XCTestCase {
         XCTAssertGreaterThan(place.minY, keys.frame.minY)
         app.buttons["Clear search"].firstMatch.tap()
         field.typeText("an")
-        // Down to the last row in short pulls that stay over the keyboard.
-        var last = CGRect.zero
-        for _ in 0..<60 {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
-            let now = rows.element(boundBy: max(0, rows.count - 1)).frame
-            if now == last { break }
-            last = now
-        }
-        XCTAssertTrue(keys.exists)
-        XCTAssertLessThanOrEqual(last.maxY, keys.frame.minY, "the last row stays under the keyboard")
+        // Moving the list closes the keyboard (Halit, build 18), and the bar is still where it was.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+        XCTAssertTrue(keys.waitForNonExistence(timeout: 5), "the keyboard stays while the list moves")
+        XCTAssertEqual(tab.frame, place)
         shot("24-keyboard")
     }
 
@@ -549,6 +543,8 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(text.waitForNonExistence(timeout: 5))
         box.tap()
         need(text, app, "summary-again", wait: 5)
+        // Written out once; from then on it stands there whole.
+        XCTAssertTrue(text.label.contains("üçte birini karşılayarak"), text.label)
         app.terminate()
 
         app = launch("-store", "-reader", "-summary", "-noquota")
@@ -631,10 +627,11 @@ final class FeatureTests: XCTestCase {
 
     func testAddingAnOutlet() {
         let app = launch("-sources")
+        let add = app.buttons["add-outlet"].firstMatch
+        need(add, app, "add-outlet")
+        add.tap()
         let field = app.textFields["Website, e.g. reuters.com"].firstMatch
-        for _ in 0..<8 where !(field.exists && field.isHittable) { app.swipeUp() }
         need(field, app, "site-field")
-        field.tap()
         need(app.keyboards.firstMatch, app, "keyboard")
         sleep(1)
         XCTAssertLessThanOrEqual(field.frame.midY + 23, app.keyboards.firstMatch.frame.minY, "the keyboard covers the field")
@@ -642,6 +639,120 @@ final class FeatureTests: XCTestCase {
         field.typeText("webrazzi.com\n")
         need(label(app.staticTexts, "BEGINSWITH", "Added "), app, "added", wait: 60)
         shot("16-added-outlet")
+
+        // Its stories have a section of their own, with the older ones at the end.
+        back(app)
+        app.buttons["tab-feed"].firstMatch.tap()
+        choose("MINE", app)
+        _ = visible("story", app, "my-sources", wait: 60)
+        shot("16-my-sources")
+        let older = app.buttons["older"].firstMatch
+        for _ in 0..<60 where !older.exists { app.swipeUp(velocity: .fast) }
+        need(older, app, "older", wait: 30)
+        while !older.isHittable { app.swipeUp() }
+        shot("16-older")
+        older.tap()
+        XCTAssertTrue(older.waitForNonExistence(timeout: 5))
+    }
+
+    /// Everything can be cleared at once and put back; only going on asks for a category.
+    func testSelectAllAndClearAll() {
+        let app = launch("-store", "-setup")
+        let next = app.buttons["setup-next"].firstMatch
+        need(next, app, "setup")
+        for id in ["WORLD", "s:economy", "s:politics", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS"] { app.buttons["topic-" + id].firstMatch.tap() }
+        need(app.staticTexts["setup-pick"].firstMatch, app, "pick-one")
+        XCTAssertFalse(next.isEnabled)
+        shot("halit-ilk-bos")
+        app.buttons["topic-s:gaming"].firstMatch.tap()
+        XCTAssertTrue(next.isEnabled)
+        next.tap()
+        let all = app.buttons["select-all"].firstMatch
+        need(all, app, "clear-all")
+        XCTAssertEqual(all.label, "Clear all")
+        all.tap()
+        XCTAssertEqual(all.label, "Select all")
+        need(label(app.staticTexts, "BEGINSWITH", "0/"), app, "none-left")
+        shot("halit-ilk-kaynaklar")
+        all.tap()
+        XCTAssertEqual(all.label, "Clear all")
+    }
+
+    func testSearchInSavedStoriesAndInAnOutlet() {
+        var app = launch("-store", "-tab-saved")
+        let rows = app.buttons.matching(identifier: "story")
+        need(rows.firstMatch, app, "saved")
+        let before = rows.count
+        app.buttons["saved-search-button"].firstMatch.tap()
+        let field = app.textFields["saved-search"].firstMatch
+        need(field, app, "saved-search")
+        field.typeText("zzzz")
+        need(app.staticTexts["No saved stories match."].firstMatch, app, "saved-none")
+        app.buttons["saved-search-close"].firstMatch.tap()
+        need(rows.firstMatch, app, "saved-again")
+        XCTAssertEqual(rows.count, before)
+        app.terminate()
+
+        app = launch("-store", "-outletpage")
+        _ = visible("story", app, "outlet")
+        app.buttons["outlet-search-button"].firstMatch.tap()
+        let inside = app.textFields["outlet-search"].firstMatch
+        need(inside, app, "outlet-search")
+        inside.typeText("zzzz")
+        need(app.buttons["more-results"].firstMatch, app, "more-results")
+        XCTAssertFalse(app.buttons["story"].firstMatch.isHittable)
+        app.buttons["outlet-search-close"].firstMatch.tap()
+        _ = visible("story", app, "outlet-again")
+    }
+
+    /// Words in and out, chosen outlets and a time, all from the button beside the search field.
+    func testAdvancedSearch() {
+        let app = launch()
+        app.buttons["tab-search"].firstMatch.tap()
+        app.buttons["advanced-search"].firstMatch.tap()
+        let words = app.textFields["advanced-words"].firstMatch
+        need(words, app, "advanced")
+        words.tap()
+        words.typeText("Ankara\n")
+        app.textFields["advanced-without"].firstMatch.tap()
+        app.textFields["advanced-without"].firstMatch.typeText("hava\n")
+        app.buttons["advanced-choose"].firstMatch.tap()
+        let find = app.textFields["sources-search"].firstMatch
+        need(find, app, "choose-outlets")
+        find.tap()
+        find.typeText("sozcu\n")
+        app.buttons["Sözcü"].firstMatch.tap()
+        shot("halit-kaynak-sec")
+        back(app)
+        need(app.buttons["Past week"].firstMatch, app, "advanced-again")
+        app.buttons["Past week"].firstMatch.tap()
+        shot("halit-gelismis")
+        app.buttons["advanced-apply"].firstMatch.tap()
+        _ = visible("story", app, "advanced-results", wait: 60)
+        shot("halit-gelismis-sonuc")
+        XCTAssertEqual(app.buttons["advanced-search"].firstMatch.value as? String, "On")
+        app.buttons["advanced-search"].firstMatch.tap()
+        need(app.buttons["advanced-clear"].firstMatch, app, "advanced-open")
+        app.buttons["advanced-clear"].firstMatch.tap()
+        app.buttons["advanced-apply"].firstMatch.tap()
+        need(app.buttons["directory"].firstMatch, app, "cleared")
+        XCTAssertNotEqual(app.buttons["advanced-search"].firstMatch.value as? String, "On")
+    }
+
+    func testNewsInEnglish() {
+        let app = launch("-settings")
+        let row = label(app.buttons, "BEGINSWITH", "News language")
+        need(row, app, "language-row")
+        row.tap()
+        app.buttons["language-EN"].firstMatch.tap()
+        shot("halit-dil")
+        back(app)
+        app.buttons["tab-feed"].firstMatch.tap()
+        _ = visible("story", app, "english-news", wait: 60)
+        shot("halit-ingilizce")
+        choose("TECHNOLOGY", app)
+        _ = visible("story", app, "english-technology", wait: 60)
+        shot("halit-ingilizce-teknoloji")
     }
 
     /// The same pass iOS starts in the background: followed words become alerts.

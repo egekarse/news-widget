@@ -1,0 +1,21 @@
+import Foundation
+
+/// Lines an outlet puts into its story about itself: "Google'da favori kaynağınız olarak ekleyin", "Haberleri WhatsApp'tan
+/// takip edin". Their logo is a picture, so without it such a line begins in the middle: "'u Favori Basketbol kaynağınız …".
+enum Promo {
+    private static let outlet = Rx(
+        #"(?:favori|tercih(?:li| edilen| ettiğin(?:iz)?)?|öncelikli)\s(?:\p{L}+\s){0,3}kayna\p{L}*\s.{0,40}(?:kullanın|ekleyin|ekle\b|seçin|belirleyin|işaretleyin|yapın|ayarlayın)|"# +
+        #"kayna\p{L}*\s(?:olarak\s)?(?:\p{L}+\s)?google.{0,20}(?:ekle|seç)|"# +
+        #"(?:add|make|set|choose|pick)\s.{0,60}\b(?:preferred|favou?rite|trusted)\s(?:\p{L}+\s)?source|preferred source (?:on|in) google|"# +
+        #"google (?:news|haberler).{0,30}(?:abone ol|takip et|follow us|subscribe)|(?:abone ol|takip et|follow us|subscribe).{0,40}google (?:news|haberler)|"# +
+        #"(?:whatsapp|telegram).{0,40}(?:kanal|channel).{0,40}(?:katıl|abone|takip|join|follow)|"# +
+        #"(?:uygulamamızı|uygulamasını) (?:indir|yükle)|download (?:our|the) app\b"#, ignoreCase: true)
+    /// What is left behind a dropped logo: a Turkish ending with nothing before it.
+    private static let cut = Rx(#"^['’‘]\s?(?:[yns]?[ıiuüaeoö]|[dt][ae]n?|n[ıiuü]n|[ıiuü]n|yl[ae]|l[ae])\s"#)
+
+    static func matches(_ paragraph: String) -> Bool {
+        let t = paragraph.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A real paragraph that happens to mention one of these is longer.
+        return t.count < 220 && (cut.matches(t) || outlet.matches(t))
+    }
+}

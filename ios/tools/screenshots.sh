@@ -84,6 +84,26 @@ bildirim() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [set:halit]: what the first iPhone tester asked for (build 18).
+halit() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  launch "${TR[@]}" "${D[@]}" -setup; shot "halit-ilk1-$1" 7
+  launch "${TR[@]}" "${D[@]}" -setup -step 2; shot "halit-ilk2-$1" 7
+  launch "${TR[@]}" "${D[@]}" -settings; shot "halit-ayarlar-$1" 6
+  launch "${TR[@]}" "${D[@]}" -language; shot "halit-ayar-dil-$1" 5
+  launch "${TR[@]}" "${D[@]}" -sources -mine; shot "halit-ayar-kaynaklar-$1" 6
+  launch "${TR[@]}" "${D[@]}" -mine; shot "halit-kaynaklarim-$1" 8
+  launch "${TR[@]}" "${D[@]}" -mine -sidemenu; shot "halit-menu-$1" 8
+  launch "${TR[@]}" "${D[@]}" -tab-saved; shot "halit-kayitlar-$1" 7
+  launch "${TR[@]}" "${D[@]}" -outletpage; shot "halit-kaynak-$1" 7
+  launch "${TR[@]}" "${D[@]}" -search "hafta sonu"; shot "halit-ara-$1" 7
+  launch "${TR[@]}" "${D[@]}" -search -filters -advanced; shot "halit-gelismis-$1" 6
+  launch "${TR[@]}" "${D[@]}" -search -filters -chooseoutlets; shot "halit-secim-$1" 6
+  launch "${TR[@]}" -demo -english; shot "halit-gundem-en-$1" 14
+  xcrun simctl ui "$SIM" appearance light
+}
+
 # [set:ses]: the voices, the player over a story and on its own.
 ses() {
   xcrun simctl ui "$SIM" appearance "$2"
@@ -115,6 +135,7 @@ SETS=${PICK_SETS:-${SETS:-}}
 has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 
 if has yeni; then yeni acik light; yeni koyu dark; fi
+if has halit; then halit acik light; halit koyu dark; fi
 if has ses; then ses acik light; ses koyu dark; fi
 if has bildirim; then bildirim acik light; bildirim koyu dark; fi
 if has hesap; then hesap acik light; hesap koyu dark; fi

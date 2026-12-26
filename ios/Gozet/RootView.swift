@@ -72,6 +72,8 @@ struct RootView: View {
         switch route {
         case .story(let s, let here): ReaderView(story: s, here: here)
         case .outlet(let name): OutletView(name: name)
+        case .advancedSearch: AdvancedSearchView()
+        case .searchOutlets: SearchOutletsView()
         case .notices: NoticesView()
         case .settings(let p): p.view
         case .site(let s, let link): SiteView(story: s, link: link)
@@ -138,7 +140,7 @@ struct BottomBar: View {
 
 /// Pages under Ayarlar and the ones other screens open straight away.
 enum SettingsPage: Hashable {
-    case categories, sources, notifications, voice, followed, hidden, theme, textSize, openIn, widget, about, licenses, account, feedback
+    case categories, language, sources, notifications, voice, followed, hidden, theme, textSize, openIn, widget, about, licenses, account, feedback
     case legal(String)
     #if DEBUG
     case widgetPreview
@@ -147,6 +149,7 @@ enum SettingsPage: Hashable {
     @ViewBuilder @MainActor var view: some View {
         switch self {
         case .categories: CategoriesView()
+        case .language: LanguagePage()
         case .sources: SourcesView()
         case .notifications: NotificationSettings()
         case .voice: VoicePage()

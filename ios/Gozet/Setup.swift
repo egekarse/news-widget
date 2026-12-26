@@ -29,6 +29,10 @@ struct SetupView: View {
             // Each step starts at its own top.
             .id(step)
             .transition(.opacity)
+            VStack(spacing: 6) {
+            if nothing {
+                Text("setup.pick_one").typo(13, 18).foregroundStyle(Color("Muted")).accessibilityIdentifier("setup-pick")
+            }
             HStack(spacing: 4) {
                 if step > 0 {
                     Button { go(step - 1) } label: { Text("back").typo(16, 22, .semibold).foregroundStyle(Color("Ink")).frame(minWidth: 84, minHeight: 50).contentShape(Rectangle()) }
@@ -39,7 +43,9 @@ struct SetupView: View {
                     Text(step < titles.count - 1 ? LocalizedStringKey("next") : LocalizedStringKey("start_reading")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(InkButton())
+                .disabled(nothing)
                 .accessibilityIdentifier("setup-next")
+            }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
@@ -56,6 +62,9 @@ struct SetupView: View {
         #endif
     }
 
+    /// The reader may clear every category while choosing; going on asks for one.
+    private var nothing: Bool { step == 0 && model.settings.topics.isEmpty }
+
     private func go(_ n: Int) {
         withAnimation(.easeOut(duration: 0.2)) { step = n }
         AccessibilityNotification.ScreenChanged().post()
@@ -67,7 +76,7 @@ struct SetupView: View {
         case 1:
             hint("pick_sources_hint")
             RowGroup {
-                OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: OutletLists.general, open: true)
+                OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: OutletLists.general(model.settings), open: true)
             }
             RowGroup("sources.sectors") {
                 let sectors = OutletLists.sectors(model.settings)
@@ -124,8 +133,7 @@ struct SetupView: View {
                 ForEach(choices) { t in
                     let on = chosen.contains(t.id)
                     Button {
-                        // At least one stays.
-                        if !on { model.settings.topics.append(t.id) } else if chosen.count > 1 { model.settings.topics.removeAll { $0 == t.id } }
+                        if on { model.settings.topics.removeAll { $0 == t.id } } else { model.settings.topics.append(t.id) }
                     } label: {
                         HStack(spacing: 6) {
                             Ico(on ? "check" : "add", 16)

@@ -4,24 +4,43 @@ import SwiftSoup
 extension Feeds {
     /// Finds a news feed for a website the reader typed (Feeds.kt discover): the feed the site itself points to,
     /// a usual feed address, or else Google News for that site. Nil when nothing has stories.
-    static func discover(_ input: String, _ r: Region) async -> Publisher? {
+    static func discover(_ input: String) async -> Publisher? {
         guard let host = typedHost(input) else { return nil }
-        var name = host
+        if let p = known[host], await gives(p.url) { return p }
+        var name = known[host]?.name ?? host
         var found: [String] = []
         for base in ["https://\(host)", "https://www.\(host)"] {
             guard let url = URL(string: base), let html = await Reader.fetch(url), let doc = try? SwiftSoup.parse(html, base + "/") else { continue }
             let page = siteFeeds(doc)
             found = page.feeds
-            if let n = page.name { name = n }
+            if known[host] == nil, let n = page.name { name = n }
             break
         }
-        if found.isEmpty { found = ["/feed", "/rss", "/rss.xml", "/feed.xml", "/index.xml", "/atom.xml"].map { "https://\(host)\($0)" } }
-        for u in found.prefix(6) {
-            if let data = try? await get(u), !FeedParser.parse(data, google: false, limit: 5).isEmpty { return Publisher(name: name, url: u) }
+        for u in found.prefix(6) where await gives(u) { return Publisher(name: name, url: u) }
+        // Four at a time: a site asked for everything at once may turn the phone away.
+        let usual = usualFeeds(host).filter { !found.contains($0) }
+        for i in stride(from: 0, to: usual.count, by: 4) {
+            let some = Array(usual[i..<min(i + 4, usual.count)])
+            let good = await withTaskGroup(of: String?.self) { group in
+                for u in some { group.addTask { await gives(u) ? u : nil } }
+                var out = Set<String>()
+                for await u in group { if let u { out.insert(u) } }
+                return out
+            }
+            if let u = some.first(where: good.contains) { return Publisher(name: name, url: u) }
         }
-        let g = googleURL(r, Topic(id: "k:site", keyword: "site:" + host))
-        if let data = try? await get(g), !FeedParser.parse(data, google: true, limit: 5).isEmpty { return Publisher(name: name, url: g) }
+        for r in editions(host) {
+            let g = siteSearch(host, r, window: "14d")
+            if let data = try? await get(g), FeedParser.parse(data, google: true, limit: 20).contains(where: { fromSite($0, host) }) {
+                return Publisher(name: name, url: g)
+            }
+        }
         return nil
+    }
+
+    private static func gives(_ url: String) async -> Bool {
+        guard let data = try? await get(url, patient: true) else { return false }
+        return !FeedParser.parse(data, google: false, limit: 5).isEmpty
     }
 
     /// Feeds the page announces and the site's own name. iOS only opens secure addresses.

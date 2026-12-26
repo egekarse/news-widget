@@ -7,6 +7,8 @@ import SwiftUI
 struct PageBar<Trailing: View>: View {
     @Environment(\.dismiss) private var dismiss
     let title: Text
+    /// What the buttons at the end take from the name's line, on both sides as it stands in the middle.
+    var room: CGFloat = 56
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
@@ -21,7 +23,7 @@ struct PageBar<Trailing: View>: View {
             .buttonStyle(.plain)
             .padding(.leading, 3)
             .padding(.trailing, 4)
-            title.typo(17, 24, .semibold).lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 56)
+            title.typo(17, 24, .semibold).lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, room)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("page-title")
         }
@@ -34,18 +36,20 @@ struct PageBar<Trailing: View>: View {
 /// A page with that top row; its content brings its own scrolling.
 struct Page<Content: View, Trailing: View>: View {
     let title: Text
+    let room: CGFloat
     let content: Content
     let trailing: Trailing
 
-    init(_ title: Text, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing) {
+    init(_ title: Text, room: CGFloat = 56, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
+        self.room = room
         self.content = content()
         self.trailing = trailing()
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            PageBar(title: title) { trailing }
+            PageBar(title: title, room: room) { trailing }
             content.frame(maxWidth: .infinity, maxHeight: .infinity)
             NowPlayingBar()
         }
@@ -367,5 +371,60 @@ struct FlowRows: Layout {
             }
             y += (row.map(\.1.height).max() ?? 0) + spacing
         }
+    }
+}
+
+/// The rounded field that looks something up, with a cross that empties it.
+struct SearchBox: View {
+    let prompt: Text
+    @Binding var text: String
+    var focus: FocusState<Bool>.Binding
+    var id = "search-box"
+    var submit: () -> Void = {}
+    /// The cross on an empty field, where it closes the field itself.
+    var close: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Ico("search", 22).foregroundStyle(Color("Muted"))
+            TextField(text: $text, prompt: prompt.foregroundColor(Color("Muted"))) { prompt }
+                .font(.inter(16, .medium))
+                .foregroundStyle(Color("Ink"))
+                .focused(focus)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onSubmit(submit)
+                .accessibilityIdentifier(id)
+            if !text.isEmpty || close != nil {
+                Button {
+                    if let close { close() } else { text = ""; focus.wrappedValue = true }
+                } label: {
+                    Ico("close", 20).foregroundStyle(Color("Muted")).frame(width: 32, height: 40).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(close == nil ? LocalizedStringKey("search.clear") : LocalizedStringKey("search.close")))
+                .accessibilityIdentifier(id + "-close")
+            }
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, text.isEmpty && close == nil ? 12 : 6)
+        .frame(minHeight: 40)
+        .background(Color("Card"), in: RoundedRectangle(cornerRadius: 14))
+        .onTapGesture { focus.wrappedValue = true }
+    }
+}
+
+/// "Tümünü seç" while something in the list is off, else "Tümünü kaldır".
+struct AllButton: View {
+    let all: Bool
+    let change: (Bool) -> Void
+
+    var body: some View {
+        Button { change(!all) } label: {
+            Text(all ? LocalizedStringKey("select.none") : LocalizedStringKey("select.all"))
+                .typo(13.5, 20, .semibold).foregroundStyle(Color("AccentColor")).lineLimit(1).fixedSize().touch(8, 12)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("select-all")
     }
 }

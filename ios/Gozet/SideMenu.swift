@@ -17,6 +17,7 @@ private enum MenuLook {
         switch id {
         case Topic.forYou: "person"
         case Topic.top: "feed"
+        case Topic.mine: "cat_mine"
         case Topic.world: "globe"
         case Topic.kktc: "cat_kktc"
         default:
@@ -119,7 +120,7 @@ private struct SideMenu: View {
     }
 }
 
-/// The three screens of its own, then the reader's sections in the order the pages have.
+/// The screens of its own, then the reader's sections in the order the pages have.
 private struct MenuSections: View {
     @EnvironmentObject private var model: AppModel
     let choose: (String) -> Void
@@ -127,7 +128,7 @@ private struct MenuSections: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            group(Array(model.screens.prefix(3)))
+            group(model.ownScreens)
             HStack(spacing: 8) {
                 GroupTitle("settings.categories")
                 Spacer(minLength: 0)
@@ -140,7 +141,7 @@ private struct MenuSections: View {
             }
             .padding(.top, 16)
             .padding(.bottom, 7)
-            group(Array(model.screens.dropFirst(3)))
+            group(Array(model.screens.dropFirst(model.ownScreens.count)))
         }
     }
 

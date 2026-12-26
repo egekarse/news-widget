@@ -7,12 +7,24 @@ final class StorySummary: ObservableObject {
     @Published private(set) var draft: String?
     @Published private(set) var text: String?
     @Published private(set) var failed = false
+    /// Written out once already: from then on the box opens with the whole text.
+    @Published private(set) var whole = false
+    private var key = ""
+    private static var written = Set<String>()
+
+    func wroteOut() {
+        guard !whole else { return }
+        whole = true
+        Self.written.insert(key)
+    }
 
     /// Closing the box or leaving the story cancels it.
     func load(_ shown: Article, from lead: Article, _ paragraphs: [String], in language: SummaryLanguage) async {
         guard open, text == nil else { return }
         failed = false
         draft = nil
+        key = shown.link + "|" + language.rawValue
+        whole = Self.written.contains(key)
         let body = paragraphs.joined(separator: "\n")
         // The same story also under the Google News address it came with.
         let original = lead.link != shown.link && lead.source == shown.source ? lead.link : nil
@@ -54,7 +66,7 @@ struct SummaryBox: View {
             if summary.open {
                 Group {
                     if let text = summary.text ?? summary.draft {
-                        StreamedPoints(text: text, done: summary.text != nil, colors: colors, size: size, serif: serif)
+                        StreamedPoints(text: text, done: summary.text != nil, whole: summary.whole, colors: colors, size: size, serif: serif) { summary.wroteOut() }
                     } else if summary.failed {
                         Text("ai.unavailable").typo(13, 18).foregroundStyle(colors.muted)
                     } else {
@@ -80,14 +92,16 @@ struct SummaryBox: View {
     }
 }
 
-/// The bullets as they are written. A new one never moves the lines above it.
+/// The bullets as they are written, the first time only. A new one never moves the lines above it.
 private struct StreamedPoints: View {
     @Environment(\.accessibilityReduceMotion) private var still
     let text: String
     let done: Bool
+    let whole: Bool
     let colors: ReaderColors
     let size: CGFloat
     let serif: Bool
+    let wroteOut: () -> Void
     @State private var shown = 0
 
     private var points: [String] { Array(SummaryText.points(text).prefix(5)) }
@@ -95,7 +109,7 @@ private struct StreamedPoints: View {
     var body: some View {
         let target = points.joined(separator: "\n")
         VStack(alignment: .leading, spacing: 9) {
-            ForEach(Array(target.prefix(still ? target.count : shown).split(separator: "\n").enumerated()), id: \.offset) { i, p in
+            ForEach(Array(target.prefix(still || whole ? target.count : shown).split(separator: "\n").enumerated()), id: \.offset) { i, p in
                 HStack(alignment: .firstTextBaseline, spacing: 9) {
                     Text(verbatim: "•").fontWeight(.bold).foregroundStyle(Color("AccentColor")).accessibilityHidden(true)
                     Text(verbatim: String(p))
@@ -108,7 +122,10 @@ private struct StreamedPoints: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(done ? "summary-text" : "summary-draft")
-        .task(id: target) {
+        // Closed in the middle of it: the next time it stands there whole.
+        .onDisappear { if done { wroteOut() } }
+        .task(id: "\(done)\(target)") {
+            if whole { return }
             // About seventy letters a second, whatever the display's own speed.
             let from = min(shown, target.count), start = Date()
             shown = from
@@ -116,6 +133,7 @@ private struct StreamedPoints: View {
                 try? await Task.sleep(for: .milliseconds(33))
                 shown = min(target.count, from + 1 + Int(Date().timeIntervalSince(start) / 0.014))
             }
+            if done, !Task.isCancelled { wroteOut() }
         }
     }
 }
