@@ -22,6 +22,9 @@ struct Notice: Codable, Equatable, Identifiable {
 /// The one notification format (Ege, Dec 27): the kind as the title (Son dakika, Öne çıkan, Günün Özeti, or a followed story's own
 /// word), the whole headline as the text, and no outlet. iOS writes the app's name and the time itself.
 enum NoticeFormat {
+    /// The kind of notification that has the "Daha fazla" and "Daha az" buttons.
+    static let rated = "rated"
+
     /// "deprem" becomes "Deprem", "izmir" "İzmir": the first letter by Turkish rules, the rest as the reader wrote it.
     static func wordTitle(_ word: String) -> String {
         let w = word.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\""))

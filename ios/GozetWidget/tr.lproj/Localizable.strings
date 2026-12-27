@@ -317,6 +317,8 @@
 "next" = "Sonraki";
 "no_account" = "Hesabın yok mu? Oluştur";
 "no_settings" = "Bu aramayla eşleşen ayar yok.";
+"notification_less" = "Daha az";
+"notification_more" = "Daha fazla";
 "notifications_disabled" = "Sistem bildirimleri kapalı";
 "off" = "Kapalı";
 "open_browser" = "Harici tarayıcı";

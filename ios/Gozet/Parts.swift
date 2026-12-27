@@ -78,7 +78,11 @@ struct GroupsPage<Content: View>: View {
                 // Also keeps a whole field, not only its text, over the keyboard.
                 .safeAreaPadding(.bottom, 14)
                 .scrollDismissesKeyboard(.interactively)
-                .onAppear { if let start { proxy.scrollTo(start, anchor: .top) } }
+                .task {
+                    // Once the page has its height.
+                    guard let start, (try? await Task.sleep(for: .milliseconds(80))) != nil else { return }
+                    proxy.scrollTo(start, anchor: .top)
+                }
             }
         }
     }

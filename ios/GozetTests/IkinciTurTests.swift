@@ -113,6 +113,7 @@ final class IkinciTurTests: XCTestCase {
 
     func testOtherSectionsStayOnTheirSubject() {
         XCTAssertFalse(keeps("s:startups", "BEŞİKTAŞ'TAN İTALYA ÇIKARMASI! Transferde sıcak gelişme - Fanatik", "Fanatik", search: true))
+        XCTAssertFalse(keeps("s:startups", "Beşiktaş'ta Italiano'nun listesi belli oldu: Girişimler kilitleyen hamle ortaya çıktı", "Halk TV", search: true))
         XCTAssertTrue(keeps("s:startups", "Yerli girişim 5 milyon dolar yatırım aldı", "Webrazzi", search: true))
         XCTAssertFalse(keeps("s:startups", "Paribu hacklendi: Para çekme işlemleri geçici olarak durduruldu - Swipeline", "Swipeline"))
         XCTAssertTrue(keeps("s:startups", "Fintek girişimi Colendi yeni yatırım turunu tamamladı", "Swipeline"))
@@ -159,5 +160,7 @@ final class IkinciTurTests: XCTestCase {
         let story = [a("Kandilli: Ege Denizi'nde deprem", "NTV", 0)]
         XCTAssertEqual(NoticeFormat.matchedWord(story, ["Güneş paneli", "deprem"]), "deprem")
         XCTAssertNil(NoticeFormat.matchedWord(story, ["Güneş paneli"]))
+        // "Daha fazla" on a notification knows its story from the address it opens.
+        XCTAssertEqual(story[0].deepLink.flatMap(Article.init(deepLink:)), story[0])
     }
 }

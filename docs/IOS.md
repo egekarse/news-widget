@@ -183,6 +183,10 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 - **Bildirimler listesi:** iPhone'da Bugün, Dün ve tarih başlıkları altında son 50 bildirim durur. Yalnızca telefonda tutulur.
 - **Arama:** Android'de kapalı kategorilerin haberleri (ör. spor kapalıyken maç haberi) aramada da gizlenir, iPhone'da görünür. Gizlenen kaynaklar ve kelimeler iki uygulamada da aramaya girmez. Arama geçmişi tutulmaz.
 - **Takip bildirimi:** Kelimeler her arka plan geçişinde aranır. Geçişlerin arası uzayabildiği için son altı saate kadar bakılır.
+- **Tarih ve saat:** iPhone'da Apple'ın kendi takvimi ve saat tekerleği, Android'de Google'ınkiler. İki uygulamada da renkler Gözet'in.
+- **Ayarlar > Genel:** iPhone'da widget'ın bölümü ve arka planda yenilemenin durumu. Uygulama dili iPhone'un ayarlarındadır.
+- **Bildirim biçimi:** Başlık türün adı ya da takip edilen kelime, metin bütün başlık, kaynak adı yok (`NoticeFormat`). Uygulamanın adını ve saati iOS yazar.
+- **Listedeki yer:** Aşağı kaydırılmış bir liste bir saat boyunca kendiliğinden yenilenmez, çekince yenilenir.
 - **Tema:** Uygulama içindir. Widget telefonun açık veya koyu görünümünü izler.
 - **Reklam engelleyici:** Listeler Android'dekilerle aynı, kurallar WebKit'in kendi engelleyicisine çevrilir (`AdBlockRules.swift`, `SiteView.swift`). WebKit kaç öge engellendiğini söylemediği için sayı gösterilmez. Listeler ilk kez tarayıcı açıldığında iner, o ilk sayfada henüz çalışmayabilir.
 - **Uygulama içi tarayıcı:** Kendi içinde geri gitmek için ekranın kenarından kaydırılır. Yalnızca https açar, http adreslerini https olarak dener.
@@ -193,6 +197,8 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 
 - Kaynaklar iki dosyadan üretilir: Android'in `Publishers.kt` dosyası ve iki uygulamanın ortak listesi `ios/tools/kaynaklar.json`. Değişince `python3 ios/tools/gen_publishers.py` çalıştırılır.
 - Haber dili (`content_language`: TR, EN, BOTH) Gündem'i, Son haberler'i, kategorileri ve bildirimleri değiştirir. Widget ve Günün Özeti Türkçe kalır.
+- Birden çok konuda yazan kaynakların haberleri kategoride süzülür (`TopicFilter.swift`, kurallar `kaynaklar.json` içindeki `filters`).
+- Akışta görseli olmayan haberin görseli kendi sayfasından alınır (`PagePictures.swift`): ekranda duran satırlar için, aynı anda en çok üç sayfa, Düşük Veri Modu'nda hiç.
 - Gelişmiş arama (`AdvancedSearch.swift`, `NewsQuery.swift`): Google Haberler araması ile kaynakların kendi akışları aynı süzgeçten geçer. Aranan kelimeler ve filtreler saklanmaz.
 - Daha eski haberler yalnızca listede `older` işareti olan akışlarda sayfa sayfa, diğerlerinde sitenin Google Haberler aramasıyla gelir. Yeni bir şey yoksa düğme görünmez.
 

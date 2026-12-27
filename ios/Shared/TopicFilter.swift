@@ -24,7 +24,11 @@ struct TopicRule {
 enum TopicFilter {
     static func fits(_ topic: String, _ a: Article, search: Bool = false) -> Bool {
         guard let rule = TOPIC_RULES[topic] else { return true }
-        if search { return !rule.search || rule.words.matches(a.title) }
+        if search {
+            // "Girişimler" also means attempts: a club's transfer attempts led Girişimcilik on Dec 27.
+            if topic == "s:startups" && Classify.of(a) == "SPORTS" { return false }
+            return !rule.search || rule.words.matches(a.title)
+        }
         if rule.mixed.contains(a.source) { return rule.words.matches(a.title + " " + a.summary.prefix(300)) }
         if let other = rule.other, rule.side.contains(a.source) { return !other.matches(a.title) || rule.words.matches(a.title) }
         return true

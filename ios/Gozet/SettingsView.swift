@@ -127,7 +127,7 @@ struct ReadingPage: View {
             }
             .id(ReadingPart.theme)
             RowGroup("settings.text_size", note: "size.footer") {
-                TextSizeSlider().padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 6)
+                TextSizeSlider(named: false).padding(.horizontal, 16).padding(.vertical, 6)
                 GroupLine()
                 Text("size.sample")
                     .modifier(StoryText(size: size * model.settings.textScale, serif: model.settings.readerSerif))

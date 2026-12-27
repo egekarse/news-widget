@@ -14,6 +14,7 @@ final class NotificationService: UNNotificationServiceExtension {
         c.body = v.line
         // One format for every kind: no outlet, and a followed story's title is the word itself.
         c.subtitle = ""
+        if s.personalize { c.categoryIdentifier = NoticeFormat.rated }
         if let word = NoticeFormat.matchedWord([v.article], s.followed) { c.title = NoticeFormat.wordTitle(word) }
         c.userInfo = ["url": v.article.deepLink?.absoluteString ?? ""]
         if v.loud {

@@ -454,6 +454,14 @@ final class AppModel: ObservableObject {
         if r == .less { rankForYou() }
     }
 
+    /// The same choice made on a notification: nothing opens, and it isn't taken back by a second one.
+    func rated(_ a: Article, _ r: Interests.Rating) {
+        guard interests.rating(a) != r else { return }
+        interests.rate(a, r)
+        saveInterests()
+        forYouStale = true
+    }
+
     func forgetReading() {
         interests = Interests()
         read = []
@@ -753,11 +761,6 @@ final class AppModel: ObservableObject {
 
     /// gozet://article?link=…&title=…&source=…
     func handle(_ url: URL) {
-        guard url.scheme == "gozet" else { return }
-        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
-        func v(_ n: String) -> String { items.first { $0.name == n }?.value ?? "" }
-        let link = v("link")
-        guard link.hasPrefix("https://") || link.hasPrefix("http://") else { return }
-        show(Story(items: [Article(title: v("title"), link: link, source: v("source"), time: Int64(v("time")) ?? 0, image: v("image"))]))
+        if let a = Article(deepLink: url) { show(Story(items: [a])) }
     }
 }

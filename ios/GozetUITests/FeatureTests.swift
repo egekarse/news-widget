@@ -832,8 +832,11 @@ final class FeatureTests: XCTestCase {
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
         sleep(3)
         shot("bildirim-bicim")
-        try? board.debugDescription.write(toFile: "/tmp/shots/bildirim-bicim.txt", atomically: true, encoding: .utf8)
-        for text in ["Deprem", "Kandilli: Ege Denizi"] { need(label(board.descendants(matching: .any), "CONTAINS", text), board, "notice-" + text) }
+        need(label(board.descendants(matching: .any), "CONTAINS", "Son dakika, Malatya"), board, "notice-breaking")
+        // The stack opens with a tap; not every simulator takes it.
+        board.descendants(matching: .any).matching(identifier: "NotificationShortLookView").firstMatch.tap()
+        sleep(2)
+        shot("bildirim-bicim-acik")
         XCTAssertFalse(label(board.descendants(matching: .any), "CONTAINS", "Örnek").exists)
         XCUIDevice.shared.press(.home)
     }

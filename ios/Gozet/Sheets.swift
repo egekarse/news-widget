@@ -322,18 +322,27 @@ private struct ReadingPanel: View {
 /// From 70 to 180 per cent of the phone's own text size. Also on the Yazı boyutu page.
 struct TextSizeSlider: View {
     @EnvironmentObject private var model: AppModel
+    /// Without its name where a group's title has it.
+    var named = true
+
+    private var percent: some View {
+        Text(verbatim: model.settings.textScale.percent).typo(14, 22, .medium).foregroundStyle(Color("Muted")).monospacedDigit()
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("reader.text_size").typo(15.5, 22, .medium).foregroundStyle(Color("Ink"))
-                Spacer()
-                Text(verbatim: model.settings.textScale.percent).typo(14, 22, .medium).foregroundStyle(Color("Muted")).monospacedDigit()
+            if named {
+                HStack {
+                    Text("reader.text_size").typo(15.5, 22, .medium).foregroundStyle(Color("Ink"))
+                    Spacer()
+                    percent
+                }
             }
             HStack(spacing: 14) {
                 Text(verbatim: "A").font(.inter(15, .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
                 DrawnSlider(value: $model.settings.textScale, range: 0.7...1.8, step: 0.05, name: "reader.text_size")
                 Text(verbatim: "A").font(.inter(24, .semibold)).foregroundStyle(Color("Muted")).accessibilityHidden(true)
+                if !named { percent.frame(minWidth: 46, alignment: .trailing) }
             }
         }
     }

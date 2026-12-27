@@ -282,7 +282,7 @@ UI = {
 # The account's words come from Android too, but for the ones that name Apple (in the table above).
 NOTIFICATIONS = set("""breaking_alerts alert_sensitivity sens_low sens_normal sens_high frequency_summary alerts_per_hour single_breaking
     alert_words quiet_label quiet_hours digest_title daily_description digest_times add_time remove_time highlights_title notifications_disabled
-    selection_summary""".split())
+    selection_summary notification_more notification_less""".split())
 AUDIO = set("""reader_listen previous next listen_speed pause resume playback_failed off minutes_short back15 ahead15 player_close player_making
     player_phone_voice player_speed player_sleep player_sleep_in player_sleep_end_on player_sleep_end player_stop voice_yazgi voice_ema voice_phone
     voice_title voice_ready voice_download_hint play_sample stop_sample sample_error sample_text voice_size voice_downloading voice_waiting_wifi

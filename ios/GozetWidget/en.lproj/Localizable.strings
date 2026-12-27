@@ -317,6 +317,8 @@
 "next" = "Next";
 "no_account" = "No account? Create one";
 "no_settings" = "No matching settings.";
+"notification_less" = "Less like this";
+"notification_more" = "More like this";
 "notifications_disabled" = "System notifications are off";
 "off" = "Off";
 "open_browser" = "External browser";

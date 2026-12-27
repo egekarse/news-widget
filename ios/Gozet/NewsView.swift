@@ -104,11 +104,6 @@ private struct NameRow: View {
     }
 }
 
-private struct FeedTop: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
-}
-
 /// One section: its name and the day, the story for the top, then the rest.
 struct FeedView: View {
     @EnvironmentObject private var model: AppModel
@@ -134,10 +129,9 @@ struct FeedView: View {
                 }
                 .padding(.bottom, 16)
                 .id("top")
-                .background { GeometryReader { g in Color.clear.preference(key: FeedTop.self, value: g.frame(in: .named("feed-" + topic)).minY) } }
+                .onGeometryChange(for: CGFloat.self) { [topic] g in -g.frame(in: .named("feed-" + topic)).minY } action: { y in places.now(topic, y) }
             }
             .coordinateSpace(.named("feed-" + topic))
-            .onPreferenceChange(FeedTop.self) { [places] y in MainActor.assumeIsolated { places.now(topic, -y) } }
             .refreshable { await model.load(topic, force: true) }
             .onChange(of: model.topTaps) { _, _ in
                 if model.tab == .news, model.section == topic { withAnimation { proxy.scrollTo("top", anchor: .top) } }

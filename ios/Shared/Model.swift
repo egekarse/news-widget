@@ -161,6 +161,15 @@ func timeAgo(_ t: Int64) -> String {
 }
 
 extension Article {
+    init?(deepLink url: URL) {
+        guard url.scheme == "gozet" else { return nil }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        func v(_ n: String) -> String { items.first { $0.name == n }?.value ?? "" }
+        let link = v("link")
+        guard link.hasPrefix("https://") || link.hasPrefix("http://") else { return nil }
+        self.init(title: v("title"), link: link, source: v("source"), time: Int64(v("time")) ?? 0, image: v("image"))
+    }
+
     var deepLink: URL? {
         var c = URLComponents()
         c.scheme = "gozet"

@@ -7,6 +7,16 @@ import WidgetKit
 enum Alerts {
     static let taskID = "com.aegeanworks.gozet.refresh"
 
+    /// "Daha fazla" and "Daha az" under a single story's notification, as on Android, while Bana Özel may learn.
+    static let more = "more", less = "less"
+
+    static func registerButtons() {
+        func button(_ id: String, _ name: String) -> UNNotificationAction { .init(identifier: id, title: NSLocalizedString(name, comment: "")) }
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: NoticeFormat.rated, actions: [button(more, "notification_more"), button(less, "notification_less")], intentIdentifiers: []),
+        ])
+    }
+
     static func requestPermission() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
     }
@@ -137,6 +147,7 @@ enum Alerts {
         c.body = e.line
         c.sound = kind == "highlight" ? nil : .default
         c.threadIdentifier = kind
+        if Store.load().personalize { c.categoryIdentifier = NoticeFormat.rated }
         c.userInfo = ["url": e.article.deepLink?.absoluteString ?? ""]
         c.interruptionLevel = kind == "breaking" ? .timeSensitive : .active
         let req = UNNotificationRequest(identifier: kind + "-" + e.article.link, content: c, trigger: nil)
@@ -208,6 +219,7 @@ enum Alerts {
     /// The four kinds with sample headlines, to look at the format (the same ones as on Android).
     static func samples() async {
         await requestPermission()
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         func entry(_ t: String) -> Digest.Entry {
             let a = Article(title: t, link: "https://example.org/\(abs(t.hashValue))", source: "Örnek", time: nowMillis())
             return .init(article: a, line: t, related: [a])

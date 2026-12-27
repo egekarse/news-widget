@@ -28,7 +28,7 @@ struct GozetApp: App {
             }
             .environmentObject(model)
             .environment(\.blackPage, model.settings.theme == .black)
-            .onAppear { model.applyTheme() }
+            .onAppear { AppDelegate.model = model; model.applyTheme() }
             .onReceive(NotificationCenter.default.publisher(for: .gozetNotice)) { _ in model.refreshNotices() }
             .onOpenURL { if Account.shared.receive($0) { model.openAccount() } else { model.handle($0) } }
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { a in
@@ -65,10 +65,13 @@ extension Notification.Name {
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     @MainActor static var pending: URL?
+    /// Nil when iOS started the app only for a button on a notification.
+    @MainActor static weak var model: AppModel?
 
     func application(_ app: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Alerts.register()
         UNUserNotificationCenter.current().delegate = self
+        Alerts.registerButtons()
         return true
     }
 
@@ -89,7 +92,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
         let info = r.notification.request.content.userInfo
         guard let url = (info["url"] as? String).flatMap({ URL(string: $0) }) ?? PushStory(info)?.articles.first?.deepLink else { return }
+        let rating: Interests.Rating? = r.actionIdentifier == Alerts.more ? .more : r.actionIdentifier == Alerts.less ? .less : nil
         await MainActor.run {
+            if let rating {
+                guard let a = Article(deepLink: url) else { return }
+                if let model = AppDelegate.model { model.rated(a, rating); return }
+                var kept = LocalFiles.interests
+                kept.rate(a, rating)
+                LocalFiles.interests = kept
+                return
+            }
             AppDelegate.pending = url
             NotificationCenter.default.post(name: .gozetOpen, object: url)
         }

@@ -375,6 +375,6 @@ extension NewsQuery {
     func name(_ w: When) -> String {
         guard w == .range else { return NSLocalizedString(["search.any", "search.day", "search.three", "search.week"][When.allCases.firstIndex(of: w)!], comment: "") }
         guard when == .range else { return NSLocalizedString("advanced.range", comment: "") }
-        return [min(from, to), max(from, to)].map { $0.formatted(.dateTime.day().month(.abbreviated).year()) }.joined(separator: " – ")
+        return [min(from, to), max(from, to)].map(\.fullDay).joined(separator: " – ")
     }
 }
