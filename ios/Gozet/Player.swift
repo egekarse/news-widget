@@ -45,9 +45,7 @@ final class Player: NSObject, ObservableObject {
     func read(_ a: Article, title: String, link: String, _ text: [String], _ s: AppSettings) {
         stop()
         speed = s.speechRate
-        var head = Breaking.cleanTitle(title)
-        while head.hasSuffix(".") { head.removeLast() }
-        paragraphs = ([head + "."] + text).filter { !$0.allSatisfy(\.isWhitespace) }
+        paragraphs = ReadAloud.paragraphs(title: title, text)
         state = State(title: title, label: a.source.isEmpty ? NSLocalizedString("reader_listen", comment: "") : a.source, link: link, loading: true)
         setUp()
         // World stories can be in another language.

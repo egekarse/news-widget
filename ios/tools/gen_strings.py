@@ -81,8 +81,8 @@ UI = {
     "older.title": ("Daha eski haberler", "Older stories"),
     "older.none": ("Daha eski haber bulamadık.", "No older stories found."),
     "advanced.title": ("Gelişmiş arama", "Advanced search"),
-    "advanced.words": ("Geçsin", "Include"),
-    "advanced.without": ("Geçmesin", "Exclude"),
+    "advanced.words": ("İçersin", "Include"),
+    "advanced.without": ("İçermesin", "Exclude"),
     "advanced.only": ("Yalnızca bunlar", "Only these"),
     "advanced.except": ("Bunlar hariç", "All but these"),
     "advanced.date": ("Tarih", "Date"),
@@ -124,6 +124,8 @@ UI = {
     "settings.personalize_footer": ("Öğrendikleri yalnızca bu telefonda kalır. Kapatırsan Bana Özel yalnızca takip ettiğin konuları gösterir.", "What it learns stays on this phone. Turned off, For you only shows topics you follow."),
     "settings.history_cleared": ("Okuma geçmişi silindi", "Reading history cleared"),
     "settings.about_app": ("Uygulama", "App"),
+    # What the phone's own voice says as a sample; Duru and Ekin say the same with their names (Ege, Dec 27).
+    "sample_text": ("Merhaba, haberlerini istersen sana ben okuyayım.", "Hello, I can read you your news if you like."),
     "size.sample": ("Haberlerin metni bu boyutta görünür.", "Article text will look like this."),
     "size.footer": ("Listeler iPhone'un kendi yazı boyutunu izler.", "Lists follow the iPhone's own text size."),
     "sources.turkiye": ("Türkiye", "Türkiye"),
@@ -283,7 +285,7 @@ NOTIFICATIONS = set("""breaking_alerts alert_sensitivity sens_low sens_normal se
     selection_summary notification_more notification_less""".split())
 AUDIO = set("""reader_listen previous next listen_speed pause resume playback_failed off minutes_short back15 ahead15 player_close player_making
     player_phone_voice player_speed player_sleep player_sleep_in player_sleep_end_on player_sleep_end player_stop voice_yazgi voice_ema voice_phone
-    voice_title voice_ready voice_download_hint play_sample stop_sample sample_error sample_text voice_size voice_downloading voice_waiting_wifi
+    voice_title voice_ready play_sample stop_sample sample_error voice_size voice_downloading voice_waiting_wifi
     voice_failed voice_not_downloaded voice_download voice_mobile_title voice_mobile_text voice_download_now voice_wait_wifi voice_pending_player
     voice_pending_wifi voice_missing_player set_audio""".split())
 FEATURES = set("""search_settings no_settings search feedback_title feedback_idea feedback_bug feedback_idea_prompt feedback_bug_prompt

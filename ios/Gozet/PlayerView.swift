@@ -250,7 +250,7 @@ struct VoiceRows: View {
     @State private var asking: VoiceChoice?
 
     var body: some View {
-        RowGroup("voice_title", note: sample.failed ? "sample_error" : "voice_download_hint") {
+        RowGroup("voice_title", note: sample.failed ? "sample_error" : nil) {
             ForEach(VoiceChoice.allCases, id: \.self) { v in
                 if v != VoiceChoice.allCases.first { GroupLine(leading: 48) }
                 row(v)

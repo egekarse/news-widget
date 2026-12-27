@@ -22,8 +22,8 @@
 "advanced.range" = "Tarih aralığı seç";
 "advanced.title" = "Gelişmiş arama";
 "advanced.to" = "Bitiş";
-"advanced.without" = "Geçmesin";
-"advanced.words" = "Geçsin";
+"advanced.without" = "İçermesin";
+"advanced.words" = "İçersin";
 "ai.footer" = "Haberin metni Google Gemini'ye gönderilir. Özetlerde hata olabilir, asıl haberi kontrol et.";
 "ai.headline" = "Yapay zekâ seçimi · Asıl başlık";
 "ai.language" = "Özet dili";
@@ -134,6 +134,7 @@
 "reader.theme.dark" = "Koyu";
 "reader.theme.paper" = "Kâğıt";
 "reader.unavailable" = "Metin buraya alınamadı. Haberin tamamını yayıncının sitesinde okuyabilirsin.";
+"sample_text" = "Merhaba, haberlerini istersen sana ben okuyayım.";
 "saved.added" = "Haber kaydedildi";
 "saved.empty" = "Haber kaydetmek için yer imine dokun.";
 "saved.none" = "Kayıtlarda bu kelime yok.";
@@ -356,7 +357,6 @@
 "resume" = "Devam";
 "revisit_setup" = "İlk kurulumu ve turu yeniden aç";
 "sample_error" = "Ses örneği oynatılamadı.";
-"sample_text" = "Günaydın! Bugün 17 Aralık Perşembe.";
 "save_article" = "Kaydet";
 "search" = "Ara";
 "search_settings" = "Ayarlarda ara";
@@ -415,7 +415,6 @@
 "verify_resend" = "Bağlantıyı tekrar gönder";
 "verify_sent" = "Bağlantıyı %@ adresine tekrar gönderdik.";
 "voice_download" = "%@ sesini indir";
-"voice_download_hint" = "Doğal sesler telefonuna bir kez iner. Wi-Fi'de değilsen indirmeden önce sorarız.";
 "voice_download_now" = "Şimdi indir";
 "voice_downloading" = "İndiriliyor, %%%d";
 "voice_ema" = "Ekin";

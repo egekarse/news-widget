@@ -139,6 +139,19 @@ ikinci() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [set:ucuncu]: Ege's notes of Dec 27, evening: the logo on its way, Hesabım, the voices, advanced search.
+ucuncu() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  for y in 0 15 28 34 60; do launch "${TR[@]}" "${D[@]}" -scrolly $y; shot "ucuncu-logo$y-$1" 10; done
+  launch "${TR[@]}" "${D[@]}" -topic s:aviation -scrolly 30; shot "ucuncu-logouzun-$1" 10
+  launch "${TR[@]}" "${D[@]}" -accountpage -relay; shot "ucuncu-hesap-$1" 7
+  launch "${TR[@]}" "${D[@]}" -voices; shot "ucuncu-ses-$1" 7
+  launch "${TR[@]}" "${D[@]}" -search -filters -week -advanced; shot "ucuncu-gelismis-$1" 6
+  launch "${TR[@]}" "${D[@]}" -reader -listen -player; shot "ucuncu-oynatici-$1" 16
+  xcrun simctl ui "$SIM" appearance light
+}
+
 # [set:ses]: the voices, the player over a story and on its own.
 ses() {
   xcrun simctl ui "$SIM" appearance "$2"
@@ -206,6 +219,7 @@ has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 if has yeni; then yeni acik light; yeni koyu dark; fi
 if has halit; then halit acik light; halit koyu dark; fi
 if has ikinci; then ikinci acik light; ikinci koyu dark; fi
+if has ucuncu; then ucuncu acik light; ucuncu koyu dark; fi
 if has ses; then ses acik light; ses koyu dark; fi
 if has bildirim; then bildirim acik light; bildirim koyu dark; fi
 if has hesap; then hesap acik light; hesap koyu dark; fi

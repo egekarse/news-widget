@@ -884,6 +884,32 @@ final class FeatureTests: XCTestCase {
         shot("halit-ingilizce-teknoloji")
     }
 
+    /// Sections by swiping, a tab and back, then a second start: how long the pictures' places stay empty. Written to a file.
+    func testPicturesOnTheWayBack() {
+        for mode in ["-oldpictures", "-newpictures"] {
+            let file = "/tmp/shots/pictures\(mode).txt"
+            func mark(_ what: String) {
+                let line = Data("\(Int(Date().timeIntervalSince1970 * 1000)) == \(what)\n".utf8)
+                if let h = FileHandle(forWritingAtPath: file) { h.seekToEndOfFile(); h.write(line); try? h.close() } else { try? line.write(to: URL(fileURLWithPath: file)) }
+            }
+            mark("start")
+            var app = launch(mode, "-picturelog", file)
+            _ = visible("story", app, "feed")
+            sleep(6)
+            for i in 1...3 { mark("section \(i)"); app.swipeLeft(); sleep(6) }
+            for i in 1...3 { mark("back \(i)"); app.swipeRight(); sleep(3) }
+            mark("tab")
+            app.buttons["tab-save"].firstMatch.tap(); sleep(2); app.buttons["tab-feed"].firstMatch.tap(); sleep(3)
+            app.terminate()
+            mark("again")
+            app = launch("-keep", mode, "-picturelog", file)
+            _ = visible("story", app, "feed-again")
+            sleep(6)
+            for i in 1...2 { mark("again section \(i)"); app.swipeLeft(); sleep(5) }
+            app.terminate()
+        }
+    }
+
     /// The logo gives its letters away over a moved list, a story's list is where it was on the way back, and the logo takes it up.
     func testLogoShrinksAndTheListKeepsItsPlace() {
         let app = launch("-store")

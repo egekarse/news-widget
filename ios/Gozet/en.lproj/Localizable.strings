@@ -134,6 +134,7 @@
 "reader.theme.dark" = "Dark";
 "reader.theme.paper" = "Paper";
 "reader.unavailable" = "The text couldn't be loaded here. You can read the full story on the publisher's site.";
+"sample_text" = "Hello, I can read you your news if you like.";
 "saved.added" = "Story saved";
 "saved.empty" = "Tap the bookmark to save a story.";
 "saved.none" = "No saved stories match.";
@@ -356,7 +357,6 @@
 "resume" = "Resume";
 "revisit_setup" = "Revisit setup and tour";
 "sample_error" = "Could not play this sample.";
-"sample_text" = "Good morning! Today is Thursday, December seventeenth.";
 "save_article" = "Save";
 "search" = "Search";
 "search_settings" = "Search settings";
@@ -415,7 +415,6 @@
 "verify_resend" = "Send the link again";
 "verify_sent" = "We sent a new link to %@.";
 "voice_download" = "Download %@";
-"voice_download_hint" = "Natural voices download to your phone once. If you're not on Wi-Fi, we ask before downloading.";
 "voice_download_now" = "Download now";
 "voice_downloading" = "Downloading, %d%%";
 "voice_ema" = "Ekin";
