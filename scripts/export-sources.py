@@ -30,6 +30,20 @@ categories = {}
 for key in list(trade) + [k for k in english if k not in trade and k != "gundem"]:
     en = regions["Region.WORLD"] if key == "WORLD" else english.get(key, [])
     categories[key] = {"tr": trade.get(key) or [], "en": en or []}
+# Topic rules (TopicFilter.kt), so iPhone keeps each category on its subject the same way (davranis.md, 16).
+tf = Path("app/src/main/java/com/ege/newswidget/TopicFilter.kt").read_text()
+def kt_map(name, kind):
+    body = re.search(r'val %s: Map<String, %s> = mapOf\((.*?)\n    \)' % (name, kind), tf, re.S).group(1)
+    if kind == "Regex":
+        return {k: "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', v)).replace("\\\\", "\\")
+                for k, v in re.findall(r'"(s:\w+)" to rx\(((?:"[^"]*"\s*\+?\s*)+)\)', body)}
+    return {k: re.findall(r'"([^"]+)"', v) for k, v in re.findall(r'"(s:\w+)" to setOf\(([^)]*)\)', body)}
+words, other = kt_map("words", "Regex"), kt_map("other", "Regex")
+mixed, side = kt_map("mixed", "Set<String>"), kt_map("side", "Set<String>")
+searched = re.findall(r'"(s:\w+)"', re.search(r"val searched = setOf\(([^)]*)\)", tf).group(1))
+filters = {c: {k: v for k, v in {"words": words.get(c), "mixed": mixed.get(c), "side": side.get(c), "other": other.get(c),
+                                  "search": c in searched or None}.items() if v}
+           for c in sorted(set(words) | set(mixed) | set(side))}
 data = {
     "version": 1,
     "updated": datetime.date.today().isoformat(),
@@ -38,6 +52,10 @@ data = {
              "(?paged=2 or ?page=2). Every direct feed answered with recent stories on the date above.",
     "gundem": {"tr": regions["Region.TURKIYE"], "en": regions["Region.WORLD"] + english.get("gundem", [])},
     "categories": categories,
+    "filters": filters,
+    "filters_about": "Per category: mixed outlets' stories must match words (case-insensitive, Turkish i rules); side outlets' "
+                     "stories are dropped when they match other and not words; search: the category's Google search must "
+                     "match words in the title.",
 }
 Path(sys.argv[1]).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
 n = sum(len(v["tr"]) + len(v["en"]) for v in categories.values()) + sum(len(v) for v in data["gundem"].values())

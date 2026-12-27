@@ -62,7 +62,18 @@ internal object AlertPriority {
             """ferry (?:sank|capsized)|landslide"""
     )
 
-    fun disaster(title: String) = disasterWords.containsMatchIn(Breaking.norm(title))
+    // A flood or storm that has happened and put people at risk: stranded or rescued, homes under water, evacuated
+    // (Ege, Dec 27: the Antalya flood). Streets "turning into lakes" alone is an ordinary rainy day, and a forecast
+    // or a coloured warning is not an event.
+    private val weatherHit = Regex(
+        """(?<!\p{L})(?:sağanak|sel|seller|selde|sele|taşkın|su baskın\p{L}*|fırtına|hortum|dolu|yağış|yağmur)(?!\p{L}).{0,70}""" +
+            """(?:mahsur kal|kurtarıldı|tahliye|ev(?:ler)?(?:i|ini)?(?: ve \p{L}+)? su bas|iş yerlerini su bas|sular altında kal|""" +
+            """araçlar(?:ı)? (?:suya gömül|sular altında|suyun içinde kal|sürüklen)|hayatını kaybet|öldü|kayıp)"""
+    )
+    private val forecast = Regex("""bekleniyor|geliyor|kodlu|tahmin|hava nasıl|olacak|uyarısı yap|uyardı(?!ğı)|uyarıyor""")
+    internal fun weatherDisaster(title: String) = Breaking.norm(title).let { weatherHit.containsMatchIn(it) && !forecast.containsMatchIn(it) }
+
+    fun disaster(title: String) = disasterWords.containsMatchIn(Breaking.norm(title)) || weatherDisaster(title)
 
     // Money matters that reach nearly every household. Statements and plans count here, not only decisions.
     internal val publicTopic = Regex(

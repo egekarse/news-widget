@@ -93,7 +93,11 @@ fun AppTheme(
         if (textSize == AppTextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
     }
     val type = GozetType(wideScreen())
-    CompositionLocalProvider(LocalDensity provides adjusted, LocalGozetType provides type) {
+    // Resistance at the ends of lists and pages (RubberBand.kt), off with reduced motion.
+    val reduce = rememberReducedMotion()
+    val band = remember(system, reduce) { RubberBandFactory(with(system) { 110.dp.toPx() }, reduce) }
+    CompositionLocalProvider(LocalDensity provides adjusted, LocalGozetType provides type,
+        androidx.compose.foundation.LocalOverscrollFactory provides band) {
         MaterialTheme(colorScheme = scheme, typography = type.material, content = content)
     }
 }
@@ -358,7 +362,7 @@ fun WordEditor(words: List<String>, onRemove: (String) -> Unit, onAdd: (String) 
 /** Preset topics plus the user's own keywords. Never lets the list go empty. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TopicPicker(selected: List<String>, app: Boolean = false, onChange: (List<String>) -> Unit) {
+fun TopicPicker(selected: List<String>, app: Boolean = false, mine: Boolean = false, onChange: (List<String>) -> Unit) {
     fun toggle(id: String) {
         val n = if (id in selected) selected - id else selected + id
         // In the app the last category can go too (davranis.md, 3): Bana Özel, Gündem and Son haberler always stay in
@@ -366,7 +370,8 @@ fun TopicPicker(selected: List<String>, app: Boolean = false, onChange: (List<St
         if (app || n.isNotEmpty()) onChange(n)
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PRESET_TOPICS.filter { it.id != ForYou.ID && it.id != MINE_TOPIC && !(app && (it.id == "TOP" || it.id == LATEST)) }.forEach { t ->
+        // Kaynaklarım is a widget choice once the user has added outlets (davranis.md, 25).
+        PRESET_TOPICS.filter { it.id != ForYou.ID && (it.id != MINE_TOPIC || (!app && mine)) && !(app && (it.id == "TOP" || it.id == LATEST)) }.forEach { t ->
             FilterChip(selected = t.id in selected, onClick = { toggle(t.id) }, label = { Text(topicName(t)) })
         }
     }

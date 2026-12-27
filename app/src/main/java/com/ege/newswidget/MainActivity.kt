@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.widthIn
@@ -44,7 +45,6 @@ import androidx.compose.foundation.layout.imePadding
 import android.Manifest
 import android.app.Activity
 import android.app.LocaleManager
-import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -130,6 +130,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -464,6 +465,23 @@ class MainActivity : ComponentActivity() {
                 Breaking.notify(this@MainActivity, listOf(a) + story.filter { it.link != a.link }, g, feedback = s0.personalize)
             }
         }
+        // The four notification kinds with sample headlines, for the format check (davranis.md, 22).
+        if (BuildConfig.DEBUG && intent?.hasExtra("sample_notices") == true) {
+            NoticeFormat.forceBrand = intent?.getBooleanExtra("sample_notices", false)
+            lifecycleScope.launch {
+                getSystemService(android.app.NotificationManager::class.java).cancelAll()
+                val now = System.currentTimeMillis()
+                fun story(t: String, n: Int) = (0 until n).map { Article(t, "https://example.org/${t.hashCode()}/$it", "Kaynak $it", now) }
+                val digest = listOf("Merkez Bankası politika faizini yüzde 38'e indirdi", "KAAN'ın ikinci prototipi ilk uçuşunu yaptı",
+                    "İstanbul'da yarın kar yağışı bekleniyor").map { val a = Article(it, "https://example.org/d${it.hashCode()}", "Örnek", now); Digest.Entry(a, it, listOf(a)) }
+                Digest.post(this@MainActivity, digest)
+                val high = story("Merkez Bankası faiz kararını açıkladı: Politika faizi yüzde 38'e indirildi", 9)
+                Highlights.post(this@MainActivity, Digest.Entry(high.first(), high.first().title, high), feedback = true)
+                Breaking.notify(this@MainActivity, story("Kandilli: Ege Denizi'nde 4,3 büyüklüğünde deprem meydana geldi, can kaybı yok", 3),
+                    following = true, feedback = true, followed = "deprem")
+                Breaking.notify(this@MainActivity, story("Malatya'da 5,1 büyüklüğünde deprem: AFAD ilk bilgileri paylaştı", 6), feedback = true)
+            }
+        }
         // Offline UI fixture. Only reachable with the private debug marker above.
         if (BuildConfig.DEBUG && intent?.getBooleanExtra("sample_digest", false) == true) {
             lifecycleScope.launch {
@@ -522,7 +540,7 @@ private enum class Screen { NEWS, SEARCH, SAVED, SETTINGS, READER, TRACKING, ACC
 private fun Background(s: AppSettings, allowBatteryPrompt: Boolean) {
     val context = LocalContext.current
     LaunchedEffect(s.breaking) { if (s.breaking) Breaking.schedule(context) else Breaking.cancel(context) }
-    LaunchedEffect(s.onboarded, s.breaking, s.breakingRegions, s.sensitivity, s.quietNights) { ServerPush.sync(context, s) }
+    LaunchedEffect(s.onboarded, s.breaking, s.breakingRegions, s.sensitivity, s.quietNights, s.highlights) { ServerPush.sync(context, s) }
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
     LaunchedEffect(Unit) { Highlights.schedule(context) }
     LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
@@ -1124,7 +1142,10 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
 
     // The ☰ menu is back (Ege, Dec 25): only its button opens it, the edge swipe stays the system's back gesture.
     // It covers the bottom bar too, and a choice goes to that category from its start.
-    var toTop by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // An event, not a state: each tap counts up once, and only the category it was for goes to its start.
+    // Coming back to the feed from a story must not count as a new tap (1023 jumped to the top, Ege, Dec 27).
+    var toTop by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    var toTopFor by rememberSaveable { mutableStateOf<String?>(null) }
     ModalNavigationDrawer(
         drawerState = drawer,
         gesturesEnabled = drawer.isOpen,
@@ -1134,7 +1155,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                 drawerShape = RoundedCornerShape(topEnd = MenuStyle.corner, bottomEnd = MenuStyle.corner),
                 drawerContainerColor = MenuStyle.container(), windowInsets = WindowInsets(0)) {
                 FeedMenu(topics, topic.id,
-                    onTopic = { id -> topicId = id; toTop++; go(Screen.NEWS) },
+                    onTopic = { id -> topicId = id; toTopFor = id; toTop++; go(Screen.NEWS) },
                     onEdit = { settingsPage = "TOPICS"; go(Screen.SETTINGS) })
             }
         },
@@ -1181,7 +1202,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         Screen.NEWS -> NewsScreen(s, topics, topic.id, { topicId = it }, actions,
                             onInbox = { screen = Screen.INBOX },
                             onEditTopics = { settingsPage = "TOPICS"; screen = Screen.SETTINGS },
-                            onMenu = { scope.launch { drawer.open() } }, toTop = toTop, onTop = { toTop++ })
+                            onMenu = { scope.launch { drawer.open() } }, toTop = ToTop(toTop, toTopFor), onTop = { toTopFor = topic.id; toTop++ })
                         Screen.INBOX -> NotificationInbox(
                             personalize = s.personalize, showImages = s.showImages, focus = inboxFocus,
                             onFocused = { inboxFocus = null }, onOpen = { actions.open(it) }, onBack = { screen = Screen.NEWS },
@@ -1240,7 +1261,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             ), screen) { target ->
                 target as Screen
                 if (target == Screen.SETTINGS && screen == target) settingsPage = null
-                if (target == Screen.NEWS && screen == target) toTop++
+                if (target == Screen.NEWS && screen == target) { toTopFor = topic.id; toTop++ }
                 screen = target
             }
             }
@@ -1262,7 +1283,7 @@ internal fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (Sor
             Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort),
                 tint = if (current == SortMode.TOP) androidx.compose.material3.LocalContentColor.current else MaterialTheme.colorScheme.secondary)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
             SortMode.entries.forEach { mode ->
                 DropdownMenuItem(
                     leadingIcon = { Text(if (mode == current) "✓" else "", color = MaterialTheme.colorScheme.secondary) },
@@ -1282,7 +1303,7 @@ internal fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (Sor
 private fun NewsScreen(
     s: AppSettings, topics: List<Topic>, topicId: String, onTopic: (String) -> Unit, actions: ArticleActions,
     onInbox: () -> Unit, onEditTopics: () -> Unit, banner: @Composable () -> Unit = {},
-    onMenu: () -> Unit = {}, toTop: Int = 0, onTop: () -> Unit = {},
+    onMenu: () -> Unit = {}, toTop: ToTop = ToTop(), onTop: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1297,9 +1318,13 @@ private fun NewsScreen(
     }
     LaunchedEffect(pager.settledPage, topics) { topics.getOrNull(pager.settledPage)?.let { if (it.id != topicId) onTopic(it.id) } }
     val unread = inboxUnread()
+    // Each category's list keeps its own scroll, so the logo follows the list on screen.
+    val scrolled = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
+    val collapsed = scrolled[topics.getOrNull(pager.currentPage)?.id] == true
     Scaffold(
         topBar = {
-            FeedStrip(unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox,
+            FeedStrip(unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox, collapsed = collapsed,
+                title = topics.getOrNull(pager.currentPage)?.let { topicName(it) }.orEmpty(),
                 menuModifier = Modifier.tourFocus(TourStep.MENU),
                 sort = { SortMenu(s.sort) { mode -> scope.launch { context.editApp { it.copy(sort = mode) } } } })
         },
@@ -1309,11 +1334,11 @@ private fun NewsScreen(
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0, key = { topics.getOrNull(it)?.id ?: it }) { page ->
                 val topic = topics[page.coerceIn(0, topics.lastIndex)]
                 val personal = topic.id == ForYou.ID
-                val onScrolled: (Boolean) -> Unit = {}
+                val onScrolled: (Boolean) -> Unit = { scrolled[topic.id] = it }
                 val warm = home.takeIf { page == pager.currentPage && !pager.isScrollInProgress }
                 // The name and date row under the line, scrolling with the stories (the featured card adds 4 of its own).
                 val gap: @Composable () -> Unit = { FeedNameRow(topicName(topic)) }
-                androidx.compose.runtime.CompositionLocalProvider(LocalToTop provides if (page == pager.currentPage) toTop else 0) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalToTop provides toTop.copy(topic = if (toTop.topic == topic.id) topic.id else null)) {
                 when {
                     personal -> FeedView(personalKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
                         ForYou.build(context, s, show)
@@ -1567,8 +1592,12 @@ private fun FeedView(
                 ) {
                     var busy by remember { mutableStateOf(status) }
                     if (visible) androidx.compose.runtime.SideEffect { busy = status }
+                    // Only the ring, no words (Ege, Dec 27); TalkBack still says what is happening.
+                    val spoken = stringResource(if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news)
                     Surface(
-                        modifier = Modifier.graphicsLayer {
+                        modifier = Modifier.semantics {
+                            if (busy) { contentDescription = spoken; liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }
+                        }.graphicsLayer {
                             val fraction = if (busy || status) 1f else pull.distanceFraction.coerceIn(0f, 1f)
                             translationY = -24.dp.toPx() * (1f - fraction)
                             alpha = (fraction * 2f).coerceAtMost(1f)
@@ -1590,11 +1619,7 @@ private fun FeedView(
                                 CircularProgressIndicator(progress = { pull.distanceFraction.coerceIn(0f, 1f) },
                                     modifier = ring, strokeWidth = 2.dp, color = accent)
                             }
-                            AnimatedVisibility(visible = busy, enter = fadeIn(tween(160)) + androidx.compose.animation.expandHorizontally(tween(200)),
-                                exit = fadeOut(tween(100))) {
-                                Text(stringResource(if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news),
-                                    style = MaterialTheme.typography.labelMedium)
-                            }
+
                         }
                     }
                 }
@@ -1626,7 +1651,9 @@ private fun FeedView(
                     Column { header?.invoke(); EmptyFeed(message, if (retry) R.string.try_again else null) { force = true; reload++ } }
                 }
                 else -> Column(Modifier.graphicsLayer {
-                    translationY = (24.dp.toPx() + 16.sp.toPx()) * maxOf(space, pull.distanceFraction.coerceIn(0f, 1f))
+                    // The list follows the pull, with more resistance past the refresh point, so both feel like one movement.
+                    val pulledBy = pull.distanceFraction.coerceAtLeast(0f).let { if (it <= 1f) it else 1f + RubberBand.stretch(0f, (it - 1f) * 100f, 60f) / 100f }
+                    translationY = (24.dp.toPx() + 16.sp.toPx()) * maxOf(space, pulledBy)
                 }) {
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
@@ -1691,16 +1718,31 @@ private fun ArticleList(
     var showQuiet by remember(list) { mutableStateOf(false) }
     val listActions = remember(actions, stories, quiet, feed) { actions.withQueue(stories + quiet, feed) }
     val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
-    // The logo, a menu choice or Akış tapped again takes the list to its start.
+    // The logo, a menu choice or Akış tapped again takes the list to its start, once per tap. The last tap the list
+    // has seen is kept with it, so coming back from a story (or the page being built again) doesn't jump.
     val toTop = LocalToTop.current
-    LaunchedEffect(toTop) { if (toTop > 0) scroll.animateScrollToItem(0) }
+    var seenTap by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(toTop.count) }
+    LaunchedEffect(toTop) {
+        val jump = toTop.jumps(seenTap)
+        seenTap = toTop.count
+        if (jump) scroll.animateScrollToItem(0)
+    }
     var lastSort by remember { mutableStateOf(sort) }
     LaunchedEffect(sort, guiding) {
         if (guiding || lastSort != sort) scroll.scrollToItem(0)
         lastSort = sort
     }
-    val past = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.roundToPx() }
-    val moved by remember(scroll) { derivedStateOf { scroll.firstVisibleItemIndex > 0 || scroll.firstVisibleItemScrollOffset > past } }
+    // Past 24 dp the list counts as scrolled, and only back within 4 dp of its start as at the top, so the logo
+    // doesn't flicker around one line.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val past = with(density) { 24.dp.roundToPx() }
+    val near = with(density) { 4.dp.roundToPx() }
+    var moved by remember(scroll) { mutableStateOf(scroll.firstVisibleItemIndex > 0 || scroll.firstVisibleItemScrollOffset > past) }
+    LaunchedEffect(scroll) {
+        snapshotFlow { scroll.firstVisibleItemIndex to scroll.firstVisibleItemScrollOffset }.collect { (i, o) ->
+            if (i > 0 || o > past) moved = true else if (o <= near) moved = false
+        }
+    }
     LaunchedEffect(moved) { onScrolled(moved) }
     LazyColumn(Modifier.fillMaxSize(), state = scroll) {
         if (header != null) item(key = "header", contentType = "header") { header() }
@@ -1776,7 +1818,13 @@ private fun OlderStories(shown: List<Article>, s: AppSettings, actions: ArticleA
 }
 
 /** Grows each time the shown feed should go back to its start. */
-internal val LocalToTop = androidx.compose.runtime.compositionLocalOf { 0 }
+/** "Go to the start" taps: how many so far and the category the last one was for (null: none of this list's). */
+internal data class ToTop(val count: Int = 0, val topic: String? = null) {
+    /** Whether a list that last saw tap [seen] goes to its start: only for a new tap meant for it. */
+    fun jumps(seen: Int) = count > seen && topic != null
+}
+
+internal val LocalToTop = androidx.compose.runtime.compositionLocalOf { ToTop() }
 
 /** Set once per visit by the app screen: stories newer than this are new to the reader. */
 private var newSince = 0L
@@ -1828,8 +1876,17 @@ private fun ArticleRow(
     var menu by remember(a.link) { mutableStateOf(false) }
     var sourcesSheet by remember(a.link) { mutableStateOf(false) }
     val thumbnails = supportsStoryThumbnail()
-    val image = if (showImages && !compact && thumbnails)
+    val feedImage = if (showImages && !compact && thumbnails)
         a.image.takeIf { it.isNotBlank() } ?: others.firstOrNull { it.image.isNotBlank() }?.image else null
+    // No picture in the feed: the story page's own, for rows that stay on screen a moment (not the featured card,
+    // which would change its layout late).
+    val pageContext = LocalContext.current
+    val pagePicture = if (feedImage == null && showImages && !compact && thumbnails && !featured && Demo.content == null) {
+        produceState(PagePictures.known(a.link), a.link) {
+            if (value == null) { kotlinx.coroutines.delay(400); value = PagePictures.find(pageContext, a.link) }
+        }.value
+    } else null
+    val image = feedImage ?: pagePicture
     val big = featured && image != null
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
@@ -2438,15 +2495,18 @@ internal fun timeLabel(min: Int) = "%02d:%02d".format(min / 60, min % 60)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun AppSettingsScreen(
-    s: AppSettings, page: String?, onPageChange: (String?) -> Unit,
+    s: AppSettings, requested: String?, onPageChange: (String?) -> Unit,
     onTour: () -> Unit, onBack: () -> Unit,
 ) {
+    // The short main page of Dec 23 (Ege, Dec 27): older page names land on the page that holds them now.
+    val page = settingsPageOf(requested)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
     fun goBack() {
         when (page) {
             "AD_PREFS", "LEGAL" -> onPageChange("ABOUT")
+            "WORDS", "MUTED_WORDS" -> onPageChange("TOPICS")
             null -> onBack()
             else -> onPageChange(null)
         }
@@ -2474,50 +2534,41 @@ private fun AppSettingsScreen(
                 }
                 if (page == "PREMIUM") monetization?.Plans()
                 if (page == "OUTLETS") {
-                    // Adding an outlet comes first (Halit: it sat at the bottom).
+                    // A short page: rows that open sheets, nothing opens in the page itself (Ege, Dec 27, davranis.md, 24).
                     PreferenceGroup {
-                        AddOutlet(s) { line -> edit {
-                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line)
-                        } }
-                    }
-                    if (s.muted.isNotEmpty()) {
-                        SectionTitle(stringResource(R.string.hidden_sources))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            s.muted.forEach { name ->
-                                FilterChip(selected = false, onClick = { edit { it.copy(muted = it.muted - name) } }, label = { Text("+ $name") })
-                            }
+                        PreferenceEditor(stringResource(R.string.content_language), stringResource(s.contentLanguage.labelRes)) {
+                            ContentLanguageChoice(s) { option -> edit { it.copy(contentLanguage = option) } }
+                            Hint(stringResource(R.string.content_language_note))
                         }
                     }
+                    SectionTitle(stringResource(R.string.set_outlets))
                     PreferenceGroup {
+                        PreferenceEditor(stringResource(R.string.topic_mine), "") {
+                            MyOutletsSheet(s, { change -> edit(change) }) {
+                                AddOutlet(s) { line -> edit { it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line) } }
+                            }
+                        }
+                        s.tabs().forEachIndexed { i, r ->
+                            PreferenceDivider()
+                            PreferenceEditor(regionName(r), "") {
+                                OutletSwitchList(s, Feeds.outlets(r)) { name -> edit { it.toggleOutlet(name) } }
+                                val orphans = if (i == 0) orphanOutlets(s) else emptyList()
+                                if (orphans.isNotEmpty()) {
+                                    SectionTitle(stringResource(R.string.other_outlets))
+                                    orphans.forEachIndexed { k, p -> if (k > 0) PreferenceDivider(); OutletSwitch(s, p) { name -> edit { it.toggleOutlet(name) } } }
+                                }
+                            }
+                        }
+                        PreferenceDivider()
                         SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
                         PreferenceDivider()
-                        SwitchRow(stringResource(R.string.international_sources), s.international) { v ->
+                        SwitchRow(stringResource(R.string.international_short), s.international) { v ->
                             scope.launch {
                                 context.editApp { it.copy(international = v) }
                                 Refresh.now(context)
                             }
                         }
                     }
-                    if (s.customOutlets.isNotEmpty()) {
-                        SectionTitle(stringResource(R.string.your_outlets))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            s.customMap().forEach { (r, list) ->
-                                list.forEach { p ->
-                                    FilterChip(
-                                        selected = true,
-                                        onClick = { edit { it.copy(customOutlets = it.customOutlets - customLine(r, p)) } },
-                                        leadingIcon = {
-                                            val host = remember(p.url) { p.siteHost() }
-                                            if (host.isNotEmpty()) OutletLogo(Article("", "", p.name, 0, site = "https://$host"), s.showImages, gap = 0.dp)
-                                        },
-                                        label = { Text(p.name) },
-                                        trailingIcon = { Icon(painterResource(R.drawable.ic_close), null, Modifier.size(16.dp)) },
-                                    )
-                                }
-                            }
-                        }
-                    }
-
                 }
                 if (page == "TOPICS") {
                     PreferenceGroup {
@@ -2525,34 +2576,18 @@ private fun AppSettingsScreen(
                             stringResource(R.string.selected_count, s.topics.size)) {
                             TopicPicker(s.topics, app = true) { l -> edit { it.copy(topics = l) } }
                         }
-                        PreferenceDivider()
-                        PreferenceEditor(stringResource(R.string.hidden_keywords), selectionSummary(s.mutedWords)) {
-                            WordEditor(s.mutedWords,
-                                onRemove = { w -> edit { it.copy(mutedWords = it.mutedWords - w) } },
-                                onAdd = { w -> edit { it.copy(mutedWords = (it.mutedWords + w).distinct()) } })
-                        }
                     }
+                    // Words can be long lists, so each opens its own page.
+                    Spacer(Modifier.height(12.dp))
+                    SettingsRows(listOf("WORDS" to R.string.set_followed_words, "MUTED_WORDS" to R.string.set_muted_words),
+                        buildMap {
+                            if (s.alertWords.isNotEmpty()) put("WORDS", s.alertWords.size.toString() to false)
+                            if (s.mutedWords.isNotEmpty()) put("MUTED_WORDS", s.mutedWords.size.toString() to false)
+                        }) { onPageChange(it) }
                     PersonalisationSettings(s,
                         onToggle = { enabled -> edit { it.copy(personalize = enabled) } },
                         onSourcesChanged = { NewsCache.expirePersonal(context, s) })
                 }
-                if (page == "LANGUAGE") {
-                    // Türkçe, İngilizce or both (davranis.md, 1); Turkish stays the default.
-                    PreferenceGroup {
-                        Column(Modifier.selectableGroup()) {
-                            ContentLanguage.entries.forEach { option ->
-                                Row(Modifier.fillMaxWidth().selectable(option == s.contentLanguage, role = androidx.compose.ui.semantics.Role.RadioButton) {
-                                    if (option != s.contentLanguage) edit { it.copy(contentLanguage = option) }
-                                }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(option.labelRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                                    androidx.compose.material3.RadioButton(selected = option == s.contentLanguage, onClick = null)
-                                }
-                            }
-                        }
-                    }
-                    Hint(stringResource(R.string.content_language_note))
-                }
-                if (page == "TEXT_SIZE") PreferenceGroup { AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } } }
                 if (page == "WORDS") {
                     if (s.alertWords.isEmpty()) Hint(stringResource(R.string.tracking_empty))
                     WordEditor(s.alertWords,
@@ -2566,7 +2601,11 @@ private fun AppSettingsScreen(
                     PreferenceGroup {
                         PreferenceChoice(stringResource(R.string.theme), AppThemeMode.entries, s.theme,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(theme = v) } }
-                        PreferenceDivider()
+                    }
+                    SectionTitle(stringResource(R.string.text_size))
+                    PreferenceGroup { AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } } }
+                    SectionTitle(stringResource(R.string.density))
+                    PreferenceGroup {
                         LayoutPreview(s)
                         DensityPicker(s) { v -> edit { it.copy(density = v) } }
                         if (s.density == 1) SwitchRow(stringResource(R.string.show_images), s.showImages) { v ->
@@ -2574,7 +2613,8 @@ private fun AppSettingsScreen(
                         }
                     }
                 }
-                if (page == "OPEN_WITH") {
+                if (page == "READING") {
+                    SectionTitle(stringResource(R.string.open_with))
                     PreferenceGroup {
                         PreferenceChoice(stringResource(R.string.open_with), OpenMode.entries, s.openMode,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(openMode = v) } }
@@ -2600,9 +2640,11 @@ private fun AppSettingsScreen(
                     }
                     if (Morning.SHOWN && s.morning) {
                         Text(stringResource(R.string.morning_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
-                        OutlinedButton(onClick = {
-                            TimePickerDialog(context, { _, h, m -> edit { it.copy(morningTime = h * 60 + m) } }, s.morningTime / 60, s.morningTime % 60, true).show()
-                        }) { Text(timeLabel(s.morningTime)) }
+                        var pickingMorning by rememberSaveable { mutableStateOf(false) }
+                        OutlinedButton(onClick = { pickingMorning = true }) { Text(timeLabel(s.morningTime)) }
+                        if (pickingMorning) GoogleTime(stringResource(R.string.morning_time), s.morningTime, onDismiss = { pickingMorning = false }) { t ->
+                            edit { it.copy(morningTime = t) }; pickingMorning = false
+                        }
                         Text(stringResource(R.string.morning_length), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         ChoiceChips(listOf(5, 10, 15), s.morningMinutes, { stringResource(R.string.minutes_n, it) }, { v -> edit { it.copy(morningMinutes = v) } })
                     }
@@ -2672,6 +2714,23 @@ private fun AppSettingsScreen(
     }
 }
 
+/** Türkçe, İngilizce or both (davranis.md, 1); Turkish stays the default. */
+@Composable
+private fun ContentLanguageChoice(s: AppSettings, onPick: (ContentLanguage) -> Unit) {
+    PreferenceGroup {
+        Column(Modifier.selectableGroup()) {
+            ContentLanguage.entries.forEach { option ->
+                Row(Modifier.fillMaxWidth().selectable(option == s.contentLanguage, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                    if (option != s.contentLanguage) onPick(option)
+                }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(option.labelRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    androidx.compose.material3.RadioButton(selected = option == s.contentLanguage, onClick = null)
+                }
+            }
+        }
+    }
+}
+
 /** Type a news site's address; Gözet finds its feed and adds it to the outlets. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -2724,32 +2783,36 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
 // açılsın?" each open their own part of the old Görünüm page.
 private val settingsGroups = listOf(
     R.string.group_feed to listOf(
-        "TOPICS" to R.string.topics,
-        "LANGUAGE" to R.string.content_language,
-        "OUTLETS" to R.string.set_outlets,
+        "TOPICS" to R.string.set_cats_words,
+        "OUTLETS" to R.string.set_sources_lang,
         "NOTIFICATIONS" to R.string.set_notifications,
-        "WORDS" to R.string.set_followed_words,
-        "MUTED_WORDS" to R.string.set_muted_words,
     ),
-    R.string.group_reading to listOf(
-        "READING" to R.string.theme,
-        "TEXT_SIZE" to R.string.text_size,
-        "OPEN_WITH" to R.string.open_with,
+    R.string.group_app to listOf(
+        "READING" to R.string.group_reading,
         "AUDIO" to R.string.set_audio,
+        "GENERAL" to R.string.set_general,
     ),
     R.string.group_account to listOf(
-        "GENERAL" to R.string.set_general,
         "ABOUT" to R.string.set_about,
         "FEEDBACK" to R.string.feedback_title,
     ),
 )
+
+/** Pages that were their own before Dec 27 and now sit inside another (links, search, the tour). */
+internal fun settingsPageOf(id: String?): String? = when (id) {
+    "LANGUAGE" -> "OUTLETS"
+    "TEXT_SIZE", "OPEN_WITH" -> "READING"
+    else -> id
+}
 private val aboutRows = listOfNotNull(
     "TOUR" to R.string.revisit_setup,
     ("AD_PREFS" to R.string.ad_privacy).takeIf { monetization != null },
     "LEGAL" to R.string.legal_title,
     "LICENSES" to R.string.licenses,
 )
-private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + ("ACCOUNT" to R.string.set_account) + listOfNotNull(("PREMIUM" to R.string.ad_free_title).takeIf { monetization != null })).toMap()
+private val settingsTitles = (settingsGroups.flatMap { it.second } +
+    listOf("WORDS" to R.string.set_followed_words, "MUTED_WORDS" to R.string.set_muted_words,
+        "LANGUAGE" to R.string.set_sources_lang, "TEXT_SIZE" to R.string.group_reading, "OPEN_WITH" to R.string.group_reading) + aboutRows + ("ACCOUNT" to R.string.set_account) + listOfNotNull(("PREMIUM" to R.string.ad_free_title).takeIf { monetization != null })).toMap()
 
 /** Animate only the incoming surface so outgoing screens cannot keep collecting or handling back. */
 @Composable
@@ -2831,14 +2894,8 @@ private fun AccountSummary(onOpen: () -> Unit) {
 /** A row's value at the right ("9", "Açık", "Sistem") or under its name ("Gözet okuyucusu"). */
 @Composable
 private fun settingValues(s: AppSettings): Map<String, Pair<String, Boolean>> = buildMap {
-    put("TOPICS", s.topics.size.toString() to false)
-    put("LANGUAGE", stringResource(s.contentLanguage.labelRes) to false)
+    // Only Bildirimler shows a value on the main page (Ege, Dec 27).
     put("NOTIFICATIONS", stringResource(if (s.breaking || s.digest || s.highlights) R.string.set_on else R.string.off) to false)
-    if (s.alertWords.isNotEmpty()) put("WORDS", s.alertWords.size.toString() to false)
-    if (s.mutedWords.isNotEmpty()) put("MUTED_WORDS", s.mutedWords.size.toString() to false)
-    put("READING", stringResource(s.theme.labelRes) to false)
-    put("TEXT_SIZE", stringResource(s.appTextSize.labelRes) to false)
-    put("OPEN_WITH", stringResource(s.openMode.labelRes) to true)
 }
 
 @Composable

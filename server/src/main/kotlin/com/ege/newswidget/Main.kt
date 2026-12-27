@@ -30,15 +30,18 @@ private fun serve() {
     val google = Google(System.getenv("PROJECT") ?: error("PROJECT is not set"))
     val mode = Mode.entries.find { it.name == System.getenv("MODE") } ?: Mode.LISTEN
     val region = Region.TURKIYE
-    serve(Checker(region, mode, System.getenv("FAST_RULE") == "on", Store(google, System.getenv("BUCKET") ?: error("BUCKET is not set"), region, System.getenv("K_REVISION").orEmpty()), Push(google, mode == Mode.VALIDATE)),
+    serve(Checker(region, mode, System.getenv("FAST_RULE") == "on", Store(google, System.getenv("BUCKET") ?: error("BUCKET is not set"), region, System.getenv("K_REVISION").orEmpty()), Push(google, mode == Mode.VALIDATE),
+        // Off unless switched on: the installed trial is about Son dakika only.
+        desk = if (System.getenv("HIGHLIGHTS") == "on") Desk(region) else null),
         System.getenv("PORT")?.toInt() ?: 8080)
 }
 
 fun main(args: Array<String>) {
     when (args.firstOrNull()) {
         null -> serve()
-        "listen" -> { Listen.run(args[1].toInt(), args[2].toInt(), java.io.File(args[3])); System.exit(0) }
+        "listen" -> { Listen.run(args[1].toInt(), args[2].toInt(), java.io.File(args[3]), args.getOrNull(4) == "categories"); System.exit(0) }
         "replay" -> Replay.run(Replay.read(args[1]), Replay.read(args[2]), args.getOrNull(3)?.toInt() ?: 24)
+        "day" -> Replay.day(java.io.File(args[1]), args[2])
         "groups" -> {
             val top = Replay.read(args[1]); val all = Replay.read(args[2])
             Breaking.cluster((top + all).distinctBy { it.link }.filter { it.time > 0 && !Gundem.filler(Breaking.cleanTitle(it.title)) }.sortedBy { it.time }, true)

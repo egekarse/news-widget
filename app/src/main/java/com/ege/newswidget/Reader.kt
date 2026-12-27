@@ -89,6 +89,15 @@ import org.jsoup.nodes.Document
 import java.util.Locale
 
 /** What the reader can show for an article. */
+/**
+ * The story's picture leads: one among the first two blocks moves to the top, so the order is always picture,
+ * summary, text, never paragraph, picture, summary (Ege, Dec 27).
+ */
+internal fun leadPicture(blocks: List<Block>): List<Block> {
+    val i = blocks.indexOfFirst { it is Block.Img }.takeIf { it in 1..1 } ?: return blocks
+    return listOf(blocks[i]) + blocks.filterIndexed { j, _ -> j != i }
+}
+
 sealed interface Block {
     data class Para(val text: String) : Block
     data class Img(val url: String) : Block
@@ -280,7 +289,8 @@ object ArticleText {
         repeat(4) {
             val el = p ?: return@repeat
             if (JUNK_IMG.containsMatchIn(el.className() + " " + el.id() + " " + el.attr("alt") + " " + el.attr("title"))) return null
-            if (el.tagName() == "a" && el.absUrl("href").let { h -> h.isNotBlank() && turkishRegex("google\\.com|news\\.google|twitter|x\\.com|facebook|instagram|whatsapp|t\\.me|linkedin|/yazar|/author").containsMatchIn(h) }) return null
+            if (HOUSE_BOX.containsMatchIn(el.className() + " " + el.id())) return null
+            if (el.tagName() == "a" && houseLink(el.absUrl("href"))) return null
             p = el.parent()
         }
         val w = e.attr("width").toIntOrNull()
@@ -293,10 +303,32 @@ object ArticleText {
 
     private fun norm(t: String) = t.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
+    /**
+     * Outlets' own banners inside a story (Sözcü's "Seni haberlerle kandırmalarına izin verme", Dec 27): a picture that
+     * links to a short link, the outlet's home page, a subscription or app page, or a social profile. A story's own
+     * photos aren't links to such places. The same rule is in gozet/halit-paketi/davranis.md for the iPhone version.
+     */
+    internal fun houseLink(href: String): Boolean {
+        if (href.isBlank()) return false
+        if (HOUSE_LINK.containsMatchIn(href)) return true
+        val uri = runCatching { java.net.URI(href) }.getOrNull() ?: return false
+        // The outlet's (or any site's) home page: no path, no query.
+        return uri.host != null && (uri.path.isNullOrEmpty() || uri.path == "/") && uri.query.isNullOrEmpty()
+    }
+
+    private val HOUSE_LINK = turkishRegex(
+        "google\\.com|news\\.google|twitter|x\\.com|facebook|instagram|whatsapp|t\\.me|linkedin|/yazar|/author|" +
+            "//(bit\\.ly|t\\.co|goo\\.gl|tinyurl\\.com|ow\\.ly|buff\\.ly|lnkd\\.in|rebrand\\.ly|cutt\\.ly|shorturl\\.at)/|" +
+            "apps\\.apple\\.com|play\\.google\\.com|appgallery|/abone|abonelik|/uyelik|uyelik\\.|subscribe|/subscription|/premium")
+
+    /** Boxes that hold an outlet's own promotions between paragraphs, by their usual names. */
+    private val HOUSE_BOX = turkishRegex("inline-content-block|post-inline|house-?ad|\\bpromo|\\bcta\\b|kaynak-?olarak-?ekle")
+
     /** Pictures that aren't part of the story. */
     private val JUNK_IMG = turkishRegex(
         "logo|icon|ikon|avatar|author|yazar|profil|badge|rozet|sprite|emoji|button|btn|follow|takip|share|paylas|social|" +
-            "google|gnews|placeholder|pixel|1x1|spacer|loading|banner|reklam|\\bads?\\b|app-?store|play-?store")
+            "google|gnews|placeholder|pixel|1x1|spacer|loading|banner|reklam|\\bads?\\b|app-?store|play-?store|" +
+            "kaynak olarak ekle|tercih edilen kaynak|preferred source")
 
     /** Lists of other stories, share bars, tags and the like, by their usual names (also Turkish ones). */
     private val JUNK = turkishRegex(
@@ -336,7 +368,7 @@ object ArticleText {
         return out.subList(0, end)
     }
 
-    private fun blocks(doc: Document): List<Block> {
+    internal fun blocks(doc: Document): List<Block> {
         doc.select("script, style, noscript, nav, header, footer, aside, figcaption, form, iframe, button").remove()
         doc.select("[class], [id]").filter { e ->
             // Only link-heavy ones, so a story wrapper that happens to have such a name stays.
@@ -447,7 +479,7 @@ fun ReaderScreen(
 
     val displayedBlocks = remember(showResult, readingMode) {
         val blocks = (showResult as? ReadResult.Text)?.blocks.orEmpty()
-        if (readingMode) blocks.filterIsInstance<Block.Para>() else blocks
+        if (readingMode) blocks.filterIsInstance<Block.Para>() else leadPicture(blocks)
     }
     val breaks = remember(displayedBlocks) { if (monetization == null) emptyList() else readerAdBreaks(displayedBlocks) }
 
@@ -499,7 +531,7 @@ fun ReaderScreen(
                         var more by remember { mutableStateOf(false) }
                         var follow by remember { mutableStateOf(false) }
                         IconButton(onClick = { more = true }) { Icon(painterResource(R.drawable.ic_more_horiz), stringResource(R.string.more_options)) }
-                        DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                        DropdownMenu(expanded = more, onDismissRequest = { more = false }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.follow_this_story)) },
                                 onClick = { more = false; follow = true })
                             if (onHideSource != null && shown.source.isNotBlank()) DropdownMenuItem(
@@ -544,7 +576,8 @@ fun ReaderScreen(
                 if (got == null && local == null) failed = true else summary = got ?: local
             }
         }
-        val aiAfter = (showResult as? ReadResult.Text)?.let { displayedBlocks.indexOfFirst { it is Block.Img }.takeIf { i -> i in 0..1 } }
+        // Picture, summary, text (Ege, Dec 27): the summary goes under a leading picture, else first.
+        val aiAfter = (showResult as? ReadResult.Text)?.let { 0.takeIf { displayedBlocks.firstOrNull() is Block.Img } }
         val aiBox: @Composable () -> Unit = {
                     Surface(
                         shape = RoundedCornerShape(14.dp),

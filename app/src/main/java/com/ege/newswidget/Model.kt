@@ -32,6 +32,7 @@ enum class Region(
 
 // end shared
 
+// shared with the server build (server/)
 /** A news section: a Google News topic, a search preset, or the user's own keyword. */
 data class Topic(
     val id: String,
@@ -41,21 +42,21 @@ data class Topic(
     val keyword: String? = null,
 ) {
     val isCustom get() = keyword != null
+// end shared
     fun label(ctx: Context) = labelRes?.let { ctx.getString(it) } ?: keyword.orEmpty()
+// shared with the server build (server/)
 }
 
 private fun q(en: String, tr: String, es: String, de: String, fr: String, it: String) =
     mapOf("en" to en, "tr" to tr, "es" to es, "de" to de, "fr" to fr, "it" to it)
 
+// end shared
 // WORLD remains a feed namespace and a legacy preference value, never a country choice.
 val COUNTRIES = Region.entries.filterNot { it == Region.WORLD }
 // shared with the server build (server/)
 const val WORLD_TOPIC = "WORLD"
-// end shared
 const val LATEST = "LATEST"
-// shared with the server build (server/)
 const val KKTC_TOPIC = "s:kktc"
-// end shared
 /** Kaynaklarım: the outlets the person added, in any language (davranis.md, 2). */
 const val MINE_TOPIC = "MINE"
 
@@ -91,6 +92,7 @@ val PRESET_TOPICS = listOf(
     Topic("s:marketing", R.string.topic_marketing, queries = mapOf("tr" to "Pazarlama", "en" to "Marketing")),
     Topic("s:culture", R.string.topic_culture, queries = q("culture", "kültür sanat", "cultura", "Kultur", "culture", "cultura")),
 )
+// end shared
 
 fun topicOf(id: String): Topic? =
     PRESET_TOPICS.find { it.id == id }

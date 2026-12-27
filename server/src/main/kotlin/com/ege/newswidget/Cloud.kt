@@ -48,6 +48,9 @@ internal class Store(private val google: Google, private val bucket: String, reg
     /** True until this installed version has saved for the first time. */
     var updated = false
         private set
+    /** What Öne çıkan and the categories remember. */
+    var desk: JSONObject? = null
+        private set
 
     /** Null when nothing was ever saved. */
     fun read(): MutableList<Told>? {
@@ -58,13 +61,14 @@ internal class Store(private val google: Google, private val bucket: String, reg
         // Before 27 December the file held only the list.
         val o = r.body().trim().let { if (it.startsWith("[")) JSONObject().put("told", JSONArray(it)) else JSONObject(it) }
         updated = o.optString("revision") != revision
+        desk = o.optJSONObject("desk")
         return o.getJSONArray("told").mapTo(mutableListOf()) { Told.of(it as JSONObject) }
     }
 
     /** Saves before anything is sent. False when another copy of the server saved first: that one sends, this one doesn't. */
-    fun save(told: List<Told>): Boolean {
+    fun save(told: List<Told>, desk: JSONObject): Boolean {
         val r = google.send("POST", "${google.api("storage")}/upload/storage/v1/b/$bucket/o?uploadType=media&name=$name&ifGenerationMatch=$version",
-            JSONObject().put("revision", revision).put("told", JSONArray(told.map { it.json() })).toString())
+            JSONObject().put("revision", revision).put("told", JSONArray(told.map { it.json() })).put("desk", desk).toString())
         if (r.statusCode() == 412) return false
         check(r.statusCode() == 200) { "save ${r.statusCode()}" }
         version = JSONObject(r.body()).getString("generation").toLong()
@@ -77,10 +81,14 @@ internal class Store(private val google: Google, private val bucket: String, reg
 internal class Push(private val google: Google, private val validateOnly: Boolean) {
     companion object {
         fun message(d: Decision): JSONObject {
-            val topic = PushStory.topic(d.story.region, d.level)
+            val topic = when (d.story.kind) {
+                PushKind.BREAKING -> PushStory.topic(d.story.region, d.level!!)
+                PushKind.HIGHLIGHT -> PushStory.highlights(d.story.region)
+                PushKind.CATEGORY -> PushStory.subject(d.story.region, d.story.subject)
+            }
             val m = JSONObject().put("data", JSONObject(d.story.data()))
                 // Data only: the phone checks its owner's settings and shows the alert itself, or doesn't.
-                .put("android", JSONObject().put("priority", "HIGH").put("ttl", "${PushStory.FRESH / 1000}s"))
+                .put("android", JSONObject().put("priority", "HIGH").put("ttl", "${d.story.kind.fresh / 1000}s"))
             // At night only to phones whose owner switched quiet nights off, so no phone wakes up to stay silent.
             return if (d.night) m.put("condition", "'$topic' in topics && '${PushStory.NIGHT}' in topics") else m.put("topic", topic)
         }

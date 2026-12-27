@@ -31,14 +31,14 @@ jobs:
         run: |
           . server/listen.env
           docker run -d --name listen --cpus=1 --memory=512m -v "$PWD/server/build/install/gozet-server:/app:ro" -v "$PWD/out:/out" \
-            eclipse-temurin:21-jre /app/bin/gozet-server listen "$MINUTES" "$EVERY" /out
+            eclipse-temurin:21-jre /app/bin/gozet-server listen "$MINUTES" "$EVERY" /out $CATEGORIES
           for i in $(seq 1 $((MINUTES + 3))); do
             sleep 60
             docker exec listen cat /proc/net/dev /sys/fs/cgroup/memory.peak > net.new 2>/dev/null && mv net.new net.txt || true
             [ "$(docker inspect -f '{{.State.Running}}' listen)" = true ] || break
           done
           docker logs listen 2>&1 | tail -200
-          cat net.txt; sudo cp net.txt out/; tail -5 out/rounds.tsv; cat out/feeds.tsv
+          cat net.txt; sudo cp net.txt out/; tail -5 out/rounds.tsv; head -90 out/feeds.tsv; cat out/pages.tsv || true
       - name: Keep the results on the server-listen-data branch
         if: always()
         run: |

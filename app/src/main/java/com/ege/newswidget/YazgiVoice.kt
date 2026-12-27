@@ -22,13 +22,13 @@ import kotlin.math.roundToInt
 /**
  * yazgı-tts-1 (Erkam Kavak, Apache License 2.0), converted to ONNX for Pulse and run on the phone: a talker writes
  * one 80 ms frame at a time, a small predictor fills each frame's codes, and the codec turns the frames into 24 kHz
- * audio. The model (about 100 MB) is downloaded once, on Wi-Fi, from Pulse's own repository and checked against fixed
- * SHA-256 sums.
+ * audio. The model (about 150 MB) is downloaded once, on Wi-Fi, from Gözet's public voice repository (gozet-sesler,
+ * branch v1) and checked against fixed SHA-256 sums. Phones that already have the files keep them.
  */
 object YazgiVoice {
     const val RATE = 24000
     const val DEFAULT = "female-04"
-    private const val BASE = "https://raw.githubusercontent.com/egekarse/news-widget/models/yazgi/"
+    private const val BASE = "https://raw.githubusercontent.com/egekarse/gozet-sesler/v1/duru/"
     private const val SLOTS = 1024
     private const val N_FFT = 960
     private const val HOP = 240

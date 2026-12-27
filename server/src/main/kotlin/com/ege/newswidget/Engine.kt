@@ -35,7 +35,7 @@ class Told(val id: String, val first: Long, val titles: MutableSet<String>, val 
 }
 
 /** One decision: this story, to the phones that chose this frequency. */
-internal class Decision(val level: Sensitivity, val story: PushStory, val group: List<Article>, val night: Boolean, val held: Boolean, val fast: Boolean)
+internal class Decision(val level: Sensitivity?, val story: PushStory, val group: List<Article>, val night: Boolean, val held: Boolean, val fast: Boolean)
 
 /** Chooses with the app's own rules. Holds no network or cloud code, so past days can be replayed through it. */
 internal class Engine(private val region: Region, private val withFast: Boolean, val told: MutableList<Told> = mutableListOf()) {
@@ -107,10 +107,14 @@ internal class Engine(private val region: Region, private val withFast: Boolean,
 
     /** Like Breaking.alertLine: a whole headline, or a whole sentence from a feed's own summary. */
     private fun line(story: List<Article>): Pair<Article, String>? {
-        val usable = story.map { it to Breaking.cleanTitle(it.title) }.filter { Breaking.usableLine(it.second) }
+        val lines = story.map { it to Breaking.cleanTitle(it.title) }.filter { Breaking.usableLine(it.second) }
+        val (teasers, usable) = lines.partition { Digest.teaser(it.second) }
         usable.firstOrNull { Gundem.publicOutcome(it.second) }?.let { return it }
         usable.firstOrNull { AlertPriority.statesRegulation(it.second) }?.let { return it }
         usable.firstOrNull()?.let { return it }
+        // "Korkutan patlama: Valilik'ten açıklama geldi" says that something happened, not what: last resort.
+        teasers.firstOrNull()?.let { t -> return story.firstNotNullOfOrNull { a ->
+            Breaking.bestSentence(a, a.summary, 165).takeIf { it.isNotBlank() && !Digest.teaser(it) }?.let { a to it } } ?: t }
         for (a in story) Breaking.bestSentence(a, a.summary, 165).takeIf { it.isNotBlank() }?.let { return a to it }
         return null
     }

@@ -647,6 +647,24 @@
     <string name="adv_7d">Son 7 gün</string>
     <string name="adv_search">Ara</string>
     <string name="adv_remove_word">%1$s kelimesini kaldır</string>
+    <string name="adv_range_title">Tarih aralığı</string>
+    <string name="adv_pick">Seç</string>
+    <string name="adv_choose_month">Ay ve yıl seç</string>
+    <string name="adv_prev_month">Önceki ay</string>
+    <string name="adv_next_month">Sonraki ay</string>
+    <string name="adv_prev_year">Önceki yıl</string>
+    <string name="adv_next_year">Sonraki yıl</string>
+    <string name="adv_day_today">bugün</string>
+    <string name="adv_day_in_range">aralıkta</string>
+    <string name="set_cats_words">Kategoriler ve kelimeler</string>
+    <string name="set_sources_lang">Kaynaklar ve dil</string>
     <string name="adv_filters_on">Gelişmiş arama, filtreler açık</string>
     <string name="older_stories">Daha eski haberler</string>
+    <string name="time_change">Saati değiştir</string>
+    <string name="other_outlets">Diğer kaynaklar</string>
+    <string name="remove_outlet">%1$s kaynağını kaldır</string>
+    <string name="outlet_search">Kaynak ara</string>
+    <string name="mine_empty">Eklediğin kaynaklar burada durur.</string>
+    <string name="international_short">Dünya haberlerinde yabancı kaynaklar</string>
+    <string name="edit_list">Düzenle</string>
 </resources>

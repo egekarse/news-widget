@@ -1,6 +1,5 @@
 package com.ege.newswidget
 
-import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -113,7 +112,6 @@ internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSet
 
 @Composable
 private fun DigestTimes(times: List<Int>, edit: ((AppSettings) -> AppSettings) -> Unit) {
-    val context = LocalContext.current
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     times.forEach { time ->
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -138,14 +136,9 @@ private fun DigestTimes(times: List<Int>, edit: ((AppSettings) -> AppSettings) -
         Text(stringResource(R.string.add_time))
     }
     editing?.let { original ->
-        DisposableEffect(original, context) {
-            val start = if (original < 0) 9 * 60 else original
-            val picker = TimePickerDialog(context, { _, hour, minute ->
-                edit { it.withDigestTime(original, hour * 60 + minute) }
-            }, start / 60, start % 60, true)
-            picker.setOnDismissListener { editing = null }
-            picker.show()
-            onDispose { picker.setOnDismissListener(null); picker.dismiss() }
+        GoogleTime(stringResource(if (original < 0) R.string.add_time else R.string.time_change),
+            if (original < 0) 9 * 60 else original, onDismiss = { editing = null }) { picked ->
+            edit { it.withDigestTime(original, picked) }; editing = null
         }
     }
 }

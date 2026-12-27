@@ -647,6 +647,24 @@
     <string name="adv_7d">Last 7 days</string>
     <string name="adv_search">Search</string>
     <string name="adv_remove_word">Remove %1$s</string>
+    <string name="adv_range_title">Date range</string>
+    <string name="adv_pick">Pick</string>
+    <string name="adv_choose_month">Choose month and year</string>
+    <string name="adv_prev_month">Previous month</string>
+    <string name="adv_next_month">Next month</string>
+    <string name="adv_prev_year">Previous year</string>
+    <string name="adv_next_year">Next year</string>
+    <string name="adv_day_today">today</string>
+    <string name="adv_day_in_range">in the range</string>
+    <string name="set_cats_words">Categories and words</string>
+    <string name="set_sources_lang">Sources and language</string>
     <string name="adv_filters_on">Advanced search, filters on</string>
     <string name="older_stories">Older stories</string>
+    <string name="time_change">Change time</string>
+    <string name="other_outlets">Other sources</string>
+    <string name="remove_outlet">Remove %1$s</string>
+    <string name="outlet_search">Search outlets</string>
+    <string name="mine_empty">Outlets you add appear here.</string>
+    <string name="international_short">Foreign outlets in World news</string>
+    <string name="edit_list">Edit</string>
 </resources>

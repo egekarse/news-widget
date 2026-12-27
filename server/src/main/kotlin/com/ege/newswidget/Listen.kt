@@ -5,9 +5,10 @@ import java.io.File
 
 /** Runs the real loop without any cloud service, to measure it: decisions, headlines and feed behaviour go to files. */
 internal object Listen {
-    fun run(minutes: Int, everySeconds: Int, dir: File) {
+    fun run(minutes: Int, everySeconds: Int, dir: File, categories: Boolean = false) {
         dir.mkdirs()
-        val sources = Sources(Region.TURKIYE)
+        val sources = Sources(Region.TURKIYE, categories)
+        val desk = Desk(Region.TURKIYE)
         val engine = Engine(Region.TURKIYE, withFast = true)
         val seen = HashMap<String, Long>()
         val rounds = File(dir, "rounds.tsv").apply { writeText("at\tasked\tms\tcpu_ms\tbytes\tarticles\tdecisions\n") }
@@ -30,16 +31,19 @@ internal object Listen {
                 chosen.appendText("$e\n")
                 println("${Replay.time(now)} ${d.level} ${e.getString("rule")} ${d.story.outlets} | ${d.story.line}")
             }
+            // Öne çıkan, and what putting the categories' pages together costs.
+            if (!first) desk.decide(top, outlets, { emptyMap() }, engine.told, now).second.forEach { println("${Replay.time(now)} ${it.story.kind} ${it.story.outlets} | ${it.story.line}") }
+            if (categories) File(dir, "pages.tsv").writeText(sources.pages(now).entries.joinToString("\n") { (k, v) -> "$k\t${v.size}\t${v.count { now - it.time < 4 * Source.HOUR }}" })
             first = false
             rounds.appendText("$now\t$asked\t${System.currentTimeMillis() - now}\t${(cpu.processCpuTime - c0) / 1_000_000}\t${total(sources) - b0}\t${outlets.size}\t${decisions.size}\n")
             File(dir, "feeds.tsv").writeText("name\tasked\tunchanged\tstatus\tfailures\tkb\tslowest_ms\tarticles\tetag\tmodified\tnewest\terror\n" +
-                (listOf(sources.top) + sources.outlets).joinToString("\n") { s ->
+                (listOf(sources.top) + sources.outlets + sources.subjectFeeds).joinToString("\n") { s ->
                     "${s.name}\t${s.asked}\t${s.unchanged}\t${s.status}\t${s.failures}\t${s.bytes / 1024}\t${s.slowest}\t${s.articles.size}\t${s.etag.isNotEmpty()}\t${s.modified.isNotEmpty()}\t${Replay.time(s.newest)}\t${s.error}" })
             File(dir, "told.json").writeText(engine.told.joinToString("\n") { it.json().toString() })
             Thread.sleep((everySeconds * 1000L - (System.currentTimeMillis() - now)).coerceAtLeast(0))
         }
     }
 
-    private fun total(s: Sources) = s.top.bytes + s.outlets.sumOf { it.bytes }
+    private fun total(s: Sources) = s.top.bytes + (s.outlets + s.subjectFeeds).sumOf { it.bytes }
     private fun encode(a: Article) = listOf(a.title, a.link, a.source, a.time.toString(), a.summary.take(300), "", a.site).joinToString("\t") { it.replace(Regex("[\\t\\r\\n]+"), " ") }
 }

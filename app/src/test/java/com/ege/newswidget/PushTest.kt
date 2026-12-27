@@ -23,7 +23,7 @@ class PushTest {
         assertNull(story.forReader(phone.copy(breaking = false), now))
         assertNull(story.forReader(phone.copy(onboarded = false), now))
         assertNull(story.forReader(phone.copy(breakingRegions = listOf(Region.SPAIN)), now))
-        assertNull(story.forReader(phone, now + PushStory.FRESH))
+        assertNull(story.forReader(phone, now + PushKind.BREAKING.fresh))
         assertNull(story.forReader(phone.copy(alertsFrom = now), now))
     }
 
@@ -44,12 +44,60 @@ class PushTest {
     }
 
     @Test fun `topics follow the settings and tell nothing else`() {
-        assertEquals(setOf("son-dakika_TURKIYE_NORMAL"), pushTopics(phone, true))
-        assertEquals(setOf("son-dakika_TURKIYE_HIGH", "gece-acik"), pushTopics(phone.copy(sensitivity = Sensitivity.HIGH, quietNights = false), true))
-        assertEquals(emptySet<String>(), pushTopics(phone, false))
-        assertEquals(emptySet<String>(), pushTopics(phone.copy(breaking = false), true))
-        assertEquals(emptySet<String>(), pushTopics(phone.copy(breakingRegions = listOf(Region.SPAIN), quietNights = false), true))
+        assertEquals(setOf("son-dakika_TURKIYE_NORMAL"), pushTopics(phone, true, false))
+        assertEquals(setOf("son-dakika_TURKIYE_HIGH", "gece-acik"), pushTopics(phone.copy(sensitivity = Sensitivity.HIGH, quietNights = false), true, false))
+        assertEquals(emptySet<String>(), pushTopics(phone, false, false))
+        assertEquals(emptySet<String>(), pushTopics(phone.copy(breaking = false), true, false))
+        assertEquals(emptySet<String>(), pushTopics(phone.copy(breakingRegions = listOf(Region.SPAIN), quietNights = false), true, false))
         val words = phone.copy(alertWords = listOf("gizli"), mutedWords = listOf("özel"), muted = listOf("NTV"))
-        assertEquals(pushTopics(phone, true), pushTopics(words, true))
+        assertEquals(pushTopics(phone, true, false), pushTopics(words, true, false))
+    }
+
+    // Öne çıkan, chosen by the server at 14:00.
+    private val two = java.util.Calendar.getInstance().apply { set(2026, 11, 28, 14, 0, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
+    private val hour = 3_600_000L
+    private val big = PushStory("h-1", Region.TURKIYE, "general", two, 6, false, "Muradiye afet bölgesi ilan edildi", listOf(
+        "Muradiye afet bölgesi ilan edildi" to "NTV", "Depremin vurduğu Muradiye afet bölgesi ilan edildi" to "Sabah",
+        "Van Muradiye afet bölgesi oldu" to "Karar", "Muradiye'ye afet bölgesi kararı" to "DHA")
+        .map { (t, s) -> Article(t, "https://$s.example/2", s, two - hour) }, PushKind.HIGHLIGHT, fresh = 6)
+
+    @Test fun `an öne çıkan story passes once and keeps its kind on the way`() {
+        val e = big.asHighlight(phone, two + 60_000)!!
+        assertEquals("Muradiye afet bölgesi ilan edildi", e.line); assertEquals(4, e.related.size)
+        assertEquals(big, PushStory.parse(big.data()))
+        val told = phone.copy(digestSeen = e.related.flatMap(Breaking::alertKeys))
+        assertNull(big.asHighlight(told, two + 60_000))
+        // Said before in other words, by Son dakika or by the digest.
+        assertNull(big.asHighlight(phone.copy(notified = listOf(Breaking.norm("Van'ın Muradiye ilçesi afet bölgesi ilan edildi"))), two + 60_000))
+    }
+
+    @Test fun `öne çıkan keeps to this phone's own limits and choices`() {
+        assertNull(big.asHighlight(phone.copy(highlights = false), two))
+        assertNull(big.asHighlight(phone.copy(mutedWords = listOf("muradiye")), two))
+        assertNull(big.asHighlight(phone.copy(muted = listOf("NTV")), two))
+        assertNull("too few outlets left", big.asHighlight(phone.copy(muted = listOf("Sabah", "Karar")), two))
+        assertNotNull(big.asHighlight(phone.copy(muted = listOf("Sabah")), two))
+        assertNull("too old", big.asHighlight(phone, two + 61 * 60_000))
+        assertNull("one went out an hour ago", big.asHighlight(phone.copy(highlightTimes = listOf(two - hour)), two))
+        assertNotNull(big.asHighlight(phone.copy(highlightTimes = listOf(two - 2 * hour)), two))
+        assertNull("a breaking alert just now", big.asHighlight(phone.copy(alertTimes = listOf(two + 60_000)), two + 5 * 60_000))
+        // The fourth of a day needs six outlets in the last hours, the eighth outlet opens a full day.
+        val four = phone.copy(highlightTimes = listOf(two - 5 * hour, two - 4 * hour, two - 2 * hour))
+        assertNotNull(big.asHighlight(four, two)); assertNull(big.copy(fresh = 5).asHighlight(four, two))
+        val full = phone.copy(highlightTimes = List(5) { two - 5 * hour + it * hour * 4 / 5 })
+        assertNull(big.asHighlight(full, two)); assertNotNull(big.copy(fresh = 8).asHighlight(full, two))
+        // It was chosen before ten at night but came after.
+        val late = big.copy(sentAt = two + 8 * hour - 60_000, articles = big.articles.map { it.copy(time = two + 7 * hour) })
+        assertNull(late.asHighlight(phone, two + 8 * hour + 60_000))
+    }
+
+    @Test fun `each kind has its own topic`() {
+        assertEquals(setOf("son-dakika_TURKIYE_NORMAL", "one-cikan_TURKIYE"), pushTopics(phone, true, true))
+        assertEquals(setOf("one-cikan_TURKIYE"), pushTopics(phone.copy(breaking = false, quietNights = false), true, true))
+        assertEquals(emptySet<String>(), pushTopics(phone.copy(breaking = false, highlights = false), true, true))
+        assertEquals("kategori_TURKIYE_s.gaming", PushStory.subject(Region.TURKIYE, "s:gaming"))
+        // FCM's own limit on a topic's name.
+        for (t in PRESET_TOPICS) assertTrue(Regex("[a-zA-Z0-9-_.~%]{1,900}").matches(PushStory.subject(Region.TURKIYE, t.id)))
+        assertNull("an unknown kind is left alone", PushStory.parse(big.data() + ("k" to "x")))
     }
 }

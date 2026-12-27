@@ -15,9 +15,11 @@ dependencies {
 val app = file("../app/src/main/java/com/ege/newswidget")
 val shared = layout.buildDirectory.dir("shared/com/ege/newswidget")
 val syncRules by tasks.registering {
-    val whole = listOf("AlertPriority.kt", "Gundem.kt", "Classify.kt", "Publishers.kt", "PublisherSelection.kt", "PushStory.kt", "TurkishCase.kt")
+    val whole = listOf("AlertPriority.kt", "Gundem.kt", "Classify.kt", "Publishers.kt", "PublisherSelection.kt", "PushStory.kt", "TurkishCase.kt", "TopicFilter.kt")
+    // Whole files without their phone-only blocks and Android imports.
+    val trimmed = listOf("Breaking.kt", "Digest.kt", "Highlights.kt")
     val blocks = listOf("Model.kt", "AppPrefs.kt", "Outlet.kt")
-    inputs.files((whole + blocks + "Breaking.kt" + "AiSummary.kt").map { File(app, it) })
+    inputs.files((whole + blocks + trimmed + "AiSummary.kt" + "Feeds.kt").map { File(app, it) })
     outputs.dir(shared)
     val from = app
     val to = shared.get().asFile
@@ -37,16 +39,20 @@ val syncRules by tasks.registering {
         for (name in whole) File(to, name).writeText(File(from, name).readText())
         for (name in blocks) File(to, name).writeText("package com.ege.newswidget\n\nimport java.net.URI\n\n" + marked(name))
         File(to, "AiSummary.kt").writeText("package com.ege.newswidget\n\nimport java.security.MessageDigest\n\nobject AiSummary {\n" + marked("AiSummary.kt") + "}\n")
-        val breaking = StringBuilder()
-        var skip = false
-        for (line in File(from, "Breaking.kt").readLines()) when {
-            line.trim().startsWith("// phone-only") -> { check(!skip); skip = true }
-            line.trim() == "// end phone-only" -> { check(skip); skip = false }
-            skip || line.startsWith("import android") || line.startsWith("import kotlinx") -> {}
-            else -> breaking.appendLine(line)
+        File(to, "Feeds.kt").writeText("package com.ege.newswidget\n\nimport java.net.URLEncoder\n\nobject Feeds {\n" +
+            marked("Feeds.kt").replace("private fun googleUrl", "internal fun googleUrl") + "}\n")
+        for (name in trimmed) {
+            val out = StringBuilder()
+            var skip = false
+            for (line in File(from, name).readLines()) when {
+                line.trim().startsWith("// phone-only") -> { check(!skip) { "$name: nested block" }; skip = true }
+                line.trim() == "// end phone-only" -> { check(skip) { "$name: stray end" }; skip = false }
+                skip || line.startsWith("import android") || line.startsWith("import kotlinx") -> {}
+                else -> out.appendLine(line)
+            }
+            check(!skip) { "$name: open phone-only block" }
+            File(to, name).writeText(out.toString())
         }
-        check(!skip) { "Breaking.kt: open phone-only block" }
-        File(to, "Breaking.kt").writeText(breaking.toString())
         // Labels the shared enums point at. The server never shows them.
         val names = to.listFiles()!!.flatMap { f -> Regex("""R\.string\.(\w+)""").findAll(f.readText()).map { it.groupValues[1] } }.toSortedSet()
         File(to, "R.kt").writeText("package com.ege.newswidget\n\nobject R { object string {\n" + names.joinToString("") { "    const val $it = 0\n" } + "} }\n")

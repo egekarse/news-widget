@@ -25,7 +25,7 @@ internal object ServerPush {
     suspend fun sync(context: Context, s: AppSettings) = lock.withLock {
         // Firebase starts only after the notice and terms are accepted.
         if (!Decisions.current(context)) return@withLock
-        val wanted = pushTopics(s, channelAllowed(context, "breaking"))
+        val wanted = pushTopics(s, channelAllowed(context, "breaking"), channelAllowed(context, Highlights.CHANNEL))
         val prefs = prefs(context)
         val joined = prefs.getStringSet("topics", emptySet()).orEmpty().toSet()
         val recent = System.currentTimeMillis() - prefs.getLong("at", 0L) in 0 until WEEK

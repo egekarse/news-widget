@@ -11,10 +11,10 @@ import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 
 /** One feed: what it last said, and when it may be asked again. */
-class Source(val name: String, val url: String, val scope: String? = null) {
+class Source(val name: String, val url: String, val scope: String? = null, /** A category page's feed is asked this often. */ val every: Long = 0L) {
     val google = url.startsWith("https://news.google.com/")
     /** Google's searches for one outlet lag behind and would be many requests to one host. */
-    private val base = if (!google) MINUTE else if (scope == null) 2 * MINUTE else 5 * MINUTE
+    private val base = if (every > 0) every else if (!google) MINUTE else if (scope == null) 2 * MINUTE else 5 * MINUTE
     @Volatile var etag = ""
     @Volatile var modified = ""
     @Volatile var hash = 0
@@ -51,11 +51,28 @@ class Source(val name: String, val url: String, val scope: String? = null) {
     }
 }
 
-class Sources(val top: Source, val outlets: List<Source>, private val deadline: Long = 9_000) {
-    constructor(region: Region) : this(
+class Sources(val top: Source, val outlets: List<Source>, private val deadline: Long = 9_000,
+              /** Each category's own Google feed, then its trade outlets, as the app's pages read them. */
+              private val subjects: Map<String, List<Source>> = emptyMap()) {
+    constructor(region: Region, categories: Boolean = false) : this(
         Source("Google", "https://news.google.com/rss?hl=${region.hl}&gl=${region.gl}&ceid=${region.ceid}"),
         PUBLISHERS.getValue(region).map { Source(it.name, it.url, it.siteScope()) },
+        subjects = if (categories) subjects(region) else emptyMap(),
     )
+    val subjectFeeds = subjects.values.flatten().distinct()
+    private var spread = false
+
+    /** A category's page: the same filters and mix as the app's Feeds.sector. */
+    fun page(topic: String, now: Long): List<Article> {
+        val feeds = subjects[topic].orEmpty()
+        val lists = feeds.mapIndexed { i, s ->
+            val google = i == 0
+            s.articles.filter { localHeadline(topic, it) && TopicFilter.fits(topic, it, if (google) it.source else s.name, search = google) }
+                .filter { google || it.time > now - 72 * Source.HOUR }.let { if (google) it else it.take(6) }
+        }
+        return (0 until (lists.maxOfOrNull { it.size } ?: 0)).flatMap { i -> lists.mapNotNull { it.getOrNull(i) } }.distinctBy { it.link }
+    }
+    fun pages(now: Long) = subjects.keys.associateWith { page(it, now) }
 
     private val executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()
     private val http = HttpClient.newBuilder().executor(executor).followRedirects(HttpClient.Redirect.NORMAL)
@@ -64,15 +81,20 @@ class Sources(val top: Source, val outlets: List<Source>, private val deadline: 
     /** The feeds that gave no answer, or no usable one, in the last round. */
     var failed = emptyList<Source>()
         private set
+    var subjectsFailed = 0
+        private set
 
     /** Asks every feed that is due, all at once. A slow one keeps its last answer; the check never waits for it. */
     fun refresh(now: Long): Int {
-        val due = (listOf(top) + outlets).filter { it.due(now) }
-        val jobs = due.map { s -> CompletableFuture.runAsync({ load(s, now) }, executor).orTimeout(deadline, TimeUnit.MILLISECONDS) }
+        // The categories' many feeds take turns instead of all coming due in the same minute.
+        if (!spread) { spread = true; subjectFeeds.forEachIndexed { i, s -> s.next = now + i * SUBJECT_EVERY / subjectFeeds.size } }
+        val due = (listOf(top) + outlets + subjectFeeds).filter { it.due(now) }
+        val jobs = due.map { s -> CompletableFuture.runAsync({ load(s, now) }, executor).orTimeout(if (s.every > 0) SUBJECT_WAIT else deadline, TimeUnit.MILLISECONDS) }
         due.zip(jobs).forEach { (s, job) ->
             try { job.join() } catch (e: Exception) { s.error = (e.cause ?: e).toString().take(200); s.failed(now, 0, 0) }
         }
-        failed = due.filter { it.failures > 0 }
+        failed = due.filter { it.failures > 0 && it.every == 0L }
+        subjectsFailed = due.count { it.failures > 0 && it.every > 0 }
         return due.size
     }
 
@@ -101,7 +123,7 @@ class Sources(val top: Source, val outlets: List<Source>, private val deadline: 
                     val list = Rss.parse(text(raw, r.headers().firstValue("content-type").orElse("")), s.google, if (s.google) 100 else 60)
                     check(list.isNotEmpty()) { "empty feed" }
                     s.articles = Rss.corrected(list, now).filter { s.scope == null || it.fromSite(s.scope) }
-                        .map { if (s === top) it else it.copy(source = s.name) }
+                        .map { if (s === top || s.name.startsWith("Google ")) it else it.copy(source = s.name) }
                         .filter { it.time in (now - 72 * Source.HOUR)..(now + 15 * Source.MINUTE) }.take(if (s === top) 100 else 50)
                     s.hash = hash
                     s.newest = s.articles.maxOfOrNull { it.time } ?: 0L
@@ -111,6 +133,20 @@ class Sources(val top: Source, val outlets: List<Source>, private val deadline: 
                 s.succeeded(now, wait)
             }
             else -> s.failed(now, r.statusCode(), (r.headers().firstValue("retry-after").orElse("").toLongOrNull() ?: 0L) * 1000)
+        }
+    }
+
+    companion object {
+        const val SUBJECT_EVERY = 15 * Source.MINUTE
+        /** The check waits, and is billed, until the slowest answer; a category's outlet gets another try in the next turn. */
+        private const val SUBJECT_WAIT = 4_000L
+
+        private fun subjects(region: Region): Map<String, List<Source>> {
+            val known = HashMap<String, Source>() // An outlet in two categories is asked once.
+            return PRESET_TOPICS.filter { it.section != null || it.queries != null }.associate { t ->
+                t.id to (listOf(Source("Google ${t.id}", Feeds.googleUrl(region, t), every = SUBJECT_EVERY)) +
+                    TRADE_FEEDS[t.id].orEmpty().map { p -> known.getOrPut(p.url) { Source(p.name, p.url, p.siteScope(), SUBJECT_EVERY) } })
+            }
         }
     }
 

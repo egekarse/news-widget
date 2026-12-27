@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   check:
-    if: contains(github.event.head_commit.message, '[feeds]') || contains(github.event.head_commit.message, '[probe]')
+    if: contains(github.event.head_commit.message, '[feeds]') || contains(github.event.head_commit.message, '[probe]') || contains(github.event.head_commit.message, '[imgprobe]') || contains(github.event.head_commit.message, '[topics]') || contains(github.event.head_commit.message, '[addprobe]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -16,6 +16,12 @@ jobs:
         if: contains(github.event.head_commit.message, '[feeds]')
       - run: python3 scripts/probe-google.py
         if: contains(github.event.head_commit.message, '[probe]')
+      - run: python3 scripts/probe-images.py
+        if: contains(github.event.head_commit.message, '[imgprobe]')
+      - run: python3 scripts/probe-topics.py && cat feeds/topics.txt
+        if: contains(github.event.head_commit.message, '[topics]')
+      - run: python3 scripts/probe-add.py
+        if: contains(github.event.head_commit.message, '[addprobe]')
       - name: Keep the results
         if: always()
         run: |

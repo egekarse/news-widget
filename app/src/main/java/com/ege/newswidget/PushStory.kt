@@ -1,7 +1,12 @@
 package com.ege.newswidget
 
+/** What a server message is: Son dakika, Öne çıkan, or a big story of a category the person chose. */
+internal enum class PushKind(val code: String, /** How long it may still be shown after it was chosen. */ val fresh: Long) {
+    BREAKING("b", 30 * 60_000L), HIGHLIGHT("h", 60 * 60_000L), CATEGORY("c", 60 * 60_000L)
+}
+
 /**
- * One breaking story as the server sends it to a topic. The server and the app compile this same file,
+ * One story as the server sends it to a topic. The server and the app compile this same file,
  * so both sides always agree on the format. FCM allows 2048 bytes for a topic message, keys included.
  */
 internal data class PushStory(
@@ -13,10 +18,15 @@ internal data class PushStory(
     val line: String,
     /** The headline the line comes from is first. */
     val articles: List<Article>,
+    val kind: PushKind = PushKind.BREAKING,
+    /** Outlets in the last hours, which Öne çıkan's limits ask for; the message has room for only a few of them. */
+    val fresh: Int = 0,
+    /** The category's id, for a category's story. */
+    val subject: String = "",
 ) {
     fun data(): Map<String, String> {
         fun with(items: List<Article>) = linkedMapOf(
-            "v" to "1", "id" to id, "r" to region.name, "c" to category, "t" to sentAt.toString(),
+            "v" to "1", "k" to kind.code, "h" to fresh.toString(), "s" to subject, "id" to id, "r" to region.name, "c" to category, "t" to sentAt.toString(),
             "n" to outlets.toString(), "f" to if (front) "1" else "0", "l" to field(line),
             "a" to items.joinToString("\n") { "${field(it.title)}\t${field(it.link)}\t${field(it.source)}\t${it.time / 1000}" },
         )
@@ -28,13 +38,15 @@ internal data class PushStory(
 
     companion object {
         const val LIMIT = 1950
-        const val FRESH = 30 * 60_000L
 
         fun size(data: Map<String, String>) = data.entries.sumOf { it.key.toByteArray().size + it.value.toByteArray().size }
         private fun field(s: String) = s.replace(Regex("[\\r\\n\\t]+"), " ").trim()
 
-        /** Topics carry the country and frequency only. Words, muted outlets and categories never leave the phone. */
+        /** Topics carry the country, the frequency and the chosen categories. Words and muted outlets never leave the phone. */
         fun topic(region: Region, level: Sensitivity) = "son-dakika_${region.name}_${level.name}"
+        fun highlights(region: Region) = "one-cikan_${region.name}"
+        /** Only the app's own categories: a topic the person typed is their own words and stays on the phone. */
+        fun subject(region: Region, id: String) = "kategori_${region.name}_${id.replace(':', '.')}"
         /** Phones whose owner switched the quiet nights off. Night alerts go only to them. */
         const val NIGHT = "gece-acik"
 
@@ -50,8 +62,11 @@ internal data class PushStory(
             }
             val line = data["l"].orEmpty()
             if (articles.isEmpty() || line.isBlank()) return null
+            // A kind this version doesn't know is left alone.
+            val kind = PushKind.entries.find { it.code == data["k"] } ?: return null
             return PushStory(data["id"].orEmpty().ifBlank { return null }, region, data["c"].orEmpty(),
-                data["t"]?.toLongOrNull() ?: return null, data["n"]?.toIntOrNull() ?: articles.size, data["f"] == "1", line, articles)
+                data["t"]?.toLongOrNull() ?: return null, data["n"]?.toIntOrNull() ?: articles.size, data["f"] == "1", line, articles,
+                kind, data["h"]?.toIntOrNull() ?: 0, data["s"].orEmpty())
         }
 
         private val money = Regex("asgari ücret|maaş|enflasyon|faiz|vergi|borsa|dolar|euro|döviz|altın|akaryakıt|benzin|motorin|zam\\b|tcmb|merkez bankası")

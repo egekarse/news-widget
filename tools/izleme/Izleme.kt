@@ -1,0 +1,90 @@
+package com.ege.newswidget
+
+import java.io.File
+import java.time.LocalDate
+
+/**
+ * The news watch's commands (docs/HABER-IZLEME.md). <veri> is the folder with kayit/ and rapor/.
+ *   topla <veri>                  read the feeds once, add them to the store and rewrite today's report
+ *   rapor <veri> [gün] [saat]     write a day's report again, as of an hour if given
+ *   oynat <veri> [gün]            print every notification the rules would send over the stored days (or one)
+ *   olay <veri> <gün> <kelime>    print a story's headlines, for a test case, and why it went out or not
+ *   aktar <veri> <klasör>         add saved feeds of the replay-data branch to the store
+ */
+/** A story the rules must send ("gitmeli") or leave out ("gitmemeli"): tools/izleme/beklenen.tsv. */
+private class Case(val day: LocalDate, val words: List<String>, val send: Boolean, val note: String)
+private fun cases(): List<Case> = File(System.getenv("BEKLENEN") ?: "tools/izleme/beklenen.tsv").takeIf { it.exists() }?.readLines().orEmpty()
+    .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+    .map { Case(LocalDate.parse(it[0]), lower(it[1]).split(' '), it[2] == "gitmeli", it.getOrElse(3) { "" }) }
+private fun lower(s: String) = s.lowercase(java.util.Locale.forLanguageTag("tr"))
+
+fun main(args: Array<String>) {
+    val data = File(args[1])
+    val dir = File(data, "kayit")
+    val now = System.currentTimeMillis()
+    val today = dayOf(now)
+    val version = System.getenv("KURAL_SURUMU").orEmpty()
+    fun day(i: Int) = args.getOrNull(i)?.let(LocalDate::parse) ?: today
+    fun load(day: LocalDate) = Store(dir).read(day.minusDays(4), day)
+    fun report(store: Store, day: LocalDate, until: Long) {
+        val text = Rapor(store, day, until, version, System.getenv("KURAL_UYARISI").orEmpty()).text()
+        File(data, "rapor").mkdirs()
+        File(data, "rapor/$day.md").writeText(text)
+        println(text)
+    }
+    when (args[0]) {
+        "topla" -> {
+            val store = load(today)
+            val before = store.rows.size
+            val round = collect(store, now)
+            store.write(today.minusDays(3), cases = cases().mapTo(HashSet()) { it.day })
+            println("${hhmm(now)}: Google ${round.top.size}, yeni ${store.rows.size - before}. " +
+                round.feeds.filter { it.error.isNotEmpty() }.joinToString(prefix = "Okunamayan: ") { "${it.name} (${it.error})" })
+            check(round.feeds.any { it.count > 0 }) { "Hiçbir kaynaktan haber alınamadı" }
+            // The headlines are safe by now; a fault in the report must not lose them.
+            runCatching { report(store, today, now) }.onFailure { println("::warning::Rapor yazılamadı: $it"); it.printStackTrace() }
+        }
+        "rapor" -> { val d = day(2); report(load(d), d, args.getOrNull(3)?.let { h -> d.atTime(h.take(2).toInt(), h.takeLast(2).toInt()).atZone(ISTANBUL).toInstant().toEpochMilli() } ?: minOf(now, d.plusDays(1).start() - 1)) }
+        "oynat" -> {
+            val days = dir.listFiles().orEmpty().mapNotNull { runCatching { LocalDate.parse(it.name.take(10)) }.getOrNull() }.distinct().sorted()
+            for (d in args.getOrNull(2)?.let { listOf(LocalDate.parse(it)) } ?: days) {
+                val end = minOf(d.plusDays(1).start() - 1, Store(dir).read(d, d).rounds.maxOfOrNull { it.at } ?: continue)
+                val r = Rapor(load(d), d, end)
+                for (s in r.sent) println("$d ${hhmm(s.at)}\t${s.kind.tr}\t${s.line}")
+                for (c in cases().filter { it.day == d }) {
+                    fun about(links: Set<String>) = links.any { l -> r.titles[l]?.let { t -> c.words.all(t::contains) } == true }
+                    val known = r.events.any { about(it.links) }
+                    val went = r.sent.firstOrNull { it.kind != Kind.DIGEST && about(it.links) }
+                    println("$d BEKLENEN ${if (!known) "haber bulunamadı" else if ((went != null) == c.send) "tamam" else "OLMADI"}: ${c.words.joinToString(" ")} ${if (c.send) "gitmeli" else "gitmemeli"}" +
+                        (went?.let { ", ${hhmm(it.at)} ${it.kind.tr}: ${it.line}" } ?: ", gitmedi"))
+                }
+            }
+        }
+        "olay" -> { // For reading, and for a unit test's headlines.
+            val d = day(2); val store = load(d); val end = minOf(now, d.plusDays(1).start() - 1)
+            val view = View(store); val phone = Phone(view, d.start() - 24 * SAAT).run(end); val why = Why(view, phone)
+            val word = args[3].lowercase(java.util.Locale.forLanguageTag("tr"))
+            for (e in Kontrol.events(store, d.start() - 12 * SAAT, end).filter { e -> e.rows.any { word in it.a.title.lowercase(java.util.Locale.forLanguageTag("tr")) } }.sortedByDescending { it.outlets }.take(4)) {
+                println("== ${e.title} | ${e.outlets} yayın, 3 saatte ${e.burst}, Google ${e.place}")
+                e.rows.sortedBy(Event::at).forEach { println("${hhmm(Event.at(it))}\t${it.a.source}\t${it.a.title}\t${it.a.link}") }
+                println("son dakika: ${why.breaking(e.links, e.first, minOf(end, e.first + 10 * SAAT))}")
+                println("öne çıkan: ${why.highlight(e.links, e.first, minOf(end, e.first + 10 * SAAT))}")
+                phone.sent.filter { s -> s.links.any { it in e.links } }.forEach { println("gitti: ${hhmm(it.at)} ${it.kind.tr}: ${it.line}") }
+            }
+        }
+        "aktar" -> {
+            val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm").apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+            for (f in File(args[2]).listFiles { x -> x.name.endsWith("-top.tsv") }!!.sorted()) {
+                val at = stamp.parse(f.name.removeSuffix("-top.tsv")).time
+                val store = Store(dir).read(dayOf(at).minusDays(4), dayOf(at))
+                fun read(x: File) = decode(x.readText()).map { it.copy(link = short(it.link), image = "", summary = if (it.summary.isBlank()) "" else "·") }
+                val top = read(f); val outlets = read(File(f.path.replace("-top", "-outlets")))
+                store.add(Round(at, top.map { it.link }, outlets.groupBy { it.source }.map { (n, l) -> FeedState(n, l.size, l.maxOf { it.time }, "") }), (top + outlets).distinctBy { it.link })
+                store.write(dayOf(at).minusDays(4), keep = 400)
+                println("${f.name}: ${store.rows.size}")
+            }
+        }
+        else -> error("unknown command ${args[0]}")
+    }
+    System.exit(0)
+}

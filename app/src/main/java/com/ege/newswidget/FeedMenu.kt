@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.min
 @Composable
 internal fun FeedStrip(
     unread: Boolean, onMenu: () -> Unit, onLogo: () -> Unit, onBell: () -> Unit, menuModifier: Modifier = Modifier,
-    sort: @Composable () -> Unit = {},
+    sort: @Composable () -> Unit = {}, collapsed: Boolean = false, title: String = "",
 ) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
@@ -67,8 +67,18 @@ internal fun FeedStrip(
                 Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu), Modifier.size(24.dp), tint = colors.onSurface)
             }
             val top = stringResource(R.string.back_to_top)
-            GozetLogo(false, Modifier.align(Alignment.CenterStart).padding(start = 46.dp)
+            // Scrolled down, "özet" closes into the G, which keeps its place (Ege, Dec 24; OLCULER.md, Şerit).
+            GozetLogo(collapsed, Modifier.align(Alignment.CenterStart).padding(start = 46.dp)
                 .clickable(onClickLabel = top, role = Role.Button, onClick = onLogo))
+            // Scrolled, the category's name stands beside the G and ends cleanly before the icons (Ege, Dec 27;
+            // davranis.md, 27). At the list's start the name row under the strip shows it, so the strip stays as it was.
+            val wide = LocalGozetType.current.wide
+            androidx.compose.animation.AnimatedVisibility(collapsed && title.isNotBlank(),
+                Modifier.align(Alignment.CenterStart).padding(start = 46.dp + LogoSize.g(wide) + 10.dp, end = 96.dp),
+                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))) {
+                Text(title, style = LocalGozetType.current.feedName, color = colors.onSurface, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+            }
             // Sorting (centre 71 from the right) and the bell (centre 27), 44 × 48 touch areas side by side.
             Box(Modifier.align(Alignment.CenterEnd).padding(end = 49.dp).size(44.dp, 48.dp), contentAlignment = Alignment.Center) { sort() }
             Box(Modifier.align(Alignment.CenterEnd).padding(end = 5.dp).size(44.dp, 48.dp), contentAlignment = Alignment.Center) {

@@ -16,6 +16,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Voices download without a sign-in and match their checksums
+        run: |
+          mkdir -p /tmp/v && cd /tmp/v
+          curl -fsSL https://raw.githubusercontent.com/egekarse/gozet-sesler/v1/SHA256SUMS -o SHA256SUMS
+          for f in $(awk '{print $2}' SHA256SUMS); do mkdir -p "$(dirname $f)"; curl -fsSL "https://raw.githubusercontent.com/egekarse/gozet-sesler/v1/$f" -o "$f"; done
+          sha256sum -c SHA256SUMS
+          grep -ho '"[0-9a-f]\{64\}"' $GITHUB_WORKSPACE/app/src/main/java/com/ege/newswidget/EmaVoice.kt $GITHUB_WORKSPACE/app/src/main/java/com/ege/newswidget/YazgiFiles.kt | tr -d '"' | while read h; do grep -q "^$h " SHA256SUMS || { echo "app sum $h not in gozet-sesler"; exit 1; }; done
+          du -sh /tmp/v
       - run: ./gradlew testDebugUnitTest || { grep -h -A4 '<failure' app/build/test-results/testDebugUnitTest/*.xml | head -40; exit 1; }
       - uses: actions/setup-node@v4
         with:
@@ -53,24 +61,35 @@ jobs:
           cp $last /tmp/rd/replay/$next-top.tsv
           { cat /tmp/rd/replay/$stamp-outlets.tsv; echo; cat /tmp/raw-read.tsv; } | awk -F'\t' 'NF>=4 && !seen[$2]++' > /tmp/rd/replay/$next-outlets.tsv
           echo "replay $next: $(wc -l < /tmp/rd/replay/$next-outlets.tsv) outlet items"
+      - name: 1023 (build-215), as on Ege's phone
+        run: |
+          git fetch -q --tags origin
+          git checkout build-215 -- app/src/main
+          ls app/src/test/java/com/ege/newswidget/*.kt | grep -v -e AlertDayReplayTest -e BreakingWhyTest | xargs rm
+          REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/day1023.txt ./gradlew testDebugUnitTest --tests "*AlertDayReplay*" -q --rerun-tasks || true
+          REPLAY_BREAK=antalya@1500-1720 REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/why1023.txt ./gradlew testDebugUnitTest --tests "*BreakingWhy*" -q --rerun-tasks || true
+          echo "===== 1023 DAY"; cat /tmp/day1023.txt || true; echo "===== 1023 WHY"; cat /tmp/why1023.txt || true
+          git checkout HEAD -- app/src/main app/src/test
+      - name: Main day
+        run: |
+          git checkout origin/main -- app/src/main
+          ls app/src/test/java/com/ege/newswidget/*.kt | grep -v AlertDayReplayTest | xargs rm
+          REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/daymain.txt ./gradlew testDebugUnitTest --tests "*AlertDayReplay*" -q --rerun-tasks || true
+          echo "===== MAIN DAY"; cat /tmp/daymain.txt || true
+          git checkout HEAD -- app/src/main app/src/test
       - name: Main
         run: |
           git checkout origin/main -- app/src/main
           ls app/src/test/java/com/ege/newswidget/*.kt | grep -v DigestReplayTest | xargs rm
           REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/old.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
           git checkout HEAD -- app/src/main app/src/test
-      - name: Bundle 1018
-        run: |
-          git checkout 1290efb -- app/src/main
-          ls app/src/test/java/com/ege/newswidget/*.kt | grep -v DigestReplayTest | xargs rm
-          REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/b1018.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
-          git checkout HEAD -- app/src/main app/src/test
-          echo "===== 1018"; cat /tmp/b1018.txt
       - name: This branch
         run: |
           REPLAY_WHY="msb@1205" REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/new.txt ./gradlew testDebugUnitTest --tests "*DigestReplay*" -q --rerun-tasks
           REPLAY_TOPIC=kaan REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/balance.txt ./gradlew testDebugUnitTest --tests "*DigestBalance*" -q --rerun-tasks
           echo "===== BALANCE"; cat /tmp/balance.txt
-          REPLAY_BREAK=bddk@2140-2230 REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/why.txt ./gradlew testDebugUnitTest --tests "*BreakingWhy*" -q --rerun-tasks || true
+          REPLAY_BREAK=antalya@1500-1720 REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/why.txt ./gradlew testDebugUnitTest --tests "*BreakingWhy*" -q --rerun-tasks || true
           echo "===== WHY"; cat /tmp/why.txt || true
+          REPLAY_VARIANTS=3,5big,5bigsix REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/day.txt ./gradlew testDebugUnitTest --tests "*AlertDayReplay*" -q --rerun-tasks || true
+          echo "===== BRANCH DAY"; cat /tmp/day.txt || true
       - run: echo "===== MAIN"; cat /tmp/old.txt; echo "===== BRANCH"; cat /tmp/new.txt
