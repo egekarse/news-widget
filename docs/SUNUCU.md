@@ -141,6 +141,10 @@ Aynı koşullarda 40 dakika, gerçek akışlarla ölçüldü. Kategoriler 23 say
 
 Ücretli tek kalem yine giden veri. Kategoriler 30 dakikada bir okunursa toplam yaklaşık 0,30 dolar olur. Tamamen ücretsiz kalmak için kontrolü 3 dakikaya indirmek gerekir, o da Son dakika'yı geciktirir. FCM mesajları kaç kategori ve kaç kişi olursa olsun ücretsizdir. Seçim kuralının işlemci payı ölçüme dahil değil, ama sayfaların kurulması dahil.
 
+**Bu bir üst sınırdır.** 27 Aralık gecesi `kural/ege-27aralik` dalına konan kural (`TopicAlerts`, Ege'nin onayını bekliyor) her kategorinin yalnızca kendi Google akışını ve zaten okunan ulusal yayınları kullanıyor. Onunla 249 yerine 23 akış yeter ve aylık tutar yaklaşık 0,20 dolarda kalır (hesap, ölçülmedi).
+
+O kural onaylanıp ana dala girince yapılacaklar: `TopicAlerts.kt` ortak dosyalara eklenir; sunucu her kategori için `pick` çağırır, `kategori_…` grubuna yollar; telefon kendi `due` ve kategori başına sınırıyla (günde 4, üç ya da daha çok konu seçende her birinden 1) eler ve `topicAlerts` geçmişine yazar; `pushTopics` seçilen kategorileri ekler; `Sources` yalnızca Google akışlarını okur; yeni Öne çıkan kuralları (90 dakika ara, spor yok) dosya paylaşıldığı için kendiliğinden gelir, paket yeniden oluşturulur.
+
 ## Seçim denemesi (24 Aralık)
 
 Kaynakların verdiği yayın saatleriyle günün haberleri dakika dakika yeniden oynatıldı. Çoğu akış yalnızca o sabaha kadar geri gidiyor, bu yüzden sonuç bir sabahı gösterir, birkaç günü değil.
