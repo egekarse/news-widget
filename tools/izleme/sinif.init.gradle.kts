@@ -2,7 +2,7 @@
 // rules with plain java, without Gradle. Used by .github/workflows/haber-izleme.yml:  ./gradlew -I tools/izleme/sinif.init.gradle.kts :app:izlemeSinif
 allprojects {
     if (path == ":app") tasks.register("izlemeSinif") {
-        dependsOn("compileDebugUnitTestKotlin")
+        dependsOn(provider { (project.tasks.getByName("testDebugUnitTest") as Test).classpath })
         doLast {
             val out = rootProject.file("izleme-sinif").apply { deleteRecursively(); mkdirs() }
             val classpath = (project.tasks.getByName("testDebugUnitTest") as Test).classpath
