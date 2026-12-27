@@ -661,4 +661,6 @@
     <string name="adv_filters_on">Advanced search, filters on</string>
     <string name="older_stories">Older stories</string>
     <string name="time_change">Change time</string>
+    <string name="other_outlets">Other sources</string>
+    <string name="remove_outlet">Remove %1$s</string>
 </resources>
