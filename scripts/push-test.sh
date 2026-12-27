@@ -17,11 +17,12 @@ adb logcat -d | grep -iE "ServerPush|FirebaseMessaging|FATAL" | tail -20
 
 push() { # id, line, then "title|source" rows
   python3 - "$@" > /tmp/push.sh <<'PY'
-import sys, time, shlex
+import os, sys, time, shlex
 i, line, *rows = sys.argv[1:]
 now = int(time.time())
 a = "\n".join(f"{t}\thttps://www.example.com/{i}/{n}\t{s}\t{now - 90}" for n, (t, s) in enumerate(r.rsplit("|", 1) for r in rows))
 data = {"v": "1", "id": i, "r": "TURKIYE", "c": "general", "t": str(now * 1000), "n": "6", "f": "0", "l": line, "a": a}
+if os.environ.get("KIND"): data |= {"k": os.environ["KIND"], "h": "6"}
 print("am broadcast -n com.ege.newswidget/com.google.firebase.iid.FirebaseInstanceIdReceiver -a com.google.android.c2dm.intent.RECEIVE "
       "--include-stopped-packages --es google.message_id m-" + i + str(now) + " --es from /topics/test " + " ".join(f"--es {k} {shlex.quote(v)}" for k, v in data.items()))
 PY
@@ -34,6 +35,15 @@ expect() { # words, how many, what for
 
 # The app is not running, as on a phone in a pocket.
 adb shell input keyevent 3; sleep 2; adb shell 'kill -9 $(pidof com.ege.newswidget)'; sleep 2; adb shell pidof $PKG && echo "still running"
+# Öne çıkan, between nine and ten in the evening as the app allows; before a breaking alert, which holds it back for half an hour.
+H=$(adb shell date +%H | tr -d '\r'); if [ "$((10#$H))" -ge 9 ] && [ "$((10#$H))" -lt 22 ]; then
+  KIND=h push h1 "Deneme Müzesi yeni salonunu ziyarete açtı" "Deneme Müzesi yeni salonunu ziyarete açtı|Kaynak Bir" "Müzenin yeni salonu ziyarete açıldı|Kaynak İki" "Deneme Müzesi'nde yeni salon açıldı|Kaynak Üç"
+  for i in $(seq 1 40); do [ "$(shown "yeni salonunu")" = 1 ] && break; sleep 0.5; done
+  expect "yeni salonunu" 1 "a server's Öne çıkan shows"
+  adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > shots/highlight.png; adb shell cmd statusbar collapse
+  KIND=h push h2 "Köprü yolunda bisiklet şeridi tamamlandı" "Köprü yolunda bisiklet şeridi tamamlandı|Kaynak Bir" "Bisiklet şeridi köprü yolunda bitti|Kaynak İki" "Köprü yolu bisiklet şeridine kavuştu|Kaynak Üç"
+  sleep 6; expect "bisiklet şeridi" 0 "a second one within two hours does not"
+else echo "CHECK Öne çıkan not tried at $H"; fi
 S=$(date +%s%N)
 push s1 "Deneme Bakanlığı kuzey hattındaki tüm uçuşları durdurdu" "Deneme Bakanlığı kuzey hattındaki tüm uçuşları durdurdu|Kaynak Bir" "Kuzey hattında uçuşlar durduruldu|Kaynak İki" "SON DAKİKA | Bakanlık kuzey hattı uçuşlarını durdurdu|Kaynak Üç"
 for i in $(seq 1 40); do [ "$(shown "kuzey hattındaki")" = 1 ] && break; sleep 0.5; done
