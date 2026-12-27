@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import java.text.Collator
 import java.util.Locale
 
-private val starterTopics = listOf("TOP", LATEST)
+private val starterTopics = freshTopics
 /** The categories the first step offers; one of them has to be picked before Next. */
 internal val welcomeIds by lazy { PRESET_TOPICS.map { it.id }.filterNot { it == ForYou.ID || it == MINE_TOPIC || it in starterTopics }.toSet() }
 

@@ -197,6 +197,26 @@ PY
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/back-crash.txt
   git log -1 --pretty=%B | grep -q '\[logo\]\|\[dates\]' || { ls -la shots; exit 0; }
 fi
+if git log -1 --pretty=%B | grep -q '\[welcome\]'; then   # a new install's first step: no category picked, a line on notifications (Ege, Dec 27)
+  wl() {   # $1 suffix
+    adb shell pm clear $PKG >/dev/null; adb shell cmd locale set-app-locales $PKG --locales tr-TR
+    adb shell run-as $PKG mkdir -p no_backup; adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate no_backup/store-demo
+    adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+    start; sleep 6; shot "wl-bos-$1"
+    tap_text "Sonraki"; sleep 1; shot "wl-bos-sonraki-$1"   # disabled: stays on the first step
+    tap_text "Spor"; sleep 1; tap_text "Teknoloji"; sleep 1; shot "wl-secili-$1"
+    for i in 1 2 3; do tap_text "Sonraki"; sleep 2; done
+    tap_text "Okumaya başla"; sleep 10
+    adb shell am force-stop $PKG; adb exec-out run-as $PKG cat files/datastore/app.preferences_pb > app.pb
+    python3 scripts/prefs.py read app.pb | grep -A1 -i '"topics"' > "shots/wl-topics-$1.txt"
+    start; sleep 8; tap_text "Menü"; sleep 2; shot "wl-menu-$1"
+  }
+  adb shell cmd uimode night no; wl acik
+  adb shell cmd uimode night yes; wl koyu
+  adb shell cmd uimode night no
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/wl-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[header\]'; then   # category heading 1: large title at the top, small name centred once scrolled (kategori-basligi.md)
   hp() {
     adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb

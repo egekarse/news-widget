@@ -441,7 +441,8 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 val now = System.currentTimeMillis()
                 editApp {
-                    it.copy(onboarded = true, batteryAskedAt = now, updateAskedFor = Int.MAX_VALUE, updateAskedAt = now)
+                    // Tests read the usual categories, not a new install's empty pick.
+                    it.copy(onboarded = true, topics = if (it.onboarded) it.topics else AppSettings().topics, batteryAskedAt = now, updateAskedFor = Int.MAX_VALUE, updateAskedAt = now)
                 }
             }
         }

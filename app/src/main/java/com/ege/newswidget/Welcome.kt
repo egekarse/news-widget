@@ -99,6 +99,7 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
                     Text(stringResource(titles[step]), style = MaterialTheme.typography.headlineSmall)
                     when (step) {
                     0 -> {
+                        Hint(stringResource(R.string.pick_topics_hint))
                         WelcomeTopics(s.topics) { id ->
                             edit { old ->
                                 // The last category can go too; Next asks for one (davranis.md, 3).

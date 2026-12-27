@@ -268,7 +268,8 @@ fun Preferences.appSettings(): AppSettings {
     // The news language picks the editions: Türkiye (Turkish) and/or World (English). Stored home and countries stay unread.
     val language = enumOr(this[AK.contentLanguage], d.contentLanguage)
     val home = language.editions.first()
-    val topics = topicsOf(this[AK.topics]) ?: d.topics
+    // A new install starts with no category picked on the first step (Ege, Dec 27); a phone that finished it keeps its own.
+    val topics = topicsOf(this[AK.topics]) ?: if (this[AK.onboarded] == true) d.topics else freshTopics
     val hadWorld = Region.WORLD in previous || previousHome == Region.WORLD
     return AppSettings(
         home = home,
@@ -395,12 +396,15 @@ fun AppSettings.customMap(): Map<Region, List<Publisher>> = customOutlets.mapNot
 
 fun customLine(r: Region, p: Publisher) = "${r.name}\t${p.name.replace(Regex("\\s+"), " ").trim()}\t${p.url}"
 
+/** What a new install's first step starts with: Gündem and Son haberler, which it doesn't offer, and nothing else. */
+internal val freshTopics = listOf("TOP", LATEST)
+
 /** Reset the setup wizard's choices without changing privacy preferences or deleting user content. */
 internal fun AppSettings.resetSetup(): AppSettings {
     val defaults = AppSettings()
     return copy(
         onboarded = false, home = defaults.home, regions = defaults.regions,
-        breakingRegions = defaults.breakingRegions, topics = defaults.topics,
+        breakingRegions = defaults.breakingRegions, topics = freshTopics,
         muted = defaults.muted, density = defaults.density, readingDefault = defaults.readingDefault,
         openMode = defaults.openMode, international = defaults.international,
     )

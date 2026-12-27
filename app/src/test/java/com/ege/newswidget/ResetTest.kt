@@ -114,7 +114,7 @@ class ResetTest {
         val fresh = old.resetSetup()
         assertFalse(Account.canSync("onboarded"))
         assertFalse(fresh.onboarded)
-        assertEquals(AppSettings().topics, fresh.topics)
+        assertEquals(freshTopics, fresh.topics)
         assertTrue(fresh.muted.isEmpty())
         assertEquals(AppSettings().openMode, fresh.openMode)
         assertFalse(fresh.readingDefault)
