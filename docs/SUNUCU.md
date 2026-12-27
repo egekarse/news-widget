@@ -137,20 +137,19 @@ Sunucudan gelen haberle telefonun bulduğu haber aynı geçmişi ve aynı kilidi
 - Kullanıcı sayısı bu maliyeti değiştirmez, çünkü her haber için grup başına tek mesaj gider.
 - Belçika'dan Türkiye kaynaklarına uzaklık GitHub makinesininkinden kısa, sürenin artması beklenmez. Kesin sayı dinleme günlerinde faturadan görülür. Fiyatlar: [Cloud Run](https://cloud.google.com/run/pricing), [ağ](https://cloud.google.com/vpc/network-pricing), [Scheduler](https://cloud.google.com/scheduler/pricing).
 
-### Öne çıkan ve kategorilerle (27 Aralık ölçümü)
+### Öne çıkan ve konularla (28 Aralık 00.08–00.40 ölçümü)
 
-Aynı koşullarda 40 dakika, gerçek akışlarla ölçüldü. Kategoriler 23 sayfa ve 249 akış ekler; hepsi 15 dakikada bir okunur, okumalar dakikalara yayılır, 4 saniyede cevap vermeyen beklenmez. 249 akışın 9'u okunamadı, 22'si boştu. Her kategori sayfası doldu.
+Aynı koşullarda 32 kontrol, gerçek akışlarla. Onaylanan kural her konunun yalnızca kendi Google akışını okur: 23 akış, 15 dakikada bir, dakikalara yayılmış. Hepsi okundu.
 
-| | Yalnızca Son dakika | Öne çıkan ile | Kategoriler de | Aylık ücretsiz pay |
-|---|---|---|---|---|
-| İşlemci (dakikada bir, ayda) | 92.000 vCPU-sn | aynı | 105.000 vCPU-sn | 180.000 |
-| Bellek | 46.000 GiB-sn, en çok 115 MB | aynı | 52.000 GiB-sn, en çok 158 MB | 360.000 |
-| Giden veri | 2,3 GiB | aynı | 4,2 GiB | ilk 1 GiB |
-| Aylık tutar | 0,15–0,20 dolar | aynı | 0,40–0,45 dolar | |
+| | Yalnızca Son dakika | Öne çıkan ve konularla | Aylık ücretsiz pay |
+|---|---|---|---|
+| Bir kontrol | 2 sn | 1,5 sn (gece), gündüz konu seçimi en çok 0,2 sn ekler | |
+| İşlemci (dakikada bir, ayda) | 92.000 vCPU-sn | aynı düzeyde | 180.000 |
+| Bellek | en çok 115 MB | en çok 121 MB | 512 MB ayrılıyor |
+| Giden veri | bir kontrolde 56 KB, ayda 2,3 GiB | 58 KB, ayda 2,4 GiB | ilk 1 GiB |
+| Aylık tutar | 0,15–0,20 dolar | 0,15–0,20 dolar | |
 
-Ücretli tek kalem yine giden veri. Kategoriler 30 dakikada bir okunursa toplam yaklaşık 0,30 dolar olur. Tamamen ücretsiz kalmak için kontrolü 3 dakikaya indirmek gerekir, o da Son dakika'yı geciktirir. FCM mesajları kaç kategori ve kaç kişi olursa olsun ücretsizdir. Seçim kuralının işlemci payı ölçüme dahil değil, ama sayfaların kurulması dahil.
-
-@@COST@@
+Yani konular tutarı değiştirmiyor. FCM mesajları kaç konu ve kaç kişi olursa olsun ücretsizdir. Konuların ihtisas yayınları da okunsaydı (249 akış, 27 Aralık'ta ölçüldü) tutar 0,40–0,45 dolar olurdu; kural bunu istemiyor.
 
 ## Seçim denemesi (24 Aralık)
 
