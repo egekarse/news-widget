@@ -2545,7 +2545,7 @@ private fun AppSettingsScreen(
                     }
                     // Hand-added outlets are a group of their own; hidden outlets stand unticked in their groups (davranis.md, 24).
                     PreferenceGroup {
-                        OutletGroups(s, edit)
+                        OutletGroups(s) { change -> edit(change) }
                         PreferenceDivider()
                         SwitchRow(stringResource(R.string.international_sources), s.international) { v ->
                             scope.launch {

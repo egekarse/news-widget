@@ -25,6 +25,15 @@ for host in SITES:
         seen.add(f); st, x = get(f)
         n = len(re.findall(r"<item[ >]|<entry[ >]", x))
         if n or f in feeds[:len(links)]: out.append(f"   {f}: {st}, {n} haber")
+    for f in list(seen):
+        st, x = get(f)
+        links = re.findall(r"<item>.*?<link>(.*?)</link>", x, re.S) or re.findall(r'<entry>.*?<link[^>]+href="([^"]+)"', x, re.S)
+        if links:
+            for a in links[:2]:
+                st2, pg = get(a.strip())
+                paras = [q for q in re.findall(r"<p[^>]*>(.*?)</p>", pg, re.S) if len(re.sub("<[^>]+>", "", q).strip()) > 80]
+                out.append(f"   haber sayfası {a.strip()[:80]}: {st2}, {len(paras)} paragraf")
+            break
     q = urllib.parse.quote(f"site:{host.removeprefix('www.')} when:14d")
     st, x = get(f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en")
     out.append(f"   Google site araması: {st}, {len(re.findall('<item>', x))} haber")
