@@ -1,0 +1,21 @@
+name: Haber izleme
+on:
+  push:
+    branches: ["izleme/**"]
+    paths: [".github/workflows/haber-izleme.yml", "tools/izleme/**"]
+permissions:
+  contents: write
+concurrency: { group: haber-izleme }
+jobs:
+  sinif:
+    if: contains(github.event.head_commit.message, '[sinif]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew -q -I tools/izleme/sinif.init.gradle.kts :app:izlemeSinif && du -sh izleme-sinif && ls -la izleme-sinif
+      - uses: actions/upload-artifact@v4
+        with: { name: izleme-sinif, path: izleme-sinif, retention-days: 1 }
