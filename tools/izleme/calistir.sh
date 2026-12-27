@@ -23,5 +23,3 @@ git checkout -q --orphan yeni
 git add -A
 git -c user.name="Gozet CI" -c user.email="ci@users.noreply.github.com" commit -qm "Haber takibi $(TZ=Europe/Istanbul date '+%d.%m %H:%M')"
 git "${auth[@]}" push -qf "$url" HEAD:refs/heads/$branch
-# GEÇİCİ: bir kez ölçmek için.
-cd - >/dev/null; "$java" -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$(ls -d izleme-sinif/* | paste -sd:)" com.ege.newswidget.IzlemeKt boyut "$data" || true

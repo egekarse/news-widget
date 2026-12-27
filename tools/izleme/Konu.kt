@@ -45,6 +45,17 @@ internal class TopicStore(private val dir: File) {
     }
 }
 
+/**
+ * A category's Google feed at one moment. Hours before the first collection are filled in from the headlines'
+ * publishing times, so an early hour can lack a story that Google had already dropped by then.
+ */
+internal class TopicView(store: TopicStore) {
+    private val rows = store.rows.values.filter { it.google }.groupBy { it.topic }
+    private val start = store.rows.values.minOfOrNull { it.first } ?: 0L
+    fun at(topic: String, t: Long): List<Article> = rows[topic].orEmpty().filter { r ->
+        r.a.time <= t && (t < start || r.first <= t + 30 * MIN) && r.last >= minOf(t, start) - 2 * SAAT && localHeadline(topic, r.a) }.map { it.a }
+}
+
 /** Reads each category's Google feed and its trade outlets with the app's own code; a few at a time, so Google isn't rushed. */
 internal fun collectTopics(store: TopicStore, now: Long): String = runBlocking {
     val slots = Semaphore(3)
@@ -53,10 +64,8 @@ internal fun collectTopics(store: TopicStore, now: Long): String = runBlocking {
         PRESET_TOPICS.filter { it.section != null || it.queries != null }.map { t ->
             async {
                 slots.withPermit {
-                    // Under another id the app reads only the category's Google feed.
-                    suspend fun front() = Feeds.fetchTopic(Region.TURKIYE, t.copy(id = "google " + t.id))
+                    suspend fun front() = Feeds.topicHeadlines(Region.TURKIYE, t)
                     val google = runCatching { front() }.recoverCatching { kotlinx.coroutines.delay(5_000); front() }
-                        .map { l -> l.filter { TopicFilter.fits(t.id, it, search = true) } }
                     val page = runCatching { Feeds.fetchTopic(Region.TURKIYE, t) }.getOrDefault(emptyList())
                     val mine = google.getOrDefault(emptyList()).map(::kept)
                     val links = mine.mapTo(HashSet()) { it.link }

@@ -5,7 +5,7 @@ import java.time.Instant
 import java.util.Calendar
 import java.util.TimeZone
 
-internal enum class Kind(val tr: String) { BREAKING("Son dakika"), HIGHLIGHT("Öne çıkan"), DIGEST("Günün Özeti") }
+internal enum class Kind(val tr: String) { BREAKING("Son dakika"), TOPIC("Takip ettiklerim"), HIGHLIGHT("Öne çıkan"), DIGEST("Günün Özeti") }
 
 internal class Sent(val kind: Kind, val at: Long, val line: String, val source: String, val outlets: Int, val links: Set<String>)
 
@@ -36,8 +36,9 @@ internal class View(private val store: Store) {
  * BreakingWorker.scan, HighlightWorker and DigestWorker, is repeated here, because those need an Android phone;
  * tools/izleme/esas.sh notices when one of the three changes.
  */
-internal class Phone(private val view: View, private val from: Long, private val language: String = "tr") {
-    var s = AppSettings(onboarded = true, alertsFrom = from)
+internal class Phone(private val view: View, private val from: Long, private val language: String = "tr",
+                     topics: List<String>? = null, private val pages: TopicView? = null) {
+    var s = AppSettings(onboarded = true, alertsFrom = from).let { if (topics == null) it else it.copy(topics = topics) }
         private set
     val sent = mutableListOf<Sent>()
     /** The settings and history before each step, for asking later why a story did not go out. */
@@ -52,6 +53,7 @@ internal class Phone(private val view: View, private val from: Long, private val
             val (top, outlets) = view.at(t)
             if (top.isNotEmpty() || outlets.isNotEmpty()) {
                 breaking(top, outlets, t)
+                if (pages != null) topics(outlets + top, pages, t)
                 val c = calendar(t); val minute = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
                 val gundem by lazy { ranked(top, outlets, t) }
                 if (minute in s.digestTimes) digest(gundem, t)
@@ -95,6 +97,23 @@ internal class Phone(private val view: View, private val from: Long, private val
             notified = s.notified + handled.flatten().flatMap(Breaking::alertKeys) + prepared.map { (_, line) -> Breaking.norm(line) }.filterNot { it in seen },
             alertTimes = (s.alertTimes + prepared.map { now }).filter { now - it < 6 * SAAT }))
         for ((story, line) in prepared) sent += Sent(Kind.BREAKING, now, line, story.first().source, Gundem.sourceCount(story), story.mapTo(HashSet()) { it.link })
+    }
+
+    private val topicRead = HashMap<String, Long>()
+    /** Category pages downloaded, for the data they cost. */
+    var topicReads = 0
+        private set
+
+    /** BreakingWorker.topics */
+    private fun topics(national: List<Article>, pages: TopicView, now: Long) {
+        val cal = calendar(now)
+        if (now in s.alertTimes || !TopicAlerts.due(s.topicAlerts, cal, s.quietNights, s.alertTimes + s.highlightTimes + s.lastDigestAt)) return
+        val next = TopicAlerts.next(TopicAlerts.chosen(s.topics), s.topicAlerts, topicRead, cal)
+        next.forEach { topicRead[it.id] = now; topicReads++ }
+        val (topic, e) = TopicAlerts.pick(next.associateWith { pages.at(it.id, now) }, national, s, now, language = language) ?: return
+        keep(s.copy(notified = s.notified + (e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct(),
+            topicAlerts = (s.topicAlerts + "$now|${topic.id}").takeLast(10)))
+        sent += Sent(Kind.TOPIC, now, "[${topic.id}] ${e.line}", e.article.source, Gundem.sourceCount(e.related), e.related.mapTo(HashSet()) { it.link })
     }
 
     /** HighlightWorker */
