@@ -209,6 +209,8 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
   }
   adb shell cmd uimode night no; setup; logo acik
   adb shell cmd uimode night yes; setup; logo koyu
+  adb shell cmd uimode night no; adb shell wm density 480; adb shell settings put system font_scale 1.3; sleep 3; setup; logo buyuk
+  adb shell settings put system font_scale 1.0; adb shell wm density reset
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
   git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
 fi
