@@ -131,7 +131,7 @@ object Digest {
                 if (digest) balanced(oneLinePerTopic(it, limit + 5, news, spread)).take(limit)
                 // Öne çıkan sends an accident or crime only when it is strong; weak ones go before the cut, so the
                 // next suitable story still gets its place (Ege, Dec 27: no daily limit).
-                else oneLinePerTopic(if (highlight) it.filterNot(::weakIncident) else it, limit, news, spread) }
+                else oneLinePerTopic(if (highlight) it.filterNot { e -> weakIncident(e) || forSome(e) } else it, limit, news, spread) }
     }
 
     // Emotive or empty wording that says something happened or was said, not what.
@@ -205,6 +205,26 @@ object Digest {
     private fun strong(e: Entry) = Gundem.sourceCount(e.related) >= 5 || (!ruling(e) && toll.containsMatchIn(Breaking.norm(e.line)))
     /** An accident or crime story that isn't strong enough to stand out on its own. */
     internal fun weakIncident(e: Entry) = incident(e.line) && !strong(e)
+
+    /**
+     * A story that matters to some readers only, so it is no Öne çıkan for everyone (Ege, Dec 27): sports, which goes
+     * to those who chose the category or follow the team's name, and what is [routine].
+     */
+    internal fun forSome(e: Entry) = e.related.count { Classify.of(it) == "SPORTS" } * 2 >= e.related.size || routine(e)
+    /**
+     * Carried by many outlets, but nothing has happened: a yellow warning or an everyday forecast, which concerns the
+     * provinces it names, and a politician's message for an anniversary. Orange and red codes and weather that has
+     * happened are not routine.
+     */
+    internal fun routine(e: Entry) = e.related.count { mildWarning(it.title) } * 2 >= e.related.size ||
+        ceremony.containsMatchIn(Breaking.norm(e.line))
+    private val ceremony = Regex("""(?<!\p{L})(?:andı|anıldı|anma (?:töreni|programı|mesajı)|taziye|tebrik (?:etti|mesajı)|(?:gününü|bayramını|yılını) kutladı)(?!\p{L})""")
+    private val yellow = Regex("""(?<!\p{L})sarı(?!\p{L}).{0,14}(?:kod|uyarı|alarm)""")
+    private val bulletin = Regex("""(?:meteoroloji|akom|valilik).{0,70}(?<!\p{L})(?:uyarısı|uyarı|uyarıları|uyarılar|uyardı)(?!\p{L})|hava (?:durumu|nasıl)""")
+    private val severe = Regex("""(?<!\p{L})(?:turuncu|kırmızı)(?!\p{L})""")
+    internal fun mildWarning(title: String) = Breaking.norm(title).let {
+        !severe.containsMatchIn(it) && !AlertPriority.weatherDisaster(title) && (yellow.containsMatchIn(it) || bulletin.containsMatchIn(it))
+    }
 
     internal fun balanced(entries: List<Entry>): List<Entry> {
         val out = mutableListOf<Entry>(); val later = mutableListOf<Entry>()

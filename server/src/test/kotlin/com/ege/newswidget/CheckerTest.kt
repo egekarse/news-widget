@@ -120,29 +120,33 @@ class CheckerTest {
         assertEquals(0, c.check(start + 120_000).getInt("chosen")); assertEquals(1L, generation)
     }
 
-    @Test fun `öne çıkan goes out once, to its own topic, and is remembered`() {
+    @Test fun `öne çıkan and a category's story go out once, to their own topics, and are remembered`() {
         val six = listOf("NTV", "Sabah", "Karar", "Diken", "T24", "DHA")
-        fun desk(rule: CategoryRule? = null): Checker {
+        fun desk(): Checker {
             val google = Google("p", { base }, base)
             return Checker(Region.TURKIYE, Mode.SEND, false, Store(google, "b", Region.TURKIYE), Push(google, false),
                 Sources(Source("Google", "$base/feed/top"), six.map { Source(it, "$base/feed/$it") },
-                    subjects = mapOf("s:gaming" to listOf(Source("Google s:gaming", "$base/feed/oyun", every = Sources.SUBJECT_EVERY)))), Desk(Region.TURKIYE, rule))
+                    subjects = mapOf("TECHNOLOGY" to Source("Google TECHNOLOGY", "$base/feed/teknoloji", every = Sources.SUBJECT_EVERY))), Desk(Region.TURKIYE))
         }
-        feeds["top"] = feed("Sıradan bir haber" to -10); feeds["oyun"] = feed("Yeni oyun konsolu tanıtıldı" to -10)
-        six.forEachIndexed { i, n -> feeds[n] = feed("Boğaz'da tarihi yalının restorasyonu tamamlandı ${"abcdef"[i]}" to -10) }
         val two = start + 2 * 60 * 60_000 // 14:00, away from the digests.
+        feeds["top"] = feed("Sıradan bir haber" to -10); feeds["teknoloji"] = feed("Sıradan bir yazılım haberi" to -10)
+        six.forEachIndexed { i, n -> feeds[n] = feed("Boğaz'da tarihi yalının restorasyonu tamamlandı ${"abcdef"[i]}" to 110) }
         val c = desk(); c.check(two)
         assertEquals(1, c.check(two + 5 * 60_000).getInt("sent"))
-        assertEquals("one-cikan_TURKIYE", pushes.single().getJSONObject("message").getString("topic"))
-        val story = PushStory.parse(pushes.single().getJSONObject("message").getJSONObject("data").toMap().mapValues { it.value.toString() })!!
-        assertEquals(PushKind.HIGHLIGHT, story.kind); assertEquals(6, story.fresh)
-        // Not again: not two hours later, not after a restart.
-        assertEquals(0, desk().check(two + 130 * 60_000).getInt("sent"))
-        // A category's story goes to the category's topic when the app's rule picks one.
+        fun topics() = pushes.map { it.getJSONObject("message").getString("topic") }
+        fun last() = PushStory.parse(pushes.last().getJSONObject("message").getJSONObject("data").toMap().mapValues { it.value.toString() })!!
+        assertEquals(listOf("one-cikan_TURKIYE"), topics())
+        assertEquals(PushKind.HIGHLIGHT, last().kind); assertEquals(6, last().fresh)
+        // Three outlets are enough for Teknoloji. Within 90 minutes of an Öne çıkan it goes to Teknoloji's readers only.
         pushes.clear()
-        val rule = CategoryRule { topic, page, times, _, _ -> page.firstOrNull()?.takeIf { times.isEmpty() }?.let { Digest.Entry(it, it.title, listOf(it)) }.also { assertEquals("s:gaming", topic) } }
-        val d = desk(rule); d.check(two + 140 * 60_000); d.check(two + 150 * 60_000); desk(rule).check(two + 160 * 60_000)
-        assertEquals(listOf("kategori_TURKIYE_s.gaming"), pushes.map { it.getJSONObject("message").getString("topic") })
+        feeds["teknoloji"] = feed("Yeni katlanabilir telefon modeli tanıtıldı" to 145)
+        for ((i, n) in listOf("NTV", "Sabah", "Karar").withIndex()) feeds[n] = feed("Yeni katlanabilir telefon modeli tanıtıldı ${"abc"[i]}" to 145)
+        val d = desk(); for (i in 0..5) d.check(two + (30 + i * 5) * 60_000)
+        assertEquals(listOf("kategori_TURKIYE_TECHNOLOGY"), topics()); assertEquals("TECHNOLOGY", last().subject)
+        // Neither again: not two hours later, not after a restart. (Öne çıkan may still tell Teknoloji's story to everyone.)
+        val e = desk(); for (i in 0..5) e.check(two + (150 + i * 5) * 60_000)
+        assertEquals(1, topics().count { it.startsWith("kategori") })
+        assertTrue(pushes.none { "yalının" in it.toString() })
     }
 
     /** The way Cloud Run calls it. From 24 to 26 December every feed timed out here, while direct calls to check() worked. */

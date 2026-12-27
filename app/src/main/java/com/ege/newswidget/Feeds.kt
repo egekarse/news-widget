@@ -181,6 +181,13 @@ object Feeds {
     }
 
 
+    /** The category's own Google feed alone, one download; it stays on its subject (TopicFilter, davranis.md 16). */
+    internal suspend fun topicHeadlines(r: Region, t: Topic): List<Article> = withContext(Dispatchers.IO) {
+        val english = r == Region.WORLD
+        val search = if (english && t.id == "NATION") Topic("NATION", keyword = "Türkiye OR Turkey") else t
+        rss(googleUrl(r, search), true).filter { (english || localHeadline(t.id, it)) && TopicFilter.fits(t.id, it, search = true) }
+    }
+
     private val tradeSlots = kotlinx.coroutines.sync.Semaphore(5)
 
     private suspend fun sector(r: Region, t: Topic, all: List<Publisher>, sample: TopicSample?, preview: ((List<Article>) -> Unit)?,
@@ -188,11 +195,7 @@ object Feeds {
         val publishers = sample?.select(all) ?: all
         // The English lists are each outlet's own section, so no Turkish headline check; "National" there is Türkiye in English.
         fun fits(a: Article) = english || localHeadline(t.id, a)
-        val search = if (english && t.id == "NATION") Topic("NATION", keyword = "Türkiye OR Turkey") else t
-        // Each category stays on its subject (TopicFilter, davranis.md 16).
-        val google = async(Dispatchers.IO) {
-            runCatching { rss(googleUrl(r, search), true).filter { fits(it) && TopicFilter.fits(t.id, it, search = true) } }.getOrDefault(emptyList())
-        }
+        val google = async(Dispatchers.IO) { runCatching { topicHeadlines(r, t) }.getOrDefault(emptyList()) }
         val now = System.currentTimeMillis()
         val direct = publishers.map { p ->
             async(Dispatchers.IO) {

@@ -9,12 +9,13 @@ class HighlightsTest {
         set(2026, Calendar.DECEMBER, 22, hour, minute, 0); set(Calendar.MILLISECOND, 0)
     }
 
-    @Test fun atMostFiveADayBetweenNineAndTenTwoHoursApart() {
+    @Test fun atMostFiveADayBetweenNineAndTenNinetyMinutesApart() {
         val noon = at(12)
         assertTrue(Highlights.due(emptyList(), noon))
         assertFalse(Highlights.due(emptyList(), at(8, 59)))
         assertFalse(Highlights.due(emptyList(), at(22)))
-        assertFalse(Highlights.due(listOf(at(11).timeInMillis), noon))
+        assertFalse(Highlights.due(listOf(at(10, 31).timeInMillis), noon))
+        assertTrue(Highlights.due(listOf(at(10, 30).timeInMillis), noon))
         assertTrue(Highlights.due(listOf(at(9, 30).timeInMillis), noon))
         val five = (0..4).map { at(9, it * 5).timeInMillis }
         assertTrue(Highlights.due(five.take(3), noon))

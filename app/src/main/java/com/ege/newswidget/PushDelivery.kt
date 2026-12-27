@@ -38,11 +38,47 @@ internal fun PushStory.asHighlight(s: AppSettings, now: Long, interest: (Article
     val kept = articles.filter(s::shows)
     // The line may only be shown while the headline it comes from is still there, and with enough outlets left.
     if (lead !in kept || !s.shows(lead.copy(title = line)) || (kept.size < articles.size && Gundem.sourceCount(kept) < Highlights.MIN_OUTLETS)) return null
+    if (told(s, kept)) return null
+    return Digest.Entry(lead, line, kept).takeIf { !s.personalize || interest(lead) > -2f }
+}
+
+/** Whether any notification on this phone already carried the story, in these words or others. */
+private fun PushStory.told(s: AppSettings, kept: List<Article>): Boolean {
     val seen = (s.notified + s.digestSeen).toHashSet()
     val recent = Breaking.recentStories(s)
-    if (Breaking.norm(line) in seen || kept.any { a -> Breaking.alertKeys(a).any { it in seen } ||
-            Breaking.words(Breaking.cleanTitle(a.title)).let { w -> recent.any { Breaking.sameStory(w, it) } } }) return null
-    return Digest.Entry(lead, line, kept).takeIf { !s.personalize || interest(lead) > -2f }
+    return Breaking.norm(line) in seen || kept.any { a -> Breaking.alertKeys(a).any { it in seen } ||
+        Breaking.words(Breaking.cleanTitle(a.title)).let { w -> recent.any { Breaking.sameStory(w, it) } } }
+}
+
+/**
+ * A server's story of a chosen category, or null when this phone's own check ([TopicAlerts]) wouldn't send it: the
+ * category isn't chosen, the day's or the category's share is used up, another notification just went out, it was told.
+ */
+internal fun PushStory.asTopic(s: AppSettings, now: Long, preferences: NotificationPreferences = NotificationPreferences.NONE): Digest.Entry? {
+    val chosen = TopicAlerts.chosen(s.topics)
+    if (!s.onboarded || !s.breaking || region !in s.breakingRegions || now - sentAt > kind.fresh || chosen.none { it.id == subject }) return null
+    fun clock(t: Long) = Calendar.getInstance().apply { timeInMillis = t }
+    if (!TopicAlerts.open(subject, chosen.size, s.topicAlerts, clock(sentAt)) || !TopicAlerts.due(s.topicAlerts, clock(sentAt), quietNights = false) ||
+        !TopicAlerts.due(emptyList(), clock(now), s.quietNights, s.alertTimes + s.highlightTimes + s.lastDigestAt)) return null
+    val lead = articles.first()
+    val kept = articles.filter(s::shows)
+    if (lead !in kept || !s.shows(lead.copy(title = line)) || (kept.size < articles.size && Gundem.sourceCount(kept) < TopicAlerts.outlets(subject))) return null
+    return if (told(s, kept) || !preferences.allows(kept, s)) null else Digest.Entry(lead, line, kept)
+}
+
+private suspend fun receiveTopic(context: Context, story: PushStory) {
+    if (!Decisions.current(context) || !channelAllowed(context, "breaking")) return
+    // The lock and history of the phone's own check (BreakingWorker), so neither repeats the other.
+    Breaking.checking.withLock {
+        val s = context.appStore.data.first().appSettings()
+        val entry = story.asTopic(s, System.currentTimeMillis(), context.notificationPreferences(s.personalize)) ?: return
+        context.editApp {
+            it.copy(notified = it.notified + (entry.related.flatMap(Breaking::alertKeys) + Breaking.norm(entry.line)).distinct(),
+                topicAlerts = (it.topicAlerts + "${story.sentAt}|${story.subject}").takeLast(10))
+        }
+        Breaking.notify(context, entry.related, entry.line, following = true, feedback = s.personalize,
+            followed = PRESET_TOPICS.first { it.id == story.subject }.label(context))
+    }
 }
 
 private suspend fun receiveHighlight(context: Context, story: PushStory) {
@@ -67,8 +103,7 @@ internal suspend fun receivePush(context: Context, story: PushStory) {
     when (story.kind) {
         PushKind.BREAKING -> receiveBreaking(context, story)
         PushKind.HIGHLIGHT -> receiveHighlight(context, story)
-        // Waits for the app's own rule for chosen categories (kural/...); until then no phone joins their topics.
-        PushKind.CATEGORY -> Unit
+        PushKind.CATEGORY -> receiveTopic(context, story)
     }
 }
 
@@ -89,6 +124,8 @@ internal fun pushTopics(s: AppSettings, breaking: Boolean, highlights: Boolean):
     if (s.breaking && breaking) {
         topics += s.breakingRegions.filter { it in SERVER_REGIONS }.map { PushStory.topic(it, s.sensitivity) }
         if (topics.isNotEmpty() && !s.quietNights) topics += PushStory.NIGHT
+        // Ready-made categories only; what the reader typed or follows never leaves the phone.
+        for (r in s.breakingRegions.filter { it in SERVER_REGIONS }) topics += TopicAlerts.chosen(s.topics).map { PushStory.subject(r, it.id) }
     }
     if (s.highlights && highlights && s.home in SERVER_REGIONS) topics += PushStory.highlights(s.home)
     return topics

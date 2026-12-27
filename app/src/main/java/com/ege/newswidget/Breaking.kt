@@ -238,7 +238,8 @@ object Breaking {
     }
 
     // phone-only: the server build (server/) leaves this block out
-    suspend fun find(r: Region, s: AppSettings, now: Long): List<List<Article>> = coroutineScope {
+    /** [keep] gets the headlines this read, so the chosen categories' check needn't download them again. */
+    suspend fun find(r: Region, s: AppSettings, now: Long, keep: (List<Article>) -> Unit = {}): List<List<Article>> = coroutineScope {
         val top = async { runCatching { Feeds.fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList()) }
         val outlets = async { runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()) }
         val searches = s.alertWords.distinct().map { word ->
@@ -249,6 +250,7 @@ object Breaking {
                 }
             }
         }
+        keep(top.await() + outlets.await())
         candidates(top.await(), outlets.await(), searches.awaitAll().flatten(), s, now, r.lang)
     }
 
@@ -451,24 +453,58 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         ServerPush.sync(ctx, s)
         if (!s.onboarded || !s.breaking || !channelAllowed(ctx, "breaking")) return Result.success()
         val now = System.currentTimeMillis()
+        val national = java.util.concurrent.ConcurrentHashMap<Region, List<Article>>()
         val groups = coroutineScope {
-            s.breakingRegions.distinct().map { r -> async { Breaking.find(r, s, now) } }.awaitAll()
+            s.breakingRegions.distinct().map { r -> async { Breaking.find(r, s, now) { national[r] = it } } }.awaitAll()
         }
         // Only now the lock: a server alert must not wait for the feeds above. What was shown meanwhile counts as told.
-        Breaking.checking.withLock {
+        val sent = Breaking.checking.withLock {
             val latest = ctx.appStore.data.first().appSettings()
             AlertDelivery.deliver(ctx, s.copy(notified = latest.notified, digestSeen = latest.digestSeen, alertTimes = latest.alertTimes), groups, now)
         }
+        if (sent == 0) topics(ctx, national, now)
         return Result.success()
+    }
+
+    /** The chosen categories' big stories, as "Takip ettiklerim" under the category's name ([TopicAlerts]). */
+    private suspend fun topics(ctx: Context, national: Map<Region, List<Article>>, now: Long) {
+        val before = ctx.appStore.data.first().appSettings()
+        val cal = java.util.Calendar.getInstance()
+        fun open(s: AppSettings) = s.onboarded && s.breaking &&
+            TopicAlerts.due(s.topicAlerts, cal, s.quietNights, s.alertTimes + s.highlightTimes + s.lastDigestAt)
+        if (!open(before)) return
+        val checks = ctx.getSharedPreferences("topic_checks", Context.MODE_PRIVATE)
+        val chosen = TopicAlerts.chosen(before.topics)
+        val next = TopicAlerts.next(chosen, before.topicAlerts, chosen.associate { it.id to checks.getLong(it.id, 0L) }, cal)
+        if (next.isEmpty()) return
+        val pages = coroutineScope {
+            national.keys.flatMap { r -> next.map { t -> async { Triple(r, t, runCatching { Feeds.topicHeadlines(r, t) }.getOrNull()) } } }.awaitAll()
+        }.filter { it.third != null }
+        checks.edit().apply { pages.forEach { putLong(it.second.id, now) } }.apply()
+        Breaking.checking.withLock {
+            val s = ctx.appStore.data.first().appSettings()
+            if (!open(s)) return
+            val still = TopicAlerts.chosen(s.topics).mapTo(HashSet()) { it.id }
+            val preferences = ctx.notificationPreferences(s.personalize)
+            val (topic, entry) = pages.filter { it.second.id in still }.groupBy { it.first }.firstNotNullOfOrNull { (r, list) ->
+                TopicAlerts.pick(list.associate { it.second to it.third.orEmpty() }, national[r].orEmpty(), s, now, preferences, r.lang)
+            } ?: return
+            ctx.editApp {
+                it.copy(notified = it.notified + (entry.related.flatMap(Breaking::alertKeys) + Breaking.norm(entry.line)).distinct(),
+                    topicAlerts = (it.topicAlerts + "$now|${topic.id}").takeLast(10))
+            }
+            Breaking.notify(ctx, listOf(entry.article) + entry.related.filter { it.link != entry.article.link }, entry.line, following = true,
+                feedback = s.personalize, followed = topic.label(ctx))
+        }
     }
 }
 
 internal object AlertDelivery {
     /**
      * The one way a breaking alert reaches the screen, whether the phone found the story or the server sent it:
-     * same history, quiet nights, hourly limit, votes and muted words. Call it holding [Breaking.checking].
+     * same history, quiet nights, hourly limit, votes and muted words. Call it holding [Breaking.checking]. Returns how many.
      */
-    suspend fun deliver(ctx: Context, s: AppSettings, groups: List<List<List<Article>>>, now: Long, pushed: PushStory? = null) {
+    suspend fun deliver(ctx: Context, s: AppSettings, groups: List<List<List<Article>>>, now: Long, pushed: PushStory? = null): Int {
         val seen = (s.notified + s.digestSeen).toHashSet()
         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
         val quiet = s.quietNights && (hour >= 23 || hour < 7)
@@ -506,7 +542,7 @@ internal object AlertDelivery {
         val latest = ctx.appStore.data.first().appSettings()
         if (!latest.onboarded || latest.alertsFrom != s.alertsFrom || !latest.breaking || !channelAllowed(ctx, "breaking") ||
             latest.alertWords != s.alertWords || latest.singleBreaking != s.singleBreaking ||
-            latest.personalize != s.personalize || latest.sensitivity != s.sensitivity || latest.breakingRegions != s.breakingRegions) return
+            latest.personalize != s.personalize || latest.sensitivity != s.sensitivity || latest.breakingRegions != s.breakingRegions) return 0
         val seenLines = (latest.notified + latest.digestSeen).toMutableSet()
         val eligible = prepared.filter { (story, line) ->
             val source = story.first()
@@ -530,6 +566,7 @@ internal object AlertDelivery {
             val word = NoticeFormat.matchedWord(story, latest.alertWords)
             Breaking.notify(ctx, story, line, word != null, latest.personalize, followed = word)
         }
+        return posted.size
     }
 }
 // end phone-only

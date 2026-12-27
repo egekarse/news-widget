@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 
 /** One feed: what it last said, and when it may be asked again. */
-class Source(val name: String, val url: String, val scope: String? = null, /** A category page's feed is asked this often. */ val every: Long = 0L) {
+class Source(val name: String, val url: String, val scope: String? = null, /** A category's feed is asked this often. */ val every: Long = 0L) {
     val google = url.startsWith("https://news.google.com/")
     /** Google's searches for one outlet lag behind and would be many requests to one host. */
     private val base = if (every > 0) every else if (!google) MINUTE else if (scope == null) 2 * MINUTE else 5 * MINUTE
@@ -52,27 +52,18 @@ class Source(val name: String, val url: String, val scope: String? = null, /** A
 }
 
 class Sources(val top: Source, val outlets: List<Source>, private val deadline: Long = 9_000,
-              /** Each category's own Google feed, then its trade outlets, as the app's pages read them. */
-              private val subjects: Map<String, List<Source>> = emptyMap()) {
+              /** Each category's own Google feed, the only one the app's rule (TopicAlerts) reads for it. */
+              private val subjects: Map<String, Source> = emptyMap()) {
     constructor(region: Region, categories: Boolean = false) : this(
         Source("Google", "https://news.google.com/rss?hl=${region.hl}&gl=${region.gl}&ceid=${region.ceid}"),
         PUBLISHERS.getValue(region).map { Source(it.name, it.url, it.siteScope()) },
         subjects = if (categories) subjects(region) else emptyMap(),
     )
-    val subjectFeeds = subjects.values.flatten().distinct()
+    val subjectFeeds = subjects.values.toList()
     private var spread = false
 
-    /** A category's page: the same filters and mix as the app's Feeds.sector. */
-    fun page(topic: String, now: Long): List<Article> {
-        val feeds = subjects[topic].orEmpty()
-        val lists = feeds.mapIndexed { i, s ->
-            val google = i == 0
-            s.articles.filter { localHeadline(topic, it) && TopicFilter.fits(topic, it, if (google) it.source else s.name, search = google) }
-                .filter { google || it.time > now - 72 * Source.HOUR }.let { if (google) it else it.take(6) }
-        }
-        return (0 until (lists.maxOfOrNull { it.size } ?: 0)).flatMap { i -> lists.mapNotNull { it.getOrNull(i) } }.distinctBy { it.link }
-    }
-    fun pages(now: Long) = subjects.keys.associateWith { page(it, now) }
+    /** Each category's headlines, as the app's Feeds.topicHeadlines gives them to the rule. */
+    fun pages() = subjects.mapValues { (id, s) -> s.articles.filter { localHeadline(id, it) && TopicFilter.fits(id, it, search = true) } }
 
     private val executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()
     private val http = HttpClient.newBuilder().executor(executor).followRedirects(HttpClient.Redirect.NORMAL)
@@ -86,7 +77,7 @@ class Sources(val top: Source, val outlets: List<Source>, private val deadline: 
 
     /** Asks every feed that is due, all at once. A slow one keeps its last answer; the check never waits for it. */
     fun refresh(now: Long): Int {
-        // The categories' many feeds take turns instead of all coming due in the same minute.
+        // The categories' feeds take turns instead of all coming due in the same minute.
         if (!spread) { spread = true; subjectFeeds.forEachIndexed { i, s -> s.next = now + i * SUBJECT_EVERY / subjectFeeds.size } }
         val due = (listOf(top) + outlets + subjectFeeds).filter { it.due(now) }
         val jobs = due.map { s -> CompletableFuture.runAsync({ load(s, now) }, executor).orTimeout(if (s.every > 0) SUBJECT_WAIT else deadline, TimeUnit.MILLISECONDS) }
@@ -138,16 +129,11 @@ class Sources(val top: Source, val outlets: List<Source>, private val deadline: 
 
     companion object {
         const val SUBJECT_EVERY = 15 * Source.MINUTE
-        /** The check waits, and is billed, until the slowest answer; a category's outlet gets another try in the next turn. */
+        /** The check waits, and is billed, until the slowest answer; a category gets another try in the next turn. */
         private const val SUBJECT_WAIT = 4_000L
 
-        private fun subjects(region: Region): Map<String, List<Source>> {
-            val known = HashMap<String, Source>() // An outlet in two categories is asked once.
-            return PRESET_TOPICS.filter { it.section != null || it.queries != null }.associate { t ->
-                t.id to (listOf(Source("Google ${t.id}", Feeds.googleUrl(region, t), every = SUBJECT_EVERY)) +
-                    TRADE_FEEDS[t.id].orEmpty().map { p -> known.getOrPut(p.url) { Source(p.name, p.url, p.siteScope(), SUBJECT_EVERY) } })
-            }
-        }
+        private fun subjects(region: Region) = PRESET_TOPICS.filter { it.section != null || it.queries != null }
+            .associate { it.id to Source("Google ${it.id}", Feeds.googleUrl(region, it), every = SUBJECT_EVERY) }
     }
 
     private fun text(raw: ByteArray, type: String): String {

@@ -31,9 +31,9 @@ internal object Listen {
                 chosen.appendText("$e\n")
                 println("${Replay.time(now)} ${d.level} ${e.getString("rule")} ${d.story.outlets} | ${d.story.line}")
             }
-            // Öne çıkan, and what putting the categories' pages together costs.
-            if (!first) desk.decide(top, outlets, { emptyMap() }, engine.told, now).second.forEach { println("${Replay.time(now)} ${it.story.kind} ${it.story.outlets} | ${it.story.line}") }
-            if (categories) File(dir, "pages.tsv").writeText(sources.pages(now).entries.joinToString("\n") { (k, v) -> "$k\t${v.size}\t${v.count { now - it.time < 4 * Source.HOUR }}" })
+            // Öne çıkan and the categories, as the service would choose them.
+            if (!first) desk.decide(top, outlets, { sources.pages() }, engine.told, now).second.forEach { println("${Replay.time(now)} ${it.story.kind} ${it.story.subject} ${it.story.outlets} | ${it.story.line}") }
+            if (categories) File(dir, "pages.tsv").writeText(sources.pages().entries.joinToString("\n") { (k, v) -> "$k\t${v.size}\t${v.count { now - it.time < 4 * Source.HOUR }}" })
             first = false
             rounds.appendText("$now\t$asked\t${System.currentTimeMillis() - now}\t${(cpu.processCpuTime - c0) / 1_000_000}\t${total(sources) - b0}\t${outlets.size}\t${decisions.size}\n")
             File(dir, "feeds.tsv").writeText("name\tasked\tunchanged\tstatus\tfailures\tkb\tslowest_ms\tarticles\tetag\tmodified\tnewest\terror\n" +

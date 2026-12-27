@@ -26,13 +26,15 @@ Bu dal kurulu değil. Kurulu deneme `server/breaking` dalındandır ve yalnızca
 |---|---|---|---|
 | Son dakika | Sunucu, dakikada bir | `son-dakika_TURKIYE_NORMAL` | Kurulu, dinliyor |
 | Öne çıkan | Sunucu, 5 dakikada bir | `one-cikan_TURKIYE` | Hazır, `HIGHLIGHTS=on` ile çalışır |
-| Seçilen kategoriler | Sunucu, 5 dakikada bir | `kategori_TURKIYE_s.gaming` gibi, kategori başına bir | Akışlar, sayfalar, grup ve mesaj hazır. Seçim kuralı (`CategoryRule`) `kural/...` dalında netleşince bağlanır. O zamana kadar hiçbir telefon bu gruplara girmez |
+| Seçilen konular | Sunucu, konu başına 15 dakikada bir | `kategori_TURKIYE_s.gaming` gibi, konu başına bir | Hazır, `CATEGORIES=on` ile çalışır. Kural uygulamanın kendi `TopicAlerts.kt` dosyası |
 | Günün Özeti | Telefon | yok | Taşınmıyor |
 | Takip edilen kelimeler, yazarak eklenen konular | Telefon | yok | Telefondan çıkmaz |
 
-**Günlük sınırlar iki yerde uygulanır.** Sunucu, hiçbir ayarı değiştirilmemiş bir telefon gibi davranır: günde 5, iki haber arası 2 saat, 4. ve 5. için son 4 saatte 6 yayın, Son dakika'dan sonra 30 dakika, çok büyük haberde ayrıca. Ölçüsü uygulamanın kendi `Highlights` ve `Digest` kodudur. Sonra her telefon kendi geçmişiyle yeniden bakar: bugün kaç tane gösterdi, en son ne zaman, bu haberi Son dakika, Günün Özeti veya kendi kontrolü zaten söyledi mi. Kategorilerde de aynısı olur: grup herkes için ortaktır, kişinin toplam sınırını telefonu sayar.
+**Günlük sınırlar iki yerde uygulanır.** Sunucu, hiçbir ayarı değiştirilmemiş bir telefon gibi davranır: günde 5, iki haber arası 90 dakika, 4. ve 5. için son 4 saatte 6 yayın, Son dakika'dan sonra 30 dakika, çok büyük haberde ayrıca. Ölçüsü uygulamanın kendi `Highlights` ve `Digest` kodudur. Sonra her telefon kendi geçmişiyle yeniden bakar: bugün kaç tane gösterdi, en son ne zaman, bu haberi Son dakika, Günün Özeti veya kendi kontrolü zaten söyledi mi. 
 
-**Aynı haber iki kez çıkmaz.** Sunucudan gelen Öne çıkan, telefonun kendi kontrolüyle aynı kilidi ve aynı geçmişi kullanır. Aralar sunucunun seçtiği saate göre sayılır, geç gelen bir mesaj sıradakini engellemez. Bir saatten eski mesaj gösterilmez.
+Konularda sunucu her konuyu, yalnızca o konuyu seçmiş biri gibi seçer: günde en çok 2. Telefon üstüne kendi sınırını koyar: bütün konulardan günde 4, üç ya da daha çok konu seçende her birinden 1, ikisi arasında 90 dakika, başka bildirimden sonra 15 dakika. Bu yüzden çok konu seçen kişi, yayın sayısı en büyük olanı değil önce geleni alır; elenen haber hâlâ tazeyse telefonun kendi kontrolü onu sonra bulabilir. Gece (23.00–07.00) sunucu konu haberi göndermez, gece sessizliğini kapatan kişide telefonun kendi kontrolü çalışır. Öne çıkan'da herkese giden haber konuya ayrıca gitmez; Öne çıkan'ı kapatmış ama konuyu seçmiş kişide onu yine telefonun kontrolü bulur.
+
+**Aynı haber iki kez çıkmaz.** Sunucudan gelen Öne çıkan ve konu haberi, telefonun kendi kontrolüyle aynı kilidi ve aynı geçmişi kullanır. Aralar sunucunun seçtiği saate göre sayılır, geç gelen bir mesaj sıradakini engellemez. Bir saatten eski mesaj gösterilmez.
 
 **Sunucu durursa telefon devralır.** Telefonun yarım saatlik kontrolü kapanmaz. Sunucudan haber gelmediği sürece geçmiş boş kalır ve telefon bugünkü gibi kendisi seçer. Kişinin gizlediği kelime yüzünden sunucunun haberi elenirse telefon kendi kontrolünde ona uygun olanı bulur.
 
@@ -141,9 +143,7 @@ Aynı koşullarda 40 dakika, gerçek akışlarla ölçüldü. Kategoriler 23 say
 
 Ücretli tek kalem yine giden veri. Kategoriler 30 dakikada bir okunursa toplam yaklaşık 0,30 dolar olur. Tamamen ücretsiz kalmak için kontrolü 3 dakikaya indirmek gerekir, o da Son dakika'yı geciktirir. FCM mesajları kaç kategori ve kaç kişi olursa olsun ücretsizdir. Seçim kuralının işlemci payı ölçüme dahil değil, ama sayfaların kurulması dahil.
 
-**Bu bir üst sınırdır.** 27 Aralık gecesi `kural/ege-27aralik` dalına konan kural (`TopicAlerts`, Ege'nin onayını bekliyor) her kategorinin yalnızca kendi Google akışını ve zaten okunan ulusal yayınları kullanıyor. Onunla 249 yerine 23 akış yeter ve aylık tutar yaklaşık 0,20 dolarda kalır (hesap, ölçülmedi).
-
-O kural onaylanıp ana dala girince yapılacaklar: `TopicAlerts.kt` ortak dosyalara eklenir; sunucu her kategori için `pick` çağırır, `kategori_…` grubuna yollar; telefon kendi `due` ve kategori başına sınırıyla (günde 4, üç ya da daha çok konu seçende her birinden 1) eler ve `topicAlerts` geçmişine yazar; `pushTopics` seçilen kategorileri ekler; `Sources` yalnızca Google akışlarını okur; yeni Öne çıkan kuralları (90 dakika ara, spor yok) dosya paylaşıldığı için kendiliğinden gelir, paket yeniden oluşturulur.
+@@COST@@
 
 ## Seçim denemesi (24 Aralık)
 

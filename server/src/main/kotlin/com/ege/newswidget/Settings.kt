@@ -23,6 +23,7 @@ data class AppSettings(
 /** Votes stay on the phone. */
 internal class NotificationPreferences {
     @Suppress("UNUSED_PARAMETER") fun score(title: String) = 0
+    @Suppress("UNUSED_PARAMETER") fun allows(story: List<Article>, settings: AppSettings) = true
     companion object { val NONE = NotificationPreferences() }
 }
 

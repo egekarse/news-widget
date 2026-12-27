@@ -6,7 +6,7 @@ import org.junit.Test
 /** What the phone does with a story the server chose. */
 class PushTest {
     private val now = 1_798_103_700_000L
-    private val phone = AppSettings(onboarded = true)
+    private val phone = AppSettings(onboarded = true, topics = listOf("TOP"))
     private fun a(title: String, source: String) = Article(title, "https://$source.example/1", source, now - 120_000)
     private val story = PushStory("x-1", Region.TURKIYE, "general", now - 60_000, 6, false,
         "MSB: S-400'den çıkma süreci başladı", listOf(
@@ -99,5 +99,32 @@ class PushTest {
         // FCM's own limit on a topic's name.
         for (t in PRESET_TOPICS) assertTrue(Regex("[a-zA-Z0-9-_.~%]{1,900}").matches(PushStory.subject(Region.TURKIYE, t.id)))
         assertNull("an unknown kind is left alone", PushStory.parse(big.data() + ("k" to "x")))
+    }
+
+    private val game = big.copy(id = "c-1", line = "Yeni PlayStation tanıtıldı", kind = PushKind.CATEGORY, subject = "s:gaming", articles = listOf(
+        Article("Yeni PlayStation tanıtıldı", "https://a.example/3", "NTV", two - hour), Article("PlayStation'ın yenisi tanıtıldı", "https://b.example/3", "Sabah", two - hour),
+        Article("Yeni oyun konsolu PlayStation tanıtıldı", "https://c.example/3", "Karar", two - hour)))
+    private val gamer = phone.copy(topics = listOf("TOP", LATEST, "s:gaming"))
+
+    @Test fun `a category's story reaches only who chose it, within their limits`() {
+        assertEquals(game, PushStory.parse(game.data()))
+        assertEquals(game.line, game.asTopic(gamer, two)!!.line)
+        assertNull("not chosen", game.asTopic(gamer.copy(topics = listOf("TOP", "SPORTS")), two))
+        assertNull("notifications off", game.asTopic(gamer.copy(breaking = false), two))
+        assertNull(game.asTopic(gamer.copy(mutedWords = listOf("playstation")), two))
+        assertNull("too few outlets left", game.asTopic(gamer.copy(muted = listOf("Sabah")), two))
+        assertNull("told by Öne çıkan", game.asTopic(gamer.copy(digestSeen = game.articles.flatMap(Breaking::alertKeys)), two))
+        assertNull("another notification just now", game.asTopic(gamer.copy(alertTimes = listOf(two - 60_000)), two))
+        assertNull("an hour after the last", game.asTopic(gamer.copy(topicAlerts = listOf("${two - hour}|SPORTS")), two))
+        // One a day from each for a reader of three, two for a reader of one.
+        val earlier = listOf("${two - 3 * hour}|s:gaming")
+        assertNotNull(game.asTopic(gamer.copy(topicAlerts = earlier), two))
+        assertNull(game.asTopic(gamer.copy(topics = listOf("SPORTS", "WORLD", "s:gaming"), topicAlerts = earlier), two))
+    }
+
+    @Test fun `only ready-made categories become topics`() {
+        val s = phone.copy(topics = listOf("TOP", LATEST, ForYou.ID, MINE_TOPIC, "k:Galatasaray", "s:gaming", "SPORTS"), highlights = false)
+        assertEquals(setOf("son-dakika_TURKIYE_NORMAL", "kategori_TURKIYE_s.gaming", "kategori_TURKIYE_SPORTS"), pushTopics(s, true, true))
+        assertEquals(emptySet<String>(), pushTopics(s.copy(breaking = false), true, true))
     }
 }

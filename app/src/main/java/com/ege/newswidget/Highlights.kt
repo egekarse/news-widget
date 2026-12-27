@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * "Öne çıkan": like Bundle's featured alert, the day's most widely carried story that has not gone out
- * as breaking news or in Günün Özeti. At most three a day, 09:00 to 22:00, two hours apart.
+ * as breaking news or in Günün Özeti. At most five a day, 09:00 to 22:00, an hour and a half apart.
  * Bundle picks from what its readers read most; Gözet uses Google's top stories, how many outlets carry
  * a story and the reader's own interests.
  */
@@ -29,7 +29,8 @@ object Highlights {
     // Five a day on the same bar as before: a fourth or fifth goes only as strong as the first three (Ege, Dec 27:
     // "Bizim ülkede 3 sınır biraz mütevazi").
     internal const val PER_DAY = 5
-    private const val GAP = 2 * 3_600_000L
+    // Two hours held Bahçeli's call back until 11:00 behind a 09:00 one; 90 minutes adds none to the replayed days (Dec 27).
+    private const val GAP = 90 * 60_000L
     internal const val MIN_OUTLETS = 3
     private const val FRESH = 4 * 3_600_000L
     // A much bigger story still goes out when the day's ones are used up or the last went out recently: many
@@ -58,7 +59,7 @@ object Highlights {
     }
     private fun awake(now: Calendar) = now.get(Calendar.HOUR_OF_DAY).let { it in 9..21 }
 
-    /** Whether another ordinary one may go out now: two hours after the last, half an hour after a breaking alert. */
+    /** Whether another ordinary one may go out now: an hour and a half after the last, half an hour after a breaking alert. */
     internal fun due(times: List<Long>, now: Calendar = Calendar.getInstance(), perDay: Int = PER_DAY,
                      alerts: List<Long> = emptyList()): Boolean =
         awake(now) && today(times, now) < perDay && times.none { now.timeInMillis - it in 0 until GAP } &&
@@ -75,6 +76,12 @@ object Highlights {
     /** Outlets that carried the story in the last four hours. */
     internal fun freshOutlets(e: Digest.Entry, now: Long) = Gundem.sourceCount(e.related.filter { now - it.time in 0..FRESH })
 
+    /**
+     * A disaster that put people at risk needs one outlet fewer to be the day's fourth or fifth (Ege, Dec 27: the
+     * Antalya flood waited two hours for its sixth). An ordinary accident doesn't.
+     */
+    private fun atRisk(e: Digest.Entry) = e.related.count { AlertPriority.disaster(it.title) } >= 2
+
     /** The best story not yet sent in any notification, carried by several outlets in the last hours. */
     internal fun pick(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
                       preferences: NotificationPreferences = NotificationPreferences.NONE,
@@ -83,7 +90,7 @@ object Highlights {
         // Bana Özel's interests lift stories the reader tends to read; ones they'd rather not see are skipped.
         Digest.choose(ranked, s, now, preferences, interest, language, highlight = true).firstOrNull { entry ->
             Gundem.sourceCount(entry.related) >= MIN_OUTLETS && entry.related.any { now - it.time in 0..FRESH } &&
-                freshOutlets(entry, now) >= (if (big) BIG_OUTLETS else fresh) &&
+                freshOutlets(entry, now) >= (if (big) BIG_OUTLETS else if (atRisk(entry)) fresh - 1 else fresh) &&
                 (!s.personalize || interest(entry.article) > -2f)
         }
 

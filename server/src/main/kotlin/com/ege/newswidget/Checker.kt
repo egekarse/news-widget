@@ -38,7 +38,7 @@ internal class Checker(private val region: Region, private val mode: Mode, priva
         told = null
         val decisions = engine.decide(top, outlets, now)
         // Öne çıkan and the categories start with the round after the first.
-        val (changed, more) = if (desk == null || first) false to emptyList() else desk.decide(top, outlets, { sources.pages(now) }, engine.told, now)
+        val (changed, more) = if (desk == null || first) false to emptyList() else desk.decide(top, outlets, { sources.pages() }, engine.told, now)
         // A new version may choose stories the old one had left out, up to an hour late. They are remembered, not told.
         val late = if (store.updated) decisions.filterTo(HashSet()) { d -> now - d.group.minOf { it.time } > LATE } else emptySet()
         if (late.isNotEmpty()) summary.put("late", late.size)

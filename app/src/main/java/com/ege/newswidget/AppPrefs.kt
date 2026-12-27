@@ -121,8 +121,10 @@ data class AppSettings(
     /** null means the country the phone is in. */
     val digestRegion: Region? = null,
     val lastDigestAt: Long = 0L,
-    /** When "Öne çıkan" notifications went out, to keep to three a day and two hours apart. */
+    /** When "Öne çıkan" notifications went out, to keep to the daily limit and the time between them. */
     val highlightTimes: List<Long> = emptyList(),
+    /** Notifications of chosen categories, "time|category", to keep to their daily limits ([TopicAlerts]). */
+    val topicAlerts: List<String> = emptyList(),
     /** When the app was last left; stories newer than this get a "new" dot. */
     val lastSeen: Long = 0L,
     /** When the app last asked to turn off battery saving for it; asks again after 3 days. */
@@ -213,6 +215,7 @@ private object AK {
     val alertsPerHour = intPreferencesKey("alerts_per_hour")
     val alertTimes = stringPreferencesKey("alert_times")
     val highlightTimes = stringPreferencesKey("highlight_times")
+    val topicAlerts = stringPreferencesKey("topic_alerts")
     val askedNotif = booleanPreferencesKey("asked_notif")
     val digest = booleanPreferencesKey("digest")
     val highlights = booleanPreferencesKey("highlights")
@@ -310,6 +313,7 @@ fun Preferences.appSettings(): AppSettings {
         alertsPerHour = (this[AK.alertsPerHour] ?: d.alertsPerHour).coerceIn(1, 10),
         alertTimes = lines(this[AK.alertTimes]).mapNotNull { it.toLongOrNull() },
         highlightTimes = lines(this[AK.highlightTimes]).mapNotNull { it.toLongOrNull() },
+        topicAlerts = lines(this[AK.topicAlerts]),
         askedNotif = this[AK.askedNotif] ?: false,
         digest = this[AK.digest] ?: d.digest,
         highlights = this[AK.highlights] ?: d.highlights,
@@ -363,6 +367,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.alertsPerHour] = s.alertsPerHour
     this[AK.alertTimes] = s.alertTimes.takeLast(30).joinToString("\n")
     this[AK.highlightTimes] = s.highlightTimes.takeLast(10).joinToString("\n")
+    this[AK.topicAlerts] = s.topicAlerts.takeLast(10).joinToString("\n")
     this[AK.askedNotif] = s.askedNotif
     this[AK.digest] = s.digest
     this[AK.highlights] = s.highlights

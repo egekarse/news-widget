@@ -15,7 +15,7 @@ dependencies {
 val app = file("../app/src/main/java/com/ege/newswidget")
 val shared = layout.buildDirectory.dir("shared/com/ege/newswidget")
 val syncRules by tasks.registering {
-    val whole = listOf("AlertPriority.kt", "Gundem.kt", "Classify.kt", "Publishers.kt", "PublisherSelection.kt", "PushStory.kt", "TurkishCase.kt", "TopicFilter.kt")
+    val whole = listOf("AlertPriority.kt", "Gundem.kt", "Classify.kt", "Publishers.kt", "PublisherSelection.kt", "PushStory.kt", "TurkishCase.kt", "TopicFilter.kt", "TopicAlerts.kt")
     // Whole files without their phone-only blocks and Android imports.
     val trimmed = listOf("Breaking.kt", "Digest.kt", "Highlights.kt")
     val blocks = listOf("Model.kt", "AppPrefs.kt", "Outlet.kt")

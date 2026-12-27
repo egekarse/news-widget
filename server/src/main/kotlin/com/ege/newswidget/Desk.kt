@@ -5,18 +5,16 @@ import org.json.JSONObject
 import java.util.Calendar
 import java.util.TimeZone
 
-/** Chooses a category's big story from its page. The rule itself is the app's; until the app has it, there is none. */
-internal fun interface CategoryRule {
-    /** [times]: when this category's earlier ones went out; [seen]: the keys of everything it already told. */
-    fun pick(topic: String, page: List<Article>, times: List<Long>, seen: Set<String>, now: Long): Digest.Entry?
-}
-
 /**
  * Öne çıkan and the categories. Öne çıkan is chosen as a phone with the app's default settings would: the app's own
  * functions (Highlights.due and pick, Digest.choose) with the history such a phone would have. Because the limits are the
  * same for everyone, the server keeps to them too, and each phone then applies its owner's own history and choices.
+ *
+ * A category is chosen by the app's own rule (TopicAlerts) as for a reader of that category alone: two a day. A phone
+ * with more categories lets one through from each, and at most four in all. At night none goes out: nearly every phone
+ * would drop it, and Google slows messages that are dropped. The others' own check still finds them.
  */
-internal class Desk(private val region: Region, private val rule: CategoryRule? = null,
+internal class Desk(private val region: Region, private val highlights: Boolean = true,
                     /** Another rhythm only for comparing with the phone's half-hourly check (Replay.day). */
                     private val every: Long = STEP, private val shift: Long = 0) {
     private var digestSeen = emptyList<String>()
@@ -65,7 +63,7 @@ internal class Desk(private val region: Region, private val rule: CategoryRule? 
         }
         val s = phone(told)
         val ordinary = Highlights.due(s.highlightTimes, clock, alerts = s.alertTimes)
-        if (ordinary || Highlights.bigDue(s.highlightTimes, clock, others = s.alertTimes + s.lastDigestAt)) {
+        if (highlights && (ordinary || Highlights.bigDue(s.highlightTimes, clock, others = s.alertTimes + s.lastDigestAt))) {
             val e = Highlights.pick(ranked, s, now, language = region.lang, big = !ordinary, fresh = Highlights.minFresh(s.highlightTimes, clock))
             if (e != null) {
                 digestSeen = (digestSeen + e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct().takeLast(KEPT)
@@ -74,13 +72,19 @@ internal class Desk(private val region: Region, private val rule: CategoryRule? 
                 out += decision(e, now, PushKind.HIGHLIGHT)
             }
         }
-        if (rule != null) for ((topic, page) in pages()) {
-            val had = subjects.getOrPut(topic) { Subject() }
-            val e = rule.pick(topic, page, had.times, had.seen.toHashSet(), now) ?: continue
+        val others = s.alertTimes + highlightTimes + lastDigestAt
+        // A third of them each time: their feeds are read every quarter of an hour, and grouping the headlines is the work here.
+        for ((id, page) in pages().entries.filterIndexed { i, _ -> i % 3 == (step % 3).toInt() }) {
+            val topic = PRESET_TOPICS.first { it.id == id }
+            val had = subjects.getOrPut(id) { Subject() }
+            val sent = had.times.map { "$it|$id" }
+            if (!TopicAlerts.due(sent, clock, quietNights = true, others = others) || !TopicAlerts.open(id, 1, sent, clock)) continue
+            val said = phone(told).let { it.copy(notified = it.notified + had.seen) }
+            val (_, e) = TopicAlerts.pick(mapOf(topic to page), top + outlets, said, now, language = region.lang) ?: continue
             had.times = (had.times + now).filter { now - it < 2 * DAY }
             had.seen = (had.seen + e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct().takeLast(KEPT)
             changed = true
-            out += decision(e, now, PushKind.CATEGORY, topic)
+            out += decision(e, now, PushKind.CATEGORY, id)
         }
         return changed to out
     }

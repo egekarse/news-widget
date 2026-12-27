@@ -5,7 +5,7 @@ import java.time.Instant
 import java.util.Calendar
 import java.util.TimeZone
 
-internal enum class Kind(val tr: String) { BREAKING("Son dakika"), HIGHLIGHT("Öne çıkan"), DIGEST("Günün Özeti") }
+internal enum class Kind(val tr: String) { BREAKING("Son dakika"), TOPIC("Takip ettiklerim"), HIGHLIGHT("Öne çıkan"), DIGEST("Günün Özeti") }
 
 internal class Sent(val kind: Kind, val at: Long, val line: String, val source: String, val outlets: Int, val links: Set<String>)
 
@@ -36,8 +36,9 @@ internal class View(private val store: Store) {
  * BreakingWorker.scan, HighlightWorker and DigestWorker, is repeated here, because those need an Android phone;
  * tools/izleme/esas.sh notices when one of the three changes.
  */
-internal class Phone(private val view: View, private val from: Long, private val language: String = "tr") {
-    var s = AppSettings(onboarded = true, alertsFrom = from)
+internal class Phone(private val view: View, private val from: Long, private val language: String = "tr",
+                     topics: List<String>? = null, private val pages: TopicView? = null) {
+    var s = AppSettings(onboarded = true, alertsFrom = from).let { if (topics == null) it else it.copy(topics = topics) }
         private set
     val sent = mutableListOf<Sent>()
     /** The settings and history before each step, for asking later why a story did not go out. */
@@ -52,6 +53,7 @@ internal class Phone(private val view: View, private val from: Long, private val
             val (top, outlets) = view.at(t)
             if (top.isNotEmpty() || outlets.isNotEmpty()) {
                 breaking(top, outlets, t)
+                if (pages != null) topics(outlets + top, pages, t)
                 val c = calendar(t); val minute = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
                 val gundem by lazy { ranked(top, outlets, t) }
                 if (minute in s.digestTimes) digest(gundem, t)
@@ -95,6 +97,23 @@ internal class Phone(private val view: View, private val from: Long, private val
             notified = s.notified + handled.flatten().flatMap(Breaking::alertKeys) + prepared.map { (_, line) -> Breaking.norm(line) }.filterNot { it in seen },
             alertTimes = (s.alertTimes + prepared.map { now }).filter { now - it < 6 * SAAT }))
         for ((story, line) in prepared) sent += Sent(Kind.BREAKING, now, line, story.first().source, Gundem.sourceCount(story), story.mapTo(HashSet()) { it.link })
+    }
+
+    private val topicRead = HashMap<String, Long>()
+    /** Category pages downloaded, for the data they cost. */
+    var topicReads = 0
+        private set
+
+    /** BreakingWorker.topics */
+    private fun topics(national: List<Article>, pages: TopicView, now: Long) {
+        val cal = calendar(now)
+        if (now in s.alertTimes || !TopicAlerts.due(s.topicAlerts, cal, s.quietNights, s.alertTimes + s.highlightTimes + s.lastDigestAt)) return
+        val next = TopicAlerts.next(TopicAlerts.chosen(s.topics), s.topicAlerts, topicRead, cal)
+        next.forEach { topicRead[it.id] = now; topicReads++ }
+        val (topic, e) = TopicAlerts.pick(next.associateWith { pages.at(it.id, now) }, national, s, now, language = language) ?: return
+        keep(s.copy(notified = s.notified + (e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct(),
+            topicAlerts = (s.topicAlerts + "$now|${topic.id}").takeLast(10)))
+        sent += Sent(Kind.TOPIC, now, "[${topic.id}] ${e.line}", e.article.source, Gundem.sourceCount(e.related), e.related.mapTo(HashSet()) { it.link })
     }
 
     /** HighlightWorker */
@@ -181,6 +200,21 @@ internal class Why(private val view: View, private val phone: Phone) {
             (if (sports * 2 >= l.group.size) "; spor ya da magazin sayıldı, bilerek dışarıda" else "") +
             (if (base == null) "; hiçbir başlığı bildirime uygun bulunmadı" else "") +
             (if (needs.isNotEmpty()) ". Giderdi: " + needs.joinToString(", ya da ") else "")
+    }
+
+    /** Every half hour, how the story stood for Öne çıkan: outlets in its group and in the last four hours, its place, and what was open. */
+    fun steps(links: Set<String>, from: Long, until: Long): List<String> = phone.history.subMap(from, true, until, true).filterKeys { it % (30 * MIN) == 0L }.mapNotNull { (t, s) ->
+        val cal = phone.calendar(t)
+        if (cal.get(Calendar.HOUR_OF_DAY) !in 9..21) return@mapNotNull null
+        val now = half(t, s)
+        val groups = now.list.filter { e -> e.related.any { it.link in links } }
+        val free = when {
+            Highlights.due(s.highlightTimes, cal, alerts = s.alertTimes) -> "açık (en az ${Highlights.minFresh(s.highlightTimes, cal)})"
+            Highlights.bigDue(s.highlightTimes, cal, others = s.alertTimes + s.lastDigestAt) -> "yalnız büyük (en az ${Highlights.BIG_OUTLETS})"
+            else -> "kapalı"
+        }
+        "${hhmm(t)} $free | " + if (groups.isEmpty()) "listede yok" else groups.joinToString(" + ") { e ->
+            "${now.list.indexOf(e) + 1}. sıra, ${Gundem.sourceCount(e.related)} yayın, son 4 saatte ${Highlights.freshOutlets(e, t)}${if (Digest.weakIncident(e)) ", zayıf olay" else ""}: ${e.line.take(50)}" }
     }
 
     fun highlight(links: Set<String>, from: Long, until: Long): String {
