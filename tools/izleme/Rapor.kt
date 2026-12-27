@@ -10,11 +10,13 @@ internal class Rapor(private val store: Store, private val day: LocalDate, priva
     private val phone = Phone(view, maxOf(start - 24 * SAAT, store.rows.values.minOfOrNull { Event.at(it) } ?: start)).run(until)
     private val why = Why(view, phone)
     val sent = phone.sent.filter { it.at >= start }
+    /** Headlines by address, in lower case. */
+    val titles = store.rows.mapValues { it.value.a.title.lowercase(java.util.Locale.forLanguageTag("tr")) }
     val events = Kontrol.events(store, start - 12 * SAAT, until)
     private val byLink = events.flatMap { e -> e.links.map { it to e } }.toMap()
 
     /** The event most of a notification's headlines belong to. */
-    fun event(s: Sent): Event? = s.links.mapNotNull(byLink::get).groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+    private fun event(s: Sent): Event? = s.links.mapNotNull(byLink::get).groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
 
     private fun others(e: Event) = e.rows.map { Breaking.cleanTitle(it.a.title) }.filter { it != e.title }.distinct().take(2)
     private fun reach(e: Event) = "${e.outlets} yayın (en hızlı 3 saatte ${e.burst})" + (if (e.place <= 34) ", Google'da en iyi ${e.place}. sıra" else ", Google'da yok") +
