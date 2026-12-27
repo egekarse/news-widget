@@ -213,7 +213,7 @@ struct OutletLine: View {
                         OutletBadge(article, size: large ? 18 : 15.5, letter: !large && !model.settings.showImages)
                         small(article.source, .medium).foregroundStyle(Color("AccentColor"))
                     }
-                    .touch(4, 9)
+                    .touch(4, large ? 12 : 9)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("outlet")
@@ -223,7 +223,7 @@ struct OutletLine: View {
             if more > 0 {
                 Button(action: others) {
                     small(" · " + (long ? String(format: NSLocalizedString("feed.outlets", comment: ""), more) : "+\(more)"))
-                        .foregroundStyle(muted).fixedSize().touch(8, 9)
+                        .foregroundStyle(muted).fixedSize().touch(8, large ? 12 : 9)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: String(format: NSLocalizedString("outlets.more", comment: ""), more)))

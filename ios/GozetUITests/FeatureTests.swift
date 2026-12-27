@@ -886,6 +886,28 @@ final class FeatureTests: XCTestCase {
         shot("halit-ingilizce-teknoloji")
     }
 
+    /// In a story the outlet's mark and name open its page, "+2 outlets" its own sheet, and the story is where it was on the way back.
+    func testTheReadersOutletOpensItsPage() {
+        let app = launch("-store", "-reader")
+        need(app.buttons["listen"].firstMatch, app, "reader", wait: 40)
+        sleep(1)
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -40)))
+        sleep(1)
+        let outlet = visible("outlet", app, "reader-outlet"), name = outlet.label, y = outlet.frame.minY
+        // The mark at the left end counts as the name.
+        outlet.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 8, dy: 0)).tap()
+        need(app.buttons["outlet-search-button"].firstMatch, app, "outlet-page")
+        need(label(app.staticTexts, "==", name), app, "outlet-title")
+        shot("yayin-sayfasi")
+        app.buttons["back"].firstMatch.tap()
+        sleep(1)
+        XCTAssertEqual(visible("outlet", app, "reader-again").frame.minY, y, accuracy: 2)
+        visible("outlets", app, "others").tap()
+        XCTAssertFalse(app.buttons["outlet-search-button"].firstMatch.waitForExistence(timeout: 2))
+        shot("yayin-kaynaklar")
+    }
+
     /// The logo gives its letters away over a moved list, a story's list is where it was on the way back, and the logo takes it up.
     func testLogoShrinksAndTheListKeepsItsPlace() {
         let app = launch("-store")
