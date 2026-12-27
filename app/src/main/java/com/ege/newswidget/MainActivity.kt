@@ -1323,6 +1323,7 @@ private fun NewsScreen(
     Scaffold(
         topBar = {
             FeedStrip(unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox, collapsed = collapsed,
+                title = topics.getOrNull(pager.currentPage)?.let { topicName(it) }.orEmpty(),
                 menuModifier = Modifier.tourFocus(TourStep.MENU),
                 sort = { SortMenu(s.sort) { mode -> scope.launch { context.editApp { it.copy(sort = mode) } } } })
         },
