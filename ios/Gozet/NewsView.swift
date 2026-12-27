@@ -85,23 +85,25 @@ private struct FeedName: View {
         let p = motion.p
         // The last 8 points soften; less under large text, whose letters reach lower.
         let soft: CGFloat = 8 / min(1.3, max(1, unit))
-        StripName {
-            Text(name).typo(17, 22, .semibold, most: 1.3).foregroundStyle(Color("Ink")).lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("strip-name")
-        }
-        .offset(y: motion.way * (1 - p))
-        .opacity(p > 0 ? 1 : 0)
-        .frame(height: Self.edge * 2)
-        // The window stands still; the name moves behind it.
-        .mask {
-            VStack(spacing: 0) {
-                Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: soft)
+        // Not there at all over a list at its start: hidden only by its opacity, VoiceOver still found it.
+        if p > 0 {
+            StripName {
+                Text(name).typo(17, 22, .semibold, most: 1.3).foregroundStyle(Color("Ink")).lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("strip-name")
+                    .accessibilityHidden(p < 0.5)
             }
+            .offset(y: motion.way * (1 - p))
+            .frame(height: Self.edge * 2)
+            // The window stands still; the name moves behind it.
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: soft)
+                }
+            }
+            .allowsHitTesting(false)
         }
-        .accessibilityHidden(p < 0.5)
-        .allowsHitTesting(false)
     }
 }
 

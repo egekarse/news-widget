@@ -152,13 +152,26 @@ ucuncu() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [set:kurulum]: the first steps' categories, none chosen and one chosen, large text, English.
+kurulum() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  launch "${TR[@]}" "${D[@]}" -setup; shot "kurulum-bos-$1" 7
+  launch "${TR[@]}" "${D[@]}" -setup -topic s:gaming; shot "kurulum-secili-$1" 7
+  if [ "$1" = acik ]; then
+    launch -AppleLanguages "(en)" -AppleLocale en_GB "${D[@]}" -setup; shot kurulum-en 7
+    xcrun simctl ui "$SIM" content_size accessibility-large
+    launch "${TR[@]}" "${D[@]}" -setup; shot kurulum-buyuk 7
+    xcrun simctl ui "$SIM" content_size large
+  fi
+  xcrun simctl ui "$SIM" appearance light
+}
+
 # [set:baslik]: the section's name as the title, on its way and in the strip; long names, large text, English, black, Reduce Motion.
 baslik() {
   xcrun simctl ui "$SIM" appearance "$2"
   local D=(-demo -store)
   for y in 0 20 30 40 60; do launch "${TR[@]}" "${D[@]}" -scrolly $y; shot "baslik-$y-$1" 10; done
-  launch "${TR[@]}" "${D[@]}" -setup; shot "baslik-kurulum-$1" 7
-  launch "${TR[@]}" "${D[@]}" -setup -topic s:gaming; shot "baslik-kurulum-secili-$1" 7
   if [ "$1" = acik ]; then
     launch "${TR[@]}" "${D[@]}" -topic s:aviation; shot baslik-uzun-0 9
     launch "${TR[@]}" "${D[@]}" -topic s:aviation -scrolly 60; shot baslik-uzun-60 10
@@ -249,6 +262,7 @@ has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 if has yeni; then yeni acik light; yeni koyu dark; fi
 if has halit; then halit acik light; halit koyu dark; fi
 if has ikinci; then ikinci acik light; ikinci koyu dark; fi
+if has kurulum; then kurulum acik light; kurulum koyu dark; fi
 if has baslik; then baslik acik light; baslik koyu dark; fi
 if has ucuncu; then ucuncu acik light; ucuncu koyu dark; fi
 if has ses; then ses acik light; ses koyu dark; fi
