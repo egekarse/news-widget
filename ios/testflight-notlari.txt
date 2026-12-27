@@ -4,7 +4,7 @@ Bu sürümde yeni olanlar
 • Akışta aşağı kaydırınca logo küçülüyor. Haberden geri dönünce liste kaldığın yerde duruyor.
 • Oyun, Havacılık gibi kategorilerde konu dışı haberler ayıklanıyor, görseli olmayan haberler görselini kendi sayfasından alıyor.
 • Haberlerin içindeki kaynakların kendi tanıtım görselleri çıkarıldı.
-• Kaynaklar'da eklediğin kaynaklar "Kaynaklarım" adında açılan tek bir grupta. Gizlenenler ayrıca listelenmiyor, sayı yazmıyor.
+• Kaynaklar ve dil sayfası yenilendi: her satır kendi penceresini açıyor, her kaynağın tek bir anahtarı var. Kaynaklarım'da silmek için Düzenle'ye bas ya da satırı sola kaydır.
 • Widget'ta bölüm olarak Kaynaklarım da seçilebiliyor.
 • Haberde sıra hep aynı: görsel, özet, metin. Özetin ilk maddesi artık diğerleri gibi.
 • Bütün bildirimler aynı biçimde. Öne çıkan, küçük kazaları göndermiyor.

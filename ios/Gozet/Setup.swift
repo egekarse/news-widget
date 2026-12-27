@@ -76,13 +76,16 @@ struct SetupView: View {
         case 1:
             hint("pick_sources_hint")
             RowGroup {
-                OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: OutletLists.general(model.settings), open: true)
+                ForEach(model.settings.language.parts, id: \.self) { l in
+                    if l != model.settings.language.parts.first { GroupLine() }
+                    OutletGroup(title: OutletLists.country(l), outlets: OutletLists.general(l), open: l == model.settings.language.parts.first)
+                }
             }
             RowGroup("sources.sectors") {
                 let sectors = OutletLists.sectors(model.settings)
                 ForEach(sectors) { t in
                     if t.id != sectors.first?.id { GroupLine() }
-                    OutletGroup(title: t.label, names: OutletLists.outlets(t, model.settings))
+                    OutletGroup(title: t.label, outlets: OutletLists.outlets(t, model.settings))
                 }
             }
         case 2:

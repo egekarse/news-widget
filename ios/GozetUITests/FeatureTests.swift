@@ -175,7 +175,10 @@ final class FeatureTests: XCTestCase {
         let sources = label(app.buttons, "BEGINSWITH", "Sources")
         need(sources, app, "sources")
         sources.tap()
-        // It stands turned off among the others, with no list of its own.
+        // It stands turned off in its list.
+        let list = app.buttons["sources-general-TR"].firstMatch
+        need(list, app, "sources-list")
+        list.tap()
         let field = app.textFields["sources-search"].firstMatch
         need(field, app, "sources-search")
         type(name, in: field, app)
@@ -187,19 +190,85 @@ final class FeatureTests: XCTestCase {
         XCTAssertNotEqual(off, again.value as? String)
     }
 
-    /// The reader's own outlets are one group that opens like the others; the cross takes one off, and the widget can show them.
+    /// The page is short: each row opens a sheet of its own, with one switch per outlet.
+    func testSourcesOpenInSheets() {
+        let app = launch("-sources")
+        let row = app.buttons["news-language"].firstMatch
+        need(row, app, "news-language")
+        XCTAssertTrue(row.label.contains("Turkish"), row.label)
+        XCTAssertFalse(app.textFields["sources-search"].exists)
+        shot("kaynaklar-sayfa")
+        app.buttons["sources-general-TR"].firstMatch.tap()
+        let field = app.textFields["sources-search"].firstMatch
+        need(field, app, "list-search")
+        sleep(3)
+        shot("kaynaklar-turkiye")
+        let first = app.switches.firstMatch
+        let was = first.value as? String
+        first.tap()
+        XCTAssertNotEqual(was, first.value as? String)
+        need(app.buttons["Select all"].firstMatch, app, "select-all")
+        app.buttons["Select all"].firstMatch.tap()
+        need(app.buttons["Clear all"].firstMatch, app, "clear-all")
+        type("zzzz", in: field, app)
+        need(app.staticTexts["No sources found."].firstMatch, app, "no-outlet")
+        app.buttons["sheet-close"].firstMatch.tap()
+
+        let sectors = app.buttons["sources-sectors"].firstMatch
+        need(sectors, app, "sectors")
+        sleep(1)
+        sectors.tap()
+        need(field, app, "sector-search")
+        let group = app.buttons["Technology"].firstMatch
+        need(group, app, "technology")
+        XCTAssertFalse(app.switches["Webrazzi"].exists)
+        group.tap()
+        need(app.switches.firstMatch, app, "sector-outlets")
+        sleep(2)
+        shot("kaynaklar-sektor")
+        type("Webrazzi", in: field, app)
+        need(app.switches["Webrazzi"].firstMatch, app, "found-outlet")
+        XCTAssertFalse(app.buttons["Technology"].exists)
+        shot("kaynaklar-sektor-arama")
+        app.buttons["sheet-close"].firstMatch.tap()
+
+        sleep(1)
+        row.tap()
+        need(app.buttons["language-BOTH"].firstMatch, app, "languages")
+        shot("kaynaklar-dil")
+        app.buttons["language-BOTH"].firstMatch.tap()
+        app.buttons["sheet-close"].firstMatch.tap()
+        need(app.buttons["sources-general-EN"].firstMatch, app, "english-row")
+    }
+
+    /// Kaynaklarım: a switch each, Düzenle takes one off, and the widget can show them.
     func testMySourcesAreAGroupAndAWidget() {
         var app = launch("-store", "-mine", "-sources")
-        let group = app.buttons["My sources"].firstMatch
-        need(group, app, "my-group")
-        group.tap()
+        let mine = app.buttons["sources-mine"].firstMatch
+        need(mine, app, "my-row")
+        mine.tap()
         let gone = app.switches["GameSpot"].firstMatch
         need(gone, app, "own-outlet")
         sleep(1)
         shot("kaynaklarim-grubu")
-        app.buttons["remove-outlet"].firstMatch.tap()
-        XCTAssertTrue(gone.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(app.switches["Webrazzi"].firstMatch.exists)
+        app.buttons["edit-outlets"].firstMatch.tap()
+        sleep(1)
+        shot("kaynaklarim-duzenle")
+        // Apple's own red mark, then its button.
+        let mark = app.buttons.matching(NSPredicate(format: "label CONTAINS 'GameSpot' OR label BEGINSWITH 'Remove' OR label BEGINSWITH 'Delete'")).firstMatch
+        need(mark, app, "delete-mark")
+        mark.tap()
+        let sure = app.buttons["Delete"].firstMatch
+        need(sure, app, "delete-button")
+        sure.tap()
+        XCTAssertTrue(app.staticTexts["GameSpot"].firstMatch.waitForNonExistence(timeout: 5))
+        app.buttons["edit-outlets"].firstMatch.tap()
+        need(app.switches["Webrazzi"].firstMatch, app, "kept-outlet")
+        // A swipe does the same, and the last one leaves a line in its place.
+        app.switches["Webrazzi"].firstMatch.swipeLeft()
+        need(sure, app, "swipe-delete")
+        sure.tap()
+        need(app.staticTexts["Outlets you add are kept here."].firstMatch, app, "none-of-mine")
         XCTAssertFalse(label(app.staticTexts, "CONTAINS", "hidden").exists)
         app.terminate()
         app = launch("-store", "-mine", "-general")
@@ -659,6 +728,9 @@ final class FeatureTests: XCTestCase {
 
     func testAddingAnOutlet() {
         let app = launch("-sources")
+        let mine = app.buttons["sources-mine"].firstMatch
+        need(mine, app, "my-row")
+        mine.tap()
         let add = app.buttons["add-outlet"].firstMatch
         need(add, app, "add-outlet")
         add.tap()
@@ -670,7 +742,10 @@ final class FeatureTests: XCTestCase {
         shot("16-field-over-keyboard")
         field.typeText("webrazzi.com\n")
         need(label(app.staticTexts, "BEGINSWITH", "Added "), app, "added", wait: 60)
+        need(app.switches["Webrazzi"].firstMatch, app, "added-switch")
         shot("16-added-outlet")
+        app.buttons["sheet-close"].firstMatch.tap()
+        sleep(1)
 
         // Its stories have a section of their own, with the older ones at the end.
         back(app)
@@ -777,9 +852,13 @@ final class FeatureTests: XCTestCase {
         let row = label(app.buttons, "BEGINSWITH", "Sources and language")
         need(row, app, "language-row")
         row.tap()
+        need(app.buttons["news-language"].firstMatch, app, "news-language")
+        app.buttons["news-language"].firstMatch.tap()
         need(app.buttons["language-EN"].firstMatch, app, "languages")
         app.buttons["language-EN"].firstMatch.tap()
         shot("halit-dil")
+        app.buttons["sheet-close"].firstMatch.tap()
+        sleep(1)
         back(app)
         app.buttons["tab-feed"].firstMatch.tap()
         _ = visible("story", app, "english-news", wait: 60)

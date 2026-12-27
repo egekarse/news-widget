@@ -195,6 +195,7 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 
 ## Haber dili, kaynak listesi ve arama
 
+- Kaynaklar ve dil sayfası (`SourcesView.swift`): kısa sayfa, her satır Apple'ın kendi alttan açılan sayfasını açar. Kaynak başına bir anahtar; Kaynaklarım'da silme, Apple listelerindeki gibi Düzenle ya da sola kaydırma ile.
 - Kaynaklar iki dosyadan üretilir: Android'in `Publishers.kt` dosyası ve iki uygulamanın ortak listesi `ios/tools/kaynaklar.json`. Değişince `python3 ios/tools/gen_publishers.py` çalıştırılır.
 - Haber dili (`content_language`: TR, EN, BOTH) Gündem'i, Son haberler'i, kategorileri ve bildirimleri değiştirir. Widget ve Günün Özeti Türkçe kalır.
 - Birden çok konuda yazan kaynakların haberleri kategoride süzülür (`TopicFilter.swift`, kurallar `kaynaklar.json` içindeki `filters`).

@@ -48,6 +48,7 @@
 "common.add" = "Ekle";
 "common.back" = "Geri";
 "common.change" = "Değiştir";
+"common.close" = "Kapat";
 "common.collapsed" = "Kapalı";
 "common.expanded" = "Açık";
 "common.more" = "Diğer seçenekler";
@@ -194,7 +195,7 @@
 "settings.version" = "Sürüm";
 "settings.widget" = "Widget";
 "settings.widget_section" = "Bölüm";
-"settings.world_international" = "Dünya'da uluslararası yayınlar";
+"settings.world_international" = "Dünya haberlerinde yabancı kaynaklar";
 "setup.pick_one" = "Devam etmek için en az bir kategori seç.";
 "sign_in_apple" = "Apple ile giriş yap";
 "size.footer" = "Listeler iPhone'un kendi yazı boyutunu izler.";
@@ -204,11 +205,10 @@
 "sources.add_title" = "Kaynak ekle";
 "sources.added" = "%@ eklendi.";
 "sources.added_quiet" = "%@ eklendi, ancak bu site son iki haftada yeni haber yayımlamamış.";
-"sources.footer" = "Kapattığın kaynak akışta, widget'ta ve bildirimlerde görünmez.";
-"sources.general" = "Genel haber";
 "sources.hidden_notice" = "Kaynak gizlendi. Ayarlar > Kaynaklar ve dil'den geri alabilirsin.";
 "sources.hide" = "%@ kaynağını gizle";
 "sources.mine" = "Kaynaklarım";
+"sources.mine_empty" = "Eklediğin kaynaklar burada durur.";
 "sources.none" = "Kaynak bulunamadı.";
 "sources.not_found" = "Haber akışını bulamadık. Site adresini kontrol edip tekrar dene.";
 "sources.other" = "Diğer kaynaklar";
@@ -217,6 +217,7 @@
 "sources.sectors" = "Sektör yayınları";
 "sources.site" = "Web sitesi, ör. reuters.com";
 "sources.title" = "Kaynaklar";
+"sources.turkiye" = "Türkiye";
 "tab.news" = "Akış";
 "tab.saved" = "Kayıtlar";
 "tab.search" = "Ara";

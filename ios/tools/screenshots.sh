@@ -111,7 +111,11 @@ ikinci() {
   launch "${TR[@]}" "${D[@]}" -settings; shot "ikinci-ayarlar-$1" 7
   launch "${TR[@]}" "${D[@]}" -followed -feedwords; shot "ikinci-ayar-kategoriler-$1" 5
   launch "${TR[@]}" "${D[@]}" -sources; shot "ikinci-ayar-kaynaklar-$1" 5
-  launch "${TR[@]}" "${D[@]}" -sources -mine; shot "ikinci-ayar-kaynaklarim-$1" 6
+  # The outlets' real logos stand in these.
+  launch "${TR[@]}" -demo -sources -mine -opensheet mine; shot "ikinci-kaynaklarim-$1" 9
+  launch "${TR[@]}" -demo -sources -opensheet turkiye; shot "ikinci-kaynak-turkiye-$1" 12
+  launch "${TR[@]}" -demo -sources -opensheet sectors; shot "ikinci-kaynak-sektor-$1" 6
+  launch "${TR[@]}" -demo -sources -opensheet language; shot "ikinci-kaynak-dil-$1" 5
   launch "${TR[@]}" "${D[@]}" -reader -summary; shot "ikinci-ozet-$1" 20
   launch "${TR[@]}" "${D[@]}" -theme; shot "ikinci-ayar-gorunum-$1" 5
   launch "${TR[@]}" "${D[@]}" -openin; shot "ikinci-ayar-gorunum2-$1" 5
@@ -124,6 +128,8 @@ ikinci() {
     launch "${TR[@]}" "${D[@]}" -topic s:aviation -scroll; shot "ikinci-kaymis-uzun" 11
     xcrun simctl ui "$SIM" content_size accessibility-extra-large
     launch "${TR[@]}" "${D[@]}" -topic s:aviation -scroll; shot "ikinci-kaymis-buyukyazi" 11
+    launch "${TR[@]}" -demo -sources; shot "ikinci-kaynak-buyukyazi" 6
+    launch "${TR[@]}" -demo -sources -mine -opensheet mine; shot "ikinci-kaynaklarim-buyukyazi" 7
     xcrun simctl ui "$SIM" content_size large
     for p in oyun:s:gaming havacilik:s:aviation girisim:s:startups; do
       launch "${TR[@]}" -demo -topic "${p#*:}"; shot "ikinci-${p%%:*}" 25

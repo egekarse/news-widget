@@ -48,6 +48,7 @@
 "common.add" = "Add";
 "common.back" = "Back";
 "common.change" = "Change";
+"common.close" = "Close";
 "common.collapsed" = "Collapsed";
 "common.expanded" = "Expanded";
 "common.more" = "More options";
@@ -204,11 +205,10 @@
 "sources.add_title" = "Add an outlet";
 "sources.added" = "Added %@.";
 "sources.added_quiet" = "%@ added, but this site hasn't published anything new in the last two weeks.";
-"sources.footer" = "A source you turn off stays out of the feed, the widget and alerts.";
-"sources.general" = "General news";
 "sources.hidden_notice" = "Source hidden. You can undo this in Settings > Sources and language.";
 "sources.hide" = "Hide %@";
 "sources.mine" = "My sources";
+"sources.mine_empty" = "Outlets you add are kept here.";
 "sources.none" = "No sources found.";
 "sources.not_found" = "No news feed found on that site. Check the address and try again.";
 "sources.other" = "Other sources";
@@ -217,6 +217,7 @@
 "sources.sectors" = "Specialist outlets";
 "sources.site" = "Website, e.g. reuters.com";
 "sources.title" = "Sources";
+"sources.turkiye" = "Türkiye";
 "tab.news" = "Feed";
 "tab.saved" = "Saved";
 "tab.search" = "Search";

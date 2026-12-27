@@ -35,7 +35,7 @@ enum SettingsIndex {
             Entry(page: .categories, title: t("settings.categories"), labels: [t("categories.shown"), t("categories.more")] + Topic.choosable.map(\.label)),
             Entry(page: .sources, title: t("language.title"), labels: ContentLanguage.allCases.map(\.title)),
             Entry(page: .sources, title: t("settings.sources_language"),
-                  labels: ["sources.add_title", "sources.sectors", "sources.mine", "sources.general", "settings.world_international"].map(t)),
+                  labels: ["sources.add_title", "sources.sectors", "sources.mine", "sources.turkiye", "settings.world_international"].map(t)),
             Entry(page: .notifications, title: t("settings.notifications"), labels:
                 ["breaking_alerts", "alert_sensitivity", "alerts_per_hour", "single_breaking", "alert_words", "quiet_label", "digest_title", "digest_times", "highlights_title"].map(t)),
             Entry(page: .followed, title: t("words.followed"), labels: [t("alert_words")]),
