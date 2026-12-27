@@ -78,6 +78,8 @@ adb logcat -b crash -v brief > /tmp/kesit-emulator-crashes.txt &
 crash_log_pid=$!
 timeout 90 adb shell am start -W -n $PKG/.MainActivity
 sleep 8; shot 00-welcome
+tap_text "Science" || exit 1   # a new install starts with no category picked
+sleep 1
 tap_text "Next" || exit 1
 sleep 2; shot 00a-onboarding-outlets
 tap_text "Next" || exit 1
