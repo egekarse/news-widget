@@ -154,7 +154,7 @@ class BrowserActivity : ComponentActivity() {
                                 IconButton(onClick = {
                                     val page = Uri.parse(url)
                                     if (page.isNewsPage()) runCatching { startActivity(Intent(Intent.ACTION_VIEW, page)) }
-                                        .onFailure { android.widget.Toast.makeText(ctx, R.string.link_unavailable, android.widget.Toast.LENGTH_SHORT).show() }
+                                        .onFailure { Notice.show(ctx, R.string.link_unavailable) }
                                 }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.open_browser)) }
                             },
                         )
@@ -256,7 +256,7 @@ class BrowserActivity : ComponentActivity() {
                                                 runCatching {
                                                     startActivity(Intent(Intent.ACTION_VIEW, req.url).addCategory(Intent.CATEGORY_BROWSABLE))
                                                 }.onFailure {
-                                                    android.widget.Toast.makeText(ctx, R.string.link_unavailable, android.widget.Toast.LENGTH_SHORT).show()
+                                                    Notice.show(ctx, R.string.link_unavailable)
                                                 }
                                             }
                                             return true

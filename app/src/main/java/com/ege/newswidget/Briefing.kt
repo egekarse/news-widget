@@ -298,7 +298,7 @@ class BriefingService : MediaBrowserService() {
     }
 
     private fun playbackFailed() {
-        android.widget.Toast.makeText(this, R.string.playback_failed, android.widget.Toast.LENGTH_LONG).show()
+        Notice.show(this, R.string.playback_failed, long = true)
         finish()
     }
 
