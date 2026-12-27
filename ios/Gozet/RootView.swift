@@ -47,6 +47,9 @@ struct RootView: View {
         .animation(.easeOut(duration: 0.2), value: model.notice)
         .overlay { TourHost() }
         .overlay { PanelHost() }
+        #if DEBUG
+        .overlay { if ApplePickers.asked != nil { ApplePickers() } }
+        #endif
         .onChange(of: model.notice) { _, n in if let n { AccessibilityNotification.Announcement(n).post() } }
         .onChange(of: model.tab, initial: true) { _, t in visited.insert(t) }
         .task {

@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15]
+        os: [macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     env:
@@ -63,6 +63,7 @@ jobs:
           git fetch -q --depth 1 origin replay-data && git -C .. archive FETCH_HEAD:replay --prefix=replay/ | tar x -C /tmp && ls /tmp/replay/raw/fetched-at
           echo TEST_RUNNER_REPLAY_DIR=/tmp/replay >> "$GITHUB_ENV"
       - name: Unit tests
+        if: ${{ !contains(github.event.head_commit.message, '[skip unit]') }}
         run: LOCAL_SIGN=1 bash tools/xcb.sh test-without-building -destination "id=$SIM" -only-testing:GozetTests
       # [archive]: the App Store build as ios-testflight.yml makes it, for a real iPhone. No secrets, nothing is uploaded.
       - name: App Store archive

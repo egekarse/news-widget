@@ -8,6 +8,56 @@ final class FeatureTests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/shots/\(name).png"))
     }
 
+    /// Apple's own pickers in Turkish, light and dark: the month, its month and year wheels, the time; and the app's date range.
+    func testApplePickerPictures() {
+        for (look, name) in [(XCUIDevice.Appearance.light, "acik"), (.dark, "koyu")] {
+            XCUIDevice.shared.appearance = look
+            let tr = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+            var app = XCUIApplication()
+            func start(_ args: [String]) {
+                app = XCUIApplication()
+                app.launchArguments = ["-demo", "-store"] + tr + args
+                app.launch()
+            }
+            start(["-applepicker", "calendar"])
+            need(app.datePickers.firstMatch, app, "calendar")
+            sleep(3)
+            shot("ios-takvim-" + name)
+            app.terminate()
+
+            start(["-applepicker", "calendar", "-in2010"])
+            let picker = app.datePickers.firstMatch
+            need(picker, app, "calendar-2010")
+            sleep(2)
+            shot("ios-takvim-2010-" + name)
+            try? app.debugDescription.write(toFile: "/tmp/shots/takvim.txt", atomically: true, encoding: .utf8)
+            // The month's name above the days opens the wheels.
+            picker.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.06)).tap()
+            if !app.pickerWheels.firstMatch.waitForExistence(timeout: 5) { picker.buttons.firstMatch.tap() }
+            need(app.pickerWheels.firstMatch, app, "wheels")
+            sleep(2)
+            shot("ios-ay-yil-2010-" + name)
+            app.terminate()
+
+            start(["-applepicker", "time"])
+            need(app.pickerWheels.firstMatch, app, "time")
+            sleep(2)
+            shot("ios-saat-" + name)
+            app.terminate()
+
+            start(["-search", "-filters", "-advanced"])
+            let from = app.datePickers["advanced-from"].firstMatch
+            need(from, app, "range")
+            sleep(2)
+            shot("ios-bugunku-aralik-" + name)
+            from.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
+            sleep(3)
+            shot("ios-bugunku-aralik-takvim-" + name)
+            app.terminate()
+        }
+        XCUIDevice.shared.appearance = .light
+    }
+
     private func launch(_ args: String...) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-demo"] + args
