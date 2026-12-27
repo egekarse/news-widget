@@ -522,7 +522,7 @@ fun ReaderScreen(
                         var more by remember { mutableStateOf(false) }
                         var follow by remember { mutableStateOf(false) }
                         IconButton(onClick = { more = true }) { Icon(painterResource(R.drawable.ic_more_horiz), stringResource(R.string.more_options)) }
-                        DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                        DropdownMenu(expanded = more, onDismissRequest = { more = false }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.follow_this_story)) },
                                 onClick = { more = false; follow = true })
                             if (onHideSource != null && shown.source.isNotBlank()) DropdownMenuItem(

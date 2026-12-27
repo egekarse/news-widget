@@ -1262,7 +1262,7 @@ internal fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (Sor
             Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.sort),
                 tint = if (current == SortMode.TOP) androidx.compose.material3.LocalContentColor.current else MaterialTheme.colorScheme.secondary)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
             SortMode.entries.forEach { mode ->
                 DropdownMenuItem(
                     leadingIcon = { Text(if (mode == current) "✓" else "", color = MaterialTheme.colorScheme.secondary) },

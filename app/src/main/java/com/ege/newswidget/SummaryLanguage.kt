@@ -26,7 +26,7 @@ internal fun SummaryLanguagePicker(current: String, onPick: (String) -> Unit) {
             Text(summaryLanguage(current)?.label.orEmpty().ifEmpty { original }, Modifier.weight(1f))
             Text("▾")
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
             SummaryLanguage.entries.forEach { option ->
                 DropdownMenuItem(text = { Text(option.label.ifEmpty { original }) }, onClick = {
                     expanded = false

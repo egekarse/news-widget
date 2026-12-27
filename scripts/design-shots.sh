@@ -115,6 +115,23 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
   adb shell cmd uimode night no; setup; logo acik
   adb shell cmd uimode night yes; setup; logo koyu
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
+  git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
+fi
+if git log -1 --pretty=%B | grep -q '\[dates\]'; then   # Gözet's own date range sheet in Gelişmiş arama
+  dates() {   # $1 name suffix
+    start --es screen search; sleep 3; tap_text "Gelişmiş arama"; sleep 2
+    tap_text "Tarih aralığı seç"; sleep 2; shot "tarih-bos-$1"
+    tap_text "10 Aralık 2026.*"; sleep 1; shot "tarih-bir-$1"
+    tap_text "20 Aralık 2026.*"; sleep 1; shot "tarih-aralik-$1"
+    tap_text "Aralık 2026"; sleep 1; shot "tarih-aylar-$1"
+    tap_text "Mart"; sleep 1; shot "tarih-mart-$1"
+    tap_text "Uygula"; sleep 2; shot "tarih-uygulandi-$1"
+  }
+  adb shell cmd uimode night no; setup; dates acik
+  adb shell cmd uimode night yes; setup; dates koyu
+  adb shell cmd uimode night no; adb shell wm density 480; adb shell settings put system font_scale 1.3; sleep 3; setup; dates buyuk
+  adb shell settings put system font_scale 1.0; adb shell wm density reset
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/tarih-crash.txt
   ls -la shots; exit 0
 fi
 if git log -1 --pretty=%B | grep -q '\[sheet\]'; then   # the advanced search sheet in Ege's layout: empty, filled, sources; light, dark, narrow
