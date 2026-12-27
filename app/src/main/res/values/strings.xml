@@ -658,7 +658,6 @@
     <string name="adv_day_in_range">in the range</string>
     <string name="set_cats_words">Categories and words</string>
     <string name="set_sources_lang">Sources and language</string>
-    <string name="group_app">App</string>
     <string name="adv_filters_on">Advanced search, filters on</string>
     <string name="older_stories">Older stories</string>
 </resources>
