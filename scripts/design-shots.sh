@@ -216,7 +216,8 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
 fi
 if git log -1 --pretty=%B | grep -q '\[pics\]'; then   # how fast pictures come back after tab and category changes, with real feeds
   mark() { adb shell log -t PulseMark "$1"; }
-  setup; adb shell run-as $PKG rm -f no_backup/store-demo
+  setup; adb shell run-as $PKG rm -f no_backup/store-demo; adb shell am force-stop $PKG
+  adb shell run-as $PKG rm -rf cache/feeds cache/image_cache   # real feeds, nothing cached from the sample stories
   adb logcat -c
   start; sleep 25; mark first-open; shot pics-akis
   adb shell input swipe 540 1700 540 900 300; sleep 4; adb shell input swipe 540 900 540 1700 300; sleep 3
