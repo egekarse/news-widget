@@ -13,7 +13,7 @@ final class AlertTests: XCTestCase {
     }
     private func varied(_ t: String) -> [Article] { spread(t, "Son dakika: " + t, t + ", ekipler bölgede") }
     private func alerts(_ news: [Article], front: Bool = true, _ change: (inout AppSettings) -> Void = { _ in }) -> [Story] {
-        var s = AppSettings()
+        var s = AppSettings.usual
         change(&s)
         return AlertPriority.candidates(top: front ? Array(news.prefix(1)) : [], outlets: news, s, now: now)
     }
@@ -91,7 +91,7 @@ final class AlertTests: XCTestCase {
     }
 
     func testDigestTimes() throws {
-        var s = AppSettings()
+        var s = AppSettings.usual
         s.setDigestTime(nil, 8 * 60 + 30)
         XCTAssertEqual(s.digestTimes, [510, 720, 1260])
         s.setDigestTime(720, 1260)

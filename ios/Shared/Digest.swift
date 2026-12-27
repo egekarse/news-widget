@@ -11,7 +11,7 @@ enum Digest {
     /// Three different subjects at most, best first. With `digest` (Günün Özeti) a story said before can come back with a new
     /// headline; without it (Öne çıkanlar) it doesn't. `said` tells whether a headline was sent before. `interest` is what the
     /// phone learned about the reader (Interests.score).
-    static func choose(_ stories: [Story], language: String, lastDigest: Date? = nil, now: Int64 = nowMillis(), digest: Bool = false, highlight: Bool = false,
+    static func choose(_ stories: [Story], language: String, lastDigest: Date? = nil, now: Int64 = nowMillis(), digest: Bool = false, highlight: Bool = false, limit: Int = 3,
                        shows: (Article) -> Bool = { _ in true }, said: (Article) -> Bool = { _ in false },
                        interest: (Article) -> Double = { _ in 0 }) -> [Entry] {
         let hour: Int64 = 3_600_000
@@ -33,7 +33,7 @@ enum Digest {
         if digest { return Array(balanced(oneLinePerTopic(entries, limit: 8, news: news, spread: spread)).prefix(3)) }
         // Öne çıkan sends an accident or a crime only when it is strong; weak ones go before the cut, so the next suitable
         // story still gets its place (Ege, Dec 27: no daily limit).
-        return oneLinePerTopic(highlight ? entries.filter { !weakIncident($0) } : entries, news: news, spread: spread)
+        return oneLinePerTopic(highlight ? entries.filter { !weakIncident($0) && !forSome($0) } : entries, limit: limit, news: news, spread: spread)
     }
 
     private static func titled(_ a: Article, _ line: String) -> Article {
@@ -140,6 +140,23 @@ enum Digest {
     private static func strong(_ e: Entry) -> Bool { Gundem.sourceCount(e.related) >= 5 || (!ruling(e) && toll.matches(Breaking.norm(e.line))) }
     /// An accident or a crime that isn't strong enough to stand out on its own.
     static func weakIncident(_ e: Entry) -> Bool { incident(e.line) && !strong(e) }
+
+    /// A story that matters to some readers only, so it is no Öne çıkan for everyone (Ege, Dec 27): sports, which goes to those
+    /// who chose the category or follow the team's name, and what is `routine`.
+    static func forSome(_ e: Entry) -> Bool { e.related.filter { Classify.of($0) == "SPORTS" }.count * 2 >= e.related.count || routine(e) }
+    /// Carried by many outlets, but nothing has happened: a yellow warning or an everyday forecast, which concerns the provinces it
+    /// names, and a politician's message for an anniversary. Orange and red codes and weather that has happened are not routine.
+    static func routine(_ e: Entry) -> Bool {
+        e.related.filter { mildWarning($0.title) }.count * 2 >= e.related.count || ceremony.matches(Breaking.norm(e.line))
+    }
+    private static let ceremony = Rx(#"(?<!\p{L})(?:andı|anıldı|anma (?:töreni|programı|mesajı)|taziye|tebrik (?:etti|mesajı)|(?:gününü|bayramını|yılını) kutladı)(?!\p{L})"#)
+    private static let yellow = Rx(#"(?<!\p{L})sarı(?!\p{L}).{0,14}(?:kod|uyarı|alarm)"#)
+    private static let bulletin = Rx(#"(?:meteoroloji|akom|valilik).{0,70}(?<!\p{L})(?:uyarısı|uyarı|uyarıları|uyarılar|uyardı)(?!\p{L})|hava (?:durumu|nasıl)"#)
+    private static let severe = Rx(#"(?<!\p{L})(?:turuncu|kırmızı)(?!\p{L})"#)
+    static func mildWarning(_ title: String) -> Bool {
+        let t = Breaking.norm(title)
+        return !severe.matches(t) && !AlertPriority.weatherDisaster(title) && (yellow.matches(t) || bulletin.matches(t))
+    }
 
     /// Günün Özeti carries at most two accidents, crimes or disasters among its three lines, and a second one only when both
     /// stand out on their own: never three (Ege, Dec 27). A court ruling on an accident comes after the other stories (Dec 24).

@@ -85,7 +85,7 @@ struct StoryCard: View {
                     block(16.5, 22, .semibold, -0.006, lines: 5)
                     more
                     save
-                    if !picture.isEmpty { web(300, 12) }
+                    if !picture.isEmpty { web(Pictures.row, 12) }
                 }
                 .padding(.vertical, CardLayout.edge)
             } else if picture.isEmpty {
@@ -94,7 +94,7 @@ struct StoryCard: View {
                     .padding(.bottom, CardLayout.edge)
             } else {
                 VStack(spacing: 15) {
-                    web(1200, 16).aspectRatio(328 / 178, contentMode: .fit).padding(.horizontal, CardLayout.margin)
+                    web(Pictures.hero, 16).aspectRatio(328 / 178, contentMode: .fit).padding(.horizontal, CardLayout.margin)
                     CardLayout(rise: 6 * unit, drop: 3.6 * unit, centred: false) { block(21.5, 27.5, .bold, -0.014, lines: 4); more; save }
                 }
                 .padding(.bottom, CardLayout.edge)
@@ -213,7 +213,7 @@ struct OutletLine: View {
                         OutletBadge(article, size: large ? 18 : 15.5, letter: !large && !model.settings.showImages)
                         small(article.source, .medium).foregroundStyle(Color("AccentColor"))
                     }
-                    .touch(4, 9)
+                    .touch(4, large ? 12 : 9)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("outlet")
@@ -223,7 +223,7 @@ struct OutletLine: View {
             if more > 0 {
                 Button(action: others) {
                     small(" · " + (long ? String(format: NSLocalizedString("feed.outlets", comment: ""), more) : "+\(more)"))
-                        .foregroundStyle(muted).fixedSize().touch(8, 9)
+                        .foregroundStyle(muted).fixedSize().touch(8, large ? 12 : 9)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: String(format: NSLocalizedString("outlets.more", comment: ""), more)))

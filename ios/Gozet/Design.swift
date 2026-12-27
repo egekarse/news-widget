@@ -1,4 +1,5 @@
 import ImageIO
+import Network
 import SwiftUI
 
 // The look shared with Android (ortak tasarım): text sizes, the logo, pictures and small parts.
@@ -24,10 +25,13 @@ struct Typo: ViewModifier {
     @Environment(\.legibilityWeight) private var legibility
     @ScaledMetric private var size: CGFloat
     @ScaledMetric private var line: CGFloat
+    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
+    private let most: CGFloat
     private let weight: Font.Weight
     private let tracking: CGFloat
 
-    init(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, tracking: CGFloat = 0) {
+    init(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, tracking: CGFloat = 0, most: CGFloat = .infinity) {
+        self.most = most
         _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
         _line = ScaledMetric(wrappedValue: line, relativeTo: .body)
         self.weight = weight
@@ -35,6 +39,8 @@ struct Typo: ViewModifier {
     }
 
     func body(content: Content) -> some View {
+        let cut = min(1, most / unit)
+        let size = self.size * cut, line = self.line * cut
         // What the line has over the letters' own goes between the lines and around them.
         let extra = max(0, line - size * Font.interLine)
         content
@@ -73,8 +79,9 @@ struct Ico: View {
 }
 
 extension View {
-    func typo(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight = .regular, tracking: CGFloat = 0) -> some View {
-        modifier(Typo(size, line, weight, tracking: tracking))
+    /// `most` stops the growth with the phone's text size at so many times.
+    func typo(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight = .regular, tracking: CGFloat = 0, most: CGFloat = .infinity) -> some View {
+        modifier(Typo(size, line, weight, tracking: tracking, most: most))
     }
 
     /// A larger area to touch than what is drawn, without moving anything.
@@ -93,15 +100,13 @@ struct RowLine: View {
 
 /// The G, with the letters after it when there is room.
 struct Logo: View {
+    static let g: CGFloat = 24.2, rest: CGFloat = 57
     var letters = false
 
     var body: some View {
         HStack(spacing: 0) {
-            Image("LogoG").resizable().frame(width: 24.2, height: 24)
-            Image("LogoLetters").resizable().frame(width: 57, height: 24)
-                .frame(width: letters ? 57 : 0, alignment: .leading)
-                .clipped()
-                .opacity(letters ? 1 : 0)
+            Image("LogoG").resizable().frame(width: Self.g, height: 24)
+            if letters { Image("LogoLetters").resizable().frame(width: Self.rest, height: 24) }
         }
         .accessibilityElement()
         .accessibilityLabel("Gözet")
@@ -228,29 +233,74 @@ struct Pill: View {
 
 /// Downloaded pictures at the size they are shown, kept in memory while there is room.
 enum Pictures {
+    /// The longer side in pixels of a row's picture and of the large card's.
+    static let row = 300, hero = 1200
+
     private static let cache: NSCache<NSString, UIImage> = {
         let c = NSCache<NSString, UIImage>()
         c.totalCostLimit = 80 * 1024 * 1024
         return c
     }()
+    /// Kept by address whatever the outlet's headers say: many send no-cache or a few minutes, and a picture seen a moment ago came
+    /// from the network again (Ege, Dec 27). A story's picture doesn't change under the same address.
+    private static let store = URLCache(memoryCapacity: 4 << 20, diskCapacity: 200 << 20, directory: URL.cachesDirectory.appending(path: "pictures"))
     private static let session: URLSession = {
         let c = URLSessionConfiguration.default
         c.timeoutIntervalForRequest = 15
-        c.urlCache = URLCache(memoryCapacity: 4 << 20, diskCapacity: 150 << 20)
+        c.urlCache = nil
         return URLSession(configuration: c)
     }()
+    private static let network: NWPathMonitor = {
+        let m = NWPathMonitor()
+        m.start(queue: .global(qos: .utility))
+        return m
+    }()
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var running: [NSString: Task<UIImage?, Never>] = [:]
 
     private static func key(_ url: String, _ pixels: Int) -> NSString { "\(pixels)|\(url)" as NSString }
 
     static func ready(_ url: String, _ pixels: Int) -> UIImage? { cache.object(forKey: key(url, pixels)) }
 
-    static func load(_ url: String, _ pixels: Int) async -> UIImage? {
+    /// One download for everyone who asks. It goes on when its row leaves the screen: the picture is there on the way back.
+    static func load(_ url: String, _ pixels: Int, _ priority: TaskPriority = .userInitiated) async -> UIImage? {
         if let done = ready(url, pixels) { return done }
-        guard let u = URL(string: url), let (data, r) = try? await session.data(from: u),
-              (r as? HTTPURLResponse)?.statusCode ?? 200 < 400 else { return nil }
-        let image = await Task.detached(priority: .userInitiated) { shrink(data, pixels) }.value
-        if let image { cache.setObject(image, forKey: key(url, pixels), cost: Int(image.size.width * image.size.height * image.scale * image.scale * 4)) }
+        let k = key(url, pixels)
+        let task = lock.withLock {
+            if let t = running[k] { return t }
+            let t = Task.detached(priority: priority) {
+                let image = await fetch(url, pixels)
+                if let image { cache.setObject(image, forKey: k, cost: Int(image.size.width * image.size.height * image.scale * image.scale * 4)) }
+                lock.withLock { running[k] = nil }
+                return image
+            }
+            running[k] = t
+            return t
+        }
+        return await task.value
+    }
+
+    private static func fetch(_ url: String, _ pixels: Int) async -> UIImage? {
+        guard let u = URL(string: url) else { return nil }
+        let request = URLRequest(url: u)
+        if let kept = store.cachedResponse(for: request), let image = shrink(kept.data, pixels) { return image }
+        guard let (data, r) = try? await session.data(for: request), (r as? HTTPURLResponse)?.statusCode ?? 200 < 400,
+              let image = shrink(data, pixels) else { return nil }
+        store.storeCachedResponse(CachedURLResponse(response: r, data: data), for: request)
         return image
+    }
+
+    /// Low Data Mode: nothing is fetched ahead.
+    static var saving: Bool { network.currentPath.isConstrained }
+
+    /// The first pictures of a list the reader is likely to open next, only where megabytes don't cost and not in Low Data Mode.
+    static func ahead(_ list: [(url: String, pixels: Int)]) {
+        #if DEBUG
+        if StoreDemo.on { return }
+        #endif
+        let path = network.currentPath
+        guard path.status == .satisfied, !path.isExpensive, !path.isConstrained else { return }
+        for p in list where !p.url.isEmpty && ready(p.url, p.pixels) == nil { Task { _ = await load(p.url, p.pixels, .utility) } }
     }
 
     private static func shrink(_ data: Data, _ pixels: Int) -> UIImage? {

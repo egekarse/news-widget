@@ -22,8 +22,8 @@
 "advanced.range" = "Tarih aralığı seç";
 "advanced.title" = "Gelişmiş arama";
 "advanced.to" = "Bitiş";
-"advanced.without" = "Geçmesin";
-"advanced.words" = "Geçsin";
+"advanced.without" = "İçermesin";
+"advanced.words" = "İçersin";
 "ai.footer" = "Haberin metni Google Gemini'ye gönderilir. Özetlerde hata olabilir, asıl haberi kontrol et.";
 "ai.headline" = "Yapay zekâ seçimi · Asıl başlık";
 "ai.language" = "Özet dili";
@@ -42,7 +42,8 @@
 "alert.highlight" = "Öne çıkan";
 "apple_continue" = "Apple ile devam et";
 "apple_first_signin" = "Apple hesabınla Gözet’e giriş yaparsın. Henüz hesabın yoksa senin için bir hesap oluşturulur.";
-"categories.footer" = "Sıralamak için sürükle. Spor veya Magazin kapalıyken o haberler Gündem'de, widget'ta ve bildirimlerde de görünmez.";
+"breaking.categories_note" = "Seçtiğin kategorilerin büyük haberleri de gelir, günde en fazla 4.";
+"categories.footer" = "Sıralamak için sürükle. Buradakilerin büyük haberleri bildirim olarak da gelir. Spor veya Magazin kapalıyken o haberler Gündem'de, widget'ta ve bildirimlerde de görünmez.";
 "categories.more" = "Eklenebilecek kategoriler";
 "categories.shown" = "Menüde görünenler";
 "common.add" = "Ekle";
@@ -79,6 +80,7 @@
 "foryou.empty" = "Bana Özel için bir konu ekle";
 "foryou.empty_detail" = "Kişiselleştirme kapalı. Burada yalnızca takip ettiğin konuların haberleri görünür.";
 "foryou.none" = "Takip ettiğin konularda yeni haber yok";
+"highlights.detail" = "Günün en çok yazılan haberleri, spor hariç.";
 "language.both" = "Türkçe ve İngilizce";
 "language.en" = "İngilizce";
 "language.note" = "Gündem, kategoriler, son dakika bildirimleri ve özetler bu dilde gelir. Kendi eklediğin kaynaklar Kaynaklarım'da her zaman görünür.";
@@ -108,6 +110,7 @@
 "older.title" = "Daha eski haberler";
 "outlets.more" = "%d kaynak daha";
 "outlets.title" = "Bu haberi yazan %d kaynak";
+"pick_sources_hint" = "Seçtiğin kategorilere göre sektör yayınları da eklenir.";
 "rate.less" = "Daha az";
 "rate.less_like" = "Bunun gibi haberler daha az";
 "rate.less_notice" = "Bunun gibi haberler Bana Özel'de azalır";
@@ -134,6 +137,7 @@
 "reader.theme.dark" = "Koyu";
 "reader.theme.paper" = "Kâğıt";
 "reader.unavailable" = "Metin buraya alınamadı. Haberin tamamını yayıncının sitesinde okuyabilirsin.";
+"sample_text" = "Merhaba, haberlerini istersen sana ben okuyayım.";
 "saved.added" = "Haber kaydedildi";
 "saved.empty" = "Haber kaydetmek için yer imine dokun.";
 "saved.none" = "Kayıtlarda bu kelime yok.";
@@ -197,6 +201,7 @@
 "settings.widget_section" = "Bölüm";
 "settings.world_international" = "Dünya haberlerinde yabancı kaynaklar";
 "setup.pick_one" = "Devam etmek için en az bir kategori seç.";
+"setup.topics_hint" = "Seçtiğin kategorilerin önemli haberleri bildirim olarak da gelir.";
 "sign_in_apple" = "Apple ile giriş yap";
 "size.footer" = "Listeler iPhone'un kendi yazı boyutunu izler.";
 "size.normal" = "Normal";
@@ -329,7 +334,6 @@
 "paste_link" = "Onay bağlantısını yapıştır";
 "pause" = "Duraklat";
 "pick_sources" = "Hangi yayınları takip ediyorsun?";
-"pick_sources_hint" = "Seçtiğin kategorilere göre sektör yayınları da eklenir.";
 "pick_style" = "Nasıl okumak istersin?";
 "pick_voice" = "Sesli okumayı ve görünümü seç";
 "pick_voice_hint" = "Haberleri sesli dinlemek için bir ses seç. Doğal sesler telefonunda internetsiz çalışır; istersen şimdi indir, istersen sonra Ayarlar'dan. Bu adımı geçebilirsin.";
@@ -356,7 +360,6 @@
 "resume" = "Devam";
 "revisit_setup" = "İlk kurulumu ve turu yeniden aç";
 "sample_error" = "Ses örneği oynatılamadı.";
-"sample_text" = "Günaydın! Bugün 17 Aralık Perşembe.";
 "save_article" = "Kaydet";
 "search" = "Ara";
 "search_settings" = "Ayarlarda ara";
@@ -415,7 +418,6 @@
 "verify_resend" = "Bağlantıyı tekrar gönder";
 "verify_sent" = "Bağlantıyı %@ adresine tekrar gönderdik.";
 "voice_download" = "%@ sesini indir";
-"voice_download_hint" = "Doğal sesler telefonuna bir kez iner. Wi-Fi'de değilsen indirmeden önce sorarız.";
 "voice_download_now" = "Şimdi indir";
 "voice_downloading" = "İndiriliyor, %%%d";
 "voice_ema" = "Ekin";

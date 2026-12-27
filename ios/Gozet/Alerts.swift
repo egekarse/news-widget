@@ -77,6 +77,47 @@ enum Alerts {
             if s.highlights, breaking.isEmpty, followed.isEmpty, let entry = highlightPick(picks ?? [], language, interests: interests) { await post(entry, kind: "highlight") }
         }
         if s.digest, let shown { await prepareDigest(shown, s) }
+        // Last: iOS gives a pass about half a minute, and the others matter to everyone.
+        if breaking.isEmpty, followed.isEmpty { await topicPick(s, interests) }
+    }
+
+    /// The chosen categories' big stories, under the category's name (TopicAlerts). iOS decides when a pass runs, so a category can
+    /// wait longer than the hour it takes on Android.
+    private static func topicPick(_ s: AppSettings, _ interests: Interests) async {
+        func open(_ s: AppSettings) -> Bool {
+            let now = Date()
+            let others = Store.sent().filter { ["breaking", "following", "highlight"].contains($0.kind) }.map(\.at) + Store.digests().map(\.at)
+            return s.onboarded && s.breaking && TopicAlerts.due(Store.topicAlerts(), now: now, quietNights: s.quietNights, others: others)
+        }
+        guard open(s), !Task.isCancelled else { return }
+        let next = TopicAlerts.next(TopicAlerts.chosen(s.topics), sent: Store.topicAlerts(), read: Store.topicsRead, now: Date())
+        guard !next.isEmpty else { return }
+        let filter = StoryFilter(s)
+        for l in s.language.parts {
+            async let front = (try? await Feeds.frontPage(l)) ?? []
+            async let outlets = (try? await Feeds.latest(l)) ?? []
+            let pages = await withTaskGroup(of: (Int, [Article]?).self) { group in
+                for (i, t) in next.enumerated() { group.addTask { (i, try? await Feeds.topicHeadlines(t, l)) } }
+                var out = [[Article]?](repeating: nil, count: next.count)
+                for await (i, list) in group { out[i] = list }
+                return out
+            }
+            let national = await front + outlets
+            var read = Store.topicsRead
+            for (t, list) in zip(next, pages) where list != nil { read[t.id] = Date() }
+            Store.topicsRead = read
+            // The reader may have changed their mind meanwhile.
+            let latest = Store.load()
+            guard open(latest), !Task.isCancelled else { return }
+            var feeds: [(topic: Topic, list: [Article])] = []
+            for (t, list) in zip(next, pages) where latest.topics.contains(t.id) { if let list { feeds.append((topic: t, list: list)) } }
+            if let (topic, entry) = TopicAlerts.pick(feeds, national: national, now: nowMillis(), language: l.code,
+                                                     shows: { filter.shows($0) && !Classify.hidden($0, topics: latest.filterTopics) },
+                                                     said: { Store.alreadySent($0) }, interest: interests.score) {
+                await post(entry, kind: "following", word: topic.label, topic: topic.id)
+                return
+            }
+        }
     }
 
     /// New stories about the followed words since the last pass, two a word at most. iOS may let hours go by between
@@ -133,7 +174,7 @@ enum Alerts {
 
     // MARK: Sending
 
-    private static func post(_ e: Digest.Entry, kind: String, word: String = "") async {
+    private static func post(_ e: Digest.Entry, kind: String, word: String = "", topic: String? = nil) async {
         let c = UNMutableNotificationContent()
         // One format for every kind, see NoticeFormat.
         c.title = !word.isEmpty ? NoticeFormat.wordTitle(word) : NSLocalizedString(kind == "breaking" ? "alert.breaking" : "alert.highlight", comment: "")
@@ -146,7 +187,7 @@ enum Alerts {
         let req = UNNotificationRequest(identifier: kind + "-" + e.article.link, content: c, trigger: nil)
         do {
             try await UNUserNotificationCenter.current().add(req)
-            Store.remember(e.article, kind: kind, related: e.related)
+            Store.remember(e.article, kind: topic == nil ? kind : Store.topicKind, related: e.related, topic: topic)
             await note(.init(at: Date(), kind: word.isEmpty ? Notice.Kind(rawValue: kind) ?? .breaking : .following, lines: [.init(article: e.article, line: e.line)]))
         } catch {}
     }
@@ -209,7 +250,7 @@ enum Alerts {
         await post(lines[0], kind: "breaking")
     }
 
-    /// The four kinds with sample headlines, to look at the format (the same ones as on Android).
+    /// The kinds with sample headlines, to look at the format (the same ones as on Android).
     static func samples() async {
         await requestPermission()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
@@ -221,6 +262,7 @@ enum Alerts {
         try? await UNUserNotificationCenter.current().add(.init(identifier: "digest-sample", content: digestContent(digest.map(entry)), trigger: nil))
         await post(entry("Merkez Bankası faiz kararını açıkladı: Politika faizi yüzde 38'e indirildi"), kind: "highlight")
         await post(entry("Kandilli: Ege Denizi'nde 4,3 büyüklüğünde deprem meydana geldi, can kaybı yok"), kind: "following", word: "deprem")
+        await post(entry("GTA 6'nın PC sürümü mart ayında çıkıyor"), kind: "following", word: Topic.name("s:gaming"), topic: "s:gaming")
         await post(entry("Malatya'da 5,1 büyüklüğünde deprem: AFAD ilk bilgileri paylaştı"), kind: "breaking")
     }
     #endif

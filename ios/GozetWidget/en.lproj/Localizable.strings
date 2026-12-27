@@ -42,7 +42,8 @@
 "alert.highlight" = "Highlight";
 "apple_continue" = "Continue with Apple";
 "apple_first_signin" = "You’ll sign in with your Apple Account. If you don’t have a Gözet account yet, one will be created for you.";
-"categories.footer" = "Drag to reorder. With Sports or Showbiz off, those stories stay out of Top stories, the widget and alerts too.";
+"breaking.categories_note" = "Big stories from your categories come too, at most 4 a day.";
+"categories.footer" = "Drag to reorder. Big stories from these come as notifications too. With Sports or Showbiz off, those stories stay out of Top stories, the widget and alerts too.";
 "categories.more" = "More categories";
 "categories.shown" = "Shown in the menu";
 "common.add" = "Add";
@@ -79,6 +80,7 @@
 "foryou.empty" = "Add a topic for For you";
 "foryou.empty_detail" = "Personalisation is off, so only stories on topics you follow show up here.";
 "foryou.none" = "No new stories on the topics you follow";
+"highlights.detail" = "The day's most covered stories, sports left out.";
 "language.both" = "Turkish and English";
 "language.en" = "English";
 "language.note" = "Top stories, categories, breaking alerts and summaries come in this language. Outlets you add yourself always show in My sources.";
@@ -108,6 +110,7 @@
 "older.title" = "Older stories";
 "outlets.more" = "Other outlets: %d";
 "outlets.title" = "%d outlets with this story";
+"pick_sources_hint" = "Industry sources are added based on your topics.";
 "rate.less" = "Less";
 "rate.less_like" = "Fewer stories like this";
 "rate.less_notice" = "You'll see less like this in For you";
@@ -134,6 +137,7 @@
 "reader.theme.dark" = "Dark";
 "reader.theme.paper" = "Paper";
 "reader.unavailable" = "The text couldn't be loaded here. You can read the full story on the publisher's site.";
+"sample_text" = "Hello, I can read your news to you if you like.";
 "saved.added" = "Story saved";
 "saved.empty" = "Tap the bookmark to save a story.";
 "saved.none" = "No saved stories match.";
@@ -197,6 +201,7 @@
 "settings.widget_section" = "Section";
 "settings.world_international" = "International outlets in World";
 "setup.pick_one" = "Pick at least one category to continue.";
+"setup.topics_hint" = "You'll also get notifications for the big stories in the categories you pick.";
 "sign_in_apple" = "Sign in with Apple";
 "size.footer" = "Lists follow the iPhone's own text size.";
 "size.normal" = "Normal";
@@ -214,7 +219,7 @@
 "sources.other" = "Other sources";
 "sources.refused" = "This site doesn't let us read its news.";
 "sources.search" = "Search sources";
-"sources.sectors" = "Specialist outlets";
+"sources.sectors" = "Industry sources";
 "sources.site" = "Website, e.g. reuters.com";
 "sources.title" = "Sources";
 "sources.turkiye" = "Türkiye";
@@ -329,7 +334,6 @@
 "paste_link" = "Paste confirmation link";
 "pause" = "Pause";
 "pick_sources" = "Which outlets do you follow?";
-"pick_sources_hint" = "Specialist outlets are added based on your topics.";
 "pick_style" = "How do you like to read?";
 "pick_voice" = "Choose listening and look";
 "pick_voice_hint" = "Pick a voice for listening to stories. The natural voices run on your phone without internet; download one now or later in Settings. You can skip this step.";
@@ -356,7 +360,6 @@
 "resume" = "Resume";
 "revisit_setup" = "Revisit setup and tour";
 "sample_error" = "Could not play this sample.";
-"sample_text" = "Good morning! Today is Thursday, December seventeenth.";
 "save_article" = "Save";
 "search" = "Search";
 "search_settings" = "Search settings";
@@ -415,7 +418,6 @@
 "verify_resend" = "Send the link again";
 "verify_sent" = "We sent a new link to %@.";
 "voice_download" = "Download %@";
-"voice_download_hint" = "Natural voices download to your phone once. If you're not on Wi-Fi, we ask before downloading.";
 "voice_download_now" = "Download now";
 "voice_downloading" = "Downloading, %d%%";
 "voice_ema" = "Ekin";

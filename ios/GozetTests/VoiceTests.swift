@@ -24,6 +24,14 @@ final class VoiceTests: XCTestCase {
         XCTAssertEqual(TurkishText.chunks("kısa bir cümle").first?.text, "kısa bir cümle.")
     }
 
+    func testAStoryIsReadWithoutItsHeadline() {
+        let title = "Son dakika: Köprü trafiğe açıldı."
+        XCTAssertEqual(ReadAloud.paragraphs(title: title, ["Köprü bu sabah açıldı.", " ", "Geçiş ücretsiz."]), ["Köprü bu sabah açıldı.", "Geçiş ücretsiz."])
+        XCTAssertEqual(ReadAloud.paragraphs(title: title, ["Köprü trafiğe açıldı", "Geçiş ücretsiz."]), ["Geçiş ücretsiz."])
+        XCTAssertEqual(ReadAloud.paragraphs(title: title, []), ["Köprü trafiğe açıldı."])
+        XCTAssertEqual(ReadAloud.paragraphs(title: title, ["  "]), ["Köprü trafiğe açıldı."])
+    }
+
     /// Prints how long the phone's voice takes at each rate, so the player's speeds mean what they say.
     @MainActor func testThePhonesVoiceKeepsTheSpeeds() async throws {
         guard let voice = AVSpeechSynthesisVoice(language: "tr-TR") else { throw XCTSkip("no Turkish voice") }

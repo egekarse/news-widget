@@ -139,6 +139,7 @@ final class AppModel: ObservableObject {
             s.acceptedTerms = AppSettings.termsVersion
             s.acceptedAt = Date()
             s.onboarded = !args.contains("-setup")
+            if s.onboarded { s.topics = AppSettings.usualTopics }
             if args.contains("-tour") { tourWaits = true }
             if !args.contains("-keep") {
                 LocalFiles.saved = []; LocalFiles.notices = []; LocalFiles.opened = []; LocalFiles.interests = Interests()
@@ -263,6 +264,26 @@ final class AppModel: ObservableObject {
         loads[topic] = task
         await task.value
         loads[topic] = nil
+    }
+
+    /// The sections one swipe away: the pages themselves start only when they come into sight, so a new section stood empty first and
+    /// its pictures came last (measured, Dec 27). Their lists and first pictures are fetched while the open section is read.
+    func prepare(around topic: String) async {
+        await load(topic)
+        aheadPictures(topic, 4..<14)
+        let all = screens
+        guard let here = all.firstIndex(of: topic), !Pictures.saving else { return }
+        for i in [here + 1, here - 1] where all.indices.contains(i) && !Task.isCancelled {
+            await load(all[i])
+            aheadPictures(all[i], 0..<6)
+        }
+    }
+
+    private func aheadPictures(_ topic: String, _ places: Range<Int>) {
+        guard case .stories(let list)? = feeds[topic], settings.showImages, settings.density == 1 else { return }
+        Pictures.ahead(arranged(topic, list).enumerated().filter { places.contains($0.offset) }.map { i, st in
+            (url: st.picture.isEmpty && i > 0 ? PagePictures.known(st.lead.link) ?? "" : st.picture, pixels: i == 0 ? Pictures.hero : Pictures.row)
+        })
     }
 
     private func download(_ topic: String) async {

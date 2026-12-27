@@ -140,7 +140,7 @@ You don't need ten sites to follow the news. Gözet gathers breaking news and th
 KNOW WHEN SOMETHING IMPORTANT HAPPENS
 • Breaking news: major developments many outlets report at once
 • Gözet Daily: the day's top three stories at noon and in the evening
-• Highlights: up to three stories a day
+• Highlights: the day's most covered stories, normally up to five
 • Followed words: your team, your city or any topic you care about
 Turn off the alerts you don't want, and silence them all at night.
 
@@ -186,6 +186,7 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 - **Tarih ve saat:** iPhone'da Apple'ın kendi takvimi ve saat tekerleği, Android'de Google'ınkiler. İki uygulamada da renkler Gözet'in.
 - **Ayarlar > Genel:** iPhone'da widget'ın bölümü ve arka planda yenilemenin durumu. Uygulama dili iPhone'un ayarlarındadır.
 - **Öne çıkan:** kurallar Android ile aynı (`Highlights.swift`, `davranis.md` 28). iPhone bildirimleri iOS arka planda uyandırdığında seçer, bu yüzden saatler Android'den kayabilir.
+- **Seçilen kategorilerin bildirimleri:** kurallar Android ile aynı (`TopicAlerts.swift`). Android her 15 dakikada bakar ve her kategoriyi saatte bir okur; iPhone yalnızca iOS uygulamayı arka planda uyandırdığında bakar. Haberin en yeni başlığı üç saatten eskiyse bildirim gitmez, bu yüzden iPhone bir haberi hiç göndermeyebilir. Aynı geçişte Öne çıkan gittiyse kategori bildirimi sonraki geçişe kalır.
 - **Bildirim biçimi:** Başlık türün adı ya da takip edilen kelime, metin bütün başlık, kaynak adı yok (`NoticeFormat`). Uygulamanın adını ve saati iOS yazar.
 - **Listedeki yer:** Aşağı kaydırılmış bir liste bir saat boyunca kendiliğinden yenilenmez, çekince yenilenir.
 - **Tema:** Uygulama içindir. Widget telefonun açık veya koyu görünümünü izler.

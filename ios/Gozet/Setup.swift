@@ -72,7 +72,9 @@ struct SetupView: View {
 
     @ViewBuilder private var page: some View {
         switch step {
-        case 0: topics
+        case 0:
+            hint("setup.topics_hint")
+            topics
         case 1:
             hint("pick_sources_hint")
             RowGroup {

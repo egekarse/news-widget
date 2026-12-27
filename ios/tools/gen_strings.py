@@ -73,6 +73,7 @@ UI = {
     "sources.mine": ("Kaynaklarım", "My sources"),
     "select.all": ("Tümünü seç", "Select all"),
     "select.none": ("Tümünü kaldır", "Clear all"),
+    "setup.topics_hint": ("Seçtiğin kategorilerin önemli haberleri bildirim olarak da gelir.", "You'll also get notifications for the big stories in the categories you pick."),
     "setup.pick_one": ("Devam etmek için en az bir kategori seç.", "Pick at least one category to continue."),
     "saved.search": ("Kayıtlarda ara", "Search saved stories"),
     "saved.none": ("Kayıtlarda bu kelime yok.", "No saved stories match."),
@@ -81,8 +82,8 @@ UI = {
     "older.title": ("Daha eski haberler", "Older stories"),
     "older.none": ("Daha eski haber bulamadık.", "No older stories found."),
     "advanced.title": ("Gelişmiş arama", "Advanced search"),
-    "advanced.words": ("Geçsin", "Include"),
-    "advanced.without": ("Geçmesin", "Exclude"),
+    "advanced.words": ("İçersin", "Include"),
+    "advanced.without": ("İçermesin", "Exclude"),
     "advanced.only": ("Yalnızca bunlar", "Only these"),
     "advanced.except": ("Bunlar hariç", "All but these"),
     "advanced.date": ("Tarih", "Date"),
@@ -124,6 +125,8 @@ UI = {
     "settings.personalize_footer": ("Öğrendikleri yalnızca bu telefonda kalır. Kapatırsan Bana Özel yalnızca takip ettiğin konuları gösterir.", "What it learns stays on this phone. Turned off, For you only shows topics you follow."),
     "settings.history_cleared": ("Okuma geçmişi silindi", "Reading history cleared"),
     "settings.about_app": ("Uygulama", "App"),
+    # What the phone's own voice says as a sample; Duru and Ekin say the same with their names (Ege, Dec 27).
+    "sample_text": ("Merhaba, haberlerini istersen sana ben okuyayım.", "Hello, I can read your news to you if you like."),
     "size.sample": ("Haberlerin metni bu boyutta görünür.", "Article text will look like this."),
     "size.footer": ("Listeler iPhone'un kendi yazı boyutunu izler.", "Lists follow the iPhone's own text size."),
     "sources.turkiye": ("Türkiye", "Türkiye"),
@@ -164,7 +167,8 @@ UI = {
     "sources.other": ("Diğer kaynaklar", "Other sources"),
     "sources.hidden_notice": ("Kaynak gizlendi. Ayarlar > Kaynaklar ve dil'den geri alabilirsin.", "Source hidden. You can undo this in Settings > Sources and language."),
     "sources.hide": ("%@ kaynağını gizle", "Hide %@"),
-    "sources.sectors": ("Sektör yayınları", "Specialist outlets"),
+    "sources.sectors": ("Sektör yayınları", "Industry sources"),
+    "pick_sources_hint": ("Seçtiğin kategorilere göre sektör yayınları da eklenir.", "Industry sources are added based on your topics."),
     "sources.add_title": ("Kaynak ekle", "Add an outlet"),
     "sources.site": ("Web sitesi, ör. reuters.com", "Website, e.g. reuters.com"),
     "sources.added": ("%@ eklendi.", "Added %@."),
@@ -188,8 +192,8 @@ UI = {
     "alert.digest": ("Günün Özeti", "Gözet Daily"),
     "categories.shown": ("Menüde görünenler", "Shown in the menu"),
     "categories.more": ("Eklenebilecek kategoriler", "More categories"),
-    "categories.footer": ("Sıralamak için sürükle. Spor veya Magazin kapalıyken o haberler Gündem'de, widget'ta ve bildirimlerde de görünmez.",
-                          "Drag to reorder. With Sports or Showbiz off, those stories stay out of Top stories, the widget and alerts too."),
+    "categories.footer": ("Sıralamak için sürükle. Buradakilerin büyük haberleri bildirim olarak da gelir. Spor veya Magazin kapalıyken o haberler Gündem'de, widget'ta ve bildirimlerde de görünmez.",
+                          "Drag to reorder. Big stories from these come as notifications too. With Sports or Showbiz off, those stories stay out of Top stories, the widget and alerts too."),
     "feed.failed": ("Haberler yüklenemedi", "Couldn't load the news"),
     "feed.failed.detail": ("İnternet bağlantını kontrol edip tekrar dene.", "Check your connection and try again."),
     "feed.retry": ("Tekrar dene", "Try again"),
@@ -252,6 +256,8 @@ UI = {
     "settings.categories": ("Kategoriler", "Categories"),
     "settings.world_international": ("Dünya haberlerinde yabancı kaynaklar", "International outlets in World"),
     "settings.notifications": ("Bildirimler", "Notifications"),
+    "breaking.categories_note": ("Seçtiğin kategorilerin büyük haberleri de gelir, günde en fazla 4.", "Big stories from your categories come too, at most 4 a day."),
+    "highlights.detail": ("Günün en çok yazılan haberleri, spor hariç.", "The day's most covered stories, sports left out."),
     "settings.notifications_footer": ("iPhone arka planda yenilemeyi kendi zamanlar, bu yüzden bildirimler gecikebilir, uygulamayı uzun süre açmazsan gelmeyebilir.",
                                       "iPhone schedules background refresh itself, so alerts can be late, or not arrive if you don't open the app for a long time."),
     "settings.widget": ("Widget", "Widget"),
@@ -283,13 +289,13 @@ NOTIFICATIONS = set("""breaking_alerts alert_sensitivity sens_low sens_normal se
     selection_summary notification_more notification_less""".split())
 AUDIO = set("""reader_listen previous next listen_speed pause resume playback_failed off minutes_short back15 ahead15 player_close player_making
     player_phone_voice player_speed player_sleep player_sleep_in player_sleep_end_on player_sleep_end player_stop voice_yazgi voice_ema voice_phone
-    voice_title voice_ready voice_download_hint play_sample stop_sample sample_error sample_text voice_size voice_downloading voice_waiting_wifi
+    voice_title voice_ready play_sample stop_sample sample_error voice_size voice_downloading voice_waiting_wifi
     voice_failed voice_not_downloaded voice_download voice_mobile_title voice_mobile_text voice_download_now voice_wait_wifi voice_pending_player
     voice_pending_wifi voice_missing_player set_audio""".split())
 FEATURES = set("""search_settings no_settings search feedback_title feedback_idea feedback_bug feedback_idea_prompt feedback_bug_prompt
     feedback_privacy feedback_failed feedback_sent feedback_send feedback_sending feedback_clear density balanced compact show_images
     open_reader open_in_app_browser open_browser ad_block link_unavailable refresh done_legal layout_preview_compact layout_preview_image
-    layout_preview_text welcome_title pick_sources pick_sources_hint pick_style pick_voice pick_voice_hint reading_default topics selected_count
+    layout_preview_text welcome_title pick_sources pick_style pick_voice pick_voice_hint reading_default topics selected_count
     start_reading revisit_setup skip_tour tour_save tour_library save_article nav_saved back""".split())
 ACCOUNT = set("""sign_in_google last_synced sign_out delete_account delete account_failed err_network email password sign_in create_account
     forgot_password reset_sent err_weak_password err_wrong_login name password_new password_again err_mismatch err_too_many have_account

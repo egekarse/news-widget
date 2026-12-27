@@ -113,9 +113,10 @@ private struct Back: View {
 private struct TextLink: View {
     let title: Text
     var tone = Color("AccentColor")
+    var underlined = false
     let action: () -> Void
     var body: some View {
-        Button(action: action) { title.typo(15.5, 22, .semibold).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle()) }
+        Button(action: action) { title.underline(underlined).typo(15.5, 22, .semibold).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle()) }
             .buttonStyle(.plain).foregroundStyle(tone)
     }
 }
@@ -477,8 +478,12 @@ private struct Profile: View {
         }
         RowGroup {
             PageRow(title: Text("sign_out"), opens: false) { account.signOut() }
-            GroupLine()
-            PageRow(title: Text("delete_account"), tone: Color("AccentColor"), opens: false) { withAnimation { deleting = true }; owner = nil; password = ""; note = nil }
+        }
+        // Under the card and underlined, as on Android (Ege, Dec 27).
+        if !deleting {
+            TextLink(title: Text("delete_account"), underlined: true) { withAnimation { deleting = true }; owner = nil; password = ""; note = nil }
+                .padding(.horizontal, 16).padding(.top, 14)
+                .accessibilityIdentifier("delete-account")
         }
         if account.deletionPending { NoteText(Text("delete_pending")) }
         if deleting {

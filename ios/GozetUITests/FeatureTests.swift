@@ -535,6 +535,7 @@ final class FeatureTests: XCTestCase {
         let app = launch("-store", "-setup")
         let next = app.buttons["setup-next"].firstMatch, step = app.staticTexts["setup-step"].firstMatch
         need(next, app, "setup")
+        XCTAssertFalse(next.isEnabled)
         app.buttons["topic-s:culture"].firstMatch.tap()
         next.tap()
         XCTAssertEqual(step.label, "2 / 4")
@@ -783,7 +784,8 @@ final class FeatureTests: XCTestCase {
         let app = launch("-store", "-setup")
         let next = app.buttons["setup-next"].firstMatch
         need(next, app, "setup")
-        for id in ["WORLD", "s:economy", "s:politics", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS"] { app.buttons["topic-" + id].firstMatch.tap() }
+        // Nothing is chosen for a new reader.
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'topic-' AND selected == true")).count, 0)
         need(app.staticTexts["setup-pick"].firstMatch, app, "pick-one")
         XCTAssertFalse(next.isEnabled)
         shot("halit-ilk-bos")
@@ -884,6 +886,28 @@ final class FeatureTests: XCTestCase {
         shot("halit-ingilizce-teknoloji")
     }
 
+    /// In a story the outlet's mark and name open its page, "+2 outlets" its own sheet, and the story is where it was on the way back.
+    func testTheReadersOutletOpensItsPage() {
+        let app = launch("-store", "-reader")
+        need(app.buttons["listen"].firstMatch, app, "reader", wait: 40)
+        sleep(1)
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -40)), withVelocity: .slow, thenHoldForDuration: 0.5)
+        sleep(1)
+        let outlet = visible("outlet", app, "reader-outlet"), name = outlet.label, y = outlet.frame.minY
+        // The mark at the left end counts as the name.
+        outlet.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 8, dy: 0)).tap()
+        need(app.buttons["outlet-search-button"].firstMatch, app, "outlet-page")
+        need(label(app.staticTexts, "==", name), app, "outlet-title")
+        shot("yayin-sayfasi")
+        app.buttons["back"].firstMatch.tap()
+        sleep(1)
+        XCTAssertEqual(visible("outlet", app, "reader-again").frame.minY, y, accuracy: 2)
+        visible("outlets", app, "others").tap()
+        XCTAssertFalse(app.buttons["outlet-search-button"].firstMatch.waitForExistence(timeout: 2))
+        shot("yayin-kaynaklar")
+    }
+
     /// The logo gives its letters away over a moved list, a story's list is where it was on the way back, and the logo takes it up.
     func testLogoShrinksAndTheListKeepsItsPlace() {
         let app = launch("-store")
@@ -892,8 +916,10 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(logo.label, "Gözet")
         app.swipeUp()
         sleep(1)
-        // The G with the section's name.
-        XCTAssertTrue(logo.label.contains("Top stories"), logo.label)
+        // Only the G, and the section's name in the middle.
+        let name0 = app.staticTexts["strip-name"].firstMatch
+        XCTAssertEqual(name0.label, "Top stories")
+        XCTAssertEqual(name0.frame.midX, app.frame.midX, accuracy: 1)
         shot("akis-kaymis")
         let story = visible("story", app, "moved-feed"), name = story.label, y = story.frame.minY
         story.tap()
@@ -904,7 +930,7 @@ final class FeatureTests: XCTestCase {
         let again = label(app.buttons, "==", name)
         need(again, app, "same-story")
         XCTAssertEqual(again.frame.minY, y, accuracy: 2)
-        XCTAssertTrue(logo.label.contains("Top stories"), logo.label)
+        XCTAssertTrue(name0.exists)
         // Another tab and back.
         app.buttons["tab-save"].firstMatch.tap()
         app.buttons["tab-feed"].firstMatch.tap()
@@ -912,7 +938,7 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(again.frame.minY, y, accuracy: 2)
         logo.tap()
         sleep(1)
-        XCTAssertEqual(logo.label, "Gözet")
+        XCTAssertFalse(name0.exists)
         XCTAssertTrue(app.staticTexts["section-name"].firstMatch.isHittable)
     }
 

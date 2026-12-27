@@ -168,13 +168,13 @@ final class HalitTests: XCTestCase {
         func a(_ t: String, _ s: String) -> Article { Article(title: t, link: "https://\(s).example/1", source: s, time: now - 10 * 60_000) }
         let list = [a("Breaking: 7.4-magnitude earthquake strikes northern Japan", "BBC News"), a("Powerful 7.4 magnitude earthquake hits northern Japan", "Al Jazeera"),
                     a("Northern Japan hit by magnitude 7.4 earthquake", "NPR"), a("7.4 magnitude earthquake shakes northern Japan coast", "CBC")]
-        let picked = AlertPriority.candidates(top: list, outlets: list, AppSettings(), now: now)
+        let picked = AlertPriority.candidates(top: list, outlets: list, AppSettings.usual, now: now)
         XCTAssertFalse(picked.isEmpty)
         XCTAssertNotNil(picked.first.flatMap { Breaking.alertLine($0.items, "en") })
     }
 
     func testManyOutletsAtOnce() {
-        var s = AppSettings()
+        var s = AppSettings.usual
         s.setMuted("Diken", true)
         s.setMuted(["NTV", "Sözcü"], true)
         XCTAssertEqual(s.muted, ["Diken", "NTV", "Sözcü"])

@@ -99,7 +99,8 @@ final class IkinciTurTests: XCTestCase {
         XCTAssertTrue(Highlights.due([], now: noon))
         XCTAssertFalse(Highlights.due([], now: at(8, 59)))
         XCTAssertFalse(Highlights.due([], now: at(22)))
-        XCTAssertFalse(Highlights.due([at(11)], now: noon))
+        XCTAssertFalse(Highlights.due([at(10, 31)], now: noon))
+        XCTAssertTrue(Highlights.due([at(10, 30)], now: noon))
         XCTAssertTrue(Highlights.due([at(9, 30)], now: noon))
         let five = (0..<5).map { at(9, $0 * 5) }
         XCTAssertTrue(Highlights.due(Array(five.prefix(3)), now: noon))
@@ -178,16 +179,17 @@ final class IkinciTurTests: XCTestCase {
                 step += 1
                 let hm = String(format: "%02d:%02d", tr.component(.hour, from: clock), tr.component(.minute, from: clock))
                 print("REPLAY day \(id) \(String(format: "%02d", step)) \(hm) \(kind) \(text) [\(Gundem.sourceCount(items))]")
+                // As Son dakika or, with five outlets, as the day's fourth Öne çıkan, whichever comes first.
+                flood = flood || (text.contains("Antalya") && AlertPriority.weatherDisaster(text))
                 told += ([text] + items.map(\.title)).map { Breaking.words(Breaking.cleanTitle($0)) }
             }
             while clock <= taken {
                 let ms = Int64(clock.timeIntervalSince1970 * 1000)
                 let t = front.filter { $0.time <= ms }, o = outlets.filter { $0.time <= ms }
-                for st in AlertPriority.candidates(top: t, outlets: o, AppSettings(), now: ms).filter({ !$0.items.contains(where: said) }).prefix(2) {
+                for st in AlertPriority.candidates(top: t, outlets: o, AppSettings.usual, now: ms).filter({ !$0.items.contains(where: said) }).prefix(2) {
                     guard let e = Breaking.alertLine(st.items, "tr") else { continue }
                     line("SON DAKİKA", e.line, st.items)
                     alerts.append(clock)
-                    flood = flood || (e.line.contains("Antalya") && AlertPriority.weatherDisaster(e.line))
                 }
                 let ordinary = Highlights.due(highlights, now: clock, alerts: alerts, calendar: tr)
                 if ordinary || Highlights.bigDue(highlights, now: clock, others: alerts, calendar: tr),

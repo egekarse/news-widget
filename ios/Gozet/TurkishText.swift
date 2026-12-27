@@ -253,3 +253,18 @@ enum TurkishText {
     /// The breath after a piece: longer after a full stop.
     static func pause(after piece: String) -> Double { piece.last.map { ".!?…".contains($0) } == true ? 0.35 : 0.2 }
 }
+
+/// What is read of a story: its text, not its headline, which the reader has just seen (Ege, Dec 27). A story with nothing else is
+/// read by its headline.
+enum ReadAloud {
+    static func paragraphs(title: String, _ text: [String]) -> [String] {
+        func bare(_ s: String) -> String { Breaking.norm(s).trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)) }
+        var head = Breaking.cleanTitle(title)
+        var out = text.filter { !$0.allSatisfy(\.isWhitespace) }
+        // Some pages repeat the headline as their first line.
+        while let first = out.first, bare(first) == bare(head) || bare(first) == bare(title) { out.removeFirst() }
+        if !out.isEmpty { return out }
+        while head.hasSuffix(".") { head.removeLast() }
+        return head.isEmpty ? [] : [head + "."]
+    }
+}

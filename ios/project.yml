@@ -139,6 +139,7 @@ targets:
       - path: Gozet/SummaryText.swift
       - path: Gozet/AccountSync.swift
       - path: Gozet/TurkishText.swift
+      - path: Gozet/LogoMotion.swift
       - path: Gozet/AdBlockRules.swift
       - path: Gozet/FeedbackSend.swift
     settings:

@@ -165,7 +165,7 @@ final class LogicTests: XCTestCase {
     }
 
     func testHiddenOutletsAndWords() {
-        var s = AppSettings()
+        var s = AppSettings.usual
         s.setMuted("Sözcü", true)
         s.mutedWords = ["TOGG"]
         let f = StoryFilter(s)
@@ -289,7 +289,7 @@ final class LogicTests: XCTestCase {
     }
 
     func testOwnOutletsJoinTheFeed() {
-        var s = AppSettings()
+        var s = AppSettings.usual
         s.customOutlets = [CustomOutlet(region: .spain, name: "Örnek", url: "https://ornek.es/feed")]
         s.theme = .black
         s.followed = ["Van"]
@@ -297,7 +297,7 @@ final class LogicTests: XCTestCase {
         // Also one an older version kept under another country.
         XCTAssertTrue(Feeds.outlets(.turkiye).contains { $0.name == "Örnek" })
         XCTAssertFalse(Feeds.outlets(.spain).contains { $0.name == "Örnek" })
-        Feeds.use(AppSettings())
+        Feeds.use(AppSettings.usual)
         XCTAssertFalse(Feeds.outlets(.turkiye).contains { $0.name == "Örnek" })
         XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s)), s)
     }
