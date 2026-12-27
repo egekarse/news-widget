@@ -173,12 +173,20 @@ internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) 
     if (!selectedOnly) {
         // No counts on the row or its groups (davranis.md, 24).
         PreferenceEditor(stringResource(R.string.specialists), "") {
+            var query by rememberSaveable { mutableStateOf("") }
+            OutletSearch(query) { query = it }
+            if (query.isNotBlank()) {
+                val q = outletQuery(query)
+                topics.flatMap { outlets(it.id) }.distinctBy { it.name }.filter { q in outletQuery(it.name) }
+                    .forEachIndexed { i, p -> if (i > 0) PreferenceDivider(); OutletSwitch(s, p, toggle) }
+                return@PreferenceEditor
+            }
             topics.forEachIndexed { index, topic ->
                 val list = outlets(topic.id)
                 val chosen = open == topic.id
                 if (index > 0) PreferenceDivider()
                 OutletGroupRow(topic.label(ctx), chosen) { open = if (chosen) "" else topic.id }
-                if (chosen) OutletChoices(s, list, toggle)
+                if (chosen) OutletSwitchList(s, list, searchable = false, toggle)
             }
         }
         return
@@ -366,65 +374,93 @@ internal fun OutletGroupRow(title: String, open: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Every outlet the groups can show, so an outlet hidden from the feed and found in none still has a place. */
+
+/** One outlet per line: its logo, its name and one switch that shows or hides it in the feed (davranis.md, 24). */
+@Composable
+internal fun OutletSwitch(s: AppSettings, p: Publisher, toggle: (String) -> Unit) {
+    val on = p.name !in s.muted
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(on, role = Role.Switch) { toggle(p.name) },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutletMark(s, p)
+        Text(p.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Switch(checked = on, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun OutletMark(s: AppSettings, p: Publisher) {
+    val host = remember(p.url) { p.siteHost() }
+    Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+        if (host.isNotEmpty()) OutletLogo(Article("", "", p.name, 0, site = "https://$host"), s.showImages, size = 20.dp, gap = 0.dp)
+    }
+}
+
+/** A sheet's list of outlets: select all or none, a search field when the list is long, one switch each. */
+@Composable
+internal fun OutletSwitchList(s: AppSettings, list: List<Publisher>, searchable: Boolean = true, toggle: (String) -> Unit) {
+    val outlets = list.distinctBy { it.name }
+    var query by rememberSaveable { mutableStateOf("") }
+    if (searchable && outlets.size > 12) OutletSearch(query) { query = it }
+    val shown = if (query.isBlank()) outlets else outletQuery(query).let { q -> outlets.filter { q in outletQuery(it.name) } }
+    val allOn = outlets.none { it.name in s.muted }
+    if (query.isBlank() && outlets.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = { outlets.map { it.name }.filter { (it in s.muted) != allOn }.forEach(toggle) }) {
+            Text(stringResource(if (allOn) R.string.clear_all else R.string.select_all), color = MaterialTheme.colorScheme.secondary)
+        }
+    }
+    shown.forEachIndexed { i, p -> if (i > 0) PreferenceDivider(); OutletSwitch(s, p, toggle) }
+}
+
+@Composable
+internal fun OutletSearch(query: String, onChange: (String) -> Unit) {
+    OutlinedTextField(query, onChange, Modifier.fillMaxWidth().padding(bottom = 8.dp), singleLine = true,
+        placeholder = { Text(stringResource(R.string.outlet_search)) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_search), null, Modifier.size(20.dp)) },
+        shape = MaterialTheme.shapes.large)
+}
+
+/** Every outlet the sheets can show, so an outlet hidden from the feed and found in none still has a place. */
 internal fun knownOutletNames(s: AppSettings): Set<String> =
     (Region.entries.flatMap { Feeds.outlets(it) } + TRADE_FEEDS.values.flatten() + ENGLISH_FEEDS.values.flatten() +
         Feeds.worldPublishers(true) + Feeds.worldPublishers(false) + s.customMap().values.flatten()).mapTo(HashSet()) { it.name }
 
-/**
- * Kaynaklar ve dil's outlet groups (davranis.md, 24): Kaynaklarım, the country's outlets, the sector groups and,
- * when needed, Diğer kaynaklar for outlets hidden from the feed that no group holds.
- */
-@Composable
-internal fun OutletGroups(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit) {
-    var open by rememberSaveable { mutableStateOf("") }
-    val mine = s.customMap()
-    val mineList = mine.values.flatten().distinctBy { it.name }
-    val known = remember(s.customOutlets) { knownOutletNames(s) }
-    val others = s.muted.filter { it !in known }.map { Publisher(it, "") }
-    var index = 0
-    @Composable fun group(id: String, title: String, content: @Composable () -> Unit) {
-        if (index++ > 0) PreferenceDivider()
-        OutletGroupRow(title, open == id) { open = if (open == id) "" else id }
-        if (open == id) content()
-    }
-    if (mineList.isNotEmpty()) group("MINE", stringResource(R.string.topic_mine)) {
-        MyOutletChoices(s, mine, edit)
-    }
-    s.tabs().forEach { r ->
-        val list = Feeds.outlets(r).distinctBy { it.name }
-        if (list.isNotEmpty()) group(r.name, regionName(r)) { OutletChoices(s, list) { name -> edit { it.toggleOutlet(name) } } }
-    }
-    if (index > 0) PreferenceDivider()
-    SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
-    index++
-    if (others.isNotEmpty()) group("OTHER", stringResource(R.string.other_outlets)) {
-        OutletChoices(s, others) { name -> edit { it.toggleOutlet(name) } }
-    }
+/** Outlets hidden from the feed that no list holds (from an earlier news language): shown where they can come back. */
+internal fun orphanOutlets(s: AppSettings): List<Publisher> {
+    val known = knownOutletNames(s)
+    return s.muted.filter { it !in known }.map { Publisher(it, "") }
 }
 
-/** Kaynaklarım: tap shows or hides an outlet in the feed, × removes it (davranis.md, 24). */
+/**
+ * Kaynaklarım's sheet: Kaynak ekle on top, then one switch per added outlet; Düzenle turns the switches into
+ * remove buttons (davranis.md, 24).
+ */
 @Composable
-private fun MyOutletChoices(s: AppSettings, mine: Map<Region, List<Publisher>>, edit: ((AppSettings) -> AppSettings) -> Unit) {
-    val names = mine.values.flatten().map { it.name }.distinct()
-    val allOn = names.none { it in s.muted }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        TextButton(onClick = { edit { st -> names.filter { (it in st.muted) != allOn }.fold(st) { a, n -> a.toggleOutlet(n) } } }) {
-            Text(stringResource(if (allOn) R.string.clear_all else R.string.select_all), color = MaterialTheme.colorScheme.secondary)
+internal fun MyOutletsSheet(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit, add: @Composable () -> Unit) {
+    val mine = s.customMap()
+    var editing by rememberSaveable { mutableStateOf(false) }
+    PreferenceGroup { add() }
+    if (mine.values.all { it.isEmpty() }) {
+        Text(stringResource(R.string.mine_empty), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = { editing = !editing }) {
+            Text(stringResource(if (editing) R.string.ok else R.string.edit_list), color = MaterialTheme.colorScheme.secondary)
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        mine.forEach { (r, list) ->
-            list.forEach { p ->
-                val on = p.name !in s.muted
-                FilterChip(selected = on, onClick = { edit { it.toggleOutlet(p.name) } },
-                    label = { Text(if (on) "✓ " + p.name else p.name) },
-                    trailingIcon = {
-                        Icon(painterResource(R.drawable.ic_close), stringResource(R.string.remove_outlet, p.name),
-                            Modifier.size(18.dp).clickable(role = Role.Button) {
-                                edit { it.copy(customOutlets = it.customOutlets - customLine(r, p), muted = it.muted - p.name) }
-                            })
-                    })
+    var first = true
+    mine.forEach { (r, list) ->
+        list.forEach { p ->
+            if (!first) PreferenceDivider(); first = false
+            if (!editing) OutletSwitch(s, p) { name -> edit { it.toggleOutlet(name) } }
+            else Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutletMark(s, p)
+                Text(p.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                IconButton(onClick = { edit { it.copy(customOutlets = it.customOutlets - customLine(r, p), muted = it.muted - p.name) } }) {
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.remove_outlet, p.name), tint = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }

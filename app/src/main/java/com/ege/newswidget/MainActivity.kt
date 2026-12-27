@@ -2532,22 +2532,35 @@ private fun AppSettingsScreen(
                 }
                 if (page == "PREMIUM") monetization?.Plans()
                 if (page == "OUTLETS") {
-                    // Haber dili first, then the outlets (Ege, Dec 27).
-                    SectionTitle(stringResource(R.string.content_language))
-                    ContentLanguageChoice(s) { option -> edit { it.copy(contentLanguage = option) } }
-                    Hint(stringResource(R.string.content_language_note))
-                    SectionTitle(stringResource(R.string.set_outlets))
-                    // Adding an outlet comes first (Halit: it sat at the bottom).
+                    // A short page: rows that open sheets, nothing opens in the page itself (Ege, Dec 27, davranis.md, 24).
                     PreferenceGroup {
-                        AddOutlet(s) { line -> edit {
-                            it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line)
-                        } }
+                        PreferenceEditor(stringResource(R.string.content_language), stringResource(s.contentLanguage.labelRes)) {
+                            ContentLanguageChoice(s) { option -> edit { it.copy(contentLanguage = option) } }
+                            Hint(stringResource(R.string.content_language_note))
+                        }
                     }
-                    // Hand-added outlets are a group of their own; hidden outlets stand unticked in their groups (davranis.md, 24).
+                    SectionTitle(stringResource(R.string.set_outlets))
                     PreferenceGroup {
-                        OutletGroups(s) { change -> edit(change) }
+                        PreferenceEditor(stringResource(R.string.topic_mine), "") {
+                            MyOutletsSheet(s, { change -> edit(change) }) {
+                                AddOutlet(s) { line -> edit { it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line) } }
+                            }
+                        }
+                        s.tabs().forEachIndexed { i, r ->
+                            PreferenceDivider()
+                            PreferenceEditor(regionName(r), "") {
+                                OutletSwitchList(s, Feeds.outlets(r)) { name -> edit { it.toggleOutlet(name) } }
+                                val orphans = if (i == 0) orphanOutlets(s) else emptyList()
+                                if (orphans.isNotEmpty()) {
+                                    SectionTitle(stringResource(R.string.other_outlets))
+                                    orphans.forEachIndexed { k, p -> if (k > 0) PreferenceDivider(); OutletSwitch(s, p) { name -> edit { it.toggleOutlet(name) } } }
+                                }
+                            }
+                        }
                         PreferenceDivider()
-                        SwitchRow(stringResource(R.string.international_sources), s.international) { v ->
+                        SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
+                        PreferenceDivider()
+                        SwitchRow(stringResource(R.string.international_short), s.international) { v ->
                             scope.launch {
                                 context.editApp { it.copy(international = v) }
                                 Refresh.now(context)
