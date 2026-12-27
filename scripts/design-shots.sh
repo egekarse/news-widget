@@ -197,6 +197,34 @@ PY
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/back-crash.txt
   git log -1 --pretty=%B | grep -q '\[logo\]\|\[dates\]' || { ls -la shots; exit 0; }
 fi
+if git log -1 --pretty=%B | grep -q '\[outlet\]'; then   # the reader: the outlet's name and logo open its page, back returns to the story where it was (Ege, Dec 27)
+  srctap() {   # taps the reader's outlet name: the text right before the " · time" text
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml > ui.xml
+    python3 - <<'PY'
+import re, subprocess, xml.etree.ElementTree as ET
+nodes = list(ET.parse('ui.xml').iter('node'))
+for i, n in enumerate(nodes[:-1]):
+    t, nxt = n.get('text') or '', nodes[i + 1].get('text') or ''
+    if t and nxt.startswith(' · '):
+        x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+        print('outlet', t, n.get('bounds')); subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)]); break
+PY
+  }
+  ol() {   # $1 suffix
+    start; sleep 10; adb shell input tap 540 900; sleep 6; shot "ol-okuyucu-$1"
+    srctap > "shots/ol-tap-$1.txt"; sleep 6; shot "ol-sayfa-$1"
+    adb shell input keyevent KEYCODE_BACK; sleep 2; shot "ol-geri-$1"
+    adb shell input swipe 540 1500 540 1350 600; sleep 2; shot "ol-kaymis-$1"   # a little down, the outlet line still showing
+    srctap >> "shots/ol-tap-$1.txt"; sleep 5
+    adb shell input keyevent KEYCODE_BACK; sleep 2; shot "ol-geri2-$1"
+    adb shell input keyevent KEYCODE_BACK; sleep 2; shot "ol-akis-$1"
+  }
+  adb shell cmd uimode night no; setup; ol acik
+  adb shell cmd uimode night yes; setup; ol koyu
+  adb shell cmd uimode night no
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/ol-crash.txt
+  git log -1 --pretty=%B | grep -q '\[welcome\]' || { ls -la shots; exit 0; }
+fi
 if git log -1 --pretty=%B | grep -q '\[welcome\]'; then   # a new install's first step: no category picked, a line on notifications (Ege, Dec 27)
   wl() {   # $1 suffix
     adb shell pm clear $PKG >/dev/null; adb shell cmd locale set-app-locales $PKG --locales tr-TR

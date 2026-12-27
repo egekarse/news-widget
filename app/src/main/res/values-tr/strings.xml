@@ -613,6 +613,7 @@
     <string name="content_language_both">Türkçe ve İngilizce</string>
     <string name="content_language_note">Gündem, kategoriler, son dakika bildirimleri ve özetler bu dilde gelir. Kendi eklediğin kaynaklar Kaynaklarım\'da her zaman görünür.</string>
     <string name="topic_mine">Kaynaklarım</string>
+    <string name="open_outlet">%1$s sayfasını aç</string>
     <string name="pick_topics_hint">Seçtiğin kategorilerden bildirim de alırsın.</string>
     <string name="pick_one_topic">Devam etmek için en az bir kategori seç.</string>
     <string name="select_all">Tümünü seç</string>

@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
@@ -421,11 +422,14 @@ fun ReaderScreen(
     article: Article, alternatives: List<Article>, s: AppSettings, saved: Boolean,
     onBack: () -> Unit, onOpenSite: (Article) -> Unit, onShare: (Article) -> Unit, onSave: (Article) -> Unit,
     next: Article? = null, onNext: () -> Unit = {}, onHideSource: ((String) -> Unit)? = null,
+    onOutlet: ((Article) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var shown by remember(article.link) { mutableStateOf(article) }
-    var result by remember(article.link) { mutableStateOf<ReadResult?>(null) }
+    // Back from the outlet's page the story is there at once, so the list comes back where it was.
+    val kept = LastRead.takeIf { it.link == article.link }
+    var shown by remember(article.link) { mutableStateOf(kept?.shown ?: article) }
+    var result by remember(article.link) { mutableStateOf(kept?.result) }
     val speaking by remember(article.link) {
         Briefing.state.map { it?.link == article.link && Briefing.kind == Briefing.Kind.ARTICLE }.distinctUntilChanged()
     }.collectAsState(initial = Briefing.isReading(article.link))
@@ -433,6 +437,7 @@ fun ReaderScreen(
     // Reading mode (no pictures) is one switch in Aa and stays on for the next stories (shared design).
     val readingMode = s.readingDefault
     LaunchedEffect(article.link) {
+        if (result != null) return@LaunchedEffect
         // A deterministic slow page for the emulator's loading-state screenshot only.
         if (BuildConfig.DEBUG && article.link == "https://example.org/summary" && article.content.isNotEmpty()) delay(9_000)
         val cached = withContext(Dispatchers.IO) { TextCache.get(context, article) }
@@ -443,6 +448,7 @@ fun ReaderScreen(
             shown = a; result = r
             if (r is ReadResult.Text) withContext(Dispatchers.IO) { TextCache.put(context, article, a, r) }
         }
+        LastRead.link = article.link; LastRead.shown = shown; LastRead.result = result
     }
 
     val original = if (article.title.isEmpty()) article.copy(title = shown.title, source = shown.source) else article
@@ -630,14 +636,28 @@ fun ReaderScreen(
                         fontFamily = family, fontWeight = FontWeight.Bold, letterSpacing = (-0.008).em, color = fg),
                 )
                 // Under the title (drawing): logo, outlet in the accent colour, time, reading time and other outlets; the site link is in the top bar.
+                // The logo and the outlet's name open the outlet's page (Ege, Dec 27); the touch area reaches 12 above
+                // and below without moving the row.
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (shown.source.isNotBlank()) { OutletLogo(shown, s.showImages); Spacer(Modifier.width(6.dp)) }
-                    Text(androidx.compose.ui.text.buildAnnotatedString {
-                        withStyle(type.storySource.toSpanStyle().copy(color = MaterialTheme.colorScheme.secondary)) { append(shown.source) }
-                        if (rest.isNotEmpty()) withStyle(type.storyMeta.toSpanStyle().copy(color = fg.copy(alpha = .72f))) {
-                            append((if (shown.source.isBlank()) "" else " · ") + rest.joinToString(" · "))
+                    if (shown.source.isNotBlank()) {
+                        val label = stringResource(R.string.open_outlet, shown.source)
+                        Row(Modifier
+                            .layout { m, c ->
+                                val grow = 12.dp.roundToPx()
+                                val p = m.measure(c)
+                                layout(p.width, (p.height - 2 * grow).coerceAtLeast(0)) { p.place(0, -grow) }
+                            }
+                            .then(if (onOutlet != null) Modifier.clickable(onClickLabel = label, role = androidx.compose.ui.semantics.Role.Button) { onOutlet(shown) } else Modifier)
+                            .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            OutletLogo(shown, s.showImages); Spacer(Modifier.width(6.dp))
+                            Text(shown.source, style = type.storySource, color = MaterialTheme.colorScheme.secondary, maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp))
                         }
-                    }, style = type.storyMeta, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
+                    if (rest.isNotEmpty()) Text((if (shown.source.isBlank()) "" else " · ") + rest.joinToString(" · "),
+                        style = type.storyMeta, color = fg.copy(alpha = .72f), maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
             // The summary sits under the story's picture when the text starts with one (drawing), else above the text.
@@ -889,4 +909,11 @@ private fun ReadingSheet(s: AppSettings, edit: ((AppSettings) -> AppSettings) ->
             KesitSwitch(s.readingDefault)
         }
     }
+}
+
+/** The story last shown in the reader, so leaving for its outlet's page and coming back keeps it as it was. */
+private object LastRead {
+    var link = ""
+    var shown: Article? = null
+    var result: ReadResult? = null
 }
