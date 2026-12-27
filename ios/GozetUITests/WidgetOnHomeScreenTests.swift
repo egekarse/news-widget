@@ -79,6 +79,9 @@ final class WidgetOnHomeScreenTests: XCTestCase {
         // The first steps, then the tour.
         let next = app.buttons["setup-next"].firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 10))
+        // No category comes chosen, and the way on waits for one.
+        XCTAssertFalse(next.isEnabled)
+        app.buttons["topic-s:culture"].firstMatch.tap()
         for _ in 0..<4 { next.tap() }
         // The permission question may cover the feed; the feed loads behind it.
         XCTAssertTrue(app.buttons["story"].firstMatch.waitForExistence(timeout: 40))
