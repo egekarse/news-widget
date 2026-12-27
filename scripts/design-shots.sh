@@ -113,9 +113,9 @@ for n in ET.fromstring(sys.stdin.read()).iter('node'):
     for b in false true; do
       timeout 60 adb shell am start -W -n $PKG/.MainActivity --ez sample_notices $b >/dev/null; sleep 10
       adb shell input keyevent 3; sleep 2; adb shell cmd statusbar expand-notifications; sleep 3
-      shot "bildirim-$b-kapali-$t"; dumptext > "shots/bildirim-$b-kapali-$t.txt"
+      timeout 40 adb exec-out screencap -p > "shots/bildirim-$b-kapali-$t.png"; dumptext > "shots/bildirim-$b-kapali-$t.txt"
       for i in 1 2 3 4; do tap_text "Expand.*|Genişlet.*" >/dev/null || break; sleep 1; done
-      sleep 1; shot "bildirim-$b-acilmis-$t"; dumptext > "shots/bildirim-$b-acilmis-$t.txt"
+      sleep 1; timeout 40 adb exec-out screencap -p > "shots/bildirim-$b-acilmis-$t.png"; dumptext > "shots/bildirim-$b-acilmis-$t.txt"
       adb shell cmd statusbar collapse
     done
   done
