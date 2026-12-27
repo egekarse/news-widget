@@ -54,7 +54,7 @@ object Highlights {
                       preferences: NotificationPreferences = NotificationPreferences.NONE,
                       interest: (Article) -> Float = { 0f }, language: String = "tr"): Digest.Entry? =
         // Bana Özel's interests lift stories the reader tends to read; ones they'd rather not see are skipped.
-        Digest.choose(ranked, s, now, preferences, interest, language).firstOrNull { entry ->
+        Digest.choose(ranked, s, now, preferences, interest, language, highlight = true).firstOrNull { entry ->
             Gundem.sourceCount(entry.related) >= MIN_OUTLETS && entry.related.any { now - it.time in 0..FRESH } &&
                 (!s.personalize || interest(entry.article) > -2f)
         }

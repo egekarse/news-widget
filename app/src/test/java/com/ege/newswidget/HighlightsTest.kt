@@ -52,4 +52,22 @@ class HighlightsTest {
         // With personalisation off, interests are ignored.
         assertNotNull(Highlights.pick(space, AppSettings(personalize = false), now, interest = disliked))
     }
+
+    /** Öne çıkan sends an accident only when it is strong: 5+ outlets or 3+ dead (Ege, Dec 27). */
+    @Test fun aWeakAccidentGivesWayToTheNextStory() {
+        val now = 50_000_000L
+        fun crash(n: Int, title: String) = (0 until n).map { i ->
+            Article(if (i % 2 == 0) title else "$title (Son dakika)", "https://example.org/c$n$i", "Haber $i", now - 20 * 60_000L)
+        }
+        val weak = crash(4, "İstanbul Sarıyer'de zincirleme kaza: 9 kişi yaralandı")
+        assertNull(Highlights.pick(weak, AppSettings(), now))
+        val bridge = listOf("Kanal İstanbul köprüsünün tamamlanmasına son 30 metre", "Kanal İstanbul köprüsünde son 30 metre kaldı",
+            "Kanal İstanbul köprüsünün tamamlanmasına 30 metre kaldı")
+            .mapIndexed { i, t -> Article(t, "https://example.org/b$i", "Gazete $i", now - 30 * 60_000L) }
+        assertTrue(Highlights.pick(weak + bridge, AppSettings(), now)!!.line.startsWith("Kanal İstanbul"))
+        assertTrue(Highlights.pick(crash(5, "İstanbul Sarıyer'de zincirleme kaza: 9 kişi yaralandı") + bridge, AppSettings(), now)!!
+            .line.contains("zincirleme kaza"))
+        assertTrue(Highlights.pick(crash(4, "İstanbul Sarıyer'de zincirleme kaza: 3 kişi öldü") + bridge, AppSettings(), now)!!
+            .line.contains("zincirleme kaza"))
+    }
 }
