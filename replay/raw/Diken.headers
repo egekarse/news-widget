@@ -1,14 +1,14 @@
 HTTP/2 200 
-date: Thu, 24 Dec 2026 19:50:01 GMT
+date: Sun, 27 Dec 2026 09:01:59 GMT
 content-type: application/rss+xml; charset=UTF-8
 server: cloudflare
 vary: Accept-Encoding
-set-cookie: __cf_bm=m468D1_snz7UL8NPqG_qpNftxjLJaDZlbXPbU8T1RUw-1798141801.8078647-1.0.1.1-GFQsYogbDd2G0E4ZA2.1A.Sl_gwnaeBCSU5Ct9T4Cn8ikrfFpv_ltZzZOkTN.SiXQmOIlkbyW5eR1rRfz4bsCigd9xQZymIr8TEsC3XuVfc.JezYWcFN4KUcvj7409z5; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=www.diken.com.tr; Expires=Thu, 24 Dec 2026 20:20:01 GMT
+set-cookie: __cf_bm=mHQRyjN6aE3mFI2ZGGuvUIkwe0svlBGS9JemE_bEmDA-1798362119.6978357-1.0.1.1-Iu904cwK83iQz1K1pzJFDLhrgWcYNgPe9FVBsw9u3yMoqKUPuDIazIbGtoSrnmIK17A54HVPxagaEEOKOI1hO4Yr3cSkwHe0MMDtZOS0RFvQVKX.FsGCC1Mt6BobgSML; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=www.diken.com.tr; Expires=Sun, 27 Dec 2026 09:31:59 GMT
 x-robots-tag: noindex, follow
-last-modified: Thu, 24 Dec 2026 19:47:22 GMT
+last-modified: Sun, 27 Dec 2026 08:52:34 GMT
 cache-control: public, max-age=0, s-maxage=2592000
 cf-cache-status: HIT
 link: <https://www.diken.com.tr/wp-json/>; rel="https://api.w.org/"
-cf-ray: a6f221f54c44f4b5-IAD
+cf-ray: a70724d01e9c2ab6-LAX
 alt-svc: h3=":443"; ma=86400
 

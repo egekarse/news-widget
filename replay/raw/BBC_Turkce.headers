@@ -4,13 +4,13 @@ x-local-cache: EXPIRED
 belfrage-cache-status: HIT
 content-type: text/xml; charset=utf-8
 bsig: 93a94569eb22eb883875a2e256fb3edc
-brequestid: ff13eb8b9c804c929601a9814e30b984
+brequestid: bd660b08c1cc4a70939647651602e7a1
 bid: cedric
 req-svc-chain: BELFRAGE
 x-shared-cache: STALE
 cache-control: public, max-age=2
-expires: Thu, 24 Dec 2026 19:49:58 GMT
-date: Thu, 24 Dec 2026 19:49:56 GMT
-content-length: 14947
+expires: Sun, 27 Dec 2026 09:01:55 GMT
+date: Sun, 27 Dec 2026 09:01:53 GMT
+content-length: 14195
 timing-allow-origin: https://www.bbc.co.uk, https://www.bbc.com
 

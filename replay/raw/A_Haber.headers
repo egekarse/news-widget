@@ -1,20 +1,19 @@
 HTTP/2 200 
 content-type: application/xml
-content-length: 158559
+content-length: 152306
 server: AmazonS3
-last-modified: Thu, 24 Dec 2026 19:40:18 GMT
+date: Sun, 27 Dec 2026 09:02:01 GMT
+last-modified: Sun, 27 Dec 2026 09:00:20 GMT
+etag: "b1205e56ee4f90f30fb7ee86711e19e9"
 x-amz-server-side-encryption: AES256
 x-amz-meta-uploaded-by: TMD-FHM
-x-amz-meta-upload-date: 2026-12-24 19:40:16 UTC
+cache-control: public, max-age=10, must-revalidate
+x-amz-meta-upload-date: 2026-12-27 09:00:18 UTC
 x-amz-meta-website-id: c0fbbd0d-b4cb-4e5b-b516-9993b9e506c3
 accept-ranges: bytes
-date: Thu, 24 Dec 2026 19:50:04 GMT
-cache-control: public, max-age=10, must-revalidate
-etag: "041a28aa9db5ae4096e976298503773c"
-x-cache: Hit from cloudfront
-via: 1.1 add1ecae5bccbe494870e0d0cbb3fe02.cloudfront.net (CloudFront)
-x-amz-cf-pop: IAD12-P5
+x-cache: Miss from cloudfront
+via: 1.1 cf1ed2bff0e14503a9d50b681f52ef16.cloudfront.net (CloudFront)
+x-amz-cf-pop: PHX52-P3
 alt-svc: h3=":443"; ma=86400
-x-amz-cf-id: bglg8MJ-enF8rRzpQBelGzYA-2GplZmAhUwAYWBfMbYY2qV9RBKK1w==
-age: 1
+x-amz-cf-id: gsHMZq1j5DJZJx0QNO3MzAHM7GtP1DwGB0riLbEfOEA8Vkd46agIYA==
 

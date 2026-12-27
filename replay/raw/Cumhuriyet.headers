@@ -1,27 +1,27 @@
 HTTP/2 301 
-date: Thu, 24 Dec 2026 19:50:00 GMT
+date: Sun, 27 Dec 2026 09:01:58 GMT
 content-length: 0
 location: https://www.cumhuriyet.com.tr/rss
 speculation-rules: "/cdn-cgi/speculation"
 vary: accept-encoding
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=2MN9nKZbgGrcBbHmscC4Mb4q%2FCtbhKC51BpoO8dDLaBfkpBCFaUuk2Zo2wrNPAmrEu2QSaPCWFgJKJAjf9gx%2FgYPsXwrSQ2ddYZXSgKnBjv3QdytxyzH%2BDGyZT75QXSnh81TD%2FyP%2Fg%3D%3D"}]}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=jJeCydzDiXKlJ7q6CS38AZ56OH1wHdWA%2BsRyE9p3MLhJX8oee4BQUhltJ1Oas6uuMjjZh1BxAeSqDgIAY%2FGWyJyLY%2FJRzrxhKe7Qx4lbOFW1ls8KKIjqFdpwlYJUwkblHRHOb58Dyg%3D%3D"}]}
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 access-control-allow-origin: *
 server: cloudflare
-cf-ray: a6f221ee4b0cffe3-IAD
+cf-ray: a70724c7de9c7eb9-LAX
 alt-svc: h3=":443"; ma=86400
 
 HTTP/2 200 
-date: Thu, 24 Dec 2026 19:50:00 GMT
+date: Sun, 27 Dec 2026 09:01:58 GMT
 content-type: application/rss+xml; charset=utf-8
-content-length: 109577
+content-length: 113835
 server: cloudflare
 x-powered-by: ASP.NET
 cf-cache-status: DYNAMIC
-speculation-rules: "/cdn-cgi/speculation"
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=RbRD0iSeLlbixofCXaeeOyw06WUURa%2FzpaurSRAd6sJtjnY3eqcdrhop0bxGUpcCNpjyQsk5lmkNU1PftM%2FU3QSIVehmFk9psxkVgm%2BrxJm31WWJAP%2B0eVjrhdyy4EBVL%2FeUzYIqww%3D%3D"}]}
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 access-control-allow-origin: *
-cf-ray: a6f221ee6bc1ffe3-IAD
+speculation-rules: "/cdn-cgi/speculation"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=rAmXJz6oLB0djv%2FuTLoL6wJLEAgsDWVHrSVxJ4z120CjyBckaDW0VwyiMoqcRmDXZTPmatDNM%2FI%2FEQqxTnGHoyyE1tR5n8GIalZw3l1sMNK%2BUp1Ce5art53KACQKefi99rBTzGRQmA%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+cf-ray: a70724c80ef57eb9-LAX
 alt-svc: h3=":443"; ma=86400
 

@@ -7,25 +7,25 @@
   <sy:updatePeriod>hourly</sy:updatePeriod>
   <sy:updateFequency>4</sy:updateFequency>
   <sy:updateBase>2002-05-01T00:00:00Z</sy:updateBase>
-  <dc:date>2026-12-24T19:47:19Z</dc:date>
+  <dc:date>2026-12-27T09:00:13Z</dc:date>
   <image rdf:resource="https://rss.dw.com/images/DW-L-RGB_whitebg.png"/>
   <items>
    <rdf:Seq>
-    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-afd-li-bakandan-partililer-için-silah-ruhsatı-hamlesi/a-80293242?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/koronavirüs-ve-grip-yayılıyor-almanya-ve-türkiye-de-artış/a-80293247?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-zor-zamanda-bile-bağışlar-yüksek-seviyede/a-80292968?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/kapanacak-ford-fabrikası-yerine-i̇srailli-silah-şirketi-mi-geliyor/a-80292709?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/lübnan-şii-hizbullah-noel-de-eylemlerine-ara-veriyor/a-80292557?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/noel-tatilinde-iş-yükü-kadınların-omzuna-biniyor/a-80292323?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/pakistan-da-cenaze-törenine-saldırı-27-ölü/a-80292048?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/gazeteci-tuğba-tekerek-ve-kaos-gl-yöneticileri-hakkında-tahliye-kararı/a-80291922?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-da-noel-ailelere-yönelik-göç-kılavuzu-tepki-çekti/a-80291591?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/rusya-ve-ukrayna-arasında-noel-ateşkesi-barışa-ilk-adım-mı/a-80291598?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-şiddet-hükümlüsü-afd-li-adalet-bakanlığında-işe-alındı/a-80291490?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/bir-haber-nedeniyle-tutuklanan-tuğba-tekerek-neyle-suçlanıyor/a-80283138?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/bm-tarihinde-bir-ilk-catherine-pollard-geçici-genel-sekreter-oldu/a-80290879?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/spacex-ukrayna-ordusunun-internet-hızını-düşürdüğünü-kabul-etti/a-80290672?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/alman-otomotiv-sektörü-elektrikli-araç-yarışında-geride-mi-kalıyor/a-80227790?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/i̇srail-de-protestolarda-şiddet-i̇ç-savaş-uyarısı/a-80300177?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/çocuklukta-şeker-tüketimi-kanser-riskini-nasıl-etkiliyor/a-80230978?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/uzayda-silahlanma-yarışı-uydular-neden-hedefte/a-80160567?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/fon-soruşturması-erdoğan-ın-eski-danışmanı-ertan-aydın-serbest/a-80298509?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/kongo-da-ebola-dan-ölenlerin-sayısı-7-bini-aştı/a-80298321?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/cezaevindeki-ms-hastası-tayfun-kahraman-kötü-bir-sona-sürükleniyorum/a-80297942?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/trump-tehdit-etmişti-küba-açıklarında-abd-savaş-gemisi/a-80297851?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/kuzey-kıbrıs-ta-birleşme-yanlısı-partiler-koalisyon-hükümeti-kuruyor/a-80297848?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/el-nino-ekvador-u-vurdu-sel-ve-heyelanda-en-az-17-ölü/a-80297322?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/endonezya-dan-reuters-haberine-yalanlama-türkiye-den-s-400-almıyoruz/a-80297318?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-daki-o-türk-sokağı-şimdi-belgesel-oldu/a-80287891?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/alman-ordusuna-rekor-bütçe-savunma-gücü-nasıl-değişecek/a-80241230?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-cumhurbaşkanı-ndan-son-noel-konuşmasında-çeşitlilik-övgüsü/a-80296055?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/ekrem-i̇mamoğlu-diploma-iptaliyle-ilgili-aynı-gün-iki-ayrı-duruşma/a-80295576?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/reuters-türkiye-s-400-leri-endonezya-ya-gönderiyor/a-80294464?maca=tur-rss-tur-all-1495-rdf"/>
    </rdf:Seq>
   </items>
  </channel>
@@ -35,139 +35,139 @@
   <title>DW</title>
   <description>News, Analysis and Service from Germany and Europe - in 30 Languages</description>
  </image>
- <item rdf:about="https://www.dw.com/tr/almanya-afd-li-bakandan-partililer-için-silah-ruhsatı-hamlesi/a-80293242?maca=tur-rss-tur-all-1495-rdf">
-  <title>Almanya: AfD&apos;li bakandan partililer için silah ruhsatı hamlesi</title>
-  <link>https://www.dw.com/tr/almanya-afd-li-bakandan-partililer-için-silah-ruhsatı-hamlesi/a-80293242?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Saksonya-Anhalt eyaletinin aşırı sağcı AfD&apos;li içişleri bakanı, parti arkadaşlarının silah ruhsatlarını iptal eden uygulamayı durduruyor. Bakan Büttner, amacının silah sahiplerini &quot;rahatlatmak&quot; olduğunu belirtti.</description>
-  <dc:date>2026-12-24T18:50:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/i̇srail-de-protestolarda-şiddet-i̇ç-savaş-uyarısı/a-80300177?maca=tur-rss-tur-all-1495-rdf">
+  <title>İsrail&apos;de protestolarda şiddet: İç savaş uyarısı</title>
+  <link>https://www.dw.com/tr/i̇srail-de-protestolarda-şiddet-i̇ç-savaş-uyarısı/a-80300177?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>İsrail&apos;de Netanyahu yanlılarının yeni hükümete karşı düzenlediği gösteriler üçüncü haftasında da şiddete sahne oldu. Arap İsraillilere yönelik saldırılar sürerken eski siyasetçiler iç savaş uyarısı yaptı.</description>
+  <dc:date>2026-12-27T08:36:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80293242</dwsyn:contentID>
+  <dwsyn:contentID>80300177</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/koronavirüs-ve-grip-yayılıyor-almanya-ve-türkiye-de-artış/a-80293247?maca=tur-rss-tur-all-1495-rdf">
-  <title>Koronavirüs ve grip yayılıyor: Almanya ve Türkiye&apos;de artış</title>
-  <link>https://www.dw.com/tr/koronavirüs-ve-grip-yayılıyor-almanya-ve-türkiye-de-artış/a-80293247?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Almanya&apos;da Covid-19 vakaları bir haftada belirgin biçimde arttı. Yeni koronavirüs varyantları yayılırken Türkiye&apos;de de grip ve Covid-19 vakalarında artış yaşanıyor. Peki mevcut aşılar ne kadar koruyor?</description>
-  <dc:date>2026-12-24T18:41:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/çocuklukta-şeker-tüketimi-kanser-riskini-nasıl-etkiliyor/a-80230978?maca=tur-rss-tur-all-1495-rdf">
+  <title>Çocuklukta şeker tüketimi kanser riskini nasıl etkiliyor?</title>
+  <link>https://www.dw.com/tr/çocuklukta-şeker-tüketimi-kanser-riskini-nasıl-etkiliyor/a-80230978?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Araştırmalar, hamilelikte ve çocuğun hayatının ilk yıllarında şeker tüketimini sınırlamanın önemini ortaya koyuyor. Düşük şeker tüketimi, onlarca yıl sonra bile obezite, diyabet ve kanser riskini azaltabiliyor.</description>
+  <dc:date>2026-12-27T07:12:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80293247</dwsyn:contentID>
+  <dwsyn:contentID>80230978</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/almanya-zor-zamanda-bile-bağışlar-yüksek-seviyede/a-80292968?maca=tur-rss-tur-all-1495-rdf">
-  <title>Almanya: Zor zamanda bile bağışlar yüksek seviyede</title>
-  <link>https://www.dw.com/tr/almanya-zor-zamanda-bile-bağışlar-yüksek-seviyede/a-80292968?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Almanya&apos;da enflasyon ve artan yaşam maliyetlerine rağmen yardım kuruluşlarına yapılan bağışlar yüksek seviyesini koruyor. Diakonie, Caritas ve Welthungerhilfe, halkın dayanışmasından memnun.</description>
-  <dc:date>2026-12-24T16:09:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/uzayda-silahlanma-yarışı-uydular-neden-hedefte/a-80160567?maca=tur-rss-tur-all-1495-rdf">
+  <title>Uzayda silahlanma yarışı: Uydular neden hedefte?</title>
+  <link>https://www.dw.com/tr/uzayda-silahlanma-yarışı-uydular-neden-hedefte/a-80160567?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>ABD, Rusya, Çin ve şimdi de Almanya: Giderek daha fazla ülke uzayda silahlanmak istiyor. Peki uydular neden başlıca hedef konumunda ve uzayda kullanılabilecek silahlar birbirinden nasıl ayrılıyor?</description>
+  <dc:date>2026-12-27T07:09:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80292968</dwsyn:contentID>
+  <dwsyn:contentID>80160567</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/kapanacak-ford-fabrikası-yerine-i̇srailli-silah-şirketi-mi-geliyor/a-80292709?maca=tur-rss-tur-all-1495-rdf">
-  <title>Kapanacak Ford fabrikası yerine İsrailli silah şirketi mi geliyor?</title>
-  <link>https://www.dw.com/tr/kapanacak-ford-fabrikası-yerine-i̇srailli-silah-şirketi-mi-geliyor/a-80292709?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Almanya&apos;da Volkswagen&apos;in fabrikasından sonra, kapanacağı duyurulan Ford fabrikasında da silah üretilmesi planlanıyor.</description>
-  <dc:date>2026-12-24T14:19:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/fon-soruşturması-erdoğan-ın-eski-danışmanı-ertan-aydın-serbest/a-80298509?maca=tur-rss-tur-all-1495-rdf">
+  <title>Fon soruşturması: Erdoğan&apos;ın eski danışmanı Ertan Aydın serbest</title>
+  <link>https://www.dw.com/tr/fon-soruşturması-erdoğan-ın-eski-danışmanı-ertan-aydın-serbest/a-80298509?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>&quot;Fon soruşturması&quot; kapsamında tutuklanan eski AKP milletvekili Ertan Aydın, eski Takasbank Genel Müdürü Yunus Arıncı ve Tera Portföy Genel Müdürü Alper Öztürk&apos;ün adli kontrol şartıyla tahliye edildiği bildirildi.</description>
+  <dc:date>2026-12-26T15:51:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80292709</dwsyn:contentID>
+  <dwsyn:contentID>80298509</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/lübnan-şii-hizbullah-noel-de-eylemlerine-ara-veriyor/a-80292557?maca=tur-rss-tur-all-1495-rdf">
-  <title>Lübnan: Şii Hizbullah Noel&apos;de eylemlerine ara veriyor</title>
-  <link>https://www.dw.com/tr/lübnan-şii-hizbullah-noel-de-eylemlerine-ara-veriyor/a-80292557?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Lübnan&apos;da silahsızlandırılma planına karşı haftalardır protestolar düzenleyen Hizbullah, Noel boyunca &quot;bayramı kutlayan vatandaşlara saygıdan&quot; dolayı gösterilere ara verileceğini duyurdu.</description>
-  <dc:date>2026-12-24T13:35:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/kongo-da-ebola-dan-ölenlerin-sayısı-7-bini-aştı/a-80298321?maca=tur-rss-tur-all-1495-rdf">
+  <title>Kongo&apos;da Ebola&apos;dan ölenlerin sayısı 7 bini aştı</title>
+  <link>https://www.dw.com/tr/kongo-da-ebola-dan-ölenlerin-sayısı-7-bini-aştı/a-80298321?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Orta Afrika ülkelerinden Kongo&apos;da etkili olan Ebola salgını, 7 binden fazla insanın ölümüne neden oldu. Ülkenin doğusundaki bazı bölgelerde hastalığa yakalananların yüzde 60&apos;ı hayatını kaybediyor.</description>
+  <dc:date>2026-12-26T14:25:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80292557</dwsyn:contentID>
+  <dwsyn:contentID>80298321</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/noel-tatilinde-iş-yükü-kadınların-omzuna-biniyor/a-80292323?maca=tur-rss-tur-all-1495-rdf">
-  <title>Noel tatilinde iş yükü kadınların omzuna biniyor</title>
-  <link>https://www.dw.com/tr/noel-tatilinde-iş-yükü-kadınların-omzuna-biniyor/a-80292323?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Almanya&apos;da Noel, aile ve arkadaşların bir araya geldiği önemli bir dönem. Ancak araştırmalar, bayramda sorumlulukların orantısız bölümünün kadınların omuzlarına yüklendiğini gösteriyor.</description>
-  <dc:date>2026-12-24T12:29:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/cezaevindeki-ms-hastası-tayfun-kahraman-kötü-bir-sona-sürükleniyorum/a-80297942?maca=tur-rss-tur-all-1495-rdf">
+  <title>Cezaevindeki MS hastası Tayfun Kahraman: Kötü bir sona sürükleniyorum</title>
+  <link>https://www.dw.com/tr/cezaevindeki-ms-hastası-tayfun-kahraman-kötü-bir-sona-sürükleniyorum/a-80297942?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Yaklaşık beş yıldır cezaevinde olan MS hastası Tayfun Kahraman, AYM&apos;nin ikinci ihlal kararının uygulanmamasına ilişkin &quot;Kötü bir sona sürükleniyorum&quot; dedi. Ancak kızı Vera için &quot;yaşamak üzere inat edeceğini&quot; vurguladı.</description>
+  <dc:date>2026-12-26T12:49:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80292323</dwsyn:contentID>
+  <dwsyn:contentID>80297942</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/pakistan-da-cenaze-törenine-saldırı-27-ölü/a-80292048?maca=tur-rss-tur-all-1495-rdf">
-  <title>Pakistan&apos;da cenaze törenine saldırı: 27 ölü</title>
-  <link>https://www.dw.com/tr/pakistan-da-cenaze-törenine-saldırı-27-ölü/a-80292048?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Pakistan&apos;nın Afganistan sınırındaki eyaleti Hayber Pahtunhva&apos;da bir cenaze törenine düzenlenen intihar saldırısında en az 27 kişi öldü, 37 kişi de yaralandı.</description>
-  <dc:date>2026-12-24T11:46:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/trump-tehdit-etmişti-küba-açıklarında-abd-savaş-gemisi/a-80297851?maca=tur-rss-tur-all-1495-rdf">
+  <title>Trump tehdit etmişti: Küba açıklarında ABD savaş gemisi</title>
+  <link>https://www.dw.com/tr/trump-tehdit-etmişti-küba-açıklarında-abd-savaş-gemisi/a-80297851?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>ABD Başkanı Donald Trump&apos;ın askerî operasyonu gündeme getirdiği Küba açıklarında bir Amerikan savaş gemisi görüntülendi. Çin ise ABD&apos;yi Küba konusunda net bir dille uyardı.</description>
+  <dc:date>2026-12-26T11:52:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80292048</dwsyn:contentID>
+  <dwsyn:contentID>80297851</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/gazeteci-tuğba-tekerek-ve-kaos-gl-yöneticileri-hakkında-tahliye-kararı/a-80291922?maca=tur-rss-tur-all-1495-rdf">
-  <title>Gazeteci Tuğba Tekerek ve Kaos GL yöneticileri hakkında tahliye kararı</title>
-  <link>https://www.dw.com/tr/gazeteci-tuğba-tekerek-ve-kaos-gl-yöneticileri-hakkında-tahliye-kararı/a-80291922?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Gazeteci Tuğba Tekerek ve Kaos GL yöneticilerinin aralarında bulunduğu 17 kişinin yargılandığı davanın ilk duruşmasında tutuklu sanıkların tümünün tahliyesine karar verildi.</description>
-  <dc:date>2026-12-24T11:20:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/kuzey-kıbrıs-ta-birleşme-yanlısı-partiler-koalisyon-hükümeti-kuruyor/a-80297848?maca=tur-rss-tur-all-1495-rdf">
+  <title>Kuzey Kıbrıs&apos;ta birleşme yanlısı partiler koalisyon hükümeti kuruyor</title>
+  <link>https://www.dw.com/tr/kuzey-kıbrıs-ta-birleşme-yanlısı-partiler-koalisyon-hükümeti-kuruyor/a-80297848?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Kuzey Kıbrıs&apos;ta seçimlerin galibi CTP, koalisyon hükümeti için TDP ile anlaştı. Böylece Ada&apos;nın Türk tarafında 2019&apos;dan bu yana ilk kez hem cumhurbaşkanı hem de hükümet, federasyon yanlısı bir çizgide buluşmuş olacak.</description>
+  <dc:date>2026-12-26T11:32:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80291922</dwsyn:contentID>
+  <dwsyn:contentID>80297848</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/almanya-da-noel-ailelere-yönelik-göç-kılavuzu-tepki-çekti/a-80291591?maca=tur-rss-tur-all-1495-rdf">
-  <title>Almanya&apos;da Noel: Ailelere yönelik &quot;göç&quot; kılavuzu tepki çekti</title>
-  <link>https://www.dw.com/tr/almanya-da-noel-ailelere-yönelik-göç-kılavuzu-tepki-çekti/a-80291591?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Almanya&apos;da Noel öncesi yayınlanan ailelere yönelik tartışma kılavuzu tepki çekti. BAMF&apos;ın paylaştığı rehber, göç meselesinin &quot;barışçıl&quot; şekilde tartışılmasını hedefliyordu.</description>
-  <dc:date>2026-12-24T10:08:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/el-nino-ekvador-u-vurdu-sel-ve-heyelanda-en-az-17-ölü/a-80297322?maca=tur-rss-tur-all-1495-rdf">
+  <title>El Nino Ekvador&apos;u vurdu: Sel ve heyelanda en az 17 ölü</title>
+  <link>https://www.dw.com/tr/el-nino-ekvador-u-vurdu-sel-ve-heyelanda-en-az-17-ölü/a-80297322?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>El Nino&apos;nun yoğun etkisi altında kalan Ekvador&apos;da yaşanan sel ve toprak kaymaları sonucu en az 17 kişi hayatını kaybetti.</description>
+  <dc:date>2026-12-26T08:39:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80291591</dwsyn:contentID>
+  <dwsyn:contentID>80297322</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/rusya-ve-ukrayna-arasında-noel-ateşkesi-barışa-ilk-adım-mı/a-80291598?maca=tur-rss-tur-all-1495-rdf">
-  <title>Rusya ve Ukrayna arasında Noel ateşkesi: Barışa ilk adım mı?</title>
-  <link>https://www.dw.com/tr/rusya-ve-ukrayna-arasında-noel-ateşkesi-barışa-ilk-adım-mı/a-80291598?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Rusya ile Ukrayna arasında Noel ateşkesi başladı. ABD arabuluculuğunda varılan anlaşma 48 saat geçerli olacak. Taraflar olası ihlallere karşı uyardı.</description>
-  <dc:date>2026-12-24T09:58:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/endonezya-dan-reuters-haberine-yalanlama-türkiye-den-s-400-almıyoruz/a-80297318?maca=tur-rss-tur-all-1495-rdf">
+  <title>Endonezya&apos;dan Reuters haberine yalanlama: Türkiye&apos;den S-400 almıyoruz</title>
+  <link>https://www.dw.com/tr/endonezya-dan-reuters-haberine-yalanlama-türkiye-den-s-400-almıyoruz/a-80297318?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Endonezya&apos;nın Türkiye&apos;den S-400 füze savunma sistemi alacağını iddia eden Reuters&apos;ın haberi, bu ülke tarafından yalanlandı.</description>
+  <dc:date>2026-12-26T08:33:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80291598</dwsyn:contentID>
+  <dwsyn:contentID>80297318</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/almanya-şiddet-hükümlüsü-afd-li-adalet-bakanlığında-işe-alındı/a-80291490?maca=tur-rss-tur-all-1495-rdf">
-  <title>Almanya: Şiddet hükümlüsü AfD&apos;li Adalet Bakanlığında işe alındı</title>
-  <link>https://www.dw.com/tr/almanya-şiddet-hükümlüsü-afd-li-adalet-bakanlığında-işe-alındı/a-80291490?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Almanya&apos;da Saksonya-Anhalt eyaletindeki AfD&apos;li Adalet Bakanı Bennet Brämer, şiddet suçundan hüküm giymiş bir kişiyi büro müdürü olarak işe aldı. Karar tepki çekti.</description>
-  <dc:date>2026-12-24T09:10:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/almanya-daki-o-türk-sokağı-şimdi-belgesel-oldu/a-80287891?maca=tur-rss-tur-all-1495-rdf">
+  <title>Almanya&apos;daki o Türk sokağı şimdi belgesel oldu</title>
+  <link>https://www.dw.com/tr/almanya-daki-o-türk-sokağı-şimdi-belgesel-oldu/a-80287891?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya&apos;daki Türkler için bir sokaktan çok daha fazlası olan Köln&apos;deki Keup Caddesi belgesele konu oldu. Yönetmen Ufuk Cam, göçün, dayanışmanın ve aidiyetin izini sürdüğü belgeseli DW Türkçe&apos;ye anlattı.</description>
+  <dc:date>2026-12-26T07:21:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80291490</dwsyn:contentID>
+  <dwsyn:contentID>80287891</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/bir-haber-nedeniyle-tutuklanan-tuğba-tekerek-neyle-suçlanıyor/a-80283138?maca=tur-rss-tur-all-1495-rdf">
-  <title>Bir haber nedeniyle tutuklanan Tuğba Tekerek neyle suçlanıyor?</title>
-  <link>https://www.dw.com/tr/bir-haber-nedeniyle-tutuklanan-tuğba-tekerek-neyle-suçlanıyor/a-80283138?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Tutuklu gazeteci Tuğba Tekerek ilk duruşmada hâkim karşısında. KAOS GL&apos;de yayımlanan bir haberinin suçlama konusu yapıldığı davada Tekerek hakkında üç ayrı suçtan 8 yıla kadar hapis cezası isteniyor.</description>
-  <dc:date>2026-12-24T08:37:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/alman-ordusuna-rekor-bütçe-savunma-gücü-nasıl-değişecek/a-80241230?maca=tur-rss-tur-all-1495-rdf">
+  <title>Alman ordusuna rekor bütçe: Savunma gücü nasıl değişecek?</title>
+  <link>https://www.dw.com/tr/alman-ordusuna-rekor-bütçe-savunma-gücü-nasıl-değişecek/a-80241230?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Alman ordusuna 2027&apos;de tarihinde görülmemiş miktarda kaynak ayrılıyor. Ancak rekor bütçe bazı soruları da beraberinde getiriyor. Ordu doğru silahları mı satın alıyor? Binlerce yeni asker bulabilecek mi?</description>
+  <dc:date>2026-12-26T07:18:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80283138</dwsyn:contentID>
+  <dwsyn:contentID>80241230</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/bm-tarihinde-bir-ilk-catherine-pollard-geçici-genel-sekreter-oldu/a-80290879?maca=tur-rss-tur-all-1495-rdf">
-  <title>BM tarihinde bir ilk: Catherine Pollard geçici genel sekreter oldu</title>
-  <link>https://www.dw.com/tr/bm-tarihinde-bir-ilk-catherine-pollard-geçici-genel-sekreter-oldu/a-80290879?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>BM Genel Kurulu, geçici genel sekreter olarak Catherine Pollard&apos;ın atanmasını onayladı. Pollard, geçici de olsa BM&apos;nin başına seçilen ilk kadın oldu.</description>
-  <dc:date>2026-12-24T07:51:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/almanya-cumhurbaşkanı-ndan-son-noel-konuşmasında-çeşitlilik-övgüsü/a-80296055?maca=tur-rss-tur-all-1495-rdf">
+  <title>Almanya Cumhurbaşkanı&apos;ndan son Noel konuşmasında &quot;çeşitlilik&quot; övgüsü</title>
+  <link>https://www.dw.com/tr/almanya-cumhurbaşkanı-ndan-son-noel-konuşmasında-çeşitlilik-övgüsü/a-80296055?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya Cumhurbaşkanı Frank-Walter Steinmeier son Noel konuşmasında, Alman demokrasisinin bazılarının inandığından daha güçlü olduğunu savundu ve çeşitlilik övgüsünde bulundu, bazı meslek gruplarına ayrıca teşekkür etti.</description>
+  <dc:date>2026-12-25T13:52:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80290879</dwsyn:contentID>
+  <dwsyn:contentID>80296055</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/spacex-ukrayna-ordusunun-internet-hızını-düşürdüğünü-kabul-etti/a-80290672?maca=tur-rss-tur-all-1495-rdf">
-  <title>SpaceX Ukrayna ordusunun internet hızını düşürdüğünü kabul etti</title>
-  <link>https://www.dw.com/tr/spacex-ukrayna-ordusunun-internet-hızını-düşürdüğünü-kabul-etti/a-80290672?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Elon Musk&apos;ın şirketi SpaceX, izinsiz kullanımı gerekçe göstererek Ukrayna&apos;da internet hızını düşürdüğünü kabul etti. Bu hamle, Rusya karşısında Ukrayna savunmasını zayıflattı.</description>
-  <dc:date>2026-12-24T07:13:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/ekrem-i̇mamoğlu-diploma-iptaliyle-ilgili-aynı-gün-iki-ayrı-duruşma/a-80295576?maca=tur-rss-tur-all-1495-rdf">
+  <title>Ekrem İmamoğlu: Diploma iptaliyle ilgili aynı gün iki ayrı duruşma</title>
+  <link>https://www.dw.com/tr/ekrem-i̇mamoğlu-diploma-iptaliyle-ilgili-aynı-gün-iki-ayrı-duruşma/a-80295576?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Ekrem İmamoğlu, YÖK üyelerinin kişiler verilerini ifşa ettiği ve 1990 yılında yaptığı yatay geçişle ilgili &quot;resmî belgede sahtecilik&quot; suçlamalarıyla yargılandığı iki ayrı davada aynı gün hâkim karşısına çıktı.</description>
+  <dc:date>2026-12-25T13:15:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80290672</dwsyn:contentID>
+  <dwsyn:contentID>80295576</dwsyn:contentID>
  </item>
- <item rdf:about="https://www.dw.com/tr/alman-otomotiv-sektörü-elektrikli-araç-yarışında-geride-mi-kalıyor/a-80227790?maca=tur-rss-tur-all-1495-rdf">
-  <title>Alman otomotiv sektörü elektrikli araç yarışında geride mi kalıyor?</title>
-  <link>https://www.dw.com/tr/alman-otomotiv-sektörü-elektrikli-araç-yarışında-geride-mi-kalıyor/a-80227790?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Elektrikli otomobile talep artarken Alman otomotiv sektörü küresel rekabette geride kalma riskiyle karşı karşıya. Peki Almanya geleceğin otomotiv sektöründe nasıl söz sahibi olabilir?</description>
-  <dc:date>2026-12-24T05:09:00Z</dc:date>
+ <item rdf:about="https://www.dw.com/tr/reuters-türkiye-s-400-leri-endonezya-ya-gönderiyor/a-80294464?maca=tur-rss-tur-all-1495-rdf">
+  <title>Reuters: Türkiye S-400&apos;leri Endonezya&apos;ya gönderiyor</title>
+  <link>https://www.dw.com/tr/reuters-türkiye-s-400-leri-endonezya-ya-gönderiyor/a-80294464?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Türkiye, ABD&apos;den F-35 savaş uçakları almasının önünü kapatan Rus S-400 füze savunma sistemlerini Endonezya&apos;ya gönderiyor.</description>
+  <dc:date>2026-12-25T08:50:00Z</dc:date>
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
-  <dwsyn:contentID>80227790</dwsyn:contentID>
+  <dwsyn:contentID>80294464</dwsyn:contentID>
  </item>
 </rdf:RDF>
