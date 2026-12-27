@@ -99,8 +99,10 @@ internal class Phone(private val view: View, private val from: Long, private val
 
     /** HighlightWorker */
     private fun highlight(gundem: List<Article>, now: Long) {
-        if (!Highlights.due(s.highlightTimes, calendar(now))) return
-        val e = Highlights.pick(gundem, s, now, language = language) ?: return
+        val cal = calendar(now)
+        val ordinary = Highlights.due(s.highlightTimes, cal, alerts = s.alertTimes)
+        if (!ordinary && !Highlights.bigDue(s.highlightTimes, cal, others = s.alertTimes + s.lastDigestAt)) return
+        val e = Highlights.pick(gundem, s, now, language = language, big = !ordinary, fresh = Highlights.minFresh(s.highlightTimes, cal)) ?: return
         keep(s.copy(digestSeen = s.digestSeen + (e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct(),
             highlightTimes = (s.highlightTimes + now).filter { now - it < 48 * SAAT }))
         sent += Sent(Kind.HIGHLIGHT, now, e.line, e.article.source, Gundem.sourceCount(e.related), e.related.mapTo(HashSet()) { it.link })
@@ -200,7 +202,7 @@ internal class Why(private val view: View, private val phone: Phone) {
             val outletsNow = Gundem.sourceCount(mine.related)
             if (Digest.weakIncident(mine)) { weak = maxOf(weak, outletsNow); continue }
             if (outletsNow < 3) { few = true; continue }
-            val free = Highlights.due(s.highlightTimes, phone.calendar(t))
+            val free = Highlights.due(s.highlightTimes, phone.calendar(t), alerts = s.alertTimes)
             val row = all.filterNot(Digest::weakIncident)
             val i = row.indexOf(mine)
             if (!free) { if (i < idle) { idle = i; used = s.highlightTimes.filter { dayOf(it) == dayOf(t) } }; continue }
