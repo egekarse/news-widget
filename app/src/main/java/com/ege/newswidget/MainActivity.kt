@@ -2654,7 +2654,7 @@ private fun AppSettingsScreen(
                         Text(stringResource(R.string.morning_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         var pickingMorning by rememberSaveable { mutableStateOf(false) }
                         OutlinedButton(onClick = { pickingMorning = true }) { Text(timeLabel(s.morningTime)) }
-                        if (pickingMorning) TimeSheet(stringResource(R.string.morning_time), s.morningTime, onDismiss = { pickingMorning = false }) { t ->
+                        if (pickingMorning) GoogleTime(stringResource(R.string.morning_time), s.morningTime, onDismiss = { pickingMorning = false }) { t ->
                             edit { it.copy(morningTime = t) }; pickingMorning = false
                         }
                         Text(stringResource(R.string.morning_length), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))

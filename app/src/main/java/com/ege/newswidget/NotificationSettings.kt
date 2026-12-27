@@ -136,7 +136,7 @@ private fun DigestTimes(times: List<Int>, edit: ((AppSettings) -> AppSettings) -
         Text(stringResource(R.string.add_time))
     }
     editing?.let { original ->
-        TimeSheet(stringResource(if (original < 0) R.string.add_time else R.string.time_change),
+        GoogleTime(stringResource(if (original < 0) R.string.add_time else R.string.time_change),
             if (original < 0) 9 * 60 else original, onDismiss = { editing = null }) { picked ->
             edit { it.withDigestTime(original, picked) }; editing = null
         }

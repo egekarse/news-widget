@@ -180,6 +180,7 @@ internal fun AdvancedSearchSheet(s: AppSettings, start: SearchFilter, window: St
     var exclude by rememberSaveable { mutableStateOf("") }
     var choosing by rememberSaveable { mutableStateOf(false) }
     var dates by rememberSaveable { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(0) }
     val colors = MaterialTheme.colorScheme
     val range = f.from != null || f.to != null
     val set = f.active || w.isNotEmpty() || include.isNotBlank() || exclude.isNotBlank()
@@ -221,7 +222,12 @@ internal fun AdvancedSearchSheet(s: AppSettings, start: SearchFilter, window: St
                     listOf("" to R.string.adv_any, "1d" to R.string.adv_today, "3d" to R.string.adv_3d, "7d" to R.string.adv_7d).forEach { (v, label) ->
                         SheetChip(stringResource(label), !range && w == v) { w = v; f = f.copy(from = null, to = null) }
                     }
-                    SheetChip(if (range) rangeLabel(f.from, f.to) else stringResource(R.string.adv_range), range) { dates = true }
+                    SheetChip(if (range) rangeLabel(f.from, f.to) else stringResource(R.string.adv_range), range || dates) { dates = !dates || range }
+                }
+                // Two of Google's own calendars, one for each end (Ege, Dec 27).
+                if (dates || range) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    DayBox(stringResource(R.string.adv_from), f.from, Modifier.weight(1f)) { picking = 1 }
+                    DayBox(stringResource(R.string.adv_to), f.to, Modifier.weight(1f)) { picking = 2 }
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -234,7 +240,22 @@ internal fun AdvancedSearchSheet(s: AppSettings, start: SearchFilter, window: St
         }
     }
     if (choosing) OutletChooser(s, f.outlets, f.except, { choosing = false }) { list, except -> f = f.copy(outlets = list, except = except); choosing = false }
-    if (dates) DateRangeSheet(f.from, f.to, { dates = false }) { a, b -> f = f.copy(from = a, to = b); dates = false }
+    if (picking == 1) GoogleDate(stringResource(R.string.adv_from), f.from, null, f.to, { picking = 0 }) { d ->
+        f = f.copy(from = d, to = f.to ?: d); picking = 0 }
+    if (picking == 2) GoogleDate(stringResource(R.string.adv_to), f.to ?: f.from, f.from, null, { picking = 0 }) { d ->
+        f = f.copy(from = f.from ?: d, to = d); picking = 0 }
+}
+
+/** One end of the range: its name and day, or Seç. */
+@Composable
+private fun DayBox(label: String, day: Long?, modifier: Modifier, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(colors.surfaceContainer).clickable(onClick = onClick)
+        .heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.Center) {
+        Text(label, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.onSurfaceVariant, maxLines = 1)
+        Text(day?.let { rangeLabel(it, it) } ?: stringResource(R.string.adv_pick), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+            color = if (day == null) colors.onSurfaceVariant else colors.onSurface, maxLines = 1)
+    }
 }
 
 /** A chip of the sheet: 40 dp, the card colour, Kil when chosen (Ege's layout). */
