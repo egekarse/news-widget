@@ -1,40 +1,59 @@
 name: Haber izleme
-# Collects the headlines Gözet reads, for the evening report on missed notifications (docs/HABER-IZLEME.md).
-# Runs by hand or by a push to izleme/** whose message has [topla].
+# Collects the headlines Gözet reads through the day, replays the app's own notification rules over them and writes the
+# day's report on missed and needless notifications to the haber-takibi branch (docs/HABER-IZLEME.md).
+# The schedule works only once this file is on main. Istanbul is three hours ahead of the times below.
 on:
+  schedule:
+    - cron: "7,37 3-20 * * *" # 06:07 to 23:37, every half hour
+    - cron: "7 22,0 * * *" #    01:07 and 03:07
   workflow_dispatch:
   push:
-    branches: ["izleme/**"]
-    paths: [".github/workflows/haber-izleme.yml", "tools/izleme/**"]
+    branches: ["izleme/**", "kural/**"]
 permissions:
   contents: write
-concurrency: { group: haber-izleme }
+concurrency: { group: "haber-izleme-${{ contains(github.event.head_commit.message, '[dene]') && 'dene' || 'topla' }}" }
 jobs:
-  izle:
+  topla:
     if: github.event_name != 'push' || contains(github.event.head_commit.message, '[topla]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         id: sinif
         with:
           path: izleme-sinif
-          key: izleme-${{ hashFiles('app/src/main/java/**', 'app/src/free/**', 'tools/izleme/**', 'app/build.gradle.kts', 'build.gradle.kts', 'gradle/wrapper/**') }}
+          key: izleme-${{ hashFiles('app/src/main/java/**', 'app/src/free/**', 'tools/izleme/*.kt', 'tools/izleme/*.kts', 'app/build.gradle.kts', 'build.gradle.kts', 'gradle/wrapper/**') }}
+          restore-keys: izleme-
       - uses: actions/setup-java@v4
         if: steps.sinif.outputs.cache-hit != 'true'
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         if: steps.sinif.outputs.cache-hit != 'true'
       - name: Uygulamanın kurallarını derle
+        id: derle
         if: steps.sinif.outputs.cache-hit != 'true'
-        run: bash tools/izleme/derle.sh
-      - name: Topla
-        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        # If the code of the day doesn't compile, the last good rules keep collecting and the report says so.
+        run: bash tools/izleme/derle.sh || { test -d izleme-sinif && echo "eski=1" >> "$GITHUB_OUTPUT"; }
+      - uses: actions/cache/save@v4
+        if: steps.sinif.outputs.cache-hit != 'true' && steps.derle.outputs.eski != '1'
+        with:
+          path: izleme-sinif
+          key: ${{ steps.sinif.outputs.cache-primary-key }}
+      - name: Topla ve raporla
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ESKI: ${{ steps.derle.outputs.eski }}
         run: bash tools/izleme/calistir.sh
-      - name: Sınıfları dala koy (yalnız geliştirme)
-        if: contains(github.event.head_commit.message, '[sinif]')
-        run: |
-          mkdir /tmp/s && cp -r izleme-sinif /tmp/s/ && cd /tmp/s && git init -q -b izleme-sinif && git add -A
-          git -c user.name="Gozet CI" -c user.email="ci@users.noreply.github.com" commit -qm "Classes for local work"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" izleme-sinif
+  dene:
+    # A rule change on a kural/** or izleme/** branch, message with [dene]: the stored days with main's rules and with the branch's.
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[dene]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: "blob:none" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bash tools/izleme/karsilastir.sh

@@ -18,6 +18,7 @@ internal class Event(val rows: List<Row>, private val rounds: List<Round>) {
     val outlets = arrivals.size
     /** The most outlets that joined within any three hours. */
     val burst = arrivals.maxOf { s -> arrivals.count { it - s in 0..3 * SAAT } }
+    fun joined(since: Long) = arrivals.count { it >= since }
     /** When the fourth outlet joined. */
     val spread: Long? = arrivals.getOrNull(3)
     val labelled = rows.filter { label.containsMatchIn(it.a.title.lowercase(Locale.forLanguageTag("tr"))) }.distinctBy { Gundem.sourceKey(it.a) }.size
@@ -72,7 +73,27 @@ internal object Kontrol {
             members.getOrPut(group[i]) { mutableListOf() } += i
             terms[i].forEach { index.getOrPut(it) { mutableListOf() } += i }
         }
+        // Headlines worded far apart ("yollar göle döndü", "yağış yaşamı etkiledi") end up in small groups of one event.
+        // Two groups join when the words that all their headlines share are alike.
+        class Part(val at: LongRange, val own: List<Int>) {
+            val center: Map<String, Double> = HashMap<String, Double>().also { c ->
+                own.forEach { i -> terms[i].forEach { w -> c.merge(w, idf(w) / size[i].coerceAtLeast(1e-9), Double::plus) } }
+                val norm = sqrt(c.values.sumOf { it * it }); c.replaceAll { _, v -> v / norm }
+            }
+            fun near(o: Part) = o.at.first - at.last < 6 * SAAT && at.first - o.at.last < 6 * SAAT
+            fun like(o: Part): Double { val (a, b) = if (center.size < o.center.size) center to o.center else o.center to center; return a.entries.sumOf { (w, v) -> v * (b[w] ?: 0.0) } }
+        }
+        fun part(own: List<Int>) = own.map { Event.at(rows[it]) }.let { t -> Part(t.min()..t.max(), own) }
+        val parts = members.values.map(::part).sortedByDescending { it.own.size }.toMutableList()
+        var i = 0
+        while (i < parts.size && parts[i].own.size >= 2) {
+            val mate = parts.indices.filter { it != i && parts[it].near(parts[i]) }.map { it to parts[i].like(parts[it]) }.maxByOrNull { it.second }
+            if (mate != null && mate.second >= 0.34) {
+                val joined = part(parts[i].own + parts[mate.first].own)
+                parts[i] = joined; parts.removeAt(mate.first); if (mate.first < i) i--
+            } else i++
+        }
         val rounds = store.rounds.filter { it.at in from..until + 30 * MIN }
-        return members.values.map { m -> Event(m.map { rows[it] }, rounds) }
+        return parts.map { p -> Event(p.own.map { rows[it] }, rounds) }
     }
 }

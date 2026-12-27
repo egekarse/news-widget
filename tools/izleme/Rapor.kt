@@ -3,18 +3,18 @@ package com.ege.newswidget
 import java.time.LocalDate
 
 /** Puts the replay and the second opinion side by side and writes the day's summary, short enough for a model to read cheaply. */
-internal class Rapor(private val store: Store, private val day: LocalDate, private val until: Long, private val version: String = "") {
+internal class Rapor(private val store: Store, private val day: LocalDate, private val until: Long, private val version: String = "", private val warning: String = "") {
     private val view = View(store)
     private val start = day.start()
     // The phone lives through the day before too, so the day starts with a real history.
     private val phone = Phone(view, maxOf(start - 24 * SAAT, store.rows.values.minOfOrNull { Event.at(it) } ?: start)).run(until)
     private val why = Why(view, phone)
     val sent = phone.sent.filter { it.at >= start }
-    private val events = Kontrol.events(store, start - 12 * SAAT, until)
+    val events = Kontrol.events(store, start - 12 * SAAT, until)
     private val byLink = events.flatMap { e -> e.links.map { it to e } }.toMap()
 
     /** The event most of a notification's headlines belong to. */
-    private fun event(s: Sent): Event? = s.links.mapNotNull(byLink::get).groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+    fun event(s: Sent): Event? = s.links.mapNotNull(byLink::get).groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
 
     private fun others(e: Event) = e.rows.map { Breaking.cleanTitle(it.a.title) }.filter { it != e.title }.distinct().take(2)
     private fun reach(e: Event) = "${e.outlets} yayın (en hızlı 3 saatte ${e.burst})" + (if (e.place <= 34) ", Google'da en iyi ${e.place}. sıra" else ", Google'da yok") +
@@ -27,9 +27,11 @@ internal class Rapor(private val store: Store, private val day: LocalDate, priva
         out.append("# Haber takibi $day\n\n")
         out.append("son_toplama: ${rounds.lastOrNull()?.let(::hhmm) ?: "yok"}\ntoplama_sayisi: ${rounds.size}\nen_uzun_ara_dk: ${gap / MIN}\n")
         out.append("okunan_baslik: ${store.rows.values.count { Event.at(it) in start..until }}\nkural_surumu: $version\n")
+        if (warning.isNotEmpty()) out.append("uyari: $warning\n")
 
-        val told = sent.groupBy(::event)
-        val today = events.filter { it.last >= start && it.first >= start - 6 * SAAT }
+        val told = phone.sent.filter { it.at >= start - 12 * SAAT }.groupBy(::event)
+        // Yesterday evening's stories were in yesterday's report, unless they grew today.
+        val today = events.filter { it.first >= start - 2 * SAAT || it.joined(start) >= 4 }
         val big = today.filter { it.big }.sortedByDescending { it.score }
         val aside = big.filter { e -> e.rows.count { Classify.of(it.a) != null } * 2 >= e.rows.size }
         val service = (big - aside.toSet()).filter { e -> e.rows.count { Gundem.filler(Breaking.cleanTitle(it.a.title)) } * 2 >= e.rows.size }
@@ -40,7 +42,7 @@ internal class Rapor(private val store: Store, private val day: LocalDate, priva
         if (missed.isEmpty()) out.append("yok\n")
         missed.take(8).forEachIndexed { i, e ->
             val digest = told[e].orEmpty().firstOrNull()
-            out.append("${i + 1}. ${e.title}\n   ${hhmm(e.first)}'de başladı" + (e.spread?.let { ", 4. yayın ${hhmm(it)}" } ?: "") + "; ${reach(e)}\n")
+            out.append("${i + 1}. ${e.title}\n   ilk haber ${hhmm(e.first)}" + (e.spread?.let { ", 4. yayın ${hhmm(it)}" } ?: "") + "; ${reach(e)}\n")
             others(e).forEach { out.append("   benzer: $it\n") }
             out.append("   durum: " + (if (digest == null) "hiçbir bildirimde yok" else "yalnızca ${hhmm(digest.at)} özetinde") + "\n")
             out.append("   son dakika: ${why.breaking(e.links, e.first, minOf(until, e.first + 10 * SAAT))}\n")

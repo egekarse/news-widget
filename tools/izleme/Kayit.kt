@@ -59,8 +59,8 @@ internal class Store(private val dir: File) {
         rounds += round
     }
 
-    /** Writes the days from [from] on, and removes files older than [keep] days. */
-    fun write(from: LocalDate, keep: Long = 14) {
+    /** Writes the days from [from] on, and removes files older than [keep] days, except the [cases] that rules are tested on. */
+    fun write(from: LocalDate, keep: Long = 14, cases: Set<LocalDate> = emptySet()) {
         dir.mkdirs()
         fun clean(s: String) = s.replace(Regex("\\s+"), " ").trim()
         rows.values.groupBy { dayOf(it.first) }.filterKeys { !it.isBefore(from) }.forEach { (day, list) ->
@@ -76,7 +76,7 @@ internal class Store(private val dir: File) {
         val oldest = dayOf(System.currentTimeMillis()).minusDays(keep)
         dir.listFiles().orEmpty().forEach { f ->
             val day = runCatching { LocalDate.parse(f.name.take(10)) }.getOrNull()
-            if (day != null && day.isBefore(oldest)) f.delete()
+            if (day != null && day.isBefore(oldest) && day !in cases && day.plusDays(1) !in cases) f.delete()
         }
     }
 }
@@ -86,21 +86,26 @@ internal fun short(link: String): String = if (!link.startsWith("https://news.go
     "https://news.google.com/" + java.security.MessageDigest.getInstance("SHA-256").digest(link.toByteArray()).take(9)
         .joinToString("") { "%02x".format(it) }
 
-private val http = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
-    .connectTimeout(java.time.Duration.ofSeconds(5)).build()
-
 /**
  * A computer's Java asks a little differently from a phone's: it doesn't follow a 308 redirect (NTV) and names file types
  * it accepts (Euronews answers 406). Such a feed is asked once more without that, and read by the app's own parser.
  */
 private suspend fun plain(p: Publisher, failure: Throwable, now: Long): List<Article> {
     if (failure.message !in setOf("HTTP 308", "HTTP 307", "HTTP 406")) throw failure
-    val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        http.send(java.net.http.HttpRequest.newBuilder(java.net.URI(p.url)).header("User-Agent", "Mozilla/5.0 (Linux; Android) Gozet")
-            .timeout(java.time.Duration.ofSeconds(10)).build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+    val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        var url = java.net.URL(p.url)
+        repeat(4) {
+            val c = url.openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 5_000; c.readTimeout = 10_000
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Gozet"); c.setRequestProperty("Accept", "*/*")
+            val code = c.responseCode
+            if (code == 200) return@withContext c.inputStream.bufferedReader().use { it.readText() }
+            check(code in 301..308) { "HTTP $code" }
+            url = java.net.URL(url, c.getHeaderField("Location"))
+        }
+        error("yönlendirme bitmiyor")
     }
-    check(r.statusCode() == 200) { "HTTP ${r.statusCode()}" }
-    return Feeds.corrected(Feeds.parse(r.body(), google = false, limit = 60), now).map { it.copy(source = p.name) }
+    return Feeds.corrected(Feeds.parse(text, google = false, limit = 60), now).map { it.copy(source = p.name) }
 }
 
 /** Reads what the app reads for its notifications, with the app's own code: Google's top stories and Türkiye's outlets. */

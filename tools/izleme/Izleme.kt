@@ -11,6 +11,13 @@ import java.time.LocalDate
  *   olay <veri> <gün> <kelime>    print a story's headlines, for a test case, and why it went out or not
  *   aktar <veri> <klasör>         add saved feeds of the replay-data branch to the store
  */
+/** A story the rules must send ("gitmeli") or leave out ("gitmemeli"): tools/izleme/beklenen.tsv. */
+private class Case(val day: LocalDate, val words: List<String>, val send: Boolean, val note: String)
+private fun cases(): List<Case> = File(System.getenv("BEKLENEN") ?: "tools/izleme/beklenen.tsv").takeIf { it.exists() }?.readLines().orEmpty()
+    .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+    .map { Case(LocalDate.parse(it[0]), lower(it[1]).split(' '), it[2] == "gitmeli", it.getOrElse(3) { "" }) }
+private fun lower(s: String) = s.lowercase(java.util.Locale.forLanguageTag("tr"))
+
 fun main(args: Array<String>) {
     val data = File(args[1])
     val dir = File(data, "kayit")
@@ -20,7 +27,7 @@ fun main(args: Array<String>) {
     fun day(i: Int) = args.getOrNull(i)?.let(LocalDate::parse) ?: today
     fun load(day: LocalDate) = Store(dir).read(day.minusDays(4), day)
     fun report(store: Store, day: LocalDate, until: Long) {
-        val text = Rapor(store, day, until, version).text()
+        val text = Rapor(store, day, until, version, System.getenv("KURAL_UYARISI").orEmpty()).text()
         File(data, "rapor").mkdirs()
         File(data, "rapor/$day.md").writeText(text)
         println(text)
@@ -30,7 +37,7 @@ fun main(args: Array<String>) {
             val store = load(today)
             val before = store.rows.size
             val round = collect(store, now)
-            store.write(today.minusDays(3))
+            store.write(today.minusDays(3), cases = cases().mapTo(HashSet()) { it.day })
             println("${hhmm(now)}: Google ${round.top.size}, yeni ${store.rows.size - before}. " +
                 round.feeds.filter { it.error.isNotEmpty() }.joinToString(prefix = "Okunamayan: ") { "${it.name} (${it.error})" })
             check(round.feeds.any { it.count > 0 }) { "Hiçbir kaynaktan haber alınamadı" }
@@ -42,10 +49,17 @@ fun main(args: Array<String>) {
             val days = dir.listFiles().orEmpty().mapNotNull { runCatching { LocalDate.parse(it.name.take(10)) }.getOrNull() }.distinct().sorted()
             for (d in args.getOrNull(2)?.let { listOf(LocalDate.parse(it)) } ?: days) {
                 val end = minOf(d.plusDays(1).start() - 1, Store(dir).read(d, d).rounds.maxOfOrNull { it.at } ?: continue)
-                for (s in Rapor(load(d), d, end).sent) println("$d ${hhmm(s.at)}\t${s.kind.tr}\t${s.line}")
+                val r = Rapor(load(d), d, end)
+                for (s in r.sent) println("$d ${hhmm(s.at)}\t${s.kind.tr}\t${s.line}")
+                for (c in cases().filter { it.day == d }) {
+                    val e = r.events.filter { e -> e.rows.any { row -> c.words.all { it in lower(row.a.title) } } }.maxByOrNull { it.outlets }
+                    val went = r.sent.firstOrNull { it.kind != Kind.DIGEST && e != null && r.event(it) === e }
+                    println("$d BEKLENEN ${if (e == null) "haber bulunamadı" else if ((went != null) == c.send) "tamam" else "OLMADI"}: ${c.words.joinToString(" ")} ${if (c.send) "gitmeli" else "gitmemeli"}" +
+                        (went?.let { ", ${hhmm(it.at)} ${it.kind.tr}: ${it.line}" } ?: ", gitmedi"))
+                }
             }
         }
-        "olay" -> {
+        "olay" -> { // For reading, and for a unit test's headlines.
             val d = day(2); val store = load(d); val end = minOf(now, d.plusDays(1).start() - 1)
             val view = View(store); val phone = Phone(view, d.start() - 24 * SAAT).run(end); val why = Why(view, phone)
             val word = args[3].lowercase(java.util.Locale.forLanguageTag("tr"))

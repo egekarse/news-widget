@@ -34,7 +34,7 @@ internal class View(private val store: Store) {
  * A phone with the app's default settings, living through the stored days. Every choice is the app's own function
  * (Breaking.candidates and prepareAlerts, Highlights.due and pick, Digest.choose). Only what surrounds them, the bodies of
  * BreakingWorker.scan, HighlightWorker and DigestWorker, is repeated here, because those need an Android phone;
- * scripts check that the three have not changed since (tools/izleme/esas.sha256).
+ * tools/izleme/esas.sh notices when one of the three changes.
  */
 internal class Phone(private val view: View, private val from: Long, private val language: String = "tr") {
     var s = AppSettings(onboarded = true, alertsFrom = from)
@@ -121,15 +121,30 @@ internal class Phone(private val view: View, private val from: Long, private val
  * changed ("had it been on Google's first page", "with two more outlets"), and the change that helps is the reason.
  */
 internal class Why(private val view: View, private val phone: Phone) {
+    // The same moments are asked about for every story.
+    private class Hour(val top: Set<String>, val all: List<Article>, val groups: List<List<Article>>)
+    private val hours = HashMap<Long, Hour>()
+    private fun hour(t: Long, s: AppSettings) = hours.getOrPut(t) {
+        val (top, outlets) = view.at(t)
+        val all = (top + outlets).distinctBy { it.link }.filter { it.time in (t - SAAT)..(t + 5 * MIN) && s.shows(it) }
+        Hour(top.take(10).mapTo(HashSet()) { it.link }, all, Breaking.cluster(all.filterNot { Gundem.filler(Breaking.cleanTitle(it.title)) }, keepAll = true))
+    }
+    private class Row30(val gundem: List<Article>, val list: List<Digest.Entry>, val clean: List<Digest.Entry>)
+    private val halves = HashMap<Long, Row30>()
+    private fun half(t: Long, s: AppSettings) = halves.getOrPut(t) {
+        val (top, outlets) = view.at(t)
+        val gundem = phone.ranked(top, outlets, t)
+        Row30(gundem, Digest.choose(gundem, s, t, language = "tr", limit = 60), Digest.choose(gundem, AppSettings(onboarded = true), t, language = "tr", limit = 60))
+    }
+
     fun breaking(links: Set<String>, from: Long, until: Long): String {
         class Look(val t: Long, val s: AppSettings, val group: List<Article>, val front: Set<String>, val parts: Int, val filler: Int, val all: Int)
         val looks = phone.history.subMap(from, true, until, true).mapNotNull { (t, s) ->
-            val (top, outlets) = view.at(t)
-            val inHour = (top + outlets).distinctBy { it.link }.filter { it.time in (t - SAAT)..(t + 5 * MIN) && s.shows(it) }
-            val mine = inHour.filter { it.link in links }
-            val groups = Breaking.cluster(inHour.filterNot { Gundem.filler(Breaking.cleanTitle(it.title)) }, keepAll = true).filter { g -> g.any { it.link in links } }
+            val hour = hour(t, s)
+            val mine = hour.all.filter { it.link in links }
+            val groups = hour.groups.filter { g -> g.any { it.link in links } }
             val best = groups.maxByOrNull { Gundem.sourceCount(it) } ?: return@mapNotNull null
-            Look(t, s, best, top.take(10).mapTo(HashSet()) { it.link }, groups.size, mine.count { Gundem.filler(Breaking.cleanTitle(it.title)) }, Gundem.sourceCount(mine))
+            Look(t, s, best, hour.top, groups.size, mine.count { Gundem.filler(Breaking.cleanTitle(it.title)) }, Gundem.sourceCount(mine))
         }
         if (looks.isEmpty()) return "bir saatlik pencerede hiç uygun başlık yoktu"
         fun passes(l: Look, group: List<Article> = l.group, front: Set<String> = l.front) = AlertPriority.select(group, front, l.s, l.t, "tr").isNotEmpty()
@@ -158,7 +173,7 @@ internal class Why(private val view: View, private val phone: Phone) {
             }
         }
         val sports = l.group.count { Classify.of(it) != null }
-        return "${hhmm(l.t)}'de $n yayın, " + (if (onFront) "Google'ın ilk 10'unda" else "Google'ın ilk 10'unda değil") +
+        return "en çok ${hhmm(l.t)} kontrolünde yaklaştı: bir saatte $n yayın, " + (if (onFront) "Google'ın ilk 10'unda" else "Google'ın ilk 10'unda değil") +
             (if (l.all > n) "; uygulama haberi ${l.parts} ayrı habere böldü (toplam ${l.all} yayın)" else "") +
             (if (l.filler > 0) "; ${l.filler} başlık dolgu sayıldı" else "") +
             (if (sports * 2 >= l.group.size) "; spor ya da magazin sayıldı, bilerek dışarıda" else "") +
@@ -168,18 +183,17 @@ internal class Why(private val view: View, private val phone: Phone) {
 
     fun highlight(links: Set<String>, from: Long, until: Long): String {
         val steps = phone.history.subMap(from, true, until, true).filterKeys { it % (30 * MIN) == 0L }
-        var ranked = false; var listed = false; var weak = 0; var few = false; var due = false; var place = Int.MAX_VALUE; var ahead = ""; var blocked = false
+        var ranked = false; var listed = false; var weak = 0; var few = false; var place = Int.MAX_VALUE; var ahead = ""; var blocked = false; var idle = Int.MAX_VALUE; var used = emptyList<Long>()
         for ((t, s) in steps) {
             val hour = phone.calendar(t).get(Calendar.HOUR_OF_DAY)
             if (hour !in 9..21) continue
-            val (top, outlets) = view.at(t)
-            val gundem = phone.ranked(top, outlets, t)
-            if (gundem.none { it.link in links }) continue
+            val now = half(t, s)
+            if (now.gundem.none { it.link in links }) continue
             ranked = true
-            val all = Digest.choose(gundem, s, t, language = "tr", limit = 60)
+            val all = now.list
             val mine = all.firstOrNull { e -> e.related.any { it.link in links } }
             if (mine == null) {
-                if (Digest.choose(gundem, AppSettings(onboarded = true), t, language = "tr", limit = 60).any { e -> e.related.any { it.link in links } }) blocked = true
+                if (now.clean.any { e -> e.related.any { it.link in links } }) blocked = true
                 continue
             }
             listed = true
@@ -187,10 +201,9 @@ internal class Why(private val view: View, private val phone: Phone) {
             if (Digest.weakIncident(mine)) { weak = maxOf(weak, outletsNow); continue }
             if (outletsNow < 3) { few = true; continue }
             val free = Highlights.due(s.highlightTimes, phone.calendar(t))
-            due = due || free
-            if (!free) continue
             val row = all.filterNot(Digest::weakIncident)
             val i = row.indexOf(mine)
+            if (!free) { if (i < idle) { idle = i; used = s.highlightTimes.filter { dayOf(it) == dayOf(t) } }; continue }
             if (i < place) { place = i; ahead = row.firstOrNull()?.line.orEmpty() }
         }
         return when {
@@ -199,8 +212,8 @@ internal class Why(private val view: View, private val phone: Phone) {
             weak > 0 -> "kaza ya da afet haberi olarak zayıf sayıldı ($weak yayın; 5 yayın veya 3 can kaybı gerekiyor)"
             blocked && !listed -> "daha önce giden bir haberle aynı sayıldı"
             !listed -> "bildirime uygun başlığı yoktu"
-            few -> "3 yayına ulaşmadı"
-            !due -> "o saatlerde sıra dolu ya da son bildirimin üzerinden iki saat geçmemişti"
+            idle < Int.MAX_VALUE -> "o saatlerde yeni bir Öne çıkan gönderilemiyordu (o gün ${used.joinToString { hhmm(it) }} gitmişti); yer olsaydı sırada ${idle + 1}. olurdu"
+            few -> "gönderilebilir saatlerde 3 yayına ulaşmamıştı"
             else -> "seçilmedi"
         }
     }
