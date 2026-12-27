@@ -128,6 +128,19 @@ Sunucudan gelen haberle telefonun bulduğu haber aynı geçmişi ve aynı kilidi
 - Kullanıcı sayısı bu maliyeti değiştirmez, çünkü her haber için grup başına tek mesaj gider.
 - Belçika'dan Türkiye kaynaklarına uzaklık GitHub makinesininkinden kısa, sürenin artması beklenmez. Kesin sayı dinleme günlerinde faturadan görülür. Fiyatlar: [Cloud Run](https://cloud.google.com/run/pricing), [ağ](https://cloud.google.com/vpc/network-pricing), [Scheduler](https://cloud.google.com/scheduler/pricing).
 
+### Öne çıkan ve kategorilerle (27 Aralık ölçümü)
+
+Aynı koşullarda 40 dakika, gerçek akışlarla ölçüldü. Kategoriler 23 sayfa ve 249 akış ekler; hepsi 15 dakikada bir okunur, okumalar dakikalara yayılır, 4 saniyede cevap vermeyen beklenmez. 249 akışın 9'u okunamadı, 22'si boştu. Her kategori sayfası doldu.
+
+| | Yalnızca Son dakika | Öne çıkan ile | Kategoriler de | Aylık ücretsiz pay |
+|---|---|---|---|---|
+| İşlemci (dakikada bir, ayda) | 92.000 vCPU-sn | aynı | 105.000 vCPU-sn | 180.000 |
+| Bellek | 46.000 GiB-sn, en çok 115 MB | aynı | 52.000 GiB-sn, en çok 158 MB | 360.000 |
+| Giden veri | 2,3 GiB | aynı | 4,2 GiB | ilk 1 GiB |
+| Aylık tutar | 0,15–0,20 dolar | aynı | 0,40–0,45 dolar | |
+
+Ücretli tek kalem yine giden veri. Kategoriler 30 dakikada bir okunursa toplam yaklaşık 0,30 dolar olur. Tamamen ücretsiz kalmak için kontrolü 3 dakikaya indirmek gerekir, o da Son dakika'yı geciktirir. FCM mesajları kaç kategori ve kaç kişi olursa olsun ücretsizdir. Seçim kuralının işlemci payı ölçüme dahil değil, ama sayfaların kurulması dahil.
+
 ## Seçim denemesi (24 Aralık)
 
 Kaynakların verdiği yayın saatleriyle günün haberleri dakika dakika yeniden oynatıldı. Çoğu akış yalnızca o sabaha kadar geri gidiyor, bu yüzden sonuç bir sabahı gösterir, birkaç günü değil.

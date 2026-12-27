@@ -52,7 +52,7 @@ else echo "CHECK Öne çıkan not tried at $H"; fi
 S=$(date +%s%N)
 push s1 "Deneme Bakanlığı kuzey hattındaki tüm uçuşları durdurdu" "Deneme Bakanlığı kuzey hattındaki tüm uçuşları durdurdu|Kaynak Bir" "Kuzey hattında uçuşlar durduruldu|Kaynak İki" "SON DAKİKA | Bakanlık kuzey hattı uçuşlarını durdurdu|Kaynak Üç"
 for i in $(seq 1 40); do [ "$(shown "kuzey hattındaki")" = 1 ] && break; sleep 0.5; done
-echo "Shown after $(( ($(date +%s%N) - S) / 1000000 )) ms, from a cold start"
+echo "Shown after $(( ($(date +%s%N) - S) / 1000000 )) ms"
 expect "kuzey hattındaki" 1 "a server alert shows"
 adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > shots/push.png; adb shell cmd statusbar collapse
 # The same story again, worded differently, as the phone's own check might find it.
