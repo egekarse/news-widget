@@ -18,6 +18,11 @@ class PickerDaysTest {
         assertFalse(PickerDays.allowed(d(2026, 12, 28), today, null, null))
     }
 
+    @Test fun theMonthWrittenOut() {
+        assertEquals("15 Aralık 2010", PickerDays.longLabel(d(2010, 12, 15), java.util.Locale.forLanguageTag("tr")))
+        assertEquals("27 Ağustos 2026", PickerDays.longLabel(d(2026, 8, 27), java.util.Locale.forLanguageTag("tr")))
+    }
+
     @Test fun theEndNeverBeforeTheStart() {
         val start = d(2010, 6, 10)
         assertFalse(PickerDays.allowed(d(2010, 6, 9), today, start, null))

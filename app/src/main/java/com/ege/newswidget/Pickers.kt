@@ -45,6 +45,9 @@ internal object PickerDays {
     }
     fun years(today: LocalDate) = FIRST_YEAR..today.year
     fun todayUtc(): LocalDate = LocalDate.now()
+    /** "15 Aralık 2010": the day with its month written out. */
+    fun longLabel(utc: Long, locale: java.util.Locale): String =
+        java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(day(utc))
     /** The picker's own value is the day at midnight UTC; the search keeps the same. */
     fun utc(d: LocalDate) = d.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 }
@@ -71,14 +74,16 @@ internal fun GoogleDate(title: String, value: Long?, notBefore: Long?, notAfter:
         selectedDayContentColor = c.onSecondary, selectedDayContainerColor = c.secondary, todayContentColor = c.secondary,
         todayDateBorderColor = c.secondary, dividerColor = c.outlineVariant)
     val chosen = state.selectedDateMillis
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: java.util.Locale.getDefault()
     DatePickerDialog(onDismissRequest = onDismiss, shape = RoundedCornerShape(28.dp), colors = dc,
         confirmButton = { SaveButton(enabled = chosen != null) { chosen?.let(onPick) } },
         dismissButton = { QuietButton(onDismiss) }) {
         DatePicker(state, colors = dc, showModeToggle = false,
             title = { Text(title, Modifier.padding(start = 24.dp, end = 12.dp, top = 20.dp), style = sheetTitle) },
             headline = {
-                Text(chosen?.let { rangeLabel(it, it) } ?: "", Modifier.padding(start = 24.dp, end = 12.dp, top = 2.dp, bottom = 8.dp),
-                    fontSize = 15.sp, fontWeight = FontWeight.Medium, color = c.onSurfaceVariant)
+                // The chosen day in bold with its month written out (Ege, Dec 27: "15 Aralık 2010").
+                Text(chosen?.let { PickerDays.longLabel(it, locale) } ?: "", Modifier.padding(start = 24.dp, end = 12.dp, top = 2.dp, bottom = 8.dp),
+                    fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.onSurface, maxLines = 1)
             })
     }
 }
