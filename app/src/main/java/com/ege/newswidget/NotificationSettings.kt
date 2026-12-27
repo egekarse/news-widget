@@ -59,7 +59,9 @@ internal fun NotificationSettings(s: AppSettings, edit: ((AppSettings) -> AppSet
         }
     }
     PreferenceGroup {
-        PreferenceToggle(stringResource(R.string.breaking_alerts), s.breaking, R.drawable.ic_bell) { v ->
+        // Picked categories' big stories come with these too (TopicAlerts, Ege Dec 27).
+        PreferenceToggle(stringResource(R.string.breaking_alerts), s.breaking, R.drawable.ic_bell,
+            stringResource(R.string.breaking_topics_detail)) { v ->
             edit { it.copy(breaking = v) }
         }
         AnimatedVisibility(s.breaking) {

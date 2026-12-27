@@ -614,6 +614,7 @@
     <string name="content_language_note">Top stories, categories, breaking alerts and summaries come in this language. Outlets you add yourself always show in My sources.</string>
     <string name="topic_mine">My sources</string>
     <string name="open_outlet">Open %1$s</string>
+    <string name="breaking_topics_detail">Big stories from the categories you picked come too.</string>
     <string name="pick_topics_hint">You\'ll get notifications from the categories you pick, too.</string>
     <string name="pick_one_topic">Pick at least one category to continue.</string>
     <string name="select_all">Select all</string>

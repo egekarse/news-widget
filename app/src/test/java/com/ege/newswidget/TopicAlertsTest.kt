@@ -48,6 +48,13 @@ class TopicAlertsTest {
         assertEquals(listOf("s:gaming", "SPORTS"), TopicAlerts.chosen(listOf("TOP", "s:gaming", "SPORTS")).map { it.id })
     }
 
+    @Test fun aNewInstallChoosesNothingUntilThePersonPicks() {
+        // The first step starts empty (Ege, Dec 27): no category alert before a pick, then exactly the picks.
+        assertTrue(TopicAlerts.chosen(freshTopics).isEmpty())
+        val picked = AppSettings(topics = freshTopics + listOf("s:economy", "SCIENCE")).completeWelcome(1L)
+        assertEquals(listOf("s:economy", "SCIENCE"), TopicAlerts.chosen(picked.topics).map { it.id })
+    }
+
     @Test fun aSmallSubjectNeedsFewerOutletsThanABusyOne() {
         val s = choosing("s:gaming", "SPORTS")
         assertNotNull(TopicAlerts.pick(mapOf(topic("s:gaming") to game), emptyList(), s, now))
