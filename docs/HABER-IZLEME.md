@@ -31,11 +31,11 @@ Kural değiştiğinde ek iş yoktur, her çalışma ana dalın o anki kodunu kul
 
 `git fetch origin haber-takibi && git show origin/haber-takibi:rapor/$(TZ=Europe/Istanbul date +%F).md`
 
-En uygun saat **22.00**: 21.00 özeti ve ondan sonraki toplama içindedir, gece sessizliği (23.00) başlamamıştır. 21.30'dan sonra başlayan haber ertesi günün raporuna girer.
+Okuma saati **21.45**: Ege'nin sessiz saatleri 22.00'de başlar. 21.37 turu gecikebilir, o zaman raporda 21.00 özeti yoktur. Dosya gece boyunca yenilenir ve ertesi günün raporu dün 20.45'ten sonra başlayan haberleri ve giden bildirimleri de taşır (`Dün akşam giden` bölümü). Böylece akşamki raporun yetişemediği hiçbir şey kaybolmaz; dün yazılmış olan yinelenmez.
 
 Bölümler: üst bilgiler, Kaçan olabilir (en çok 8), Giden bildirimler, Gereksiz olabilir, Aynı olay birden fazla, Geç giden, Kaynaklar. Boş bölümde `yok` yazar. Tamamı yaklaşık 1.500 kelimeyi geçmez; bir model günde bir kez okur ve Ege'ye en çok beş satır yazar:
 
-- `son_toplama` 21.00'den önceyse ya da `en_uzun_ara_dk` 120'yi geçiyorsa bunu söyle, eksik günden kesin sonuç çıkarma.
+- `son_toplama` 20.30'dan önceyse ya da `en_uzun_ara_dk` 120'yi geçiyorsa bunu söyle, eksik günden kesin sonuç çıkarma. 21.00 özeti henüz yoksa ertesi gün değerlendir.
 - Listedekiler adaydır. Çok yayının verdiği her haber bildirimlik değildir (kabul, görüşme, ilginç olay). Gerçekten kaçanı seç, nedenini `son dakika:` ve `öne çıkan:` satırlarından bir cümleyle anlat.
 - Gereksiz, tanıtım niteliğinde veya yinelenen bildirimi Giden bildirimler listesinden de ara.
 - `uyari:` satırı varsa bildir. `Kaynaklar` satırını yalnızca daha önce okunan bir yayın durduysa yaz.

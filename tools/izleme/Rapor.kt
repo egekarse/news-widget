@@ -9,6 +9,8 @@ internal class Rapor(private val store: Store, private val day: LocalDate, priva
     // The phone lives through the day before too, so the day starts with a real history.
     private val phone = Phone(view, maxOf(start - 24 * SAAT, store.rows.values.minOfOrNull { Event.at(it) } ?: start)).run(until)
     private val why = Why(view, phone)
+    /** From here on, yesterday evening is carried over into today's report. */
+    private val evening = start - 3 * SAAT - 15 * MIN
     val sent = phone.sent.filter { it.at >= start }
     /** Headlines by address, in lower case. */
     val titles = store.rows.mapValues { it.value.a.title.lowercase(java.util.Locale.forLanguageTag("tr")) }
@@ -32,8 +34,9 @@ internal class Rapor(private val store: Store, private val day: LocalDate, priva
         if (warning.isNotEmpty()) out.append("uyari: $warning\n")
 
         val told = phone.sent.filter { it.at >= start - 12 * SAAT }.groupBy(::event)
-        // Yesterday evening's stories were in yesterday's report, unless they grew today.
-        val today = events.filter { it.first >= start - 2 * SAAT || it.joined(start) >= 4 }
+        // Yesterday's report was read around 21:45, sometimes from a collection an hour older: what began after that belongs
+        // here, and so does an older story that grew today.
+        val today = events.filter { it.first >= evening || it.joined(start) >= 4 }
         val big = today.filter { it.big }.sortedByDescending { it.score }
         val aside = big.filter { e -> e.rows.count { Classify.of(it.a) != null } * 2 >= e.rows.size }
         val service = (big - aside.toSet()).filter { e -> e.rows.count { Gundem.filler(Breaking.cleanTitle(it.a.title)) } * 2 >= e.rows.size }
@@ -58,6 +61,9 @@ internal class Rapor(private val store: Store, private val day: LocalDate, priva
             val e = event(s)
             out.append("${hhmm(s.at)} ${s.kind.tr} | ${s.line} | o an ${s.outlets} yayın, toplam ${e?.outlets ?: s.outlets}\n")
         }
+
+        val carried = phone.sent.filter { it.at in evening until start }
+        if (carried.isNotEmpty()) out.append("\n## Dün akşam giden (dünkü raporda yer almadıysa)\n" + carried.joinToString("") { "${hhmm(it.at)} ${it.kind.tr} | ${it.line}\n" })
 
         fun section(title: String, lines: List<String>) { out.append("\n## $title\n"); out.append(if (lines.isEmpty()) "yok\n" else lines.take(6).joinToString("") { "- $it\n" }) }
         val alerts = sent.filter { it.kind != Kind.DIGEST }
