@@ -86,15 +86,34 @@ internal fun short(link: String): String = if (!link.startsWith("https://news.go
     "https://news.google.com/" + java.security.MessageDigest.getInstance("SHA-256").digest(link.toByteArray()).take(9)
         .joinToString("") { "%02x".format(it) }
 
+private val http = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
+    .connectTimeout(java.time.Duration.ofSeconds(5)).build()
+
+/**
+ * A computer's Java asks a little differently from a phone's: it doesn't follow a 308 redirect (NTV) and names file types
+ * it accepts (Euronews answers 406). Such a feed is asked once more without that, and read by the app's own parser.
+ */
+private suspend fun plain(p: Publisher, failure: Throwable, now: Long): List<Article> {
+    if (failure.message !in setOf("HTTP 308", "HTTP 307", "HTTP 406")) throw failure
+    val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        http.send(java.net.http.HttpRequest.newBuilder(java.net.URI(p.url)).header("User-Agent", "Mozilla/5.0 (Linux; Android) Gozet")
+            .timeout(java.time.Duration.ofSeconds(10)).build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+    }
+    check(r.statusCode() == 200) { "HTTP ${r.statusCode()}" }
+    return Feeds.corrected(Feeds.parse(r.body(), google = false, limit = 60), now).map { it.copy(source = p.name) }
+}
+
 /** Reads what the app reads for its notifications, with the app's own code: Google's top stories and Türkiye's outlets. */
 internal fun collect(store: Store, now: Long = System.currentTimeMillis()): Round = runBlocking {
     Feeds.pullParser = { KXmlParser().apply { setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true) } }
     Feeds.htmlText = { org.jsoup.Jsoup.parse(it).text() }
     val region = Region.TURKIYE
-    val top = runCatching { Feeds.fetchTopic(region, topicOf("TOP")!!) }
+    var top = runCatching { Feeds.fetchTopic(region, topicOf("TOP")!!) }
+    // Google sometimes tells a shared address to slow down ("HTTP 429").
+    for (wait in listOf(4_000L, 12_000L)) if (top.isFailure) { kotlinx.coroutines.delay(wait); top = runCatching { Feeds.fetchTopic(region, topicOf("TOP")!!) } }
     runCatching { Feeds.fetchLatest(region) }
     // The same feeds once more, from the app's 45-second memory, to know how each outlet answered. A failed one is asked again.
-    val outlets = coroutineScope { Feeds.outlets(region).map { p -> async { p to runCatching { Feeds.publisher(p) } } }.awaitAll() }
+    val outlets = coroutineScope { Feeds.outlets(region).map { p -> async { p to runCatching { Feeds.publisher(p) }.recoverCatching { plain(p, it, now) } } }.awaitAll() }
     val states = outlets.map { (p, r) -> FeedState(p.name, r.getOrNull()?.size ?: 0, r.getOrNull()?.maxOfOrNull { it.time } ?: 0L,
         r.exceptionOrNull()?.let { (it.message ?: it.javaClass.simpleName).take(80) }.orEmpty()) }
     fun kept(a: Article) = a.copy(link = short(a.link), content = "", image = "", summary = if (a.summary.isBlank()) "" else "·")
