@@ -327,6 +327,22 @@ class MainActivity : ComponentActivity() {
                 content = details.joinToString("") { "<p>$it</p>" })
             return
         }
+        // The Dinleme samples: both natural voices read their sentence, saved for res/raw (debug builds only).
+        if (BuildConfig.DEBUG && intent?.getBooleanExtra("make_samples", false) == true) {
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    if (YazgiVoice.ensure(applicationContext)) {
+                        val text = "Merhaba, ben Duru. Haberlerini istersen sana ben okuyayım."
+                        val a = Speech.pieces(text).flatMap { p -> listOf(YazgiVoice.speak(applicationContext, p, seed = 7L).toList(), List((YazgiVoice.RATE * Speech.pauseAfter(p)).toInt()) { 0f }) }.flatten().toFloatArray()
+                        testWav("sample-duru.wav", a, YazgiVoice.RATE)
+                    }
+                    if (EmaVoice.ensure(applicationContext)) {
+                        testWav("sample-ekin.wav", EmaVoice.speak(applicationContext, "Merhaba, ben Ekin. Haberlerini istersen sana ben okuyayım.", 1f, 7L), EmaVoice.RATE)
+                    }
+                }.onFailure { android.util.Log.w("PulseTest", "samples failed", it) }
+                android.util.Log.i("PulseTest", "samples done")
+            }
+        }
         // Tests download the EMA voice, time it on this device and save a sample.
         if (intent?.getBooleanExtra("test_ema", false) == true) {
             lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -830,7 +846,9 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
         note?.let { Hint(it) }
         if (Account.deletionPending(context)) Hint(stringResource(R.string.delete_pending))
         TextButton(enabled = !busy, onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
-            Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error)
+            // Underlined like the other text links (Ege, Dec 27).
+            Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error,
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
         }
     }
     if (confirmDelete && u != null) {
@@ -2667,8 +2685,7 @@ private fun AppSettingsScreen(
                                 if (voice != VoiceEngine.PHONE) VoicePacks.download(context, voice, mobileData = false)
                             }
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Hint(stringResource(R.string.voice_download_hint))
+                        // No explanation under the voices (Ege, Dec 27); off Wi-Fi the download still asks first.
                         Spacer(Modifier.height(10.dp))
                     }
                     PreferenceGroup {

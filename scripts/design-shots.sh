@@ -214,6 +214,18 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
   git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
 fi
+if git log -1 --pretty=%B | grep -q '\[notes\]'; then   # Ege's notes after 1029: search headings, Dinleme without its hint, new voice samples
+  setup
+  start --es screen search; sleep 3; tap_text "Gelişmiş arama"; sleep 3; shot "not-gelismis-arama"
+  start --es screen settings; sleep 3; tap_text "Dinleme"; sleep 3; shot "not-dinleme"
+  adb logcat -c; start --ez make_samples true
+  for i in $(seq 1 120); do adb logcat -d | grep -q "PulseTest.*samples done" && break; sleep 5; done
+  adb logcat -d | grep -E "PulseTest.*samples" | tail -3
+  adb pull /sdcard/Android/data/$PKG/files/sample-duru.wav shots/sample-duru.wav >/dev/null 2>&1
+  adb pull /sdcard/Android/data/$PKG/files/sample-ekin.wav shots/sample-ekin.wav >/dev/null 2>&1
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/not-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[pics\]'; then   # how fast pictures come back after tab and category changes, with real feeds
   mark() { adb shell log -t PulseMark "$1"; }
   setup; adb shell run-as $PKG rm -f no_backup/store-demo; adb shell am force-stop $PKG

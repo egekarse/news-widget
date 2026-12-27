@@ -481,7 +481,7 @@
     <string name="play_sample">Play %1$s sample</string>
     <string name="stop_sample">Stop %1$s sample</string>
     <string name="sample_error">Could not play this sample.</string>
-    <string name="sample_text">Good morning! Today is Thursday, December seventeenth.</string>
+    <string name="sample_text">Hello, I can read your news to you if you like.</string>
     <string name="verify_open">Open the link we sent to this address to finish signing up.</string>
     <string name="guest_continue">Continue without an account</string>
     <string name="send_link">Send confirmation link</string>

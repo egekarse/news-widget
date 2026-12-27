@@ -481,7 +481,7 @@
     <string name="play_sample">%1$s sesini dinle</string>
     <string name="stop_sample">%1$s örneğini durdur</string>
     <string name="sample_error">Ses örneği oynatılamadı.</string>
-    <string name="sample_text">Günaydın! Bugün 17 Aralık Perşembe.</string>
+    <string name="sample_text">Merhaba, haberlerini istersen sana ben okuyayım.</string>
     <string name="verify_open">Üyeliğini tamamlamak için bu adrese gönderdiğimiz bağlantıyı aç.</string>
     <string name="guest_continue">Hesap oluşturmadan devam et</string>
     <string name="send_link">Onay bağlantısı gönder</string>
@@ -621,9 +621,9 @@
     <string name="search_in_outlet">%1$s içinde ara</string>
     <string name="more_results">Daha fazla sonuç</string>
     <string name="advanced_search">Gelişmiş arama</string>
-    <string name="adv_include">Geçsin</string>
+    <string name="adv_include">İçersin</string>
     <string name="adv_include_hint">ör. deprem İzmir</string>
-    <string name="adv_exclude">Geçmesin</string>
+    <string name="adv_exclude">İçermesin</string>
     <string name="adv_exclude_hint">ör. magazin</string>
     <string name="adv_outlets">Kaynaklar</string>
     <string name="adv_only">Yalnızca bunlar</string>
