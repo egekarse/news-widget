@@ -6,7 +6,8 @@ import org.junit.Test
 /** What the phone does with a story the server chose. */
 class PushTest {
     private val now = 1_798_103_700_000L
-    private val phone = AppSettings(onboarded = true, topics = listOf("TOP"))
+    private val phone = AppSettings(onboarded = true)
+    private val plain = phone.copy(topics = listOf("TOP")) // No chosen category, so none of their topics.
     private fun a(title: String, source: String) = Article(title, "https://$source.example/1", source, now - 120_000)
     private val story = PushStory("x-1", Region.TURKIYE, "general", now - 60_000, 6, false,
         "MSB: S-400'den çıkma süreci başladı", listOf(
@@ -44,13 +45,13 @@ class PushTest {
     }
 
     @Test fun `topics follow the settings and tell nothing else`() {
-        assertEquals(setOf("son-dakika_TURKIYE_NORMAL"), pushTopics(phone, true, false))
-        assertEquals(setOf("son-dakika_TURKIYE_HIGH", "gece-acik"), pushTopics(phone.copy(sensitivity = Sensitivity.HIGH, quietNights = false), true, false))
-        assertEquals(emptySet<String>(), pushTopics(phone, false, false))
-        assertEquals(emptySet<String>(), pushTopics(phone.copy(breaking = false), true, false))
-        assertEquals(emptySet<String>(), pushTopics(phone.copy(breakingRegions = listOf(Region.SPAIN), quietNights = false), true, false))
-        val words = phone.copy(alertWords = listOf("gizli"), mutedWords = listOf("özel"), muted = listOf("NTV"))
-        assertEquals(pushTopics(phone, true, false), pushTopics(words, true, false))
+        assertEquals(setOf("son-dakika_TURKIYE_NORMAL"), pushTopics(plain, true, false))
+        assertEquals(setOf("son-dakika_TURKIYE_HIGH", "gece-acik"), pushTopics(plain.copy(sensitivity = Sensitivity.HIGH, quietNights = false), true, false))
+        assertEquals(emptySet<String>(), pushTopics(plain, false, false))
+        assertEquals(emptySet<String>(), pushTopics(plain.copy(breaking = false), true, false))
+        assertEquals(emptySet<String>(), pushTopics(plain.copy(breakingRegions = listOf(Region.SPAIN), quietNights = false), true, false))
+        val words = plain.copy(alertWords = listOf("gizli"), mutedWords = listOf("özel"), muted = listOf("NTV"))
+        assertEquals(pushTopics(plain, true, false), pushTopics(words, true, false))
     }
 
     // Öne çıkan, chosen by the server at 14:00.
@@ -92,9 +93,9 @@ class PushTest {
     }
 
     @Test fun `each kind has its own topic`() {
-        assertEquals(setOf("son-dakika_TURKIYE_NORMAL", "one-cikan_TURKIYE"), pushTopics(phone, true, true))
-        assertEquals(setOf("one-cikan_TURKIYE"), pushTopics(phone.copy(breaking = false, quietNights = false), true, true))
-        assertEquals(emptySet<String>(), pushTopics(phone.copy(breaking = false, highlights = false), true, true))
+        assertEquals(setOf("son-dakika_TURKIYE_NORMAL", "one-cikan_TURKIYE"), pushTopics(plain, true, true))
+        assertEquals(setOf("one-cikan_TURKIYE"), pushTopics(plain.copy(breaking = false, quietNights = false), true, true))
+        assertEquals(emptySet<String>(), pushTopics(plain.copy(breaking = false, highlights = false), true, true))
         assertEquals("kategori_TURKIYE_s.gaming", PushStory.subject(Region.TURKIYE, "s:gaming"))
         // FCM's own limit on a topic's name.
         for (t in PRESET_TOPICS) assertTrue(Regex("[a-zA-Z0-9-_.~%]{1,900}").matches(PushStory.subject(Region.TURKIYE, t.id)))

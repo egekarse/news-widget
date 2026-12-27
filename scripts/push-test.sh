@@ -24,7 +24,7 @@ i, line, *rows = sys.argv[1:]
 now = int(time.time())
 a = "\n".join(f"{t}\thttps://www.example.com/{i}/{n}\t{s}\t{now - 90}" for n, (t, s) in enumerate(r.rsplit("|", 1) for r in rows))
 data = {"v": "1", "id": i, "r": "TURKIYE", "c": "general", "t": str(now * 1000), "n": "6", "f": "0", "l": line, "a": a}
-if os.environ.get("KIND"): data |= {"k": os.environ["KIND"], "h": "6"}
+if os.environ.get("KIND"): data |= {"k": os.environ["KIND"], "h": "6", "s": os.environ.get("SUBJECT", "")}
 print("am broadcast -n com.ege.newswidget/com.google.firebase.iid.FirebaseInstanceIdReceiver -a com.google.android.c2dm.intent.RECEIVE "
       "--include-stopped-packages --es google.message_id m-" + i + str(now) + " --es from /topics/test " + " ".join(f"--es {k} {shlex.quote(v)}" for k, v in data.items()))
 PY
@@ -42,6 +42,12 @@ expect() { # words, how many, what for
 adb shell input keyevent 3; sleep 2; adb shell 'kill -9 $(pidof com.ege.newswidget)'; sleep 2; adb shell pidof $PKG && echo "still running"
 # Öne çıkan first, between nine in the morning and ten in the evening as the app allows; before a breaking alert, which would hold it back for half an hour.
 H=$(adb shell date +%H | tr -d '\r'); if [ "$((10#$H))" -ge 9 ] && [ "$((10#$H))" -lt 22 ]; then
+  # A chosen topic's story (Spor is among the topics a new install has), and one of a topic that isn't chosen.
+  KIND=c SUBJECT=s:gaming push c0 "Deneme Stüdyosu yeni oyununu duyurdu" "Deneme Stüdyosu yeni oyununu duyurdu|Kaynak Bir" "Stüdyonun yeni oyunu duyuruldu|Kaynak İki" "Yeni oyun duyuruldu|Kaynak Üç"
+  KIND=c SUBJECT=SPORTS push c1 "Deneme Spor kupayı uzatmada kazandı" "Deneme Spor kupayı uzatmada kazandı|Kaynak Bir" "Kupa uzatmada Deneme Spor'un|Kaynak İki" "Deneme Spor kupanın sahibi oldu|Kaynak Üç"
+  for i in $(seq 1 40); do [ "$(shown "kupayı uzatmada")" = 1 ] && break; sleep 0.5; done
+  expect "kupayı uzatmada" 1 "a chosen topic's story shows"
+  expect "yeni oyununu" 0 "a topic that isn't chosen does not"
   KIND=h push h1 "Deneme Müzesi yeni salonunu ziyarete açtı" "Deneme Müzesi yeni salonunu ziyarete açtı|Kaynak Bir" "Müzenin yeni salonu ziyarete açıldı|Kaynak İki" "Deneme Müzesi'nde yeni salon açıldı|Kaynak Üç"
   for i in $(seq 1 40); do [ "$(shown "yeni salonunu")" = 1 ] && break; sleep 0.5; done
   expect "yeni salonunu" 1 "a server's Öne çıkan shows"
