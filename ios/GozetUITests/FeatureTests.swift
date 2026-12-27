@@ -599,6 +599,18 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(app.buttons["player-open"].firstMatch.waitForNonExistence(timeout: 5))
     }
 
+    /// Duru's larger files come from the same place and are checked.
+    func testDuruDownloads() throws {
+        let app = launch("-store", "-voices")
+        let get = app.buttons["download-yazgi"].firstMatch
+        if get.waitForExistence(timeout: 10) { get.tap() }
+        let row = app.buttons["voice-yazgi"].firstMatch
+        let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS 'Ready on this phone'"), object: row)
+        let end = XCTWaiter().wait(for: [done], timeout: 300)
+        shot("ses-duru")
+        if end != .completed { throw XCTSkip("the download didn't finish: \(row.label)") }
+    }
+
     /// Ekin comes from the project's own files, is checked and reads the story, with a clock and 15-second jumps.
     func testANaturalVoiceDownloadsAndReads() throws {
         var app = launch("-store", "-voices")

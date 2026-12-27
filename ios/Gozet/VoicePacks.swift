@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Network
 
-/// The files of a natural voice on the project's "models" branch, with the SHA-256 the export printed (Android's
+/// The files of a natural voice in their own public repository (gozet-sesler), with the SHA-256 the export printed (Android's
 /// YazgiFiles.kt and EmaVoice.kt).
 struct VoicePack {
     let voice: VoiceChoice
@@ -22,7 +22,7 @@ struct VoicePack {
 
     static func ready(_ v: VoiceChoice) -> Bool { of(v)?.ready ?? true }
 
-    static let yazgi = VoicePack(voice: .yazgi, base: "https://raw.githubusercontent.com/egekarse/news-widget/models/yazgi/", files: [
+    static let yazgi = VoicePack(voice: .yazgi, base: "https://raw.githubusercontent.com/egekarse/gozet-sesler/v1/duru/", files: [
         ("decoder-int8.onnx", 38_687_915, "baf30b7520b6be84d73c69a7f6728a4385c3f59d282c3d745bb7e95c02b6bebd"),
         ("head-int8.onnx", 27_788_848, "32617be037dc8d04397cb6a0b722bf353588d57fc294c362bc417bb518173809"),
         ("prefill-int8.onnx", 41_437_006, "50086e26775d380f79c1639e7c492b0639d64cc91c9d02052e0b760ec3d801d8"),
@@ -31,7 +31,7 @@ struct VoicePack {
         ("voices/female-04.bin", 8_192, "e3d78481e8be21277c4a6007bfb6292cdbef5294cd34d058d7f0b7d1023b40fd"),
     ])
 
-    static let ema = VoicePack(voice: .ema, base: "https://raw.githubusercontent.com/egekarse/news-widget/models/", files: [
+    static let ema = VoicePack(voice: .ema, base: "https://raw.githubusercontent.com/egekarse/gozet-sesler/v1/ekin/", files: [
         ("text.onnx", 4_808_026, "2d132752fe13de5d3238b6979bc1711e1410720095104ca144d6bf05f470265c"),
         ("sound.onnx", 18_134_408, "628f95112fc30b4321eecacea50ea6fdff21540d82b29252579d249f91dccf17"),
         ("decoder.onnx", 12_031_945, "c5a5bce0aa7ece7670aa1a63c98a15e48457031ad03c0f42b9f6d19effe32b46"),
