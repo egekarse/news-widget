@@ -25,6 +25,8 @@ class HighlightsTest {
         assertTrue(Highlights.bigDue(listOf(at(10, 50).timeInMillis), noon))
         assertFalse(Highlights.bigDue(five + at(10).timeInMillis + at(10, 30).timeInMillis, noon))
         assertFalse(Highlights.bigDue(emptyList(), at(22)))
+        // Nor within the hour after a breaking alert.
+        assertFalse(Highlights.bigDue(five, noon, others = listOf(at(11, 30).timeInMillis)))
         // Yesterday's three do not count today.
         val yesterday = at(20).apply { add(Calendar.DAY_OF_MONTH, -1) }.timeInMillis
         assertTrue(Highlights.due(listOf(yesterday, yesterday + 1, yesterday + 2), noon))

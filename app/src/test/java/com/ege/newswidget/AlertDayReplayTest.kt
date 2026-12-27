@@ -28,17 +28,20 @@ class AlertDayReplayTest {
             val variants = System.getenv("REPLAY_VARIANTS")?.split(",") ?: listOf("asis")
             for (v in variants) {
             var s = AppSettings(onboarded = true)
+            val sentLinks = HashSet<String>(); val alertAt = mutableListOf<Long>()
             out.append("== ").append(stamp).append(" [").append(v).append("]\n")
             for (now in start..taken step 10 * 60_000L) {
                 val t = front.filter { it.time == 0L || it.time <= now }; val o = outlets.filter { it.time <= now }
-                val alerts = Breaking.candidates(t, o, emptyList(), s, now).take(2)
+                // One alert per story, as the phone's own check of earlier lines does.
+                val alerts = Breaking.candidates(t, o, emptyList(), s, now).filter { g -> g.none { it.link in sentLinks } }.take(2)
+                alerts.forEach { g -> sentLinks += g.map { it.link } }
                 alerts.forEach { g -> out.append("  ").append(ist.format(now)).append(" SON DAKİKA ").append(Breaking.cleanTitle(g.first().title))
                     .append("   [").append(Gundem.sourceCount(g)).append(" kaynak]\n") }
-                if (alerts.isNotEmpty()) s = s.copy(notified = s.notified + alerts.flatten().flatMap(Breaking::alertKeys))
+                if (alerts.isNotEmpty()) { s = s.copy(notified = s.notified + alerts.flatten().flatMap(Breaking::alertKeys)); alertAt += now }
                 val cal = java.util.Calendar.getInstance(tz).apply { timeInMillis = now }
                 val perDay = if (v.startsWith("3")) 3 else 5
                 val ordinary = if (v == "asis") Highlights.due(s.highlightTimes, cal) else Highlights.due(s.highlightTimes, cal, perDay)
-                val big = !ordinary && v.endsWith("big") && Highlights.bigDue(s.highlightTimes, cal, perDay)
+                val big = !ordinary && v.endsWith("big") && Highlights.bigDue(s.highlightTimes, cal, perDay, alertAt)
                 if (ordinary || big) {
                     val ranked = Gundem.rank(t.filterNot { Gundem.filler(it.title) }, o, now)
                     (if (v == "asis") Highlights.pick(ranked, s, now) else Highlights.pick(ranked, s, now, big = big))?.let { e ->

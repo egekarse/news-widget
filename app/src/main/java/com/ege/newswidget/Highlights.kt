@@ -56,9 +56,10 @@ object Highlights {
     internal fun due(times: List<Long>, now: Calendar = Calendar.getInstance(), perDay: Int = PER_DAY): Boolean =
         awake(now) && today(times, now) < perDay && times.none { now.timeInMillis - it in 0 until GAP }
 
-    /** Whether a much bigger story may still go out now (see [BIG_OUTLETS]). */
-    internal fun bigDue(times: List<Long>, now: Calendar = Calendar.getInstance(), perDay: Int = PER_DAY): Boolean =
-        awake(now) && today(times, now) < perDay + BIG_EXTRA && times.none { now.timeInMillis - it in 0 until BIG_GAP }
+    /** Whether a much bigger story may still go out now (see [BIG_OUTLETS]): an hour after any notification. */
+    internal fun bigDue(times: List<Long>, now: Calendar = Calendar.getInstance(), perDay: Int = PER_DAY,
+                        others: List<Long> = emptyList()): Boolean =
+        awake(now) && today(times, now) < perDay + BIG_EXTRA && (times + others).none { now.timeInMillis - it in 0 until BIG_GAP }
 
     /** Outlets that carried the story in the last four hours. */
     internal fun freshOutlets(e: Digest.Entry, now: Long) = Gundem.sourceCount(e.related.filter { now - it.time in 0..FRESH })
@@ -103,7 +104,7 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         if (!Decisions.current(ctx)) return Result.success()
         val s = ctx.appStore.data.first().appSettings()
         if (!s.onboarded || !s.highlights || !channelAllowed(ctx, Highlights.CHANNEL) ||
-            !(Highlights.due(s.highlightTimes) || Highlights.bigDue(s.highlightTimes))) return Result.success()
+            !(Highlights.due(s.highlightTimes) || Highlights.bigDue(s.highlightTimes, others = s.alertTimes + s.lastDigestAt))) return Result.success()
         return try {
             // The news language's first edition (davranis.md, 1): English top stories for English readers.
             val region = s.home
@@ -114,7 +115,7 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
                 val latest = ctx.appStore.data.first().appSettings()
                 if (!latest.onboarded || !latest.highlights) return@withLock
                 val ordinary = Highlights.due(latest.highlightTimes)
-                if (!ordinary && !Highlights.bigDue(latest.highlightTimes)) return@withLock
+                if (!ordinary && !Highlights.bigDue(latest.highlightTimes, others = latest.alertTimes + latest.lastDigestAt)) return@withLock
                 Interests.enabled = latest.personalize
                 if (latest.personalize) Interests.load(ctx)
                 val entry = Highlights.pick(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize), language = region.lang,
