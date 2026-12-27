@@ -49,7 +49,10 @@ fun WelcomeScreen(s: AppSettings, onComplete: (() -> Unit)? = null) {
     var requesting by rememberSaveable { mutableStateOf(false) }
     var blocked by rememberSaveable { mutableStateOf(false) }
     fun finish() {
-        if (onComplete != null) onComplete() else edit { it.completeWelcome(System.currentTimeMillis()) }
+        if (onComplete != null) onComplete() else scope.launch {
+            if (!s.onboarded) SharedDesign.skipForNewSetup(context)
+            context.editApp { it.completeWelcome(System.currentTimeMillis()) }
+        }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         requesting = false

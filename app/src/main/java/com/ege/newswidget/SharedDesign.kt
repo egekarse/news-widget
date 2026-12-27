@@ -14,6 +14,12 @@ import kotlinx.coroutines.flow.first
 internal object SharedDesign {
     private val done = booleanPreferencesKey("shared_design_v1")
 
+    /**
+     * A setup finished on this version needs none of the steps: without this, an install with no country stored
+     * reads as an old one that had World and gets the World category it never picked.
+     */
+    suspend fun skipForNewSetup(context: Context) { context.appStore.edit { it[done] = true } }
+
     suspend fun migrate(context: Context) {
         // The daily download is gone: saved stories download themselves. Its job stops and its list empties; texts
         // that aren't saved go with the usual three-day cleanup.

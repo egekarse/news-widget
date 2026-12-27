@@ -203,10 +203,11 @@ if git log -1 --pretty=%B | grep -q '\[outlet\]'; then   # the reader: the outle
     python3 - <<'PY'
 import re, subprocess, xml.etree.ElementTree as ET
 nodes = list(ET.parse('ui.xml').iter('node'))
-hits = [n for i, n in enumerate(nodes[:-1]) if (n.get('text') or '') and (nodes[i + 1].get('text') or '').startswith(' · ')]
-if hits:   # the reader is drawn last, over the list behind it
+# The reader's line after the outlet's name has the reading time ("okuma"); the name sits just left of it.
+hits = [n for n in nodes if (n.get('text') or '').startswith(' · ') and 'okuma' in (n.get('text') or '')]
+if hits:
     n = hits[-1]; x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
-    print('outlet', n.get('text'), n.get('bounds')); subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)])
+    print('outlet line', n.get('text'), n.get('bounds')); subprocess.run(['adb', 'shell', 'input', 'tap', str(max(x1 - 90, 20)), str((y1 + y2) // 2)])
 PY
   }
   ol() {   # $1 suffix
