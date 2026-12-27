@@ -1855,8 +1855,17 @@ private fun ArticleRow(
     var menu by remember(a.link) { mutableStateOf(false) }
     var sourcesSheet by remember(a.link) { mutableStateOf(false) }
     val thumbnails = supportsStoryThumbnail()
-    val image = if (showImages && !compact && thumbnails)
+    val feedImage = if (showImages && !compact && thumbnails)
         a.image.takeIf { it.isNotBlank() } ?: others.firstOrNull { it.image.isNotBlank() }?.image else null
+    // No picture in the feed: the story page's own, for rows that stay on screen a moment (not the featured card,
+    // which would change its layout late).
+    val pageContext = LocalContext.current
+    val pagePicture = if (feedImage == null && showImages && !compact && thumbnails && !featured && Demo.content == null) {
+        produceState(PagePictures.known(a.link), a.link) {
+            if (value == null) { kotlinx.coroutines.delay(400); value = PagePictures.find(pageContext, a.link) }
+        }.value
+    } else null
+    val image = feedImage ?: pagePicture
     val big = featured && image != null
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
