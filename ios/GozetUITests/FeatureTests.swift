@@ -892,7 +892,7 @@ final class FeatureTests: XCTestCase {
         need(app.buttons["listen"].firstMatch, app, "reader", wait: 40)
         sleep(1)
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -40)))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -40)), withVelocity: .slow, thenHoldForDuration: 0.5)
         sleep(1)
         let outlet = visible("outlet", app, "reader-outlet"), name = outlet.label, y = outlet.frame.minY
         // The mark at the left end counts as the name.

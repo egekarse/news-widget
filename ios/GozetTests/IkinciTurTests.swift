@@ -179,6 +179,8 @@ final class IkinciTurTests: XCTestCase {
                 step += 1
                 let hm = String(format: "%02d:%02d", tr.component(.hour, from: clock), tr.component(.minute, from: clock))
                 print("REPLAY day \(id) \(String(format: "%02d", step)) \(hm) \(kind) \(text) [\(Gundem.sourceCount(items))]")
+                // As Son dakika or, with five outlets, as the day's fourth Öne çıkan, whichever comes first.
+                flood = flood || (text.contains("Antalya") && AlertPriority.weatherDisaster(text))
                 told += ([text] + items.map(\.title)).map { Breaking.words(Breaking.cleanTitle($0)) }
             }
             while clock <= taken {
@@ -188,7 +190,6 @@ final class IkinciTurTests: XCTestCase {
                     guard let e = Breaking.alertLine(st.items, "tr") else { continue }
                     line("SON DAKİKA", e.line, st.items)
                     alerts.append(clock)
-                    flood = flood || (e.line.contains("Antalya") && AlertPriority.weatherDisaster(e.line))
                 }
                 let ordinary = Highlights.due(highlights, now: clock, alerts: alerts, calendar: tr)
                 if ordinary || Highlights.bigDue(highlights, now: clock, others: alerts, calendar: tr),
