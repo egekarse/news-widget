@@ -1,0 +1,53 @@
+name	asked	unchanged	status	failures	kb	slowest_ms	articles	etag	modified	newest	error
+Google	16	1	200	0	641	1261	34	false	false	27 Dec 22:43	
+Hürriyet	24	19	200	0	3265	1268	50	false	false	28 Dec 00:00	
+TRT Haber	32	27	200	0	3223	952	29	false	false	27 Dec 22:29	
+CNN Türk	8	3	200	0	54	1083	35	false	false	28 Dec 00:30	
+Habertürk	32	20	200	0	182	1153	30	true	false	27 Dec 23:28	
+BBC Türkçe	32	0	200	0	125	969	15	false	false	28 Dec 00:06	
+Anadolu Ajansı	32	27	200	0	689	3839	30	false	false	28 Dec 00:26	
+Sözcü	32	0	200	0	329	660	50	false	false	28 Dec 00:39	
+Milliyet	32	29	200	0	485	1208	15	true	true	28 Dec 00:36	
+Sabah	32	25	200	0	22	595	10	false	true	27 Dec 21:48	
+Cumhuriyet	32	21	200	0	715	989	50	false	false	28 Dec 00:33	
+Yeni Şafak	32	6	200	0	517	1393	50	false	true	28 Dec 00:28	
+DW Türkçe	32	25	200	0	113	1195	15	false	false	27 Dec 18:11	
+Diken	1	0	403	1	2	1106	0	false	false	01 Jan 02:00	HTTP 403
+Karar	31	0	200	0	271	6607	40	false	false	28 Dec 00:18	
+A Haber	32	27	200	0	121	686	50	true	true	27 Dec 22:27	
+Bloomberg HT	32	22	200	0	189	1100	50	true	false	27 Dec 16:45	
+NTV	32	5	200	0	566	1188	20	false	false	28 Dec 00:38	
+BirGün	32	25	304	0	1469	1006	50	false	true	28 Dec 00:14	
+bianet	32	29	304	0	296	1442	42	false	true	28 Dec 00:00	
+T24	7	0	200	0	225	1275	27	false	false	27 Dec 22:45	
+DHA	7	0	200	0	162	1183	50	false	false	27 Dec 22:44	
+İHA	7	0	200	0	161	1172	50	false	false	27 Dec 23:56	
+Euronews Türkçe	32	31	304	0	9	1092	26	true	true	27 Dec 18:54	
+Halk TV	1	0	403	1	2	1073	0	false	false	01 Jan 02:00	HTTP 403
+Odatv	32	26	200	0	343	1067	50	false	true	28 Dec 00:36	
+TELE1	32	1	200	0	271	1078	20	false	true	27 Dec 15:08	
+Haber7	7	0	200	0	281	1265	50	false	false	27 Dec 23:57	
+Google WORLD	3	0	200	0	184	1493	50	false	false	27 Dec 23:07	
+Google NATION	3	0	200	0	253	576	50	false	false	27 Dec 22:51	
+Google BUSINESS	2	0	200	0	160	521	50	false	false	27 Dec 21:03	
+Google TECHNOLOGY	2	0	200	0	36	317	50	false	false	27 Dec 23:00	
+Google SCIENCE	2	0	200	0	39	298	47	false	false	27 Dec 20:51	
+Google HEALTH	2	0	200	0	55	376	22	false	false	27 Dec 21:14	
+Google SPORTS	2	0	200	0	168	478	50	false	false	27 Dec 23:16	
+Google ENTERTAINMENT	2	0	200	0	140	476	50	false	false	27 Dec 23:19	
+Google s:politics	2	0	200	0	60	528	50	false	false	28 Dec 00:19	
+Google s:economy	2	0	200	0	54	425	50	false	false	28 Dec 00:09	
+Google s:aviation	2	0	200	0	55	439	50	false	false	27 Dec 22:16	
+Google s:ai	2	0	200	0	59	449	50	false	false	28 Dec 00:17	
+Google s:crypto	2	0	200	0	52	429	50	false	false	27 Dec 23:42	
+Google s:climate	2	0	200	0	41	449	50	false	false	28 Dec 00:00	
+Google s:travel	2	0	200	0	52	409	50	false	false	28 Dec 00:25	
+Google s:gaming	2	0	200	0	35	481	50	false	false	28 Dec 00:18	
+Google s:cars	2	0	200	0	56	438	50	false	false	28 Dec 00:25	
+Google s:startups	2	0	200	0	23	332	39	false	false	27 Dec 23:20	
+Google s:energy	2	0	200	0	62	424	50	false	false	28 Dec 00:19	
+Google s:kktc	2	0	200	0	48	462	50	false	false	28 Dec 00:21	
+Google s:defense	2	0	200	0	48	413	50	false	false	27 Dec 23:07	
+Google s:logistics	2	0	200	0	49	429	50	false	false	28 Dec 00:00	
+Google s:marketing	2	0	200	0	35	417	50	false	false	28 Dec 00:07	
+Google s:culture	2	0	200	0	51	423	50	false	false	27 Dec 23:57	
