@@ -1414,6 +1414,9 @@ private object NewsCache {
                 if (BuildConfig.DEBUG) android.util.Log.i("PulseTest", "preloaded count=" + list.size)
             }
         }
+        // The visible list's next pictures and the first ones of the next lists, from what is already loaded.
+        val lists = (listOf(visible) + queue.take(3).map { it.key }).mapNotNull { load(context, it)?.second }
+        Pictures.prefetch(context, settings, listOf(false to lists.firstOrNull().orEmpty().drop(4).take(10)) + lists.drop(1).map { true to it })
     }
 
     suspend fun load(context: Context, key: String): Pair<Long, List<Article>>? {
@@ -1881,8 +1884,13 @@ private fun ArticleRow(
     // which would change its layout late).
     val pageContext = LocalContext.current
     val pagePicture = if (feedImage == null && showImages && !compact && thumbnails && !featured && Demo.content == null) {
+        // A page looked at before answers at once; only a new one waits until the row has stayed on screen.
         produceState(PagePictures.known(a.link), a.link) {
-            if (value == null) { kotlinx.coroutines.delay(400); value = PagePictures.find(pageContext, a.link) }
+            if (value == null) {
+                val before = withContext(Dispatchers.IO) { PagePictures.stored(pageContext, a.link) }
+                if (before != null) { value = before.takeIf { it != "-" }; return@produceState }
+                kotlinx.coroutines.delay(400); value = PagePictures.find(pageContext, a.link)
+            }
         }.value
     } else null
     val image = feedImage ?: pagePicture
@@ -1931,7 +1939,7 @@ private fun ArticleRow(
         // The two buttons sit at the picture's edges, or over the same span without one.
         if (big) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp)) {
-                AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop,
+                AsyncImage(model = remember(image) { Pictures.request(pageContext, image!!, wide = true) }, contentDescription = null, contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxWidth().aspectRatio(328f / 178f).clip(RoundedCornerShape(16.dp)).alpha(if (read) .55f else 1f))
                 Spacer(Modifier.height(12.dp))
                 block(Modifier.fillMaxWidth().padding(end = 34.dp, bottom = 13.dp))
@@ -1942,7 +1950,7 @@ private fun ArticleRow(
                 block(Modifier.weight(1f))
                 if (image != null) {
                     Spacer(Modifier.width(14.dp))
-                    AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop,
+                    AsyncImage(model = remember(image) { Pictures.request(pageContext, image, wide = false) }, contentDescription = null, contentScale = ContentScale.Crop,
                         modifier = Modifier.padding(top = if (single) 0.dp else 3.dp).size(78.dp, pictureHeight)
                             .clip(RoundedCornerShape(12.dp)).alpha(if (read) .55f else 1f))
                 }

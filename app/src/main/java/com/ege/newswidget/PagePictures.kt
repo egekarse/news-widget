@@ -21,6 +21,12 @@ internal object PagePictures {
     /** A picture found before, or null. */
     fun known(link: String): String? = memory.get(link)?.takeIf { it != NONE }
 
+    /** Whether this story's page was looked at before (with or without a picture), in memory or on the phone. */
+    fun stored(context: Context, link: String): String? {
+        memory.get(link)?.let { return it }
+        return prefs(context).getString(link, null)?.also { memory.put(link, it) }
+    }
+
     fun allowed(context: Context): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return true
         return !(cm.isActiveNetworkMetered && cm.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED)
