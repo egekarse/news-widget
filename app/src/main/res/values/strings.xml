@@ -429,13 +429,13 @@
     <string name="since_visit">New since your last visit · %1$d</string>
     <string name="coverage_update">New coverage</string>
     <string name="headline_ai">AI selection · Original headline</string>
-    <string name="specialists">Trade media</string>
+    <string name="specialists">Industry sources</string>
     <string name="selected_text">Show selected sentence</string>
     <string name="background_toggle">Allow background activity</string>
     <string name="update_short">Gözet 1.%1$d is ready</string>
     <string name="update_later">Later</string>
     <string name="pick_sources">Which outlets do you follow?</string>
-    <string name="pick_sources_hint">Specialist outlets are added based on your topics.</string>
+    <string name="pick_sources_hint">Industry sources are added based on your topics.</string>
     <string name="pick_style">How do you like to read?</string>
     <string name="tour_tabs">Tap + to add or remove countries.</string>
     <string name="tour_sources">Choose and edit your categories from this menu.</string>
