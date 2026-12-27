@@ -36,14 +36,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.DateRangePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -237,19 +234,7 @@ internal fun AdvancedSearchSheet(s: AppSettings, start: SearchFilter, window: St
         }
     }
     if (choosing) OutletChooser(s, f.outlets, f.except, { choosing = false }) { list, except -> f = f.copy(outlets = list, except = except); choosing = false }
-    if (dates) {
-        val state = rememberDateRangePickerState(initialSelectedStartDateMillis = f.from, initialSelectedEndDateMillis = f.to)
-        DatePickerDialog(onDismissRequest = { dates = false }, confirmButton = {
-            TextButton(onClick = {
-                if (state.selectedStartDateMillis != null) {
-                    f = f.copy(from = state.selectedStartDateMillis, to = state.selectedEndDateMillis ?: state.selectedStartDateMillis)
-                }
-                dates = false
-            }) { Text(stringResource(R.string.adv_apply)) }
-        }, dismissButton = { TextButton(onClick = { dates = false }) { Text(stringResource(R.string.cancel)) } }) {
-            DateRangePicker(state, Modifier.heightIn(max = 520.dp), title = { Text(stringResource(R.string.adv_range), Modifier.padding(start = 24.dp, top = 16.dp)) })
-        }
-    }
+    if (dates) DateRangeSheet(f.from, f.to, { dates = false }) { a, b -> f = f.copy(from = a, to = b); dates = false }
 }
 
 /** A chip of the sheet: 40 dp, the card colour, Kil when chosen (Ege's layout). */
@@ -301,8 +286,9 @@ private fun WordField(title: Int, words: String, typed: String, onTyped: (String
 
 @Composable
 internal fun rangeLabel(from: Long?, to: Long?): String {
-    val fmt = remember { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).apply { timeZone = TimeZone.getTimeZone("UTC") } }
-    return listOfNotNull(from, to).distinct().joinToString(" – ") { fmt.format(java.util.Date(it)) }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: java.util.Locale.getDefault()
+    val a = (from ?: to)?.let(DateRange::date) ?: return ""
+    return DateRange.label(a, (to ?: from)!!.let(DateRange::date), locale)
 }
 
 /** Every outlet in the app and the person's own: only these or all but these, a search box, Select all, round marks. */

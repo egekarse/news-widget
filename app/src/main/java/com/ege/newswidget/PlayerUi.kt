@@ -80,7 +80,7 @@ fun NowPlayingBar(modifier: Modifier = Modifier) {
                         onClick = { speeds = true },
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
                     ) { Text(speedLabel(b.speed)) }
-                    androidx.compose.material3.DropdownMenu(expanded = speeds, onDismissRequest = { speeds = false }) {
+                    androidx.compose.material3.DropdownMenu(expanded = speeds, onDismissRequest = { speeds = false }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                         Voice.SPEEDS.forEach { rate ->
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(speedLabel(rate)) },

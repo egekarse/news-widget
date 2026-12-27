@@ -54,12 +54,12 @@ object Highlights {
                       preferences: NotificationPreferences = NotificationPreferences.NONE,
                       interest: (Article) -> Float = { 0f }, language: String = "tr"): Digest.Entry? =
         // Bana Özel's interests lift stories the reader tends to read; ones they'd rather not see are skipped.
-        Digest.choose(ranked, s, now, preferences, interest, language).firstOrNull { entry ->
+        Digest.choose(ranked, s, now, preferences, interest, language, highlight = true).firstOrNull { entry ->
             Gundem.sourceCount(entry.related) >= MIN_OUTLETS && entry.related.any { now - it.time in 0..FRESH } &&
                 (!s.personalize || interest(entry.article) > -2f)
         }
 
-    internal suspend fun post(context: Context, entry: Digest.Entry) {
+    internal suspend fun post(context: Context, entry: Digest.Entry, feedback: Boolean = false) {
         val a = entry.article
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
@@ -69,7 +69,6 @@ object Highlights {
             context, a.link.hashCode(), OpenArticle.intent(context, a, reader = true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val outlets = Gundem.sourceCount(entry.related)
         // A whole headline or source sentence, never cut.
         val n = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
@@ -78,9 +77,8 @@ object Highlights {
             .setStyle(Notification.BigTextStyle().bigText(entry.line))
             .setContentIntent(open)
             .setAutoCancel(true)
-            .setSubText(listOfNotNull(a.source.takeIf { it.isNotBlank() },
-                if (outlets > 1) context.getString(R.string.outlets_count, outlets) else null).joinToString(" · "))
-        context.postNotice(a.link.hashCode(), n, NoticeKind.HIGHLIGHT, listOf(a to entry.line))
+            .brand(context)
+        context.postNotice(a.link.hashCode(), n, NoticeKind.HIGHLIGHT, listOf(a to entry.line), feedback)
     }
 }
 
@@ -111,7 +109,7 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
                     it.copy(digestSeen = it.digestSeen + keys.distinct(),
                         highlightTimes = (it.highlightTimes + now).filter { t -> now - t < 2 * 86_400_000L })
                 }
-                Highlights.post(ctx, entry)
+                Highlights.post(ctx, entry, feedback = latest.personalize)
             }
             Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) {

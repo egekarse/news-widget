@@ -186,13 +186,17 @@ object Feeds {
         // The English lists are each outlet's own section, so no Turkish headline check; "National" there is Türkiye in English.
         fun fits(a: Article) = english || localHeadline(t.id, a)
         val search = if (english && t.id == "NATION") Topic("NATION", keyword = "Türkiye OR Turkey") else t
-        val google = async(Dispatchers.IO) { runCatching { rss(googleUrl(r, search), true).filter(::fits) }.getOrDefault(emptyList()) }
+        // Each category stays on its subject (TopicFilter, davranis.md 16).
+        val google = async(Dispatchers.IO) {
+            runCatching { rss(googleUrl(r, search), true).filter { fits(it) && TopicFilter.fits(t.id, it, search = true) } }.getOrDefault(emptyList())
+        }
         val now = System.currentTimeMillis()
         val direct = publishers.map { p ->
             async(Dispatchers.IO) {
                 tradeSlots.withPermit {
                     runCatching { publisher(p) }.getOrDefault(emptyList()).asSequence()
                         .filter(::fits)
+                        .filter { TopicFilter.fits(t.id, it, p.name) }
                         .filter { it.time in (now - 72 * 3600000L)..(now + 900000L) }
 
                         .take(6).map { it.copy(content = "") }.toList()

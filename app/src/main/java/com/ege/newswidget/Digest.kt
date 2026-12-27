@@ -83,7 +83,7 @@ object Digest {
     internal fun choose(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
                         preferences: NotificationPreferences = NotificationPreferences.NONE,
                         interest: (Article) -> Float = { 0f }, language: String = "tr", digest: Boolean = false,
-                        limit: Int = 3): List<Entry> {
+                        limit: Int = 3, highlight: Boolean = false): List<Entry> {
         val seen = (if (digest) s.digestSeen else s.digestSeen + s.notified).toHashSet()
         val recent = if (digest) s.digestSeen.filterNot { it.startsWith("url:") }.takeLast(12).map { Breaking.words(Breaking.cleanTitle(it)) }
             else Breaking.recentStories(s)
@@ -123,7 +123,10 @@ object Digest {
             score to entry
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }
             .let { val news = todaysNames(ranked, now)
-                if (digest) balanced(oneLinePerTopic(it, limit + 5, news)).take(limit) else oneLinePerTopic(it, limit, news) }
+                if (digest) balanced(oneLinePerTopic(it, limit + 5, news)).take(limit)
+                // Öne çıkan sends an accident or crime only when it is strong; weak ones go before the cut, so the
+                // next suitable story still gets its place (Ege, Dec 27: no daily limit).
+                else oneLinePerTopic(if (highlight) it.filterNot(::weakIncident) else it, limit, news) }
     }
 
     private val incidentWords = Regex(
@@ -140,10 +143,14 @@ object Digest {
      * carry it or it names three or more dead, and a court ruling on an accident comes after the other stories
      * (Ege, Dec 24). The ones held back move after the remaining stories.
      */
+    // A court ruling on an old accident is not the accident: its death toll doesn't put it ahead (Ege, Dec 24).
+    private fun ruling(e: Entry) = incident(e.line) && verdict.containsMatchIn(Breaking.norm(e.line))
+    /** Five or more outlets, or three or more dead (not a court ruling's toll). */
+    private fun strong(e: Entry) = Gundem.sourceCount(e.related) >= 5 || (!ruling(e) && toll.containsMatchIn(Breaking.norm(e.line)))
+    /** An accident or crime story that isn't strong enough to stand out on its own. */
+    internal fun weakIncident(e: Entry) = incident(e.line) && !strong(e)
+
     internal fun balanced(entries: List<Entry>): List<Entry> {
-        // A court ruling on an old accident is not the accident: its death toll doesn't put it ahead (Ege, Dec 24).
-        fun ruling(e: Entry) = incident(e.line) && verdict.containsMatchIn(Breaking.norm(e.line))
-        fun strong(e: Entry) = Gundem.sourceCount(e.related) >= 5 || (!ruling(e) && toll.containsMatchIn(Breaking.norm(e.line)))
         val out = mutableListOf<Entry>(); val later = mutableListOf<Entry>()
         for (e in entries) {
             val held = incident(e.line) && !strong(e) && (out.any { incident(it.line) } || ruling(e))
@@ -246,6 +253,7 @@ object Digest {
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.digest_title))
+                .brand(context)
                 .setContentText(collapsedDigest(body))
                 .setStyle(Notification.BigTextStyle().bigText(body))
                 .setContentIntent(

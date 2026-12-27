@@ -218,7 +218,6 @@ val TRADE_FEEDS = mapOf(
         Publisher("AirlineHaber", "https://www.airlinehaber.com/feed/"),
         Publisher("HavaSosyalMedya", "https://havasosyalmedya.com/feed/"),
         Publisher("Evrim Ağacı", "https://evrimagaci.org/kategori/astronomi-205/rss.xml"),
-        Publisher("Tolga Özbek", "https://tolgaozbek.com/feed/"),
     ),
     "s:travel" to listOf(
         Publisher("Turizm Ajansı", "https://www.turizmajansi.com/rss"),
@@ -230,7 +229,6 @@ val TRADE_FEEDS = mapOf(
     ),
     "s:startups" to listOf(
         Publisher("egirişim", "https://egirisim.com/feed/"),
-        Publisher("Webrazzi", "https://webrazzi.com/feed/"),
         Publisher("Girişim Haber", "https://www.girisimhaber.com/syndication.axd"),
         Publisher("Swipeline", "https://news.google.com/rss/search?q=site%3Aswipeline.co+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
         Publisher("FounderN", "https://foundern.com/feed/"),
@@ -268,9 +266,9 @@ val TRADE_FEEDS = mapOf(
         Publisher("Pazarlama Türkiye", "https://pazarlamaturkiye.com/feed/"),
         Publisher("Pazarlamasyon", "https://news.google.com/rss/search?q=site%3Apazarlamasyon.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
         Publisher("BrandMap", "https://www.brandmap.com.tr/blog-feed.xml"),
-        Publisher("Digital Age", "https://digitalage.com.tr/feed/"),
         Publisher("The Brand Age", "https://news.google.com/rss/search?q=site%3Athebrandage.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
         Publisher("Perakende.org", "https://news.google.com/rss/search?q=site%3Aperakende.org+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
+        Publisher("Bigumigu", "https://bigumigu.com/feed/"),
     ),
     "NATION" to listOf(
         Publisher("Medyascope", "https://medyascope.tv/feed/"),
@@ -447,7 +445,6 @@ val TRADE_FEEDS = mapOf(
         Publisher("Espor Gazetesi", "https://www.esporgazetesi.com/feed/"),
         Publisher("FRPNET", "https://frpnet.net/feed"),
         Publisher("Webtekno", "https://news.google.com/rss/search?q=site%3Awebtekno.com+intitle%3Aoyun+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
-        Publisher("Bigumigu", "https://bigumigu.com/feed/"),
     ),
 )
 
@@ -484,6 +481,7 @@ val ENGLISH_FEEDS: Map<String, List<Publisher>> = mapOf(
         Publisher("Business Insider", "https://feeds.businessinsider.com/custom/all"),
         Publisher("Fast Company", "https://www.fastcompany.com/latest/rss"),
         Publisher("Fortune", "https://fortune.com/feed/"),
+        Publisher("Entrepreneur", "https://www.entrepreneur.com/latest.rss"),
     ),
     "TECHNOLOGY" to listOf(
         Publisher("The Verge", "https://www.theverge.com/rss/index.xml"),
@@ -640,7 +638,6 @@ val ENGLISH_FEEDS: Map<String, List<Publisher>> = mapOf(
         Publisher("Sifted", "https://sifted.eu/feed"),
         Publisher("Crunchbase News", "https://news.crunchbase.com/feed/"),
         Publisher("EU-Startups", "https://www.eu-startups.com/feed/"),
-        Publisher("Entrepreneur", "https://www.entrepreneur.com/latest.rss"),
     ),
     "s:energy" to listOf(
         Publisher("OilPrice.com", "https://oilprice.com/rss/main"),

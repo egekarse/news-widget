@@ -102,6 +102,133 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
   done
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[notices\]'; then   # the one notification format, with and without "Gözet" in the small line
+  dumptext() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml | python3 -c "
+import sys, xml.etree.ElementTree as ET
+for n in ET.fromstring(sys.stdin.read()).iter('node'):
+    t = (n.get('text') or '') + ' | ' + (n.get('content-desc') or '')
+    if t.strip(' |'): print(t)"; }
+  setup
+  for m in no yes; do t=$([ $m = yes ] && echo koyu || echo acik); adb shell cmd uimode night $m
+    for b in false true; do
+      timeout 60 adb shell am start -W -n $PKG/.MainActivity --ez sample_notices $b >/dev/null; sleep 10
+      adb shell input keyevent 3; sleep 2; adb shell cmd statusbar expand-notifications; sleep 3
+      timeout 40 adb exec-out screencap -p > "shots/bildirim-$b-kapali-$t.png"; dumptext > "shots/bildirim-$b-kapali-$t.txt"
+      for i in 1 2 3 4; do tap_text "Expand.*|Genişlet.*" >/dev/null || break; sleep 1; done
+      sleep 1; timeout 40 adb exec-out screencap -p > "shots/bildirim-$b-acilmis-$t.png"; dumptext > "shots/bildirim-$b-acilmis-$t.txt"
+      adb shell cmd statusbar collapse
+    done
+  done
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/bildirim-crash.txt
+  ls -la shots; exit 0
+fi
+if git log -1 --pretty=%B | grep -q '\[settings\]'; then   # the short Ayarlar main page and each of its pages (Ege, Dec 27)
+  pages() {   # $1 name suffix
+    start --es screen settings; sleep 3; shot "ayar-ana-$1"
+    for p in "Kategoriler ve kelimeler:kategori" "Kaynaklar ve dil:kaynak" "Bildirimler:bildirim" "Görünüm ve okuma:gorunum" "Dinleme:dinleme" "Genel:genel" "Hakkında:hakkinda"; do
+      start --es screen settings; sleep 3; tap_text "${p%%:*}" && { sleep 2; shot "ayar-${p##*:}-$1"; }
+    done
+    start --es screen settings; sleep 3; tap_text "Kategoriler ve kelimeler"; sleep 2; tap_text "Takip ettiğin kelimeler"; sleep 2; shot "ayar-takip-$1"
+  }
+  adb shell cmd uimode night no; setup; pages acik
+  start --es screen settings; sleep 3; tap_text "Ayarlarda ara"; sleep 2; tap_text "Ara"; sleep 1; adb shell input text "boyut"; sleep 2; shot ayar-arama-acik
+  start; tap_text "Menü"; sleep 2; tap_text "Kategorileri düzenle"; sleep 3; shot ayar-menuden-acik
+  adb shell cmd uimode night yes; pages koyu
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/ayar-crash.txt
+  git log -1 --pretty=%B | grep -q '\[cats\]\|\[back\]\|\[dates\]' || { ls -la shots; exit 0; }
+fi
+if git log -1 --pretty=%B | grep -q '\[cats\]'; then   # Oyun and Havacılık with real feeds: stories on topic, pictures from story pages
+  adb shell cmd uimode night no; setup; adb shell run-as $PKG rm -f no_backup/store-demo
+  adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb
+  adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py write app.pb '{"topics": "TOP\ns:gaming\ns:aviation"}'
+  adb push app.pb /data/local/tmp/app.pb >/dev/null; adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
+  for c in "Oyun:oyun" "Havacılık.*:havacilik"; do
+    start; sleep 5; tap_text "Daha sonra" && sleep 2; tap_text "Menü"; sleep 2; tap_text "${c%%:*}" || { adb shell input swipe 300 1900 300 700 300; sleep 1; tap_text "${c%%:*}"; }
+    sleep 40; shot "kat-${c##*:}-1"
+    adb shell input swipe 540 1800 540 500 600; sleep 15; shot "kat-${c##*:}-2"
+    adb shell input swipe 540 1800 540 500 600; sleep 15; shot "kat-${c##*:}-3"
+  done
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/kat-crash.txt
+  git log -1 --pretty=%B | grep -q '\[back\]\|\[dates\]' || { ls -la shots; exit 0; }
+fi
+if git log -1 --pretty=%B | grep -q '\[back\]'; then   # back from a story returns to the same place in the list (Ege, Dec 27)
+  # Taps a headline in the middle of the screen and prints it; check() says whether it is on screen again.
+  story() { python3 - <<'PY'
+import re, subprocess, xml.etree.ElementTree as ET
+subprocess.run(['adb','shell','uiautomator','dump','/sdcard/ui.xml'],stdout=subprocess.DEVNULL,timeout=20)
+root=ET.fromstring(subprocess.check_output(['adb','exec-out','cat','/sdcard/ui.xml'],timeout=10))
+for n in root.iter('node'):
+    t=n.get('text') or ''
+    b=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds',''))
+    if len(t)>35 and b and 700<int(b.group(2))<1500:
+        x1,y1,x2,y2=map(int,b.groups()); subprocess.run(['adb','shell','input','tap',str((x1+x2)//2),str((y1+y2)//2)]); print(t); break
+PY
+  }
+  top() { python3 - <<'PY'
+import re, subprocess, xml.etree.ElementTree as ET
+subprocess.run(['adb','shell','uiautomator','dump','/sdcard/ui.xml'],stdout=subprocess.DEVNULL,timeout=20)
+root=ET.fromstring(subprocess.check_output(['adb','exec-out','cat','/sdcard/ui.xml'],timeout=10))
+for n in root.iter('node'):
+    t=n.get('text') or ''
+    b=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds',''))
+    if len(t)>25 and b and int(b.group(2))>330: print(t[:40]); break
+PY
+  }
+  check() {   # $1 case name, $2 the first headline before the story opened
+    A=$(top); if [ -n "$2" ] && [ "$A" = "$2" ]; then r=PASS; else r=FAIL; fi
+    echo "$1 $r | before: $2 | after: $A" | tee -a shots/back-result.txt
+  }
+  scrolled() { adb shell input swipe 540 1700 540 700 400; sleep 1; adb shell input swipe 540 1700 540 700 400; sleep 2; }
+  back_case() {   # $1 name, $2 how to go back: key, arrow
+    scrolled; H=$(top); story >/dev/null; sleep 6
+    if [ "$2" = arrow ]; then tap_text "Geri" || adb shell input keyevent 4; else adb shell input keyevent 4; fi
+    sleep 3; shot "back-$1"; check "$1" "$H"
+  }
+  adb shell cmd uimode night no; setup; : > shots/back-result.txt
+  start; sleep 8; back_case akis key                                       # Akış, untouched
+  tap_text "Menü"; sleep 2; tap_text "Dünya"; sleep 8; back_case menu key  # after choosing a category in the menu (1023 jumped here)
+  back_case ok arrow                                                       # the story's own back arrow
+  scrolled; H=$(top); story >/dev/null; sleep 6; tap_text "Sıradaki.*" && sleep 6; adb shell input keyevent 4; sleep 3; shot back-siradaki; check siradaki "$H"
+  scrolled; H=$(top); story >/dev/null; sleep 4; adb shell input keyevent 4; sleep 2
+  adb shell input keyevent 3; sleep 4; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 5; shot back-uygulama; check uygulama "$H"
+  start --es screen search; sleep 2; adb shell input text "hafta"; adb shell input keyevent 66; sleep 10; adb shell input keyevent 111; sleep 1
+  back_case ara key
+  adb shell cmd uimode night yes; start; sleep 8; tap_text "Menü"; sleep 2; tap_text "Dünya"; sleep 8; back_case menu-koyu key
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/back-crash.txt
+  git log -1 --pretty=%B | grep -q '\[logo\]\|\[dates\]' || { ls -la shots; exit 0; }
+fi
+if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full at the list's start, G once scrolled, full again on return and on another category
+  logo() {   # $1 name suffix
+    start; sleep 10; shot "logo-ust-$1"
+    adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "logo-kaymis-$1"
+    adb shell input swipe 540 1500 540 1480 200; sleep 2; shot "logo-azkaymis-$1"   # small move while scrolled: stays G
+    adb shell input swipe 540 900 540 1900 300; sleep 1; adb shell input swipe 540 900 540 1900 300; sleep 2; shot "logo-geri-$1"
+    adb shell input swipe 540 1700 540 1100 400; sleep 2
+    adb shell input swipe 900 1300 150 1300 300; sleep 6; shot "logo-sayfa-$1"   # next category, at its start: full
+    adb shell input swipe 150 1300 900 1300 300; sleep 4; shot "logo-donus-$1"     # back: that list is still scrolled, G
+  }
+  adb shell cmd uimode night no; setup; logo acik
+  adb shell cmd uimode night yes; setup; logo koyu
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
+  git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
+fi
+if git log -1 --pretty=%B | grep -q '\[dates\]'; then   # Gözet's own date range sheet in Gelişmiş arama
+  dates() {   # $1 name suffix
+    start --es screen search; sleep 3; tap_text "Gelişmiş arama"; sleep 2
+    tap_text "Tarih aralığı seç"; sleep 2; shot "tarih-bos-$1"
+    tap_text "10 Aralık 2026.*"; sleep 1; shot "tarih-bir-$1"
+    tap_text "20 Aralık 2026.*"; sleep 1; shot "tarih-aralik-$1"
+    tap_text "Aralık 2026"; sleep 1; shot "tarih-aylar-$1"
+    tap_text "Mart"; sleep 1; shot "tarih-mart-$1"
+    tap_text "Uygula"; sleep 2; shot "tarih-uygulandi-$1"
+  }
+  adb shell cmd uimode night no; setup; dates acik
+  adb shell cmd uimode night yes; setup; dates koyu
+  adb shell cmd uimode night no; adb shell wm density 480; adb shell settings put system font_scale 1.3; sleep 3; setup; dates buyuk
+  adb shell settings put system font_scale 1.0; adb shell wm density reset
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/tarih-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[sheet\]'; then   # the advanced search sheet in Ege's layout: empty, filled, sources; light, dark, narrow
   sheet() {   # $1 name suffix
     start --es screen search; sleep 2; adb shell input keyevent 111; sleep 1

@@ -147,7 +147,7 @@ As a natural-person data controller with no employees, whose annual balance shee
 
 ## 12. Automated processing and profiling
 
-12.1. Interest-based ranking runs on your device. You can turn it off under Settings > Categories and personalisation. Turning it off does not erase existing scores. You can clear preferences when editing frequently read sources.
+12.1. Interest-based ranking runs on your device. You can turn it off under Settings > Categories and words. Turning it off does not erase existing scores. You can clear preferences when editing frequently read sources.
 
 12.2. These operations do not involve any decision producing legal effects concerning you. If you believe that a result to your detriment has arisen through the analysis of the processed data exclusively by automated systems, you may object to it.
 
