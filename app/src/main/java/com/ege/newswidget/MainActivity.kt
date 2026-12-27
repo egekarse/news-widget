@@ -2477,15 +2477,18 @@ internal fun timeLabel(min: Int) = "%02d:%02d".format(min / 60, min % 60)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun AppSettingsScreen(
-    s: AppSettings, page: String?, onPageChange: (String?) -> Unit,
+    s: AppSettings, requested: String?, onPageChange: (String?) -> Unit,
     onTour: () -> Unit, onBack: () -> Unit,
 ) {
+    // The short main page of Dec 23 (Ege, Dec 27): older page names land on the page that holds them now.
+    val page = settingsPageOf(requested)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun edit(change: (AppSettings) -> AppSettings) = scope.launch { context.editApp(change) }
     fun goBack() {
         when (page) {
             "AD_PREFS", "LEGAL" -> onPageChange("ABOUT")
+            "WORDS", "MUTED_WORDS" -> onPageChange("TOPICS")
             null -> onBack()
             else -> onPageChange(null)
         }
@@ -2513,6 +2516,11 @@ private fun AppSettingsScreen(
                 }
                 if (page == "PREMIUM") monetization?.Plans()
                 if (page == "OUTLETS") {
+                    // Haber dili first, then the outlets (Ege, Dec 27).
+                    SectionTitle(stringResource(R.string.content_language))
+                    ContentLanguageChoice(s) { option -> edit { it.copy(contentLanguage = option) } }
+                    Hint(stringResource(R.string.content_language_note))
+                    SectionTitle(stringResource(R.string.set_outlets))
                     // Adding an outlet comes first (Halit: it sat at the bottom).
                     PreferenceGroup {
                         AddOutlet(s) { line -> edit {
@@ -2564,34 +2572,18 @@ private fun AppSettingsScreen(
                             stringResource(R.string.selected_count, s.topics.size)) {
                             TopicPicker(s.topics, app = true) { l -> edit { it.copy(topics = l) } }
                         }
-                        PreferenceDivider()
-                        PreferenceEditor(stringResource(R.string.hidden_keywords), selectionSummary(s.mutedWords)) {
-                            WordEditor(s.mutedWords,
-                                onRemove = { w -> edit { it.copy(mutedWords = it.mutedWords - w) } },
-                                onAdd = { w -> edit { it.copy(mutedWords = (it.mutedWords + w).distinct()) } })
-                        }
                     }
+                    // Words can be long lists, so each opens its own page.
+                    Spacer(Modifier.height(12.dp))
+                    SettingsRows(listOf("WORDS" to R.string.set_followed_words, "MUTED_WORDS" to R.string.set_muted_words),
+                        buildMap {
+                            if (s.alertWords.isNotEmpty()) put("WORDS", s.alertWords.size.toString() to false)
+                            if (s.mutedWords.isNotEmpty()) put("MUTED_WORDS", s.mutedWords.size.toString() to false)
+                        }) { onPageChange(it) }
                     PersonalisationSettings(s,
                         onToggle = { enabled -> edit { it.copy(personalize = enabled) } },
                         onSourcesChanged = { NewsCache.expirePersonal(context, s) })
                 }
-                if (page == "LANGUAGE") {
-                    // Türkçe, İngilizce or both (davranis.md, 1); Turkish stays the default.
-                    PreferenceGroup {
-                        Column(Modifier.selectableGroup()) {
-                            ContentLanguage.entries.forEach { option ->
-                                Row(Modifier.fillMaxWidth().selectable(option == s.contentLanguage, role = androidx.compose.ui.semantics.Role.RadioButton) {
-                                    if (option != s.contentLanguage) edit { it.copy(contentLanguage = option) }
-                                }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(option.labelRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                                    androidx.compose.material3.RadioButton(selected = option == s.contentLanguage, onClick = null)
-                                }
-                            }
-                        }
-                    }
-                    Hint(stringResource(R.string.content_language_note))
-                }
-                if (page == "TEXT_SIZE") PreferenceGroup { AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } } }
                 if (page == "WORDS") {
                     if (s.alertWords.isEmpty()) Hint(stringResource(R.string.tracking_empty))
                     WordEditor(s.alertWords,
@@ -2605,7 +2597,11 @@ private fun AppSettingsScreen(
                     PreferenceGroup {
                         PreferenceChoice(stringResource(R.string.theme), AppThemeMode.entries, s.theme,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(theme = v) } }
-                        PreferenceDivider()
+                    }
+                    SectionTitle(stringResource(R.string.text_size))
+                    PreferenceGroup { AppTextSizePicker(s) { v -> edit { it.copy(appTextSize = v) } } }
+                    SectionTitle(stringResource(R.string.density))
+                    PreferenceGroup {
                         LayoutPreview(s)
                         DensityPicker(s) { v -> edit { it.copy(density = v) } }
                         if (s.density == 1) SwitchRow(stringResource(R.string.show_images), s.showImages) { v ->
@@ -2613,7 +2609,8 @@ private fun AppSettingsScreen(
                         }
                     }
                 }
-                if (page == "OPEN_WITH") {
+                if (page == "READING") {
+                    SectionTitle(stringResource(R.string.open_with))
                     PreferenceGroup {
                         PreferenceChoice(stringResource(R.string.open_with), OpenMode.entries, s.openMode,
                             { stringResource(it.labelRes) }) { v -> edit { it.copy(openMode = v) } }
@@ -2711,6 +2708,23 @@ private fun AppSettingsScreen(
     }
 }
 
+/** Türkçe, İngilizce or both (davranis.md, 1); Turkish stays the default. */
+@Composable
+private fun ContentLanguageChoice(s: AppSettings, onPick: (ContentLanguage) -> Unit) {
+    PreferenceGroup {
+        Column(Modifier.selectableGroup()) {
+            ContentLanguage.entries.forEach { option ->
+                Row(Modifier.fillMaxWidth().selectable(option == s.contentLanguage, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                    if (option != s.contentLanguage) onPick(option)
+                }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(option.labelRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    androidx.compose.material3.RadioButton(selected = option == s.contentLanguage, onClick = null)
+                }
+            }
+        }
+    }
+}
+
 /** Type a news site's address; Gözet finds its feed and adds it to the outlets. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -2763,32 +2777,36 @@ private fun AddOutlet(s: AppSettings, onAdd: (String) -> Unit) {
 // açılsın?" each open their own part of the old Görünüm page.
 private val settingsGroups = listOf(
     R.string.group_feed to listOf(
-        "TOPICS" to R.string.topics,
-        "LANGUAGE" to R.string.content_language,
-        "OUTLETS" to R.string.set_outlets,
+        "TOPICS" to R.string.set_cats_words,
+        "OUTLETS" to R.string.set_sources_lang,
         "NOTIFICATIONS" to R.string.set_notifications,
-        "WORDS" to R.string.set_followed_words,
-        "MUTED_WORDS" to R.string.set_muted_words,
     ),
-    R.string.group_reading to listOf(
-        "READING" to R.string.theme,
-        "TEXT_SIZE" to R.string.text_size,
-        "OPEN_WITH" to R.string.open_with,
+    R.string.group_app to listOf(
+        "READING" to R.string.group_reading,
         "AUDIO" to R.string.set_audio,
+        "GENERAL" to R.string.set_general,
     ),
     R.string.group_account to listOf(
-        "GENERAL" to R.string.set_general,
         "ABOUT" to R.string.set_about,
         "FEEDBACK" to R.string.feedback_title,
     ),
 )
+
+/** Pages that were their own before Dec 27 and now sit inside another (links, search, the tour). */
+internal fun settingsPageOf(id: String?): String? = when (id) {
+    "LANGUAGE" -> "OUTLETS"
+    "TEXT_SIZE", "OPEN_WITH" -> "READING"
+    else -> id
+}
 private val aboutRows = listOfNotNull(
     "TOUR" to R.string.revisit_setup,
     ("AD_PREFS" to R.string.ad_privacy).takeIf { monetization != null },
     "LEGAL" to R.string.legal_title,
     "LICENSES" to R.string.licenses,
 )
-private val settingsTitles = (settingsGroups.flatMap { it.second } + aboutRows + ("ACCOUNT" to R.string.set_account) + listOfNotNull(("PREMIUM" to R.string.ad_free_title).takeIf { monetization != null })).toMap()
+private val settingsTitles = (settingsGroups.flatMap { it.second } +
+    listOf("WORDS" to R.string.set_followed_words, "MUTED_WORDS" to R.string.set_muted_words,
+        "LANGUAGE" to R.string.set_sources_lang, "TEXT_SIZE" to R.string.group_reading, "OPEN_WITH" to R.string.group_reading) + aboutRows + ("ACCOUNT" to R.string.set_account) + listOfNotNull(("PREMIUM" to R.string.ad_free_title).takeIf { monetization != null })).toMap()
 
 /** Animate only the incoming surface so outgoing screens cannot keep collecting or handling back. */
 @Composable
@@ -2870,14 +2888,8 @@ private fun AccountSummary(onOpen: () -> Unit) {
 /** A row's value at the right ("9", "Açık", "Sistem") or under its name ("Gözet okuyucusu"). */
 @Composable
 private fun settingValues(s: AppSettings): Map<String, Pair<String, Boolean>> = buildMap {
-    put("TOPICS", s.topics.size.toString() to false)
-    put("LANGUAGE", stringResource(s.contentLanguage.labelRes) to false)
+    // Only Bildirimler shows a value on the main page (Ege, Dec 27).
     put("NOTIFICATIONS", stringResource(if (s.breaking || s.digest || s.highlights) R.string.set_on else R.string.off) to false)
-    if (s.alertWords.isNotEmpty()) put("WORDS", s.alertWords.size.toString() to false)
-    if (s.mutedWords.isNotEmpty()) put("MUTED_WORDS", s.mutedWords.size.toString() to false)
-    put("READING", stringResource(s.theme.labelRes) to false)
-    put("TEXT_SIZE", stringResource(s.appTextSize.labelRes) to false)
-    put("OPEN_WITH", stringResource(s.openMode.labelRes) to true)
 }
 
 @Composable

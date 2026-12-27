@@ -102,6 +102,34 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
   done
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[settings\]'; then   # the short Ayarlar main page and each of its pages (Ege, Dec 27)
+  pages() {   # $1 name suffix
+    start --es screen settings; sleep 3; shot "ayar-ana-$1"
+    for p in "Kategoriler ve kelimeler:kategori" "Kaynaklar ve dil:kaynak" "Bildirimler:bildirim" "Görünüm ve okuma:gorunum" "Dinleme:dinleme" "Genel:genel" "Hakkında:hakkinda"; do
+      start --es screen settings; sleep 3; tap_text "${p%%:*}" && { sleep 2; shot "ayar-${p##*:}-$1"; }
+    done
+    start --es screen settings; sleep 3; tap_text "Kategoriler ve kelimeler"; sleep 2; tap_text "Takip ettiğin kelimeler"; sleep 2; shot "ayar-takip-$1"
+  }
+  adb shell cmd uimode night no; setup; pages acik
+  start --es screen settings; sleep 3; tap_text "Ayarlarda ara"; sleep 2; tap_text "Ara"; sleep 1; adb shell input text "boyut"; sleep 2; shot ayar-arama-acik
+  start; tap_text "Menü"; sleep 2; tap_text "Kategorileri düzenle"; sleep 3; shot ayar-menuden-acik
+  adb shell cmd uimode night yes; pages koyu
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/ayar-crash.txt
+  git log -1 --pretty=%B | grep -q '\[cats\]\|\[back\]\|\[dates\]' || { ls -la shots; exit 0; }
+fi
+if git log -1 --pretty=%B | grep -q '\[cats\]'; then   # Oyun and Havacılık with real feeds: stories on topic, pictures from story pages
+  adb shell cmd uimode night no; setup; adb shell run-as $PKG rm -f no_backup/store-demo
+  adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb
+  adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py write app.pb '{"topics": "TOP\ns:gaming\ns:aviation"}'
+  adb push app.pb /data/local/tmp/app.pb >/dev/null; adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
+  for c in "Oyun:oyun" "Havacılık.*:havacilik"; do
+    start; sleep 5; tap_text "Menü"; sleep 2; tap_text "${c%%:*}"; sleep 40; shot "kat-${c##*:}-1"
+    adb shell input swipe 540 1800 540 500 600; sleep 15; shot "kat-${c##*:}-2"
+    adb shell input swipe 540 1800 540 500 600; sleep 15; shot "kat-${c##*:}-3"
+  done
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/kat-crash.txt
+  git log -1 --pretty=%B | grep -q '\[back\]\|\[dates\]' || { ls -la shots; exit 0; }
+fi
 if git log -1 --pretty=%B | grep -q '\[back\]'; then   # back from a story returns to the same place in the list (Ege, Dec 27)
   # Taps a headline in the middle of the screen and prints it; check() says whether it is on screen again.
   story() { python3 - <<'PY'

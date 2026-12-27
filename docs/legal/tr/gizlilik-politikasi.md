@@ -145,7 +145,7 @@ Geliştirici, çalışanı bulunmayan, yıllık mali bilanço toplamı Kişisel 
 
 ## 12. Otomatik işleme ve profil oluşturma
 
-12.1. İlgi puanlarına göre sıralama cihazda yapılır. Bu özelliği Ayarlar > Kategoriler ve kişiselleştirme bölümünden kapatabilirsiniz. Kapatmak mevcut puanları silmez. Tercihleri temizlemek için çok okuduğunuz kaynakları düzenleme ekranını kullanabilirsiniz.
+12.1. İlgi puanlarına göre sıralama cihazda yapılır. Bu özelliği Ayarlar > Kategoriler ve kelimeler bölümünden kapatabilirsiniz. Kapatmak mevcut puanları silmez. Tercihleri temizlemek için çok okuduğunuz kaynakları düzenleme ekranını kullanabilirsiniz.
 
 12.2. Bu işlemler sizin hakkınızda hukuki sonuç doğuran bir karar içermez. İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonuç ortaya çıktığını düşünüyorsanız buna itiraz edebilirsiniz.
 
