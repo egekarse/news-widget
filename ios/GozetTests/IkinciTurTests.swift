@@ -99,7 +99,8 @@ final class IkinciTurTests: XCTestCase {
         XCTAssertTrue(Highlights.due([], now: noon))
         XCTAssertFalse(Highlights.due([], now: at(8, 59)))
         XCTAssertFalse(Highlights.due([], now: at(22)))
-        XCTAssertFalse(Highlights.due([at(11)], now: noon))
+        XCTAssertFalse(Highlights.due([at(10, 31)], now: noon))
+        XCTAssertTrue(Highlights.due([at(10, 30)], now: noon))
         XCTAssertTrue(Highlights.due([at(9, 30)], now: noon))
         let five = (0..<5).map { at(9, $0 * 5) }
         XCTAssertTrue(Highlights.due(Array(five.prefix(3)), now: noon))

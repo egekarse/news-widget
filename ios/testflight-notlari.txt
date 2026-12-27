@@ -4,7 +4,9 @@ Bu sürümde yeni olanlar
 • Haberi dinlerken başlık okunmuyor, doğrudan metinle başlıyor.
 • Ses örnekleri yenilendi, seslerin altındaki açıklama kalktı.
 • Gelişmiş aramadaki başlıklar İçersin ve İçermesin oldu.
-• İlk kurulumda hiçbir kategori seçili gelmiyor.
+• İlk kurulumda hiçbir kategori seçili gelmiyor. Seçtiğin kategorilerin büyük haberleri bildirim olarak da geliyor, günde en fazla 4.
+• Spor ve sarı kodlu hava uyarıları artık Öne çıkan olarak gelmiyor. Büyük haberler daha erken geliyor.
+• Haberdeki yayın adına ya da logosuna basmak kolaylaştı, yayının sayfası açılıyor.
 • Hesap sayfasında "Hesabımı sil", kartın altında altı çizili duruyor.
 
 Denenecekler

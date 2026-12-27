@@ -263,6 +263,18 @@ enum Store {
         var kind: String
         /// The words of the story's other headlines, so it doesn't come again under another outlet's.
         var others: [[String]]?
+        /// The category a notification went out under (kind "topic").
+        var topic: String?
+    }
+
+    /// Notifications of the chosen categories.
+    static let topicKind = "topic"
+    static func topicAlerts() -> [TopicAlerts.Sent] { sent().compactMap { s in s.topic.map { .init(at: s.at, topic: $0) } } }
+
+    /// When each category's own feed was last read for them.
+    static var topicsRead: [String: Date] {
+        get { (AppGroup.defaults.dictionary(forKey: "topics.read") as? [String: Date]) ?? [:] }
+        set { AppGroup.defaults.set(newValue, forKey: "topics.read") }
     }
 
     static func sent() -> [Sent] {
@@ -271,10 +283,10 @@ enum Store {
         return list
     }
 
-    static func remember(_ a: Article, kind: String, related: [Article] = []) {
+    static func remember(_ a: Article, kind: String, related: [Article] = [], topic: String? = nil) {
         var list = sent().filter { $0.at > Date().addingTimeInterval(-3 * 86_400) }
         func terms(_ a: Article) -> [String] { Array(Breaking.words(Breaking.cleanTitle(a.title))) }
-        list.append(Sent(words: terms(a), at: Date(), kind: kind, others: related.filter { $0.link != a.link }.prefix(8).map(terms)))
+        list.append(Sent(words: terms(a), at: Date(), kind: kind, others: related.filter { $0.link != a.link }.prefix(topic == nil ? 8 : 20).map(terms), topic: topic))
         if let data = try? JSONEncoder().encode(Array(list.suffix(300))) { AppGroup.defaults.set(data, forKey: "alerts.sent") }
     }
 

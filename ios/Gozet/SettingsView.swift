@@ -206,7 +206,7 @@ struct NotificationSettings: View {
                     }
                 }
             }
-            RowGroup {
+            RowGroup(note: s.breaking ? "breaking.categories_note" : nil) {
                 SwitchRow(Text("breaking_alerts"), icon: "bell", on: $model.settings.breaking.animation(.easeOut(duration: 0.2)))
                 if s.breaking {
                     GroupLine()
@@ -225,7 +225,7 @@ struct NotificationSettings: View {
                     PageRow(title: Text("digest_times"), value: s.digestTimes.map(\.clock).joined(separator: " · ")) { model.sheet = .digestTimes }
                 }
             }
-            RowGroup(note: "settings.notifications_footer") { SwitchRow(Text("highlights_title"), icon: "feed", on: $model.settings.highlights) }
+            RowGroup(note: "settings.notifications_footer") { SwitchRow(Text("highlights_title"), detail: "highlights.detail", icon: "feed", on: $model.settings.highlights) }
         }
         .task {
             let s = await UNUserNotificationCenter.current().notificationSettings()

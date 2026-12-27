@@ -42,7 +42,8 @@
 "alert.highlight" = "Öne çıkan";
 "apple_continue" = "Apple ile devam et";
 "apple_first_signin" = "Apple hesabınla Gözet’e giriş yaparsın. Henüz hesabın yoksa senin için bir hesap oluşturulur.";
-"categories.footer" = "Sıralamak için sürükle. Spor veya Magazin kapalıyken o haberler Gündem'de, widget'ta ve bildirimlerde de görünmez.";
+"breaking.categories_note" = "Seçtiğin kategorilerin büyük haberleri de gelir, günde en fazla 4.";
+"categories.footer" = "Sıralamak için sürükle. Buradakilerin büyük haberleri bildirim olarak da gelir. Spor veya Magazin kapalıyken o haberler Gündem'de, widget'ta ve bildirimlerde de görünmez.";
 "categories.more" = "Eklenebilecek kategoriler";
 "categories.shown" = "Menüde görünenler";
 "common.add" = "Ekle";
@@ -79,6 +80,7 @@
 "foryou.empty" = "Bana Özel için bir konu ekle";
 "foryou.empty_detail" = "Kişiselleştirme kapalı. Burada yalnızca takip ettiğin konuların haberleri görünür.";
 "foryou.none" = "Takip ettiğin konularda yeni haber yok";
+"highlights.detail" = "Günün en çok yazılan haberleri, spor hariç.";
 "language.both" = "Türkçe ve İngilizce";
 "language.en" = "İngilizce";
 "language.note" = "Gündem, kategoriler, son dakika bildirimleri ve özetler bu dilde gelir. Kendi eklediğin kaynaklar Kaynaklarım'da her zaman görünür.";

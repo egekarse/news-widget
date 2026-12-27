@@ -42,7 +42,8 @@
 "alert.highlight" = "Highlight";
 "apple_continue" = "Continue with Apple";
 "apple_first_signin" = "You’ll sign in with your Apple Account. If you don’t have a Gözet account yet, one will be created for you.";
-"categories.footer" = "Drag to reorder. With Sports or Showbiz off, those stories stay out of Top stories, the widget and alerts too.";
+"breaking.categories_note" = "Big stories from your categories come too, at most 4 a day.";
+"categories.footer" = "Drag to reorder. Big stories from these come as notifications too. With Sports or Showbiz off, those stories stay out of Top stories, the widget and alerts too.";
 "categories.more" = "More categories";
 "categories.shown" = "Shown in the menu";
 "common.add" = "Add";
@@ -79,6 +80,7 @@
 "foryou.empty" = "Add a topic for For you";
 "foryou.empty_detail" = "Personalisation is off, so only stories on topics you follow show up here.";
 "foryou.none" = "No new stories on the topics you follow";
+"highlights.detail" = "The day's most covered stories, sports left out.";
 "language.both" = "Turkish and English";
 "language.en" = "English";
 "language.note" = "Top stories, categories, breaking alerts and summaries come in this language. Outlets you add yourself always show in My sources.";
