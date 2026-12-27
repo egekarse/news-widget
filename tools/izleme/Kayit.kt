@@ -97,9 +97,11 @@ private suspend fun plain(p: Publisher, failure: Throwable, now: Long): List<Art
         repeat(4) {
             val c = url.openConnection() as java.net.HttpURLConnection
             c.connectTimeout = 5_000; c.readTimeout = 10_000
-            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Gozet"); c.setRequestProperty("Accept", "*/*")
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Gozet"); c.setRequestProperty("Accept", "application/rss+xml, application/xml;q=0.9, */*;q=0.5")
+            c.setRequestProperty("Accept-Encoding", "gzip")
             val code = c.responseCode
-            if (code == 200) return@withContext c.inputStream.bufferedReader().use { it.readText() }
+            if (code == 200) return@withContext (if (c.contentEncoding == "gzip") java.util.zip.GZIPInputStream(c.inputStream) else c.inputStream)
+                .bufferedReader().use { it.readText() }
             check(code in 301..308) { "HTTP $code" }
             url = java.net.URL(url, c.getHeaderField("Location"))
         }

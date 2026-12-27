@@ -7,7 +7,9 @@ data=$(mktemp -d)
 url=$(git remote get-url origin)
 auth=(); [ -n "${GITHUB_TOKEN:-}" ] && auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)")
 # A missing branch starts a new store; any other failure stops here, so a bad connection can't wipe the stored days.
-if git "${auth[@]}" ls-remote "$url" "refs/heads/$branch" | grep -q .; then git "${auth[@]}" clone -q --depth 1 -b $branch "$url" "$data"; else git init -q -b $branch "$data"; fi
+# (Run outside the checkout, whose own settings carry the same header.)
+found=0; (cd "$data" && git "${auth[@]}" ls-remote --exit-code "$url" "refs/heads/$branch" >/dev/null) || found=$?
+case $found in 0) (cd "$data" && git "${auth[@]}" clone -q --depth 1 -b $branch "$url" .) ;; 2) git init -q -b $branch "$data" ;; *) echo "Veri dalına ulaşılamadı"; exit 1 ;; esac
 export KURAL_SURUMU=$(git rev-parse --short HEAD) KURAL_UYARISI=""
 [ "$(bash tools/izleme/esas.sh)" = "$(cat tools/izleme/esas.sha256)" ] || KURAL_UYARISI="Uygulamanın bildirim gönderen kodu değişti; Telefon.kt gözden geçirilene kadar bu rapor uygulamadan sapabilir."
 [ "${ESKI:-}" != 1 ] || KURAL_UYARISI="Güncel kod derlenemedi, rapor bir önceki kurallarla yazıldı."
