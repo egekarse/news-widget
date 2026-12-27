@@ -1,5 +1,8 @@
 name: Haber izleme
+# Collects the headlines Gözet reads, for the evening report on missed notifications (docs/HABER-IZLEME.md).
+# Runs by hand or by a push to izleme/** whose message has [topla].
 on:
+  workflow_dispatch:
   push:
     branches: ["izleme/**"]
     paths: [".github/workflows/haber-izleme.yml", "tools/izleme/**"]
@@ -7,15 +10,31 @@ permissions:
   contents: write
 concurrency: { group: haber-izleme }
 jobs:
-  sinif:
-    if: contains(github.event.head_commit.message, '[sinif]')
+  izle:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[topla]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: sinif
+        with:
+          path: izleme-sinif
+          key: izleme-${{ hashFiles('app/src/main/java/**', 'app/src/free/**', 'tools/izleme/**', 'app/build.gradle.kts', 'build.gradle.kts', 'gradle/wrapper/**') }}
       - uses: actions/setup-java@v4
+        if: steps.sinif.outputs.cache-hit != 'true'
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew -q -I tools/izleme/sinif.init.gradle.kts :app:izlemeSinif && du -sh izleme-sinif && ls -la izleme-sinif
-      - uses: actions/upload-artifact@v4
-        with: { name: izleme-sinif, path: izleme-sinif, retention-days: 1 }
+        if: steps.sinif.outputs.cache-hit != 'true'
+      - name: Uygulamanın kurallarını derle
+        if: steps.sinif.outputs.cache-hit != 'true'
+        run: bash tools/izleme/derle.sh
+      - name: Topla
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: bash tools/izleme/calistir.sh
+      - name: Sınıfları dala koy (yalnız geliştirme)
+        if: contains(github.event.head_commit.message, '[sinif]')
+        run: |
+          mkdir /tmp/s && cp -r izleme-sinif /tmp/s/ && cd /tmp/s && git init -q -b izleme-sinif && git add -A
+          git -c user.name="Gozet CI" -c user.email="ci@users.noreply.github.com" commit -qm "Classes for local work"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" izleme-sinif
