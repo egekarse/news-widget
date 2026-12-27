@@ -30,11 +30,13 @@ final class FeedPlaces: ObservableObject {
     }
 }
 
-/// Menu, logo, order and notifications, low on their line.
+/// Menu, logo, order and notifications, low on their line. Over a moved list the logo is the G with the section's name beside it, so
+/// that it is always known where one is (Ege, Dec 27); at the start of the list the name stands under the line.
 private struct FeedBar: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var places: FeedPlaces
     @Environment(\.accessibilityReduceMotion) private var still
+    private var moved: Bool { places.moved.contains(model.section) }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -47,13 +49,23 @@ private struct FeedBar: View {
             .tourTarget(.menu)
             .padding(.leading, 2.5)
             Button { model.topTaps += 1 } label: {
-                Logo(letters: !places.moved.contains(model.section)).offset(y: -1).touch(0, 10)
-                    .animation(still ? nil : .easeOut(duration: 0.22), value: places.moved.contains(model.section))
+                HStack(spacing: 10) {
+                    Logo(letters: !moved).offset(y: -1)
+                    if moved {
+                        // A long name ends before the drawings; very large text stops growing here, as in the bars.
+                        Text(Topic.name(model.section)).typo(17, 22, .semibold).foregroundStyle(Color("Ink")).lineLimit(1)
+                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                            .transition(.opacity)
+                    }
+                }
+                .touch(0, 10)
+                .animation(still ? nil : .easeOut(duration: 0.22), value: moved)
             }
                 .buttonStyle(.plain)
                 .padding(.leading, -0.5)
                 .accessibilityHint(Text("menu.top"))
-            Spacer(minLength: 0)
+                .accessibilityIdentifier("logo")
+            Spacer(minLength: 8)
             SortMenu(tone: Color("Ink"), size: 24)
             bell
         }

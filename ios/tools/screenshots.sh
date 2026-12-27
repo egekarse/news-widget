@@ -121,6 +121,10 @@ ikinci() {
   launch "${TR[@]}" "${D[@]}" -find tema; shot "ikinci-arama-$1" 7
   if [ "$1" = acik ]; then
     # Today's stories: the subjects stay on themselves and the rows find their pictures.
+    launch "${TR[@]}" "${D[@]}" -topic s:aviation -scroll; shot "ikinci-kaymis-uzun" 11
+    xcrun simctl ui "$SIM" content_size accessibility-extra-large
+    launch "${TR[@]}" "${D[@]}" -topic s:aviation -scroll; shot "ikinci-kaymis-buyukyazi" 11
+    xcrun simctl ui "$SIM" content_size large
     for p in oyun:s:gaming havacilik:s:aviation girisim:s:startups; do
       launch "${TR[@]}" -demo -topic "${p#*:}"; shot "ikinci-${p%%:*}" 25
       launch "${TR[@]}" -demo -topic "${p#*:}" -scroll; shot "ikinci-${p%%:*}2" 28

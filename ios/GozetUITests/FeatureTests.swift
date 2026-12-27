@@ -792,12 +792,13 @@ final class FeatureTests: XCTestCase {
     /// The logo gives its letters away over a moved list, a story's list is where it was on the way back, and the logo takes it up.
     func testLogoShrinksAndTheListKeepsItsPlace() {
         let app = launch("-store")
-        let logo = app.buttons["Gözet"].firstMatch
+        let logo = app.buttons["logo"].firstMatch
         _ = visible("story", app, "feed")
-        XCTAssertGreaterThan(logo.frame.width, 70)
+        XCTAssertEqual(logo.label, "Gözet")
         app.swipeUp()
         sleep(1)
-        XCTAssertLessThan(logo.frame.width, 40)
+        // The G with the section's name.
+        XCTAssertTrue(logo.label.contains("Top stories"), logo.label)
         shot("akis-kaymis")
         let story = visible("story", app, "moved-feed"), name = story.label, y = story.frame.minY
         story.tap()
@@ -808,7 +809,7 @@ final class FeatureTests: XCTestCase {
         let again = label(app.buttons, "==", name)
         need(again, app, "same-story")
         XCTAssertEqual(again.frame.minY, y, accuracy: 2)
-        XCTAssertLessThan(logo.frame.width, 40)
+        XCTAssertTrue(logo.label.contains("Top stories"), logo.label)
         // Another tab and back.
         app.buttons["tab-save"].firstMatch.tap()
         app.buttons["tab-feed"].firstMatch.tap()
@@ -816,7 +817,7 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(again.frame.minY, y, accuracy: 2)
         logo.tap()
         sleep(1)
-        XCTAssertGreaterThan(logo.frame.width, 70)
+        XCTAssertEqual(logo.label, "Gözet")
         XCTAssertTrue(app.staticTexts["section-name"].firstMatch.isHittable)
     }
 

@@ -3,10 +3,13 @@ import Foundation
 /// One outlet on its own: finding its feed, and its stories when the feed is slow, shut or short.
 extension Feeds {
     /// Sites whose feed isn't announced on their front page or that turn an app away there, with the outlet's own address.
-    /// VG247's feeds stopped in June 2026 while the site goes on, so it comes from Google News.
+    /// VG247's feeds stopped in June 2026 while the site goes on, so it comes from Google News. The other two are where the shared
+    /// check of Dec 27 found them (davranis.md, 26a).
     static let known: [String: Publisher] = {
         var all: [String: Publisher] = [
             "vg247.com": Publisher(name: "VG247", url: siteSearch("vg247.com", .usa, window: "14d")),
+            "polygon.com": Publisher(name: "Polygon", url: "https://www.polygon.com/feed/"),
+            "digitalfoundry.net": Publisher(name: "Digital Foundry", url: "https://www.digitalfoundry.net/feed"),
         ]
         for p in ENGLISH_FEEDS.keys.sorted().flatMap({ ENGLISH_FEEDS[$0] ?? [] }) + Region.allCases.flatMap({ PUBLISHERS[$0] ?? [] }) + TRADE_FEEDS.keys.sorted().flatMap({ TRADE_FEEDS[$0] ?? [] }) {
             var host = outletHost(p.url)
