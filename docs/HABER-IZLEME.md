@@ -2,7 +2,7 @@
 
 Amaç: Gözet'in bildirimle vermesi gerekirken kaçırdığı haberi (örnek: 27 Aralık Antalya seli) aynı gün fark etmek, nedenini söylemek ve kuralı eski günlerde deneyerek düzeltmek.
 
-Durum (27 Aralık 2026): `izleme/haber-takibi` dalında hazır. Zamanlama ancak iş akışı ana dala girince çalışır; bu Ege'nin onayını bekliyor.
+Durum: 27 Aralık 2026'da Ege'nin onayıyla ana dala alındı, zamanlama açık.
 
 ## Nasıl çalışır
 
