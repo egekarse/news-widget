@@ -545,6 +545,20 @@ class MainActivity : ComponentActivity() {
             }
         }
         // Asks the home screen to add the widget (also used by tests).
+        // Screenshots only: one widget setting for every widget, as "show_thumbs=false" or "text_size=LARGE".
+        if (BuildConfig.DEBUG) intent?.getStringExtra("widget_option")?.let { opt ->
+            lifecycleScope.launch {
+                val (k, v) = opt.split('=', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+                val manager = androidx.glance.appwidget.GlanceAppWidgetManager(this@MainActivity)
+                manager.getGlanceIds(NewsWidget::class.java).forEach { id ->
+                    androidx.glance.appwidget.state.updateAppWidgetState(this@MainActivity, id) { prefs ->
+                        if (v == "true" || v == "false") prefs[androidx.datastore.preferences.core.booleanPreferencesKey(k)] = v == "true"
+                        else prefs[androidx.datastore.preferences.core.stringPreferencesKey(k)] = v
+                    }
+                    NewsWidget().update(this@MainActivity, id)
+                }
+            }
+        }
         if (intent?.getBooleanExtra("pin_widget", false) == true) {
             runCatching {
                 android.appwidget.AppWidgetManager.getInstance(this)

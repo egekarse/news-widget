@@ -99,7 +99,15 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
     tap_text "add to home screen|ana ekrana ekle|add|ekle" || { adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml > "shots/widget-ui-$m.xml"; }
     sleep 4
     adb shell input keyevent 3; sleep 45; shot "widget-$m"
+    if [ $m = acik ]; then
+      wopt() { timeout 60 adb shell am start -W -n $PKG/.MainActivity --es widget_option "$1" >/dev/null; sleep 6; adb shell input keyevent 3; sleep 4; shot "widget-$2"; }
+      wopt show_thumbs=false gorselsiz; wopt show_thumbs=true gorselli
+      wopt text_size=LARGE buyukyazi; wopt text_size=NORMAL normal
+      wopt theme=PAPER kagit; wopt theme=SYSTEM sistem
+      adb shell settings put system font_scale 1.3; sleep 4; adb shell input keyevent 3; sleep 6; shot widget-buyuk-sistem; adb shell settings put system font_scale 1.0; sleep 3
+    fi
   done
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION|Error inflating|RemoteViews" | head -60 > shots/widget-crash.txt
   ls -la shots; exit 0
 fi
 if git log -1 --pretty=%B | grep -q '\[notices\]'; then   # the one notification format, with and without "Gözet" in the small line

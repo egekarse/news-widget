@@ -46,6 +46,7 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
@@ -59,6 +60,8 @@ import androidx.glance.color.ColorProvider as DayNight
 
 class NewsWidget : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
+    // The list layout shows only the stories that fit whole, so it needs the widget's real size.
+    override val sizeMode = androidx.glance.appwidget.SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
@@ -69,6 +72,8 @@ class NewsWidget : GlanceAppWidget() {
 private class Palette(
     val bg: ColorProvider, val text: ColorProvider, val sub: ColorProvider,
     val accent: ColorProvider, val card: ColorProvider,
+    /** The hairline between stories. */
+    val line: ColorProvider,
     /** Wordmark that reads on this background. widget_brand follows the phone's light or dark mode. */
     val brand: Int = R.drawable.widget_brand,
 )
@@ -80,12 +85,13 @@ private fun palette(theme: WidgetTheme, opacity: Int): Palette {
     val a = opacity / 100f
     val ca = if (opacity >= 100) 1f else a.coerceAtLeast(0.35f)
     fun pal(bg: Long, text: Long, sub: Long, accent: Long, card: Long, light: Boolean) =
-        Palette(fixed(bg, a), fixed(text), fixed(sub), fixed(accent), fixed(card, ca),
+        Palette(fixed(bg, a), fixed(text), fixed(sub), fixed(accent), fixed(card, ca), fixed(text, if (light) .13f else .2f),
             if (light) R.drawable.kesit_wordmark_light else R.drawable.kesit_wordmark_dark)
     return when (theme) {
         WidgetTheme.SYSTEM -> Palette(
             dn(0xFFFFFFFF, 0xFF111317, a), dn(0xFF111317, 0xFFF4F1EA), dn(0xFF56514B, 0xFFCAC4BD),
             dn(0xFFA23015, 0xFFFF997B), dn(0xFFF4F1EA, 0xFF23262B, ca),
+            DayNight(Color(0xFF111317).copy(alpha = .13f), Color(0xFFF4F1EA).copy(alpha = .2f)),
         )
         WidgetTheme.LIGHT -> pal(0xFFFFFFFF, 0xFF111317, 0xFF56514B, 0xFFA23015, 0xFFF4F1EA, true)
         WidgetTheme.DARK -> pal(0xFF111317, 0xFFF4F1EA, 0xFFCAC4BD, 0xFFFF997B, 0xFF23262B, false)
@@ -135,35 +141,64 @@ private fun WidgetContent(appWidgetId: Int) {
             .padding(start = 4.dp, end = 4.dp, top = if (s.showHeader) 6.dp else 10.dp, bottom = 4.dp)
     ) {
         if (s.showHeader) {
-            // Update time on the left, the wordmark in the middle, buttons on the right. Both sides take
-            // the same width, so the wordmark stays centred.
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // As on the iPhone (Ege, Dec 27): the time on the left, a small wordmark in the middle, refresh on the right.
+            // Android 12 and later reach the widget's settings by holding it; older phones keep a settings button.
+            Row(GlanceModifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
                 val refreshing = prefs[Keys.refreshing]?.let { System.currentTimeMillis() - it in 0..120_000L } == true
                 val status = when {
                     refreshing -> context.getString(R.string.widget_refreshing)
                     updated == null -> context.getString(R.string.loading)
-                    else -> context.getString(R.string.updated_at, DateFormat.getTimeFormat(context).format(Date(updated))) +
+                    else -> DateFormat.getTimeFormat(context).format(Date(updated)) +
                         if (error != null) " · " + context.getString(R.string.offline) else ""
                 }
-                Box(GlanceModifier.defaultWeight().padding(start = 10.dp).clickable(openApp), contentAlignment = Alignment.CenterStart) {
-                    Text(status, maxLines = 1, style = TextStyle(color = p.sub, fontSize = sz(11f)))
+                Box(GlanceModifier.defaultWeight().padding(start = 12.dp).clickable(openApp), contentAlignment = Alignment.CenterStart) {
+                    Text(status, maxLines = 1, style = TextStyle(color = p.sub, fontSize = sz(11.5f), fontWeight = FontWeight.Medium))
                 }
                 Image(
                     provider = ImageProvider(p.brand),
                     contentDescription = context.getString(R.string.app_name),
-                    modifier = GlanceModifier.size(78.dp, 24.dp).clickable(openApp),
+                    modifier = GlanceModifier.size(64.dp, 20.dp).clickable(openApp),
                 )
                 Row(
-                    GlanceModifier.defaultWeight(),
+                    GlanceModifier.defaultWeight().padding(end = 2.dp),
                     horizontalAlignment = Alignment.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (Build.VERSION.SDK_INT < 31) IconButton(R.drawable.ic_settings, context.getString(R.string.settings), p.sub, actionStartActivity(settingsIntent))
                     IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>())
-                    IconButton(R.drawable.ic_settings, context.getString(R.string.settings), p.sub, actionStartActivity(settingsIntent))
                 }
             }
         }
-        LazyColumn(GlanceModifier.fillMaxSize().padding(start = 10.dp, end = 10.dp)) {
+        if (s.layout == WidgetLayout.LIST) {
+            // Only the stories that fit whole, with a hairline between them (no story cut in half at the bottom).
+            val size = androidx.glance.LocalSize.current
+            val k = s.textSize.scale * context.resources.configuration.fontScale
+            val room = size.height.value - (if (s.showHeader) 42f else 14f) - 4f
+            val story = maxOf(if (s.showThumbs) 52f else 0f, 54f * k) + 17f
+            val header = 26f * k
+            var used = 0f
+            val shown = buildList {
+                for (line in lines) {
+                    val h = when (line) { is Item -> story; is Header -> header; is Note -> 30f * k }
+                    if (used + h > room && isNotEmpty()) break
+                    used += h; add(line)
+                }
+            }.dropLastWhile { it is Header }.take(10)   // Glance takes at most ten children in a column
+            Column(GlanceModifier.fillMaxSize().padding(start = 12.dp, end = 12.dp)) {
+                shown.forEachIndexed { i, line ->
+                    when (line) {
+                        is Header -> Text(line.text, modifier = GlanceModifier.padding(top = 8.dp, bottom = 2.dp),
+                            style = TextStyle(color = p.accent, fontSize = sz(11f), fontWeight = FontWeight.Bold))
+                        is Note -> Text(line.text, modifier = GlanceModifier.padding(vertical = 6.dp),
+                            style = TextStyle(color = p.sub, fontSize = sz(13f)))
+                        is Item -> Column(GlanceModifier.fillMaxWidth()) {
+                            ListStory(line.a, s, p, ::sz)
+                            if (shown.getOrNull(i + 1) is Item) Box(GlanceModifier.fillMaxWidth().height(1.dp).background(p.line)) {}
+                        }
+                    }
+                }
+            }
+        } else LazyColumn(GlanceModifier.fillMaxSize().padding(start = 10.dp, end = 10.dp)) {
             items(lines) { line ->
                 when (line) {
                     is Header -> Text(
@@ -183,17 +218,38 @@ private fun WidgetContent(appWidgetId: Int) {
     }
 }
 
+/** One story of the list layout, as on the iPhone: the title in medium weight, the outlet under it, the picture right. */
 @Composable
-private fun Thumb(a: Article, p: Palette, size: Dp) {
+private fun ListStory(a: Article, s: WidgetSettings, p: Palette, sz: (Float) -> TextUnit) {
+    val open = actionStartActivity(OpenArticle.intent(LocalContext.current, a))
+    val meta = listOfNotNull(
+        a.source.takeIf { s.showSource && it.isNotBlank() },
+        timeAgo(a.time).takeIf { s.showTime && it.isNotBlank() },
+    ).joinToString(" · ")
+    Row(GlanceModifier.fillMaxWidth().padding(vertical = 8.dp).clickable(open), verticalAlignment = Alignment.CenterVertically) {
+        Column(GlanceModifier.defaultWeight()) {
+            Text(a.title, maxLines = 2, style = TextStyle(color = p.text, fontSize = sz(14f), fontWeight = FontWeight.Medium))
+            if (meta.isNotEmpty()) Text(meta, maxLines = 1, modifier = GlanceModifier.padding(top = 2.dp),
+                style = TextStyle(color = p.sub, fontSize = sz(11.5f)))
+        }
+        if (s.showThumbs) {
+            Spacer(GlanceModifier.width(12.dp))
+            Thumb(a, p, 52.dp, 8.dp)
+        }
+    }
+}
+
+@Composable
+private fun Thumb(a: Article, p: Palette, size: Dp, corner: Dp = 10.dp) {
     val context = LocalContext.current
     val bmp = Thumbs.load(context, a)
     if (bmp != null) {
         Image(
             provider = ImageProvider(bmp), contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = GlanceModifier.size(size).cornerRadius(10.dp),
+            modifier = GlanceModifier.size(size).cornerRadius(corner),
         )
     } else {
-        Box(GlanceModifier.size(size).background(p.card).cornerRadius(10.dp), contentAlignment = Alignment.Center) {
+        Box(GlanceModifier.size(size).background(p.card).cornerRadius(corner), contentAlignment = Alignment.Center) {
             Text(
                 a.source.take(1).uppercase().ifBlank { "•" },
                 style = TextStyle(color = p.accent, fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold),
