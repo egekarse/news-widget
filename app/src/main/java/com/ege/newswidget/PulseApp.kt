@@ -6,7 +6,9 @@ import com.google.firebase.appcheck.FirebaseAppCheck
 
 /** The manifest disables eager Firebase provider. Initialise once,
  * after the local notice and terms gate, also on a worker-only process start. */
-class PulseApp : Application() {
+class PulseApp : Application(), coil.ImageLoaderFactory {
+    override fun newImageLoader(): coil.ImageLoader = Pictures.loader(this)
+
     companion object { const val AI_APP = "gozet-ai" }
 
     private var started = false
