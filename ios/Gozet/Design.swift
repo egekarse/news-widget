@@ -259,9 +259,6 @@ enum Pictures {
     /// One download for everyone who asks. It goes on when its row leaves the screen: the picture is there on the way back.
     static func load(_ url: String, _ pixels: Int, _ priority: TaskPriority = .userInitiated) async -> UIImage? {
         if let done = ready(url, pixels) { return done }
-        #if DEBUG
-        if old { return await oldLoad(url, pixels) }
-        #endif
         let k = key(url, pixels)
         let task = lock.withLock {
             if let t = running[k] { return t }
@@ -276,23 +273,6 @@ enum Pictures {
         }
         return await task.value
     }
-
-    #if DEBUG
-    /// TEMPORARY: the way it was, to measure against.
-    static let old = ProcessInfo.processInfo.arguments.contains("-oldpictures")
-    private static let oldSession: URLSession = {
-        let c = URLSessionConfiguration.default
-        c.timeoutIntervalForRequest = 15
-        c.urlCache = URLCache(memoryCapacity: 4 << 20, diskCapacity: 150 << 20)
-        return URLSession(configuration: c)
-    }()
-    private static func oldLoad(_ url: String, _ pixels: Int) async -> UIImage? {
-        guard let u = URL(string: url), let (data, r) = try? await oldSession.data(from: u), (r as? HTTPURLResponse)?.statusCode ?? 200 < 400 else { return nil }
-        let image = await Task.detached(priority: .userInitiated) { shrink(data, pixels) }.value
-        if let image { cache.setObject(image, forKey: key(url, pixels), cost: Int(image.size.width * image.size.height * image.scale * image.scale * 4)) }
-        return image
-    }
-    #endif
 
     private static func fetch(_ url: String, _ pixels: Int) async -> UIImage? {
         guard let u = URL(string: url) else { return nil }
@@ -310,7 +290,7 @@ enum Pictures {
     /// The first pictures of a list the reader is likely to open next, only where megabytes don't cost and not in Low Data Mode.
     static func ahead(_ list: [(url: String, pixels: Int)]) {
         #if DEBUG
-        if StoreDemo.on || old { return }
+        if StoreDemo.on { return }
         #endif
         let path = network.currentPath
         guard path.status == .satisfied, !path.isExpensive, !path.isConstrained else { return }
@@ -324,21 +304,6 @@ enum Pictures {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map { UIImage(cgImage: $0) }
     }
 }
-
-#if DEBUG
-/// How long each picture on the screen kept its place empty (testPicturesOnTheWayBack).
-enum PictureLog {
-    private static let file: URL? = ProcessInfo.processInfo.arguments.firstIndex(of: "-picturelog").map { URL(fileURLWithPath: ProcessInfo.processInfo.arguments[$0 + 1]) }
-    private static let lock = NSLock()
-    static func add(_ what: String, _ seconds: Double, _ pixels: Int) {
-        guard let file else { return }
-        let line = Data("\(Int(Date().timeIntervalSince1970 * 1000)) \(what) \(Int(seconds * 1000)) \(pixels)\n".utf8)
-        lock.withLock {
-            if let h = try? FileHandle(forWritingTo: file) { h.seekToEndOfFile(); h.write(line); try? h.close() } else { try? line.write(to: file) }
-        }
-    }
-}
-#endif
 
 /// A picture from the web that fills its place. A failed one is tried a few more times (a phone just back online).
 struct WebPicture: View {
@@ -359,10 +324,6 @@ struct WebPicture: View {
             .clipped()
             .accessibilityHidden(true)
             .task(id: url) {
-                #if DEBUG
-                let began = CACurrentMediaTime(), there = image != nil
-                defer { PictureLog.add(there ? "there" : image == nil ? "left" : "came", CACurrentMediaTime() - began, pixels) }
-                #endif
                 image = Pictures.ready(url, pixels)
                 for wait in [0, 2, 4, 8] where image == nil {
                     try? await Task.sleep(for: .seconds(wait))

@@ -268,9 +268,6 @@ final class AppModel: ObservableObject {
     /// The sections one swipe away: the pages themselves start only when they come into sight, so a new section stood empty first and
     /// its pictures came last (measured, Dec 27). Their lists and first pictures are fetched while the open section is read.
     func prepare(around topic: String) async {
-        #if DEBUG
-        if Pictures.old { return }
-        #endif
         await load(topic)
         aheadPictures(topic, 4..<14)
         let all = screens
