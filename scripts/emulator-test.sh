@@ -125,12 +125,14 @@ open_page() {
   if tap_text "$1"; then sleep 3; shot "$2"; adb shell input keyevent 4; sleep 2
   else echo "Settings row missing: $1"; exit 1; fi
 }
-open_page "Categories" 06-settings-categories
-open_page "Outlets" 07-settings-outlets
+# The short main page of Dec 27: eight rows; words open from Categories and words, text size sits in Look and reading.
+open_page "Categories and words" 06-settings-categories
+open_page "Sources and language" 07-settings-outlets
 open_page "Notifications" 07c-settings-notifications
-open_page "Followed words" 07c-settings-followed
-open_page "Theme" 06a-appearance
-open_page "Text size" 06b-text-size
+open_page "Look and reading" 06a-appearance
+if tap_text "Categories and words"; then sleep 3; tap_text "Followed words" || { echo "Settings row missing: Followed words"; exit 1; }
+  sleep 3; shot 07c-settings-followed; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
+else echo "Settings row missing: Categories and words"; exit 1; fi
 # The account block now sits at the top of Settings.
 tap_text "^Sign in" || exit 1
 sleep 3; shot 07d-settings-account
