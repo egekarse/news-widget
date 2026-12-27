@@ -13,6 +13,23 @@ enum Promo {
     /// What is left behind a dropped logo: a Turkish ending with nothing before it.
     private static let cut = Rx(#"^['’‘]\s?(?:[yns]?[ıiuüaeoö]|[dt][ae]n?|n[ıiuü]n|[ıiuü]n|yl[ae]|l[ae])\s"#)
 
+    private static let house = Rx(
+        #"google\.com|news\.google|twitter|x\.com|facebook|instagram|whatsapp|t\.me|linkedin|/yazar|/author|"# +
+        #"//(bit\.ly|t\.co|goo\.gl|tinyurl\.com|ow\.ly|buff\.ly|lnkd\.in|rebrand\.ly|cutt\.ly|shorturl\.at)/|"# +
+        #"apps\.apple\.com|play\.google\.com|appgallery|/abone|abonelik|/uyelik|uyelik\.|subscribe|/subscription|/premium"#, ignoreCase: true)
+
+    /// Where an outlet's own banner leads: a short link, any site's home page, a subscription or app page, a social profile
+    /// (Sözcü's box between the paragraphs, Dec 27). A story's own photos aren't links to such places.
+    static func houseLink(_ href: String) -> Bool {
+        if href.isEmpty { return false }
+        if house.matches(href) { return true }
+        guard let u = URLComponents(string: href), u.host != nil else { return false }
+        return (u.path.isEmpty || u.path == "/") && (u.query ?? "").isEmpty
+    }
+
+    /// Boxes that hold an outlet's own promotions between the paragraphs, by their usual names.
+    static let box = Rx(#"inline-content-block|post-inline|house-?ad|\bpromo|\bcta\b|kaynak-?olarak-?ekle"#, ignoreCase: true)
+
     /// "Bu haberi, T24 abonelerinin de sağladığı katkıyla okuyorsunuz." Printed in capitals, so looked for in small letters.
     private static let subscribers = Rx(#"abone\p{L}*\s(?:\p{L}+\s){0,3}katkı\p{L}*\s(?:\p{L}+\s)?oku|abone ol(?:un|unuz)?[,.!]?\s(?:bağımsız|özgür)\s(?:\p{L}+\s)?gazetecili"#)
 

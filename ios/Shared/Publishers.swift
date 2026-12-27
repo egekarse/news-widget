@@ -212,7 +212,6 @@ let TRADE_FEEDS: [String: [Publisher]] = [
         Publisher(name: "AirlineHaber", url: "https://www.airlinehaber.com/feed/"),
         Publisher(name: "HavaSosyalMedya", url: "https://havasosyalmedya.com/feed/"),
         Publisher(name: "Evrim Ağacı", url: "https://evrimagaci.org/kategori/astronomi-205/rss.xml"),
-        Publisher(name: "Tolga Özbek", url: "https://tolgaozbek.com/feed/"),
     ],
     "s:travel": [
         Publisher(name: "Turizm Ajansı", url: "https://www.turizmajansi.com/rss"),
@@ -224,7 +223,6 @@ let TRADE_FEEDS: [String: [Publisher]] = [
     ],
     "s:startups": [
         Publisher(name: "egirişim", url: "https://egirisim.com/feed/"),
-        Publisher(name: "Webrazzi", url: "https://webrazzi.com/feed/"),
         Publisher(name: "Girişim Haber", url: "https://www.girisimhaber.com/syndication.axd"),
         Publisher(name: "Swipeline", url: "https://news.google.com/rss/search?q=site%3Aswipeline.co+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
         Publisher(name: "FounderN", url: "https://foundern.com/feed/"),
@@ -262,9 +260,9 @@ let TRADE_FEEDS: [String: [Publisher]] = [
         Publisher(name: "Pazarlama Türkiye", url: "https://pazarlamaturkiye.com/feed/"),
         Publisher(name: "Pazarlamasyon", url: "https://news.google.com/rss/search?q=site%3Apazarlamasyon.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
         Publisher(name: "BrandMap", url: "https://www.brandmap.com.tr/blog-feed.xml"),
-        Publisher(name: "Digital Age", url: "https://digitalage.com.tr/feed/"),
         Publisher(name: "The Brand Age", url: "https://news.google.com/rss/search?q=site%3Athebrandage.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
         Publisher(name: "Perakende.org", url: "https://news.google.com/rss/search?q=site%3Aperakende.org+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
+        Publisher(name: "Bigumigu", url: "https://bigumigu.com/feed/"),
     ],
     "NATION": [
         Publisher(name: "Medyascope", url: "https://medyascope.tv/feed/"),
@@ -441,7 +439,6 @@ let TRADE_FEEDS: [String: [Publisher]] = [
         Publisher(name: "Espor Gazetesi", url: "https://www.esporgazetesi.com/feed/"),
         Publisher(name: "FRPNET", url: "https://frpnet.net/feed"),
         Publisher(name: "Webtekno", url: "https://news.google.com/rss/search?q=site%3Awebtekno.com+intitle%3Aoyun+when%3A14d&hl=tr&gl=TR&ceid=TR:tr"),
-        Publisher(name: "Bigumigu", url: "https://bigumigu.com/feed/"),
     ],
 ]
 
@@ -502,6 +499,7 @@ let ENGLISH_FEEDS: [String: [Publisher]] = [
         Publisher(name: "Business Insider", url: "https://feeds.businessinsider.com/custom/all"),
         Publisher(name: "Fast Company", url: "https://www.fastcompany.com/latest/rss"),
         Publisher(name: "Fortune", url: "https://fortune.com/feed/"),
+        Publisher(name: "Entrepreneur", url: "https://www.entrepreneur.com/latest.rss"),
     ],
     "HEALTH": [
         Publisher(name: "BBC Health", url: "https://feeds.bbci.co.uk/news/health/rss.xml"),
@@ -534,7 +532,6 @@ let ENGLISH_FEEDS: [String: [Publisher]] = [
         Publisher(name: "Sifted", url: "https://sifted.eu/feed"),
         Publisher(name: "Crunchbase News", url: "https://news.crunchbase.com/feed/"),
         Publisher(name: "EU-Startups", url: "https://www.eu-startups.com/feed/"),
-        Publisher(name: "Entrepreneur", url: "https://www.entrepreneur.com/latest.rss"),
     ],
     "s:defense": [
         Publisher(name: "Defense News", url: "https://www.defensenews.com/arc/outboundfeeds/rss/"),
@@ -740,7 +737,6 @@ let OLDER_PAGES: [String: String] = [
     "https://www.bagimsizhavacilar.com/feed/": "paged",
     "https://www.airlinehaber.com/feed/": "paged",
     "https://havasosyalmedya.com/feed/": "paged",
-    "https://tolgaozbek.com/feed/": "paged",
     "https://www.aerotime.aero/feed": "paged",
     "https://airlinegeeks.com/feed/": "paged",
     "https://www.nasaspaceflight.com/feed/": "paged",
@@ -759,6 +755,7 @@ let OLDER_PAGES: [String: String] = [
     "https://www.defenceturk.net/feed": "paged",
     "https://www.savunmasanayist.com/feed/": "paged",
     "https://www.savunmatr.com/feed/": "paged",
+    "https://tolgaozbek.com/feed/": "paged",
     "https://defensehere.com/tr/feed/": "paged",
     "https://breakingdefense.com/feed/": "paged",
     "https://www.navalnews.com/feed/": "paged",
@@ -777,6 +774,7 @@ let OLDER_PAGES: [String: String] = [
     "https://www.marketingturkiye.com.tr/feed/": "paged",
     "https://www.campaigntr.com/feed/": "paged",
     "https://pazarlamaturkiye.com/feed/": "paged",
+    "https://bigumigu.com/feed/": "paged",
     "https://martech.org/feed/": "paged",
     "https://digiday.com/feed/": "paged",
     "https://medyascope.tv/feed/": "paged",
@@ -832,7 +830,26 @@ let OLDER_PAGES: [String: String] = [
     "https://www.thisiscolossal.com/feed/": "paged",
     "https://www.esporgazetesi.com/feed/": "paged",
     "https://frpnet.net/feed": "paged",
-    "https://bigumigu.com/feed/": "paged",
     "https://kotaku.com/rss": "paged",
     "https://www.destructoid.com/feed/": "paged",
+]
+
+/// What a section's stories are about, where an outlet writes about more than that (TopicFilter).
+let TOPIC_RULES: [String: TopicRule] = [
+    "s:cars": TopicRule(words: "otomobil|araba|araç|motor|elektrikli otomobil|suv|sedan|car\\b|cars\\b|vehicle|\\bev\\b|\\bevs\\b|suv|truck|pickup|sedan|hatchback|crossover|tesla|rivian|lucid|hyundai|kia|toyota|ford|gm\\b|chevrolet|bmw|mercedes|audi|volkswagen|vw\\b|porsche|byd|nissan|honda|polestar|volvo|range|mile|charging|drive|driving", mixed: ["Electrek"], side: [],
+        other: "", search: false),
+    "s:crypto": TopicRule(words: "kripto|bitcoin|btc|ethereum|eth\\b|coin|token|blockchain|defi|nft|stablecoin|binance|solana|xrp|wallet|cüzdan|crypto|dao\\b|staking|exchange|exploit|bridge|on-chain|onchain|layer 2|l2\\b|airdrop|etf", mixed: ["The Defiant"], side: [],
+        other: "", search: false),
+    "s:culture": TopicRule(words: "sanat|kültür|sergi|müze|kitap|roman|yazar|şiir|tiyatro|sinema|film|festival|konser|müzik|opera|bale|edebiyat|art\\b|arts|artist|culture|exhibition|museum|book|novel|author|poet|poetry|theater|theatre|film|movie|music|album|song|singer|dance|opera|orchestra|jazz|gospel|bluegrass|painting|sculpture|gallery|literature|comedy|play\\b|broadway|craft", mixed: ["NPR Arts"], side: [],
+        other: "", search: false),
+    "s:energy": TopicRule(words: "enerji|elektrik|doğalgaz|doğal gaz|petrol|akaryakıt|güneş|rüzgar|nükleer|yenilenebilir|santral|hidrojen|batarya|şebeke|kömür|energy|power|electric grid|grid|oil|gas|solar|wind|nuclear|renewable|battery|batteries|storage|hydrogen|coal|lng|opec|utility|utilities|heat pump|geothermal|offshore wind|charging network", mixed: ["CleanTechnica", "Electrek"], side: [],
+        other: "", search: false),
+    "s:gaming": TopicRule(words: "oyun(?!cu)|game|gaming|gamer|playstation|ps5|ps4|xbox|nintendo|switch 2|steam|konsol|console|espor|e-spor|esports|turnuva|valorant|league of legends|\\blol\\b|cs2|counter-strike|fortnite|minecraft|roblox|gta|pokémon|pokemon|zelda|mario|dlc|yama|patch|early access|erken erişim|rpg|mmo|fps|ubisoft|activision|blizzard|riot|epic games|bethesda|capcom|sega|square enix|bandai|fromsoftware|indie|remaster|remake|speedrun|twitch|tarkov|metroid|final fantasy|resident evil|elden ring|call of duty|battlefield|assassin|witcher|cyberpunk|baldur|diablo|overwatch|starfield|halo|sims|fifa|ea sports|pc oyun|mobil oyun", mixed: [], side: ["FRPNET", "IGN", "Polygon", "Kotaku"],
+        other: "film|movie|dizi|series|show\\b|tv\\b|season|sezon|episode|bölüm|hbo|netflix|disney\\+|apple tv|prime video|paramount|marvel|avengers|dc |batman|superman|harry potter|star wars|box office|gişe|oyuncu kadrosu|cast\\b|director|yönetmen|anime|manga|comic|çizgi roman|bilimkurgu filmleri|deal|deals|save \\d+%|% off|gift card|ecard|e-gift|subscription|abonelik|kindle|laptop|ekran kartı|graphics card|gpu|monitor", search: true),
+    "s:logistics": TopicRule(words: "lojistik|kargo|taşıma|taşımacılık|nakliye|liman|tedarik|depo|antrepo|konteyner|navlun|gemi|denizcilik|tır|kamyon|demiryolu|yük|filo|ihracat|ithalat|gümrük|e-ticaret|kurye|dağıtım|havayolu kargo|logistics|freight|shipping|supply chain|port|warehouse|container|cargo|truck|rail|delivery|fleet", mixed: ["Taşıma Dünyası"], side: [],
+        other: "", search: false),
+    "s:marketing": TopicRule(words: "pazarlama|reklam|marka|kampanya|ajans|tüketici|müşteri|sosyal medya|influencer|içerik|iletişim|halkla ilişkiler|medya planlama|satış|perakende|e-ticaret|sponsor|lansman|slogan|ödül|effie|kristal elma|cannes lions|marketing|advertis|\\bads?\\b|brand|campaign|agency|consumer|commercial|cmo|retail|social media|creator|seo|sem\\b", mixed: ["Marketing Türkiye", "Campaign Türkiye"], side: ["Adweek"],
+        other: "cable news ratings|tvnewser|#asknewser|ratings:", search: false),
+    "s:startups": TopicRule(words: "girişim|startup|start-up|yatırım turu|yatırım aldı|yatırım alan|fon |fonu|melek yatırım|tohum|seed|seri [abc]|series [abc]|unicorn|decacorn|kurucu|founder|funding|raise|raised|venture|vc |değerleme|valuation|hızlandırıcı|accelerator|kuluçka|incubator|satın al|acquire|acquisition|exit|halka arz|ipo|teknopark|ekosistem|ecosystem|milyon dolar|million|scale-up|y combinator", mixed: ["Swipeline", "FounderN"], side: [],
+        other: "", search: true),
 ]

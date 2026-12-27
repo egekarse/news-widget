@@ -11,7 +11,7 @@ enum Digest {
     /// Three different subjects at most, best first. With `digest` (Günün Özeti) a story said before can come back with a new
     /// headline; without it (Öne çıkanlar) it doesn't. `said` tells whether a headline was sent before. `interest` is what the
     /// phone learned about the reader (Interests.score).
-    static func choose(_ stories: [Story], language: String, lastDigest: Date? = nil, now: Int64 = nowMillis(), digest: Bool = false,
+    static func choose(_ stories: [Story], language: String, lastDigest: Date? = nil, now: Int64 = nowMillis(), digest: Bool = false, highlight: Bool = false,
                        shows: (Article) -> Bool = { _ in true }, said: (Article) -> Bool = { _ in false },
                        interest: (Article) -> Double = { _ in 0 }) -> [Entry] {
         let hour: Int64 = 3_600_000
@@ -28,8 +28,12 @@ enum Digest {
         }
         let order = scored.indices.sorted { (scored[$0].score, $1) > (scored[$1].score, $0) }
         let entries = order.map { scored[$0].entry }
-        let news = todaysNames(stories.flatMap(\.items), now: now)
-        return digest ? Array(balanced(oneLinePerTopic(entries, limit: 8, news: news)).prefix(3)) : oneLinePerTopic(entries, news: news)
+        let all = stories.flatMap(\.items)
+        let news = todaysNames(all, now: now), spread = termSpread(all)
+        if digest { return Array(balanced(oneLinePerTopic(entries, limit: 8, news: news, spread: spread)).prefix(3)) }
+        // Öne çıkan sends an accident or a crime only when it is strong; weak ones go before the cut, so the next suitable
+        // story still gets its place (Ege, Dec 27: no daily limit).
+        return oneLinePerTopic(highlight ? entries.filter { !weakIncident($0) } : entries, news: news, spread: spread)
     }
 
     private static func titled(_ a: Article, _ line: String) -> Article {
@@ -43,15 +47,71 @@ enum Digest {
         for a in items {
             let line = Breaking.cleanTitle(a.title)
             guard (12...95).contains(line.count), Breaking.usableLine(line), !Gundem.foreign(line, language) else { continue }
-            let rank = Gundem.publicOutcome(line) ? 0 : (line.count <= 70 ? 1 : 2)
+            let rank = lineOrder(line)
             if rank < best?.rank ?? .max { best = (rank, Entry(article: a, line: line, related: items)) }
         }
-        if let best { return best.entry }
+        // A line that only says something happened or was said gives way to a sentence of the stories that says what
+        // (Ege, Dec 27); with none, the story stays out.
+        if let best, !teaser(best.entry.line) { return best.entry }
         for a in items {
             let line = Breaking.bestSentence(a)
-            if !line.isEmpty && !Gundem.foreign(line, language) && shows(titled(a, line)) { return Entry(article: a, line: line, related: items) }
+            if !line.isEmpty && !teaser(line) && !Gundem.foreign(line, language) && shows(titled(a, line)) { return Entry(article: a, line: line, related: items) }
         }
         return nil
+    }
+
+    /// Emotive or empty wording that says something happened or was said, not what.
+    private static let teaserWords = Rx(
+        #"açıklama (?:geldi|yapıldı)|(?:dan|den|tan|ten) (?:ilk )?açıklama$|korkutan|panik(?:e| yarattı| anları)|"# +
+        #"son dakika|flaş|ortaya çıktı|o anlar|kamerada|görüntüleri|dikkat çeken|faciadan dönüldü|savaş alanına döndü|"# +
+        #"(?:bilanço|bilançosu)(?:nu açıkladı)?$|herkesi şaşırttı|gündem oldu|sosyal medyada|"# +
+        #"acı haber|tarih[iî]? bir ilk|sıra dışı|dibi gördü"#)
+    static func teaser(_ line: String) -> Bool {
+        var t = Breaking.norm(line)
+        while let last = t.last, ".! ".contains(last) { t.removeLast() }
+        return teaserWords.matches(t)
+    }
+
+    /// What happened, with a number or an outcome ("1'i ağır 4 yaralı", "afet bölgesi ilan edildi").
+    private static let fact = Rx(#"\d|ilan edildi|tamamlandı|gözaltı|tutuklan|kurtarıldı|tahliye"#)
+
+    /// The order of a story's headlines: plain news first, then outcomes for the public, then short lines. For an accident or a
+    /// disaster, a line with the count or the outcome ("1'i ağır 4 yaralı") comes before "yaralılar var".
+    private static func lineOrder(_ line: String) -> Int {
+        var order = line.count <= 70 ? 0 : 1
+        if teaser(line) { order += 8 }
+        if !Gundem.publicOutcome(line) { order += 4 }
+        if incident(line) && !fact.matches(Breaking.norm(line)) { order += 2 }
+        return order
+    }
+
+    /// In how many of the day's headlines each term appears, for telling one event's own words from everyday ones.
+    static func termSpread(_ articles: [Article]) -> [String: Int] {
+        var count: [String: Int] = [:]
+        for a in Feeds.distinctByLink(articles) { for t in terms(Breaking.cleanTitle(a.title)) { count[t, default: 0] += 1 } }
+        return count
+    }
+
+    /// Words cut to six letters, as Breaking.words cuts them, so a long name and its word count once.
+    private static func terms(_ line: String) -> Set<String> {
+        Breaking.words(line).filter { !$0.contains(":") }.union(names(line).map { String($0.prefix(6)) })
+    }
+
+    /// One event told in two groups of headlines ("Muradiye afet bölgesi ilan edildi", "Van Muradiye'de hasar tespit tamamlandı"):
+    /// they share two or more words that are this event's own, words whose mentions in the day's headlines are mostly in these two
+    /// groups. A city alone (Van for a bus crash and an earthquake) is one word, so it never joins two events.
+    static func sameEvent(_ a: Entry, _ b: Entry, _ spread: [String: Int]) -> Bool {
+        if spread.isEmpty { return false }
+        let mine = a.related.map { terms(Breaking.cleanTitle($0.title)) }, theirs = b.related.map { terms(Breaking.cleanTitle($0.title)) }
+        let shared = mine.reduce(into: Set<String>()) { $0.formUnion($1) }.intersection(theirs.reduce(into: Set<String>()) { $0.formUnion($1) })
+        let own = shared.filter { t in
+            guard let total = spread[t], total >= 2 else { return false }
+            let inside = mine.filter { $0.contains(t) }.count + theirs.filter { $0.contains(t) }.count
+            return inside * 10 >= total * 6
+        }
+        // One of them names the place or the people: two earthquakes elsewhere share "deprem" and "büyüklüğünde".
+        let named = Set((a.related + b.related).flatMap { names(Breaking.cleanTitle($0.title)).map { String($0.prefix(6)) } })
+        return own.count >= 2 && !own.isDisjoint(with: named)
     }
 
     private static func score(_ e: Entry, since: Int64) -> Int {
@@ -65,31 +125,40 @@ enum Digest {
 
     private static let incidentWords = Rx(
         #"kaza|devril|çarpış|şarampole|yaralı|cinayet|öldürül|bıçakl|silahlı saldırı|kurşunla|yangın|patlama|"# +
-        #"hayatını kaybetti|cansız bedeni|boğul|göçük|enkaz"#)
+        #"hayatını kaybetti|cansız bedeni|boğul|göçük|enkaz|"# +
+        // Earthquakes, floods and their aftermath count too: three quake lines are no mix (Ege, Dec 27).
+        #"deprem|sarsıntı|artçı|afet bölgesi|hasar tespit|afad|(?<!\p{L})(?:sel|seller|selde|sele|taşkın|heyelan|çığ)(?!\p{L})|orman yangın"#)
     private static let toll = Rx(#"(?<!\d)(?:[3-9]|[1-9]\d+) (?:\p{L}+ )?(?:öl|hayatını kaybet)|(?:can kaybı|ölü sayısı) (?:[3-9]|[1-9]\d+)"#)
     private static let verdict = Rx(#"karar|hapis|dava|duruşma|mahkeme|ceza|sanık"#)
 
     /// An accident or a crime: these score high on their own, and on a quiet afternoon could fill all three lines.
     static func incident(_ line: String) -> Bool { AlertPriority.disaster(line) || incidentWords.matches(Breaking.norm(line)) }
 
-    /// Günün Özeti carries at most one accident or crime story among its three lines, unless five or more outlets carry it
-    /// or it names three or more dead, and a court ruling on an accident comes after the other stories (Ege, Dec 24).
+    /// A court ruling on an old accident is not the accident: its death toll doesn't put it ahead (Ege, Dec 24).
+    private static func ruling(_ e: Entry) -> Bool { incident(e.line) && verdict.matches(Breaking.norm(e.line)) }
+    /// Five or more outlets, or three or more dead (not a court ruling's toll).
+    private static func strong(_ e: Entry) -> Bool { Gundem.sourceCount(e.related) >= 5 || (!ruling(e) && toll.matches(Breaking.norm(e.line))) }
+    /// An accident or a crime that isn't strong enough to stand out on its own.
+    static func weakIncident(_ e: Entry) -> Bool { incident(e.line) && !strong(e) }
+
+    /// Günün Özeti carries at most two accidents, crimes or disasters among its three lines, and a second one only when both
+    /// stand out on their own: never three (Ege, Dec 27). A court ruling on an accident comes after the other stories (Dec 24).
     static func balanced(_ entries: [Entry]) -> [Entry] {
-        func ruling(_ e: Entry) -> Bool { incident(e.line) && verdict.matches(Breaking.norm(e.line)) }
-        func strong(_ e: Entry) -> Bool { Gundem.sourceCount(e.related) >= 5 || (!ruling(e) && toll.matches(Breaking.norm(e.line))) }
         var out: [Entry] = [], later: [Entry] = []
         for e in entries {
-            let held = incident(e.line) && !strong(e) && (out.contains { incident($0.line) } || ruling(e))
+            let before = out.filter { incident($0.line) }
+            let weak = !strong(e) && (!before.isEmpty || ruling(e))
+            let held = incident(e.line) && (before.count >= 2 || weak || (before.count == 1 && !strong(before[0])))
             if out.count < 3 && held { later.append(e) } else { out.append(e) }
         }
         // A held ruling still fills a place that no other story can.
         return out + later
     }
 
-    /// Different subjects only, see `sameTopic`.
-    static func oneLinePerTopic(_ entries: [Entry], limit: Int = 3, news: Set<String> = []) -> [Entry] {
+    /// Different subjects only, see `sameTopic` and `sameEvent`.
+    static func oneLinePerTopic(_ entries: [Entry], limit: Int = 3, news: Set<String> = [], spread: [String: Int] = [:]) -> [Entry] {
         var picked: [Entry] = []
-        for e in entries where picked.count < limit && !picked.contains(where: { sameTopic(e, $0, news) }) { picked.append(e) }
+        for e in entries where picked.count < limit && !picked.contains(where: { sameTopic(e, $0, news) || sameEvent(e, $0, spread) }) { picked.append(e) }
         return picked
     }
 

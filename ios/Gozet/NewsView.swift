@@ -18,9 +18,23 @@ struct NewsView: View {
     }
 }
 
-/// Menu, logo, order and notifications, low on their line. The row stays the same while the list moves.
+/// Which lists are away from their start: the logo is whole over a list at its start and only the G over a moved one. Its own
+/// object, so that a moving list draws nothing but the top row anew.
+@MainActor
+final class FeedPlaces: ObservableObject {
+    @Published private(set) var moved: Set<String> = []
+
+    /// Past 24 points the list counts as moved, and only back within 4 of its start as at the start: no flicker around one line.
+    func now(_ topic: String, _ y: CGFloat) {
+        if y > 24 { if !moved.contains(topic) { moved.insert(topic) } } else if y <= 4, moved.contains(topic) { moved.remove(topic) }
+    }
+}
+
+/// Menu, logo, order and notifications, low on their line.
 private struct FeedBar: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var places: FeedPlaces
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         HStack(spacing: 0) {
@@ -32,7 +46,10 @@ private struct FeedBar: View {
             .accessibilityIdentifier("menu")
             .tourTarget(.menu)
             .padding(.leading, 2.5)
-            Button { model.topTaps += 1 } label: { Logo(letters: true).offset(y: -1).touch(0, 10) }
+            Button { model.topTaps += 1 } label: {
+                Logo(letters: !places.moved.contains(model.section)).offset(y: -1).touch(0, 10)
+                    .animation(still ? nil : .easeOut(duration: 0.22), value: places.moved.contains(model.section))
+            }
                 .buttonStyle(.plain)
                 .padding(.leading, -0.5)
                 .accessibilityHint(Text("menu.top"))
@@ -87,10 +104,16 @@ private struct NameRow: View {
     }
 }
 
+private struct FeedTop: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
 /// One section: its name and the day, the story for the top, then the rest.
 struct FeedView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var phase
+    @EnvironmentObject private var places: FeedPlaces
     let topic: String
 
     private var state: AppModel.FeedState? { model.feeds[topic] }
@@ -111,7 +134,10 @@ struct FeedView: View {
                 }
                 .padding(.bottom, 16)
                 .id("top")
+                .background { GeometryReader { g in Color.clear.preference(key: FeedTop.self, value: g.frame(in: .named("feed-" + topic)).minY) } }
             }
+            .coordinateSpace(.named("feed-" + topic))
+            .onPreferenceChange(FeedTop.self) { [places] y in MainActor.assumeIsolated { places.now(topic, -y) } }
             .refreshable { await model.load(topic, force: true) }
             .onChange(of: model.topTaps) { _, _ in
                 if model.tab == .news, model.section == topic { withAnimation { proxy.scrollTo("top", anchor: .top) } }

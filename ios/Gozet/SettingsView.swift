@@ -21,27 +21,20 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         AccountRow().id("top")
                         RowGroup("settings.feed") {
-                            SettingsRow(.categories, "settings.categories", "feed", value: String(s.topics.count))
-                            SettingsRow(.language, "language.title", "language", value: s.language.title)
-                            SettingsRow(.sources, "sources.title", "globe", value: s.muted.isEmpty ? "" :
-                                String(format: NSLocalizedString("sources.hidden_count", comment: ""), s.muted.count))
+                            SettingsRow(.feed, "settings.categories_words", "feed")
+                            SettingsRow(.sources, "settings.sources_language", "globe")
+                            // The only value here (Ege, Dec 27): whether anything may knock.
                             SettingsRow(.notifications, "settings.notifications", "bell",
-                                        value: NSLocalizedString(s.breaking || s.digest || s.highlights ? "common.on" : "common.off", comment: ""))
-                            SettingsRow(.followed, "words.followed", "tag", value: count(s.followed))
-                            SettingsRow(.hidden, "words.hidden", "eyeoff", value: count(s.mutedWords), last: true)
-                        }
-                        RowGroup("settings.look") {
-                            SettingsRow(.theme, "settings.theme", "layout", value: NSLocalizedString("theme." + s.theme.rawValue, comment: ""))
-                            SettingsRow(.textSize, "settings.text_size", "",
-                                        value: s.textScale == 1 ? NSLocalizedString("size.normal", comment: "") : s.textScale.percent)
-                            SettingsRow(.openIn, "settings.open_in", "external",
-                                        detail: s.openMode.title)
-                            SettingsRow(.voice, "set_audio", "listen", last: true)
+                                        value: NSLocalizedString(s.breaking || s.digest || s.highlights ? "common.on" : "common.off", comment: ""), last: true)
                         }
                         RowGroup("settings.app") {
-                            SettingsRow(.widget, "settings.widget", "feed", value: Topic.of(s.widgetTopic)?.label ?? "")
-                            if Feedback.available { SettingsRow(.feedback, "feedback_title", "feedback") }
-                            SettingsRow(.about, "settings.about", "info", last: true)
+                            SettingsRow(.reading(nil), "settings.look", "layout")
+                            SettingsRow(.voice, "set_audio", "listen")
+                            SettingsRow(.general, "settings.general", "settings", last: true)
+                        }
+                        RowGroup("settings.other") {
+                            SettingsRow(.about, "settings.about", "info", last: !Feedback.available)
+                            if Feedback.available { SettingsRow(.feedback, "feedback_title", "feedback", last: true) }
                         }
                     }
                     .padding(.bottom, 24)
@@ -54,39 +47,29 @@ struct SettingsView: View {
     }
 }
 
-private func count(_ list: [String]) -> String { list.isEmpty ? "" : String(list.count) }
-
 private struct SettingsRow: View {
     @EnvironmentObject private var model: AppModel
     let page: SettingsPage
     let title: LocalizedStringKey
     let icon: String
     var value = ""
-    var detail: LocalizedStringKey?
     var last = false
 
-    init(_ page: SettingsPage, _ title: LocalizedStringKey, _ icon: String, value: String = "", detail: LocalizedStringKey? = nil, last: Bool = false) {
+    init(_ page: SettingsPage, _ title: LocalizedStringKey, _ icon: String, value: String = "", last: Bool = false) {
         self.page = page
         self.title = title
         self.icon = icon
         self.value = value
-        self.detail = detail
         self.last = last
     }
 
     var body: some View {
         Button { model.path.append(.settings(page)) } label: {
             HStack(spacing: 14) {
-                Group {
-                    if icon.isEmpty { Text(verbatim: "Aa").font(.inter(17, .semibold)).fixedSize().accessibilityHidden(true) } else { Ico(icon) }
-                }
-                .foregroundStyle(Color("Muted")).frame(width: 24)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title).typo(16, 22, .medium).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
-                    if let detail { Text(detail).typo(13, 18).foregroundStyle(Color("Muted")) }
-                }
+                Ico(icon).foregroundStyle(Color("Muted")).frame(width: 24)
+                Text(title).typo(16, 22, .medium).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
-                Text(verbatim: value).typo(14.5, 20).foregroundStyle(Color("Muted")).lineLimit(1)
+                if !value.isEmpty { Text(verbatim: value).typo(14.5, 20).foregroundStyle(Color("Muted")).lineLimit(1) }
                 Chevron()
             }
             .groupRow()
@@ -98,29 +81,52 @@ private struct SettingsRow: View {
 
 // MARK: Pages
 
-struct ThemePage: View {
+/// Kategoriler ve kelimeler: the lists open their own pages, as they can be long.
+struct FeedSettingsPage: View {
     @EnvironmentObject private var model: AppModel
+    @State private var confirmClear = false
+
+    private func count(_ n: Int) -> String { n == 0 ? "" : String(n) }
 
     var body: some View {
-        GroupsPage(title: "settings.theme") {
+        GroupsPage(title: "settings.categories_words") {
             RowGroup {
+                PageRow(title: Text("settings.categories"), value: count(model.settings.topics.count)) { model.path.append(.settings(.categories)) }
+                GroupLine()
+                PageRow(title: Text("words.followed"), value: count(model.settings.followed.count)) { model.path.append(.settings(.followed)) }
+                GroupLine()
+                PageRow(title: Text("words.hidden"), value: count(model.settings.mutedWords.count)) { model.path.append(.settings(.hidden)) }
+            }
+            RowGroup("settings.personal", note: "settings.personalize_footer") {
+                SwitchRow(Text("settings.personalize"), on: $model.settings.personalize)
+                GroupLine()
+                PageRow(title: Text("settings.clear_history"), tone: Color("AccentColor"), opens: false) { confirmClear = true }
+            }
+        }
+        .confirmationDialog("settings.clear_history", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("settings.clear_history", role: .destructive) { model.forgetReading(); model.say("settings.history_cleared") }
+        } message: { Text("settings.clear_history_detail") }
+    }
+}
+
+enum ReadingPart: Hashable { case theme, text, density, open }
+
+/// Görünüm ve okuma: the theme, the text's size, the lists' look and where a story opens, on one page.
+struct ReadingPage: View {
+    @EnvironmentObject private var model: AppModel
+    @ScaledMetric(relativeTo: .body) private var size = 17.0
+    var part: ReadingPart?
+
+    var body: some View {
+        GroupsPage(title: "settings.look", start: part) {
+            RowGroup("settings.theme") {
                 ForEach(AppTheme.allCases, id: \.self) { t in
                     if t != AppTheme.allCases.first { GroupLine() }
                     ChoiceRow(title: LocalizedStringKey("theme." + t.rawValue), on: model.settings.theme == t) { model.settings.theme = t }
                 }
             }
-            RowGroup { DensityRows() }
-        }
-    }
-}
-
-struct TextSizePage: View {
-    @EnvironmentObject private var model: AppModel
-    @ScaledMetric(relativeTo: .body) private var size = 17.0
-
-    var body: some View {
-        GroupsPage(title: "settings.text_size") {
-            RowGroup(note: "size.footer") {
+            .id(ReadingPart.theme)
+            RowGroup("settings.text_size", note: "size.footer") {
                 TextSizeSlider().padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 6)
                 GroupLine()
                 Text("size.sample")
@@ -129,16 +135,9 @@ struct TextSizePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
             }
-        }
-    }
-}
-
-struct OpenInPage: View {
-    @EnvironmentObject private var model: AppModel
-
-    var body: some View {
-        GroupsPage(title: "settings.open_in") {
-            RowGroup { OpenModeRows() }
+            .id(ReadingPart.text)
+            RowGroup("density") { DensityRows(named: false) }.id(ReadingPart.density)
+            RowGroup("settings.open_in") { OpenModeRows() }.id(ReadingPart.open)
             if model.settings.openMode == .inApp {
                 RowGroup(note: "ad_block.footer") { SwitchRow(Text("ad_block"), on: $model.settings.adBlock) }
             }
@@ -155,6 +154,27 @@ struct OpenInPage: View {
                 }
             }
         }
+    }
+}
+
+struct GeneralPage: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.scenePhase) private var phase
+    @State private var background = UIApplication.shared.backgroundRefreshStatus == .available
+
+    var body: some View {
+        GroupsPage(title: "settings.general") {
+            RowGroup {
+                PageRow(title: Text("settings.widget"), value: Topic.of(model.settings.widgetTopic)?.label ?? "") { model.path.append(.settings(.widget)) }
+            }
+            RowGroup(note: "settings.background_footer") {
+                PageRow(title: Text("settings.background"), value: NSLocalizedString(background ? "common.on" : "common.off", comment: "")) {
+                    if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+                }
+            }
+        }
+        // Back from the phone's settings.
+        .onChange(of: phase) { _, _ in background = UIApplication.shared.backgroundRefreshStatus == .available }
     }
 }
 
@@ -259,15 +279,9 @@ struct PageRow: View {
 
 struct AboutPage: View {
     @EnvironmentObject private var model: AppModel
-    @State private var confirmClear = false
 
     var body: some View {
         GroupsPage(title: "settings.about") {
-            RowGroup("settings.personal", note: "settings.personalize_footer") {
-                SwitchRow(Text("settings.personalize"), on: $model.settings.personalize)
-                GroupLine()
-                PageRow(title: Text("settings.clear_history"), tone: Color("AccentColor"), opens: false) { confirmClear = true }
-            }
             RowGroup("settings.privacy") {
                 ForEach(LegalDoc.all) { doc in
                     if doc != LegalDoc.all.first { GroupLine() }
@@ -284,9 +298,6 @@ struct AboutPage: View {
                 fact("settings.publisher", "Aegean Works")
             }
         }
-        .confirmationDialog("settings.clear_history", isPresented: $confirmClear, titleVisibility: .visible) {
-            Button("settings.clear_history", role: .destructive) { model.forgetReading(); model.say("settings.history_cleared") }
-        } message: { Text("settings.clear_history_detail") }
     }
 
     private func fact(_ name: LocalizedStringKey, _ value: String) -> some View {

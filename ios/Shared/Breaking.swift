@@ -40,16 +40,21 @@ enum Breaking {
     /// changed, then any headline that tells the news,
     /// then a sentence of the summary. Nil when there is none.
     static func alertLine(_ items: [Article], _ language: String) -> Digest.Entry? {
-        let usable = items.filter { usableLine($0.title) && !Gundem.foreign($0.title, language) }
+        let lines = items.filter { usableLine($0.title) && !Gundem.foreign($0.title, language) }
+        // "Korkutan patlama: Valilik'ten açıklama geldi" says that something happened, not what: last resort.
+        let usable = lines.filter { !Digest.teaser(cleanTitle($0.title)) }
         if let a = usable.first(where: { Gundem.publicOutcome(cleanTitle($0.title)) }) ??
             usable.first(where: { AlertPriority.statesRegulation($0.title) }) ?? usable.first {
             return Digest.Entry(article: a, line: cleanTitle(a.title), related: items)
         }
+        var sentence: Digest.Entry?
         for a in items {
             let line = bestSentence(a, max: 165)
-            if !line.isEmpty && !Gundem.foreign(line, language) { return Digest.Entry(article: a, line: line, related: items) }
+            guard !line.isEmpty && !Gundem.foreign(line, language) else { continue }
+            if !Digest.teaser(line) { return Digest.Entry(article: a, line: line, related: items) }
+            if sentence == nil { sentence = Digest.Entry(article: a, line: line, related: items) }
         }
-        return nil
+        return lines.first.map { Digest.Entry(article: $0, line: cleanTitle($0.title), related: items) } ?? sentence
     }
 
     private static let sentenceEnd = Rx(#"(?<=[.!?])(?<!\d\.)\s+"#)

@@ -104,6 +104,29 @@ halit() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [set:ikinci]: Ege's notes of Dec 27: the short Ayarlar and its pages, the moved list, sections with the story pages' own pictures.
+ikinci() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  launch "${TR[@]}" "${D[@]}" -settings; shot "ikinci-ayarlar-$1" 7
+  launch "${TR[@]}" "${D[@]}" -followed -feedwords; shot "ikinci-ayar-kategoriler-$1" 5
+  launch "${TR[@]}" "${D[@]}" -sources; shot "ikinci-ayar-kaynaklar-$1" 5
+  launch "${TR[@]}" "${D[@]}" -theme; shot "ikinci-ayar-gorunum-$1" 5
+  launch "${TR[@]}" "${D[@]}" -openin; shot "ikinci-ayar-gorunum2-$1" 5
+  launch "${TR[@]}" "${D[@]}" -general; shot "ikinci-ayar-genel-$1" 5
+  launch "${TR[@]}" "${D[@]}"; shot "ikinci-akis-$1" 9
+  launch "${TR[@]}" "${D[@]}" -scroll; shot "ikinci-kaymis-$1" 11
+  launch "${TR[@]}" "${D[@]}" -find tema; shot "ikinci-arama-$1" 7
+  if [ "$1" = acik ]; then
+    # Today's stories: the subjects stay on themselves and the rows find their pictures.
+    for p in oyun:s:gaming havacilik:s:aviation girisim:s:startups; do
+      launch "${TR[@]}" -demo -topic "${p#*:}"; shot "ikinci-${p%%:*}" 25
+      launch "${TR[@]}" -demo -topic "${p#*:}" -scroll; shot "ikinci-${p%%:*}2" 28
+    done
+  fi
+  xcrun simctl ui "$SIM" appearance light
+}
+
 # [set:ses]: the voices, the player over a story and on its own.
 ses() {
   xcrun simctl ui "$SIM" appearance "$2"
@@ -170,6 +193,7 @@ has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 
 if has yeni; then yeni acik light; yeni koyu dark; fi
 if has halit; then halit acik light; halit koyu dark; fi
+if has ikinci; then ikinci acik light; ikinci koyu dark; fi
 if has ses; then ses acik light; ses koyu dark; fi
 if has bildirim; then bildirim acik light; bildirim koyu dark; fi
 if has hesap; then hesap acik light; hesap koyu dark; fi

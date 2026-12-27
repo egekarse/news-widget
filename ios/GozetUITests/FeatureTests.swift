@@ -354,7 +354,9 @@ final class FeatureTests: XCTestCase {
         app.buttons["back"].firstMatch.tap()
         // The other phone had two sections.
         app.buttons["tab-settings"].firstMatch.tap()
-        XCTAssertTrue(label(app.buttons, "BEGINSWITH", "Categories").label.contains("2"), label(app.buttons, "BEGINSWITH", "Categories").label)
+        label(app.buttons, "BEGINSWITH", "Categories and words").tap()
+        need(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Categories' AND label CONTAINS '2'")).firstMatch, app, "synced-categories")
+        back(app)
         app.buttons["account"].firstMatch.tap()
         label(app.buttons, "==", "Delete my account").tap()
         app.swipeUp()
@@ -743,9 +745,10 @@ final class FeatureTests: XCTestCase {
 
     func testNewsInEnglish() {
         let app = launch("-settings")
-        let row = label(app.buttons, "BEGINSWITH", "News language")
+        let row = label(app.buttons, "BEGINSWITH", "Sources and language")
         need(row, app, "language-row")
         row.tap()
+        need(app.buttons["language-EN"].firstMatch, app, "languages")
         app.buttons["language-EN"].firstMatch.tap()
         shot("halit-dil")
         back(app)
@@ -755,6 +758,84 @@ final class FeatureTests: XCTestCase {
         choose("TECHNOLOGY", app)
         _ = visible("story", app, "english-technology", wait: 60)
         shot("halit-ingilizce-teknoloji")
+    }
+
+    /// The logo gives its letters away over a moved list, a story's list is where it was on the way back, and the logo takes it up.
+    func testLogoShrinksAndTheListKeepsItsPlace() {
+        let app = launch("-store")
+        let logo = app.buttons["Gözet"].firstMatch
+        _ = visible("story", app, "feed")
+        XCTAssertGreaterThan(logo.frame.width, 70)
+        app.swipeUp()
+        sleep(1)
+        XCTAssertLessThan(logo.frame.width, 40)
+        shot("akis-kaymis")
+        let story = visible("story", app, "moved-feed"), name = story.label, y = story.frame.minY
+        story.tap()
+        need(app.buttons["back"].firstMatch, app, "reader")
+        sleep(1)
+        app.buttons["back"].firstMatch.tap()
+        sleep(1)
+        let again = label(app.buttons, "==", name)
+        need(again, app, "same-story")
+        XCTAssertEqual(again.frame.minY, y, accuracy: 2)
+        XCTAssertLessThan(logo.frame.width, 40)
+        // Another tab and back.
+        app.buttons["tab-save"].firstMatch.tap()
+        app.buttons["tab-feed"].firstMatch.tap()
+        sleep(1)
+        XCTAssertEqual(again.frame.minY, y, accuracy: 2)
+        logo.tap()
+        sleep(1)
+        XCTAssertGreaterThan(logo.frame.width, 70)
+        XCTAssertTrue(app.staticTexts["section-name"].firstMatch.isHittable)
+    }
+
+    /// Eight rows on Ayarlar, and the pages that took in the others.
+    func testShortSettings() {
+        let app = launch("-store", "-settings")
+        for name in ["Categories and words", "Sources and language", "Notifications", "Look and reading", "Listening", "General", "About", "Send feedback"] {
+            need(label(app.buttons, "BEGINSWITH", name), app, "row-" + name)
+        }
+        for gone in ["Theme", "Text size", "Muted words", "Widget", "News language"] { XCTAssertFalse(label(app.buttons, "BEGINSWITH", gone).exists, gone) }
+        label(app.buttons, "BEGINSWITH", "Categories and words").tap()
+        for name in ["Categories", "Muted words"] { need(label(app.buttons, "BEGINSWITH", name), app, "words-" + name) }
+        label(app.buttons, "BEGINSWITH", "Muted words").tap()
+        back(app)
+        back(app)
+        label(app.buttons, "BEGINSWITH", "General").tap()
+        need(label(app.buttons, "BEGINSWITH", "Widget"), app, "general")
+        back(app)
+        // A setting found by its name: the page opens at its own part.
+        app.buttons["search-settings"].firstMatch.tap()
+        let field = app.textFields["settings-search"].firstMatch
+        need(field, app, "settings-field")
+        type("browser", in: field, app)
+        app.buttons["settings-hit"].firstMatch.tap()
+        let part = app.staticTexts["Open stories in"].firstMatch
+        need(part, app, "part")
+        sleep(1)
+        XCTAssertTrue(part.isHittable)
+        shot("ayar-acildigi-yer")
+    }
+
+    /// The four kinds together in Notification Centre, in Turkish.
+    func testNoticeFormat() {
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "-store", "-samplenotices", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        app.launch()
+        for name in ["Allow", "İzin Ver"] where board.buttons[name].firstMatch.waitForExistence(timeout: 6) { board.buttons[name].firstMatch.tap(); break }
+        sleep(4)
+        XCUIDevice.shared.press(.home)
+        sleep(8)
+        board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
+        sleep(3)
+        shot("bildirim-bicim")
+        try? board.debugDescription.write(toFile: "/tmp/shots/bildirim-bicim.txt", atomically: true, encoding: .utf8)
+        for text in ["Deprem", "Kandilli: Ege Denizi"] { need(label(board.descendants(matching: .any), "CONTAINS", text), board, "notice-" + text) }
+        XCTAssertFalse(label(board.descendants(matching: .any), "CONTAINS", "Örnek").exists)
+        XCUIDevice.shared.press(.home)
     }
 
     /// A day in 2010 from Apple's calendar and an hour from Apple's wheel, in Turkish, light and dark.
@@ -820,9 +901,11 @@ final class FeatureTests: XCTestCase {
         let app = launch("-check")
         let allow = board.buttons["Allow"].firstMatch
         if allow.waitForExistence(timeout: 15) { allow.tap() }
-        let alert = label(board.descendants(matching: .any), "CONTAINS", "You follow: ")
+        let alert = board.descendants(matching: .any).matching(identifier: "NotificationShortLookView").firstMatch
         need(alert, board, "follow-alert", wait: 90)
         shot("18-follow-alert")
+        // The word itself is the title, with no "You follow:" and no outlet.
+        XCTAssertTrue(["İstanbul", "Ankara", "Erdoğan", "Türkiye"].contains { alert.label.contains($0) } && !alert.label.contains("You follow"), alert.label)
         _ = app
     }
 }

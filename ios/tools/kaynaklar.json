@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "about": "Gözet's shared outlet list. gundem: top stories and latest news by language; categories: by category id and language. google: a Google News feed scoped to the outlet; older: the feed's page parameter for older stories (?paged=2 or ?page=2). Every direct feed answered with recent stories on the date above.",
  "gundem": {
   "tr": [
@@ -490,6 +490,10 @@
     {
      "name": "Fortune",
      "url": "https://fortune.com/feed/"
+    },
+    {
+     "name": "Entrepreneur",
+     "url": "https://www.entrepreneur.com/latest.rss"
     }
    ]
   },
@@ -605,11 +609,6 @@
     {
      "name": "Evrim Ağacı",
      "url": "https://evrimagaci.org/kategori/astronomi-205/rss.xml"
-    },
-    {
-     "name": "Tolga Özbek",
-     "url": "https://tolgaozbek.com/feed/",
-     "older": "paged"
     }
    ],
    "en": [
@@ -714,10 +713,6 @@
      "older": "paged"
     },
     {
-     "name": "Webrazzi",
-     "url": "https://webrazzi.com/feed/"
-    },
-    {
      "name": "Girişim Haber",
      "url": "https://www.girisimhaber.com/syndication.axd"
     },
@@ -760,10 +755,6 @@
      "name": "EU-Startups",
      "url": "https://www.eu-startups.com/feed/",
      "older": "paged"
-    },
-    {
-     "name": "Entrepreneur",
-     "url": "https://www.entrepreneur.com/latest.rss"
     }
    ]
   },
@@ -989,11 +980,6 @@
      "url": "https://www.brandmap.com.tr/blog-feed.xml"
     },
     {
-     "name": "Digital Age",
-     "url": "https://digitalage.com.tr/feed/",
-     "older": "paged"
-    },
-    {
      "name": "The Brand Age",
      "url": "https://news.google.com/rss/search?q=site%3Athebrandage.com+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
      "google": true
@@ -1002,6 +988,11 @@
      "name": "Perakende.org",
      "url": "https://news.google.com/rss/search?q=site%3Aperakende.org+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
      "google": true
+    },
+    {
+     "name": "Bigumigu",
+     "url": "https://bigumigu.com/feed/",
+     "older": "paged"
     }
    ],
    "en": [
@@ -2217,11 +2208,6 @@
      "name": "Webtekno",
      "url": "https://news.google.com/rss/search?q=site%3Awebtekno.com+intitle%3Aoyun+when%3A14d&hl=tr&gl=TR&ceid=TR:tr",
      "google": true
-    },
-    {
-     "name": "Bigumigu",
-     "url": "https://bigumigu.com/feed/",
-     "older": "paged"
     }
    ],
    "en": [
@@ -2293,5 +2279,69 @@
     }
    ]
   }
- }
+ },
+ "filters": {
+  "s:cars": {
+   "words": "otomobil|araba|araç|motor|elektrikli otomobil|suv|sedan|car\\b|cars\\b|vehicle|\\bev\\b|\\bevs\\b|suv|truck|pickup|sedan|hatchback|crossover|tesla|rivian|lucid|hyundai|kia|toyota|ford|gm\\b|chevrolet|bmw|mercedes|audi|volkswagen|vw\\b|porsche|byd|nissan|honda|polestar|volvo|range|mile|charging|drive|driving",
+   "mixed": [
+    "Electrek"
+   ]
+  },
+  "s:crypto": {
+   "words": "kripto|bitcoin|btc|ethereum|eth\\b|coin|token|blockchain|defi|nft|stablecoin|binance|solana|xrp|wallet|cüzdan|crypto|dao\\b|staking|exchange|exploit|bridge|on-chain|onchain|layer 2|l2\\b|airdrop|etf",
+   "mixed": [
+    "The Defiant"
+   ]
+  },
+  "s:culture": {
+   "words": "sanat|kültür|sergi|müze|kitap|roman|yazar|şiir|tiyatro|sinema|film|festival|konser|müzik|opera|bale|edebiyat|art\\b|arts|artist|culture|exhibition|museum|book|novel|author|poet|poetry|theater|theatre|film|movie|music|album|song|singer|dance|opera|orchestra|jazz|gospel|bluegrass|painting|sculpture|gallery|literature|comedy|play\\b|broadway|craft",
+   "mixed": [
+    "NPR Arts"
+   ]
+  },
+  "s:energy": {
+   "words": "enerji|elektrik|doğalgaz|doğal gaz|petrol|akaryakıt|güneş|rüzgar|nükleer|yenilenebilir|santral|hidrojen|batarya|şebeke|kömür|energy|power|electric grid|grid|oil|gas|solar|wind|nuclear|renewable|battery|batteries|storage|hydrogen|coal|lng|opec|utility|utilities|heat pump|geothermal|offshore wind|charging network",
+   "mixed": [
+    "CleanTechnica",
+    "Electrek"
+   ]
+  },
+  "s:gaming": {
+   "words": "oyun(?!cu)|game|gaming|gamer|playstation|ps5|ps4|xbox|nintendo|switch 2|steam|konsol|console|espor|e-spor|esports|turnuva|valorant|league of legends|\\blol\\b|cs2|counter-strike|fortnite|minecraft|roblox|gta|pokémon|pokemon|zelda|mario|dlc|yama|patch|early access|erken erişim|rpg|mmo|fps|ubisoft|activision|blizzard|riot|epic games|bethesda|capcom|sega|square enix|bandai|fromsoftware|indie|remaster|remake|speedrun|twitch|tarkov|metroid|final fantasy|resident evil|elden ring|call of duty|battlefield|assassin|witcher|cyberpunk|baldur|diablo|overwatch|starfield|halo|sims|fifa|ea sports|pc oyun|mobil oyun",
+   "side": [
+    "FRPNET",
+    "IGN",
+    "Polygon",
+    "Kotaku"
+   ],
+   "other": "film|movie|dizi|series|show\\b|tv\\b|season|sezon|episode|bölüm|hbo|netflix|disney\\+|apple tv|prime video|paramount|marvel|avengers|dc |batman|superman|harry potter|star wars|box office|gişe|oyuncu kadrosu|cast\\b|director|yönetmen|anime|manga|comic|çizgi roman|bilimkurgu filmleri|deal|deals|save \\d+%|% off|gift card|ecard|e-gift|subscription|abonelik|kindle|laptop|ekran kartı|graphics card|gpu|monitor",
+   "search": true
+  },
+  "s:logistics": {
+   "words": "lojistik|kargo|taşıma|taşımacılık|nakliye|liman|tedarik|depo|antrepo|konteyner|navlun|gemi|denizcilik|tır|kamyon|demiryolu|yük|filo|ihracat|ithalat|gümrük|e-ticaret|kurye|dağıtım|havayolu kargo|logistics|freight|shipping|supply chain|port|warehouse|container|cargo|truck|rail|delivery|fleet",
+   "mixed": [
+    "Taşıma Dünyası"
+   ]
+  },
+  "s:marketing": {
+   "words": "pazarlama|reklam|marka|kampanya|ajans|tüketici|müşteri|sosyal medya|influencer|içerik|iletişim|halkla ilişkiler|medya planlama|satış|perakende|e-ticaret|sponsor|lansman|slogan|ödül|effie|kristal elma|cannes lions|marketing|advertis|\\bads?\\b|brand|campaign|agency|consumer|commercial|cmo|retail|social media|creator|seo|sem\\b",
+   "mixed": [
+    "Marketing Türkiye",
+    "Campaign Türkiye"
+   ],
+   "side": [
+    "Adweek"
+   ],
+   "other": "cable news ratings|tvnewser|#asknewser|ratings:"
+  },
+  "s:startups": {
+   "words": "girişim|startup|start-up|yatırım turu|yatırım aldı|yatırım alan|fon |fonu|melek yatırım|tohum|seed|seri [abc]|series [abc]|unicorn|decacorn|kurucu|founder|funding|raise|raised|venture|vc |değerleme|valuation|hızlandırıcı|accelerator|kuluçka|incubator|satın al|acquire|acquisition|exit|halka arz|ipo|teknopark|ekosistem|ecosystem|milyon dolar|million|scale-up|y combinator",
+   "mixed": [
+    "Swipeline",
+    "FounderN"
+   ],
+   "search": true
+  }
+ },
+ "filters_about": "Per category: mixed outlets' stories must match words (case-insensitive, Turkish i rules); side outlets' stories are dropped when they match other and not words; search: the category's Google search must match words in the title."
 }

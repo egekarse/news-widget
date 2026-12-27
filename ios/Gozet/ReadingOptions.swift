@@ -3,10 +3,12 @@ import SwiftUI
 /// The lists' look and where a story opens: on their settings pages and in the first steps.
 struct DensityRows: View {
     @EnvironmentObject private var model: AppModel
+    /// Without its name where a group's title has it.
+    var named = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("density").typo(16, 22, .medium).foregroundStyle(Color("Ink"))
+            if named { Text("density").typo(16, 22, .medium).foregroundStyle(Color("Ink")) }
             ChoiceChips(options: [1, 2], chosen: $model.settings.density, page: true) { NSLocalizedString($0 == 2 ? "compact" : "balanced", comment: "") }
             LayoutPreview(compact: model.settings.density == 2, pictures: model.settings.showImages)
         }

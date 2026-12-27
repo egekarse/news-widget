@@ -57,7 +57,7 @@ enum Alerts {
             var room = Store.hourlyRoom(s.alertsPerHour)
             // Two groups can tell one story; the second is already sent by then.
             for b in breaking where room > 0 && !Store.alreadySent(b.article) {
-                await post(b, kind: "breaking")
+                await post(b, kind: "breaking", word: NoticeFormat.matchedWord([b.article] + b.related, s.followed) ?? "")
                 room -= 1
             }
             for (word, st) in followed where room > 0 && !Store.alreadySent(st.lead) {
@@ -113,14 +113,15 @@ enum Alerts {
         }
     }
 
-    /// The best story not yet sent in any notification, carried by several outlets in the last hours.
+    /// The best story not yet sent in any notification, carried by several outlets in the last hours. An accident or a crime goes
+    /// only with three or more dead or five or more outlets; otherwise the next suitable story does (Ege, Dec 27).
     static func highlightPick(_ stories: [Story], _ language: String, now: Date = Date(), interests: Interests = Interests()) -> Digest.Entry? {
         let hour = Calendar.current.component(.hour, from: now)
         guard (9..<22).contains(hour) else { return nil }
         let today = Store.sent().filter { $0.kind == "highlight" && Calendar.current.isDate($0.at, inSameDayAs: now) }
         guard today.count < 3, today.allSatisfy({ now.timeIntervalSince($0.at) >= 2 * 3600 }) else { return nil }
         let at = Int64(now.timeIntervalSince1970 * 1000)
-        return Digest.choose(stories, language: language, lastDigest: Store.digests().map(\.at).filter { $0 <= now }.max(), now: at,
+        return Digest.choose(stories, language: language, lastDigest: Store.digests().map(\.at).filter { $0 <= now }.max(), now: at, highlight: true,
                              said: { Store.alreadySent($0, now: now) }, interest: interests.score).first { e in
             // One the reader would rather not see is skipped.
             Gundem.sourceCount(e.related) >= 3 && interests.score(e.article) > -2 && e.related.contains { (0...4 * 3_600_000).contains(at - $0.time) }
@@ -131,10 +132,9 @@ enum Alerts {
 
     private static func post(_ e: Digest.Entry, kind: String, word: String = "") async {
         let c = UNMutableNotificationContent()
-        c.title = kind == "following" ? String(format: NSLocalizedString("alert.following", comment: ""), word)
-            : NSLocalizedString(kind == "breaking" ? "alert.breaking" : "alert.highlight", comment: "")
+        // One format for every kind, see NoticeFormat.
+        c.title = !word.isEmpty ? NoticeFormat.wordTitle(word) : NSLocalizedString(kind == "breaking" ? "alert.breaking" : "alert.highlight", comment: "")
         c.body = e.line
-        c.subtitle = e.article.source
         c.sound = kind == "highlight" ? nil : .default
         c.threadIdentifier = kind
         c.userInfo = ["url": e.article.deepLink?.absoluteString ?? ""]
@@ -143,7 +143,7 @@ enum Alerts {
         do {
             try await UNUserNotificationCenter.current().add(req)
             Store.remember(e.article, kind: kind, related: e.related)
-            await note(.init(at: Date(), kind: Notice.Kind(rawValue: kind) ?? .breaking, lines: [.init(article: e.article, line: e.line)]))
+            await note(.init(at: Date(), kind: word.isEmpty ? Notice.Kind(rawValue: kind) ?? .breaking : .following, lines: [.init(article: e.article, line: e.line)]))
         } catch {}
     }
 
@@ -203,6 +203,20 @@ enum Alerts {
         try? await UNUserNotificationCenter.current().add(digest)
         try? await Task.sleep(for: .seconds(1))
         await post(lines[0], kind: "breaking")
+    }
+
+    /// The four kinds with sample headlines, to look at the format (the same ones as on Android).
+    static func samples() async {
+        await requestPermission()
+        func entry(_ t: String) -> Digest.Entry {
+            let a = Article(title: t, link: "https://example.org/\(abs(t.hashValue))", source: "Örnek", time: nowMillis())
+            return .init(article: a, line: t, related: [a])
+        }
+        let digest = ["Merkez Bankası politika faizini yüzde 38'e indirdi", "KAAN'ın ikinci prototipi ilk uçuşunu yaptı", "İstanbul'da yarın kar yağışı bekleniyor"]
+        try? await UNUserNotificationCenter.current().add(.init(identifier: "digest-sample", content: digestContent(digest.map(entry)), trigger: nil))
+        await post(entry("Merkez Bankası faiz kararını açıkladı: Politika faizi yüzde 38'e indirildi"), kind: "highlight")
+        await post(entry("Kandilli: Ege Denizi'nde 4,3 büyüklüğünde deprem meydana geldi, can kaybı yok"), kind: "following", word: "deprem")
+        await post(entry("Malatya'da 5,1 büyüklüğünde deprem: AFAD ilk bilgileri paylaştı"), kind: "breaking")
     }
     #endif
 

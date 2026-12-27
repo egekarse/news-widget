@@ -61,7 +61,7 @@ struct RootView: View {
 
     @ViewBuilder private func screen(_ tab: AppModel.Tab) -> some View {
         switch tab {
-        case .news: NewsView()
+        case .news: NewsView().environmentObject(model.places)
         case .search: SearchView()
         case .saved: SavedView()
         case .settings: SettingsView()
@@ -138,7 +138,9 @@ struct BottomBar: View {
 
 /// Pages under Ayarlar and the ones other screens open straight away.
 enum SettingsPage: Hashable {
-    case categories, language, sources, notifications, voice, followed, hidden, theme, textSize, openIn, widget, about, licenses, account, feedback
+    case feed, categories, sources, notifications, voice, followed, hidden, general, widget, about, licenses, account, feedback
+    /// Görünüm ve okuma, open at one of its parts.
+    case reading(ReadingPart?)
     case legal(String)
     #if DEBUG
     case widgetPreview
@@ -146,16 +148,15 @@ enum SettingsPage: Hashable {
 
     @ViewBuilder @MainActor var view: some View {
         switch self {
+        case .feed: FeedSettingsPage()
         case .categories: CategoriesView()
-        case .language: LanguagePage()
         case .sources: SourcesView()
         case .notifications: NotificationSettings()
         case .voice: VoicePage()
         case .followed: WordsView(kind: .followed)
         case .hidden: WordsView(kind: .hidden)
-        case .theme: ThemePage()
-        case .textSize: TextSizePage()
-        case .openIn: OpenInPage()
+        case .reading(let part): ReadingPage(part: part)
+        case .general: GeneralPage()
         case .widget: WidgetPage()
         case .about: AboutPage()
         case .licenses: LicensesView()

@@ -12,7 +12,9 @@ final class NotificationService: UNNotificationServiceExtension {
         let s = Store.load()
         let v = story.verdict(s, sent: { Store.alreadySent($0) }, room: Store.hourlyRoom(s.alertsPerHour), night: Store.isNight())
         c.body = v.line
-        c.subtitle = v.article.source
+        // One format for every kind: no outlet, and a followed story's title is the word itself.
+        c.subtitle = ""
+        if let word = NoticeFormat.matchedWord([v.article], s.followed) { c.title = NoticeFormat.wordTitle(word) }
         c.userInfo = ["url": v.article.deepLink?.absoluteString ?? ""]
         if v.loud {
             Store.remember(v.article, kind: "breaking", related: story.articles)

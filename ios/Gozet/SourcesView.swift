@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Android's "Kaynaklar": which outlets the news comes from, and outlets the reader adds.
+/// Kaynaklar ve dil: the news language first, then which outlets the news comes from and outlets the reader adds.
 struct SourcesView: View {
     @EnvironmentObject private var model: AppModel
     @State private var query = ""
@@ -31,7 +31,18 @@ struct SourcesView: View {
     }
 
     var body: some View {
-        GroupsPage(title: "sources.title") {
+        GroupsPage(title: "settings.sources_language") {
+            // Out of the way while an outlet is looked for.
+            if !looking && query.isEmpty {
+                RowGroup("language.title", note: "language.note") {
+                    ForEach(ContentLanguage.allCases) { l in
+                        if l != .tr { GroupLine() }
+                        ChoiceRow(title: LocalizedStringKey("language." + l.rawValue.lowercased()), on: model.settings.language == l) { model.settings.language = l }
+                            .accessibilityIdentifier("language-" + l.rawValue)
+                    }
+                }
+                GroupTitle("sources.title").padding(.horizontal, 16).padding(.top, 20).padding(.bottom, -5)
+            }
             SearchBox(prompt: Text("sources.search"), text: $query, focus: $looking, id: "sources-search", submit: { looking = false })
                 .padding(.horizontal, 16)
                 .padding(.top, 14)

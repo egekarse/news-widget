@@ -378,20 +378,3 @@ extension NewsQuery {
         return [min(from, to), max(from, to)].map { $0.formatted(.dateTime.day().month(.abbreviated).year()) }.joined(separator: " – ")
     }
 }
-
-/// "Haber dili".
-struct LanguagePage: View {
-    @EnvironmentObject private var model: AppModel
-
-    var body: some View {
-        GroupsPage(title: "language.title") {
-            RowGroup(note: "language.note") {
-                ForEach(ContentLanguage.allCases) { l in
-                    if l != .tr { GroupLine() }
-                    ChoiceRow(title: LocalizedStringKey("language." + l.rawValue.lowercased()), on: model.settings.language == l) { model.settings.language = l }
-                        .accessibilityIdentifier("language-" + l.rawValue)
-                }
-            }
-        }
-    }
-}

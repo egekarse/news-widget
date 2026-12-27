@@ -63,14 +63,20 @@ struct StoryCard: View {
     /// The tour shows this card's bookmark.
     var first = false
 
+    /// The story page's own picture, when the feed gave none.
+    @State private var found: String?
+
     private var lead: Article { story.lead }
     private var chosen: String? { choosesTitle ? model.chosenTitle(lead) : nil }
     private var isRead: Bool { model.read.contains(lead.link) }
     /// Beside very large text a picture would leave a word a line.
+    private var shows: Bool { model.settings.density == 1 && model.settings.showImages && (hero || !textSize.isAccessibilitySize) }
     private var picture: String {
-        let shown = model.settings.density == 1 && model.settings.showImages
-        return !shown || (textSize.isAccessibilitySize && !hero) ? "" : story.picture
+        if !shows { return "" }
+        // The large card would change its shape late, so it doesn't wait for one.
+        return story.picture.isEmpty && !hero ? found ?? PagePictures.known(lead.link) ?? "" : story.picture
     }
+    private var looks: Bool { shows && !hero && story.picture.isEmpty }
 
     var body: some View {
         Group {
@@ -102,6 +108,11 @@ struct StoryCard: View {
         }
         .accessibilityElement(children: .contain)
         .task(id: choosesTitle ? lead.link : "") { if choosesTitle { await model.chooseTitle(lead) } }
+        .task(id: looks ? lead.link : "") {
+            // Only for a row that stays on the screen a moment.
+            guard looks, found == nil, PagePictures.known(lead.link) == nil, (try? await Task.sleep(for: .milliseconds(400))) != nil else { return }
+            found = await PagePictures.find(lead.link)
+        }
     }
 
     private func block(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, _ tracking: CGFloat, lines: Int) -> some View {

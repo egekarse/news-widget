@@ -18,3 +18,19 @@ struct Notice: Codable, Equatable, Identifiable {
         return Array(([n] + kept).sorted { $0.at > $1.at }.prefix(limit))
     }
 }
+
+/// The one notification format (Ege, Dec 27): the kind as the title (Son dakika, Öne çıkan, Günün Özeti, or a followed story's own
+/// word), the whole headline as the text, and no outlet. iOS writes the app's name and the time itself.
+enum NoticeFormat {
+    /// "deprem" becomes "Deprem", "izmir" "İzmir": the first letter by Turkish rules, the rest as the reader wrote it.
+    static func wordTitle(_ word: String) -> String {
+        let w = word.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+        return w.prefix(1).uppercased(with: Locale(identifier: "tr_TR")) + w.dropFirst()
+    }
+
+    /// The followed word that the story's headline matches, the lead headline first.
+    static func matchedWord(_ items: [Article], _ words: [String]) -> String? {
+        for a in items { if let w = words.first(where: { Breaking.follows(a.title, $0) }) { return w } }
+        return nil
+    }
+}

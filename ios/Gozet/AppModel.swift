@@ -96,6 +96,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var noticesSeen = AppGroup.defaults.object(forKey: "notices.seen") as? Date ?? .distantPast
     /// Counts taps on the tab already open: its list goes back to the top.
     @Published var topTaps = 0
+    let places = FeedPlaces()
     /// Sentences chosen in place of headlines that say nothing, by the story's address, and the ones whose own headline is asked for.
     @Published private(set) var chosen: [String: String] = [:]
     @Published var ownTitles: Set<String> = []
@@ -162,9 +163,9 @@ final class AppModel: ObservableObject {
             if args.contains("-tab-settings") || args.contains("-settings") { tab = .settings }
             let pages: [(String, Route)] = [("-categories", .settings(.categories)), ("-sources", .settings(.sources)),
                                             ("-notifications", .settings(.notifications)), ("-about", .settings(.about)),
-                                            ("-legal", .settings(.legal(LegalDoc.privacy.id))), ("-textsize", .settings(.textSize)),
-                                            ("-theme", .settings(.theme)), ("-words", .settings(.followed)),
-                                            ("-language", .settings(.language)),
+                                            ("-legal", .settings(.legal(LegalDoc.privacy.id))), ("-textsize", .settings(.reading(.text))),
+                                            ("-theme", .settings(.reading(nil))), ("-words", .settings(.followed)),
+                                            ("-language", .settings(.sources)), ("-feedwords", .settings(.feed)), ("-general", .settings(.general)),
                                             ("-outletpage", .outlet("Anadolu Ajansı")), ("-notices", .notices), ("-widget", .settings(.widgetPreview))]
             path = pages.filter { args.contains($0.0) }.map(\.1)
             if args.contains("-mine") {
@@ -180,7 +181,9 @@ final class AppModel: ObservableObject {
                 let drawn = ["WORLD", "s:economy", "BUSINESS", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS", "ENTERTAINMENT", "s:politics", "s:culture", "s:travel", "s:aviation"]
                 s.topics = drawn + Topic.choosable.map(\.id).filter { !drawn.contains($0) } + ["k:Merkez Bankası"]
             }
-            if args.contains("s:aviation") { s.topics.append("s:aviation") }
+            if let i = args.firstIndex(of: "-topic"), i + 1 < args.count, Topic.choosable.contains(where: { $0.id == args[i + 1] }), !s.topics.contains(args[i + 1]) {
+                s.topics.append(args[i + 1])
+            }
             if args.contains("-search") { tab = .search }
             if args.contains("-accountpage") { path = [.settings(.account)] }
             if args.contains("-black") { s.theme = .black }
@@ -188,7 +191,7 @@ final class AppModel: ObservableObject {
             if args.contains("-phonevoice") { s.voice = .phone }
             if args.contains("-ekin") { s.voice = .ema }
             if args.contains("-summary") { s.summaryLanguage = SummaryLanguage.original.rawValue }
-            if args.contains("-openin") { path = [.settings(.openIn)] }
+            if args.contains("-openin") { path = [.settings(.reading(.open))] }
             if args.contains("-frequency") { path = [.settings(.notifications)]; sheet = .alertFrequency }
             if args.contains("-compact") { s.density = 2 }
             if args.contains("-nopictures") { s.showImages = false }
@@ -249,8 +252,9 @@ final class AppModel: ObservableObject {
     /// Swiping past a section cancels the view's task, so the download runs on its own and is shared.
     func load(_ topic: String, force: Bool = false) async {
         // News older than ten minutes is refreshed behind the list when the reader comes back to it.
-        if !force, case .stories = feeds[topic], Date().timeIntervalSince(loadedAt[topic] ?? .distantPast) < 600 {
-            if topic == Topic.forYou && forYouStale { rankForYou() }
+        // A list the reader has moved keeps its stories for an hour: back from one, they find it where they left it.
+        if !force, case .stories = feeds[topic], Date().timeIntervalSince(loadedAt[topic] ?? .distantPast) < (places.moved.contains(topic) ? 3600 : 600) {
+            if topic == Topic.forYou && forYouStale && !places.moved.contains(topic) { rankForYou() }
             return
         }
         if let running = loads[topic] { await running.value; return }
@@ -711,6 +715,7 @@ final class AppModel: ObservableObject {
             await Alerts.requestPermission()
             await Alerts.check()
         }
+        if args.contains("-samplenotices") { await Alerts.samples() }
         guard !Set(args).isDisjoint(with: ["-reader", "-alerts", "-menu", "-outlets", "-site"]) else { return }
         for _ in 0..<120 {
             if case .stories(let all)? = feeds[Topic.top], let first = arranged(Topic.top, all).first {

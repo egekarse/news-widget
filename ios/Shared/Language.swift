@@ -92,11 +92,11 @@ extension Feeds {
     private static func englishSection(_ t: Topic) async throws -> [Article] {
         let own = english(t.id)
         if t.id == Topic.world { return try await world(own.isEmpty ? outlets(.world) : own) }
-        let lists = await many(own, window: 72 * 3_600_000, take: 8) { !Gundem.isFiller($0.title) }
+        let lists = await many(own, window: 72 * 3_600_000, take: 8) { !Gundem.isFiller($0.title) && TopicFilter.fits(t.id, $0) }
         let direct = interleave(lists)
         // No outlet of its own, or hardly any story today: Google News's list for the subject.
         if direct.count >= 8 { return direct }
-        let google = (try? await rss(googleURL(.usa, t), google: true)) ?? []
+        let google = (try? await rss(googleURL(.usa, t), google: true).filter { TopicFilter.fits(t.id, $0, search: true) }) ?? []
         let all = distinctByLink(direct + google)
         if all.isEmpty { throw URLError(.cannotLoadFromNetwork) }
         return all

@@ -180,8 +180,8 @@ enum Feeds {
     }
 
     private static func sector(_ r: Region, _ t: Topic) async throws -> [Article] {
-        async let google = (try? await rss(googleURL(r, t), google: true).filter { localHeadline(t.id, $0) }) ?? []
-        let direct = await many(TRADE_FEEDS[t.id] ?? [], window: 72 * 3_600_000, take: 6) { localHeadline(t.id, $0) }
+        async let google = (try? await rss(googleURL(r, t), google: true).filter { localHeadline(t.id, $0) && TopicFilter.fits(t.id, $0, search: true) }) ?? []
+        let direct = await many(TRADE_FEEDS[t.id] ?? [], window: 72 * 3_600_000, take: 6) { localHeadline(t.id, $0) && TopicFilter.fits(t.id, $0) }
         let feeds = [await google] + direct
         guard feeds.contains(where: { !$0.isEmpty }) else { throw URLError(.cannotLoadFromNetwork) }
         return interleave(feeds)

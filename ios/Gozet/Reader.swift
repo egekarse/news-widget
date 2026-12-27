@@ -163,12 +163,12 @@ enum Reader {
 
     private static let junkImg = Rx(
         #"logo|icon|ikon|avatar|author|yazar|profil|badge|rozet|sprite|emoji|button|btn|follow|takip|share|paylas|social|"# +
-        #"google|gnews|placeholder|pixel|1x1|spacer|loading|banner|reklam|\bads?\b|app-?store|play-?store"#, ignoreCase: true)
+        #"google|gnews|placeholder|pixel|1x1|spacer|loading|banner|reklam|\bads?\b|app-?store|play-?store|"# +
+        #"kaynak olarak ekle|tercih edilen kaynak|preferred source"#, ignoreCase: true)
     private static let junk = Rx(
         #"related|recommend|most-?read|popular|trending|\btags?\b|share|social|newsletter|comment|breadcrumb|promo|"# +
         #"outbrain|taboola|sponsor|sidebar|more-news|read-?also|also-?read|ilgili|diger-?haber|cok-?okunan|okunan|etiket|"# +
         #"haber-?listesi|news-?list|son-?dakika-?list|gallery-?list|video-?list"#, ignoreCase: true)
-    private static let socialHref = Rx(#"google\.com|news\.google|twitter|x\.com|facebook|instagram|whatsapp|t\.me|linkedin|/yazar|/author"#, ignoreCase: true)
     private static let badSuffix = Rx(#"\.(svg|gif|ico)(\?|$)"#, ignoreCase: true)
 
     private static func imageURL(_ e: Element) -> String? {
@@ -184,7 +184,8 @@ enum Reader {
             guard let el = p else { break }
             let names = ((try? el.className()) ?? "") + " " + el.id() + " " + ((try? el.attr("alt")) ?? "") + " " + ((try? el.attr("title")) ?? "")
             if junkImg.matches(names) { return nil }
-            if el.tagName() == "a", let h = try? el.absUrl("href"), !h.isEmpty, socialHref.matches(h) { return nil }
+            if Promo.box.matches(((try? el.className()) ?? "") + " " + el.id()) { return nil }
+            if el.tagName() == "a", let h = try? el.absUrl("href"), Promo.houseLink(h) { return nil }
             p = el.parent()
         }
         let w = Int((try? e.attr("width")) ?? "")

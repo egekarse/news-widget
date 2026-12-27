@@ -65,16 +65,21 @@ extension Page where Trailing == EmptyView {
 /// A page of grouped rows.
 struct GroupsPage<Content: View>: View {
     let title: LocalizedStringKey
+    /// The group the page opens at, when a search found it.
+    var start: ReadingPart?
     @ViewBuilder let content: Content
 
     var body: some View {
         Page(Text(title)) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) { content }.padding(.bottom, 18)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) { content }.padding(.bottom, 18)
+                }
+                // Also keeps a whole field, not only its text, over the keyboard.
+                .safeAreaPadding(.bottom, 14)
+                .scrollDismissesKeyboard(.interactively)
+                .onAppear { if let start { proxy.scrollTo(start, anchor: .top) } }
             }
-            // Also keeps a whole field, not only its text, over the keyboard.
-            .safeAreaPadding(.bottom, 14)
-            .scrollDismissesKeyboard(.interactively)
         }
     }
 }

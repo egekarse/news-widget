@@ -31,25 +31,28 @@ enum SettingsIndex {
                 (signedIn ? ["sign_out", "delete_account"] : ["email_login", "sign_in_google", "sign_in_apple", "create_account", "forgot_password"]).map(t)))
         }
         all += [
+            Entry(page: .feed, title: t("settings.categories_words"), labels: ["settings.personalize", "settings.clear_history"].map(t)),
             Entry(page: .categories, title: t("settings.categories"), labels: [t("categories.shown"), t("categories.more")] + Topic.choosable.map(\.label)),
-            Entry(page: .language, title: t("language.title"), labels: ContentLanguage.allCases.map(\.title)),
-            Entry(page: .sources, title: t("sources.title"),
+            Entry(page: .sources, title: t("language.title"), labels: ContentLanguage.allCases.map(\.title)),
+            Entry(page: .sources, title: t("settings.sources_language"),
                   labels: ["sources.add_title", "sources.sectors", "sources.hidden", "sources.general", "settings.world_international"].map(t)),
             Entry(page: .notifications, title: t("settings.notifications"), labels:
                 ["breaking_alerts", "alert_sensitivity", "alerts_per_hour", "single_breaking", "alert_words", "quiet_label", "digest_title", "digest_times", "highlights_title"].map(t)),
             Entry(page: .followed, title: t("words.followed"), labels: [t("alert_words")]),
             Entry(page: .hidden, title: t("words.hidden")),
-            Entry(page: .theme, title: t("settings.theme"), labels:
-                AppTheme.allCases.map { t("theme." + $0.rawValue) } + ["density", "balanced", "compact", "show_images"].map(t)),
-            Entry(page: .textSize, title: t("settings.text_size")),
-            Entry(page: .openIn, title: t("settings.open_in"), labels:
+            Entry(page: .reading(nil), title: t("settings.look")),
+            Entry(page: .reading(.theme), title: t("settings.theme"), labels: AppTheme.allCases.map { t("theme." + $0.rawValue) }),
+            Entry(page: .reading(.text), title: t("settings.text_size")),
+            Entry(page: .reading(.density), title: t("density"), labels: ["balanced", "compact", "show_images"].map(t)),
+            Entry(page: .reading(.open), title: t("settings.open_in"), labels:
                 ["open_reader", "open_in_app_browser", "open_browser", "ad_block", "ai.summaries", "ai.language"].map(t)),
             Entry(page: .voice, title: t("set_audio"), labels: [t("voice_title"), t("listen_speed")] + VoiceChoice.allCases.map(\.name)),
+            Entry(page: .general, title: t("settings.general"), labels: [t("settings.background")]),
             Entry(page: .widget, title: t("settings.widget"), labels: [t("settings.widget_section")]),
         ]
         if Feedback.available { all.append(Entry(page: .feedback, title: t("feedback_title"))) }
         all.append(Entry(page: .about, title: t("settings.about"), labels:
-            ["settings.personalize", "settings.clear_history", "revisit_setup", "settings.version", "settings.publisher"].map(t)))
+            ["revisit_setup", "settings.version", "settings.publisher"].map(t)))
         all += LegalDoc.all.map { Entry(page: .legal($0.id), title: t("legal." + $0.id)) }
         all.append(Entry(page: .licenses, title: t("settings.licenses")))
         return all
