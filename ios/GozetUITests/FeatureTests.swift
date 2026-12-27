@@ -906,6 +906,7 @@ final class FeatureTests: XCTestCase {
             _ = visible("story", app, "feed-again")
             sleep(6)
             for i in 1...2 { mark("again section \(i)"); app.swipeLeft(); sleep(5) }
+            shot("resimler\(mode)")
             app.terminate()
         }
     }

@@ -108,6 +108,7 @@
 "older.title" = "Older stories";
 "outlets.more" = "Other outlets: %d";
 "outlets.title" = "%d outlets with this story";
+"pick_sources_hint" = "Industry sources are added based on your topics.";
 "rate.less" = "Less";
 "rate.less_like" = "Fewer stories like this";
 "rate.less_notice" = "You'll see less like this in For you";
@@ -215,7 +216,7 @@
 "sources.other" = "Other sources";
 "sources.refused" = "This site doesn't let us read its news.";
 "sources.search" = "Search sources";
-"sources.sectors" = "Specialist outlets";
+"sources.sectors" = "Industry sources";
 "sources.site" = "Website, e.g. reuters.com";
 "sources.title" = "Sources";
 "sources.turkiye" = "Türkiye";
@@ -330,7 +331,6 @@
 "paste_link" = "Paste confirmation link";
 "pause" = "Pause";
 "pick_sources" = "Which outlets do you follow?";
-"pick_sources_hint" = "Specialist outlets are added based on your topics.";
 "pick_style" = "How do you like to read?";
 "pick_voice" = "Choose listening and look";
 "pick_voice_hint" = "Pick a voice for listening to stories. The natural voices run on your phone without internet; download one now or later in Settings. You can skip this step.";

@@ -167,7 +167,10 @@ private struct NameRow: View {
         }
         .padding(.horizontal, 16)
         .frame(minHeight: 35)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in places.logo.way = LogoMotion.way + max(0, h - 35) / 2 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+            let more: Double = max(0, Double(h) - 35)
+            places.logo.way = LogoMotion.way + more / 2
+        }
     }
 }
 

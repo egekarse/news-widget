@@ -166,7 +166,8 @@ UI = {
     "sources.other": ("Diğer kaynaklar", "Other sources"),
     "sources.hidden_notice": ("Kaynak gizlendi. Ayarlar > Kaynaklar ve dil'den geri alabilirsin.", "Source hidden. You can undo this in Settings > Sources and language."),
     "sources.hide": ("%@ kaynağını gizle", "Hide %@"),
-    "sources.sectors": ("Sektör yayınları", "Specialist outlets"),
+    "sources.sectors": ("Sektör yayınları", "Industry sources"),
+    "pick_sources_hint": ("Seçtiğin kategorilere göre sektör yayınları da eklenir.", "Industry sources are added based on your topics."),
     "sources.add_title": ("Kaynak ekle", "Add an outlet"),
     "sources.site": ("Web sitesi, ör. reuters.com", "Website, e.g. reuters.com"),
     "sources.added": ("%@ eklendi.", "Added %@."),
@@ -291,7 +292,7 @@ AUDIO = set("""reader_listen previous next listen_speed pause resume playback_fa
 FEATURES = set("""search_settings no_settings search feedback_title feedback_idea feedback_bug feedback_idea_prompt feedback_bug_prompt
     feedback_privacy feedback_failed feedback_sent feedback_send feedback_sending feedback_clear density balanced compact show_images
     open_reader open_in_app_browser open_browser ad_block link_unavailable refresh done_legal layout_preview_compact layout_preview_image
-    layout_preview_text welcome_title pick_sources pick_sources_hint pick_style pick_voice pick_voice_hint reading_default topics selected_count
+    layout_preview_text welcome_title pick_sources pick_style pick_voice pick_voice_hint reading_default topics selected_count
     start_reading revisit_setup skip_tour tour_save tour_library save_article nav_saved back""".split())
 ACCOUNT = set("""sign_in_google last_synced sign_out delete_account delete account_failed err_network email password sign_in create_account
     forgot_password reset_sent err_weak_password err_wrong_login name password_new password_again err_mismatch err_too_many have_account

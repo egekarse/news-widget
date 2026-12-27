@@ -108,6 +108,7 @@
 "older.title" = "Daha eski haberler";
 "outlets.more" = "%d kaynak daha";
 "outlets.title" = "Bu haberi yazan %d kaynak";
+"pick_sources_hint" = "Seçtiğin kategorilere göre sektör yayınları da eklenir.";
 "rate.less" = "Daha az";
 "rate.less_like" = "Bunun gibi haberler daha az";
 "rate.less_notice" = "Bunun gibi haberler Bana Özel'de azalır";
@@ -330,7 +331,6 @@
 "paste_link" = "Onay bağlantısını yapıştır";
 "pause" = "Duraklat";
 "pick_sources" = "Hangi yayınları takip ediyorsun?";
-"pick_sources_hint" = "Seçtiğin kategorilere göre sektör yayınları da eklenir.";
 "pick_style" = "Nasıl okumak istersin?";
 "pick_voice" = "Sesli okumayı ve görünümü seç";
 "pick_voice_hint" = "Haberleri sesli dinlemek için bir ses seç. Doğal sesler telefonunda internetsiz çalışır; istersen şimdi indir, istersen sonra Ayarlar'dan. Bu adımı geçebilirsin.";
