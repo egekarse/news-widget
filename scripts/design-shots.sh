@@ -102,6 +102,26 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
   done
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[notices\]'; then   # the one notification format, with and without "Gözet" in the small line
+  dumptext() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml | python3 -c "
+import sys, xml.etree.ElementTree as ET
+for n in ET.fromstring(sys.stdin.read()).iter('node'):
+    t = (n.get('text') or '') + ' | ' + (n.get('content-desc') or '')
+    if t.strip(' |'): print(t)"; }
+  setup
+  for m in no yes; do t=$([ $m = yes ] && echo koyu || echo acik); adb shell cmd uimode night $m
+    for b in false true; do
+      timeout 60 adb shell am start -W -n $PKG/.MainActivity --ez sample_notices $b >/dev/null; sleep 10
+      adb shell input keyevent 3; sleep 2; adb shell cmd statusbar expand-notifications; sleep 3
+      shot "bildirim-$b-kapali-$t"; dumptext > "shots/bildirim-$b-kapali-$t.txt"
+      for i in 1 2 3 4; do tap_text "Expand.*|Genişlet.*" >/dev/null || break; sleep 1; done
+      sleep 1; shot "bildirim-$b-acilmis-$t"; dumptext > "shots/bildirim-$b-acilmis-$t.txt"
+      adb shell cmd statusbar collapse
+    done
+  done
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/bildirim-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[settings\]'; then   # the short Ayarlar main page and each of its pages (Ege, Dec 27)
   pages() {   # $1 name suffix
     start --es screen settings; sleep 3; shot "ayar-ana-$1"

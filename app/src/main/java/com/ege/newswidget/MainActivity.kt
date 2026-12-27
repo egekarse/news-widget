@@ -466,6 +466,23 @@ class MainActivity : ComponentActivity() {
                 Breaking.notify(this@MainActivity, listOf(a) + story.filter { it.link != a.link }, g, feedback = s0.personalize)
             }
         }
+        // The four notification kinds with sample headlines, for the format check (davranis.md, 22).
+        if (BuildConfig.DEBUG && intent?.hasExtra("sample_notices") == true) {
+            NoticeFormat.forceBrand = intent?.getBooleanExtra("sample_notices", false)
+            lifecycleScope.launch {
+                getSystemService(android.app.NotificationManager::class.java).cancelAll()
+                val now = System.currentTimeMillis()
+                fun story(t: String, n: Int) = (0 until n).map { Article(t, "https://example.org/${t.hashCode()}/$it", "Kaynak $it", now) }
+                val digest = listOf("Merkez Bankası politika faizini yüzde 38'e indirdi", "KAAN'ın ikinci prototipi ilk uçuşunu yaptı",
+                    "İstanbul'da yarın kar yağışı bekleniyor").map { val a = Article(it, "https://example.org/d${it.hashCode()}", "Örnek", now); Digest.Entry(a, it, listOf(a)) }
+                Digest.post(this@MainActivity, digest)
+                val high = story("Merkez Bankası faiz kararını açıkladı: Politika faizi yüzde 38'e indirildi", 9)
+                Highlights.post(this@MainActivity, Digest.Entry(high.first(), high.first().title, high), feedback = true)
+                Breaking.notify(this@MainActivity, story("Kandilli: Ege Denizi'nde 4,3 büyüklüğünde deprem meydana geldi, can kaybı yok", 3),
+                    following = true, feedback = true, followed = "deprem")
+                Breaking.notify(this@MainActivity, story("Malatya'da 5,1 büyüklüğünde deprem: AFAD ilk bilgileri paylaştı", 6), feedback = true)
+            }
+        }
         // Offline UI fixture. Only reachable with the private debug marker above.
         if (BuildConfig.DEBUG && intent?.getBooleanExtra("sample_digest", false) == true) {
             lifecycleScope.launch {

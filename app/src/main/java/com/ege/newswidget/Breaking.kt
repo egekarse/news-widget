@@ -379,7 +379,8 @@ object Breaking {
     fun canNotify(context: Context) = Build.VERSION.SDK_INT < 33 ||
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    internal suspend fun notify(context: Context, story: List<Article>, gist: String = "", following: Boolean = false, feedback: Boolean = false) {
+    internal suspend fun notify(context: Context, story: List<Article>, gist: String = "", following: Boolean = false, feedback: Boolean = false,
+                                followed: String? = null) {
         val a = story.first()
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
@@ -389,11 +390,14 @@ object Breaking {
             context, a.link.hashCode(), OpenArticle.intent(context, a, reader = true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val outlets = Gundem.sourceCount(story)
         val line = gist.ifBlank { cleanTitle(a.title) }
+        // One format for every kind (Ege, Dec 27): the kind as the title, the whole headline as the text, no outlet.
+        // A followed story's title is the word itself, as the person wrote it, with a capital first letter.
+        val title = followed?.takeIf { following && it.isNotBlank() }?.let(NoticeFormat::wordTitle)
+            ?: context.getString(R.string.breaking_news)
         val n = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            // Like Bundle: one line that is the news itself; the outlet is the small label on top.
+            .setContentTitle(title)
             .setContentText(line)
             .setStyle(Notification.BigTextStyle().bigText(line))
             .setContentIntent(open)
@@ -401,11 +405,7 @@ object Breaking {
             .setAutoCancel(true)
             .setWhen(System.currentTimeMillis()) // When the alert went out, not when the outlet published it.
             .setShowWhen(true)
-            .setSubText(
-                listOf(if (following) context.getString(R.string.tracking) else null,
-                    a.source.takeIf { it.isNotBlank() } ?: context.getString(R.string.breaking_news),
-                    if (outlets > 1) context.getString(R.string.outlets_count, outlets) else null).filterNotNull().joinToString(" · "),
-            )
+            .brand(context)
         context.postNotice(a.link.hashCode(), n, if (following) NoticeKind.FOLLOWING else NoticeKind.BREAKING,
             listOf(a to line), feedback)
     }
@@ -490,8 +490,8 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         }
         // Persist first: a worker stopped immediately after notify must not replay the alert.
         for ((story, line) in eligible) {
-            val following = story.any { a -> latest.alertWords.any { Breaking.follows(a.title, it) } }
-            Breaking.notify(ctx, story, line, following, latest.personalize)
+            val word = NoticeFormat.matchedWord(story, latest.alertWords)
+            Breaking.notify(ctx, story, line, word != null, latest.personalize, followed = word)
         }
         return Result.success()
     }

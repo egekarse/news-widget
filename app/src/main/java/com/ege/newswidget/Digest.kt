@@ -253,6 +253,7 @@ object Digest {
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.digest_title))
+                .brand(context)
                 .setContentText(collapsedDigest(body))
                 .setStyle(Notification.BigTextStyle().bigText(body))
                 .setContentIntent(
