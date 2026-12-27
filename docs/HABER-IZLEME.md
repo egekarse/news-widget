@@ -49,6 +49,12 @@ Bölümler: üst bilgiler, Kaçan olabilir (en çok 8), Giden bildirimler, Gerek
 
 Komutlar (derlenmiş `izleme-sinif/` ile): `topla`, `rapor`, `oynat`, `olay`, `aktar`. Kullanımları `Izleme.kt` başında.
 
+Deneme (27 Aralık): günlük Öne çıkan hakkı dörde çıkarılınca Antalya seli 15.00'te gidiyor, saklanan günde başka bir şey değişmiyor. Bu yalnızca karşılaştırmanın sınanmasıydı, öneri değildir.
+
+## Ana dala alma
+
+Birleştirme iletisine `[skip ci]` yazılır, yoksa `build.yml` gereksiz yere yeni sürüm yayımlar. Uygulamanın kodunda değişiklik yoktur. Durdurmak için GitHub'da Actions > Haber izleme > Disable workflow yeterlidir.
+
 ## Neyi göremez
 
 - Toplamalar arasında kalan anlar yayınların verdiği saatten hesaplanır. Google sırası yalnızca toplama anında bilinir.
