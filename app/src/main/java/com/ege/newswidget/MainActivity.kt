@@ -327,7 +327,7 @@ class MainActivity : ComponentActivity() {
             val picture = intent?.getBooleanExtra("test_summary_picture", false) == true
             opened.value = Article("İstanbul’da asayiş denetimi", link, "Örnek", System.currentTimeMillis(),
                 content = details.mapIndexed { i, p -> "<p>$p</p>" + if (picture && i == 0)
-                    "<img src=\"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Fronalpstock_big.jpg/1280px-Fronalpstock_big.jpg\" width=\"1280\" height=\"960\">" else "" }.joinToString(""))
+                    "<img src=\"https://raw.githubusercontent.com/egekarse/news-widget/main/docs/store-demo/img/kopru.jpg\" width=\"1280\" height=\"960\">" else "" }.joinToString(""))
             if (intent?.getBooleanExtra("test_notice", false) == true) lifecycleScope.launch { delay(16_000); MessageBar.show(this@MainActivity, R.string.link_unavailable) }
             return
         }

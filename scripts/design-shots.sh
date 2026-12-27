@@ -231,14 +231,14 @@ if git log -1 --pretty=%B | grep -q '\[halitcheck\]'; then   # the reader's orde
   adb logcat -c
   timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 8
   tap_text "add to home screen|ana ekrana ekle|add|ekle|add automatically"; sleep 4
-  adb shell input keyevent 3; sleep 30
+  adb shell input keyevent 3; sleep 30; shot "widget-once"
   WIDGET_ID=$(adb logcat -d -s AddWorkspaceItemsTask:D | sed -nE '/NewsWidgetReceiver/s/.*appWidgetId=([0-9]+).*/\1/p' | tail -1)
   echo "widget id $WIDGET_ID" > shots/widget-id.txt
   if [ -n "$WIDGET_ID" ]; then
     timeout 90 adb shell am start -W -n "$PKG/.SettingsActivity" --ei appWidgetId "$WIDGET_ID"; sleep 5
     tap_text "Kategoriler"; sleep 2; shot "widget-kategoriler"
     tap_text "Kaynaklarım"; sleep 1; tap_text "Gündem"; sleep 1; shot "widget-kaynaklarim-secili"
-    adb shell input keyevent 4; sleep 1; tap_text "Kaydet"; sleep 3
+    adb shell input keyevent 4; sleep 2; shot "widget-ayarlar"; tap_text "Kaydet"; sleep 3
     adb shell input keyevent 3; sleep 60; shot "widget-kaynaklarim"
   fi
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/halit-crash.txt
