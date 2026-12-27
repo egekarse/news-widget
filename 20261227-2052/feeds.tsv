@@ -1,0 +1,277 @@
+name	asked	unchanged	status	failures	kb	slowest_ms	articles	etag	modified	newest	error
+Google	20	6	200	0	789	663	34	false	false	27 Dec 23:07	
+Hürriyet	27	18	200	0	3620	1283	50	false	false	27 Dec 23:07	
+TRT Haber	40	33	200	0	4032	1191	29	false	false	27 Dec 22:29	
+CNN Türk	10	6	200	0	71	1094	35	false	false	27 Dec 23:32	
+Habertürk	40	30	304	0	182	1279	30	true	false	27 Dec 23:28	
+BBC Türkçe	40	0	200	0	154	881	15	false	false	27 Dec 22:36	
+Anadolu Ajansı	40	32	200	0	853	2198	30	false	false	27 Dec 23:46	
+Sözcü	40	1	200	0	402	885	50	false	false	27 Dec 23:32	
+Milliyet	40	37	304	0	599	1129	15	true	true	27 Dec 23:36	
+Sabah	40	34	200	0	19	598	10	false	true	27 Dec 21:48	
+Cumhuriyet	40	26	200	0	913	1071	50	false	false	27 Dec 23:46	
+Yeni Şafak	40	9	200	0	640	1276	50	false	true	27 Dec 23:33	
+DW Türkçe	40	32	200	0	142	3126	15	false	false	27 Dec 18:11	
+Diken	8	6	304	0	12	790	30	false	true	27 Dec 23:29	
+Karar	40	0	200	0	432	993	40	false	false	27 Dec 23:43	
+A Haber	40	35	304	0	121	1076	50	true	true	27 Dec 22:27	
+Bloomberg HT	40	30	200	0	221	1076	50	true	false	27 Dec 16:45	
+NTV	40	2	200	0	751	1184	20	false	false	27 Dec 23:42	
+BirGün	40	31	304	0	2806	1179	50	false	true	27 Dec 22:58	
+bianet	40	37	304	0	288	1315	40	false	true	27 Dec 21:27	
+T24	8	0	200	0	256	1068	28	false	false	27 Dec 22:45	
+DHA	10	0	200	0	187	4108	50	false	false	27 Dec 22:44	
+İHA	8	0	200	0	186	1167	50	false	false	27 Dec 23:44	
+Euronews Türkçe	40	39	304	0	9	590	26	true	true	27 Dec 18:54	
+Halk TV	1	0	403	1	2	791	0	false	false	01 Jan 02:00	HTTP 403
+Odatv	1	0	403	1	2	592	0	false	false	01 Jan 02:00	HTTP 403
+TELE1	40	1	200	0	365	887	20	false	true	27 Dec 15:08	
+Haber7	8	0	200	0	320	1162	50	false	false	27 Dec 22:01	
+Google WORLD	3	0	200	0	181	1446	50	false	false	27 Dec 23:07	
+Anadolu Ajansı	3	1	200	0	65	4630	30	false	false	27 Dec 23:23	
+TRT Haber	3	0	200	0	291	659	50	false	false	27 Dec 23:06	
+NTV	3	0	200	0	57	295	20	false	false	27 Dec 23:32	
+Sözcü	3	0	200	0	32	299	50	false	false	27 Dec 23:34	
+Hürriyet	3	0	200	0	3027	618	50	false	false	27 Dec 23:36	
+Habertürk	3	0	200	0	22	413	30	true	false	27 Dec 22:42	
+Milliyet	3	2	200	0	241	834	50	true	true	27 Dec 23:00	
+Cumhuriyet	3	0	200	0	69	278	27	false	false	27 Dec 16:28	
+CNN Türk	3	1	200	0	30	383	35	false	false	27 Dec 23:17	
+DHA	3	0	200	0	70	383	41	false	false	27 Dec 17:36	
+Posta	3	0	200	0	47	318	12	false	false	27 Dec 22:18	
+Sabah	3	0	200	0	10	297	10	false	true	27 Dec 22:48	
+Akşam	3	0	200	0	128	478	29	false	false	27 Dec 22:41	
+BirGün	3	2	304	0	265	350	50	false	true	27 Dec 21:55	
+İHA	3	0	200	0	78	541	47	false	false	27 Dec 23:37	
+Google NATION	3	0	200	0	257	675	50	false	false	27 Dec 20:10	
+Medyascope	3	2	304	0	4	91	12	false	true	27 Dec 22:04	
+Independent Türkçe	3	2	304	0	20	127	10	true	true	27 Dec 20:09	
+T24	3	0	200	0	96	518	28	false	false	27 Dec 22:45	
+DHA	3	0	200	0	69	529	50	false	false	27 Dec 22:44	
+İHA	3	0	200	0	69	532	50	false	false	27 Dec 23:16	
+Posta	3	0	200	0	72	513	50	false	false	27 Dec 23:31	
+Akşam	3	0	200	0	122	580	40	false	false	27 Dec 18:13	
+BirGün	3	0	200	0	943	267	50	false	true	27 Dec 22:58	
+Hürriyet	3	0	200	0	3099	821	50	false	false	27 Dec 23:32	
+TRT Haber	3	0	200	0	270	639	50	false	false	27 Dec 22:29	
+Anadolu Ajansı	3	0	200	0	64	2183	30	false	false	27 Dec 23:37	
+Sabah	3	0	200	0	9	520	10	false	true	27 Dec 21:48	
+Milliyet	3	1	200	0	89	614	15	true	true	27 Dec 23:36	
+Sözcü	3	0	200	0	32	553	50	false	false	27 Dec 23:32	
+Diken	3	1	304	0	12	560	30	false	true	27 Dec 23:29	
+Google BUSINESS	3	0	200	0	239	787	50	false	false	27 Dec 21:01	
+Dünya	3	1	200	0	20	265	25	false	true	27 Dec 23:21	
+Ekonomim	3	1	200	0	19	618	25	false	true	27 Dec 23:31	
+Ekonomist	3	0	200	0	469	1289	50	true	false	26 Dec 12:45	
+Borsa Gündem	3	0	200	0	15	336	20	false	true	27 Dec 21:10	
+Patronlar Dünyası	3	0	200	0	147	809	50	false	false	27 Dec 23:35	
+Capital	3	0	200	0	684	3089	22	false	true	26 Dec 11:52	
+Inbusiness	3	2	200	0	26	668	10	false	true	26 Dec 11:19	
+Harvard Business Review Türkiye	3	2	200	0	32	276	5	false	true	25 Dec 16:40	
+Forbes Türkiye	3	2	200	0	395	1417	7	false	false	27 Dec 15:00	
+Fast Company Türkiye	3	2	200	0	164	890	0	true	true	01 Jan 02:00	
+Fortune Türkiye	3	2	304	0	22	594	0	true	true	01 Jan 02:00	
+Platin	3	0	200	0	70	461	21	false	false	26 Dec 11:23	
+Perakende.org	3	0	200	0	69	492	13	false	false	25 Dec 15:26	
+Google TECHNOLOGY	3	0	200	0	55	510	50	false	false	27 Dec 23:00	
+Webrazzi	3	2	200	0	93	620	7	false	false	25 Dec 17:30	
+ShiftDelete.Net	3	2	200	0	26	538	50	false	false	27 Dec 21:56	
+DonanımHaber	3	1	200	0	36	1206	50	false	false	27 Dec 23:30	
+LOG	3	2	304	0	7	1433	10	true	true	27 Dec 20:00	
+Dijital Gündem	3	0	200	0	3	311	0	false	false	01 Jan 02:00	
+Webtekno	3	0	200	0	94	544	29	true	true	27 Dec 14:29	
+CHIP Online	3	0	200	0	4	292	1	false	false	25 Dec 10:34	
+Technopat	3	2	304	0	252	1143	0	true	true	01 Jan 02:00	
+Tamindir	6	0	301	6	0	503	0	false	false	01 Jan 02:00	HTTP 301
+Hardware Plus	3	2	304	0	127	231	11	true	true	27 Dec 22:53	
+Digital Age	3	2	304	0	113	211	2	true	true	25 Dec 15:20	
+Google SCIENCE	4	0	200	0	60	523	49	false	false	27 Dec 20:51	
+Sarkaç	3	2	200	0	65	708	0	false	true	01 Jan 02:00	
+Arkeofili	3	2	200	0	9	794	9	false	false	27 Dec 15:42	
+TRT Haber	3	0	200	0	315	608	3	false	false	26 Dec 12:31	
+Evrim Ağacı	3	2	304	0	9	175	23	true	false	27 Dec 16:00	
+Anadolu Ajansı	3	2	200	0	66	812	30	false	false	27 Dec 22:39	
+NTV	3	0	200	0	79	285	6	false	false	27 Dec 22:34	
+Google HEALTH	3	0	200	0	80	534	22	false	false	27 Dec 21:14	
+Medikal Akademi	3	2	304	0	9	644	2	true	true	26 Dec 22:22	
+Sağlık Aktüel	1	0	404	1	9	244	0	false	false	01 Jan 02:00	HTTP 404
+Medimagazin	3	0	200	0	78	525	35	false	false	26 Dec 13:37	
+TRT Haber	3	0	200	0	305	632	2	false	false	26 Dec 12:17	
+NTV	3	0	200	0	69	172	0	false	false	01 Jan 02:00	
+Sözcü	3	0	200	0	30	376	9	false	false	27 Dec 11:16	
+Habertürk	3	0	200	0	25	386	14	true	false	27 Dec 23:35	
+Sabah	3	0	200	0	9	184	7	false	true	27 Dec 05:20	
+Google SPORTS	3	0	200	0	239	868	50	false	false	27 Dec 23:16	
+Anadolu Ajansı	3	1	200	0	57	1500	30	false	false	27 Dec 22:53	
+TRT Haber	3	0	200	0	263	624	1	false	false	25 Dec 11:49	
+Sözcü	3	0	200	0	26	313	50	false	false	27 Dec 23:42	
+Eurohoops	3	0	200	0	63	654	20	true	true	27 Dec 21:54	
+Basket Dergisi	3	1	200	0	15	3170	10	true	true	27 Dec 23:46	
+Fanatik	3	0	200	0	75	522	50	false	false	27 Dec 22:43	
+Fotomaç	3	0	200	0	114	645	47	false	false	27 Dec 17:29	
+Sporx	3	0	200	0	42	534	50	false	false	27 Dec 22:42	
+NTV Spor	3	0	200	0	15	219	27	false	false	27 Dec 23:46	
+TRT Spor	3	0	200	0	59	481	50	false	false	27 Dec 11:11	
+Maçkolik	3	2	200	0	22	779	50	false	false	27 Dec 21:25	
+Transfermarkt Türkiye	3	0	200	0	7	371	0	false	false	01 Jan 02:00	
+Fotospor	3	0	200	0	46	542	15	false	false	27 Dec 10:25	
+Motorsport Türkiye	3	2	200	0	43	125	50	false	false	27 Dec 20:20	
+TrendBasket	3	2	304	0	4	748	0	true	true	01 Jan 02:00	
+Google ENTERTAINMENT	3	0	200	0	217	731	50	false	false	27 Dec 21:22	
+Habertürk	3	0	200	0	19	504	30	true	false	27 Dec 17:49	
+Sözcü	3	0	200	0	30	416	47	false	false	27 Dec 20:59	
+Vogue Türkiye	3	0	200	0	39	390	12	false	false	27 Dec 13:54	
+ELLE Türkiye	3	1	304	0	570	1175	9	false	true	27 Dec 19:00	
+Marie Claire Türkiye	3	2	200	0	143	1223	8	true	true	26 Dec 13:55	
+InStyle Türkiye	3	2	200	0	76	1556	10	true	true	27 Dec 21:18	
+Şamdan Plus	3	0	200	0	38	422	22	false	false	27 Dec 03:50	
+Milliyet	3	2	200	0	108	780	50	true	true	27 Dec 17:02	
+Snob Magazin	5	0	200	0	28	4116	17	false	false	27 Dec 15:59	
+Gecce	3	0	200	0	14	801	20	false	false	26 Dec 17:26	
+MagazinSortie	3	0	200	0	21	481	2	false	true	25 Dec 01:08	
+Alem	3	0	200	0	35	339	5	false	false	27 Dec 02:31	
+Sabah	3	0	200	0	9	264	10	false	true	26 Dec 23:52	
+Hürriyet	3	2	200	0	2080	310	50	false	false	27 Dec 16:27	
+Onedio	3	0	200	0	77	563	48	false	false	27 Dec 20:40	
+Google s:politics	3	0	200	0	90	508	50	false	false	27 Dec 23:07	
+YetkinReport	3	2	200	0	8	1659	6	true	true	27 Dec 18:23	
+T24	3	0	200	0	96	432	41	false	false	27 Dec 22:37	
+BirGün	3	1	200	0	1214	441	32	false	true	27 Dec 16:38	
+Cumhuriyet	3	0	200	0	77	272	50	false	false	27 Dec 22:41	
+Hürriyet	3	2	200	0	2292	318	5	false	false	27 Dec 08:32	
+TELE1	3	0	200	0	15	266	20	false	true	27 Dec 15:08	
+Haber7	3	0	200	0	125	430	28	false	false	27 Dec 18:30	
+DHA	3	0	200	0	70	429	34	false	false	27 Dec 22:26	
+Diken	3	0	200	0	31	422	18	false	false	27 Dec 15:52	
+Sözcü	3	0	200	0	78	523	37	false	false	27 Dec 19:24	
+Yeni Şafak	3	0	200	0	78	586	35	false	false	27 Dec 22:40	
+Sabah	3	0	200	0	113	583	41	false	false	27 Dec 19:36	
+Milliyet	3	0	200	0	73	551	39	false	false	27 Dec 16:33	
+TRT Haber	3	0	200	0	78	656	43	false	false	27 Dec 14:51	
+Odatv	3	0	200	0	67	599	38	false	false	27 Dec 17:10	
+Halk TV	3	0	200	0	69	583	50	false	false	27 Dec 18:15	
+Anadolu Ajansı	3	0	200	0	78	508	42	false	false	27 Dec 16:27	
+İHA	3	0	200	0	83	524	43	false	false	27 Dec 22:58	
+Euronews Türkçe	3	0	200	0	25	350	7	false	false	27 Dec 17:28	
+BBC Türkçe	3	0	200	0	21	352	2	false	false	25 Dec 19:06	
+Independent Türkçe	3	0	200	0	48	577	32	false	false	27 Dec 16:18	
+Google s:economy	3	0	200	0	82	482	50	false	false	27 Dec 23:10	
+Bloomberg HT	3	0	200	0	31	597	50	true	false	27 Dec 16:45	
+Anadolu Ajansı	3	1	200	0	66	1725	30	false	false	27 Dec 23:37	
+Bigpara	3	0	200	0	82	515	50	false	false	27 Dec 21:57	
+Uzmanpara	3	0	200	0	81	551	45	false	false	27 Dec 16:22	
+Investing.com Türkiye	3	2	200	0	4	224	0	true	true	01 Jan 02:00	
+ParaAnaliz	3	0	200	0	75	438	50	false	false	27 Dec 16:22	
+ParaMedya	1	0	403	1	2	132	0	false	false	01 Jan 02:00	HTTP 403
+Finans Gündem	3	0	200	0	14	649	20	false	true	27 Dec 21:02	
+Döviz.com	3	0	200	0	119	563	50	false	false	27 Dec 20:49	
+Foreks	3	0	200	0	72	508	50	false	false	27 Dec 20:40	
+Matriks	3	0	200	0	93	426	24	false	false	27 Dec 08:13	
+Sözcü	3	0	200	0	28	452	50	false	false	27 Dec 16:38	
+Sabah	3	0	200	0	9	398	10	false	true	27 Dec 16:43	
+Borsa ve Gündem	3	0	200	0	14	773	25	false	false	27 Dec 23:28	
+Google s:aviation	3	0	200	0	83	502	50	false	false	27 Dec 22:16	
+HavaHaber	3	2	304	0	285	1083	50	true	true	27 Dec 23:16	
+Haber Aero	3	2	304	0	4	1169	10	true	true	27 Dec 17:00	
+Aeroportist	3	2	304	0	171	345	18	true	true	27 Dec 14:34	
+AirportHaber	3	2	200	0	15	973	29	false	false	27 Dec 21:57	
+Bağımsız Havacılar	3	2	304	0	17	1121	12	true	true	27 Dec 00:20	
+AirTürkHaber	1	0	403	1	2	112	0	false	false	01 Jan 02:00	HTTP 403
+AirlineHaber	2	1	200	0	42	1145	10	true	true	27 Dec 22:22	
+HavaSosyalMedya	2	0	200	0	13	1210	10	true	true	27 Dec 23:28	
+Evrim Ağacı	2	1	304	0	8	572	1	true	false	26 Dec 11:50	
+Google s:ai	2	0	200	0	59	493	50	false	false	27 Dec 22:47	
+Türkiye Yapay Zekâ İnisiyatifi	2	1	304	0	87	198	0	true	true	01 Jan 02:00	
+Webrazzi	2	1	200	0	53	716	3	false	false	25 Dec 17:30	
+ShiftDelete.Net	1	0	403	1	2	112	0	false	false	01 Jan 02:00	HTTP 403
+Webtekno	2	0	200	0	3	288	0	false	false	01 Jan 02:00	
+Google s:crypto	2	0	200	0	51	541	50	false	false	27 Dec 22:30	
+Koin Bülteni	2	1	304	0	37	785	29	false	true	27 Dec 22:10	
+CoinTürk	2	0	200	0	5	3147	5	true	true	27 Dec 23:36	
+BTCHaber	2	1	200	0	6	377	0	false	true	01 Jan 02:00	
+CoinKolik	2	1	304	0	3	572	1	true	true	26 Dec 16:28	
+KoinFinans	2	1	304	0	2	1349	1	true	true	25 Dec 19:31	
+Kripto Para Haber	2	1	304	0	17	519	0	true	true	01 Jan 02:00	
+Uzmancoin	2	1	304	0	10	3080	1	false	true	25 Dec 13:31	
+Google s:climate	2	0	200	0	43	537	50	false	false	27 Dec 22:44	
+İklim Haber	2	1	304	0	4	838	2	true	true	25 Dec 10:04	
+Yeşil Gazete	2	1	200	0	5	714	0	false	false	01 Jan 02:00	
+EKOIQ	2	1	200	0	92	1920	4	true	true	25 Dec 13:29	
+EkoYapı	2	1	304	0	32	1166	8	true	true	27 Dec 16:24	
+Yeşil Ekonomi	2	1	304	0	14	850	7	true	true	26 Dec 15:52	
+Google s:travel	2	0	200	0	52	582	50	false	false	27 Dec 23:30	
+Turizm Ajansı	2	1	200	0	18	784	31	false	true	27 Dec 21:23	
+Turizm Günlüğü	2	0	200	0	38	834	10	true	true	27 Dec 23:30	
+Turizm Gazetesi	2	0	200	0	255	1177	20	false	false	26 Dec 16:36	
+Turizm Güncel	2	0	200	0	11	673	11	false	false	26 Dec 16:00	
+Tourism Today	2	0	200	0	18	706	27	false	true	27 Dec 20:12	
+Turizm Aktüel	2	0	200	0	4	284	8	false	false	27 Dec 23:18	
+Google s:gaming	2	0	200	0	35	503	50	false	false	27 Dec 22:50	
+Merlin’in Kazanı	2	1	200	0	15	711	50	false	true	27 Dec 16:24	
+Oyungezer	2	0	200	0	44	408	19	false	false	26 Dec 14:07	
+Turkmmo	1	0	403	1	2	116	0	false	false	01 Jan 02:00	HTTP 403
+Espor Gazetesi	2	1	304	0	12	538	0	true	true	01 Jan 02:00	
+FRPNET	2	1	200	0	61	719	12	false	false	27 Dec 20:28	
+Webtekno	2	0	200	0	5	348	1	false	false	25 Dec 10:12	
+Google s:cars	2	0	200	0	58	507	50	false	false	27 Dec 23:19	
+Motor1 Türkiye	2	0	200	0	5	130	13	false	false	27 Dec 20:18	
+Oto Ajanda	2	1	200	0	35	936	4	true	false	25 Dec 21:22	
+Otomobil	2	1	304	0	3	862	1	true	true	26 Dec 13:36	
+Otomobil Tutkunu	2	1	304	0	62	2550	0	true	true	01 Jan 02:00	
+Otohaber	2	0	200	0	6	671	0	false	false	01 Jan 02:00	
+Otomobil Gazetesi	2	0	200	0	23	533	9	false	false	27 Dec 08:54	
+arabam.com	1	0	403	1	2	110	0	false	false	01 Jan 02:00	HTTP 403
+Dolubatarya	2	0	200	0	34	555	50	false	false	27 Dec 22:35	
+Google s:startups	2	0	200	0	23	458	39	false	false	27 Dec 22:56	
+egirişim	2	1	304	0	3	567	2	true	true	27 Dec 16:53	
+Girişim Haber	2	1	304	0	138	1040	1	true	true	25 Dec 19:28	
+Swipeline	2	0	200	0	13	308	2	false	false	25 Dec 14:38	
+FounderN	2	0	200	0	40	615	7	true	true	27 Dec 23:38	
+Girişimci Kafası	2	1	200	0	35	815	3	true	false	27 Dec 09:00	
+Webrazzi Girişim	2	1	200	0	58	672	0	false	false	01 Jan 02:00	
+Google s:energy	2	0	200	0	64	510	50	false	false	27 Dec 22:03	
+Enerji Günlüğü	2	0	200	0	14	568	37	false	false	27 Dec 23:21	
+Petrotürk	2	1	304	0	24	140	15	true	true	27 Dec 14:27	
+Enerji Ekonomisi	2	1	304	0	24	1374	20	true	false	27 Dec 16:52	
+Google s:kktc	2	0	200	0	48	473	50	false	false	27 Dec 23:35	
+Yenidüzen	2	0	200	0	12	560	40	false	false	27 Dec 17:30	
+Havadis	5	0	0	5	0	0	0	false	false	01 Jan 02:00	java.util.concurrent.TimeoutException
+Kıbrıs Genç TV	2	0	200	0	14	220	20	false	true	27 Dec 14:32	
+Gündem Kıbrıs	2	0	200	0	12	224	20	false	true	27 Dec 21:03	
+Diyalog	2	0	200	0	194	770	48	false	false	27 Dec 04:55	
+Kıbrıs Gazetesi	2	0	200	0	16	871	10	true	true	27 Dec 23:36	
+Kıbrıs Time	2	0	200	0	13	233	0	false	true	01 Jan 02:00	
+Yeni Bakış	2	1	304	0	3	1095	10	true	true	27 Dec 18:46	
+Google s:defense	2	0	200	0	48	521	50	false	false	27 Dec 23:07	
+Defence Turk	2	1	304	0	4	178	10	true	true	27 Dec 15:14	
+SavunmaSanayiST	2	1	304	0	17	653	6	true	true	26 Dec 15:38	
+SavunmaTR	2	1	304	0	17	1657	3	false	true	26 Dec 17:11	
+Tolga Özbek	2	1	304	0	27	632	10	false	true	27 Dec 13:56	
+Defence Turkey	2	0	200	0	5	325	0	false	false	01 Jan 02:00	
+C4Defence	2	0	200	0	13	278	8	false	false	26 Dec 20:59	
+DefenseHere	5	0	0	5	0	0	0	false	false	01 Jan 02:00	java.io.IOException: Received RST_STREAM: Protocol error
+Google s:logistics	2	0	200	0	49	524	50	false	false	27 Dec 21:13	
+Transmedya	2	0	200	0	20	129	4	false	true	26 Dec 11:30	
+MarineDeal News	2	1	304	0	70	712	10	false	true	25 Dec 17:28	
+Deniz Haber	2	0	200	0	16	555	36	false	false	27 Dec 15:30	
+Lojiport	2	0	200	0	7	612	14	false	false	27 Dec 22:25	
+Taşıma Dünyası	2	0	200	0	18	267	17	false	true	27 Dec 20:14	
+Kargo Haber	2	0	200	0	3	581	4	false	false	25 Dec 21:34	
+Deniz Haber Ajansı	2	1	304	0	4	578	20	true	false	27 Dec 19:12	
+Google s:marketing	2	0	200	0	36	566	50	false	false	27 Dec 22:12	
+MediaCat	2	1	304	0	16	120	10	true	true	27 Dec 21:05	
+Marketing Türkiye	2	1	304	0	27	864	12	true	true	27 Dec 17:00	
+Campaign Türkiye	2	1	304	0	13	698	3	false	true	27 Dec 15:06	
+Pazarlama Türkiye	2	1	200	0	5	603	9	false	false	25 Dec 15:13	
+Pazarlamasyon	2	0	200	0	15	320	8	false	false	25 Dec 22:58	
+BrandMap	2	1	304	0	7	283	3	false	true	25 Dec 17:42	
+The Brand Age	2	0	200	0	9	270	0	false	false	01 Jan 02:00	
+Bigumigu	2	1	304	0	3	631	2	true	true	25 Dec 15:41	
+Google s:culture	2	0	200	0	51	506	50	false	false	27 Dec 23:35	
+Sanatatak	2	1	200	0	5	519	4	true	true	27 Dec 15:50	
+Edebiyat Haber	2	1	304	0	4	1008	12	true	true	27 Dec 10:13	
+TRT Haber	2	0	200	0	197	634	4	false	false	27 Dec 13:10	
+Artful Living	2	0	200	0	25	311	9	false	false	27 Dec 12:03	
+Beyazperde	2	0	200	0	37	420	19	false	false	27 Dec 23:21	
+Bant Mag	2	0	200	0	5	484	0	false	false	01 Jan 02:00	
+Arkitera	4	1	304	0	198	6146	12	true	true	27 Dec 23:08	
