@@ -298,7 +298,7 @@ class BriefingService : MediaBrowserService() {
     }
 
     private fun playbackFailed() {
-        Notice.show(this, R.string.playback_failed, long = true)
+        MessageBar.show(this, R.string.playback_failed, long = true)
         finish()
     }
 

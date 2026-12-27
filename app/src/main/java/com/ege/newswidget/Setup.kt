@@ -348,7 +348,7 @@ internal fun FollowDialog(a: Article, close: () -> Unit) {
             TextButton(enabled = word.trim().length >= 2, onClick = {
                 scope.launch {
                     context.editApp { it.copy(alertWords = (it.alertWords + word.trim()).distinctBy(Breaking::norm)) }
-                    Notice.show(context, R.string.follow_done)
+                    MessageBar.show(context, R.string.follow_done)
                     close()
                 }
             }) { Text(stringResource(R.string.add)) }

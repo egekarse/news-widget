@@ -99,7 +99,7 @@ fun AppTheme(
     CompositionLocalProvider(LocalDensity provides adjusted, LocalGozetType provides type,
         androidx.compose.foundation.LocalOverscrollFactory provides band) {
         MaterialTheme(colorScheme = scheme, typography = type.material) {
-            androidx.compose.foundation.layout.Box { content(); Notice.Host() }
+            androidx.compose.foundation.layout.Box { content(); MessageBar.Host() }
         }
     }
 }

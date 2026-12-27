@@ -38,7 +38,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
  * Short messages ("Bağlantı açılamadı", "Takip ettiklerine eklendi") in Gözet's own pill instead of Android's grey
  * toast (Ege, Dec 27). With no Gözet screen open, as after a notification button, Android's toast stays.
  */
-internal object Notice {
+internal object MessageBar {
     private val messages = MutableSharedFlow<Pair<String, Boolean>>(extraBufferCapacity = 4)
     @Volatile private var hosts = 0
 

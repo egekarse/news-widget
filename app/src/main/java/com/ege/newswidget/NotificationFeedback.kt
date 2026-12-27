@@ -78,7 +78,7 @@ class NotificationVoteReceiver : BroadcastReceiver() {
             try {
                 if (app.appStore.data.first().appSettings().personalize &&
                     app.voteOnNotice(sentAt, vote, notificationId = id)) {
-                    Notice.show(app, R.string.thanks)
+                    MessageBar.show(app, R.string.thanks)
                 }
             } catch (_: IOException) {
                 // If preferences are unavailable, do not infer consent.
