@@ -32,6 +32,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -119,7 +121,10 @@ private fun WidgetSettingsScreen(appWidgetId: Int, onGone: () -> Unit, onSaved: 
                 PreferenceEditor(stringResource(R.string.topics),
                     stringResource(R.string.selected_count, s.topics.size)) {
                     Hint(stringResource(R.string.widget_topics_hint))
-                    TopicPicker(s.topics) { s = s.copy(topics = it) }
+                    val mine by produceState(false) {
+                        value = runCatching { context.appStore.data.first().appSettings().customOutlets.isNotEmpty() }.getOrDefault(false)
+                    }
+                    TopicPicker(s.topics, mine = mine || MINE_TOPIC in s.topics) { s = s.copy(topics = it) }
                 }
                 PreferenceDivider()
                 PreferenceChoice(stringResource(R.string.headline_count), COUNT_OPTIONS, s.count,

@@ -16,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -169,28 +170,21 @@ internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) 
         else TRADE_FEEDS[id].orEmpty()) +
         (if (!english) emptyList() else if (id == WORLD_TOPIC) PUBLISHERS.getValue(Region.WORLD) else ENGLISH_FEEDS[id].orEmpty()))
         .distinctBy { it.name }
-    val active = topics.filter { it.id in s.topics }.flatMap { outlets(it.id) }
-        .map { it.name }.distinct().count { it !in s.muted }
     if (!selectedOnly) {
-        PreferenceEditor(stringResource(R.string.specialists), stringResource(R.string.outlets_count, active)) {
+        // No counts on the row or its groups (davranis.md, 24).
+        PreferenceEditor(stringResource(R.string.specialists), "") {
             topics.forEachIndexed { index, topic ->
                 val list = outlets(topic.id)
                 val chosen = open == topic.id
                 if (index > 0) PreferenceDivider()
-                Row(Modifier.fillMaxWidth().clickable { open = if (chosen) "" else topic.id }.heightIn(min = 52.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(topic.label(ctx), Modifier.weight(1f))
-                    Text(stringResource(R.string.active_sources, list.count { it.name !in s.muted }, list.size),
-                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(if (chosen) "▴" else "▾")
-                }
+                OutletGroupRow(topic.label(ctx), chosen) { open = if (chosen) "" else topic.id }
                 if (chosen) OutletChoices(s, list, toggle)
             }
         }
         return
     }
     OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.specialists) + " · $active " + if (expanded) "▴" else "▾")
+        Text(stringResource(R.string.specialists) + if (expanded) " ▴" else " ▾")
     }
     if (!expanded) {
         if (selectedOnly) Hint(topics.joinToString(" · ") { it.label(ctx) })
@@ -200,8 +194,7 @@ internal fun SectorMenu(s: AppSettings, selectedOnly: Boolean, toggle: (String) 
     topics.forEach { topic ->
         val list = outlets(topic.id)
         TextButton(onClick = { open = if (open == topic.id) "" else topic.id }) {
-            Text((if (topic.id in s.topics) "✓ " else "") + topic.label(ctx) + " · " +
-                list.count { it.name !in s.muted } + "/" + list.size + if (open == topic.id) " ▴" else " ▾")
+            Text((if (topic.id in s.topics) "✓ " else "") + topic.label(ctx) + if (open == topic.id) " ▴" else " ▾")
         }
         if (open == topic.id) OutletChoices(s, list, toggle)
     }
@@ -360,4 +353,79 @@ internal fun FollowDialog(a: Article, close: () -> Unit) {
                 }
             }) { Text(stringResource(R.string.add)) }
         }, dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.cancel)) } })
+}
+
+/** A group row in the outlet lists: its name and a chevron, open or closed (davranis.md, 24). No counts. */
+@Composable
+internal fun OutletGroupRow(title: String, open: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 52.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Icon(painterResource(R.drawable.ic_chevron_right), null,
+            Modifier.size(18.dp).rotate(if (open) 270f else 90f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Every outlet the groups can show, so an outlet hidden from the feed and found in none still has a place. */
+internal fun knownOutletNames(s: AppSettings): Set<String> =
+    (Region.entries.flatMap { Feeds.outlets(it) } + TRADE_FEEDS.values.flatten() + ENGLISH_FEEDS.values.flatten() +
+        Feeds.worldPublishers(true) + Feeds.worldPublishers(false) + s.customMap().values.flatten()).mapTo(HashSet()) { it.name }
+
+/**
+ * Kaynaklar ve dil's outlet groups (davranis.md, 24): Kaynaklarım, the country's outlets, the sector groups and,
+ * when needed, Diğer kaynaklar for outlets hidden from the feed that no group holds.
+ */
+@Composable
+internal fun OutletGroups(s: AppSettings, edit: ((AppSettings) -> AppSettings) -> Unit) {
+    var open by rememberSaveable { mutableStateOf("") }
+    val mine = s.customMap()
+    val mineList = mine.values.flatten().distinctBy { it.name }
+    val known = remember(s.customOutlets) { knownOutletNames(s) }
+    val others = s.muted.filter { it !in known }.map { Publisher(it, "") }
+    var index = 0
+    @Composable fun group(id: String, title: String, content: @Composable () -> Unit) {
+        if (index++ > 0) PreferenceDivider()
+        OutletGroupRow(title, open == id) { open = if (open == id) "" else id }
+        if (open == id) content()
+    }
+    if (mineList.isNotEmpty()) group("MINE", stringResource(R.string.topic_mine)) {
+        MyOutletChoices(s, mine, edit)
+    }
+    s.tabs().forEach { r ->
+        val list = Feeds.outlets(r).distinctBy { it.name }
+        if (list.isNotEmpty()) group(r.name, regionName(r)) { OutletChoices(s, list) { name -> edit { it.toggleOutlet(name) } } }
+    }
+    if (index > 0) PreferenceDivider()
+    SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
+    index++
+    if (others.isNotEmpty()) group("OTHER", stringResource(R.string.other_outlets)) {
+        OutletChoices(s, others) { name -> edit { it.toggleOutlet(name) } }
+    }
+}
+
+/** Kaynaklarım: tap shows or hides an outlet in the feed, × removes it (davranis.md, 24). */
+@Composable
+private fun MyOutletChoices(s: AppSettings, mine: Map<Region, List<Publisher>>, edit: ((AppSettings) -> AppSettings) -> Unit) {
+    val names = mine.values.flatten().map { it.name }.distinct()
+    val allOn = names.none { it in s.muted }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = { edit { st -> names.filter { (it in st.muted) != allOn }.fold(st) { a, n -> a.toggleOutlet(n) } } }) {
+            Text(stringResource(if (allOn) R.string.clear_all else R.string.select_all), color = MaterialTheme.colorScheme.secondary)
+        }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        mine.forEach { (r, list) ->
+            list.forEach { p ->
+                val on = p.name !in s.muted
+                FilterChip(selected = on, onClick = { edit { it.toggleOutlet(p.name) } },
+                    label = { Text(if (on) "✓ " + p.name else p.name) },
+                    trailingIcon = {
+                        Icon(painterResource(R.drawable.ic_close), stringResource(R.string.remove_outlet, p.name),
+                            Modifier.size(18.dp).clickable(role = Role.Button) {
+                                edit { it.copy(customOutlets = it.customOutlets - customLine(r, p), muted = it.muted - p.name) }
+                            })
+                    })
+            }
+        }
+    }
 }

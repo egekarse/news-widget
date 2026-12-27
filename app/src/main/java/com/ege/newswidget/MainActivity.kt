@@ -2543,16 +2543,9 @@ private fun AppSettingsScreen(
                             it.copy(customOutlets = it.customOutlets.filterNot { l -> l == line } + line)
                         } }
                     }
-                    if (s.muted.isNotEmpty()) {
-                        SectionTitle(stringResource(R.string.hidden_sources))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            s.muted.forEach { name ->
-                                FilterChip(selected = false, onClick = { edit { it.copy(muted = it.muted - name) } }, label = { Text("+ $name") })
-                            }
-                        }
-                    }
+                    // Hand-added outlets are a group of their own; hidden outlets stand unticked in their groups (davranis.md, 24).
                     PreferenceGroup {
-                        SectorMenu(s, false) { name -> edit { it.toggleOutlet(name) } }
+                        OutletGroups(s) { change -> edit(change) }
                         PreferenceDivider()
                         SwitchRow(stringResource(R.string.international_sources), s.international) { v ->
                             scope.launch {
@@ -2561,26 +2554,6 @@ private fun AppSettingsScreen(
                             }
                         }
                     }
-                    if (s.customOutlets.isNotEmpty()) {
-                        SectionTitle(stringResource(R.string.your_outlets))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            s.customMap().forEach { (r, list) ->
-                                list.forEach { p ->
-                                    FilterChip(
-                                        selected = true,
-                                        onClick = { edit { it.copy(customOutlets = it.customOutlets - customLine(r, p)) } },
-                                        leadingIcon = {
-                                            val host = remember(p.url) { p.siteHost() }
-                                            if (host.isNotEmpty()) OutletLogo(Article("", "", p.name, 0, site = "https://$host"), s.showImages, gap = 0.dp)
-                                        },
-                                        label = { Text(p.name) },
-                                        trailingIcon = { Icon(painterResource(R.drawable.ic_close), null, Modifier.size(16.dp)) },
-                                    )
-                                }
-                            }
-                        }
-                    }
-
                 }
                 if (page == "TOPICS") {
                     PreferenceGroup {

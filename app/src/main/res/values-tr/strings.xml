@@ -661,4 +661,6 @@
     <string name="adv_filters_on">Gelişmiş arama, filtreler açık</string>
     <string name="older_stories">Daha eski haberler</string>
     <string name="time_change">Saati değiştir</string>
+    <string name="other_outlets">Diğer kaynaklar</string>
+    <string name="remove_outlet">%1$s kaynağını kaldır</string>
 </resources>

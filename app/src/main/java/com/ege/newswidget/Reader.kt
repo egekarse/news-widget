@@ -89,6 +89,15 @@ import org.jsoup.nodes.Document
 import java.util.Locale
 
 /** What the reader can show for an article. */
+/**
+ * The story's picture leads: one among the first two blocks moves to the top, so the order is always picture,
+ * summary, text, never paragraph, picture, summary (Ege, Dec 27).
+ */
+internal fun leadPicture(blocks: List<Block>): List<Block> {
+    val i = blocks.indexOfFirst { it is Block.Img }.takeIf { it in 1..1 } ?: return blocks
+    return listOf(blocks[i]) + blocks.filterIndexed { j, _ -> j != i }
+}
+
 sealed interface Block {
     data class Para(val text: String) : Block
     data class Img(val url: String) : Block
@@ -470,7 +479,7 @@ fun ReaderScreen(
 
     val displayedBlocks = remember(showResult, readingMode) {
         val blocks = (showResult as? ReadResult.Text)?.blocks.orEmpty()
-        if (readingMode) blocks.filterIsInstance<Block.Para>() else blocks
+        if (readingMode) blocks.filterIsInstance<Block.Para>() else leadPicture(blocks)
     }
     val breaks = remember(displayedBlocks) { if (monetization == null) emptyList() else readerAdBreaks(displayedBlocks) }
 
@@ -567,7 +576,8 @@ fun ReaderScreen(
                 if (got == null && local == null) failed = true else summary = got ?: local
             }
         }
-        val aiAfter = (showResult as? ReadResult.Text)?.let { displayedBlocks.indexOfFirst { it is Block.Img }.takeIf { i -> i in 0..1 } }
+        // Picture, summary, text (Ege, Dec 27): the summary goes under a leading picture, else first.
+        val aiAfter = (showResult as? ReadResult.Text)?.let { 0.takeIf { displayedBlocks.firstOrNull() is Block.Img } }
         val aiBox: @Composable () -> Unit = {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
