@@ -60,6 +60,20 @@ enum AlertPriority {
         #"(?:building|bridge|dam) collapsed|(?:building|bridge|dam|mine) collapse|mine explosion|train (?:crash|derailed)|"# +
         #"ferry (?:sank|capsized)|landslide"#)
 
+    /// A flood or storm that has happened and put people at risk: stranded or rescued, homes under water, evacuated (Ege, Dec 27:
+    /// the Antalya flood). Streets "turning into lakes" alone is an ordinary rainy day, and a forecast or a coloured warning is
+    /// not an event.
+    private static let weatherHit = Rx(
+        #"(?<!\p{L})(?:sağanak|sel|seller|selde|sele|taşkın|su baskın\p{L}*|fırtına|hortum|dolu|yağış|yağmur)(?!\p{L}).{0,70}"# +
+        #"(?:mahsur kal|kurtarıldı|tahliye|ev(?:ler)?(?:i|ini)?(?: ve \p{L}+)? su bas|iş yerlerini su bas|sular altında kal|"# +
+        #"araçlar(?:ı)? (?:suya gömül|sular altında|suyun içinde kal|sürüklen)|hayatını kaybet|öldü|kayıp)"#)
+    private static let forecast = Rx(#"bekleniyor|geliyor|kodlu|tahmin|hava nasıl|olacak|uyarısı yap|uyardı(?!ğı)|uyarıyor"#)
+
+    static func weatherDisaster(_ title: String) -> Bool {
+        let text = Breaking.norm(title)
+        return weatherHit.matches(text) && !forecast.matches(text)
+    }
+
     private static let count = #"(?:[2-9]|[1-9]\d+|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)"#
 
     private static let localWords = Rx(
@@ -139,7 +153,7 @@ enum AlertPriority {
 
     private static let beyondFiller = Rx(#"(?:türkiye|ülke) genelinde|ülke çapında|devre kesici|sert düş|çöktü"#)
 
-    static func disaster(_ title: String) -> Bool { disasterWords.matches(Breaking.norm(title)) }
+    static func disaster(_ title: String) -> Bool { disasterWords.matches(Breaking.norm(title)) || weatherDisaster(title) }
     static func local(_ title: String) -> Bool { localWords.matches(Breaking.norm(title)) }
     static func overridesFiller(_ title: String) -> Bool { beyondFiller.matches(Breaking.norm(title)) }
     static func publicMoney(_ title: String) -> Bool { publicTopic.matches(Breaking.norm(title)) }

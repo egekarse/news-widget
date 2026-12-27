@@ -185,6 +185,7 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 - **Takip bildirimi:** Kelimeler her arka plan geçişinde aranır. Geçişlerin arası uzayabildiği için son altı saate kadar bakılır.
 - **Tarih ve saat:** iPhone'da Apple'ın kendi takvimi ve saat tekerleği, Android'de Google'ınkiler. İki uygulamada da renkler Gözet'in.
 - **Ayarlar > Genel:** iPhone'da widget'ın bölümü ve arka planda yenilemenin durumu. Uygulama dili iPhone'un ayarlarındadır.
+- **Öne çıkan:** kurallar Android ile aynı (`Highlights.swift`, `davranis.md` 28). iPhone bildirimleri iOS arka planda uyandırdığında seçer, bu yüzden saatler Android'den kayabilir.
 - **Bildirim biçimi:** Başlık türün adı ya da takip edilen kelime, metin bütün başlık, kaynak adı yok (`NoticeFormat`). Uygulamanın adını ve saati iOS yazar.
 - **Listedeki yer:** Aşağı kaydırılmış bir liste bir saat boyunca kendiliğinden yenilenmez, çekince yenilenir.
 - **Tema:** Uygulama içindir. Widget telefonun açık veya koyu görünümünü izler.

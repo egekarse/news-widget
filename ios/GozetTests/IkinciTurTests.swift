@@ -91,6 +91,117 @@ final class IkinciTurTests: XCTestCase {
         XCTAssertEqual(first(crash(4, "İstanbul Sarıyer'de zincirleme kaza: 3 kişi öldü"), bridge)?.contains("zincirleme kaza"), true)
     }
 
+    private func at(_ hour: Int, _ minute: Int = 0) -> Date { Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: hour, minute: minute))! }
+
+    /// Android's HighlightsTest (davranis.md, 28).
+    func testFiveHighlightsADayAndBigStoriesBeyondThem() {
+        let noon = at(12)
+        XCTAssertTrue(Highlights.due([], now: noon))
+        XCTAssertFalse(Highlights.due([], now: at(8, 59)))
+        XCTAssertFalse(Highlights.due([], now: at(22)))
+        XCTAssertFalse(Highlights.due([at(11)], now: noon))
+        XCTAssertTrue(Highlights.due([at(9, 30)], now: noon))
+        let five = (0..<5).map { at(9, $0 * 5) }
+        XCTAssertTrue(Highlights.due(Array(five.prefix(3)), now: noon))
+        XCTAssertFalse(Highlights.due(five, now: noon))
+        XCTAssertTrue(Highlights.bigDue(five, now: noon))
+        XCTAssertFalse(Highlights.bigDue([at(11, 30)], now: noon))
+        XCTAssertTrue(Highlights.bigDue([at(10, 50)], now: noon))
+        XCTAssertFalse(Highlights.bigDue(five + [at(10), at(10, 30)], now: noon))
+        XCTAssertFalse(Highlights.bigDue([], now: at(22)))
+        XCTAssertFalse(Highlights.due([], now: noon, alerts: [at(11, 40)]))
+        XCTAssertTrue(Highlights.due([], now: noon, alerts: [at(11, 20)]))
+        XCTAssertEqual(Highlights.minFresh(Array(five.prefix(2)), now: noon), 0)
+        XCTAssertEqual(Highlights.minFresh(Array(five.prefix(3)), now: noon), Highlights.lateOutlets)
+        XCTAssertFalse(Highlights.bigDue(five, now: noon, others: [at(11, 30)]))
+        let yesterday = at(20).addingTimeInterval(-86_400)
+        XCTAssertTrue(Highlights.due([yesterday, yesterday + 1, yesterday + 2, yesterday + 3, yesterday + 4], now: noon))
+    }
+
+    func testTheFourthNeedsSixOutletsAndABigOneEight() {
+        func story(_ count: Int) -> [Story] {
+            [Story(items: (0..<count).map { a($0 % 2 == 0 ? "Kanal İstanbul köprüsünde son 30 metre kaldı" : "Kanal İstanbul köprüsünün tamamlanmasına 30 metre kaldı", "Gazete \($0)", 0.5) })]
+        }
+        let noon = Date(timeIntervalSince1970: Double(now) / 1000)
+        var tr = Calendar(identifier: .gregorian)
+        tr.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        func goes(_ count: Int, _ minutesAgo: [Double], alerts: [Double] = []) -> Bool {
+            func dates(_ m: [Double]) -> [Date] { m.map { noon.addingTimeInterval(-$0 * 60) } }
+            return Highlights.pick(story(count), "tr", now: noon, times: dates(minutesAgo), alerts: dates(alerts), calendar: tr) != nil
+        }
+        XCTAssertTrue(goes(3, []))
+        XCTAssertFalse(goes(5, [170, 160, 150]))
+        XCTAssertTrue(goes(6, [170, 160, 150]))
+        XCTAssertFalse(goes(7, [70]))
+        XCTAssertTrue(goes(8, [70]))
+        XCTAssertFalse(goes(8, [50]))
+        XCTAssertFalse(goes(8, [170], alerts: [20]))
+    }
+
+    func testAFloodThatPutPeopleAtRiskIsADisasterButAForecastIsNot() {
+        for t in ["Antalya'yı sağanak vurdu. Yollar göle döndü, araçlarda mahsur kalan 5 kişi kurtarıldı",
+                  "Antalya'da sağanak: Araçlar yolda mahsur kaldı, seraları su bastı",
+                  "Meteoroloji'nin uyarısının ardından Antalya'yı sağanak vurdu: Evleri ve yolları su bastı",
+                  "Antalya'da sağanak esareti: Yollar göle döndü, evleri su bastı!",
+                  "Antalya'yı sağanak vurdu: Yollar şelaleye döndü, araçlar suya gömüldü"] { XCTAssertTrue(AlertPriority.disaster(t), t) }
+        for t in ["Bodrum'da sağanak etkili oldu; cadde ve sokaklar göle döndü",
+                  "5 il için sarı kodlu uyarı: Kuvvetli sağanak ve kar bekleniyor",
+                  "Sağanak, kuvvetli rüzgar ve kar geliyor: 5 ile sarı kodlu uyarı | Antalya'da sağanak: Arabalar suya gömüldü",
+                  "Bugün hava nasıl olacak? Meteoroloji'den sağanak, kuvvetli rüzgar ve sis uyarısı",
+                  "Burdur-Antalya kara yolu kar nedeniyle kapandı: Sürücüler yolda mahsur kaldı",
+                  "Antalya'da yağış yaşamı olumsuz etkiledi"] { XCTAssertFalse(AlertPriority.disaster(t), t) }
+    }
+
+    /// With REPLAY_DIR: Android's AlertDayReplayTest. Every saved day again, every ten minutes from 09:00, as one phone that keeps what
+    /// it sent, to read beside Android's list.
+    func testSavedDaysSendWhatAndroidSends() throws {
+        guard let dir = ProcessInfo.processInfo.environment["REPLAY_DIR"] else { throw XCTSkip("no saved feeds") }
+        let stamps = DateFormatter()
+        stamps.locale = Locale(identifier: "en_US_POSIX"); stamps.timeZone = TimeZone(secondsFromGMT: 0); stamps.dateFormat = "yyyyMMdd-HHmm"
+        var tr = Calendar(identifier: .gregorian)
+        tr.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        func read(_ path: String) throws -> [Article] {
+            try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n").compactMap { l in
+                let c = l.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+                return c.count > 4 ? Article(title: c[0], link: c[1], source: c[2], time: Int64(c[3]) ?? 0, summary: c[4]) : nil
+            }
+        }
+        var flood = false
+        for file in try FileManager.default.contentsOfDirectory(atPath: dir).filter({ $0.hasSuffix("-top.tsv") }).sorted() {
+            let id = String(file.dropLast(8))
+            let front = try read(dir + "/" + file), outlets = try read(dir + "/" + id + "-outlets.tsv")
+            let taken = stamps.date(from: id)!
+            var clock = tr.date(bySettingHour: 9, minute: 0, second: 0, of: taken)!
+            var told: [Set<String>] = [], alerts: [Date] = [], highlights: [Date] = [], step = 0
+            func said(_ a: Article) -> Bool { let w = Breaking.words(Breaking.cleanTitle(a.title)); return told.contains { Breaking.sameStory($0, w) } }
+            func line(_ kind: String, _ text: String, _ items: [Article]) {
+                step += 1
+                let hm = String(format: "%02d:%02d", tr.component(.hour, from: clock), tr.component(.minute, from: clock))
+                print("REPLAY day \(id) \(String(format: "%02d", step)) \(hm) \(kind) \(text) [\(Gundem.sourceCount(items))]")
+                told += ([text] + items.map(\.title)).map { Breaking.words(Breaking.cleanTitle($0)) }
+            }
+            while clock <= taken {
+                let ms = Int64(clock.timeIntervalSince1970 * 1000)
+                let t = front.filter { $0.time <= ms }, o = outlets.filter { $0.time <= ms }
+                for st in AlertPriority.candidates(top: t, outlets: o, AppSettings(), now: ms).filter({ !$0.items.contains(where: said) }).prefix(2) {
+                    guard let e = Breaking.alertLine(st.items, "tr") else { continue }
+                    line("SON DAKİKA", e.line, st.items)
+                    alerts.append(clock)
+                    flood = flood || (e.line.contains("Antalya") && AlertPriority.weatherDisaster(e.line))
+                }
+                let ordinary = Highlights.due(highlights, now: clock, alerts: alerts, calendar: tr)
+                if ordinary || Highlights.bigDue(highlights, now: clock, others: alerts, calendar: tr),
+                   let e = Highlights.pick(Gundem.rank(t, o, now: ms), "tr", now: clock, times: highlights, alerts: alerts, calendar: tr, said: said) {
+                    line(ordinary ? "ÖNE ÇIKAN" : "ÖNE ÇIKAN (büyük)", e.line, e.related)
+                    highlights.append(clock)
+                }
+                clock += 600
+            }
+            XCTAssertLessThanOrEqual(highlights.count, Highlights.perDay + Highlights.bigExtra)
+        }
+        XCTAssertTrue(flood, "the Antalya flood sends nothing")
+    }
+
     // MARK: Sections
 
     private func keeps(_ topic: String, _ title: String, _ source: String, search: Bool = false) -> Bool {

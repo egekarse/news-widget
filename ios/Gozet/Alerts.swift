@@ -123,19 +123,12 @@ enum Alerts {
         }
     }
 
-    /// The best story not yet sent in any notification, carried by several outlets in the last hours. An accident or a crime goes
-    /// only with three or more dead or five or more outlets; otherwise the next suitable story does (Ege, Dec 27).
+    /// Öne çıkan by the rules in Highlights, with what this phone has sent.
     static func highlightPick(_ stories: [Story], _ language: String, now: Date = Date(), interests: Interests = Interests()) -> Digest.Entry? {
-        let hour = Calendar.current.component(.hour, from: now)
-        guard (9..<22).contains(hour) else { return nil }
-        let today = Store.sent().filter { $0.kind == "highlight" && Calendar.current.isDate($0.at, inSameDayAs: now) }
-        guard today.count < 3, today.allSatisfy({ now.timeIntervalSince($0.at) >= 2 * 3600 }) else { return nil }
-        let at = Int64(now.timeIntervalSince1970 * 1000)
-        return Digest.choose(stories, language: language, lastDigest: Store.digests().map(\.at).filter { $0 <= now }.max(), now: at, highlight: true,
-                             said: { Store.alreadySent($0, now: now) }, interest: interests.score).first { e in
-            // One the reader would rather not see is skipped.
-            Gundem.sourceCount(e.related) >= 3 && interests.score(e.article) > -2 && e.related.contains { (0...4 * 3_600_000).contains(at - $0.time) }
-        }
+        let sent = Store.sent()
+        return Highlights.pick(stories, language, now: now, times: sent.filter { $0.kind == "highlight" }.map(\.at),
+                               alerts: sent.filter { ["breaking", "following"].contains($0.kind) }.map(\.at), digests: Store.digests().map(\.at),
+                               said: { Store.alreadySent($0, now: now) }, interest: interests.score)
     }
 
     // MARK: Sending

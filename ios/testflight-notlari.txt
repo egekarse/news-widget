@@ -8,6 +8,7 @@ Bu sürümde yeni olanlar
 • Widget'ta bölüm olarak Kaynaklarım da seçilebiliyor.
 • Haberde sıra hep aynı: görsel, özet, metin. Özetin ilk maddesi artık diğerleri gibi.
 • Bütün bildirimler aynı biçimde. Öne çıkan, küçük kazaları göndermiyor.
+• Öne çıkan günde en fazla 5. Çok büyük bir haber bu sınırı aşabiliyor. İnsanları mahsur bırakan sel ve fırtınalar artık Son dakika sayılıyor.
 • Günün Özeti aynı olayı iki kez yazmıyor.
 
 Denenecekler
