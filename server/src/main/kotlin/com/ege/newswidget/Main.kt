@@ -31,7 +31,7 @@ private fun serve() {
     val mode = Mode.entries.find { it.name == System.getenv("MODE") } ?: Mode.LISTEN
     val region = Region.TURKIYE
     serve(Checker(region, mode, System.getenv("FAST_RULE") == "on", Store(google, System.getenv("BUCKET") ?: error("BUCKET is not set"), region, System.getenv("K_REVISION").orEmpty()), Push(google, mode == Mode.VALIDATE),
-        // Off unless switched on: the installed trial is about Son dakika only.
+        // Öne çıkan is chosen only when switched on (kur.sh); chosen categories wait for the app's rule.
         desk = if (System.getenv("HIGHLIGHTS") == "on") Desk(region) else null),
         System.getenv("PORT")?.toInt() ?: 8080)
 }

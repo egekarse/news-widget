@@ -35,7 +35,7 @@ expect() { # words, how many, what for
 
 # The app is not running, as on a phone in a pocket.
 adb shell input keyevent 3; sleep 2; adb shell 'kill -9 $(pidof com.ege.newswidget)'; sleep 2; adb shell pidof $PKG && echo "still running"
-# Öne çıkan, between nine and ten in the evening as the app allows; before a breaking alert, which holds it back for half an hour.
+# Öne çıkan first, between nine in the morning and ten in the evening as the app allows; before a breaking alert, which would hold it back for half an hour.
 H=$(adb shell date +%H | tr -d '\r'); if [ "$((10#$H))" -ge 9 ] && [ "$((10#$H))" -lt 22 ]; then
   KIND=h push h1 "Deneme Müzesi yeni salonunu ziyarete açtı" "Deneme Müzesi yeni salonunu ziyarete açtı|Kaynak Bir" "Müzenin yeni salonu ziyarete açıldı|Kaynak İki" "Deneme Müzesi'nde yeni salon açıldı|Kaynak Üç"
   for i in $(seq 1 40); do [ "$(shown "yeni salonunu")" = 1 ] && break; sleep 0.5; done

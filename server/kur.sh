@@ -42,7 +42,7 @@ T=900 g beta run deploy $S --source "$WORK/app" --no-build --base-image java21 \
   --command=java --args="$(grep -v "^#" baslat.txt | paste -sd,)" \
   --region $R --service-account $RUN --no-allow-unauthenticated --ingress internal \
   --cpu 1 --memory 512Mi --concurrency 1 --min-instances 0 --max-instances 1 --timeout 30 --cpu-throttling --no-cpu-boost \
-  --set-env-vars PROJECT=$P,BUCKET=$B,MODE=LISTEN,FAST_RULE=on
+  --set-env-vars PROJECT=$P,BUCKET=$B,MODE=LISTEN,FAST_RULE=on,HIGHLIGHTS=on
 g run services add-iam-policy-binding $S --region $R --member serviceAccount:$CALL --role roles/run.invoker >/dev/null
 URL=$(g run services describe $S --region $R --format 'value(status.url)')
 

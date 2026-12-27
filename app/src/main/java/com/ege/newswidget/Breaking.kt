@@ -434,7 +434,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
     override suspend fun doWork(): Result {
         if (!Decisions.current(applicationContext)) return Result.success()
         return try {
-            Breaking.checking.withLock { scan() }
+            scan()
         } catch (cancel: kotlinx.coroutines.CancellationException) {
             throw cancel
         } catch (failure: Exception) {
@@ -454,7 +454,11 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val groups = coroutineScope {
             s.breakingRegions.distinct().map { r -> async { Breaking.find(r, s, now) } }.awaitAll()
         }
-        AlertDelivery.deliver(ctx, s, groups, now)
+        // Only now the lock: a server alert must not wait for the feeds above. What was shown meanwhile counts as told.
+        Breaking.checking.withLock {
+            val latest = ctx.appStore.data.first().appSettings()
+            AlertDelivery.deliver(ctx, s.copy(notified = latest.notified, digestSeen = latest.digestSeen, alertTimes = latest.alertTimes), groups, now)
+        }
         return Result.success()
     }
 }

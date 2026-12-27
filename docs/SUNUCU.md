@@ -18,6 +18,49 @@ Yeni kurulan sürüm, 15 dakikadan eski haberleri ilk turda yalnızca öğrenir.
 
 Servisin Firestore'a, yani hesaplara erişimi yoktur. Telefon veya kullanıcı listesi tutmaz.
 
+## Öne çıkan ve seçilen kategoriler (`server/kategoriler` dalı, hazırlık)
+
+Bu dal kurulu değil. Kurulu deneme `server/breaking` dalındandır ve yalnızca Son dakika'yı seçer.
+
+| Tür | Kim seçer | FCM grubu | Durum |
+|---|---|---|---|
+| Son dakika | Sunucu, dakikada bir | `son-dakika_TURKIYE_NORMAL` | Kurulu, dinliyor |
+| Öne çıkan | Sunucu, 5 dakikada bir | `one-cikan_TURKIYE` | Hazır, `HIGHLIGHTS=on` ile çalışır |
+| Seçilen kategoriler | Sunucu, 5 dakikada bir | `kategori_TURKIYE_s.gaming` gibi, kategori başına bir | Akışlar, sayfalar, grup ve mesaj hazır. Seçim kuralı (`CategoryRule`) `kural/...` dalında netleşince bağlanır. O zamana kadar hiçbir telefon bu gruplara girmez |
+| Günün Özeti | Telefon | yok | Taşınmıyor |
+| Takip edilen kelimeler, yazarak eklenen konular | Telefon | yok | Telefondan çıkmaz |
+
+**Günlük sınırlar iki yerde uygulanır.** Sunucu, hiçbir ayarı değiştirilmemiş bir telefon gibi davranır: günde 5, iki haber arası 2 saat, 4. ve 5. için son 4 saatte 6 yayın, Son dakika'dan sonra 30 dakika, çok büyük haberde ayrıca. Ölçüsü uygulamanın kendi `Highlights` ve `Digest` kodudur. Sonra her telefon kendi geçmişiyle yeniden bakar: bugün kaç tane gösterdi, en son ne zaman, bu haberi Son dakika, Günün Özeti veya kendi kontrolü zaten söyledi mi. Kategorilerde de aynısı olur: grup herkes için ortaktır, kişinin toplam sınırını telefonu sayar.
+
+**Aynı haber iki kez çıkmaz.** Sunucudan gelen Öne çıkan, telefonun kendi kontrolüyle aynı kilidi ve aynı geçmişi kullanır. Aralar sunucunun seçtiği saate göre sayılır, geç gelen bir mesaj sıradakini engellemez. Bir saatten eski mesaj gösterilmez.
+
+**Sunucu durursa telefon devralır.** Telefonun yarım saatlik kontrolü kapanmaz. Sunucudan haber gelmediği sürece geçmiş boş kalır ve telefon bugünkü gibi kendisi seçer. Kişinin gizlediği kelime yüzünden sunucunun haberi elenirse telefon kendi kontrolünde ona uygun olanı bulur.
+
+`tools/izleme/esas.sha256` bu dalda yenilendi: üç arka plan işinin kodu taşındı, işaret satırları eklendi ve telefonun Son dakika kontrolü kilidi artık haberleri indirdikten sonra alıyor. Seçim değişmedi. Eskiden sunucudan gelen haber, telefonun kendi indirmesinin bitmesini bekliyordu (sanal telefonda 20 saniyeden uzun). Birleştirirken bir kez daha yenilenir.
+
+### Kazanılan süre (27 Aralık, haber izleme kaydı)
+
+Günün kaydı iki kez oynatıldı: sunucu 5 dakikada bir, telefon 30 dakikada bir. Beş Öne çıkan'ın beşi de aynı olaylardı.
+
+| Haber | Sunucu | Telefon |
+|---|---|---|
+| Pendik'te patlama | 09.00 | 09.00–09.15 |
+| Bahçeli'nin barış çağrısı | 11.00 | 11.00–11.15 |
+| Muradiye afet bölgesi | 13.00 | 13.00–13.15 |
+| Antalya'da sağanak | 16.35 | 16.45–17.00 |
+| Fenerbahçe, Mert Hakan | 19.20 | 19.30–19.45 |
+
+Ortalama kazanç 13 dakika, en çok 25. Android telefonu uykudayken kontrolünü geciktirdiği için gerçekte daha fazla olması beklenir, bu ölçülmedi. Son dakika'da telefon 15 dakikada, sunucu dakikada bir bakar. Kayıt o gün 15 kez alındığı için aradaki anlar en yakın kayda göredir. Yeniden çalıştırma: `gozet-server day <kayit klasörü> 2026-12-27`.
+
+### iPhone'da uygulanamayanlar
+
+Ekranda görünen bildirimi iPhone'da uygulama eleyemez (yukarıdaki Apple izni olmadan). Bu yüzden Öne çıkan ve kategoriler için de:
+
+- Gizlenen kelime ve kaynak, oylar ve "bunu zaten gördü" denetimi sunucudan gelene uygulanamaz. Kelime veya kaynak gizleyen kişi gruplara alınmaz, telefonun kendi kontrolüyle kalır.
+- Kişiye göre günlük sınır yoktur, herkes sunucunun ortak ölçüsünü alır. Birkaç kategori seçen kişide toplamı sınırlayan bir şey de yoktur; kategori başına sınırın buna göre düşük tutulması gerekir.
+- Aynı haber hem Öne çıkan'da hem kategoride çıkmasın diye kategori mesajı koşullu gönderilir: kategoride olan ama Öne çıkan grubunda olmayanlara. Son dakika için de aynı koşul gerekir.
+- Telefonun kendi kontrolü sunucunun gösterdiğini bilemez. Gruba giren iPhone'da telefonun aynı türdeki kontrolü durur. Sunucu susarsa kendiliğinden devralmaz; uygulama açıldığında son sunucu haberinin saatine bakıp geri açabilir.
+
 ## Kipler
 
 | MODE | Ne yapar |
@@ -134,7 +177,7 @@ Kurallar değişince iş akışı yeni parmak izini söyler; `paket.sha256` gün
 
 ## Gönderimi açmadan önce
 
-1. Birkaç günlük liste Ege ile incelenir, `FAST_RULE` kararı verilir.
+1. Birkaç günlük liste Ege ile incelenir, `FAST_RULE` kararı verilir. Ardından bu dal kurulur (`git fetch && git checkout server/kategoriler && bash server/kur.sh`), yine dinleme kipinde, ve Öne çıkan'ın listesine de 2–3 gün bakılır.
 2. `server/breaking-legal` dalındaki gizlilik politikası 1.5 ve aydınlatma metni 1.3 yayımlanır (tarih yazılır, site güncellenir). Sürüm değiştiği için her telefonda bilgilendirme yeniden gösterilir ve uygulama bir kez açılana kadar arka plan kontrolleri bekler. Bu yüzden herkese açık yayından önce, kapalı test sırasında yapılması daha iyidir.
 3. Paket `-PgozetServerPush=true` ile derlenir. Bu bayrak kapalıyken uygulamada FCM kütüphanesi, servisi ve kimliği yoktur.
 4. Gerçek telefonda denenir: kilitli ekran, Doze, pil tasarrufu, gece, aynı haberin iki yoldan gelmesi.
@@ -149,5 +192,12 @@ gcloud run services update gozet-son-dakika --region europe-west1 --update-env-v
 
 - Yeni kişisel veri: Firebase kurulum kimliği, ona bağlı FCM bildirim adresi, uygulama sürümü ve grup üyeliği (ülke, sıklık, gece). Hesapla eşleşmez.
 - Play Veri güvenliği formu: "Cihaz veya diğer kimlikler" zaten "toplanıyor, zorunlu, uygulama işlevi" olarak işaretli. Firebase'in [kendi açıklamasına](https://firebase.google.com/docs/android/play-data-disclosure) göre yeni bir veri türü eklenmiyor, cevaplar değişmiyor. Yalnızca kendi tablomuzdaki açıklama güncellendi.
+- **Öne çıkan ve kategoriler için eklenecek satırlar** (taslak, `server/breaking-legal` üzerine; yayımlanmadı). "Son dakika bildirimleri" geçen yerler "sunucudan gönderilen bildirimler (Son dakika, Öne çıkan, seçilen kategoriler)" olur.
+  - KVKK aydınlatma, TR: "Sunucudan gönderilen bildirimler açıksa, Google'ın Firebase Cloud Messaging hizmetinde uygulama kurulumunuza verilen rastgele kimliğe şu grup üyelikleri bağlanır: Son dakika için ülke, bildirim sıklığı ve gece tercihi; Öne çıkan için ülke; bildirimini açık tuttuğunuz her hazır haber kategorisi için o kategorinin adı (örneğin Ekonomi, Spor). Kategori seçimi yalnızca hangi haberlerin gönderileceğini belirler. Bundan siyasi görüşünüz, sağlığınız veya başka bir özelliğiniz hakkında sonuç çıkarılmaz ve profil oluşturulmaz. Yazarak eklediğiniz konular, takip ettiğiniz ve gizlediğiniz kelimeler, gizlediğiniz kaynaklar ve oylarınız gönderilmez, telefonunuzda kalır. Bir kategoriyi veya bildirimleri kapattığınızda ilgili üyelik için silme isteği gönderilir."
+  - Privacy notice, EN: "If notifications sent by the server are on, these group memberships are linked to the random identifier that Google's Firebase Cloud Messaging gives your installation: country, frequency and night preference for Breaking news; country for Top stories; and the name of each ready-made news category whose notifications you keep on (for example Economy or Sports). The category only decides which news is sent. We draw no conclusion from it about your political opinion, health or any other characteristic, and build no profile. Topics you type, words you follow or hide, outlets you hide and your votes are not sent and stay on your phone. When you turn off a category or notifications, a request to delete that membership is sent."
+  - Gizlilik politikası veri tablosu, bildirim grubu satırı, TR: "…, Öne çıkan üyeliği ve seçilen hazır haber kategorileri". EN: "…, membership of Top stories and the ready-made news categories you chose".
+  - Saklama satırı, TR: "Kategori üyeliği, kategori veya bildirimleri kapatılana kadar." EN: "Category membership is kept until the category or its notifications are turned off."
+  - Kategori tercihi ilgi alanı verisidir. Siyaset ve Sağlık seçimi özel nitelikli veri sayılmasın diye metin yalnızca haber ilgisini anlatır; yine de en dikkat isteyen iki kategori bunlardır. İstenirse bu ikisi gruba yazılmayıp telefonda bırakılabilir.
+  - Play Veri güvenliği formunda kategori üyeliği için "Uygulama etkileşimleri" veya "Diğer kullanıcı içeriği" başlığı gerekip gerekmediği gönderim öncesi yeniden okunacak.
 - Koşullar metni değişmiyor: bildirimler cihazda, kullanıcının seçimlerine göre oluşturulmaya devam ediyor (9.1).
 - **Açık nokta, yurt dışına aktarım:** FCM, [Google Cloud hizmet listesinde](https://cloud.google.com/terms/services) yok; [Firebase'in ayrı veri işleme şartlarına](https://firebase.google.com/terms/data-processing-terms) tabi ve bu şartlarda Türkiye bölümü yok. Google Cloud için beklenen Türkiye standart sözleşmesi bir gün sunulsa bile FCM'yi kapsamayabilir. KVKK m. 9 bakımından bugün FCM için imzalanabilecek bir standart sözleşme görünmüyor. Taslak metin bunu açıkça yazar ve veriyi en aza indirir, ama bu, eksiği tamamen kapatmaz.
