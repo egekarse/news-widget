@@ -153,7 +153,8 @@ object Digest {
         for (a in ranked.distinctBy { it.link }) for (t in terms(Breaking.cleanTitle(a.title))) count.merge(t, 1, Int::plus)
         return count
     }
-    private fun terms(line: String): Set<String> = Breaking.words(line).filterNot { ':' in it }.toSet() + names(line)
+    // Words cut to six letters, as Breaking.words cuts them, so a long name and its word count once.
+    private fun terms(line: String): Set<String> = Breaking.words(line).filterNot { ':' in it }.toSet() + names(line).map { it.take(6) }
 
     /**
      * One event told in two groups of headlines ("Muradiye afet bölgesi ilan edildi" and "Van Muradiye'de hasar
@@ -165,12 +166,14 @@ object Digest {
         if (spread.isEmpty()) return false
         val ta = a.related.map { terms(Breaking.cleanTitle(it.title)) }; val tb = b.related.map { terms(Breaking.cleanTitle(it.title)) }
         val shared = ta.flatten().toSet().intersect(tb.flatten().toSet())
-        val own = shared.count { t ->
-            val total = spread[t] ?: return@count false
+        val own = shared.filter { t ->
+            val total = spread[t] ?: return@filter false
             val inside = (ta + tb).count { t in it }
             total >= 2 && inside * 10 >= total * 6
         }
-        return own >= 2
+        // One of them names the place or the people: two earthquakes elsewhere share "deprem" and "büyüklüğünde".
+        val named = (a.related + b.related).flatMapTo(HashSet()) { names(Breaking.cleanTitle(it.title)).map { n -> n.take(6) } }
+        return own.size >= 2 && own.any { it in named }
     }
 
     private val incidentWords = Regex(
