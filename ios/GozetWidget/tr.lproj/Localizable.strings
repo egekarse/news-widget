@@ -199,6 +199,7 @@
 "settings.widget_section" = "Bölüm";
 "settings.world_international" = "Dünya haberlerinde yabancı kaynaklar";
 "setup.pick_one" = "Devam etmek için en az bir kategori seç.";
+"setup.topics_hint" = "Seçtiğin kategorilerin önemli haberleri bildirim olarak da gelir.";
 "sign_in_apple" = "Apple ile giriş yap";
 "size.footer" = "Listeler iPhone'un kendi yazı boyutunu izler.";
 "size.normal" = "Normal";

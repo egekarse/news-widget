@@ -141,7 +141,7 @@ final class OrtakTests: XCTestCase {
         let solar = a("Güneş paneli desteğinde başvuru süresi uzatıldı", "Yeni Satır")
         let pool: [ForYou.Candidate] = [train, library, solar].map { .init(article: $0, score: 0, why: "o") }
         func order(_ f: @escaping (Article) -> Double, read: Set<String> = [], followed: [String] = []) -> [String] {
-            ForYou.rank(pool, filter: StoryFilter(AppSettings()), read: read, followed: followed, now: now, interest: f).map(\.lead.source)
+            ForYou.rank(pool, filter: StoryFilter(AppSettings.usual), read: read, followed: followed, now: now, interest: f).map(\.lead.source)
         }
         XCTAssertEqual(order({ _ in 0 }, followed: ["Güneş paneli"]).first, "Yeni Satır")
         XCTAssertFalse(order({ _ in 0 }, read: [train.link]).contains("Kent Postası"))
@@ -172,7 +172,7 @@ final class OrtakTests: XCTestCase {
 
     func testKKTCIsASection() {
         XCTAssertTrue(Topic.choosable.contains { $0.id == Topic.kktc })
-        XCTAssertFalse(AppSettings().topics.contains(Topic.kktc))
+        XCTAssertFalse(AppSettings.usualTopics.contains(Topic.kktc))
         XCTAssertFalse(Feeds.outlets(.kktc).isEmpty)
     }
 

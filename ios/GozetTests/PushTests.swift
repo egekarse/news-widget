@@ -7,7 +7,7 @@ final class PushTests: XCTestCase {
                    "a": "Meclis yeni yasayı kabul etti\thttps://bir.example/1\tBirinci\t1700000000\nYeni yasa Meclis'ten geçti, oylama gece bitti\thttps://iki.example/2\tİkinci\t1700000100"])!
     }
     private func settings(_ change: (inout AppSettings) -> Void = { _ in }) -> AppSettings {
-        var s = AppSettings()
+        var s = AppSettings.usual
         s.acceptedTerms = AppSettings.termsVersion
         change(&s)
         return s
@@ -55,6 +55,6 @@ final class PushTests: XCTestCase {
         // Whoever hides something keeps the phone's own check.
         XCTAssertEqual(topics { $0.mutedWords = ["futbol"] }, [])
         XCTAssertEqual(topics { $0.muted = ["Birinci"] }, [])
-        XCTAssertEqual(PushTopics.wanted(AppSettings(), allowed: true), [])
+        XCTAssertEqual(PushTopics.wanted(AppSettings.usual, allowed: true), [])
     }
 }

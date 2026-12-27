@@ -199,6 +199,7 @@
 "settings.widget_section" = "Section";
 "settings.world_international" = "International outlets in World";
 "setup.pick_one" = "Pick at least one category to continue.";
+"setup.topics_hint" = "You'll also get notifications for the big stories in the categories you pick.";
 "sign_in_apple" = "Sign in with Apple";
 "size.footer" = "Lists follow the iPhone's own text size.";
 "size.normal" = "Normal";

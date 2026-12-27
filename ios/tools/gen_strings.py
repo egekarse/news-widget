@@ -73,6 +73,7 @@ UI = {
     "sources.mine": ("Kaynaklarım", "My sources"),
     "select.all": ("Tümünü seç", "Select all"),
     "select.none": ("Tümünü kaldır", "Clear all"),
+    "setup.topics_hint": ("Seçtiğin kategorilerin önemli haberleri bildirim olarak da gelir.", "You'll also get notifications for the big stories in the categories you pick."),
     "setup.pick_one": ("Devam etmek için en az bir kategori seç.", "Pick at least one category to continue."),
     "saved.search": ("Kayıtlarda ara", "Search saved stories"),
     "saved.none": ("Kayıtlarda bu kelime yok.", "No saved stories match."),

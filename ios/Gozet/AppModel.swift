@@ -139,6 +139,7 @@ final class AppModel: ObservableObject {
             s.acceptedTerms = AppSettings.termsVersion
             s.acceptedAt = Date()
             s.onboarded = !args.contains("-setup")
+            if s.onboarded { s.topics = AppSettings.usualTopics }
             if args.contains("-tour") { tourWaits = true }
             if !args.contains("-keep") {
                 LocalFiles.saved = []; LocalFiles.notices = []; LocalFiles.opened = []; LocalFiles.interests = Interests()

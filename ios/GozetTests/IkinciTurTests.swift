@@ -183,7 +183,7 @@ final class IkinciTurTests: XCTestCase {
             while clock <= taken {
                 let ms = Int64(clock.timeIntervalSince1970 * 1000)
                 let t = front.filter { $0.time <= ms }, o = outlets.filter { $0.time <= ms }
-                for st in AlertPriority.candidates(top: t, outlets: o, AppSettings(), now: ms).filter({ !$0.items.contains(where: said) }).prefix(2) {
+                for st in AlertPriority.candidates(top: t, outlets: o, AppSettings.usual, now: ms).filter({ !$0.items.contains(where: said) }).prefix(2) {
                     guard let e = Breaking.alertLine(st.items, "tr") else { continue }
                     line("SON DAKİKA", e.line, st.items)
                     alerts.append(clock)

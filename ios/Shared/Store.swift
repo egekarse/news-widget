@@ -42,8 +42,10 @@ struct CustomOutlet: Codable, Hashable, Identifiable {
 struct AppSettings: Codable, Equatable {
     /// The only edition. The countries an older version kept are not read.
     var home: Region { .turkiye }
-    /// Sections shown after Gündem and Son haberler.
-    var topics: [String] = ["WORLD", "s:economy", "s:politics", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS"]
+    /// Sections shown after Gündem and Son haberler. A new reader picks them all in the first steps (Ege, Dec 27).
+    var topics: [String] = []
+    /// What earlier versions began with: a phone that has them and never wrote them down keeps them.
+    static let usualTopics = ["WORLD", "s:economy", "s:politics", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS"]
     var internationalWorld = false
     /// Haber dili.
     var language = ContentLanguage.tr
@@ -112,7 +114,7 @@ struct AppSettings: Codable, Equatable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func v<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
-        topics = v(.topics, topics)
+        topics = v(.topics, Self.usualTopics)
         internationalWorld = v(.internationalWorld, internationalWorld); language = v(.language, language)
         textScale = v(.textScale, textScale); openMode = v(.openMode, openMode); adBlock = v(.adBlock, adBlock)
         density = v(.density, density) == 2 ? 2 : 1; showImages = v(.showImages, showImages)

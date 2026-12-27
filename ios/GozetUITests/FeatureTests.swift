@@ -535,6 +535,7 @@ final class FeatureTests: XCTestCase {
         let app = launch("-store", "-setup")
         let next = app.buttons["setup-next"].firstMatch, step = app.staticTexts["setup-step"].firstMatch
         need(next, app, "setup")
+        XCTAssertFalse(next.isEnabled)
         app.buttons["topic-s:culture"].firstMatch.tap()
         next.tap()
         XCTAssertEqual(step.label, "2 / 4")
@@ -783,7 +784,8 @@ final class FeatureTests: XCTestCase {
         let app = launch("-store", "-setup")
         let next = app.buttons["setup-next"].firstMatch
         need(next, app, "setup")
-        for id in ["WORLD", "s:economy", "s:politics", "TECHNOLOGY", "SCIENCE", "HEALTH", "SPORTS"] { app.buttons["topic-" + id].firstMatch.tap() }
+        // Nothing is chosen for a new reader.
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'topic-' AND selected == true")).count, 0)
         need(app.staticTexts["setup-pick"].firstMatch, app, "pick-one")
         XCTAssertFalse(next.isEnabled)
         shot("halit-ilk-bos")

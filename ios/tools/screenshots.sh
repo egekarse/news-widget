@@ -157,6 +157,8 @@ baslik() {
   xcrun simctl ui "$SIM" appearance "$2"
   local D=(-demo -store)
   for y in 0 20 30 40 60; do launch "${TR[@]}" "${D[@]}" -scrolly $y; shot "baslik-$y-$1" 10; done
+  launch "${TR[@]}" "${D[@]}" -setup; shot "baslik-kurulum-$1" 7
+  launch "${TR[@]}" "${D[@]}" -setup -topic s:gaming; shot "baslik-kurulum-secili-$1" 7
   if [ "$1" = acik ]; then
     launch "${TR[@]}" "${D[@]}" -topic s:aviation; shot baslik-uzun-0 9
     launch "${TR[@]}" "${D[@]}" -topic s:aviation -scrolly 60; shot baslik-uzun-60 10

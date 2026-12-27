@@ -4,6 +4,7 @@ Bu sürümde yeni olanlar
 • Haberi dinlerken başlık okunmuyor, doğrudan metinle başlıyor.
 • Ses örnekleri yenilendi, seslerin altındaki açıklama kalktı.
 • Gelişmiş aramadaki başlıklar İçersin ve İçermesin oldu.
+• İlk kurulumda hiçbir kategori seçili gelmiyor.
 • Hesap sayfasında "Hesabımı sil", kartın altında altı çizili duruyor.
 
 Denenecekler
