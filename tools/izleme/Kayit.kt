@@ -87,25 +87,14 @@ internal fun short(link: String): String = if (!link.startsWith("https://news.go
         .joinToString("") { "%02x".format(it) }
 
 /**
- * A computer's Java asks a little differently from a phone's: it doesn't follow a 308 redirect (NTV) and names file types
- * it accepts (Euronews answers 406). Such a feed is asked once more without that, and read by the app's own parser.
+ * A computer's Java asks a little differently from a phone's: it doesn't follow a 308 redirect (NTV) and Euronews answers
+ * it with 406. Such a feed is asked once more with curl, under the app's name, and read by the app's own parser.
  */
 private suspend fun plain(p: Publisher, failure: Throwable, now: Long): List<Article> {
     if (failure.message !in setOf("HTTP 308", "HTTP 307", "HTTP 406")) throw failure
     val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        var url = java.net.URL(p.url)
-        repeat(4) {
-            val c = url.openConnection() as java.net.HttpURLConnection
-            c.connectTimeout = 5_000; c.readTimeout = 10_000
-            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Gozet"); c.setRequestProperty("Accept", "application/rss+xml, application/xml;q=0.9, */*;q=0.5")
-            c.setRequestProperty("Accept-Encoding", "gzip")
-            val code = c.responseCode
-            if (code == 200) return@withContext (if (c.contentEncoding == "gzip") java.util.zip.GZIPInputStream(c.inputStream) else c.inputStream)
-                .bufferedReader().use { it.readText() }
-            check(code in 301..308) { "HTTP $code" }
-            url = java.net.URL(url, c.getHeaderField("Location"))
-        }
-        error("yönlendirme bitmiyor")
+        val run = ProcessBuilder("curl", "-sfL", "--compressed", "-m", "12", "-A", "Mozilla/5.0 (Linux; Android) Gozet", p.url).start()
+        run.inputStream.bufferedReader().use { it.readText() }.also { check(run.waitFor() == 0) { failure.message.orEmpty() } }
     }
     return Feeds.corrected(Feeds.parse(text, google = false, limit = 60), now).map { it.copy(source = p.name) }
 }
