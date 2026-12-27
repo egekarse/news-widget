@@ -18,7 +18,7 @@ class NewsRegressionTest {
     }
 
     @Test fun syncKeepsReadingHistoryAndDeviceMarkersLocal() {
-        listOf("read", "notified", "last_seen", "digest_seen").forEach { assertFalse(Account.canSync(it)) }
+        listOf("read", "notified", "last_seen", "digest_seen", "topic_alerts").forEach { assertFalse(Account.canSync(it)) }
         assertTrue(Account.canSync("saved"))
     }
 

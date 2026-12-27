@@ -234,7 +234,8 @@ object Breaking {
         return false
     }
 
-    suspend fun find(r: Region, s: AppSettings, now: Long): List<List<Article>> = coroutineScope {
+    /** [keep] gets the headlines this read, so the chosen categories' check needn't download them again. */
+    suspend fun find(r: Region, s: AppSettings, now: Long, keep: (List<Article>) -> Unit = {}): List<List<Article>> = coroutineScope {
         val top = async { runCatching { Feeds.fetchTopic(r, topicOf("TOP")!!) }.getOrDefault(emptyList()) }
         val outlets = async { runCatching { Feeds.fetchLatest(r) }.getOrDefault(emptyList()) }
         val searches = s.alertWords.distinct().map { word ->
@@ -245,6 +246,7 @@ object Breaking {
                 }
             }
         }
+        keep(top.await() + outlets.await())
         candidates(top.await(), outlets.await(), searches.awaitAll().flatten(), s, now, r.lang)
     }
 
@@ -442,8 +444,9 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val fresh = mutableListOf<List<Article>>()
         // Stories already alerted, so the same story from another outlet doesn't alert again.
         val recent = Breaking.recentStories(s).toMutableList()
+        val national = java.util.concurrent.ConcurrentHashMap<Region, List<Article>>()
         val groups = coroutineScope {
-            s.breakingRegions.distinct().map { r -> async { Breaking.find(r, s, now) } }.awaitAll()
+            s.breakingRegions.distinct().map { r -> async { Breaking.find(r, s, now) { national[r] = it } } }.awaitAll()
         }
         for (region in groups) {
             for (story in region) {
@@ -498,6 +501,37 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             val word = NoticeFormat.matchedWord(story, latest.alertWords)
             Breaking.notify(ctx, story, line, word != null, latest.personalize, followed = word)
         }
+        if (posted.isEmpty()) topics(ctx, national, now)
         return Result.success()
+    }
+
+    /** The chosen categories' big stories, as "Takip ettiklerim" under the category's name ([TopicAlerts]). */
+    private suspend fun topics(ctx: Context, national: Map<Region, List<Article>>, now: Long) {
+        val before = ctx.appStore.data.first().appSettings()
+        val cal = java.util.Calendar.getInstance()
+        fun open(s: AppSettings) = s.onboarded && s.breaking &&
+            TopicAlerts.due(s.topicAlerts, cal, s.quietNights, s.alertTimes + s.highlightTimes + s.lastDigestAt)
+        if (!open(before)) return
+        val checks = ctx.getSharedPreferences("topic_checks", Context.MODE_PRIVATE)
+        val chosen = TopicAlerts.chosen(before.topics)
+        val next = TopicAlerts.next(chosen, before.topicAlerts, chosen.associate { it.id to checks.getLong(it.id, 0L) }, cal)
+        if (next.isEmpty()) return
+        val pages = coroutineScope {
+            national.keys.flatMap { r -> next.map { t -> async { Triple(r, t, runCatching { Feeds.topicHeadlines(r, t) }.getOrNull()) } } }.awaitAll()
+        }.filter { it.third != null }
+        checks.edit().apply { pages.forEach { putLong(it.second.id, now) } }.apply()
+        val s = ctx.appStore.data.first().appSettings()
+        if (!open(s)) return
+        val still = TopicAlerts.chosen(s.topics).mapTo(HashSet()) { it.id }
+        val preferences = ctx.notificationPreferences(s.personalize)
+        val (topic, entry) = pages.filter { it.second.id in still }.groupBy { it.first }.firstNotNullOfOrNull { (r, list) ->
+            TopicAlerts.pick(list.associate { it.second to it.third.orEmpty() }, national[r].orEmpty(), s, now, preferences, r.lang)
+        } ?: return
+        ctx.editApp {
+            it.copy(notified = it.notified + (entry.related.flatMap(Breaking::alertKeys) + Breaking.norm(entry.line)).distinct(),
+                topicAlerts = (it.topicAlerts + "$now|${topic.id}").takeLast(10))
+        }
+        Breaking.notify(ctx, listOf(entry.article) + entry.related.filter { it.link != entry.article.link }, entry.line, following = true,
+            feedback = s.personalize, followed = topic.label(ctx))
     }
 }

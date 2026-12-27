@@ -9,6 +9,9 @@ import java.time.LocalDate
  *   rapor <veri> [gün] [saat]     write a day's report again, as of an hour if given
  *   oynat <veri> [gün]            print every notification the rules would send over the stored days (or one)
  *   olay <veri> <gün> <kelime>    print a story's headlines, for a test case, and why it went out or not
+ *   telefon <veri> <gün> <konular> what a phone with these categories would have sent ("SPORTS,s:gaming"; ";" between phones)
+ *   konu <veri> [gün] [n]         each category's biggest stories by outlets, for choosing how many outlets it needs
+ *   boyut <veri>                  how much one check of each category downloads
  *   aktar <veri> <klasör>         add saved feeds of the replay-data branch to the store
  */
 /** A story the rules must send ("gitmeli") or leave out ("gitmemeli"): tools/izleme/beklenen.tsv. */
@@ -41,6 +44,14 @@ fun main(args: Array<String>) {
             println("${hhmm(now)}: Google ${round.top.size}, yeni ${store.rows.size - before}. " +
                 round.feeds.filter { it.error.isNotEmpty() }.joinToString(prefix = "Okunamayan: ") { "${it.name} (${it.error})" })
             check(round.feeds.any { it.count > 0 }) { "Hiçbir kaynaktan haber alınamadı" }
+            // The categories once an hour: a chosen category's stories come more slowly, and each one is several downloads.
+            runCatching {
+                val topics = TopicStore(dir).read(today.minusDays(4), today)
+                if (topics.rows.values.none { now - it.last < 55 * MIN }) {
+                    println("Konular: " + collectTopics(topics, now))
+                    topics.write(today.minusDays(3))
+                }
+            }.onFailure { println("::warning::Konular okunamadı: $it") }
             // The headlines are safe by now; a fault in the report must not lose them.
             runCatching { report(store, today, now) }.onFailure { println("::warning::Rapor yazılamadı: $it"); it.printStackTrace() }
         }
@@ -69,6 +80,7 @@ fun main(args: Array<String>) {
                 e.rows.sortedBy(Event::at).forEach { println("${hhmm(Event.at(it))}\t${it.a.source}\t${it.a.title}\t${it.a.link}") }
                 println("son dakika: ${why.breaking(e.links, e.first, minOf(end, e.first + 10 * SAAT))}")
                 println("öne çıkan: ${why.highlight(e.links, e.first, minOf(end, e.first + 10 * SAAT))}")
+                why.steps(e.links, e.first, minOf(end, e.first + 10 * SAAT)).forEach { println("  $it") }
                 phone.sent.filter { s -> s.links.any { it in e.links } }.forEach { println("gitti: ${hhmm(it.at)} ${it.kind.tr}: ${it.line}") }
             }
         }
@@ -82,6 +94,38 @@ fun main(args: Array<String>) {
                 store.add(Round(at, top.map { it.link }, outlets.groupBy { it.source }.map { (n, l) -> FeedState(n, l.size, l.maxOf { it.time }, "") }), (top + outlets).distinctBy { it.link })
                 store.write(dayOf(at).minusDays(4), keep = 400)
                 println("${f.name}: ${store.rows.size}")
+            }
+        }
+        "konu" -> { // The categories' biggest stories of the last day, by outlets: Google's feed alone, with the national outlets, with the trade outlets.
+            val d = day(2); val topics = TopicStore(dir).read(d.minusDays(3), d).rows.values; val end = topics.maxOf { it.last }
+            val national = load(d).rows.values.map { it.a }.filter { it.time in (end - 24 * SAAT)..end }
+            for ((id, rows) in topics.groupBy { it.topic }) {
+                val recent = rows.filter { it.a.time in (end - 24 * SAAT)..end }
+                val own = recent.mapTo(HashSet()) { it.a.link }; val google = recent.filter { it.google }.mapTo(HashSet()) { it.a.link }
+                println("=== $id")
+                Breaking.cluster((recent.map { it.a } + national).distinctBy { it.link }, keepAll = true).filter { g -> g.any { it.link in own } }
+                    .sortedByDescending { Gundem.sourceCount(it) }.take(args.getOrNull(3)?.toInt() ?: 7).forEach { g ->
+                        val nat = national.mapTo(HashSet()) { it.link }
+                        println("${Gundem.sourceCount(g)} (G ${Gundem.sourceCount(g.filter { it.link in google })}, U ${Gundem.sourceCount(g.filter { it.link in nat })}) ${hhmm(g.minOf { it.time })}-${hhmm(g.maxOf { it.time })} ${g.first().title}") }
+            }
+        }
+        "telefon" -> { // What a phone with these categories (comma separated, "-" for none) would have sent on a day.
+            val d = day(2); val end = minOf(now, d.plusDays(1).start() - 1, Store(dir).read(d, d).rounds.maxOf { it.at })
+            val view = View(load(d)); val pages = TopicView(TopicStore(dir).read(d.minusDays(3), d))
+            for (choice in args[3].split(';')) {
+                val phone = Phone(view, d.start() - 24 * SAAT, topics = listOf("TOP", LATEST) + choice.split(',').filter { it != "-" }, pages = pages).run(end)
+                println("== $choice (${phone.topicReads} konu sayfası)")
+                println("bugün ${phone.sent.filter { it.at >= d.start() }.distinctBy { it.kind to it.at }.size} bildirim"); phone.sent.filter { it.at >= d.start() || it.kind == Kind.TOPIC }.forEach { println("${if (it.at < d.start()) "dün " else ""}${hhmm(it.at)}\t${it.kind.tr}\t${it.line} (${it.outlets})") }
+            }
+        }
+        "boyut" -> { // How much one check of a category downloads.
+            val url = Feeds::class.java.getDeclaredMethod("googleUrl", Region::class.java, Topic::class.java).apply { isAccessible = true }
+            fun size(u: String) = ProcessBuilder("curl", "-sL", "--compressed", "-m", "12", "-o", "/dev/null", "-w", "%{size_download} %{http_code}", "-A", "Mozilla/5.0 (Linux; Android) Gozet", u)
+                .start().inputStream.bufferedReader().readText().trim().split(' ').let { if (it[1] == "200") it[0].toInt() / 1024 else -1 }
+            for (t in PRESET_TOPICS.filter { it.section != null || it.queries != null }) {
+                if (t.id == "WORLD") Feeds.outlets(Region.TURKIYE).map { size(it.url) }.let { println("BOYUT 15 dakikalık kontrol: ${it.size} yayın ${it.filter { n -> n > 0 }.sum()} KB") }
+                val trade = TRADE_FEEDS[t.id].orEmpty().map { size(it.url) }
+                println("BOYUT ${t.id}: Google ${size(url.invoke(Feeds, Region.TURKIYE, t) as String)} KB; yayınlar ${trade.size} adres ${trade.filter { it > 0 }.sum()} KB $trade")
             }
         }
         else -> error("unknown command ${args[0]}")
