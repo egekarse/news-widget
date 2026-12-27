@@ -11,4 +11,4 @@ bash tools/izleme/derle.sh; bash "$tmp/ana/tools/izleme/derle.sh"
 oynat() { java -Duser.timezone=Europe/Istanbul -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$(ls -d "$1"/izleme-sinif/* | paste -sd:)" com.ege.newswidget.IzlemeKt oynat "$tmp/veri" > "$2"; }
 oynat "$tmp/ana" "$tmp/ana.txt" & oynat "$here" "$tmp/dal.txt"; wait $!
 echo "===== BU DALIN GÖNDERDİKLERİ"; cat "$tmp/dal.txt"
-echo "===== FARK (- ana dal, + bu dal)"; diff -U0 "$tmp/ana.txt" "$tmp/dal.txt" | grep '^[-+][0-9]' || echo "fark yok"
+echo "===== FARK (- ana dal, + bu dal)"; cmp -s "$tmp/ana.txt" "$tmp/dal.txt" && echo "fark yok" || { diff -U0 "$tmp/ana.txt" "$tmp/dal.txt" || true; } | grep '^[-+][0-9]'

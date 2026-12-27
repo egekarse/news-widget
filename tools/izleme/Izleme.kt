@@ -52,9 +52,10 @@ fun main(args: Array<String>) {
                 val r = Rapor(load(d), d, end)
                 for (s in r.sent) println("$d ${hhmm(s.at)}\t${s.kind.tr}\t${s.line}")
                 for (c in cases().filter { it.day == d }) {
-                    val e = r.events.filter { e -> e.rows.any { row -> c.words.all { it in lower(row.a.title) } } }.maxByOrNull { it.outlets }
-                    val went = r.sent.firstOrNull { it.kind != Kind.DIGEST && e != null && r.event(it) === e }
-                    println("$d BEKLENEN ${if (e == null) "haber bulunamadı" else if ((went != null) == c.send) "tamam" else "OLMADI"}: ${c.words.joinToString(" ")} ${if (c.send) "gitmeli" else "gitmemeli"}" +
+                    fun about(links: Set<String>) = links.any { l -> r.titles[l]?.let { t -> c.words.all(t::contains) } == true }
+                    val known = r.events.any { about(it.links) }
+                    val went = r.sent.firstOrNull { it.kind != Kind.DIGEST && about(it.links) }
+                    println("$d BEKLENEN ${if (!known) "haber bulunamadı" else if ((went != null) == c.send) "tamam" else "OLMADI"}: ${c.words.joinToString(" ")} ${if (c.send) "gitmeli" else "gitmemeli"}" +
                         (went?.let { ", ${hhmm(it.at)} ${it.kind.tr}: ${it.line}" } ?: ", gitmedi"))
                 }
             }

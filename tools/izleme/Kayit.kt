@@ -93,7 +93,8 @@ internal fun short(link: String): String = if (!link.startsWith("https://news.go
 private suspend fun plain(p: Publisher, failure: Throwable, now: Long): List<Article> {
     if (failure.message !in setOf("HTTP 308", "HTTP 307", "HTTP 406")) throw failure
     val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val run = ProcessBuilder("curl", "-sfL", "--compressed", "-m", "12", "-A", "Mozilla/5.0 (Linux; Android) Gozet", p.url).start()
+        val run = ProcessBuilder("curl", "-sfL", "--compressed", "-m", "12", "-A", "Mozilla/5.0 (Linux; Android) Gozet",
+            "-H", "Accept: application/rss+xml, application/xml;q=0.9, */*;q=0.5", p.url).start()
         run.inputStream.bufferedReader().use { it.readText() }.also { check(run.waitFor() == 0) { failure.message.orEmpty() } }
     }
     return Feeds.corrected(Feeds.parse(text, google = false, limit = 60), now).map { it.copy(source = p.name) }
