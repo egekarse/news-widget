@@ -123,7 +123,8 @@ if git log -1 --pretty=%B | grep -q '\[cats\]'; then   # Oyun and Havacılık wi
   adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py write app.pb '{"topics": "TOP\ns:gaming\ns:aviation"}'
   adb push app.pb /data/local/tmp/app.pb >/dev/null; adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
   for c in "Oyun:oyun" "Havacılık.*:havacilik"; do
-    start; sleep 5; tap_text "Menü"; sleep 2; tap_text "${c%%:*}"; sleep 40; shot "kat-${c##*:}-1"
+    start; sleep 5; tap_text "Daha sonra" && sleep 2; tap_text "Menü"; sleep 2; tap_text "${c%%:*}" || { adb shell input swipe 300 1900 300 700 300; sleep 1; tap_text "${c%%:*}"; }
+    sleep 40; shot "kat-${c##*:}-1"
     adb shell input swipe 540 1800 540 500 600; sleep 15; shot "kat-${c##*:}-2"
     adb shell input swipe 540 1800 540 500 600; sleep 15; shot "kat-${c##*:}-3"
   done
