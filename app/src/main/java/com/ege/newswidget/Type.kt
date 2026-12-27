@@ -52,7 +52,8 @@ internal class GozetType(val wide: Boolean) {
     val settingValue = t(13f, 14.5f)
     val groupTitle = t(12.5f, 13.5f, weight = FontWeight.SemiBold)
     val menuDate = t(12f, 13f, 18f, weight = FontWeight.Medium)
-    val feedName = t(16f, 17.5f, 24f, weight = FontWeight.SemiBold)   // the feed's name row under the strip
+    val feedName = t(16f, 17.5f, 24f, weight = FontWeight.SemiBold)   // the category's name in the strip once scrolled
+    val feedTitle = t(24f, 26f, 32f, weight = FontWeight.Bold, tracking = -0.014f)   // the large name at the list's top (kategori-basligi.md)
     val feedDate = t(13f, 14f, 24f)
     val sheetTitle = t(16f, 17.5f, weight = FontWeight.Bold)
     val sheetRow = t(14f, 15.5f, weight = FontWeight.Medium)
@@ -80,3 +81,17 @@ internal fun wideScreen() = LocalConfiguration.current.smallestScreenWidthDp >= 
 
 /** Set once at start from the phone's smallest width; the text size kept from before is converted with it. */
 internal object ScreenClass { @Volatile var narrow = true }
+
+/** Heading sizes grow with the phone's text size up to 1,3 times, then stop (kategori-basligi.md, "Büyük yazı"). */
+@Composable
+internal fun headScale(): Float = kotlin.math.min(androidx.compose.ui.platform.LocalDensity.current.fontScale, 1.3f)
+
+/** [this] at [k] times its size, fixed in dp so the phone's text size changes it no further. */
+@Composable
+internal fun TextStyle.atScale(k: Float): TextStyle {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    return with(d) {
+        copy(fontSize = androidx.compose.ui.unit.Dp(fontSize.value * k).toSp(),
+            lineHeight = if (lineHeight.isSpecified) androidx.compose.ui.unit.Dp(lineHeight.value * k).toSp() else lineHeight)
+    }
+}

@@ -197,6 +197,48 @@ PY
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/back-crash.txt
   git log -1 --pretty=%B | grep -q '\[logo\]\|\[dates\]' || { ls -la shots; exit 0; }
 fi
+if git log -1 --pretty=%B | grep -q '\[header\]'; then   # category heading 1: large title at the top, small name centred once scrolled (kategori-basligi.md)
+  hp() {
+    adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb
+    for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py read app.pb > /dev/null && break; sleep 3; done
+    python3 scripts/prefs.py write app.pb "$1"; adb push app.pb /data/local/tmp/app.pb >/dev/null
+    adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
+  }
+  tops() { hp "$(python3 -c "import json,sys; print(json.dumps({'topics': 'TOP\ns:aviation\nk:Sürdürülebilir kalkınma', 'theme': sys.argv[1]}))" "$1")"; }
+  hold() {   # $1 dp to drag (touch slop of 8 dp added), $2 shot name: finger held, then let go
+    local end=$((1500 - 3 * ($1 + 8)))
+    adb shell input motionevent DOWN 540 1500
+    for f in 1 2 3 4; do adb shell input motionevent MOVE 540 $((1500 - (1500 - end) * f / 4)); done
+    sleep 0.6; shot "$2"; adb shell input motionevent UP 540 $end; sleep 1.5; shot "$2-birak"
+  }
+  totop() { adb shell input swipe 540 900 540 1900 300; sleep 1; adb shell input swipe 540 900 540 1900 300; sleep 2; }
+  left() { adb shell input swipe 900 1300 150 1300 300; sleep 5; }
+  hb() {   # $1 suffix, $2 full or short
+    start; sleep 10; shot "hb-ust-$1"
+    adb shell input swipe 540 1700 540 1300 1500; sleep 2; shot "hb-yavas-$1"
+    totop; shot "hb-geri-$1"
+    [ "$2" = full ] || return 0
+    hold 25 "hb-s25-$1"; totop
+    hold 40 "hb-s40-$1"; totop
+    adb shell input swipe 540 1800 540 500 80; sleep 2; shot "hb-savurma-$1"; totop
+    adb shell input swipe 150 1300 900 1300 300; sleep 5; shot "hb-banaozel-$1"
+    left; left; left; shot "hb-havacilik-$1"; adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "hb-havacilik-kaymis-$1"
+    left; sleep 4; shot "hb-kelime-$1"; adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "hb-kelime-kaymis-$1"
+  }
+  adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1
+  adb shell cmd uimode night no; setup; tops WALLPAPER; hb acik full
+  adb shell cmd uimode night yes; setup; tops WALLPAPER; hb koyu full
+  setup; tops BLACK; hb siyah short
+  adb shell cmd uimode night no; setup; tops WALLPAPER; adb shell cmd locale set-app-locales $PKG --locales en-US; hb ingilizce full
+  adb shell settings put system font_scale 1.3; sleep 3; setup; tops WALLPAPER; hb buyuk full
+  adb shell settings put system font_scale 2.0; sleep 3; start; sleep 8; shot hb-ust-iki-kat; adb shell input swipe 540 1700 540 1100 400; sleep 2; shot hb-kaymis-iki-kat
+  adb shell settings put system font_scale 1.0; sleep 3
+  # Hareketi azalt: no move, the switch at 38 / 20.
+  adb shell settings put global animator_duration_scale 0; adb shell settings put global transition_animation_scale 0
+  setup; tops WALLPAPER; start; sleep 10; hold 30 hb-azalt-s30; totop; hold 45 hb-azalt-s45
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/hb-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full at the list's start, G once scrolled, full again on return and on another category
   logo() {   # $1 name suffix
     start; sleep 10; shot "logo-ust-$1"

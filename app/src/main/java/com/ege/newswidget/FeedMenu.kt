@@ -35,6 +35,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -85,18 +87,45 @@ internal fun FeedStrip(
 }
 
 /**
- * The row under the strip's line, scrolling with the stories: the name 16 from the left, the date in full 16 from the
- * right. A name that would come within 8 of the date ends in "…" (Ege, Dec 25: left-aligned).
+ * The row under the strip's line, scrolling with the stories (kategori-basligi.md, Ege Dec 27: "1 güzel"): the
+ * category's name as a large page title 16 from the left, the date 16 from the right on the same baseline. The row is
+ * 7 above, then 10 + the title's line height, so the name's middle sits 28 under the line. When room runs short the
+ * date drops its day name, then goes; the name never takes two lines. It is the heading until the strip's name is.
  */
 @Composable
-internal fun FeedNameRow(name: String) {
+internal fun FeedNameRow(name: String, scrolled: () -> Float = { 0f }) {
     val type = LocalGozetType.current
-    val colors = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().height(31.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(name, Modifier.weight(1f).semantics { heading() },
-            style = type.feedName, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.width(8.dp))
-        TodayText(style = type.feedDate)
+    val k = headScale()
+    val title = type.feedTitle.atScale(k)
+    val dateStyle = type.feedDate.atScale(k)
+    val line = 32f * k
+    val path = LogoMotion.path(k)
+    val big by remember(path) { derivedStateOf { LogoMotion.target(scrolled(), path) < .5f } }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val day = java.time.LocalDate.now()
+    val full = remember(locale, day) { day.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", locale)) }
+    val short = remember(locale, day) { day.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM", locale)) }
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height((17f + line).dp)
+        .padding(start = 16.dp, end = 16.dp, top = 7.dp)) {
+        val room = constraints.maxWidth
+        val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
+        val date = remember(name, title, dateStyle, room, full, short) {
+            fun w(t: String, st: androidx.compose.ui.text.TextStyle) = measurer.measure(t, st, maxLines = 1, softWrap = false).size.width
+            val n = w(name, title)
+            when { n + gap + w(full, dateStyle) <= room -> full; n + gap + w(short, dateStyle) <= room -> short; else -> null }
+        }
+        Box(Modifier.fillMaxWidth().height((10f + line).dp), contentAlignment = Alignment.CenterStart) {
+            Row(Modifier.fillMaxWidth()) {
+                Text(name, Modifier.weight(1f).alignByBaseline().semantics { if (big) heading() },
+                    style = title, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (date != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(date, Modifier.alignByBaseline(), style = dateStyle, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, softWrap = false)
+                }
+            }
+        }
     }
 }
 

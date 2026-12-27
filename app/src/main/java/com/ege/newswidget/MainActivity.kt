@@ -1359,8 +1359,8 @@ private fun NewsScreen(
                 val personal = topic.id == ForYou.ID
                 val onScrolled: (Float, Boolean) -> Unit = { at, on -> scrolled[topic.id] = at; moving[topic.id] = on }
                 val warm = home.takeIf { page == pager.currentPage && !pager.isScrollInProgress }
-                // The name and date row under the line, scrolling with the stories (the featured card adds 4 of its own).
-                val gap: @Composable () -> Unit = { FeedNameRow(topicName(topic)) }
+                // The large name and the date under the line, scrolling with the stories (49 + the featured card's own 4 = 53).
+                val gap: @Composable () -> Unit = { FeedNameRow(topicName(topic)) { scrolled[topic.id] ?: 0f } }
                 androidx.compose.runtime.CompositionLocalProvider(LocalToTop provides toTop.copy(topic = if (toTop.topic == topic.id) topic.id else null)) {
                 when {
                     personal -> FeedView(personalKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
