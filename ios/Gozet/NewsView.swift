@@ -57,6 +57,8 @@ private struct FeedLogo: View {
     let name: String
     /// The strip's lower edge under the logo's middle, where the name comes out: 25 for half the strip, 6 back for the low line.
     private static let edge: CGFloat = 19
+    /// Where the last 8 points of the window begin.
+    private static let soft: CGFloat = 1 - 8 / 38
 
     var body: some View {
         let p = motion.p, k = LogoMotion.fade(p)
@@ -76,7 +78,7 @@ private struct FeedLogo: View {
                 .frame(height: Self.edge * 2)
                 // The window stands still and softens over its last 8 points; the name moves behind it.
                 .mask {
-                    LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 1 - 8 / (Self.edge * 2)), .init(color: .clear, location: 1)],
+                    LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: Self.soft), .init(color: .clear, location: 1)],
                                    startPoint: .top, endPoint: .bottom)
                 }
                 .frame(minWidth: Logo.rest - 10, alignment: .leading)
