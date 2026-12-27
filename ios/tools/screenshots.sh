@@ -152,6 +152,34 @@ ucuncu() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [set:baslik]: the section's name as the title, on its way and in the strip; long names, large text, English, black, Reduce Motion.
+baslik() {
+  xcrun simctl ui "$SIM" appearance "$2"
+  local D=(-demo -store)
+  for y in 0 20 30 40 60; do launch "${TR[@]}" "${D[@]}" -scrolly $y; shot "baslik-$y-$1" 10; done
+  if [ "$1" = acik ]; then
+    launch "${TR[@]}" "${D[@]}" -topic s:aviation; shot baslik-uzun-0 9
+    launch "${TR[@]}" "${D[@]}" -topic s:aviation -scrolly 60; shot baslik-uzun-60 10
+    launch "${TR[@]}" "${D[@]}" -topic FORYOU; shot baslik-banaozel-0 9
+    launch "${TR[@]}" "${D[@]}" -nopictures; shot baslik-gorselsiz-0 9
+    launch -AppleLanguages "(en)" -AppleLocale en_GB "${D[@]}" -topic s:aviation; shot baslik-en-0 9
+    launch -AppleLanguages "(en)" -AppleLocale en_GB "${D[@]}" -topic s:aviation -scrolly 60; shot baslik-en-60 10
+    xcrun simctl ui "$SIM" content_size extra-extra-extra-large
+    for y in 0 34 80; do launch "${TR[@]}" "${D[@]}" -scrolly $y; shot "baslik-buyuk-$y" 10; done
+    launch "${TR[@]}" "${D[@]}" -topic s:aviation; shot baslik-buyuk-uzun-0 9
+    launch "${TR[@]}" "${D[@]}" -topic s:aviation -scrolly 80; shot baslik-buyuk-uzun-80 10
+    xcrun simctl ui "$SIM" content_size accessibility-extra-large
+    launch "${TR[@]}" "${D[@]}" -topic s:aviation; shot baslik-enbuyuk-0 9
+    xcrun simctl ui "$SIM" content_size large
+    xcrun simctl spawn "$SIM" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
+    for y in 34 42; do launch "${TR[@]}" "${D[@]}" -scrolly $y; shot "baslik-hareketsiz-$y" 10; done
+    xcrun simctl spawn "$SIM" defaults write com.apple.Accessibility ReduceMotionEnabled -bool false
+  else
+    launch "${TR[@]}" "${D[@]}" -black -scrolly 60; shot baslik-siyah-60 10
+  fi
+  xcrun simctl ui "$SIM" appearance light
+}
+
 # [set:ses]: the voices, the player over a story and on its own.
 ses() {
   xcrun simctl ui "$SIM" appearance "$2"
@@ -219,6 +247,7 @@ has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 if has yeni; then yeni acik light; yeni koyu dark; fi
 if has halit; then halit acik light; halit koyu dark; fi
 if has ikinci; then ikinci acik light; ikinci koyu dark; fi
+if has baslik; then baslik acik light; baslik koyu dark; fi
 if has ucuncu; then ucuncu acik light; ucuncu koyu dark; fi
 if has ses; then ses acik light; ses koyu dark; fi
 if has bildirim; then bildirim acik light; bildirim koyu dark; fi

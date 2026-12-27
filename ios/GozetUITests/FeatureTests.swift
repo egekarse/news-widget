@@ -892,8 +892,10 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(logo.label, "Gözet")
         app.swipeUp()
         sleep(1)
-        // The G with the section's name.
-        XCTAssertTrue(logo.label.contains("Top stories"), logo.label)
+        // Only the G, and the section's name in the middle.
+        let name0 = app.staticTexts["strip-name"].firstMatch
+        XCTAssertEqual(name0.label, "Top stories")
+        XCTAssertEqual(name0.frame.midX, app.frame.midX, accuracy: 1)
         shot("akis-kaymis")
         let story = visible("story", app, "moved-feed"), name = story.label, y = story.frame.minY
         story.tap()
@@ -904,7 +906,7 @@ final class FeatureTests: XCTestCase {
         let again = label(app.buttons, "==", name)
         need(again, app, "same-story")
         XCTAssertEqual(again.frame.minY, y, accuracy: 2)
-        XCTAssertTrue(logo.label.contains("Top stories"), logo.label)
+        XCTAssertTrue(name0.exists)
         // Another tab and back.
         app.buttons["tab-save"].firstMatch.tap()
         app.buttons["tab-feed"].firstMatch.tap()
@@ -912,7 +914,7 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(again.frame.minY, y, accuracy: 2)
         logo.tap()
         sleep(1)
-        XCTAssertEqual(logo.label, "Gözet")
+        XCTAssertFalse(name0.exists)
         XCTAssertTrue(app.staticTexts["section-name"].firstMatch.isHittable)
     }
 

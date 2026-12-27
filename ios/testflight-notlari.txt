@@ -1,5 +1,5 @@
 Bu sürümde yeni olanlar
-• Akışta aşağı kaydırınca "özet" soluyor, kategorinin adı çizginin altından çıkıp G'nin yanına oturuyor. Hareket parmağını izliyor.
+• Akışta kategori adı artık büyük bir başlık. Aşağı kaydırınca "özet" soluyor, adın küçüğü çizginin altından çıkıp ekranın ortasına oturuyor. Hareket parmağını izliyor.
 • Resimler daha çabuk geliyor: gördüğün resim telefonda kalıyor, Wi-Fi'deyken yandaki kategorilerin ilk resimleri önceden iniyor.
 • Haberi dinlerken başlık okunmuyor, doğrudan metinle başlıyor.
 • Ses örnekleri yenilendi, seslerin altındaki açıklama kalktı.

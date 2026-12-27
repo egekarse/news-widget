@@ -25,10 +25,13 @@ struct Typo: ViewModifier {
     @Environment(\.legibilityWeight) private var legibility
     @ScaledMetric private var size: CGFloat
     @ScaledMetric private var line: CGFloat
+    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
+    private let most: CGFloat
     private let weight: Font.Weight
     private let tracking: CGFloat
 
-    init(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, tracking: CGFloat = 0) {
+    init(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight, tracking: CGFloat = 0, most: CGFloat = .infinity) {
+        self.most = most
         _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
         _line = ScaledMetric(wrappedValue: line, relativeTo: .body)
         self.weight = weight
@@ -36,6 +39,8 @@ struct Typo: ViewModifier {
     }
 
     func body(content: Content) -> some View {
+        let cut = min(1, most / unit)
+        let size = self.size * cut, line = self.line * cut
         // What the line has over the letters' own goes between the lines and around them.
         let extra = max(0, line - size * Font.interLine)
         content
@@ -74,8 +79,9 @@ struct Ico: View {
 }
 
 extension View {
-    func typo(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight = .regular, tracking: CGFloat = 0) -> some View {
-        modifier(Typo(size, line, weight, tracking: tracking))
+    /// `most` stops the growth with the phone's text size at so many times.
+    func typo(_ size: CGFloat, _ line: CGFloat, _ weight: Font.Weight = .regular, tracking: CGFloat = 0, most: CGFloat = .infinity) -> some View {
+        modifier(Typo(size, line, weight, tracking: tracking, most: most))
     }
 
     /// A larger area to touch than what is drawn, without moving anything.

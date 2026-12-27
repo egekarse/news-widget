@@ -24,7 +24,11 @@ struct NewsView: View {
 @MainActor
 final class FeedPlaces: ObservableObject {
     @Published private(set) var moved: Set<String> = []
+    /// The strip has the section's name, so the list's own isn't read a second time.
+    @Published private(set) var named = false
     let logo = LogoMotion()
+
+    init() { logo.crossed = { [weak self] on in self?.named = on } }
 
     /// Past 24 points the list counts as moved, and only back within 4 of its start as at the start: no flicker around one line.
     func now(_ topic: String, _ y: CGFloat) {
@@ -51,48 +55,58 @@ private enum DebugScroll {
 }
 #endif
 
-/// The logo at the feed's top, drawn by where its list is.
+/// The logo at the feed's top, drawn by where its list is: over a moved one only the G stays.
 private struct FeedLogo: View {
     @ObservedObject var motion: LogoMotion
-    let name: String
-    /// The strip's lower edge under the logo's middle, where the name comes out: 25 for half the strip, 6 back for the low line.
-    private static let edge: CGFloat = 19
-    /// Where the last 8 points of the window begin.
-    private static let soft: CGFloat = 1 - 8 / 38
 
     var body: some View {
-        let p = motion.p, k = LogoMotion.fade(p)
-        HStack(spacing: 10) {
+        let k = LogoMotion.fade(motion.p)
+        HStack(spacing: 0) {
             Image("LogoG").resizable().frame(width: Logo.g, height: 24)
-                .overlay(alignment: .leading) {
-                    Image("LogoLetters").resizable().frame(width: Logo.rest, height: 24)
-                        .opacity(1 - k)
-                        .offset(x: Logo.g, y: -3 * k)
-                }
-                .offset(y: -1)
-            // A long name ends before the drawings, cut once for its last place; very large text stops growing here, as in the bars.
-            Text(name).typo(17, 22, .semibold).foregroundStyle(Color("Ink")).lineLimit(1)
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                .offset(y: motion.way * (1 - p))
-                .opacity(p > 0 ? 1 : 0)
-                .frame(height: Self.edge * 2)
-                // The window stands still and softens over its last 8 points; the name moves behind it.
-                .mask {
-                    LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: Self.soft), .init(color: .clear, location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                }
-                .frame(minWidth: Logo.rest - 10, alignment: .leading)
+            Image("LogoLetters").resizable().frame(width: Logo.rest, height: 24).opacity(1 - k).offset(y: -3 * k)
         }
-        .frame(height: 24)
+        .offset(y: -1)
         .touch(0, 10)
         .accessibilityElement()
-        .accessibilityLabel(Text(p < 0.5 ? "Gözet" : "Gözet, " + name))
-        .accessibilityAddTraits(.isHeader)
+        .accessibilityLabel("Gözet")
     }
 }
 
-/// Menu, logo, order and notifications, low on their line. Over a moved list the logo is the G with the section's name beside it, so
-/// that it is always known where one is (Ege, Dec 27); at the start of the list the name stands under the line.
+/// The section's name in the strip over a moved list: it comes up from under the line to the middle of the screen, as Kayıtlar and
+/// Ayarlar have theirs.
+private struct FeedName: View {
+    @ObservedObject var motion: LogoMotion
+    let name: String
+    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
+    /// From the name's middle to the strip's lower edge: 25 for half the strip, 6 back for the low line.
+    private static let edge: CGFloat = 19
+
+    var body: some View {
+        let p = motion.p
+        // The last 8 points soften; less under large text, whose letters reach lower.
+        let soft: CGFloat = 8 / min(1.3, max(1, unit))
+        StripName {
+            Text(name).typo(17, 22, .semibold, most: 1.3).foregroundStyle(Color("Ink")).lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("strip-name")
+        }
+        .offset(y: motion.way * (1 - p))
+        .opacity(p > 0 ? 1 : 0)
+        .frame(height: Self.edge * 2)
+        // The window stands still; the name moves behind it.
+        .mask {
+            VStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: soft)
+            }
+        }
+        .accessibilityHidden(p < 0.5)
+        .allowsHitTesting(false)
+    }
+}
+
+/// Menu, logo, order and notifications, low on their line. Over a moved list only the G is left of the logo and the section's name
+/// stands in the middle (Ege, Dec 27); at the start of the list the name is the page's title under the line.
 private struct FeedBar: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var places: FeedPlaces
@@ -109,7 +123,7 @@ private struct FeedBar: View {
             .tourTarget(.menu)
             .padding(.leading, 2.5)
             Button { model.topTaps += 1 } label: {
-                FeedLogo(motion: places.logo, name: Topic.name(model.section))
+                FeedLogo(motion: places.logo)
             }
                 .buttonStyle(.plain)
                 .padding(.leading, -0.5)
@@ -119,6 +133,7 @@ private struct FeedBar: View {
             SortMenu(tone: Color("Ink"), size: 24)
             bell
         }
+        .overlay { FeedName(motion: places.logo, name: Topic.name(model.section)) }
         // Low on the line, as Ege chose: the drawings' middle is 19 points over it, the same as in Android's drawing. The line
         // stays where the other screens have theirs.
         .offset(y: 6)
@@ -150,26 +165,42 @@ private struct FeedBar: View {
     }
 }
 
-/// Under the line: the section's name at the left, the day at the right. They leave with the stories.
+/// Under the line: the section's name as the page's title, the day at the right. They leave with the stories. 53 from the line to the
+/// first picture, the name's middle at 28.
 private struct NameRow: View {
     @EnvironmentObject private var places: FeedPlaces
     let topic: String
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(Topic.name(topic)).typo(16, 22, .semibold).foregroundStyle(Color("Ink")).lineLimit(1)
+        // A long name first takes the weekday away, then the day, and is cut last.
+        ViewThatFits(in: .horizontal) {
+            row(Date.FormatStyle.dateTime.day().month(.wide).weekday(.wide), whole: true)
+            row(Date.FormatStyle.dateTime.day().month(.wide), whole: true)
+            row(nil, whole: false)
+        }
+        .padding(.vertical, 5)
+        .padding(.top, 7)
+        .padding(.bottom, 4)
+        .padding(.horizontal, 16)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+            // Under it 7 and half of the row without its lower 4, over it the 19 to the strip's name.
+            let half: Double = (Double(h) - 11) / 2
+            places.logo.way = 26 + half
+        }
+    }
+
+    private func row(_ day: Date.FormatStyle?, whole: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text(Topic.name(topic)).typo(26, 32, .bold, tracking: -0.014, most: 1.3).foregroundStyle(Color("Ink")).lineLimit(1)
+                .fixedSize(horizontal: whole, vertical: false)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("section-name")
-            Spacer(minLength: 0)
-            // Always whole; a long name is cut before it.
-            Text(Date.now, format: .dateTime.day().month(.wide).weekday(.wide)).typo(13, 18).foregroundStyle(Color("Muted")).fixedSize()
-                .accessibilityIdentifier("section-date")
-        }
-        .padding(.horizontal, 16)
-        .frame(minHeight: 35)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
-            let more: Double = max(0, Double(h) - 35)
-            places.logo.way = LogoMotion.way + more / 2
+                .accessibilityHidden(places.named)
+            Spacer(minLength: 8)
+            if let day {
+                Text(Date.now, format: day).typo(13, 18, most: 1.3).foregroundStyle(Color("Muted")).fixedSize()
+                    .accessibilityIdentifier("section-date")
+            }
         }
     }
 }
