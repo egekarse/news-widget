@@ -255,7 +255,7 @@ final class FeatureTests: XCTestCase {
         sleep(1)
         shot("kaynaklarim-duzenle")
         // Apple's own red mark, then its button.
-        let mark = app.buttons.matching(NSPredicate(format: "label CONTAINS 'GameSpot' OR label BEGINSWITH 'Remove' OR label BEGINSWITH 'Delete'")).firstMatch
+        let mark = app.images["minus.circle.fill"].firstMatch
         need(mark, app, "delete-mark")
         mark.tap()
         let sure = app.buttons["Delete"].firstMatch
@@ -482,9 +482,9 @@ final class FeatureTests: XCTestCase {
         let add = app.buttons["Add time"].firstMatch
         need(add, app, "times")
         add.tap()
-        need(app.buttons["OK"].firstMatch, app, "wheel")
+        need(app.buttons["picker-save"].firstMatch, app, "wheel")
         shot("bildirim-tekerlek")
-        app.buttons["OK"].firstMatch.tap()
+        app.buttons["picker-save"].firstMatch.tap()
         need(app.buttons["09:00"].firstMatch, app, "new-time")
         app.buttons["Remove 12:00"].firstMatch.tap()
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
@@ -723,6 +723,9 @@ final class FeatureTests: XCTestCase {
         XCTAssertGreaterThan(word.count, 3, title)
 
         app.buttons["Settings"].firstMatch.tap()
+        let words = label(app.buttons, "BEGINSWITH", "Categories and words")
+        need(words, app, "categories-words")
+        words.tap()
         let row = label(app.buttons, "BEGINSWITH", "Muted words")
         need(row, app, "muted-words")
         row.tap()
@@ -731,6 +734,7 @@ final class FeatureTests: XCTestCase {
         type(word + "\n", in: field, app)
         need(app.buttons[word].firstMatch, app, "word-chip")
         shot("15-muted-words")
+        back(app)
         back(app)
         app.buttons["Feed"].firstMatch.tap()
         sleep(2)
