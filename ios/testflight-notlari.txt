@@ -4,11 +4,11 @@ Bu sürümde yeni olanlar
 • Haberi dinlerken başlık okunmuyor, doğrudan metinle başlıyor.
 • Ses örnekleri yenilendi, seslerin altındaki açıklama kalktı.
 • Gelişmiş aramadaki başlıklar İçersin ve İçermesin oldu.
-• Hesabım sayfasında Hesabımı sil, kartın altında altı çizili duruyor.
+• Hesap sayfasında "Hesabımı sil", kartın altında altı çizili duruyor.
 
 Denenecekler
 1. Akışta yavaşça aşağı kaydır, yarıda bırak, sonra hızlı kaydır. Logo ile kategori adı düzgün mü?
 2. Yana kaydırarak kategoriler arasında gez, sonra geri dön. Resimler hemen geliyor mu?
 3. Bir haberi dinle. Doğrudan metinle mi başlıyor?
 4. Ayarlar > Dinleme sayfasında üç sesin örneğini dinle.
-5. Hesabım sayfasında Hesabımı sil görünüyor mu? Basınca silmeden önce soruyor.
+5. Hesap sayfasında "Hesabımı sil" görünüyor mu? Basınca silmeden önce soruyor.
