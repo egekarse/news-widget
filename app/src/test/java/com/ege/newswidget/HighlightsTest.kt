@@ -9,14 +9,22 @@ class HighlightsTest {
         set(2026, Calendar.DECEMBER, 22, hour, minute, 0); set(Calendar.MILLISECOND, 0)
     }
 
-    @Test fun atMostThreeADayBetweenNineAndTenTwoHoursApart() {
+    @Test fun atMostFiveADayBetweenNineAndTenTwoHoursApart() {
         val noon = at(12)
         assertTrue(Highlights.due(emptyList(), noon))
         assertFalse(Highlights.due(emptyList(), at(8, 59)))
         assertFalse(Highlights.due(emptyList(), at(22)))
         assertFalse(Highlights.due(listOf(at(11).timeInMillis), noon))
         assertTrue(Highlights.due(listOf(at(9, 30).timeInMillis), noon))
-        assertFalse(Highlights.due(listOf(at(9).timeInMillis, at(9, 5).timeInMillis, at(9, 10).timeInMillis), noon))
+        val five = (0..4).map { at(9, it * 5).timeInMillis }
+        assertTrue(Highlights.due(five.take(3), noon))
+        assertFalse(Highlights.due(five, noon))
+        // A much bigger story: two more a day, an hour after the last one.
+        assertTrue(Highlights.bigDue(five, noon))
+        assertFalse(Highlights.bigDue(listOf(at(11, 30).timeInMillis), noon))
+        assertTrue(Highlights.bigDue(listOf(at(10, 50).timeInMillis), noon))
+        assertFalse(Highlights.bigDue(five + at(10).timeInMillis + at(10, 30).timeInMillis, noon))
+        assertFalse(Highlights.bigDue(emptyList(), at(22)))
         // Yesterday's three do not count today.
         val yesterday = at(20).apply { add(Calendar.DAY_OF_MONTH, -1) }.timeInMillis
         assertTrue(Highlights.due(listOf(yesterday, yesterday + 1, yesterday + 2), noon))
@@ -69,5 +77,23 @@ class HighlightsTest {
             .line.contains("zincirleme kaza"))
         assertTrue(Highlights.pick(crash(4, "İstanbul Sarıyer'de zincirleme kaza: 3 kişi öldü") + bridge, AppSettings(), now)!!
             .line.contains("zincirleme kaza"))
+    }
+
+    @Test fun aFloodThatPutPeopleAtRiskIsADisasterButAForecastIsNot() {
+        listOf(
+            "Antalya'yı sağanak vurdu. Yollar göle döndü, araçlarda mahsur kalan 5 kişi kurtarıldı",
+            "Antalya'da sağanak: Araçlar yolda mahsur kaldı, seraları su bastı",
+            "Meteoroloji'nin uyarısının ardından Antalya'yı sağanak vurdu: Evleri ve yolları su bastı",
+            "Antalya'da sağanak esareti: Yollar göle döndü, evleri su bastı!",
+            "Antalya'yı sağanak vurdu: Yollar şelaleye döndü, araçlar suya gömüldü",
+        ).forEach { assertTrue(it, AlertPriority.disaster(it)) }
+        listOf(
+            "Bodrum'da sağanak etkili oldu; cadde ve sokaklar göle döndü",
+            "5 il için sarı kodlu uyarı: Kuvvetli sağanak ve kar bekleniyor",
+            "Sağanak, kuvvetli rüzgar ve kar geliyor: 5 ile sarı kodlu uyarı | Antalya'da sağanak: Arabalar suya gömüldü",
+            "Bugün hava nasıl olacak? Meteoroloji'den sağanak, kuvvetli rüzgar ve sis uyarısı",
+            "Burdur-Antalya kara yolu kar nedeniyle kapandı: Sürücüler yolda mahsur kaldı",
+            "Antalya'da yağış yaşamı olumsuz etkiledi",
+        ).forEach { assertFalse(it, AlertPriority.disaster(it)) }
     }
 }

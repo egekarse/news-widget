@@ -24,8 +24,11 @@ class AlertDayReplayTest {
             val front = decode(top.readText()); val outlets = decode(File(dir, "$stamp-outlets.tsv").readText())
             val start = java.util.Calendar.getInstance(tz).apply { timeInMillis = taken
                 set(java.util.Calendar.HOUR_OF_DAY, 9); set(java.util.Calendar.MINUTE, 0) }.timeInMillis
+            // On builds that have them: the ordinary limit and the extra slots for much bigger stories.
+            val variants = System.getenv("REPLAY_VARIANTS")?.split(",") ?: listOf("asis")
+            for (v in variants) {
             var s = AppSettings(onboarded = true)
-            out.append("== ").append(stamp).append('\n')
+            out.append("== ").append(stamp).append(" [").append(v).append("]\n")
             for (now in start..taken step 10 * 60_000L) {
                 val t = front.filter { it.time == 0L || it.time <= now }; val o = outlets.filter { it.time <= now }
                 val alerts = Breaking.candidates(t, o, emptyList(), s, now).take(2)
@@ -33,15 +36,21 @@ class AlertDayReplayTest {
                     .append("   [").append(Gundem.sourceCount(g)).append(" kaynak]\n") }
                 if (alerts.isNotEmpty()) s = s.copy(notified = s.notified + alerts.flatten().flatMap(Breaking::alertKeys))
                 val cal = java.util.Calendar.getInstance(tz).apply { timeInMillis = now }
-                if (Highlights.due(s.highlightTimes, cal)) {
+                val perDay = if (v.startsWith("3")) 3 else 5
+                val ordinary = if (v == "asis") Highlights.due(s.highlightTimes, cal) else Highlights.due(s.highlightTimes, cal, perDay)
+                val big = !ordinary && v.endsWith("big") && Highlights.bigDue(s.highlightTimes, cal, perDay)
+                if (ordinary || big) {
                     val ranked = Gundem.rank(t.filterNot { Gundem.filler(it.title) }, o, now)
-                    Highlights.pick(ranked, s, now)?.let { e ->
-                        out.append("  ").append(ist.format(now)).append(" ÖNE ÇIKAN ").append(e.line)
-                            .append("   [").append(Gundem.sourceCount(e.related)).append(" kaynak]\n")
+                    (if (v == "asis") Highlights.pick(ranked, s, now) else Highlights.pick(ranked, s, now, big = big))?.let { e ->
+                        out.append("  ").append(ist.format(now)).append(if (big) " ÖNE ÇIKAN (büyük) " else " ÖNE ÇIKAN ").append(e.line)
+                            .append("   [").append(Gundem.sourceCount(e.related)).append(" kaynak")
+                        if (v != "asis") out.append(", son 4 saatte ").append(Highlights.freshOutlets(e, now))
+                        out.append("]\n")
                         s = s.copy(digestSeen = s.digestSeen + (e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct(),
                             highlightTimes = s.highlightTimes + now)
                     }
                 }
+            }
             }
         }
         System.getenv("REPLAY_OUT")?.let { File(it).writeText(out.toString()) }
