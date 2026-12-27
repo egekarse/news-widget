@@ -63,6 +63,7 @@ class DigestMixTest {
     @Test fun teasersGiveWayToTheNews() {
         assertTrue(Digest.teaser("Pendik'te 5 katlı binada korkutan patlama: İstanbul Valiliği'nden açıklama geldi"))
         assertTrue(Digest.teaser("Pendik'teki doğalgaz patlamasının güvenlik kamerası görüntüleri ortaya çıktı"))
+        assertTrue(Digest.teaser("Antalya'da dereye düşen 10 yaşındaki Murat'tan acı haber"))
         assertFalse(Digest.teaser("Pendik'te iş yerinde patlama: 1'i ağır 4 yaralı"))
         assertFalse(Digest.teaser("Van'ın Muradiye ilçesi afet bölgesi ilan edildi"))
         val line = Digest.choose(pendik, AppSettings(onboarded = true), now, digest = true).single().line

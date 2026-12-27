@@ -135,7 +135,8 @@ object Digest {
     private val teaserWords = Regex(
         """açıklama (?:geldi|yapıldı)|(?:dan|den|tan|ten) (?:ilk )?açıklama$|korkutan|panik(?:e| yarattı| anları)|""" +
             """son dakika|flaş|ortaya çıktı|o anlar|kamerada|görüntüleri|dikkat çeken|faciadan dönüldü|savaş alanına döndü|""" +
-            """(?:bilanço|bilançosu)(?:nu açıkladı)?$|herkesi şaşırttı|gündem oldu|sosyal medyada"""
+            """(?:bilanço|bilançosu)(?:nu açıkladı)?$|herkesi şaşırttı|gündem oldu|sosyal medyada|""" +
+            """acı haber|tarihi? bir ilk|sıra dışı|dibi gördü"""
     )
     internal fun teaser(line: String) = teaserWords.containsMatchIn(Breaking.norm(line).trimEnd('.', '!', ' '))
     // What happened, with a number or an outcome ("1'i ağır 4 yaralı", "afet bölgesi ilan edildi").
