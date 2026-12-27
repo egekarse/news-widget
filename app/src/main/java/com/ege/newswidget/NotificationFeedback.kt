@@ -78,7 +78,7 @@ class NotificationVoteReceiver : BroadcastReceiver() {
             try {
                 if (app.appStore.data.first().appSettings().personalize &&
                     app.voteOnNotice(sentAt, vote, notificationId = id)) {
-                    Toast.makeText(app, R.string.thanks, Toast.LENGTH_SHORT).show()
+                    MessageBar.show(app, R.string.thanks)
                 }
             } catch (_: IOException) {
                 // If preferences are unavailable, do not infer consent.

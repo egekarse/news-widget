@@ -282,11 +282,11 @@ class MainActivity : ComponentActivity() {
     /** Plays today's morning briefing; makes it first if there isn't one yet. */
     private fun playMorning() {
         if (Morning.play(this)) return
-        android.widget.Toast.makeText(this, R.string.morning_preparing, android.widget.Toast.LENGTH_LONG).show()
+        MessageBar.show(this, R.string.morning_preparing, long = true)
         lifecycleScope.launch {
             val s = applicationContext.appStore.data.first().appSettings()
             val sc = runCatching { Morning.prepare(applicationContext, s) }.getOrNull()
-            if (sc == null) android.widget.Toast.makeText(this@MainActivity, R.string.morning_none, android.widget.Toast.LENGTH_LONG).show()
+            if (sc == null) MessageBar.show(this@MainActivity, R.string.morning_none, long = true)
             else Morning.play(this@MainActivity)
         }
     }
@@ -323,8 +323,12 @@ class MainActivity : ComponentActivity() {
                 "Trafik ekipleri de 38 bin 928 araç ve 2 bin 129 motosikleti kontrol etti.",
             )
             openedReader.value = true
+            // test_summary_picture: a story whose second block is its picture, as Ege's (davranis.md, 23).
+            val picture = intent?.getBooleanExtra("test_summary_picture", false) == true
             opened.value = Article("İstanbul’da asayiş denetimi", link, "Örnek", System.currentTimeMillis(),
-                content = details.joinToString("") { "<p>$it</p>" })
+                content = details.mapIndexed { i, p -> "<p>$p</p>" + if (picture && i == 0)
+                    "<img src=\"https://raw.githubusercontent.com/egekarse/news-widget/main/docs/store-demo/img/kopru.jpg\" width=\"1280\" height=\"960\">" else "" }.joinToString(""))
+            if (intent?.getBooleanExtra("test_notice", false) == true) lifecycleScope.launch { delay(16_000); MessageBar.show(this@MainActivity, R.string.link_unavailable) }
             return
         }
         // The Dinleme samples: both natural voices read their sentence, saved for res/raw (debug builds only).
@@ -1008,7 +1012,7 @@ private class ArticleActions(
         context.startActivity(Intent.createChooser(send, null))
     }
 
-    private fun feedback(id: Int) = android.widget.Toast.makeText(context, id, android.widget.Toast.LENGTH_SHORT).show()
+    private fun feedback(id: Int) = MessageBar.show(context, id)
 
     fun toggleSave(a: Article) = scope.launch {
         var removed = false
@@ -2391,7 +2395,7 @@ private fun SearchScreen(s: AppSettings, actions: ArticleActions, onBack: () -> 
                             scope.launch {
                                 context.editApp { st -> if (st.alertWords.any { Breaking.norm(it) == Breaking.norm(word) }) st
                                     else st.copy(alertWords = st.alertWords + word) }
-                                android.widget.Toast.makeText(context, done, android.widget.Toast.LENGTH_SHORT).show()
+                                MessageBar.show(context, done)
                             }
                         }) { Text(stringResource(R.string.follow_button), style = type.chipSelected, color = MaterialTheme.colorScheme.secondary) }
                     }

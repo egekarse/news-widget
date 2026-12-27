@@ -254,6 +254,41 @@ if git log -1 --pretty=%B | grep -q '\[pics\]'; then   # how fast pictures come 
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/pics-crash.txt
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[halitcheck\]'; then   # the reader's order with a summary, the message bar, Kaynaklarım in the widget
+  hprefs() {
+    adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb
+    for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py read app.pb > /dev/null && break; sleep 3; done
+    python3 scripts/prefs.py write app.pb "$1"; adb push app.pb /data/local/tmp/app.pb >/dev/null
+    adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
+  }
+  rd() {   # $1 name suffix
+    start --ez test_summary true --ez test_summary_picture true --ez test_notice true; shot "okuyucu-$1"
+    sleep 3; shot "mesaj-$1"; sleep 1; shot "mesaj2-$1"
+  }
+  setup
+  hprefs "$(python3 -c "import json; print(json.dumps({'custom_outlets': 'TURKIYE\tPolygon\thttps://www.polygon.com/feed/\nTURKIYE\tDigital Foundry\thttps://www.digitalfoundry.net/feed'}))")"
+  adb shell cmd uimode night no; rd acik
+  adb shell cmd uimode night yes; rd koyu
+  adb shell cmd uimode night no; adb shell am force-stop $PKG; adb shell input keyevent 3; sleep 2
+  adb shell run-as $PKG rm -f no_backup/store-demo   # the widget reads the real feeds, so Kaynaklarım shows its own stories
+  adb logcat -c
+  timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 8
+  tap_text "add to home screen|ana ekrana ekle|add|ekle|add automatically"; sleep 4
+  adb shell input keyevent 3; sleep 30; shot "widget-once"
+  WIDGET_ID=$(adb logcat -d -s AddWorkspaceItemsTask:D | sed -nE '/NewsWidgetReceiver/s/.*appWidgetId=([0-9]+).*/\1/p' | tail -1)
+  echo "widget id $WIDGET_ID" > shots/widget-id.txt
+  if [ -n "$WIDGET_ID" ]; then
+    timeout 90 adb shell am start -W -n "$PKG/.SettingsActivity" --ei appWidgetId "$WIDGET_ID"; sleep 5
+    tap_text "Kategoriler"; sleep 2; shot "widget-kategoriler"
+    tap_text "Kaynaklarım"; sleep 1; tap_text "Gündem"; sleep 1; shot "widget-kaynaklarim-secili"
+    adb shell input keyevent 4; sleep 2; shot "widget-ayarlar"; tap_text "Kaydet"; sleep 3
+    adb shell input keyevent 3; sleep 60; shot "widget-kaynaklarim"
+    adb shell input swipe 900 1200 150 1200 300; sleep 3; shot "widget-kaynaklarim-2"
+    adb shell input swipe 900 1200 150 1200 300; sleep 3; shot "widget-kaynaklarim-3"
+  fi
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/halit-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[outlets\]'; then   # Kaynaklar ve dil's groups with Kaynaklarım (davranis.md, 24)
   oprefs() {
     adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb

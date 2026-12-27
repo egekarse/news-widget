@@ -356,7 +356,7 @@ internal fun FollowDialog(a: Article, close: () -> Unit) {
             TextButton(enabled = word.trim().length >= 2, onClick = {
                 scope.launch {
                     context.editApp { it.copy(alertWords = (it.alertWords + word.trim()).distinctBy(Breaking::norm)) }
-                    android.widget.Toast.makeText(context, R.string.follow_done, android.widget.Toast.LENGTH_SHORT).show()
+                    MessageBar.show(context, R.string.follow_done)
                     close()
                 }
             }) { Text(stringResource(R.string.add)) }

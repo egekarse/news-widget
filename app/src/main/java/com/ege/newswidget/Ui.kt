@@ -98,7 +98,9 @@ fun AppTheme(
     val band = remember(system, reduce) { RubberBandFactory(with(system) { 110.dp.toPx() }, reduce) }
     CompositionLocalProvider(LocalDensity provides adjusted, LocalGozetType provides type,
         androidx.compose.foundation.LocalOverscrollFactory provides band) {
-        MaterialTheme(colorScheme = scheme, typography = type.material, content = content)
+        MaterialTheme(colorScheme = scheme, typography = type.material) {
+            androidx.compose.foundation.layout.Box { content(); MessageBar.Host() }
+        }
     }
 }
 
