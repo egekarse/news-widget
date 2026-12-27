@@ -219,12 +219,16 @@ if git log -1 --pretty=%B | grep -q '\[outlets\]'; then   # Kaynaklar ve dil's g
     python3 scripts/prefs.py write app.pb "$1"; adb push app.pb /data/local/tmp/app.pb >/dev/null
     adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
   }
-  ol() {   # $1 name suffix
-    start --es screen settings; sleep 3; tap_text "Kaynaklar ve dil"; sleep 3
-    adb shell input swipe 540 1700 540 700 300; sleep 1; shot "kaynak-gruplar-$1"
+  ol() {   # $1 name suffix: the short page, Kaynaklarım's sheet with three sites, one long sheet, Düzenle
+    start --es screen settings; sleep 3; tap_text "Kaynaklar ve dil"; sleep 3; shot "kaynak-sayfa-$1"
     tap_text "Kaynaklarım"; sleep 2; shot "kaynak-benim-$1"
-    tap_text "Kaynaklarım"; sleep 1; tap_text "Diğer kaynaklar"; sleep 2; shot "kaynak-diger-$1"
-    tap_text "Diğer kaynaklar"; sleep 1; tap_text "Sektör yayınları"; sleep 2; tap_text "Oyun"; sleep 2; shot "kaynak-sektor-$1"
+    tap_text "Düzenle"; sleep 1; shot "kaynak-duzenle-$1"
+    adb shell input keyevent 4; sleep 2
+    tap_text "Türkiye"; sleep 2; shot "kaynak-uzun-$1"
+    adb shell input keyevent 4; sleep 2
+    tap_text "Haber dili"; sleep 2; shot "kaynak-dil-$1"
+    adb shell input keyevent 4; sleep 2
+    tap_text "Sektör yayınları"; sleep 2; tap_text "Oyun"; sleep 2; shot "kaynak-sektor-$1"
     adb shell input keyevent 4; sleep 1
   }
   setup

@@ -663,4 +663,8 @@
     <string name="time_change">Change time</string>
     <string name="other_outlets">Other sources</string>
     <string name="remove_outlet">Remove %1$s</string>
+    <string name="outlet_search">Search outlets</string>
+    <string name="mine_empty">Outlets you add appear here.</string>
+    <string name="international_short">Foreign outlets in World news</string>
+    <string name="edit_list">Edit</string>
 </resources>

@@ -663,4 +663,8 @@
     <string name="time_change">Saati değiştir</string>
     <string name="other_outlets">Diğer kaynaklar</string>
     <string name="remove_outlet">%1$s kaynağını kaldır</string>
+    <string name="outlet_search">Kaynak ara</string>
+    <string name="mine_empty">Eklediğin kaynaklar burada durur.</string>
+    <string name="international_short">Dünya haberlerinde yabancı kaynaklar</string>
+    <string name="edit_list">Düzenle</string>
 </resources>
