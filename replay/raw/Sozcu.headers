@@ -1,12 +1,12 @@
 HTTP/2 200 
-date: Sun, 27 Dec 2026 09:01:56 GMT
+date: Sun, 27 Dec 2026 14:02:44 GMT
 content-type: text/xml; charset=utf-8
 cache-control: public, max-age=60
-vary: Accept-Encoding
 server: cloudflare
-x-server-name: TECH-WWW-19
-set-cookie: __cflb=0H28vxV82XBbFit7EGyiu95XB7QfdKf8uoozdmacssy; HttpOnly; SameSite=None; Secure; Path=/; Expires=Sun, 27 Dec 2026 10:01:56 GMT
-expires: Sun, 27 Dec 2026 09:02:56 GMT
-cf-cache-status: HIT
-cf-ray: a70724b97e4bf7bf-LAX
+x-server-name: TECH-WWW-11
+set-cookie: __cflb=0H28vxV82XBbFit7EGyiu95XB7QfdKf8uebuNAAwg8j; HttpOnly; SameSite=None; Secure; Path=/; Expires=Sun, 27 Dec 2026 15:02:44 GMT
+expires: Sun, 27 Dec 2026 14:03:44 GMT
+cf-cache-status: EXPIRED
+vary: accept-encoding
+cf-ray: a708dd57fb4f998f-SEA
 

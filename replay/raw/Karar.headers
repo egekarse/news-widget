@@ -1,12 +1,12 @@
 HTTP/2 200 
-date: Sun, 27 Dec 2026 09:02:00 GMT
+date: Sun, 27 Dec 2026 14:02:47 GMT
 content-type: text/xml; charset=UTF-8;
 server: cloudflare
 vary: Accept-Encoding
 cache-control: public, max-age=0, no-cache
 strict-transport-security: max-age=15552000
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=qO909iVaIuBNAI5iCWGCIbsTjRuff2HaQajz9Po5QA%2BpXuXwjN6IwEoaeU4HBlfr2KkUnk18irVX5JAiupRgigeZG%2FODKui3dT8nz00%2FEuPb8bHrheGioGweZLcfrNQ%3D"}]}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=1%2FuzVz9ml3NmIuupeX%2FvDw0b5O2t3V28%2B0oxLNYTnhUNpmbVDd37r3DujcJTQuxbKeQcxUKXrW7QqWq0sTmBhbckhq5lp01DC%2FnDPDpNXo%2FC%2F6zE%2BOzp%2Fb59Wr4GAgs%3D"}]}
 cf-cache-status: DYNAMIC
-cf-ray: a70724d16b7da63a-LAX
+cf-ray: a708dd6dbfeb532b-SEA
 

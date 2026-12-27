@@ -1,9 +1,10 @@
 HTTP/2 200 
-date: Sun, 27 Dec 2026 09:01:51 GMT
+date: Sun, 27 Dec 2026 14:02:39 GMT
 content-type: text/xml
+content-length: 26246
 vary: Accept-Encoding
-age: 350
-x-cache: M_MISS_01
+age: 317
+x-cache: M_HIT_02
 grace: none
 healthy: true
 access-control-allow-origin: *
@@ -11,11 +12,12 @@ device: Desktop
 x-xss-protection: 1; mode=block
 strict-transport-security: max-age=63072000; includeSubDomains; preload
 x-cdn: Azure
-x-midtier: de-fra-lea-s02
+x-midtier: nl-naw4-ws-s35
 x-cache-status: HIT
 via: HTTP/2.0 Merlin CDN
-x-edge: us-vga-ovc-s07
+x-edge: us-vga-ovc-s06
 server: MerlinCDN
 allow: GET, HEAD, POST
 cache-control: max-age=600
+accept-ranges: bytes
 

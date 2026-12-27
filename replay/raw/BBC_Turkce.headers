@@ -1,16 +1,16 @@
 HTTP/2 200 
 server: Belfrage
-x-local-cache: EXPIRED
-belfrage-cache-status: HIT
+x-local-cache: HIT
+belfrage-cache-status: MISS
 content-type: text/xml; charset=utf-8
 bsig: 93a94569eb22eb883875a2e256fb3edc
-brequestid: bd660b08c1cc4a70939647651602e7a1
+brequestid: 7af91d8c2cfb49a888b6f9c5db86b768
 bid: cedric
 req-svc-chain: BELFRAGE
 x-shared-cache: STALE
-cache-control: public, max-age=2
-expires: Sun, 27 Dec 2026 09:01:55 GMT
-date: Sun, 27 Dec 2026 09:01:53 GMT
-content-length: 14195
+cache-control: public, max-age=4
+expires: Sun, 27 Dec 2026 14:02:45 GMT
+date: Sun, 27 Dec 2026 14:02:41 GMT
+content-length: 14017
 timing-allow-origin: https://www.bbc.co.uk, https://www.bbc.com
 

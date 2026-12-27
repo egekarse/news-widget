@@ -1,27 +1,27 @@
 HTTP/2 301 
-date: Sun, 27 Dec 2026 09:01:58 GMT
+date: Sun, 27 Dec 2026 14:02:46 GMT
 content-length: 0
 location: https://www.cumhuriyet.com.tr/rss
 speculation-rules: "/cdn-cgi/speculation"
 vary: accept-encoding
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=jJeCydzDiXKlJ7q6CS38AZ56OH1wHdWA%2BsRyE9p3MLhJX8oee4BQUhltJ1Oas6uuMjjZh1BxAeSqDgIAY%2FGWyJyLY%2FJRzrxhKe7Qx4lbOFW1ls8KKIjqFdpwlYJUwkblHRHOb58Dyg%3D%3D"}]}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=24TSNy%2Bzcxi0bfvDl8Rht4k31dnA2BfeZScKxIlvPV6LKZhPG1pmcX3OU2znkJxGRCRV3mDrt0zOdgEV9q4H0VNASDXalnwFEIQ5g%2FneaONtfSBQZ2P4fe2pfQZZ4lyca1D3C3Wqag%3D%3D"}]}
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 access-control-allow-origin: *
 server: cloudflare
-cf-ray: a70724c7de9c7eb9-LAX
+cf-ray: a708dd660a3b2304-SEA
 alt-svc: h3=":443"; ma=86400
 
 HTTP/2 200 
-date: Sun, 27 Dec 2026 09:01:58 GMT
+date: Sun, 27 Dec 2026 14:02:46 GMT
 content-type: application/rss+xml; charset=utf-8
-content-length: 113835
+content-length: 109852
 server: cloudflare
 x-powered-by: ASP.NET
 cf-cache-status: DYNAMIC
 access-control-allow-origin: *
 speculation-rules: "/cdn-cgi/speculation"
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=rAmXJz6oLB0djv%2FuTLoL6wJLEAgsDWVHrSVxJ4z120CjyBckaDW0VwyiMoqcRmDXZTPmatDNM%2FI%2FEQqxTnGHoyyE1tR5n8GIalZw3l1sMNK%2BUp1Ce5art53KACQKefi99rBTzGRQmA%3D%3D"}]}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=pUgcpcaB1dlFbDoTUwmFW0lxwHllgdmsnfwHRjC4qlhH5rwJ6eUFSw1avKqv%2BG%2BVHuk5sG9Lvv%2FYIXaKK2VEFMPX6c0SVJieM4U%2FzHi%2Fg5U6lVtIajnkdxstXFhSy84KUOQw9ZCywQ%3D%3D"}]}
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-cf-ray: a70724c80ef57eb9-LAX
+cf-ray: a708dd661a5a2304-SEA
 alt-svc: h3=":443"; ma=86400
 

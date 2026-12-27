@@ -1,21 +1,21 @@
 HTTP/2 200 
 content-type: text/xml; charset=utf-8
-content-length: 17752
+content-length: 18244
 xet-cookie: 
-date: Sun, 27 Dec 2026 09:01:13 GMT
-expires: Sun, 27 Dec 2026 09:01:35 GMT
+date: Sun, 27 Dec 2026 13:59:42 GMT
+expires: Sun, 27 Dec 2026 14:00:04 GMT
 cache-control: max-age=15,s-maxage=30,public,stale-while-revalidate=600,stale-if-error=86400
-via: TMGRUP, 1.1 5d3f295f092b4db4957da2c5ca1578e2.cloudfront.net (CloudFront)
+via: TMGRUP, 1.1 949f02beb00874a68d9d2ac605c9b938.cloudfront.net (CloudFront)
 x-server: 223
 permissions-policy: browsing-topics=()
 strict-transport-security: max-age=31536000; includeSubDomains; preload
 access-control-allow-origin: *
 link: <https://www.sabah.com.tr/sitemap/index.xml>; rel="sitemap"; type="application/xml", </llms.txt>; rel="https://llmstxt.org"
 content-signal: search=yes, ai-input=yes, ai-train=no
-last-modified: Sun, 27 Dec 2026 09:01:15 GMT
-x-envoy-upstream-service-time: 39
+last-modified: Sun, 27 Dec 2026 13:59:44 GMT
+x-envoy-upstream-service-time: 43
 x-cache: Miss from cloudfront
-x-amz-cf-pop: PHX52-P3
+x-amz-cf-pop: HIO52-P5
 alt-svc: h3=":443"; ma=86400
-x-amz-cf-id: YOq6CGqdp88INu8aMYA_rqHOQVZa02x1mME-cynKjaLKZLl7LQ_YGA==
+x-amz-cf-id: tVIfJR6qXsIh1oOhiwVKTbzPU-wa4RcwjR3YaavnjXlRVB_FWWyELQ==
 

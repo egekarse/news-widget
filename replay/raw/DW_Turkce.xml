@@ -7,10 +7,13 @@
   <sy:updatePeriod>hourly</sy:updatePeriod>
   <sy:updateFequency>4</sy:updateFequency>
   <sy:updateBase>2002-05-01T00:00:00Z</sy:updateBase>
-  <dc:date>2026-12-27T09:00:13Z</dc:date>
+  <dc:date>2026-12-27T14:02:30Z</dc:date>
   <image rdf:resource="https://rss.dw.com/images/DW-L-RGB_whitebg.png"/>
   <items>
    <rdf:Seq>
+    <rdf:li rdf:resource="https://www.dw.com/tr/2027-merz-için-daha-da-zor-olacak-almanya-yı-neler-bekliyor/a-80300935?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/bm-çağrısı-yetmedi-almanya-anne-ve-kızını-suriye-ye-gönderdi/a-80300829?maca=tur-rss-tur-all-1495-rdf"/>
+    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-da-noel-de-yine-banka-soygunu-alarm-bu-sefer-çaldı/a-80300475?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/i̇srail-de-protestolarda-şiddet-i̇ç-savaş-uyarısı/a-80300177?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/çocuklukta-şeker-tüketimi-kanser-riskini-nasıl-etkiliyor/a-80230978?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/uzayda-silahlanma-yarışı-uydular-neden-hedefte/a-80160567?maca=tur-rss-tur-all-1495-rdf"/>
@@ -23,9 +26,6 @@
     <rdf:li rdf:resource="https://www.dw.com/tr/endonezya-dan-reuters-haberine-yalanlama-türkiye-den-s-400-almıyoruz/a-80297318?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/almanya-daki-o-türk-sokağı-şimdi-belgesel-oldu/a-80287891?maca=tur-rss-tur-all-1495-rdf"/>
     <rdf:li rdf:resource="https://www.dw.com/tr/alman-ordusuna-rekor-bütçe-savunma-gücü-nasıl-değişecek/a-80241230?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/almanya-cumhurbaşkanı-ndan-son-noel-konuşmasında-çeşitlilik-övgüsü/a-80296055?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/ekrem-i̇mamoğlu-diploma-iptaliyle-ilgili-aynı-gün-iki-ayrı-duruşma/a-80295576?maca=tur-rss-tur-all-1495-rdf"/>
-    <rdf:li rdf:resource="https://www.dw.com/tr/reuters-türkiye-s-400-leri-endonezya-ya-gönderiyor/a-80294464?maca=tur-rss-tur-all-1495-rdf"/>
    </rdf:Seq>
   </items>
  </channel>
@@ -35,6 +35,33 @@
   <title>DW</title>
   <description>News, Analysis and Service from Germany and Europe - in 30 Languages</description>
  </image>
+ <item rdf:about="https://www.dw.com/tr/2027-merz-için-daha-da-zor-olacak-almanya-yı-neler-bekliyor/a-80300935?maca=tur-rss-tur-all-1495-rdf">
+  <title>2027 Merz için daha da zor olacak: Almanya&apos;yı neler bekliyor?</title>
+  <link>https://www.dw.com/tr/2027-merz-için-daha-da-zor-olacak-almanya-yı-neler-bekliyor/a-80300935?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>2026 Almanya Başbakanı Merz için başarısız bir yıl oldu. 2027 nasıl olacak? Halkın güvenini kazanmakta zorlanan Merz&apos;in siyasi geleceği açısından yeni yılda neler bekleniyor?</description>
+  <dc:date>2026-12-27T13:48:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80300935</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/bm-çağrısı-yetmedi-almanya-anne-ve-kızını-suriye-ye-gönderdi/a-80300829?maca=tur-rss-tur-all-1495-rdf">
+  <title>BM çağrısı yetmedi: Almanya anne ve kızını Suriye&apos;ye gönderdi</title>
+  <link>https://www.dw.com/tr/bm-çağrısı-yetmedi-almanya-anne-ve-kızını-suriye-ye-gönderdi/a-80300829?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya, BM Çocuk Hakları Komitesi&apos;nin çağrısına rağmen, 14 Kasım&apos;dan beri Münih Havalimanı&apos;nda tutulan Suriyeli anne ile dört yaşındaki kızını Suriye&apos;ye gönderdi. Almanya&apos;daki baba ile aile birleşimine izin verilmedi.</description>
+  <dc:date>2026-12-27T12:55:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80300829</dwsyn:contentID>
+ </item>
+ <item rdf:about="https://www.dw.com/tr/almanya-da-noel-de-yine-banka-soygunu-alarm-bu-sefer-çaldı/a-80300475?maca=tur-rss-tur-all-1495-rdf">
+  <title>Almanya&apos;da Noel&apos;de yine banka soygunu: Alarm bu sefer çaldı</title>
+  <link>https://www.dw.com/tr/almanya-da-noel-de-yine-banka-soygunu-alarm-bu-sefer-çaldı/a-80300475?maca=tur-rss-tur-all-1495-rdf</link>
+  <description>Almanya&apos;da geçen yıl Noel tatilinde bir bankanın emanet kasalarının boşaltıldığı soygunu hatırlatan yeni bir girişim engellendi. Rheinberg&apos;de bir bankanın duvarları delinirken alarmın çalması üzerine hırsızlar kaçtı.</description>
+  <dc:date>2026-12-27T10:10:00Z</dc:date>
+  <dc:subject>GÜNDEM</dc:subject>
+  <dc:language>tr</dc:language>
+  <dwsyn:contentID>80300475</dwsyn:contentID>
+ </item>
  <item rdf:about="https://www.dw.com/tr/i̇srail-de-protestolarda-şiddet-i̇ç-savaş-uyarısı/a-80300177?maca=tur-rss-tur-all-1495-rdf">
   <title>İsrail&apos;de protestolarda şiddet: İç savaş uyarısı</title>
   <link>https://www.dw.com/tr/i̇srail-de-protestolarda-şiddet-i̇ç-savaş-uyarısı/a-80300177?maca=tur-rss-tur-all-1495-rdf</link>
@@ -142,32 +169,5 @@
   <dc:subject>GÜNDEM</dc:subject>
   <dc:language>tr</dc:language>
   <dwsyn:contentID>80241230</dwsyn:contentID>
- </item>
- <item rdf:about="https://www.dw.com/tr/almanya-cumhurbaşkanı-ndan-son-noel-konuşmasında-çeşitlilik-övgüsü/a-80296055?maca=tur-rss-tur-all-1495-rdf">
-  <title>Almanya Cumhurbaşkanı&apos;ndan son Noel konuşmasında &quot;çeşitlilik&quot; övgüsü</title>
-  <link>https://www.dw.com/tr/almanya-cumhurbaşkanı-ndan-son-noel-konuşmasında-çeşitlilik-övgüsü/a-80296055?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Almanya Cumhurbaşkanı Frank-Walter Steinmeier son Noel konuşmasında, Alman demokrasisinin bazılarının inandığından daha güçlü olduğunu savundu ve çeşitlilik övgüsünde bulundu, bazı meslek gruplarına ayrıca teşekkür etti.</description>
-  <dc:date>2026-12-25T13:52:00Z</dc:date>
-  <dc:subject>GÜNDEM</dc:subject>
-  <dc:language>tr</dc:language>
-  <dwsyn:contentID>80296055</dwsyn:contentID>
- </item>
- <item rdf:about="https://www.dw.com/tr/ekrem-i̇mamoğlu-diploma-iptaliyle-ilgili-aynı-gün-iki-ayrı-duruşma/a-80295576?maca=tur-rss-tur-all-1495-rdf">
-  <title>Ekrem İmamoğlu: Diploma iptaliyle ilgili aynı gün iki ayrı duruşma</title>
-  <link>https://www.dw.com/tr/ekrem-i̇mamoğlu-diploma-iptaliyle-ilgili-aynı-gün-iki-ayrı-duruşma/a-80295576?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Ekrem İmamoğlu, YÖK üyelerinin kişiler verilerini ifşa ettiği ve 1990 yılında yaptığı yatay geçişle ilgili &quot;resmî belgede sahtecilik&quot; suçlamalarıyla yargılandığı iki ayrı davada aynı gün hâkim karşısına çıktı.</description>
-  <dc:date>2026-12-25T13:15:00Z</dc:date>
-  <dc:subject>GÜNDEM</dc:subject>
-  <dc:language>tr</dc:language>
-  <dwsyn:contentID>80295576</dwsyn:contentID>
- </item>
- <item rdf:about="https://www.dw.com/tr/reuters-türkiye-s-400-leri-endonezya-ya-gönderiyor/a-80294464?maca=tur-rss-tur-all-1495-rdf">
-  <title>Reuters: Türkiye S-400&apos;leri Endonezya&apos;ya gönderiyor</title>
-  <link>https://www.dw.com/tr/reuters-türkiye-s-400-leri-endonezya-ya-gönderiyor/a-80294464?maca=tur-rss-tur-all-1495-rdf</link>
-  <description>Türkiye, ABD&apos;den F-35 savaş uçakları almasının önünü kapatan Rus S-400 füze savunma sistemlerini Endonezya&apos;ya gönderiyor.</description>
-  <dc:date>2026-12-25T08:50:00Z</dc:date>
-  <dc:subject>GÜNDEM</dc:subject>
-  <dc:language>tr</dc:language>
-  <dwsyn:contentID>80294464</dwsyn:contentID>
  </item>
 </rdf:RDF>

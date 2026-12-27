@@ -9,11 +9,19 @@
             <link>https://www.bbc.co.uk/turkce</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Sun, 27 Dec 2026 09:01:38 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 27 Dec 2026 14:02:28 GMT</lastBuildDate>
         <atom:link href="https://feeds.bbci.co.uk/turkce/rss.xml" rel="self" type="application/rss+xml"/>
         <copyright><![CDATA[Telif Hakları BBC'ye aittir ]]></copyright>
         <language><![CDATA[tr]]></language>
         <ttl>15</ttl>
+        <item>
+            <title><![CDATA[Netanyahu yanlısı protestocularla polis arasındaki çatışmalarda 100'den fazla yaralı]]></title>
+            <description><![CDATA[Çevik kuvvet polisi, yüzlerce göstericinin Tel Aviv'in ana otoyoluna çıkan barikatları aşması üzerine ses bombası kullandı.]]></description>
+            <link>https://www.bbc.com/turkce/articles/c5rmm77glj4go?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/c5rmm77glj4go#0</guid>
+            <pubDate>Sun, 27 Dec 2026 12:01:47 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/d33f/live/f5cf7410-01a2-11f2-9837-c380dafa2d95.jpg"/>
+        </item>
         <item>
             <title><![CDATA[Filistinli yetkili BBC'ye konuştu: İsrail'in suikast girişimi endişesiyle Türkiye Hamas liderini koruma altına aldı]]></title>
             <description><![CDATA[Yetkili, Türkiye'nin Hamas lideri Halil el-Hayya'ya İsrail'in suikast planına işaret eden gizli mesajları takip ettiklerini söylediğini iddia ediyor. ]]></description>
@@ -23,44 +31,52 @@
             <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/eac0/live/bf189e20-015b-11f2-bc13-2bdd798e3731.jpg"/>
         </item>
         <item>
-            <title><![CDATA[ABD Büyükelçisi: Küba rejimi 'sallantıda']]></title>
-            <description><![CDATA[BM Büyükelçisi Mike Waltz'ın açıklamaları, ABD'nin Küba'ya karşı askeri harekât düzenlemeyi düşündüğüne dair spekülasyonların arttığı bir dönemde geldi.]]></description>
-            <link>https://www.bbc.com/turkce/articles/cmqlldr2leqqo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cmqlldr2leqqo#0</guid>
-            <pubDate>Sun, 27 Dec 2026 07:22:26 GMT</pubDate>
-            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/2a86/live/d0243600-0167-11f2-a655-b7e2774b9899.jpg"/>
+            <title><![CDATA[Van depremleri: Muradiye 'afet bölgesi' ilan edildi]]></title>
+            <description><![CDATA[Van'ın Muradiye ilçesi, 20 ve 21 Aralık'ta art arda meydana gelen depremlerin ardından 'afet bölgesi' ilan edildi.]]></description>
+            <link>https://www.bbc.com/turkce/articles/cmgqq2257qq9o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cmgqq2257qq9o#0</guid>
+            <pubDate>Sun, 27 Dec 2026 10:57:36 GMT</pubDate>
+            <media:thumbnail width="240" height="144" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/e6c1/live/3e846700-fc4a-11f1-b462-6bbda1ac84cb.png"/>
+        </item>
+        <item>
+            <title><![CDATA[Hizbullah'ın en üst düzey askeri komutanı İsrail hava saldırısında öldürüldü]]></title>
+            <description><![CDATA[Gadi Eisenkot'un bu ayın başlarında başbakan olmasından bu yana İsrail'in Hizbullah'a yönelik en önemli saldırısında Hizbullah'ın üst düzey askeri komutanı öldürüldü.]]></description>
+            <link>https://www.bbc.com/turkce/articles/cq700k8k0rxyo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cq700k8k0rxyo#0</guid>
+            <pubDate>Sun, 27 Dec 2026 09:17:48 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/3a24/live/58f0f0b0-01cf-11f2-857b-116d6e26972c.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA['Doğum kontrol iğnesi beynimde dört tümör oluşmasına yol açtı' ]]></title>
+            <description><![CDATA[Michelle, Depo-Provera'nın üreticisi Pfizer'a karşı açılan davaya katılan yüzlerce kadından biri.]]></description>
+            <link>https://www.bbc.com/turkce/articles/cr2kle1wzv7xo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cr2kle1wzv7xo#0</guid>
+            <pubDate>Sun, 27 Dec 2026 09:58:48 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/6e97/live/6878ae70-f869-11f1-9530-a1ac7bb3bb16.jpg"/>
         </item>
         <item>
             <title><![CDATA[Libya'nın gelecekteki lideri olarak gösterilen komutan: Saddam Hafter kimdir? ]]></title>
             <description><![CDATA[Saddam Hafter'in Doğu Libya güçlerinin başkomutanı olarak atanması beklenmedik bir durum değildi. Adı, son yıllarda hem diplomatik çevrelerde hem de silahlı kuvvetler arasında giderek daha sık geçiyordu.]]></description>
             <link>https://www.bbc.com/turkce/articles/cvy00l4g51w8o?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cvy00l4g51w8o#0</guid>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cvy00l4g51w8o#1</guid>
             <pubDate>Sun, 27 Dec 2026 07:02:10 GMT</pubDate>
             <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/74a2/live/5090ba40-fd4c-11f1-846a-eb263a05727a.png"/>
         </item>
         <item>
-            <title><![CDATA[En eski mağara resminden, Türkiye'de bulunan en eski batığa 2026'da bilimdeki keşifler ]]></title>
-            <description><![CDATA[Minik parçacıklardan antik gemi batıklarına kadar bu yıl, sevinçle karşılayabileceğimiz pek çok keşfe sahne oldu.]]></description>
-            <link>https://www.bbc.com/turkce/articles/c8n55z2514kqo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/c8n55z2514kqo#0</guid>
-            <pubDate>Sun, 27 Dec 2026 07:33:37 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/5243/live/4dc14cf0-f872-11f1-aaf2-df08abe20933.jpg"/>
+            <title><![CDATA[ABD Büyükelçisi: Küba rejimi 'sallantıda']]></title>
+            <description><![CDATA[BM Büyükelçisi Mike Waltz'ın açıklamaları, ABD'nin Küba'ya karşı askeri harekât düzenlemeyi düşündüğüne dair spekülasyonların arttığı bir dönemde geldi.]]></description>
+            <link>https://www.bbc.com/turkce/articles/cmqlldr2leqqo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cmqlldr2leqqo#1</guid>
+            <pubDate>Sun, 27 Dec 2026 07:22:26 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/2a86/live/d0243600-0167-11f2-a655-b7e2774b9899.jpg"/>
         </item>
         <item>
             <title><![CDATA[Köpekbalığı, kopuk kol ve 90 yıldır çözülemeyen gizemli cinayet ]]></title>
             <description><![CDATA[1935'te Avustralya'daki bir akvaryumda tutulan bir kaplan köpekbalığının kopmuş bir insan kolunu kustuğunu görenler dehşete kapıldı. Olay, 90 yılı aşkın süre geçmesine rağmen hala çözülemeyen gizemli bir cinayet vakasının başlangıcı oldu.]]></description>
             <link>https://www.bbc.com/turkce/articles/c6eww2y1xjeeo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/c6eww2y1xjeeo#0</guid>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/c6eww2y1xjeeo#1</guid>
             <pubDate>Sun, 27 Dec 2026 08:21:11 GMT</pubDate>
             <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/196b/live/f1142890-ff76-11f1-857b-116d6e26972c.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[Endonezya, Türkiye'den S-400 hava savunma sistemi satın alma haberlerini yalanladı]]></title>
-            <description><![CDATA[Endonezya, 26 Aralık Cumartesi günü yaptığı açıklamada, Türkiye'den Rus yapımı S-400 hava savunma sistemlerini satın almayı planlamadığını belirtti, sistemlerin devrine ilişkin Reuters haberini yalanladı. ]]></description>
-            <link>https://www.bbc.com/turkce/articles/crjee91111wqo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/crjee91111wqo#1</guid>
-            <pubDate>Sat, 26 Dec 2026 10:14:16 GMT</pubDate>
-            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/dbae/live/eea01930-0114-11f2-a6a4-ffccd7c10ff2.jpg"/>
         </item>
         <item>
             <title><![CDATA[Sırbistan'da cumhurbaşkanlığı yarışı]]></title>
@@ -71,46 +87,12 @@
             <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/7b9b/live/621f0070-015a-11f2-bc13-2bdd798e3731.png"/>
         </item>
         <item>
-            <title><![CDATA[Rusya, Noel ateşkesinin sona ermesiyle Ukrayna genelinde yeniden saldırılara başladı]]></title>
-            <description><![CDATA[Rusya, iki günlük Noel ateşkesinin 25 Aralık Cuma gecesi sona ermesinin ardından Ukrayna genelinde saldırılarına yeniden başladı.]]></description>
-            <link>https://www.bbc.com/turkce/articles/crq88vvlj2eeo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/crq88vvlj2eeo#1</guid>
-            <pubDate>Sat, 26 Dec 2026 10:30:42 GMT</pubDate>
-            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/b92b/live/4a2c4ec0-0117-11f2-b462-6bbda1ac84cb.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[Sadece Wi-Fi modemiyle duvarların arkasındakini görmeyi sağlayan teknoloji]]></title>
-            <description><![CDATA[Bilim insanları, duvarların arkasını görebilen teknolojiler geliştirme konusunda ilerleme kaydediyor.
-Bunun için ısı yerine Işıkla Algılama ve Mesafe Ölçümü (Lidar), radar ve hatta Wi-Fi sinyallerinden yararlanıyorlar. Bu teknolojiler erken geliştirme aşamalarında olsa da yapay zeka sayesinde doğrulukları artıyor.
-]]></description>
-            <link>https://www.bbc.com/turkce/articles/c5rmm2mmp9n7o?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/c5rmm2mmp9n7o#1</guid>
-            <pubDate>Sat, 26 Dec 2026 08:09:27 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/15cc/live/c7881b90-fef3-11f1-b2da-2b3f653cd9b4.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[Amazon Ormanları'nda izole bir kabile dışarıyla temas kurdu: Şimdi ne yapmalı?]]></title>
-            <description><![CDATA[Brezilya'da dış dünyayla teması olmayan yerli topluluklardan birinin dışarıyla temas kurması, ülkenin bu topluluklara yönelik politikası hakkında soru işaretleri yarattı.]]></description>
-            <link>https://www.bbc.com/turkce/articles/cqe99jlz02mpo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cqe99jlz02mpo#1</guid>
-            <pubDate>Sat, 26 Dec 2026 08:11:34 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/f2d5/live/450d3510-fdfe-11f1-b462-6bbda1ac84cb.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[2026'nın en çarpıcı 15 fotoğrafı]]></title>
-            <description><![CDATA[2026 boyunca dünyanın farklı noktalarında çekilen fotoğraflar, savaşlardan doğal afetlere, teknolojik gelişmelerden doğa olaylarına kadar yılın unutulmaz anlarını kayıt altına aldı. Peki bu fotoğraflar geçmişin sanat eserleriyle ne gibi benzerlikler taşıyor?]]></description>
-            <link>https://www.bbc.com/turkce/articles/cmy88x27zz92o?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cmy88x27zz92o#3</guid>
-            <pubDate>Sat, 26 Dec 2026 08:23:39 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/f3e7/live/121be930-0105-11f2-9db5-ed6319a9baa4.jpg"/>
-        </item>
-        <item>
-            <title><![CDATA[2026'nın en iyi doğa fotoğrafları]]></title>
-            <description><![CDATA[BBC editörleri, Namibya çöllerinde yas tutan bir filden İskoçya'nın karanlık sularında ışıldayan köpekbalıklarına uzanan 2026'nın en çarpıcı 12 doğa fotoğrafını seçti]]></description>
-            <link>https://www.bbc.com/turkce/articles/cq988l5zegkdo?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cq988l5zegkdo#3</guid>
-            <pubDate>Sat, 26 Dec 2026 00:04:34 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/7823/live/e3303930-00ac-11f2-8d76-212df9f5ffd8.png"/>
+            <title><![CDATA[Endonezya, Türkiye'den S-400 hava savunma sistemi satın alma haberlerini yalanladı]]></title>
+            <description><![CDATA[Endonezya, 26 Aralık Cumartesi günü yaptığı açıklamada, Türkiye'den Rus yapımı S-400 hava savunma sistemlerini satın almayı planlamadığını belirtti, sistemlerin devrine ilişkin Reuters haberini yalanladı. ]]></description>
+            <link>https://www.bbc.com/turkce/articles/crjee91111wqo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/crjee91111wqo#1</guid>
+            <pubDate>Sat, 26 Dec 2026 10:14:16 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/dbae/live/eea01930-0114-11f2-a6a4-ffccd7c10ff2.jpg"/>
         </item>
         <item>
             <title><![CDATA[Lordlar Kamarası: İngiltere hükümetinin kaldırmak istediği 700 yıllık kurumun kökenleri]]></title>
@@ -121,6 +103,14 @@ Bunun için ısı yerine Işıkla Algılama ve Mesafe Ölçümü (Lidar), radar 
             <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/356b/live/39eb8170-ffcd-11f1-9484-dde0a23ac515.jpg"/>
         </item>
         <item>
+            <title><![CDATA[Amazon Ormanları'nda izole bir kabile dışarıyla temas kurdu: Şimdi ne yapmalı?]]></title>
+            <description><![CDATA[Brezilya'da dış dünyayla teması olmayan yerli topluluklardan birinin dışarıyla temas kurması, ülkenin bu topluluklara yönelik politikası hakkında soru işaretleri yarattı.]]></description>
+            <link>https://www.bbc.com/turkce/articles/cqe99jlz02mpo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cqe99jlz02mpo#3</guid>
+            <pubDate>Sat, 26 Dec 2026 08:11:34 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/f2d5/live/450d3510-fdfe-11f1-b462-6bbda1ac84cb.jpg"/>
+        </item>
+        <item>
             <title><![CDATA[Harry Potter'daki Felsefe Taşı'nın gerçek hikayesini anlatan altı şaşırtıcı bilgi]]></title>
             <description><![CDATA[Harry Potter'la geniş kitlelerin tanıdığı Felsefe Taşı'nı bulmak için 2 bin yıldır süren arayış, modern kimyanın temellerinin atılmasına ve fosforun keşfine öncülük etti]]></description>
             <link>https://www.bbc.com/turkce/articles/cmedd8njp755o?at_medium=RSS&amp;at_campaign=rss</link>
@@ -129,13 +119,20 @@ Bunun için ısı yerine Işıkla Algılama ve Mesafe Ölçümü (Lidar), radar 
             <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/d881/live/f554ad30-008e-11f2-8fc0-0dbd85f98efb.png"/>
         </item>
         <item>
-            <title><![CDATA[2026'da iklim ve doğa alanında umut veren 10 gelişme]]></title>
-            <description><![CDATA[Bu yıl iklim değişikliğinin etkileri diğer yıllara kıyasla çok daha fazla hissedildi ancak bazı somut olumlu değişiklikler de yaşandı. Gezegenimizin karşı karşıya olduğu bu krize sessizce çözüm getiren, iklim ve doğa alanındaki 10 çığır açıcı gelişme. 
-]]></description>
-            <link>https://www.bbc.com/turkce/articles/cmd77n2p7973o?at_medium=RSS&amp;at_campaign=rss</link>
-            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cmd77n2p7973o#3</guid>
-            <pubDate>Fri, 25 Dec 2026 07:54:51 GMT</pubDate>
-            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/8809/live/d2059230-ff90-11f1-b462-6bbda1ac84cb.png"/>
+            <title><![CDATA[Dünyanın en tehlikeli yerlerinden birinde muhtaçlara kapısını açan kadın ]]></title>
+            <description><![CDATA[UNHCR ödülüne layık görülen toplum lideri Santos, BBC'ye yaptığı açıklamada, "Korkunun bizi engellemesine izin veremeyiz" diyor. Santos, şiddet olaylarının yoğun yaşandığı mahallesinde, savunmasız  kadınlara ve çocuklara evinin kapılarını açıyor. Sokaklardan ve çeteler tarafından zorlanma tehdidinden uzak bir alternatif sunuyor.]]></description>
+            <link>https://www.bbc.com/turkce/articles/cq78233nz1dmo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/cq78233nz1dmo#3</guid>
+            <pubDate>Sat, 26 Dec 2026 10:23:27 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/8e45/live/f2623c90-edd4-11f1-a750-ab88967d5025.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Brezilya futbol takımının 71 ölümle sonuçlanan uçak kazasından 6 kişi nasıl sağ çıktı? ]]></title>
+            <description><![CDATA[Arjantinli bir gazeteci, Chapecoense takımını taşıyan uçağın düşüşünü ve altı kişinin hayatta kalmasını mümkün kılan koşulları 10 yıl boyunca araştırdı.]]></description>
+            <link>https://www.bbc.com/turkce/articles/c9n77mem24m1o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/turkce/articles/c9n77mem24m1o#3</guid>
+            <pubDate>Fri, 25 Dec 2026 06:39:54 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/b3a0/live/e1979ef0-fc66-11f1-857b-116d6e26972c.jpg"/>
         </item>
         <item>
             <title><![CDATA[Abone olmak için tıklayın]]></title>
