@@ -115,14 +115,23 @@ for n in root.iter('node'):
         x1,y1,x2,y2=map(int,b.groups()); subprocess.run(['adb','shell','input','tap',str((x1+x2)//2),str((y1+y2)//2)]); print(t); break
 PY
   }
-  check() {   # $1 case name, $2 headline
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null
-    if [ -n "$2" ] && adb exec-out cat /sdcard/ui.xml | grep -qF -- "$(echo "$2" | head -c 30)"; then r=PASS; else r=FAIL; fi
-    echo "$1 $r | $2" | tee -a shots/back-result.txt
+  top() { python3 - <<'PY'
+import re, subprocess, xml.etree.ElementTree as ET
+subprocess.run(['adb','shell','uiautomator','dump','/sdcard/ui.xml'],stdout=subprocess.DEVNULL,timeout=20)
+root=ET.fromstring(subprocess.check_output(['adb','exec-out','cat','/sdcard/ui.xml'],timeout=10))
+for n in root.iter('node'):
+    t=n.get('text') or ''
+    b=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds',''))
+    if len(t)>25 and b and int(b.group(2))>330: print(t[:40]); break
+PY
+  }
+  check() {   # $1 case name, $2 the first headline before the story opened
+    A=$(top); if [ -n "$2" ] && [ "$A" = "$2" ]; then r=PASS; else r=FAIL; fi
+    echo "$1 $r | before: $2 | after: $A" | tee -a shots/back-result.txt
   }
   scrolled() { adb shell input swipe 540 1700 540 700 400; sleep 1; adb shell input swipe 540 1700 540 700 400; sleep 2; }
   back_case() {   # $1 name, $2 how to go back: key, arrow
-    scrolled; H=$(story); sleep 6
+    scrolled; H=$(top); story >/dev/null; sleep 6
     if [ "$2" = arrow ]; then tap_text "Geri" || adb shell input keyevent 4; else adb shell input keyevent 4; fi
     sleep 3; shot "back-$1"; check "$1" "$H"
   }
@@ -130,10 +139,10 @@ PY
   start; sleep 8; back_case akis key                                       # Akış, untouched
   tap_text "Menü"; sleep 2; tap_text "Dünya"; sleep 8; back_case menu key  # after choosing a category in the menu (1023 jumped here)
   back_case ok arrow                                                       # the story's own back arrow
-  scrolled; H=$(story); sleep 6; tap_text "Sıradaki.*" && sleep 6; adb shell input keyevent 4; sleep 3; shot back-siradaki; check siradaki "$H"
-  scrolled; H=$(story); sleep 4; adb shell input keyevent 4; sleep 2
+  scrolled; H=$(top); story >/dev/null; sleep 6; tap_text "Sıradaki.*" && sleep 6; adb shell input keyevent 4; sleep 3; shot back-siradaki; check siradaki "$H"
+  scrolled; H=$(top); story >/dev/null; sleep 4; adb shell input keyevent 4; sleep 2
   adb shell input keyevent 3; sleep 4; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 5; shot back-uygulama; check uygulama "$H"
-  start --es screen search; sleep 2; adb shell input text "ekonomi"; adb shell input keyevent 66; sleep 10; adb shell input keyevent 111; sleep 1
+  start --es screen search; sleep 2; adb shell input text "hafta"; adb shell input keyevent 66; sleep 10; adb shell input keyevent 111; sleep 1
   back_case ara key
   adb shell cmd uimode night yes; start; sleep 8; tap_text "Menü"; sleep 2; tap_text "Dünya"; sleep 8; back_case menu-koyu key
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/back-crash.txt
