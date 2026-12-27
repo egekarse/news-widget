@@ -56,6 +56,7 @@
 "common.ok" = "OK";
 "common.on" = "On";
 "common.remove" = "Remove";
+"common.save" = "Save";
 "common.share" = "Share";
 "delete_apple_info" = "Verify with Apple again. You will confirm deletion separately.";
 "err_email_used" = "This email already has a Gözet account. Sign in the way you first did: Google, Apple or email. If you don't know the password, tap Forgot password.";

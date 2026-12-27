@@ -56,6 +56,7 @@
 "common.ok" = "Tamam";
 "common.on" = "Açık";
 "common.remove" = "Kaldır";
+"common.save" = "Kaydet";
 "common.share" = "Paylaş";
 "delete_apple_info" = "Hesabını silmeden önce Apple ile yeniden doğrula. Doğrulamadan sonra son kez onayını isteyeceğiz.";
 "err_email_used" = "Bu e-postayla zaten bir Gözet hesabı var. İlk nasıl girdiysen öyle giriş yap: Google, Apple ya da e-posta. Şifreni bilmiyorsan Şifremi unuttum'a dokun.";

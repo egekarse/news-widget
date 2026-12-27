@@ -94,6 +94,7 @@ struct DigestTimesPanel: View {
                     }
                     .accessibilityLabel(Text(verbatim: t.clock))
                     .accessibilityHint(Text("common.change"))
+                    .accessibilityIdentifier("digest-time")
                     if times.count > 1 {
                         Button { withAnimation { model.settings.digestTimes = AppSettings.times(times.filter { $0 != t }) } } label: {
                             Ico("close", 20).foregroundStyle(Color("Muted")).frame(width: 48, height: 52).contentShape(Rectangle())
@@ -125,24 +126,15 @@ struct DigestTimesPanel: View {
                 // Android's clock and the list above count to 24.
                 .environment(\.locale, Locale(identifier: "tr_TR"))
                 .frame(maxWidth: .infinity)
-            HStack(spacing: 8) {
-                Spacer(minLength: 0)
-                button("cancel") { edit = .none }
-                button("common.ok") {
-                    let c = Calendar.current.dateComponents([.hour, .minute], from: date)
-                    let new = (c.hour ?? 0) * 60 + (c.minute ?? 0)
-                    if case .time(let old) = edit { model.settings.setDigestTime(old, new) } else { model.settings.setDigestTime(nil, new) }
-                    edit = .none
-                }
+            PickerButtons { edit = .none } save: {
+                let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+                let new = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+                if case .time(let old) = edit { model.settings.setDigestTime(old, new) } else { model.settings.setDigestTime(nil, new) }
+                edit = .none
             }
+            .padding(.horizontal, -16)
+            .padding(.bottom, -12)
         }
-    }
-
-    private func button(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).typo(15.5, 22, .semibold).foregroundStyle(Color("AccentColor")).padding(.horizontal, 14).frame(minHeight: 46).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     private func open(_ what: Edit, at minute: Int) {

@@ -47,7 +47,7 @@ private struct Panel: View {
     }
 
     /// Panels with something that is dragged itself: the slider and the wheel of hours.
-    private var hasDial: Bool { switch sheet { case .reading, .digestTimes, .player, .advancedSearch, .searchOutlets: true; default: false } }
+    private var hasDial: Bool { switch sheet { case .reading, .digestTimes, .player, .advancedSearch, .searchOutlets, .searchFrom, .searchTo: true; default: false } }
 
     var body: some View {
         GeometryReader { g in
@@ -61,6 +61,8 @@ private struct Panel: View {
                     .accessibilityHidden(true)
                 if case .advancedSearch = sheet { AdvancedSearchPanel(room: room - 28) }
                 else if case .searchOutlets = sheet { SearchOutletsPanel(room: room - 28) }
+                else if case .searchFrom = sheet { SearchDayPanel(first: true) }
+                else if case .searchTo = sheet { SearchDayPanel(first: false) }
                 else { ScrollView {
                     content.padding(.bottom, 14)
                         .background(GeometryReader { c in
@@ -97,7 +99,7 @@ private struct Panel: View {
         case .player: PlayerPanel()
         case .listenSpeed: ListenSpeedPanel()
         case .settingsSearch: SettingsSearchPanel()
-        case .advancedSearch, .searchOutlets: EmptyView()
+        case .advancedSearch, .searchOutlets, .searchFrom, .searchTo: EmptyView()
         }
     }
 }

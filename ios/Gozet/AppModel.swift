@@ -30,6 +30,8 @@ enum AppSheet: Identifiable {
     case advancedSearch
     /// The outlets of advanced search, opened from it and going back to it.
     case searchOutlets
+    /// Its first and last day, likewise.
+    case searchFrom, searchTo
 
     var id: String {
         switch self {
@@ -46,6 +48,8 @@ enum AppSheet: Identifiable {
         case .settingsSearch: "settingsSearch"
         case .advancedSearch: "advancedSearch"
         case .searchOutlets: "searchOutlets"
+        case .searchFrom: "searchFrom"
+        case .searchTo: "searchTo"
         }
     }
 }
@@ -180,6 +184,7 @@ final class AppModel: ObservableObject {
             if args.contains("-search") { tab = .search }
             if args.contains("-accountpage") { path = [.settings(.account)] }
             if args.contains("-black") { s.theme = .black }
+            if args.contains("-dark") { s.theme = .dark }
             if args.contains("-phonevoice") { s.voice = .phone }
             if args.contains("-ekin") { s.voice = .ema }
             if args.contains("-summary") { s.summaryLanguage = SummaryLanguage.original.rawValue }
@@ -457,7 +462,10 @@ final class AppModel: ObservableObject {
 
     /// A panel dragged away or left with a tap above it. One opened from another goes back to it.
     func closeSheet() {
-        if case .searchOutlets = sheet { sheet = .advancedSearch } else { sheet = nil }
+        switch sheet {
+        case .searchOutlets, .searchFrom, .searchTo: sheet = .advancedSearch
+        default: sheet = nil
+        }
     }
 
     func open(_ s: Story, here: Bool = false) {

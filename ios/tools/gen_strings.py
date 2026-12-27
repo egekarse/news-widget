@@ -18,6 +18,7 @@ UI = {
     "common.expanded": ("Açık", "Expanded"),
     "common.collapsed": ("Kapalı", "Collapsed"),
     "common.change": ("Değiştir", "Change"),
+    "common.save": ("Kaydet", "Save"),
     "common.ok": ("Tamam", "OK"),
     "common.on": ("Açık", "On"),
     "common.off": ("Kapalı", "Off"),

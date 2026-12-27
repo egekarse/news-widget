@@ -757,6 +757,63 @@ final class FeatureTests: XCTestCase {
         shot("halit-ingilizce-teknoloji")
     }
 
+    /// A day in 2010 from Apple's calendar and an hour from Apple's wheel, in Turkish, light and dark.
+    func testDayAndTimePickers() {
+        for look in ["acik", "koyu"] {
+            func start(_ args: String...) -> XCUIApplication {
+                let app = XCUIApplication()
+                app.launchArguments = ["-demo", "-store", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"] + (look == "koyu" ? ["-dark"] : []) + args
+                app.launch()
+                return app
+            }
+            var app = start("-search", "-filters", "-advanced")
+            let from = app.buttons["advanced-from"].firstMatch
+            need(from, app, "range")
+            from.tap()
+            let picker = app.datePickers.firstMatch
+            need(picker, app, "day-picker")
+            sleep(1)
+            shot("tarih-takvim-" + look)
+            // The month's name above the days opens the wheels and closes them.
+            let head = picker.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.06))
+            head.tap()
+            need(app.pickerWheels.firstMatch, app, "month-and-year")
+            app.pickerWheels.element(boundBy: 1).adjust(toPickerWheelValue: "2010")
+            app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "Aralık")
+            sleep(1)
+            shot("tarih-yil-" + look)
+            head.tap()
+            let day = label(picker.buttons, "BEGINSWITH", "15 Aralık")
+            need(day, app, "day-15")
+            day.tap()
+            XCTAssertEqual(app.staticTexts["chosen-day"].firstMatch.label, "15 Aralık 2010")
+            sleep(1)
+            shot("tarih-secili-" + look)
+            app.buttons["picker-save"].firstMatch.tap()
+            need(from, app, "range-again")
+            XCTAssertTrue(from.label.contains("15 Aralık 2010"), from.label)
+            sleep(1)
+            shot("tarih-aralik-" + look)
+            app.buttons["advanced-to"].firstMatch.tap()
+            need(app.buttons["picker-cancel"].firstMatch, app, "last-day")
+            app.buttons["picker-cancel"].firstMatch.tap()
+            need(app.buttons["advanced-apply"].firstMatch, app, "back-to-search")
+            app.terminate()
+
+            app = start("-digesttimes")
+            let time = app.buttons["digest-time"].firstMatch
+            need(time, app, "digest-times")
+            time.tap()
+            need(app.pickerWheels.firstMatch, app, "time-wheel")
+            app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "07")
+            sleep(1)
+            shot("saat-" + look)
+            app.buttons["picker-save"].firstMatch.tap()
+            need(label(app.buttons, "BEGINSWITH", "07:"), app, "new-time")
+            app.terminate()
+        }
+    }
+
     /// The same pass iOS starts in the background: followed words become alerts.
     func testFollowedTopicSendsAnAlert() {
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")

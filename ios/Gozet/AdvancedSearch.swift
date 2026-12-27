@@ -56,9 +56,9 @@ struct AdvancedSearchPanel: View {
                 ChoiceChips(options: NewsQuery.When.allCases, chosen: Binding(get: { q.when }, set: { w in withAnimation(.easeOut(duration: 0.2)) { field = nil; model.draft.when = w } }), tight: true, name: q.name)
                 if q.when == .range {
                     VStack(spacing: 0) {
-                        day("advanced.from", $model.draft.from, "advanced-from")
+                        day("advanced.from", q.from, .searchFrom, "advanced-from")
                         GroupLine()
-                        day("advanced.to", $model.draft.to, "advanced-to")
+                        day("advanced.to", q.to, .searchTo, "advanced-to")
                     }
                     .background(Color("Card"), in: RoundedRectangle(cornerRadius: 20))
                     .padding(.top, 12)
@@ -96,12 +96,22 @@ struct AdvancedSearchPanel: View {
         model.asked = s.ready ? s : nil
     }
 
-    private func day(_ title: LocalizedStringKey, _ date: Binding<Date>, _ id: String) -> some View {
-        DatePicker(selection: date, in: ...Date(), displayedComponents: .date) { Text(title).typo(16, 22).foregroundStyle(Color("Ink")) }
-            .datePickerStyle(.compact)
-            .tint(Color("AccentColor"))
+    /// The day stands whole under its name; a tap opens Apple's calendar on it.
+    private func day(_ title: LocalizedStringKey, _ date: Date, _ sheet: AppSheet, _ id: String) -> some View {
+        Button { field = nil; take(); model.sheet = sheet } label: {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).typo(13, 18, .medium).foregroundStyle(Color("Muted"))
+                    Text(verbatim: date.fullDay).typo(16, 22, .bold).foregroundStyle(Color("Ink"))
+                }
+                Spacer(minLength: 8)
+                Chevron()
+            }
+            .padding(.vertical, 2)
             .groupRow()
-            .accessibilityIdentifier(id)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 
     /// Each word becomes a chip at a comma or Return; words between quotation marks stay together.
@@ -260,6 +270,71 @@ struct SearchOutletsPanel: View {
         model.draft.except = except
         model.sheet = .advancedSearch
     }
+}
+
+/// The first or the last day of a search, in Apple's own calendar. Its month's name opens the month and year wheels.
+struct SearchDayPanel: View {
+    @EnvironmentObject private var model: AppModel
+    let first: Bool
+    @State private var day: Date?
+
+    /// Google News's archive reaches back about this far.
+    private static let start = Calendar.current.date(from: DateComponents(year: 2005, month: 1, day: 1)) ?? .distantPast
+    private var kept: Date { first ? model.draft.from : model.draft.to }
+    private var shown: Date { day ?? kept }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(first ? LocalizedStringKey("advanced.from") : LocalizedStringKey("advanced.to")).typo(20, 26, .semibold).foregroundStyle(Color("Ink"))
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: shown.fullDay).typo(16, 22, .bold).foregroundStyle(Color("Ink")).accessibilityIdentifier("chosen-day")
+            }
+            .padding(.horizontal, 20)
+            DatePicker(selection: Binding(get: { min(shown, Date()) }, set: { day = $0 }), in: Self.start...Date(), displayedComponents: .date) { EmptyView() }
+                .datePickerStyle(.graphical)
+                .tint(Color.picker)
+                .padding(.horizontal, 12)
+                .accessibilityIdentifier("day-picker")
+            PickerButtons { model.closeSheet() } save: {
+                if first { model.draft.from = shown } else { model.draft.to = shown }
+                model.closeSheet()
+            }
+        }
+    }
+}
+
+/// Vazgeç and Kaydet under one of Apple's pickers.
+struct PickerButtons: View {
+    let cancel: () -> Void
+    let save: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Spacer(minLength: 0)
+            Button(action: cancel) {
+                Text("cancel").typo(16, 22, .semibold).foregroundStyle(Color("Ink")).padding(.horizontal, 16).frame(minHeight: 50).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("picker-cancel")
+            Button(action: save) { Text("common.save") }.buttonStyle(InkButton()).accessibilityIdentifier("picker-save")
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
+    }
+}
+
+extension Color {
+    /// The accent under the white number of Apple's chosen day: on dark pages a deeper one, or the number would be hard to read.
+    static let picker = Color(UIColor { t in
+        t.userInterfaceStyle == .dark ? UIColor(red: 0.84, green: 0.35, blue: 0.23, alpha: 1) : UIColor(red: 0.635, green: 0.188, blue: 0.082, alpha: 1)
+    })
+}
+
+extension Date {
+    /// "15 Aralık 2010".
+    var fullDay: String { formatted(.dateTime.day().month(.wide).year()) }
 }
 
 /// A panel with a fixed top and a button that stays in place while what is between scrolls, when it has to.
