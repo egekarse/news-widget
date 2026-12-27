@@ -228,6 +228,7 @@ if git log -1 --pretty=%B | grep -q '\[halitcheck\]'; then   # the reader's orde
   adb shell cmd uimode night no; rd acik
   adb shell cmd uimode night yes; rd koyu
   adb shell cmd uimode night no; adb shell am force-stop $PKG; adb shell input keyevent 3; sleep 2
+  adb shell run-as $PKG rm -f no_backup/store-demo   # the widget reads the real feeds, so Kaynaklarım shows its own stories
   adb logcat -c
   timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 8
   tap_text "add to home screen|ana ekrana ekle|add|ekle|add automatically"; sleep 4
