@@ -90,7 +90,7 @@ Gündemi takip etmek için on ayrı siteyi gezmene gerek yok. Gözet, son dakika
 ÖNEMLİ BİR ŞEY OLURSA HABERİN OLUR
 • Son dakika: Birçok kaynağın aynı anda duyurduğu önemli gelişmeler
 • Günün Özeti: Öğlen ve akşam, günün öne çıkan üç haberi
-• Öne çıkanlar: Günde en fazla üç haber
+• Öne çıkanlar: Günün en çok yazılan haberleri, normalde en fazla beş
 • Kelime takibi: Takımın, şehrin ya da merak ettiğin herhangi bir konu
 İstemediğin bildirimi kapatır, geceleri hepsini sessize alırsın.
 
