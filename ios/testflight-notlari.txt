@@ -1,21 +1,14 @@
 Bu sürümde yeni olanlar
-• Tarih ve saat artık Apple'ın kendi takvimi ve saat tekerleğiyle seçiliyor.
-• Ayarlar'ın ana sayfası 8 satır. Tema, yazı boyutu ve haber görünümü tek sayfada.
-• Akışta aşağı kaydırınca logo küçülüyor. Haberden geri dönünce liste kaldığın yerde duruyor.
-• Oyun, Havacılık gibi kategorilerde konu dışı haberler ayıklanıyor, görseli olmayan haberler görselini kendi sayfasından alıyor.
-• Haberlerin içindeki kaynakların kendi tanıtım görselleri çıkarıldı.
-• Kaynaklar ve dil sayfası yenilendi: her satır kendi penceresini açıyor, her kaynağın tek bir anahtarı var. Kaynaklarım'da silmek için Düzenle'ye bas ya da satırı sola kaydır.
-• Widget'ta bölüm olarak Kaynaklarım da seçilebiliyor.
-• Haberde sıra hep aynı: görsel, özet, metin. Özetin ilk maddesi artık diğerleri gibi.
-• Bütün bildirimler aynı biçimde. Öne çıkan, küçük kazaları göndermiyor.
-• Öne çıkan günde en fazla 5. Çok büyük bir haber bu sınırı aşabiliyor. İnsanları mahsur bırakan sel ve fırtınalar artık Son dakika sayılıyor.
-• Günün Özeti aynı olayı iki kez yazmıyor.
+• Akışta aşağı kaydırınca "özet" soluyor, kategorinin adı çizginin altından çıkıp G'nin yanına oturuyor. Hareket parmağını izliyor.
+• Resimler daha çabuk geliyor: gördüğün resim telefonda kalıyor, Wi-Fi'deyken yandaki kategorilerin ilk resimleri önceden iniyor.
+• Haberi dinlerken başlık okunmuyor, doğrudan metinle başlıyor.
+• Ses örnekleri yenilendi, seslerin altındaki açıklama kalktı.
+• Gelişmiş aramadaki başlıklar İçersin ve İçermesin oldu.
+• Hesabım sayfasında Hesabımı sil, kartın altında altı çizili duruyor.
 
 Denenecekler
-1. Ara > Gelişmiş arama > Seçtiğim günler: takvimden 2010'dan bir gün seç.
-2. Akışta aşağı in, bir haberi aç, geri dön. Aynı yerde misin?
-3. Oyun ve Havacılık kategorilerinde konu dışı haber var mı? Görseller geliyor mu?
-4. Ayarlar'daki aramaya "tema" ve "widget" yaz. Doğru sayfa açılıyor mu?
-5. Widget'ın bölümünü Kaynaklarım yap (Ayarlar > Genel > Widget). Haberleri geliyor mu?
-6. Bildirimde başlık ve haber başlığı düzgün mü?
-7. VGC, Polygon ve Digital Foundry'yi yeniden ekle. Eklenmeyen olursa ne yazıyor?
+1. Akışta yavaşça aşağı kaydır, yarıda bırak, sonra hızlı kaydır. Logo ile kategori adı düzgün mü?
+2. Yana kaydırarak kategoriler arasında gez, sonra geri dön. Resimler hemen geliyor mu?
+3. Bir haberi dinle. Doğrudan metinle mi başlıyor?
+4. Ayarlar > Dinleme sayfasında üç sesin örneğini dinle.
+5. Hesabım sayfasında Hesabımı sil görünüyor mu? Basınca silmeden önce soruyor.

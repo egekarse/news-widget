@@ -125,7 +125,7 @@ UI = {
     "settings.history_cleared": ("Okuma geçmişi silindi", "Reading history cleared"),
     "settings.about_app": ("Uygulama", "App"),
     # What the phone's own voice says as a sample; Duru and Ekin say the same with their names (Ege, Dec 27).
-    "sample_text": ("Merhaba, haberlerini istersen sana ben okuyayım.", "Hello, I can read you your news if you like."),
+    "sample_text": ("Merhaba, haberlerini istersen sana ben okuyayım.", "Hello, I can read your news to you if you like."),
     "size.sample": ("Haberlerin metni bu boyutta görünür.", "Article text will look like this."),
     "size.footer": ("Listeler iPhone'un kendi yazı boyutunu izler.", "Lists follow the iPhone's own text size."),
     "sources.turkiye": ("Türkiye", "Türkiye"),

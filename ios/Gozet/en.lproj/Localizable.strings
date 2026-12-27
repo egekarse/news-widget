@@ -134,7 +134,7 @@
 "reader.theme.dark" = "Dark";
 "reader.theme.paper" = "Paper";
 "reader.unavailable" = "The text couldn't be loaded here. You can read the full story on the publisher's site.";
-"sample_text" = "Hello, I can read you your news if you like.";
+"sample_text" = "Hello, I can read your news to you if you like.";
 "saved.added" = "Story saved";
 "saved.empty" = "Tap the bookmark to save a story.";
 "saved.none" = "No saved stories match.";
