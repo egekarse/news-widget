@@ -1124,7 +1124,10 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
 
     // The ☰ menu is back (Ege, Dec 25): only its button opens it, the edge swipe stays the system's back gesture.
     // It covers the bottom bar too, and a choice goes to that category from its start.
-    var toTop by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // An event, not a state: each tap counts up once, and only the category it was for goes to its start.
+    // Coming back to the feed from a story must not count as a new tap (1023 jumped to the top, Ege, Dec 27).
+    var toTop by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    var toTopFor by rememberSaveable { mutableStateOf<String?>(null) }
     ModalNavigationDrawer(
         drawerState = drawer,
         gesturesEnabled = drawer.isOpen,
@@ -1134,7 +1137,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                 drawerShape = RoundedCornerShape(topEnd = MenuStyle.corner, bottomEnd = MenuStyle.corner),
                 drawerContainerColor = MenuStyle.container(), windowInsets = WindowInsets(0)) {
                 FeedMenu(topics, topic.id,
-                    onTopic = { id -> topicId = id; toTop++; go(Screen.NEWS) },
+                    onTopic = { id -> topicId = id; toTopFor = id; toTop++; go(Screen.NEWS) },
                     onEdit = { settingsPage = "TOPICS"; go(Screen.SETTINGS) })
             }
         },
@@ -1181,7 +1184,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                         Screen.NEWS -> NewsScreen(s, topics, topic.id, { topicId = it }, actions,
                             onInbox = { screen = Screen.INBOX },
                             onEditTopics = { settingsPage = "TOPICS"; screen = Screen.SETTINGS },
-                            onMenu = { scope.launch { drawer.open() } }, toTop = toTop, onTop = { toTop++ })
+                            onMenu = { scope.launch { drawer.open() } }, toTop = ToTop(toTop, toTopFor), onTop = { toTopFor = topic.id; toTop++ })
                         Screen.INBOX -> NotificationInbox(
                             personalize = s.personalize, showImages = s.showImages, focus = inboxFocus,
                             onFocused = { inboxFocus = null }, onOpen = { actions.open(it) }, onBack = { screen = Screen.NEWS },
@@ -1240,7 +1243,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             ), screen) { target ->
                 target as Screen
                 if (target == Screen.SETTINGS && screen == target) settingsPage = null
-                if (target == Screen.NEWS && screen == target) toTop++
+                if (target == Screen.NEWS && screen == target) { toTopFor = topic.id; toTop++ }
                 screen = target
             }
             }
@@ -1282,7 +1285,7 @@ internal fun SortMenu(current: SortMode, search: Boolean = false, onSelect: (Sor
 private fun NewsScreen(
     s: AppSettings, topics: List<Topic>, topicId: String, onTopic: (String) -> Unit, actions: ArticleActions,
     onInbox: () -> Unit, onEditTopics: () -> Unit, banner: @Composable () -> Unit = {},
-    onMenu: () -> Unit = {}, toTop: Int = 0, onTop: () -> Unit = {},
+    onMenu: () -> Unit = {}, toTop: ToTop = ToTop(), onTop: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1316,7 +1319,7 @@ private fun NewsScreen(
                 val warm = home.takeIf { page == pager.currentPage && !pager.isScrollInProgress }
                 // The name and date row under the line, scrolling with the stories (the featured card adds 4 of its own).
                 val gap: @Composable () -> Unit = { FeedNameRow(topicName(topic)) }
-                androidx.compose.runtime.CompositionLocalProvider(LocalToTop provides if (page == pager.currentPage) toTop else 0) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalToTop provides toTop.copy(topic = if (toTop.topic == topic.id) topic.id else null)) {
                 when {
                     personal -> FeedView(personalKey(s), s, actions, warmFrom = warm, onScrolled = onScrolled, header = gap) { show ->
                         ForYou.build(context, s, show)
@@ -1694,9 +1697,15 @@ private fun ArticleList(
     var showQuiet by remember(list) { mutableStateOf(false) }
     val listActions = remember(actions, stories, quiet, feed) { actions.withQueue(stories + quiet, feed) }
     val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
-    // The logo, a menu choice or Akış tapped again takes the list to its start.
+    // The logo, a menu choice or Akış tapped again takes the list to its start, once per tap. The last tap the list
+    // has seen is kept with it, so coming back from a story (or the page being built again) doesn't jump.
     val toTop = LocalToTop.current
-    LaunchedEffect(toTop) { if (toTop > 0) scroll.animateScrollToItem(0) }
+    var seenTap by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(toTop.count) }
+    LaunchedEffect(toTop) {
+        val jump = toTop.jumps(seenTap)
+        seenTap = toTop.count
+        if (jump) scroll.animateScrollToItem(0)
+    }
     var lastSort by remember { mutableStateOf(sort) }
     LaunchedEffect(sort, guiding) {
         if (guiding || lastSort != sort) scroll.scrollToItem(0)
@@ -1788,7 +1797,13 @@ private fun OlderStories(shown: List<Article>, s: AppSettings, actions: ArticleA
 }
 
 /** Grows each time the shown feed should go back to its start. */
-internal val LocalToTop = androidx.compose.runtime.compositionLocalOf { 0 }
+/** "Go to the start" taps: how many so far and the category the last one was for (null: none of this list's). */
+internal data class ToTop(val count: Int = 0, val topic: String? = null) {
+    /** Whether a list that last saw tap [seen] goes to its start: only for a new tap meant for it. */
+    fun jumps(seen: Int) = count > seen && topic != null
+}
+
+internal val LocalToTop = androidx.compose.runtime.compositionLocalOf { ToTop() }
 
 /** Set once per visit by the app screen: stories newer than this are new to the reader. */
 private var newSince = 0L
