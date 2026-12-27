@@ -212,6 +212,23 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
   git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
 fi
+if git log -1 --pretty=%B | grep -q '\[times\]'; then   # Gözet's own time sheet in Bildirimler > Saatler (Ege, Dec 27)
+  times() {   # $1 name suffix
+    start --es screen settings; sleep 3; tap_text "Bildirimler"; sleep 2; tap_text "Saatler"; sleep 2; shot "saat-liste-$1"
+    tap_text "Saat ekle"; sleep 2; shot "saat-saat-$1"
+    tap_text "Saat 18"; sleep 1; shot "saat-dakika-$1"
+    tap_text "30 dakika"; sleep 1; shot "saat-secili-$1"
+    tap_text "Kaydet"; sleep 2; shot "saat-kaydedildi-$1"
+    tap_text "21:00"; sleep 2; shot "saat-degistir-$1"
+    adb shell input keyevent 4; sleep 1
+  }
+  adb shell cmd uimode night no; setup; times acik
+  adb shell cmd uimode night yes; setup; times koyu
+  adb shell cmd uimode night no; adb shell wm density 480; adb shell settings put system font_scale 1.3; sleep 3; setup; times buyuk
+  adb shell settings put system font_scale 1.0; adb shell wm density reset
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/saat-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[dates\]'; then   # Gözet's own date range sheet in Gelişmiş arama
   dates() {   # $1 name suffix
     start --es screen search; sleep 3; tap_text "Gelişmiş arama"; sleep 2
