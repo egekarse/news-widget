@@ -1399,6 +1399,12 @@ private object NewsCache {
 
     suspend fun warm(context: Context, settings: AppSettings, visible: String, current: Region) {
         val queue = upcomingFeeds(settings, visible, current)
+        val next = queue.take(3).map { it.key }.toSet()
+        // The next lists already loaded get their first pictures now; the others as soon as they arrive.
+        withContext(Dispatchers.IO) {
+            val lists = (listOf(visible) + next).mapNotNull { load(context, it)?.second }
+            Pictures.prefetch(context, settings, listOf(false to lists.firstOrNull().orEmpty().drop(4).take(10)) + lists.drop(1).map { true to it })
+        }
         // The memory LRU is main-thread confined. Check disk timestamps without decoding
         // entire lists, and don't evict a screen the reader might be returning to.
         warmSequentially(queue, fresh = { key ->
@@ -1411,12 +1417,10 @@ private object NewsCache {
             kotlin.coroutines.coroutineContext.ensureActive()
             if (list.isNotEmpty()) {
                 save(context, feed.key, list, background = true)
+                if (feed.key in next) withContext(Dispatchers.IO) { Pictures.prefetch(context, settings, listOf(true to list)) }
                 if (BuildConfig.DEBUG) android.util.Log.i("PulseTest", "preloaded count=" + list.size)
             }
         }
-        // The visible list's next pictures and the first ones of the next lists, from what is already loaded.
-        val lists = (listOf(visible) + queue.take(3).map { it.key }).mapNotNull { load(context, it)?.second }
-        Pictures.prefetch(context, settings, listOf(false to lists.firstOrNull().orEmpty().drop(4).take(10)) + lists.drop(1).map { true to it })
     }
 
     suspend fun load(context: Context, key: String): Pair<Long, List<Article>>? {

@@ -33,6 +33,8 @@ internal object Pictures {
             val urls = list.mapNotNull { a -> a.image.takeIf { it.startsWith("http") } ?: PagePictures.known(a.link) }.distinct().take(each)
             // A list's first picture is its wide featured card; the others are row thumbnails.
             urls.forEachIndexed { i, url ->
+                // Already on the phone: the row reads it from there; fetching ahead would only spend time decoding it.
+                if (loader.diskCache?.openSnapshot(url)?.use { true } == true) return@forEachIndexed
                 loader.enqueue(request(context, url, wide = fromTop && i == 0).newBuilder().setParameter(AHEAD, true, null).build())
             }
         }
