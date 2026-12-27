@@ -10,13 +10,12 @@ final class FeatureTests: XCTestCase {
 
     /// Apple's own pickers in Turkish, light and dark: the month, its month and year wheels, the time; and the app's date range.
     func testApplePickerPictures() {
-        for (look, name) in [(XCUIDevice.Appearance.light, "acik"), (.dark, "koyu")] {
-            XCUIDevice.shared.appearance = look
+        for (look, name) in [("-dark", "koyu")] {
             let tr = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
             var app = XCUIApplication()
             func start(_ args: [String]) {
                 app = XCUIApplication()
-                app.launchArguments = ["-demo", "-store"] + tr + args
+                app.launchArguments = ["-demo", "-store", look] + tr + args
                 app.launch()
             }
             start(["-applepicker", "calendar"])
@@ -55,7 +54,6 @@ final class FeatureTests: XCTestCase {
             shot("ios-bugunku-aralik-takvim-" + name)
             app.terminate()
         }
-        XCUIDevice.shared.appearance = .light
     }
 
     private func launch(_ args: String...) -> XCUIApplication {

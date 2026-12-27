@@ -180,6 +180,7 @@ final class AppModel: ObservableObject {
             if args.contains("-search") { tab = .search }
             if args.contains("-accountpage") { path = [.settings(.account)] }
             if args.contains("-black") { s.theme = .black }
+            if args.contains("-dark") { s.theme = .dark }
             if args.contains("-phonevoice") { s.voice = .phone }
             if args.contains("-ekin") { s.voice = .ema }
             if args.contains("-summary") { s.summaryLanguage = SummaryLanguage.original.rawValue }
