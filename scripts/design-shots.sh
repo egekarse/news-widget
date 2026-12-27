@@ -213,11 +213,26 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
   git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
 fi
 if git log -1 --pretty=%B | grep -q '\[times\]'; then   # Gözet's own time sheet in Bildirimler > Saatler (Ege, Dec 27)
+  wheel() {   # $1 the wheel's name, $2 how far to drag (pixels, up is negative), $3 ms
+    python3 - "$1" "$2" "${3:-300}" <<'PY'
+import re, subprocess, sys, xml.etree.ElementTree as ET
+subprocess.run(['adb', 'shell', 'uiautomator', 'dump', '/sdcard/ui.xml'], check=True, timeout=20, stdout=subprocess.DEVNULL)
+root = ET.fromstring(subprocess.check_output(['adb', 'exec-out', 'cat', '/sdcard/ui.xml'], timeout=10))
+for n in root.iter('node'):
+    if n.get('content-desc', '') == sys.argv[1]:
+        x0, y0, x1, y1 = map(int, re.findall(r'-?\d+', n.get('bounds')))
+        x, y = (x0 + x1) // 2, (y0 + y1) // 2
+        subprocess.run(['adb', 'shell', 'input', 'swipe', str(x), str(y), str(x), str(y + int(sys.argv[2])), sys.argv[3]], check=True)
+        break
+PY
+  }
   times() {   # $1 name suffix
-    start --es screen settings; sleep 3; tap_text "Bildirimler"; sleep 2; tap_text "Saatler"; sleep 2; shot "saat-liste-$1"
+    start --es screen settings; sleep 3; tap_text "Bildirimler"; sleep 2; tap_text "Saatler"; sleep 2
     tap_text "Saat ekle"; sleep 2; shot "saat-saat-$1"
-    tap_text "Saat 18"; sleep 1; shot "saat-dakika-$1"
-    tap_text "30 dakika"; sleep 1; shot "saat-secili-$1"
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > "shots/saat-ui-$1.xml"
+    wheel "Saat" -470 600; sleep 2; wheel "Dakika" -1300 900; sleep 2; shot "saat-kaydirildi-$1"
+    # A hard pull down on a wheel that is already at the top must leave the sheet open.
+    wheel "Saat" 1400 120; sleep 2; shot "saat-cekme-$1"
     tap_text "Kaydet"; sleep 2; shot "saat-kaydedildi-$1"
     tap_text "21:00"; sleep 2; shot "saat-degistir-$1"
     adb shell input keyevent 4; sleep 1

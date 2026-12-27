@@ -14,9 +14,9 @@ class TimeSheetTest {
         assertEquals(23 * 60 + 55, TimePick.withMinute(1439, 55))
     }
 
-    @Test fun twentyFourHoursInFiveMinuteSteps() {
+    @Test fun twentyFourHoursAndEveryMinute() {
         assertEquals(24, TimePick.hours.size)
-        assertEquals(listOf(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55), TimePick.minutes)
+        assertEquals((0..59).toList(), TimePick.minutes)
         assertEquals("07", TimePick.two(7))
         assertEquals("18:30", timeLabel(18 * 60 + 30))
     }
