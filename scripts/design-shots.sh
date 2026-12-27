@@ -212,6 +212,29 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
   git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
 fi
+if git log -1 --pretty=%B | grep -q '\[gpickers\]'; then   # Google's own date and time pickers in Gözet's theme (Ege, Dec 27)
+  gp() {   # $1 name suffix
+    start --es screen search; sleep 3; tap_text "Gelişmiş arama"; sleep 2; tap_text "Tarih aralığı seç"; sleep 2
+    sleep 2; tap_text "Başlangıç" || { sleep 3; tap_text "Başlangıç"; }; sleep 2; shot "android-takvim-$1"
+    tap_text "Aralık 2026"; sleep 2; shot "android-yillar-$1"
+    for i in 1 2 3; do adb shell input swipe 540 1100 540 1700 300; sleep 1; done; sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > "shots/android-yillar-$1.xml"
+    tap_text "(.*\\D)?2010(\\D.*)?"; sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > "shots/android-takvim-2010-$1.xml"
+    tap_text "(15|15\\D.*)"; sleep 1; shot "android-takvim-2010-$1"
+    tap_text ".*Aralık 2010.*"; sleep 2; shot "android-yillar-2010-$1"
+    adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+    start --es screen settings; sleep 3; tap_text "Bildirimler"; sleep 2; tap_text "Saatler"; sleep 2
+    tap_text "Saat ekle"; sleep 2; shot "android-saat-$1"
+    adb shell input keyevent 4; sleep 1
+  }
+  adb shell cmd uimode night no; setup; gp acik
+  adb shell cmd uimode night yes; setup; gp koyu
+  adb shell cmd uimode night no; adb shell wm density 480; adb shell settings put system font_scale 1.3; sleep 3; setup; gp buyuk
+  adb shell settings put system font_scale 1.0; adb shell wm density reset
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/android-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[times\]'; then   # Gözet's own time sheet in Bildirimler > Saatler (Ege, Dec 27)
   times() {   # $1 name suffix
     start --es screen settings; sleep 3; tap_text "Bildirimler"; sleep 2; tap_text "Saatler"; sleep 2; shot "saat-liste-$1"
