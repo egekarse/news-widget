@@ -42,6 +42,8 @@ class DigestReplayTest {
                 out.append("== ").append(ist.format(now)).append(" (feeds ").append(stamp).append(")\n")
                 digest.forEach { out.append("  • ").append(it.line).append("   [").append(it.article.source).append(", ")
                     .append(Gundem.sourceCount(it.related)).append(" kaynak]\n") }
+                Highlights.pick(ranked, AppSettings(onboarded = true), now)?.let {
+                    out.append("  Öne çıkan: ").append(it.line).append("   [").append(Gundem.sourceCount(it.related)).append(" kaynak]\n") }
                 // As on a phone that already sent the bus crash, the İmamoğlu case and Yanardağ as breaking alerts.
                 val sent = ranked.filter { Breaking.norm(it.title).let { t -> ("van" in t && "otobüs" in t) || "imamoğlu'na bir dava" in t || "yanardağ" in t } }
                     .flatMap(Breaking::alertKeys)

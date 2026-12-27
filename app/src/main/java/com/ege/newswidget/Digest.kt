@@ -100,10 +100,12 @@ object Digest {
             val headline = group.mapNotNull { a ->
                 val line = Breaking.cleanTitle(a.title)
                 if (line.length in 12..95 && Breaking.usableLine(line) && !Gundem.foreign(line, language)) Entry(a, line, group) else null
-            }.minByOrNull { if (Gundem.publicOutcome(it.line)) 0 else if (it.line.length <= 70) 1 else 2 }
-            headline ?: group.firstNotNullOfOrNull { a ->
+            }.minByOrNull { lineOrder(it.line) }
+            // A line that only says something happened or was said ("korkutan patlama: Valilik'ten açıklama geldi")
+            // gives way to a sentence from the stories that says what (Ege, Dec 27); with none, the story stays out.
+            headline?.takeUnless { teaser(it.line) } ?: group.firstNotNullOfOrNull { a ->
                 val line = Breaking.bestSentence(a, a.summary)
-                if (line.isBlank() || Gundem.foreign(line, language) || !s.shows(a.copy(title = line))) null else Entry(a, line, group)
+                if (line.isBlank() || teaser(line) || Gundem.foreign(line, language) || !s.shows(a.copy(title = line))) null else Entry(a, line, group)
             }
         }
         return entries.filterNot { Breaking.norm(it.line) in seen }.map { entry ->
@@ -122,16 +124,60 @@ object Digest {
             val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference + personal
             score to entry
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }
-            .let { val news = todaysNames(ranked, now)
-                if (digest) balanced(oneLinePerTopic(it, limit + 5, news)).take(limit)
+            .let { val news = todaysNames(ranked, now); val spread = termSpread(ranked)
+                if (digest) balanced(oneLinePerTopic(it, limit + 5, news, spread)).take(limit)
                 // Öne çıkan sends an accident or crime only when it is strong; weak ones go before the cut, so the
                 // next suitable story still gets its place (Ege, Dec 27: no daily limit).
-                else oneLinePerTopic(if (highlight) it.filterNot(::weakIncident) else it, limit, news) }
+                else oneLinePerTopic(if (highlight) it.filterNot(::weakIncident) else it, limit, news, spread) }
+    }
+
+    // Emotive or empty wording that says something happened or was said, not what.
+    private val teaserWords = Regex(
+        """açıklama (?:geldi|yapıldı)|(?:dan|den|tan|ten) (?:ilk )?açıklama$|korkutan|panik(?:e| yarattı| anları)|""" +
+            """son dakika|flaş|ortaya çıktı|o anlar|kamerada|görüntüleri|dikkat çeken|faciadan dönüldü|savaş alanına döndü|""" +
+            """(?:bilanço|bilançosu)(?:nu açıkladı)?$|herkesi şaşırttı|gündem oldu|sosyal medyada"""
+    )
+    internal fun teaser(line: String) = teaserWords.containsMatchIn(Breaking.norm(line).trimEnd('.', '!', ' '))
+    // What happened, with a number or an outcome ("1'i ağır 4 yaralı", "afet bölgesi ilan edildi").
+    private val fact = Regex("""\d|yaralan|yaralı|öldü|hayatını kaybet|ilan edildi|tamamlandı|gözaltı|tutuklan|kabul edildi|onaylandı|açıklandı|başladı|kapatıldı|tatil edildi""")
+    /** Headline order inside a story: plain news first, then outcomes for the public, then facts, then short lines. */
+    private fun lineOrder(line: String): Int {
+        val n = Breaking.norm(line)
+        return (if (teaser(line)) 8 else 0) + (if (Gundem.publicOutcome(line)) 0 else 4) +
+            (if (fact.containsMatchIn(n)) 0 else 2) + (if (line.length <= 70) 0 else 1)
+    }
+
+    /** How many of the day's headlines each term appears in, for telling one event's own words from everyday ones. */
+    internal fun termSpread(ranked: List<Article>): Map<String, Int> {
+        val count = HashMap<String, Int>()
+        for (a in ranked.distinctBy { it.link }) for (t in terms(Breaking.cleanTitle(a.title))) count.merge(t, 1, Int::plus)
+        return count
+    }
+    private fun terms(line: String): Set<String> = Breaking.words(line).filterNot { ':' in it }.toSet() + names(line)
+
+    /**
+     * One event told in two groups of headlines ("Muradiye afet bölgesi ilan edildi" and "Van Muradiye'de hasar
+     * tespit tamamlandı"): the two groups share two or more words that are this event's own, words whose mentions
+     * in the day's headlines are mostly in these two groups. A city alone (Van for a bus crash and an earthquake)
+     * is one word, so it never joins two events.
+     */
+    internal fun sameEvent(a: Entry, b: Entry, spread: Map<String, Int>): Boolean {
+        if (spread.isEmpty()) return false
+        val ta = a.related.map { terms(Breaking.cleanTitle(it.title)) }; val tb = b.related.map { terms(Breaking.cleanTitle(it.title)) }
+        val shared = ta.flatten().toSet().intersect(tb.flatten().toSet())
+        val own = shared.count { t ->
+            val total = spread[t] ?: return@count false
+            val inside = (ta + tb).count { t in it }
+            total >= 2 && inside * 10 >= total * 6
+        }
+        return own >= 2
     }
 
     private val incidentWords = Regex(
         """kaza|devril|çarpış|şarampole|yaralı|cinayet|öldürül|bıçakl|silahlı saldırı|kurşunla|yangın|patlama|""" +
-            """hayatını kaybetti|cansız bedeni|boğul|göçük|enkaz"""
+            """hayatını kaybetti|cansız bedeni|boğul|göçük|enkaz|""" +
+            // Earthquakes, floods and their aftermath count too: three quake lines are no mix (Ege, Dec 27).
+            """deprem|sarsıntı|artçı|afet bölgesi|hasar tespit|afad|(?<!\p{L})(?:sel|seller|selde|sele|taşkın|heyelan|çığ)(?!\p{L})|orman yangın"""
     )
     private val toll = Regex("""(?<!\d)(?:[3-9]|[1-9]\d+) (?:\p{L}+ )?(?:öl|hayatını kaybet)|(?:can kaybı|ölü sayısı) (?:[3-9]|[1-9]\d+)""")
 
@@ -153,7 +199,11 @@ object Digest {
     internal fun balanced(entries: List<Entry>): List<Entry> {
         val out = mutableListOf<Entry>(); val later = mutableListOf<Entry>()
         for (e in entries) {
-            val held = incident(e.line) && !strong(e) && (out.any { incident(it.line) } || ruling(e))
+            // At most two such lines, and a second one only when both stand out on their own: two different big
+            // events. Never three disasters (Ege, Dec 27).
+            val before = out.filter { incident(it.line) }
+            val held = incident(e.line) && (before.size >= 2 || (!strong(e) && (before.isNotEmpty() || ruling(e))) ||
+                (before.size == 1 && !strong(before[0])))
             if (out.size < 3 && held) later += e else out += e
         }
         // A held ruling still fills a place that no other story can.
@@ -165,10 +215,11 @@ object Digest {
      * Three different subjects: two lines that share two or more key words (like "asgari ücret") count as one,
      * unless each names places or people the other doesn't (an earthquake in Van and another in İzmir).
      */
-    internal fun oneLinePerTopic(entries: List<Entry>, limit: Int = 3, news: Set<String> = emptySet()): List<Entry> {
+    internal fun oneLinePerTopic(entries: List<Entry>, limit: Int = 3, news: Set<String> = emptySet(),
+                                 spread: Map<String, Int> = emptyMap()): List<Entry> {
         val picked = mutableListOf<Entry>()
         for (e in entries) {
-            if (picked.none { sameTopic(e, it, news) }) picked += e
+            if (picked.none { sameTopic(e, it, news) || sameEvent(e, it, spread) }) picked += e
             if (picked.size == limit) break
         }
         return picked
