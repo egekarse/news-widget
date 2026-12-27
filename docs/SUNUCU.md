@@ -36,7 +36,7 @@ Bu dal kurulu değil. Kurulu deneme `server/breaking` dalındandır ve yalnızca
 
 **Sunucu durursa telefon devralır.** Telefonun yarım saatlik kontrolü kapanmaz. Sunucudan haber gelmediği sürece geçmiş boş kalır ve telefon bugünkü gibi kendisi seçer. Kişinin gizlediği kelime yüzünden sunucunun haberi elenirse telefon kendi kontrolünde ona uygun olanı bulur.
 
-`tools/izleme/esas.sha256` bu dalda yenilendi: üç arka plan işinin kodu taşındı, işaret satırları eklendi ve telefonun Son dakika kontrolü kilidi artık haberleri indirdikten sonra alıyor. Seçim değişmedi. Eskiden sunucudan gelen haber, telefonun kendi indirmesinin bitmesini bekliyordu (sanal telefonda 20 saniyeden uzun). Birleştirirken bir kez daha yenilenir.
+`tools/izleme/esas.sha256` bu dalda yenilendi: üç arka plan işinin kodu taşındı, işaret satırları eklendi ve telefonun Son dakika kontrolü kilidi artık haberleri indirdikten sonra alıyor. Seçim değişmedi. Böylece sunucudan gelen haber, telefonun o sırada süren indirmesinin bitmesini beklemez. Birleştirirken bir kez daha yenilenir.
 
 ### Kazanılan süre (27 Aralık, haber izleme kaydı)
 

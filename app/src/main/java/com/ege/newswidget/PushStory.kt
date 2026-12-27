@@ -63,7 +63,7 @@ internal data class PushStory(
             val line = data["l"].orEmpty()
             if (articles.isEmpty() || line.isBlank()) return null
             // A kind this version doesn't know is left alone.
-            val kind = PushKind.entries.find { it.code == data["k"] } ?: return null
+            val kind = PushKind.entries.find { it.code == (data["k"] ?: "b") } ?: return null
             return PushStory(data["id"].orEmpty().ifBlank { return null }, region, data["c"].orEmpty(),
                 data["t"]?.toLongOrNull() ?: return null, data["n"]?.toIntOrNull() ?: articles.size, data["f"] == "1", line, articles,
                 kind, data["h"]?.toIntOrNull() ?: 0, data["s"].orEmpty())
