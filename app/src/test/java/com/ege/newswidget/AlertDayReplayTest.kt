@@ -40,11 +40,13 @@ class AlertDayReplayTest {
                 if (alerts.isNotEmpty()) { s = s.copy(notified = s.notified + alerts.flatten().flatMap(Breaking::alertKeys)); alertAt += now }
                 val cal = java.util.Calendar.getInstance(tz).apply { timeInMillis = now }
                 val perDay = if (v.startsWith("3")) 3 else 5
-                val ordinary = if (v == "asis") Highlights.due(s.highlightTimes, cal) else Highlights.due(s.highlightTimes, cal, perDay)
-                val big = !ordinary && v.endsWith("big") && Highlights.bigDue(s.highlightTimes, cal, perDay, alertAt)
+                val late = v.contains("six")
+                val ordinary = if (v == "asis") Highlights.due(s.highlightTimes, cal)
+                    else Highlights.due(s.highlightTimes, cal, perDay, if (late) alertAt else emptyList())
+                val big = !ordinary && v.contains("big") && Highlights.bigDue(s.highlightTimes, cal, perDay, alertAt)
                 if (ordinary || big) {
                     val ranked = Gundem.rank(t.filterNot { Gundem.filler(it.title) }, o, now)
-                    (if (v == "asis") Highlights.pick(ranked, s, now) else Highlights.pick(ranked, s, now, big = big))?.let { e ->
+                    (if (v == "asis") Highlights.pick(ranked, s, now) else Highlights.pick(ranked, s, now, big = big, fresh = if (late) Highlights.minFresh(s.highlightTimes, cal) else 0))?.let { e ->
                         out.append("  ").append(ist.format(now)).append(if (big) " ÖNE ÇIKAN (büyük) " else " ÖNE ÇIKAN ").append(e.line)
                             .append("   [").append(Gundem.sourceCount(e.related)).append(" kaynak")
                         if (v != "asis") out.append(", son 4 saatte ").append(Highlights.freshOutlets(e, now))

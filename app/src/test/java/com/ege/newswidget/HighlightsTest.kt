@@ -25,6 +25,11 @@ class HighlightsTest {
         assertTrue(Highlights.bigDue(listOf(at(10, 50).timeInMillis), noon))
         assertFalse(Highlights.bigDue(five + at(10).timeInMillis + at(10, 30).timeInMillis, noon))
         assertFalse(Highlights.bigDue(emptyList(), at(22)))
+        // An ordinary one waits half an hour after a breaking alert; the fourth and fifth need 6 outlets in 4 hours.
+        assertFalse(Highlights.due(emptyList(), noon, alerts = listOf(at(11, 40).timeInMillis)))
+        assertTrue(Highlights.due(emptyList(), noon, alerts = listOf(at(11, 20).timeInMillis)))
+        assertEquals(0, Highlights.minFresh(five.take(2), noon))
+        assertEquals(Highlights.LATE_OUTLETS, Highlights.minFresh(five.take(3), noon))
         // Nor within the hour after a breaking alert.
         assertFalse(Highlights.bigDue(five, noon, others = listOf(at(11, 30).timeInMillis)))
         // Yesterday's three do not count today.

@@ -82,6 +82,6 @@ jobs:
           echo "===== BALANCE"; cat /tmp/balance.txt
           REPLAY_BREAK=antalya@1500-1720 REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/why.txt ./gradlew testDebugUnitTest --tests "*BreakingWhy*" -q --rerun-tasks || true
           echo "===== WHY"; cat /tmp/why.txt || true
-          REPLAY_VARIANTS=3,5,5big REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/day.txt ./gradlew testDebugUnitTest --tests "*AlertDayReplay*" -q --rerun-tasks || true
+          REPLAY_VARIANTS=3,5big,5bigsix REPLAY_DIR=/tmp/rd/replay REPLAY_OUT=/tmp/day.txt ./gradlew testDebugUnitTest --tests "*AlertDayReplay*" -q --rerun-tasks || true
           echo "===== BRANCH DAY"; cat /tmp/day.txt || true
       - run: echo "===== MAIN"; cat /tmp/old.txt; echo "===== BRANCH"; cat /tmp/new.txt

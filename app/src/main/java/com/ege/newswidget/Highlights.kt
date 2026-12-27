@@ -34,6 +34,9 @@ object Highlights {
     private const val FRESH = 4 * 3_600_000L
     // A much bigger story still goes out when the day's ones are used up or the last went out recently: many
     // outlets in the last four hours, an hour after the last notification, at most two such a day. No word lists.
+    // The fourth and fifth of a day need 6 or more outlets in the last four hours (Dec 27).
+    internal const val LATE_OUTLETS = 6
+    private const val AFTER_ALERT = 30 * 60_000L
     internal const val BIG_OUTLETS = 8
     internal const val BIG_EXTRA = 2
     private const val BIG_GAP = 3_600_000L
@@ -52,9 +55,14 @@ object Highlights {
     }
     private fun awake(now: Calendar) = now.get(Calendar.HOUR_OF_DAY).let { it in 9..21 }
 
-    /** Whether another ordinary one may go out now. */
-    internal fun due(times: List<Long>, now: Calendar = Calendar.getInstance(), perDay: Int = PER_DAY): Boolean =
-        awake(now) && today(times, now) < perDay && times.none { now.timeInMillis - it in 0 until GAP }
+    /** Whether another ordinary one may go out now: two hours after the last, half an hour after a breaking alert. */
+    internal fun due(times: List<Long>, now: Calendar = Calendar.getInstance(), perDay: Int = PER_DAY,
+                     alerts: List<Long> = emptyList()): Boolean =
+        awake(now) && today(times, now) < perDay && times.none { now.timeInMillis - it in 0 until GAP } &&
+            alerts.none { now.timeInMillis - it in 0 until AFTER_ALERT }
+
+    /** The outlets an ordinary one needs in the last four hours now: more once three have gone out today. */
+    internal fun minFresh(times: List<Long>, now: Calendar = Calendar.getInstance()) = if (today(times, now) >= 3) LATE_OUTLETS else 0
 
     /** Whether a much bigger story may still go out now (see [BIG_OUTLETS]): an hour after any notification. */
     internal fun bigDue(times: List<Long>, now: Calendar = Calendar.getInstance(), perDay: Int = PER_DAY,
@@ -67,11 +75,12 @@ object Highlights {
     /** The best story not yet sent in any notification, carried by several outlets in the last hours. */
     internal fun pick(ranked: List<Article>, s: AppSettings, now: Long = System.currentTimeMillis(),
                       preferences: NotificationPreferences = NotificationPreferences.NONE,
-                      interest: (Article) -> Float = { 0f }, language: String = "tr", big: Boolean = false): Digest.Entry? =
+                      interest: (Article) -> Float = { 0f }, language: String = "tr", big: Boolean = false,
+                      fresh: Int = 0): Digest.Entry? =
         // Bana Özel's interests lift stories the reader tends to read; ones they'd rather not see are skipped.
         Digest.choose(ranked, s, now, preferences, interest, language, highlight = true).firstOrNull { entry ->
             Gundem.sourceCount(entry.related) >= MIN_OUTLETS && entry.related.any { now - it.time in 0..FRESH } &&
-                (!big || freshOutlets(entry, now) >= BIG_OUTLETS) &&
+                freshOutlets(entry, now) >= (if (big) BIG_OUTLETS else fresh) &&
                 (!s.personalize || interest(entry.article) > -2f)
         }
 
@@ -104,7 +113,7 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         if (!Decisions.current(ctx)) return Result.success()
         val s = ctx.appStore.data.first().appSettings()
         if (!s.onboarded || !s.highlights || !channelAllowed(ctx, Highlights.CHANNEL) ||
-            !(Highlights.due(s.highlightTimes) || Highlights.bigDue(s.highlightTimes, others = s.alertTimes + s.lastDigestAt))) return Result.success()
+            !(Highlights.due(s.highlightTimes, alerts = s.alertTimes) || Highlights.bigDue(s.highlightTimes, others = s.alertTimes + s.lastDigestAt))) return Result.success()
         return try {
             // The news language's first edition (davranis.md, 1): English top stories for English readers.
             val region = s.home
@@ -114,12 +123,12 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
             Breaking.checking.withLock {
                 val latest = ctx.appStore.data.first().appSettings()
                 if (!latest.onboarded || !latest.highlights) return@withLock
-                val ordinary = Highlights.due(latest.highlightTimes)
+                val ordinary = Highlights.due(latest.highlightTimes, alerts = latest.alertTimes)
                 if (!ordinary && !Highlights.bigDue(latest.highlightTimes, others = latest.alertTimes + latest.lastDigestAt)) return@withLock
                 Interests.enabled = latest.personalize
                 if (latest.personalize) Interests.load(ctx)
                 val entry = Highlights.pick(ranked, latest, preferences = ctx.notificationPreferences(latest.personalize), language = region.lang,
-                    interest = Interests::score, big = !ordinary)
+                    interest = Interests::score, big = !ordinary, fresh = Highlights.minFresh(latest.highlightTimes))
                     ?: return@withLock
                 val now = System.currentTimeMillis()
                 val keys = entry.related.flatMap(Breaking::alertKeys) + Breaking.norm(entry.line)
