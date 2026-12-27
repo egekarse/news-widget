@@ -240,6 +240,8 @@ if git log -1 --pretty=%B | grep -q '\[halitcheck\]'; then   # the reader's orde
     tap_text "Kaynaklarım"; sleep 1; tap_text "Gündem"; sleep 1; shot "widget-kaynaklarim-secili"
     adb shell input keyevent 4; sleep 2; shot "widget-ayarlar"; tap_text "Kaydet"; sleep 3
     adb shell input keyevent 3; sleep 60; shot "widget-kaynaklarim"
+    adb shell input swipe 900 1200 150 1200 300; sleep 3; shot "widget-kaynaklarim-2"
+    adb shell input swipe 900 1200 150 1200 300; sleep 3; shot "widget-kaynaklarim-3"
   fi
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/halit-crash.txt
   ls -la shots; exit 0
