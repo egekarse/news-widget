@@ -10,8 +10,9 @@ Bu sürümde yeni olanlar
 • Hesap sayfasında "Hesabımı sil", kartın altında altı çizili duruyor.
 
 Denenecekler
-1. Akışta yavaşça aşağı kaydır, yarıda bırak, sonra hızlı kaydır. Logo ile kategori adı düzgün mü?
+1. Akışta yavaşça aşağı kaydır, yarıda bırak, sonra hızlı kaydır. Başlık ve logo düzgün geçiyor mu?
 2. Yana kaydırarak kategoriler arasında gez, sonra geri dön. Resimler hemen geliyor mu?
-3. Bir haberi dinle. Doğrudan metinle mi başlıyor?
-4. Ayarlar > Dinleme sayfasında üç sesin örneğini dinle.
-5. Hesap sayfasında "Hesabımı sil" görünüyor mu? Basınca silmeden önce soruyor.
+3. Bir haberde yayının adına bas, sonra geri dön. Haber kaldığın yerde mi?
+4. Bir haberi dinle, Ayarlar > Dinleme sayfasında üç sesin örneğini de aç.
+5. Oyun ya da Spor kategorisini ekle, bir iki gün kullan. O kategorinin adıyla bildirim geliyor mu? Sayısı çok mu, az mı?
+6. Uygulamayı silip yeniden kur. İlk adımda hiçbir kategori seçili olmamalı.
