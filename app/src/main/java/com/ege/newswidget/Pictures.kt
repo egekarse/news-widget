@@ -32,7 +32,9 @@ internal object Pictures {
         for ((fromTop, list) in lists) {
             val urls = list.mapNotNull { a -> a.image.takeIf { it.startsWith("http") } ?: PagePictures.known(a.link) }.distinct().take(each)
             // A list's first picture is its wide featured card; the others are row thumbnails.
-            urls.forEachIndexed { i, url -> loader.enqueue(request(context, url, wide = fromTop && i == 0)) }
+            urls.forEachIndexed { i, url ->
+                loader.enqueue(request(context, url, wide = fromTop && i == 0).newBuilder().setParameter(AHEAD, true, null).build())
+            }
         }
     }
 
@@ -44,6 +46,7 @@ internal object Pictures {
         .size(if (wide) context.resources.displayMetrics.widthPixels.coerceAtMost(1080) else THUMB_PX)
         .precision(coil.size.Precision.INEXACT).build()
     private const val THUMB_PX = 240
+    private const val AHEAD = "ahead"
 
     /** Debug builds log where each picture came from and how long it took, for the emulator's measurements. */
     private object Timing : EventListener {
@@ -51,7 +54,8 @@ internal object Pictures {
         override fun onStart(request: ImageRequest) { started[request] = android.os.SystemClock.elapsedRealtime() }
         override fun onSuccess(request: ImageRequest, result: SuccessResult) {
             val ms = started.remove(request)?.let { android.os.SystemClock.elapsedRealtime() - it } ?: -1
-            android.util.Log.i("PulsePic", "ok src=${result.dataSource} ms=$ms")
+            val ahead = request.parameters.value<Boolean>(AHEAD) == true
+            android.util.Log.i("PulsePic", "ok src=${if (ahead) "AHEAD_" else ""}${result.dataSource} ms=$ms")
         }
         override fun onError(request: ImageRequest, result: ErrorResult) {
             started.remove(request); android.util.Log.i("PulsePic", "fail")
