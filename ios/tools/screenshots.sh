@@ -111,6 +111,8 @@ ikinci() {
   launch "${TR[@]}" "${D[@]}" -settings; shot "ikinci-ayarlar-$1" 7
   launch "${TR[@]}" "${D[@]}" -followed -feedwords; shot "ikinci-ayar-kategoriler-$1" 5
   launch "${TR[@]}" "${D[@]}" -sources; shot "ikinci-ayar-kaynaklar-$1" 5
+  launch "${TR[@]}" "${D[@]}" -sources -mine; shot "ikinci-ayar-kaynaklarim-$1" 6
+  launch "${TR[@]}" "${D[@]}" -reader -summary; shot "ikinci-ozet-$1" 20
   launch "${TR[@]}" "${D[@]}" -theme; shot "ikinci-ayar-gorunum-$1" 5
   launch "${TR[@]}" "${D[@]}" -openin; shot "ikinci-ayar-gorunum2-$1" 5
   launch "${TR[@]}" "${D[@]}" -general; shot "ikinci-ayar-genel-$1" 5

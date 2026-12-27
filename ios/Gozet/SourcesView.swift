@@ -17,18 +17,16 @@ struct SourcesView: View {
         return Set(names(all) + model.settings.muted).filter { Gundem.outletQuery($0).contains(q) }.sorted { Gundem.outletQuery($0) < Gundem.outletQuery($1) }
     }
 
-    /// Whole groups turned off would fill the page with chips; then only the ones that stand in no group are listed.
-    private var hidden: [String] {
-        let muted = model.settings.muted
-        if muted.count <= 12 { return muted }
-        let grouped = Set(OutletLists.general(model.settings) + names(Feeds.outlets(.kktc)) + sectors.flatMap { OutletLists.outlets($0, model.settings) })
-        return muted.filter { !grouped.contains($0) }
+    private var own: [String] { model.settings.customOutlets.map(\.name) }
+    private var kktc: [String] { model.settings.topics.contains(Topic.kktc) ? names(Feeds.outlets(.kktc)) : [] }
+
+    /// Hidden ones that stand in none of the groups, such as those of a news language no longer chosen.
+    private var other: [String] {
+        let grouped = Set(own + OutletLists.general(model.settings) + kktc + sectors.flatMap { OutletLists.outlets($0, model.settings) })
+        return model.settings.muted.filter { !grouped.contains($0) }
     }
 
-    private func icon(_ name: String) -> String {
-        guard let o = model.settings.customOutlets.first(where: { $0.name == name }) else { return "" }
-        return Article(title: "", link: "https://" + Feeds.host(of: Publisher(name: o.name, url: o.url)), source: name, time: 0).icon
-    }
+    private func remove(_ name: String) { withAnimation { model.settings.customOutlets.removeAll { $0.name == name } } }
 
     var body: some View {
         GroupsPage(title: "settings.sources_language") {
@@ -55,31 +53,15 @@ struct SourcesView: View {
                 }
             } else {
                 AddOutletPart()
-                if !model.settings.customOutlets.isEmpty {
-                    VStack(alignment: .leading, spacing: 9) {
-                        GroupTitle("sources.yours")
-                        Chips(names: model.settings.customOutlets.map(\.name), mark: "close", hint: "common.remove", icon: icon) { name in
-                            withAnimation { model.settings.customOutlets.removeAll { $0.name == name } }
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
-                }
-                if !hidden.isEmpty {
-                    VStack(alignment: .leading, spacing: 9) {
-                        GroupTitle("sources.hidden")
-                        Chips(names: hidden, mark: "add", hint: "sources.show_again") { name in
-                            withAnimation { model.settings.setMuted(name, false) }
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
-                }
                 RowGroup(note: "sources.footer") {
-                    OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: OutletLists.general(model.settings))
-                    if model.settings.topics.contains(Topic.kktc), let t = Topic.of(Topic.kktc) {
+                    if !own.isEmpty {
+                        OutletGroup(title: Topic.name(Topic.mine), names: own, remove: remove)
                         GroupLine()
-                        OutletGroup(title: t.label, names: names(Feeds.outlets(.kktc)))
+                    }
+                    OutletGroup(title: NSLocalizedString("sources.general", comment: ""), names: OutletLists.general(model.settings))
+                    if !kktc.isEmpty {
+                        GroupLine()
+                        OutletGroup(title: Topic.name(Topic.kktc), names: kktc)
                     }
                 }
                 RowGroup("sources.sectors") {
@@ -93,6 +75,7 @@ struct SourcesView: View {
                         SwitchRow(Text("settings.world_international"), on: $model.settings.internationalWorld)
                     }
                 }
+                if !other.isEmpty { RowGroup { OutletGroup(title: NSLocalizedString("sources.other", comment: ""), names: other) } }
             }
         }
     }
@@ -120,12 +103,24 @@ enum OutletLists {
 private struct OutletToggles: View {
     @EnvironmentObject private var model: AppModel
     let names: [String]
+    /// The reader's own outlets have a cross too, which takes one off the list.
+    var remove: ((String) -> Void)?
 
     var body: some View {
         LazyVStack(spacing: 0) {
             ForEach(names, id: \.self) { name in
                 if name != names.first { GroupLine() }
-                SwitchRow(Text(verbatim: name), on: Binding(get: { !model.settings.isMuted(name) }, set: { model.settings.setMuted(name, !$0) }))
+                SwitchRow(Text(verbatim: name), on: Binding(get: { !model.settings.isMuted(name) }, set: { model.settings.setMuted(name, !$0) }), room: remove == nil ? 0 : 40)
+                    .overlay(alignment: .trailing) {
+                        if let remove {
+                            Button { remove(name) } label: { Ico("close", 20).foregroundStyle(Color("Muted")).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                                .buttonStyle(.plain)
+                                .padding(.trailing, 16 + 52 + 4)
+                                .accessibilityLabel(Text("common.remove"))
+                                .accessibilityHint(Text(verbatim: name))
+                                .accessibilityIdentifier("remove-outlet")
+                        }
+                    }
             }
         }
     }
@@ -136,20 +131,15 @@ struct OutletGroup: View {
     @EnvironmentObject private var model: AppModel
     let title: String
     let names: [String]
+    var remove: ((String) -> Void)?
     @State var open = false
-
-    private var on: Int { names.filter { !model.settings.isMuted($0) }.count }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
                     HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(verbatim: title).typo(16, 22, .medium).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
-                            Text(verbatim: String(format: NSLocalizedString("sources.active", comment: ""), on, names.count))
-                                .typo(13, 18).foregroundStyle(Color("Muted"))
-                        }
+                        Text(verbatim: title).typo(16, 22, .medium).foregroundStyle(Color("Ink")).multilineTextAlignment(.leading)
                         Chevron(turned: open ? -90 : 90)
                         Spacer(minLength: 0)
                     }
@@ -157,15 +147,26 @@ struct OutletGroup: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityValue(Text(LocalizedStringKey(open ? "common.expanded" : "common.collapsed")))
-                AllButton(all: on == names.count) { model.settings.setMuted(names, !$0) }
+                AllButton(all: !names.contains(where: model.settings.isMuted)) { model.settings.setMuted(names, !$0) }
                     .accessibilityHint(Text(verbatim: title))
                     .padding(.trailing, 16)
             }
             if open {
                 GroupLine()
-                OutletToggles(names: names).padding(.leading, 16)
+                OutletToggles(names: names, remove: remove).padding(.leading, 16)
             }
         }
+    }
+}
+
+private extension Feeds {
+    /// The site is there, whatever it says: one that turns the app away isn't a mistyped address.
+    static func answers(_ input: String) async -> Bool {
+        guard let host = typedHost(input), !offline else { return false }
+        for h in [host, "www." + host] {
+            if let u = URL(string: "https://" + h), let (_, r) = try? await session.data(from: u), r is HTTPURLResponse { return true }
+        }
+        return false
     }
 }
 
@@ -210,8 +211,12 @@ private struct AddOutletPart: View {
         Task {
             let p = await Feeds.discover(input)
             let quiet = if let p { await Feeds.quiet(p) } else { false }
-            busy = false
-            guard let p else { note = NSLocalizedString("sources.not_found", comment: ""); return }
+            if p != nil { busy = false }
+            guard let p else {
+                note = NSLocalizedString(await Feeds.answers(input) ? "sources.refused" : "sources.not_found", comment: "")
+                busy = false
+                return
+            }
             let o = CustomOutlet(region: r, name: p.name, url: p.url)
             model.settings.customOutlets = model.settings.customOutlets.filter { $0.id != o.id } + [o]
             note = String(format: NSLocalizedString(quiet ? "sources.added_quiet" : "sources.added", comment: ""), p.name)

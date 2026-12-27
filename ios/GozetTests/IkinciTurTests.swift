@@ -140,6 +140,16 @@ final class IkinciTurTests: XCTestCase {
         }
     }
 
+    /// Always the picture, the summary, the text: a picture that stands second comes to the top.
+    func testTheStorysPictureComesFirst() {
+        func order(_ parts: [String]) -> [String] { PagePictureRule.leadFirst(parts) { $0.hasPrefix("pic") } }
+        XCTAssertEqual(order(["text", "pic1", "text2", "pic2"]), ["pic1", "text", "text2", "pic2"])
+        XCTAssertEqual(order(["pic1", "text", "pic2"]), ["pic1", "text", "pic2"])
+        XCTAssertEqual(order(["text", "text2", "pic1"]), ["text", "text2", "pic1"])
+        XCTAssertEqual(order(["text"]), ["text"])
+        XCTAssertEqual(order([]), [])
+    }
+
     func testAnOutletsOwnBannerLinks() {
         for u in ["https://bit.ly/4tJNENq", "https://www.sozcu.com.tr/", "https://www.sozcu.com.tr", "https://play.google.com/store/apps/details?id=x",
                   "https://www.hurriyet.com.tr/abonelik/"] { XCTAssertTrue(Promo.houseLink(u), u) }

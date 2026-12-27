@@ -99,6 +99,8 @@ struct AppSettings: Codable, Equatable {
     var onboarded = false
 
     var widgetTopic: String = Topic.top
+    /// The widget's section: Kaynaklarım only while there is an outlet the reader added.
+    var widgetSection: String { widgetTopic == Topic.mine && customOutlets.isEmpty ? Topic.top : widgetTopic }
 
     static let termsVersion = "2026-12-22"
 

@@ -109,11 +109,11 @@ private struct StreamedPoints: View {
     var body: some View {
         let target = points.joined(separator: "\n")
         VStack(alignment: .leading, spacing: 9) {
-            ForEach(Array(target.prefix(still || whole ? target.count : shown).split(separator: "\n").enumerated()), id: \.offset) { i, p in
+            ForEach(Array(target.prefix(still || whole ? target.count : shown).split(separator: "\n").enumerated()), id: \.offset) { _, p in
                 HStack(alignment: .firstTextBaseline, spacing: 9) {
                     Text(verbatim: "•").fontWeight(.bold).foregroundStyle(Color("AccentColor")).accessibilityHidden(true)
                     Text(verbatim: String(p))
-                        .modifier(StoryText(size: size, serif: serif, weight: i == 0 ? .medium : .regular, line: 23.0 / 15))
+                        .modifier(StoryText(size: size, serif: serif, line: 23.0 / 15))
                         .foregroundStyle(colors.ink)
                         .textSelection(.enabled)
                 }

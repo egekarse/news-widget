@@ -165,7 +165,7 @@ struct GeneralPage: View {
     var body: some View {
         GroupsPage(title: "settings.general") {
             RowGroup {
-                PageRow(title: Text("settings.widget"), value: Topic.of(model.settings.widgetTopic)?.label ?? "") { model.path.append(.settings(.widget)) }
+                PageRow(title: Text("settings.widget"), value: Topic.name(model.settings.widgetSection)) { model.path.append(.settings(.widget)) }
             }
             RowGroup(note: "settings.background_footer") {
                 PageRow(title: Text("settings.background"), value: NSLocalizedString(background ? "common.on" : "common.off", comment: "")) {
@@ -184,9 +184,9 @@ struct WidgetPage: View {
     var body: some View {
         GroupsPage(title: "settings.widget") {
             RowGroup("settings.widget_section") {
-                ForEach([Topic.top, Topic.latest] + Topic.choosable.map(\.id), id: \.self) { id in
+                ForEach([Topic.top, Topic.latest] + (model.settings.customOutlets.isEmpty ? [] : [Topic.mine]) + Topic.choosable.map(\.id), id: \.self) { id in
                     if id != Topic.top { GroupLine() }
-                    ChoiceRow(title: LocalizedStringKey(Topic.of(id)?.label ?? id), on: model.settings.widgetTopic == id) { model.settings.widgetTopic = id }
+                    ChoiceRow(title: LocalizedStringKey(Topic.of(id)?.label ?? id), on: model.settings.widgetSection == id) { model.settings.widgetTopic = id }
                 }
             }
         }

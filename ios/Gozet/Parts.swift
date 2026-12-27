@@ -172,9 +172,12 @@ struct SwitchRow: View {
     let title: Text
     var detail: LocalizedStringKey?
     var icon: String?
+    /// Kept free before the switch.
+    let room: CGFloat
     @Binding var on: Bool
 
-    init(_ title: Text, detail: LocalizedStringKey? = nil, icon: String? = nil, on: Binding<Bool>) {
+    init(_ title: Text, detail: LocalizedStringKey? = nil, icon: String? = nil, on: Binding<Bool>, room: CGFloat = 0) {
+        self.room = room
         self.title = title
         self.detail = detail
         self.icon = icon
@@ -191,6 +194,7 @@ struct SwitchRow: View {
                 }
                 .multilineTextAlignment(.leading)
             }
+            .padding(.trailing, room)
         }
         .toggleStyle(DrawnSwitch())
         .groupRow()

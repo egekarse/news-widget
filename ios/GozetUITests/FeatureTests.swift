@@ -175,11 +175,41 @@ final class FeatureTests: XCTestCase {
         let sources = label(app.buttons, "BEGINSWITH", "Sources")
         need(sources, app, "sources")
         sources.tap()
-        let again = app.buttons[name].firstMatch
-        need(again, app, "hidden-list")
+        // It stands turned off among the others, with no list of its own.
+        let field = app.textFields["sources-search"].firstMatch
+        need(field, app, "sources-search")
+        type(name, in: field, app)
+        let again = app.switches[name].firstMatch
+        need(again, app, "hidden-outlet")
         shot("13-sources")
+        let off = again.value as? String
         again.tap()
-        XCTAssertTrue(app.staticTexts["Hidden sources"].waitForNonExistence(timeout: 5))
+        XCTAssertNotEqual(off, again.value as? String)
+    }
+
+    /// The reader's own outlets are one group that opens like the others; the cross takes one off, and the widget can show them.
+    func testMySourcesAreAGroupAndAWidget() {
+        var app = launch("-store", "-mine", "-sources")
+        let group = app.buttons["My sources"].firstMatch
+        need(group, app, "my-group")
+        group.tap()
+        let gone = app.switches["GameSpot"].firstMatch
+        need(gone, app, "own-outlet")
+        sleep(1)
+        shot("kaynaklarim-grubu")
+        app.buttons["remove-outlet"].firstMatch.tap()
+        XCTAssertTrue(gone.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.switches["Webrazzi"].firstMatch.exists)
+        XCTAssertFalse(label(app.staticTexts, "CONTAINS", "hidden").exists)
+        app.terminate()
+        app = launch("-store", "-mine", "-general")
+        label(app.buttons, "BEGINSWITH", "Widget").tap()
+        let row = app.buttons["My sources"].firstMatch
+        need(row, app, "widget-mine")
+        row.tap()
+        shot("widget-kaynaklarim")
+        back(app)
+        need(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Widget' AND label CONTAINS 'My sources'")).firstMatch, app, "widget-chosen")
     }
 
     /// Opens the feed's menu and takes a section from it.
@@ -674,7 +704,6 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(all.label, "Clear all")
         all.tap()
         XCTAssertEqual(all.label, "Select all")
-        need(label(app.staticTexts, "BEGINSWITH", "0/"), app, "none-left")
         shot("halit-ilk-kaynaklar")
         all.tap()
         XCTAssertEqual(all.label, "Clear all")

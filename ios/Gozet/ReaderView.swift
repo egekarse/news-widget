@@ -241,17 +241,18 @@ struct ReaderView: View {
             .accessibilityElement()
             .accessibilityLabel(Text("feed.loading"))
         case .text(let blocks)?:
-            let seen = model.settings.readerTextOnly ? blocks.filter { if case .para = $0 { true } else { false } } : blocks
-            // The summary is under the picture the text starts with, else above the text.
-            let after = seen.prefix(2).firstIndex { if case .img = $0 { true } else { false } }
+            let picture: (Block) -> Bool = { if case .img = $0 { true } else { false } }
+            let seen = model.settings.readerTextOnly ? blocks.filter { !picture($0) } : PagePictureRule.leadFirst(blocks, isPicture: picture)
+            // Always the picture, the summary, the text (Ege, Dec 27).
+            let led = seen.first.map(picture) ?? false
             VStack(alignment: .leading, spacing: 16) {
-                if after == nil { summaryBox }
+                if !led { summaryBox }
                 ForEach(Array(seen.enumerated()), id: \.offset) { i, b in
                     switch b {
                     case .para(let t): paragraph(t)
                     case .img(let u): StoryPicture(url: u)
                     }
-                    if i == after { summaryBox }
+                    if led && i == 0 { summaryBox }
                 }
             }
         case .paywalled?, .unavailable?:

@@ -12,7 +12,7 @@ struct Provider: TimelineProvider {
             return
         }
         let s = Store.load()
-        let snap = Store.snapshot(s.home, s.widgetTopic)
+        let snap = Store.snapshot(s.home, s.widgetSection)
         completion(NewsEntry(date: .now, updated: snap?.updated, title: label(s), stories: Array(Self.shown(snap?.stories ?? [], s).prefix(Self.count(for: context.family))), thumbs: [:]))
     }
 
@@ -23,7 +23,7 @@ struct Provider: TimelineProvider {
             let count = Self.count(for: context.family)
             var stories: [Story] = []
             var updated: Date? = nil
-            let snap = Store.snapshot(s.home, s.widgetTopic)
+            let snap = Store.snapshot(s.home, s.widgetSection)
             if let snap, !snap.stories.isEmpty, Date().timeIntervalSince(snap.updated) < 600, snap.updated > Store.refreshAsked {
                 // The app or another widget has just loaded these: no second download.
                 stories = snap.stories
@@ -31,7 +31,7 @@ struct Provider: TimelineProvider {
             } else if let fetched = try? await Self.fetch(s), !fetched.isEmpty {
                 stories = fetched
                 updated = Date()
-                Store.saveSnapshot(.init(stories: stories, updated: Date(), region: s.home, topic: s.widgetTopic))
+                Store.saveSnapshot(.init(stories: stories, updated: Date(), region: s.home, topic: s.widgetSection))
             } else if let snap {
                 stories = snap.stories
                 updated = snap.updated
@@ -48,21 +48,25 @@ struct Provider: TimelineProvider {
     }
 
     private func label(_ s: AppSettings) -> String {
-        Topic.of(s.widgetTopic)?.label ?? ""
+        Topic.of(s.widgetSection)?.label ?? ""
     }
 
     /// What the reader's choices leave, without an outlet's English headlines in the Türkiye widget.
     static func shown(_ stories: [Story], _ s: AppSettings) -> [Story] {
-        Gundem.inLanguage(StoryFilter(s).apply(stories), s.home.params.lang)
+        let left = StoryFilter(s).apply(stories)
+        // The reader's own outlets stay as they are, English ones too.
+        return s.widgetSection == Topic.mine ? left : Gundem.inLanguage(left, s.home.params.lang)
     }
 
     static func fetch(_ s: AppSettings) async throws -> [Story] {
         let list: [Story]
-        if s.widgetTopic == Topic.top {
+        if s.widgetSection == Topic.top {
             list = try await Feeds.gundem(s.home)
-        } else if s.widgetTopic == Topic.kktc {
+        } else if s.widgetSection == Topic.kktc {
             list = try await Feeds.gundem(.kktc)
-        } else if let t = Topic.of(s.widgetTopic) {
+        } else if s.widgetSection == Topic.mine {
+            list = try await Feeds.mine().map { Story(items: [$0]) }
+        } else if let t = Topic.of(s.widgetSection) {
             let articles = try await Feeds.fetchTopic(s.home, t)
             list = Feeds.onePerStory(Feeds.fresh(articles))
         } else {
