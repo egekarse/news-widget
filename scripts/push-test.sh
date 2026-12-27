@@ -10,6 +10,8 @@ sleep 20
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 adb shell run-as $PKG mkdir -p no_backup
 adb shell run-as $PKG touch no_backup/emulator-tests no_backup/smoke-gate
+# Offline, so the app's own checks don't find the day's real stories first; they share the limits.
+adb shell svc wifi disable; adb shell svc data disable; sleep 3
 adb logcat -c
 timeout 60 adb shell am start -W -n $PKG/.MainActivity --ez skip_welcome true
 sleep 40
