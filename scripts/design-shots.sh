@@ -203,11 +203,10 @@ if git log -1 --pretty=%B | grep -q '\[outlet\]'; then   # the reader: the outle
     python3 - <<'PY'
 import re, subprocess, xml.etree.ElementTree as ET
 nodes = list(ET.parse('ui.xml').iter('node'))
-for i, n in enumerate(nodes[:-1]):
-    t, nxt = n.get('text') or '', nodes[i + 1].get('text') or ''
-    if t and nxt.startswith(' · '):
-        x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
-        print('outlet', t, n.get('bounds')); subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)]); break
+hits = [n for i, n in enumerate(nodes[:-1]) if (n.get('text') or '') and (nodes[i + 1].get('text') or '').startswith(' · ')]
+if hits:   # the reader is drawn last, over the list behind it
+    n = hits[-1]; x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+    print('outlet', n.get('text'), n.get('bounds')); subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)])
 PY
   }
   ol() {   # $1 suffix
@@ -232,7 +231,7 @@ if git log -1 --pretty=%B | grep -q '\[welcome\]'; then   # a new install's firs
     adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
     start; sleep 6; shot "wl-bos-$1"
     tap_text "Sonraki"; sleep 1; shot "wl-bos-sonraki-$1"   # disabled: stays on the first step
-    tap_text "Spor"; sleep 1; tap_text "Teknoloji"; sleep 1; shot "wl-secili-$1"
+    tap_text "Ekonomi"; sleep 1; tap_text "Bilim"; sleep 1; shot "wl-secili-$1"
     for i in 1 2 3; do tap_text "Sonraki"; sleep 2; done
     tap_text "Okumaya başla"; sleep 10
     adb shell am force-stop $PKG; adb exec-out run-as $PKG cat files/datastore/app.preferences_pb > app.pb

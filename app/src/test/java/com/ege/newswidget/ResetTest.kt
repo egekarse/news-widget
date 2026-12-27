@@ -66,7 +66,17 @@ class ResetTest {
         val prefs = mutablePreferencesOf(booleanPreferencesKey("translate") to true,
             stringPreferencesKey("summary_language") to "ES")
         assertEquals("ES", prefs.appSettings().summaryLanguage)
-        assertEquals(personalKey(AppSettings()), personalKey(prefs.appSettings()))
+        // Nothing stored and not set up yet: a new install, which starts with no category picked.
+        assertEquals(personalKey(AppSettings(topics = freshTopics)), personalKey(prefs.appSettings()))
+    }
+
+    @Test fun newInstallPicksNoCategoryButAFinishedSetupKeepsItsOwn() {
+        assertEquals(freshTopics, mutablePreferencesOf().appSettings().topics)
+        assertTrue(mutablePreferencesOf().appSettings().topics.none { it in welcomeIds })
+        val done = mutablePreferencesOf(booleanPreferencesKey("onboarded") to true)
+        assertEquals(AppSettings().topics, done.appSettings().topics)
+        val picked = mutablePreferencesOf(stringPreferencesKey("topics") to "TOP\nSPORTS")
+        assertEquals(listOf("TOP", "SPORTS"), picked.appSettings().topics)
     }
 
     @Test fun appTypeIsLocalAndIndependentOfReaderAndWidget() {

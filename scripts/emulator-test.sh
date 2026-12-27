@@ -409,7 +409,7 @@ done
 test -s shots/22m-update-result-tr.png || exit 1
 tap_text "İlk kurulumu ve turu yeniden aç" || exit 1
 sleep 2; shot 22n-welcome-tr
-tap_text "Spor" || exit 1   # a new setup starts with no category picked
+tap_text "Ekonomi" || exit 1   # a new setup starts with no category picked
 sleep 1
 tap_text "Sonraki" || exit 1
 sleep 2
