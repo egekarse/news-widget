@@ -191,8 +191,11 @@ private fun WidgetContent(appWidgetId: Int) {
                             style = TextStyle(color = p.accent, fontSize = sz(11f), fontWeight = FontWeight.Bold))
                         is Note -> Text(line.text, modifier = GlanceModifier.padding(vertical = 6.dp),
                             style = TextStyle(color = p.sub, fontSize = sz(13f)))
-                        is Item -> Column(GlanceModifier.fillMaxWidth()) {
-                            ListStory(line.a, s, p, ::sz)
+                        // The stories share the height evenly, as on the iPhone, so no empty strip is left at the bottom.
+                        is Item -> Column(GlanceModifier.fillMaxWidth().defaultWeight()) {
+                            Box(GlanceModifier.fillMaxWidth().defaultWeight(), contentAlignment = Alignment.CenterStart) {
+                                ListStory(line.a, s, p, ::sz)
+                            }
                             if (shown.getOrNull(i + 1) is Item) Box(GlanceModifier.fillMaxWidth().height(1.dp).background(p.line)) {}
                         }
                     }

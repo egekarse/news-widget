@@ -104,7 +104,7 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
       wopt show_thumbs=false gorselsiz; wopt show_thumbs=true gorselli
       wopt text_size=LARGE buyukyazi; wopt text_size=NORMAL normal
       wopt theme=PAPER kagit; wopt theme=SYSTEM sistem
-      adb shell settings put system font_scale 1.3; sleep 4; adb shell input keyevent 3; sleep 6; shot widget-buyuk-sistem; adb shell settings put system font_scale 1.0; sleep 3
+      adb shell settings put system font_scale 1.3; sleep 4; adb shell input keyevent 3; sleep 25; shot widget-buyuk-sistem; adb shell settings put system font_scale 1.0; sleep 3
     fi
   done
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION|Error inflating|RemoteViews" | head -60 > shots/widget-crash.txt
