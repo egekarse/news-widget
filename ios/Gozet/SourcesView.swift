@@ -141,6 +141,8 @@ private struct OutletSwitch: View {
     var body: some View {
         Toggle(isOn: Binding(get: { !model.settings.isMuted(outlet.name) }, set: { model.settings.setMuted(outlet.name, !$0) })) { OutletName(outlet: outlet) }
             .toggleStyle(DrawnSwitch())
+            // Without the letter that stands for a missing logo.
+            .accessibilityLabel(Text(verbatim: outlet.name))
     }
 }
 

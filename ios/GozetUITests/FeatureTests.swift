@@ -938,10 +938,15 @@ final class FeatureTests: XCTestCase {
         sleep(4)
         XCUIDevice.shared.press(.home)
         sleep(8)
-        board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
-        sleep(3)
+        let first = label(board.descendants(matching: .any), "CONTAINS", "Son dakika, Malatya")
+        // A slow simulator doesn't always take the first pull.
+        for _ in 0..<3 where !first.exists {
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
+            _ = first.waitForExistence(timeout: 5)
+        }
+        sleep(1)
         shot("bildirim-bicim")
-        need(label(board.descendants(matching: .any), "CONTAINS", "Son dakika, Malatya"), board, "notice-breaking")
+        need(first, board, "notice-breaking")
         // The stack opens with a tap; not every simulator takes it.
         board.descendants(matching: .any).matching(identifier: "NotificationShortLookView").firstMatch.tap()
         sleep(2)
