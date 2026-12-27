@@ -20,13 +20,13 @@ import kotlin.math.roundToInt
 
 /**
  * EMA Lightning (Canberk Aslan, Apache License 2.0): a 34 MB Turkish voice that runs on the phone.
- * The model is downloaded once from Pulse's own repository (the "models" branch, checked against
- * fixed SHA-256 sums) and runs offline with ONNX Runtime: letters to durations, then a frame
+ * The model is downloaded once from Gözet's public voice repository (gozet-sesler, branch v1, checked against
+ * fixed SHA-256 sums; versions before 1028 read news-widget's "models" branch, which stays as it is) and runs offline with ONNX Runtime: letters to durations, then a frame
  * timeline to sound in four steps, then 48 kHz audio. Where it isn't ready, the phone's voice reads.
  */
 object EmaVoice {
     const val RATE = 48000
-    private const val BASE = "https://raw.githubusercontent.com/egekarse/news-widget/models/"
+    private const val BASE = "https://raw.githubusercontent.com/egekarse/gozet-sesler/v1/ekin/"
     private val FILES = mapOf(
         "text.onnx" to "2d132752fe13de5d3238b6979bc1711e1410720095104ca144d6bf05f470265c",
         "sound.onnx" to "628f95112fc30b4321eecacea50ea6fdff21540d82b29252579d249f91dccf17",

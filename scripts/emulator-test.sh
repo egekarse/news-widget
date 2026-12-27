@@ -310,6 +310,8 @@ sleep 2
 timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_ema true >/dev/null
 sleep 150
 adb pull /sdcard/Android/data/$PKG/files/ema-test.wav shots/ema-test.wav >/dev/null 2>&1 || true
+# Both voices come from gozet-sesler: a release stops when either doesn't download and pass its checksums.
+timeout 15 adb logcat -d | grep -q "PulseTest.*ema ready true" || { echo "Ekin's voice did not download"; timeout 15 adb logcat -d | grep -E "PulseTest.*ema|PulseVoice" | tail -5; exit 1; }
 # Waits up to $2 seconds for a PulseTest log line.
 wait_log() { for _ in $(seq 1 $(( $2 / 5 ))); do require_device; timeout 15 adb logcat -d | grep -q "PulseTest.*$1" && return 0; sleep 5; done; return 1; }
 # Turkish capitals in case-insensitive patterns, as Android's own regex engine reads them.
@@ -322,6 +324,7 @@ sleep 30
 timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_yazgi true >/dev/null
 wait_log "yazgi done" 600 || echo "yazgi test timed out"
 adb pull /sdcard/Android/data/$PKG/files/yazgi-test.wav shots/yazgi-test.wav >/dev/null 2>&1 || true
+timeout 15 adb logcat -d | grep -q "PulseTest.*yazgi ready true" || { echo "Duru's voice did not download"; timeout 15 adb logcat -d | grep -E "PulseTest.*yazgi|PulseVoice" | tail -5; exit 1; }
 # The player: an article read aloud, the bar staying at the bottom.
 timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_player true >/dev/null
 sleep 25; capture_screen 21-player
