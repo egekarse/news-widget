@@ -102,6 +102,75 @@ if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widge
   done
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[back\]'; then   # back from a story returns to the same place in the list (Ege, Dec 27)
+  # Taps a headline in the middle of the screen and prints it; check() says whether it is on screen again.
+  story() { python3 - <<'PY'
+import re, subprocess, xml.etree.ElementTree as ET
+subprocess.run(['adb','shell','uiautomator','dump','/sdcard/ui.xml'],stdout=subprocess.DEVNULL,timeout=20)
+root=ET.fromstring(subprocess.check_output(['adb','exec-out','cat','/sdcard/ui.xml'],timeout=10))
+for n in root.iter('node'):
+    t=n.get('text') or ''
+    b=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds',''))
+    if len(t)>35 and b and 700<int(b.group(2))<1500:
+        x1,y1,x2,y2=map(int,b.groups()); subprocess.run(['adb','shell','input','tap',str((x1+x2)//2),str((y1+y2)//2)]); print(t); break
+PY
+  }
+  check() {   # $1 case name, $2 headline
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+    if [ -n "$2" ] && adb exec-out cat /sdcard/ui.xml | grep -qF -- "$(echo "$2" | head -c 30)"; then r=PASS; else r=FAIL; fi
+    echo "$1 $r | $2" | tee -a shots/back-result.txt
+  }
+  scrolled() { adb shell input swipe 540 1700 540 700 400; sleep 1; adb shell input swipe 540 1700 540 700 400; sleep 2; }
+  back_case() {   # $1 name, $2 how to go back: key, arrow
+    scrolled; H=$(story); sleep 6
+    if [ "$2" = arrow ]; then tap_text "Geri" || adb shell input keyevent 4; else adb shell input keyevent 4; fi
+    sleep 3; shot "back-$1"; check "$1" "$H"
+  }
+  adb shell cmd uimode night no; setup; : > shots/back-result.txt
+  start; sleep 8; back_case akis key                                       # Akış, untouched
+  tap_text "Menü"; sleep 2; tap_text "Dünya"; sleep 8; back_case menu key  # after choosing a category in the menu (1023 jumped here)
+  back_case ok arrow                                                       # the story's own back arrow
+  scrolled; H=$(story); sleep 6; tap_text "Sıradaki.*" && sleep 6; adb shell input keyevent 4; sleep 3; shot back-siradaki; check siradaki "$H"
+  scrolled; H=$(story); sleep 4; adb shell input keyevent 4; sleep 2
+  adb shell input keyevent 3; sleep 4; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 5; shot back-uygulama; check uygulama "$H"
+  start --es screen search; sleep 2; adb shell input text "ekonomi"; adb shell input keyevent 66; sleep 10; adb shell input keyevent 111; sleep 1
+  back_case ara key
+  adb shell cmd uimode night yes; start; sleep 8; tap_text "Menü"; sleep 2; tap_text "Dünya"; sleep 8; back_case menu-koyu key
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/back-crash.txt
+  git log -1 --pretty=%B | grep -q '\[logo\]\|\[dates\]' || { ls -la shots; exit 0; }
+fi
+if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full at the list's start, G once scrolled, full again on return and on another category
+  logo() {   # $1 name suffix
+    start; sleep 10; shot "logo-ust-$1"
+    adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "logo-kaymis-$1"
+    adb shell input swipe 540 1500 540 1480 200; sleep 2; shot "logo-azkaymis-$1"   # small move while scrolled: stays G
+    adb shell input swipe 540 900 540 1900 300; sleep 1; adb shell input swipe 540 900 540 1900 300; sleep 2; shot "logo-geri-$1"
+    adb shell input swipe 540 1700 540 1100 400; sleep 2
+    adb shell input swipe 900 1300 150 1300 300; sleep 6; shot "logo-sayfa-$1"   # next category, at its start: full
+    adb shell input swipe 150 1300 900 1300 300; sleep 4; shot "logo-donus-$1"     # back: that list is still scrolled, G
+  }
+  adb shell cmd uimode night no; setup; logo acik
+  adb shell cmd uimode night yes; setup; logo koyu
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
+  git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
+fi
+if git log -1 --pretty=%B | grep -q '\[dates\]'; then   # Gözet's own date range sheet in Gelişmiş arama
+  dates() {   # $1 name suffix
+    start --es screen search; sleep 3; tap_text "Gelişmiş arama"; sleep 2
+    tap_text "Tarih aralığı seç"; sleep 2; shot "tarih-bos-$1"
+    tap_text "10 Aralık 2026.*"; sleep 1; shot "tarih-bir-$1"
+    tap_text "20 Aralık 2026.*"; sleep 1; shot "tarih-aralik-$1"
+    tap_text "Aralık 2026"; sleep 1; shot "tarih-aylar-$1"
+    tap_text "Mart"; sleep 1; shot "tarih-mart-$1"
+    tap_text "Uygula"; sleep 2; shot "tarih-uygulandi-$1"
+  }
+  adb shell cmd uimode night no; setup; dates acik
+  adb shell cmd uimode night yes; setup; dates koyu
+  adb shell cmd uimode night no; adb shell wm density 480; adb shell settings put system font_scale 1.3; sleep 3; setup; dates buyuk
+  adb shell settings put system font_scale 1.0; adb shell wm density reset
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/tarih-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[sheet\]'; then   # the advanced search sheet in Ege's layout: empty, filled, sources; light, dark, narrow
   sheet() {   # $1 name suffix
     start --es screen search; sleep 2; adb shell input keyevent 111; sleep 1
