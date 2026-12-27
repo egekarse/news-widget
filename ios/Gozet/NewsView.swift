@@ -1,5 +1,11 @@
 import SwiftUI
 
+/// THROWAWAY BRANCH, pictures only: 0 today's look, 1 Halit's idea, 2 one heading without the line in between.
+let titleLook: Int = {
+    let a = ProcessInfo.processInfo.arguments
+    return a.firstIndex(of: "-baslik").flatMap { $0 + 1 < a.count ? Int(a[$0 + 1]) : nil } ?? 0
+}()
+
 /// Akış: a page for each section; the menu or a swipe changes it.
 struct NewsView: View {
     @EnvironmentObject private var model: AppModel
@@ -53,15 +59,18 @@ private struct FeedBar: View {
                 .buttonStyle(.plain)
                 .padding(.leading, -0.5)
                 .accessibilityHint(Text("menu.top"))
+            if titleLook > 0, places.moved.contains(model.section) {
+                Text(Topic.name(model.section)).typo(18, 24, .semibold).foregroundStyle(Color("Ink")).lineLimit(1).padding(.leading, 10).transition(.opacity)
+            }
             Spacer(minLength: 0)
             SortMenu(tone: Color("Ink"), size: 24)
             bell
         }
         // Low on the line, as Ege chose: the drawings' middle is 19 points over it, the same as in Android's drawing. The line
         // stays where the other screens have theirs.
-        .offset(y: 6)
-        .frame(maxWidth: .infinity, minHeight: 50)
-        .hairline()
+        .offset(y: titleLook == 0 ? 6 : 2)
+        .frame(maxWidth: .infinity, minHeight: titleLook == 0 ? 50 : 46)
+        .overlay(alignment: .bottom) { if titleLook != 2 || places.moved.contains(model.section) { Color.clear.frame(height: 1).hairline() } }
         .zIndex(1)
     }
 
@@ -90,6 +99,23 @@ private struct NameRow: View {
     let topic: String
 
     var body: some View {
+        if titleLook > 0 {
+            VStack(spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(Topic.name(topic)).typo(23, 29, .bold, tracking: -0.01).foregroundStyle(Color("Ink")).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(Date.now, format: .dateTime.day().month(.wide).weekday(.wide)).typo(13, 18).foregroundStyle(Color("Muted")).fixedSize()
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, titleLook == 1 ? 9 : 4)
+                .padding(.bottom, 9)
+                Color.clear.frame(height: 1).hairline()
+                Color.clear.frame(height: 14)
+            }
+        } else { today }
+    }
+
+    private var today: some View {
         HStack(spacing: 8) {
             Text(Topic.name(topic)).typo(16, 22, .semibold).foregroundStyle(Color("Ink")).lineLimit(1)
                 .accessibilityAddTraits(.isHeader)

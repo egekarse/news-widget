@@ -127,6 +127,17 @@ ikinci() {
   xcrun simctl ui "$SIM" appearance light
 }
 
+# [set:baslik]: the feed's heading, today's and two proposals.
+baslik() {
+  for look in 0 1 2; do
+    launch "${TR[@]}" -demo -mine -baslik $look; shot "baslik-$look-kaynaklarim" 20
+    launch "${TR[@]}" -demo -baslik $look; shot "baslik-$look-acik" 16
+    launch "${TR[@]}" -demo -baslik $look -scroll; shot "baslik-$look-acik-kaymis" 22
+    launch "${TR[@]}" -demo -baslik $look -dark; shot "baslik-$look-koyu" 16
+    launch "${TR[@]}" -demo -baslik $look -dark -scroll; shot "baslik-$look-koyu-kaymis" 22
+  done
+}
+
 # [set:ses]: the voices, the player over a story and on its own.
 ses() {
   xcrun simctl ui "$SIM" appearance "$2"
@@ -194,6 +205,7 @@ has() { [[ " ${SETS:-ortak main dark extra} " == *" $1 "* ]]; }
 if has yeni; then yeni acik light; yeni koyu dark; fi
 if has halit; then halit acik light; halit koyu dark; fi
 if has ikinci; then ikinci acik light; ikinci koyu dark; fi
+if has baslik; then baslik; fi
 if has ses; then ses acik light; ses koyu dark; fi
 if has bildirim; then bildirim acik light; bildirim koyu dark; fi
 if has hesap; then hesap acik light; hesap koyu dark; fi
