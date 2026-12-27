@@ -1,6 +1,6 @@
 package com.ege.newswidget
 
-/** The converted yazgı-tts-1 files on the models branch, with the SHA-256 the export printed. */
+/** The converted yazgı-tts-1 files in gozet-sesler (duru/), with the SHA-256 the export printed. */
 object YazgiFiles {
     const val PREFILL = "prefill-int8.onnx"
     const val STEP = "step-int8.onnx"

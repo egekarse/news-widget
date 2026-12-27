@@ -16,6 +16,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Voices download without a sign-in and match their checksums
+        run: |
+          mkdir -p /tmp/v && cd /tmp/v
+          curl -fsSL https://raw.githubusercontent.com/egekarse/gozet-sesler/v1/SHA256SUMS -o SHA256SUMS
+          for f in $(awk '{print $2}' SHA256SUMS); do mkdir -p "$(dirname $f)"; curl -fsSL "https://raw.githubusercontent.com/egekarse/gozet-sesler/v1/$f" -o "$f"; done
+          sha256sum -c SHA256SUMS
+          grep -ho '"[0-9a-f]\{64\}"' $GITHUB_WORKSPACE/app/src/main/java/com/ege/newswidget/EmaVoice.kt $GITHUB_WORKSPACE/app/src/main/java/com/ege/newswidget/YazgiFiles.kt | tr -d '"' | while read h; do grep -q "^$h " SHA256SUMS || { echo "app sum $h not in gozet-sesler"; exit 1; }; done
+          du -sh /tmp/v
       - run: ./gradlew testDebugUnitTest || { grep -h -A4 '<failure' app/build/test-results/testDebugUnitTest/*.xml | head -40; exit 1; }
       - uses: actions/setup-node@v4
         with:
