@@ -660,4 +660,9 @@
     <string name="set_sources_lang">Sources and language</string>
     <string name="adv_filters_on">Advanced search, filters on</string>
     <string name="older_stories">Older stories</string>
+    <string name="time_hour">Hour</string>
+    <string name="time_minute">Minute</string>
+    <string name="time_hour_n">%1$d o\'clock</string>
+    <string name="time_minute_n">%1$d minutes</string>
+    <string name="time_change">Change time</string>
 </resources>

@@ -45,7 +45,6 @@ import androidx.compose.foundation.layout.imePadding
 import android.Manifest
 import android.app.Activity
 import android.app.LocaleManager
-import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -2653,9 +2652,11 @@ private fun AppSettingsScreen(
                     }
                     if (Morning.SHOWN && s.morning) {
                         Text(stringResource(R.string.morning_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
-                        OutlinedButton(onClick = {
-                            TimePickerDialog(context, { _, h, m -> edit { it.copy(morningTime = h * 60 + m) } }, s.morningTime / 60, s.morningTime % 60, true).show()
-                        }) { Text(timeLabel(s.morningTime)) }
+                        var pickingMorning by rememberSaveable { mutableStateOf(false) }
+                        OutlinedButton(onClick = { pickingMorning = true }) { Text(timeLabel(s.morningTime)) }
+                        if (pickingMorning) TimeSheet(stringResource(R.string.morning_time), s.morningTime, onDismiss = { pickingMorning = false }) { t ->
+                            edit { it.copy(morningTime = t) }; pickingMorning = false
+                        }
                         Text(stringResource(R.string.morning_length), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 8.dp))
                         ChoiceChips(listOf(5, 10, 15), s.morningMinutes, { stringResource(R.string.minutes_n, it) }, { v -> edit { it.copy(morningMinutes = v) } })
                     }
