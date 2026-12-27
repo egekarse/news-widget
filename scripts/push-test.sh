@@ -30,7 +30,10 @@ PY
 }
 shown() { adb shell dumpsys notification --noredact | grep -c "android.text=.*$1"; }
 expect() { # words, how many, what for
-  local n; n=$(shown "$1"); echo "CHECK $3: $n (expected $2)"; [ "$n" = "$2" ] || { adb logcat -d | tail -80; exit 1; }
+  local n; n=$(shown "$1"); echo "CHECK $3: $n (expected $2)"; [ "$n" = "$2" ] || {
+    adb shell dumpsys notification --noredact | grep "android.text=" | sort | uniq -c
+    P=$(adb shell pidof $PKG | tr -d '\r'); echo "process: $P"; adb logcat -d --pid "${P:-1}" | tail -60
+    adb logcat -d | grep -E "newswidget|AndroidRuntime|GCM|FCM|Firebase" | tail -60; exit 1; }
 }
 
 # The app is not running, as on a phone in a pocket.
