@@ -66,9 +66,9 @@ internal fun TimeSheet(title: String, start: Int, onDismiss: () -> Unit, onSet: 
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Part(stringResource(R.string.time_hour), TimePick.two(time / 60), !minutes, Modifier.weight(1f)) { minutes = false }
+                    Part(stringResource(R.string.tsheet_hour), TimePick.two(time / 60), !minutes, Modifier.weight(1f)) { minutes = false }
                     Text(":", Modifier.padding(horizontal = 8.dp), fontSize = 34.sp, fontWeight = FontWeight.SemiBold, color = colors.onSurfaceVariant)
-                    Part(stringResource(R.string.time_minute), TimePick.two(time % 60), minutes, Modifier.weight(1f)) { minutes = true }
+                    Part(stringResource(R.string.tsheet_minute), TimePick.two(time % 60), minutes, Modifier.weight(1f)) { minutes = true }
                 }
                 Spacer(Modifier.height(16.dp))
                 if (!minutes) Grid(TimePick.hours, columns = 6, chosen = time / 60, label = { stringResource(R.string.time_hour_n, it) }) { h ->
