@@ -214,6 +214,25 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
   git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
 fi
+if git log -1 --pretty=%B | grep -q '\[pics\]'; then   # how fast pictures come back after tab and category changes, with real feeds
+  mark() { adb shell log -t PulseMark "$1"; }
+  setup; adb shell run-as $PKG rm -f no_backup/store-demo
+  adb logcat -c
+  start; sleep 25; mark first-open; shot pics-akis
+  adb shell input swipe 540 1700 540 900 300; sleep 4; adb shell input swipe 540 900 540 1700 300; sleep 3
+  mark to-search; tap_text "Ara"; sleep 4; mark back-to-feed; tap_text "Akış"; sleep 1; shot pics-akis-donus-1s; sleep 4
+  mark to-saved; tap_text "Kayıtlar"; sleep 3; mark back-to-feed-2; tap_text "Akış"; sleep 5
+  mark next-category; adb shell input swipe 900 1300 150 1300 300; sleep 1; shot pics-kategori-1s; sleep 8
+  mark category-back; adb shell input swipe 150 1300 900 1300 300; sleep 5
+  mark next-category-again; adb shell input swipe 900 1300 150 1300 300; sleep 5
+  mark third-category; adb shell input swipe 900 1300 150 1300 300; sleep 1; shot pics-kategori3-1s; sleep 8
+  adb shell am force-stop $PKG; sleep 2; mark cold-start; start; sleep 10
+  mark end
+  adb logcat -d -s PulseMark:I PulsePic:I > shots/pics-log.txt
+  python3 scripts/pics-summary.py shots/pics-log.txt > shots/pics-summary.txt; cat shots/pics-summary.txt
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/pics-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[outlets\]'; then   # Kaynaklar ve dil's groups with Kaynaklarım (davranis.md, 24)
   oprefs() {
     adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb
