@@ -304,6 +304,9 @@ enum Pictures {
         return image
     }
 
+    /// Low Data Mode: nothing is fetched ahead.
+    static var saving: Bool { network.currentPath.isConstrained }
+
     /// The first pictures of a list the reader is likely to open next, only where megabytes don't cost and not in Low Data Mode.
     static func ahead(_ list: [(url: String, pixels: Int)]) {
         #if DEBUG

@@ -12,6 +12,7 @@ struct NewsView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
         }
+        .task(id: model.section) { await model.prepare(around: model.section) }
         .onChange(of: model.screens) { _, list in
             if !list.contains(model.section) { model.section = Topic.top }
         }
@@ -245,26 +246,10 @@ struct FeedView: View {
                 if state == .failed { await model.load(topic) }
             }
         }
-        .task(id: ahead) { if ahead > 0 { fetchAhead() } }
         // Changing sections or outlets in Settings empties the lists while this screen stays up.
         .onChange(of: state == nil) { _, empty in if empty && near { Task { await model.load(topic) } } }
         .onChange(of: phase) { _, p in if p == .active && near { Task { await model.load(topic) } } }
         .onChange(of: model.section) { _, now in if now == topic { Task { await model.load(topic) } } }
-    }
-
-    /// 1 for a loaded list beside the open one, 2 for the open one itself.
-    private var ahead: Int {
-        guard near, case .stories(let list)? = state, !list.isEmpty else { return 0 }
-        return topic == model.section ? 2 : 1
-    }
-
-    /// A section opens with its pictures in place, and the open one has the next rows' ready.
-    private func fetchAhead() {
-        guard case .stories(let list)? = state, model.settings.showImages, model.settings.density == 1 else { return }
-        let all = model.arranged(topic, list).prefix(ahead == 2 ? 14 : 6).enumerated().map { i, st in
-            (url: st.picture.isEmpty && i > 0 ? PagePictures.known(st.lead.link) ?? "" : st.picture, pixels: i == 0 ? Pictures.hero : Pictures.row)
-        }
-        Pictures.ahead(ahead == 2 ? Array(all.dropFirst(4)) : all)
     }
 
     @ViewBuilder private var content: some View {
