@@ -183,6 +183,21 @@ internal class Why(private val view: View, private val phone: Phone) {
             (if (needs.isNotEmpty()) ". Giderdi: " + needs.joinToString(", ya da ") else "")
     }
 
+    /** Every half hour, how the story stood for Öne çıkan: outlets in its group and in the last four hours, its place, and what was open. */
+    fun steps(links: Set<String>, from: Long, until: Long): List<String> = phone.history.subMap(from, true, until, true).filterKeys { it % (30 * MIN) == 0L }.mapNotNull { (t, s) ->
+        val cal = phone.calendar(t)
+        if (cal.get(Calendar.HOUR_OF_DAY) !in 9..21) return@mapNotNull null
+        val now = half(t, s)
+        val groups = now.list.filter { e -> e.related.any { it.link in links } }
+        val free = when {
+            Highlights.due(s.highlightTimes, cal, alerts = s.alertTimes) -> "açık (en az ${Highlights.minFresh(s.highlightTimes, cal)})"
+            Highlights.bigDue(s.highlightTimes, cal, others = s.alertTimes + s.lastDigestAt) -> "yalnız büyük (en az ${Highlights.BIG_OUTLETS})"
+            else -> "kapalı"
+        }
+        "${hhmm(t)} $free | " + if (groups.isEmpty()) "listede yok" else groups.joinToString(" + ") { e ->
+            "${now.list.indexOf(e) + 1}. sıra, ${Gundem.sourceCount(e.related)} yayın, son 4 saatte ${Highlights.freshOutlets(e, t)}${if (Digest.weakIncident(e)) ", zayıf olay" else ""}: ${e.line.take(50)}" }
+    }
+
     fun highlight(links: Set<String>, from: Long, until: Long): String {
         val steps = phone.history.subMap(from, true, until, true).filterKeys { it % (30 * MIN) == 0L }
         var ranked = false; var listed = false; var weak = 0; var few = false; var place = Int.MAX_VALUE; var ahead = ""; var blocked = false; var idle = Int.MAX_VALUE; var used = emptyList<Long>()

@@ -41,6 +41,14 @@ fun main(args: Array<String>) {
             println("${hhmm(now)}: Google ${round.top.size}, yeni ${store.rows.size - before}. " +
                 round.feeds.filter { it.error.isNotEmpty() }.joinToString(prefix = "Okunamayan: ") { "${it.name} (${it.error})" })
             check(round.feeds.any { it.count > 0 }) { "Hiçbir kaynaktan haber alınamadı" }
+            // The categories once an hour: a chosen category's stories come more slowly, and each one is several downloads.
+            runCatching {
+                val topics = TopicStore(dir).read(today.minusDays(4), today)
+                if (topics.rows.values.none { now - it.last < 55 * MIN }) {
+                    println("Konular: " + collectTopics(topics, now))
+                    topics.write(today.minusDays(3))
+                }
+            }.onFailure { println("::warning::Konular okunamadı: $it") }
             // The headlines are safe by now; a fault in the report must not lose them.
             runCatching { report(store, today, now) }.onFailure { println("::warning::Rapor yazılamadı: $it"); it.printStackTrace() }
         }
@@ -69,6 +77,7 @@ fun main(args: Array<String>) {
                 e.rows.sortedBy(Event::at).forEach { println("${hhmm(Event.at(it))}\t${it.a.source}\t${it.a.title}\t${it.a.link}") }
                 println("son dakika: ${why.breaking(e.links, e.first, minOf(end, e.first + 10 * SAAT))}")
                 println("öne çıkan: ${why.highlight(e.links, e.first, minOf(end, e.first + 10 * SAAT))}")
+                why.steps(e.links, e.first, minOf(end, e.first + 10 * SAAT)).forEach { println("  $it") }
                 phone.sent.filter { s -> s.links.any { it in e.links } }.forEach { println("gitti: ${hhmm(it.at)} ${it.kind.tr}: ${it.line}") }
             }
         }
@@ -82,6 +91,15 @@ fun main(args: Array<String>) {
                 store.add(Round(at, top.map { it.link }, outlets.groupBy { it.source }.map { (n, l) -> FeedState(n, l.size, l.maxOf { it.time }, "") }), (top + outlets).distinctBy { it.link })
                 store.write(dayOf(at).minusDays(4), keep = 400)
                 println("${f.name}: ${store.rows.size}")
+            }
+        }
+        "boyut" -> { // How much one check of a category downloads.
+            val url = Feeds::class.java.getDeclaredMethod("googleUrl", Region::class.java, Topic::class.java).apply { isAccessible = true }
+            fun size(u: String) = ProcessBuilder("curl", "-sL", "--compressed", "-m", "12", "-o", "/dev/null", "-w", "%{size_download} %{http_code}", "-A", "Mozilla/5.0 (Linux; Android) Gozet", u)
+                .start().inputStream.bufferedReader().readText().trim().split(' ').let { if (it[1] == "200") it[0].toInt() / 1024 else -1 }
+            for (t in PRESET_TOPICS.filter { it.section != null || it.queries != null }) {
+                val trade = TRADE_FEEDS[t.id].orEmpty().map { size(it.url) }
+                println("BOYUT ${t.id}: Google ${size(url.invoke(Feeds, Region.TURKIYE, t) as String)} KB; yayınlar ${trade.size} adres ${trade.filter { it > 0 }.sum()} KB $trade")
             }
         }
         else -> error("unknown command ${args[0]}")
