@@ -212,6 +212,30 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/logo-crash.txt
   git log -1 --pretty=%B | grep -q '\[dates\]' || { ls -la shots; exit 0; }
 fi
+if git log -1 --pretty=%B | grep -q '\[outlets\]'; then   # Kaynaklar ve dil's groups with Kaynaklarım (davranis.md, 24)
+  oprefs() {
+    adb shell am force-stop $PKG; F=files/datastore/app.preferences_pb
+    for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat $F > app.pb; python3 scripts/prefs.py read app.pb > /dev/null && break; sleep 3; done
+    python3 scripts/prefs.py write app.pb "$1"; adb push app.pb /data/local/tmp/app.pb >/dev/null
+    adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
+  }
+  ol() {   # $1 name suffix
+    start --es screen settings; sleep 3; tap_text "Kaynaklar ve dil"; sleep 3
+    adb shell input swipe 540 1700 540 700 300; sleep 1; shot "kaynak-gruplar-$1"
+    tap_text "Kaynaklarım"; sleep 2; shot "kaynak-benim-$1"
+    tap_text "Kaynaklarım"; sleep 1; tap_text "Diğer kaynaklar"; sleep 2; shot "kaynak-diger-$1"
+    tap_text "Diğer kaynaklar"; sleep 1; tap_text "Sektör yayınları"; sleep 2; tap_text "Oyun"; sleep 2; shot "kaynak-sektor-$1"
+    adb shell input keyevent 4; sleep 1
+  }
+  setup
+  oprefs "$(python3 -c "import json; print(json.dumps({'custom_outlets': 'TURKIYE\tVGC\thttps://www.videogameschronicle.com/feed/\nTURKIYE\tPolygon\thttps://www.polygon.com/feed/\nTURKIYE\tDigital Foundry\thttps://www.digitalfoundry.net/feed', 'muted': 'Polygon\nSözcü\nEski Gazete'}))")"
+  adb shell cmd uimode night no; ol acik
+  adb shell cmd uimode night yes; ol koyu
+  adb shell cmd uimode night no; adb shell wm density 480; adb shell settings put system font_scale 1.3; sleep 3; ol buyuk
+  adb shell settings put system font_scale 1.0; adb shell wm density reset
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/kaynak-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[gpickers\]'; then   # Google's own date and time pickers in Gözet's theme (Ege, Dec 27)
   gp() {   # $1 name suffix
     start --es screen search; sleep 3; tap_text "Gelişmiş arama"; sleep 2; tap_text "Tarih aralığı seç"; sleep 2
