@@ -1336,12 +1336,14 @@ private fun NewsScreen(
     LaunchedEffect(pager.settledPage, topics) { topics.getOrNull(pager.settledPage)?.let { if (it.id != topicId) onTopic(it.id) } }
     val unread = inboxUnread()
     // Each category's list keeps its own scroll, so the logo follows the list on screen.
-    val scrolled = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
-    val collapsed = scrolled[topics.getOrNull(pager.currentPage)?.id] == true
+    val scrolled = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateMapOf<String, Float>() }
+    val moving = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     Scaffold(
         topBar = {
-            FeedStrip(unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox, collapsed = collapsed,
+            FeedStrip(unread, onMenu = onMenu, onLogo = onTop, onBell = onInbox,
                 title = topics.getOrNull(pager.currentPage)?.let { topicName(it) }.orEmpty(),
+                scrolled = { scrolled[topics.getOrNull(pager.currentPage)?.id] ?: 0f },
+                scrolling = { moving[topics.getOrNull(pager.currentPage)?.id] == true },
                 menuModifier = Modifier.tourFocus(TourStep.MENU),
                 sort = { SortMenu(s.sort) { mode -> scope.launch { context.editApp { it.copy(sort = mode) } } } })
         },
@@ -1351,7 +1353,7 @@ private fun NewsScreen(
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0, key = { topics.getOrNull(it)?.id ?: it }) { page ->
                 val topic = topics[page.coerceIn(0, topics.lastIndex)]
                 val personal = topic.id == ForYou.ID
-                val onScrolled: (Boolean) -> Unit = { scrolled[topic.id] = it }
+                val onScrolled: (Float, Boolean) -> Unit = { at, on -> scrolled[topic.id] = at; moving[topic.id] = on }
                 val warm = home.takeIf { page == pager.currentPage && !pager.isScrollInProgress }
                 // The name and date row under the line, scrolling with the stories (the featured card adds 4 of its own).
                 val gap: @Composable () -> Unit = { FeedNameRow(topicName(topic)) }
@@ -1478,7 +1480,7 @@ private fun FeedView(
     followed: Boolean = false,
     /** The date row that scrolls with the list, and whether the list has scrolled past 24 dp. */
     header: (@Composable () -> Unit)? = null,
-    onScrolled: (Boolean) -> Unit = {},
+    onScrolled: (Float, Boolean) -> Unit = { _, _ -> },
     /** Under the list, with the stories shown (older stories, davranis.md 10). */
     footer: (@Composable (List<Article>) -> Unit)? = null,
     /** Loads the list; may show a first part early through its argument. */
@@ -1692,7 +1694,7 @@ private fun FeedView(
 @Composable
 private fun ArticleList(
     list: List<Article>, s: AppSettings, actions: ArticleActions, featureFirst: Boolean = true,
-    sort: SortMode = s.sort, feed: String = "", header: (@Composable () -> Unit)? = null, onScrolled: (Boolean) -> Unit = {},
+    sort: SortMode = s.sort, feed: String = "", header: (@Composable () -> Unit)? = null, onScrolled: (Float, Boolean) -> Unit = { _, _ -> },
     footer: (@Composable (List<Article>) -> Unit)? = null,
 ) {
     val read = remember(s.read) { s.read.toHashSet() }
@@ -1756,18 +1758,18 @@ private fun ArticleList(
         if (guiding || lastSort != sort) scroll.scrollToItem(0)
         lastSort = sort
     }
-    // Past 24 dp the list counts as scrolled, and only back within 4 dp of its start as at the top, so the logo
-    // doesn't flicker around one line.
+    // How far the list is from its start, in dp and continuous over the first rows, for the logo's move
+    // (logo-gecisi.md): the first row's height is kept so the second row's offset carries on from it.
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val past = with(density) { 24.dp.roundToPx() }
-    val near = with(density) { 4.dp.roundToPx() }
-    var moved by remember(scroll) { mutableStateOf(scroll.firstVisibleItemIndex > 0 || scroll.firstVisibleItemScrollOffset > past) }
+    val firstHeight = remember(scroll) { IntArray(1) }
     LaunchedEffect(scroll) {
-        snapshotFlow { scroll.firstVisibleItemIndex to scroll.firstVisibleItemScrollOffset }.collect { (i, o) ->
-            if (i > 0 || o > past) moved = true else if (o <= near) moved = false
-        }
+        snapshotFlow {
+            val i = scroll.firstVisibleItemIndex; val o = scroll.firstVisibleItemScrollOffset
+            if (i == 0) scroll.layoutInfo.visibleItemsInfo.firstOrNull()?.size?.let { firstHeight[0] = it }
+            val px = when (i) { 0 -> o; 1 -> if (firstHeight[0] > 0) firstHeight[0] + scroll.layoutInfo.mainAxisItemSpacing + o else 100_000; else -> 100_000 }
+            with(density) { px.toDp().value } to scroll.isScrollInProgress
+        }.collect { (at, on) -> onScrolled(at, on) }
     }
-    LaunchedEffect(moved) { onScrolled(moved) }
     LazyColumn(Modifier.fillMaxSize(), state = scroll) {
         if (header != null) item(key = "header", contentType = "header") { header() }
         if (agenda && updates > 0) item {

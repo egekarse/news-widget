@@ -99,13 +99,15 @@ object Briefing {
         launch(context, BriefingService.PLAY_SCRIPT)
     }
 
-    /** Reads one article, title first, and goes on in the background. */
+    /** Reads one article from its text, without the headline the person is already looking at (Ege, Dec 27). */
     fun readArticle(context: Context, a: Article, paragraphs: List<String>) {
         val app = context.applicationContext
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             VoicePacks.resume(app, app.appStore.data.first().appSettings().voice)
         }
-        val text = (listOf(Breaking.cleanTitle(a.title).trimEnd('.') + ".") + paragraphs).filter { it.isNotBlank() }.joinToString(" ")
+        val body = paragraphs.filter { it.isNotBlank() }
+        // With no text to read, the headline is all there is.
+        val text = body.ifEmpty { listOf(Breaking.cleanTitle(a.title).trimEnd('.') + ".") }.joinToString(" ")
         script = listOf(Morning.Part(a.title, text, a.link, a.source)); startAt = 0
         kind = Kind.ARTICLE; label = a.source.ifBlank { context.getString(R.string.reader_listen) }
         launch(context, BriefingService.PLAY_SCRIPT)

@@ -202,6 +202,11 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
     start; sleep 10; shot "logo-ust-$1"
     adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "logo-kaymis-$1"
     adb shell input swipe 540 1500 540 1480 200; sleep 2; shot "logo-azkaymis-$1"   # small move while scrolled: stays G
+    # Halfway, finger still down: "özet" gone, the name on its way up (logo-gecisi.md).
+    adb shell input swipe 540 900 540 1900 300; sleep 1; adb shell input swipe 540 900 540 1900 300; sleep 2
+    adb shell input motionevent DOWN 540 1500; adb shell input motionevent MOVE 540 1460; adb shell input motionevent MOVE 540 1420
+    sleep 0.5; shot "logo-yarida-$1"; adb shell input motionevent UP 540 1420; sleep 1; shot "logo-birakinca-$1"
+    adb shell input swipe 540 1700 540 1100 400; sleep 2
     adb shell input swipe 540 900 540 1900 300; sleep 1; adb shell input swipe 540 900 540 1900 300; sleep 2; shot "logo-geri-$1"
     adb shell input swipe 540 1700 540 1100 400; sleep 2
     adb shell input swipe 900 1300 150 1300 300; sleep 6; shot "logo-sayfa-$1"   # next category, at its start: full
