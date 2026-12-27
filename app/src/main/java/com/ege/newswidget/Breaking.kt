@@ -324,14 +324,19 @@ object Breaking {
     suspend fun alertLine(story: List<Article>, home: Region): Pair<Article, String>? {
         var first: Pair<Article, String>? = null
         var stated: Pair<Article, String>? = null
+        var teaser: Pair<Article, String>? = null
         for (a in story) {
             val title = cleanTitle(a.title)
             if (!usableLine(title)) continue
+            // "Korkutan patlama: Valilik'ten açıklama geldi" says that something happened, not what: last resort.
+            if (Digest.teaser(title)) { if (teaser == null) teaser = a to title; continue }
             if (Gundem.publicOutcome(title)) return a to title
             if (stated == null && AlertPriority.statesRegulation(title)) stated = a to title
             if (first == null) first = a to title
         }
         (stated ?: first)?.let { return it }
+        teaser?.let { t -> story.firstNotNullOfOrNull { a -> bestSentence(a, a.summary, 165).takeIf { it.isNotBlank() && !Digest.teaser(it) }?.let { a to it } }
+            ?.let { return it }; return t }
         // Keep the notification link and attribution tied to the selected sentence.
         for (a in story) {
             val line = bestSentence(a, a.summary, 165)
