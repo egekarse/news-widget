@@ -93,7 +93,11 @@ fun AppTheme(
         if (textSize == AppTextSize.NORMAL) system else Density(system.density, system.fontScale * textSize.scale)
     }
     val type = GozetType(wideScreen())
-    CompositionLocalProvider(LocalDensity provides adjusted, LocalGozetType provides type) {
+    // Resistance at the ends of lists and pages (RubberBand.kt), off with reduced motion.
+    val reduce = rememberReducedMotion()
+    val band = remember(system, reduce) { RubberBandFactory(with(system) { 110.dp.toPx() }, reduce) }
+    CompositionLocalProvider(LocalDensity provides adjusted, LocalGozetType provides type,
+        androidx.compose.foundation.LocalOverscrollFactory provides band) {
         MaterialTheme(colorScheme = scheme, typography = type.material, content = content)
     }
 }

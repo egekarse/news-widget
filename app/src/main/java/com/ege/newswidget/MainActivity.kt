@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.widthIn
@@ -1573,8 +1574,12 @@ private fun FeedView(
                 ) {
                     var busy by remember { mutableStateOf(status) }
                     if (visible) androidx.compose.runtime.SideEffect { busy = status }
+                    // Only the ring, no words (Ege, Dec 27); TalkBack still says what is happening.
+                    val spoken = stringResource(if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news)
                     Surface(
-                        modifier = Modifier.graphicsLayer {
+                        modifier = Modifier.semantics {
+                            if (busy) { contentDescription = spoken; liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }
+                        }.graphicsLayer {
                             val fraction = if (busy || status) 1f else pull.distanceFraction.coerceIn(0f, 1f)
                             translationY = -24.dp.toPx() * (1f - fraction)
                             alpha = (fraction * 2f).coerceAtMost(1f)
@@ -1596,11 +1601,7 @@ private fun FeedView(
                                 CircularProgressIndicator(progress = { pull.distanceFraction.coerceIn(0f, 1f) },
                                     modifier = ring, strokeWidth = 2.dp, color = accent)
                             }
-                            AnimatedVisibility(visible = busy, enter = fadeIn(tween(160)) + androidx.compose.animation.expandHorizontally(tween(200)),
-                                exit = fadeOut(tween(100))) {
-                                Text(stringResource(if (list.isNullOrEmpty()) R.string.loading else R.string.refreshing_news),
-                                    style = MaterialTheme.typography.labelMedium)
-                            }
+
                         }
                     }
                 }
@@ -1632,7 +1633,9 @@ private fun FeedView(
                     Column { header?.invoke(); EmptyFeed(message, if (retry) R.string.try_again else null) { force = true; reload++ } }
                 }
                 else -> Column(Modifier.graphicsLayer {
-                    translationY = (24.dp.toPx() + 16.sp.toPx()) * maxOf(space, pull.distanceFraction.coerceIn(0f, 1f))
+                    // The list follows the pull, with more resistance past the refresh point, so both feel like one movement.
+                    val pulledBy = pull.distanceFraction.coerceAtLeast(0f).let { if (it <= 1f) it else 1f + RubberBand.stretch(0f, (it - 1f) * 100f, 60f) / 100f }
+                    translationY = (24.dp.toPx() + 16.sp.toPx()) * maxOf(space, pulledBy)
                 }) {
                     if (failed) TextButton(onClick = { force = true; reload++ }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.stale_news))
