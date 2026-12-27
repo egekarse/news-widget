@@ -61,7 +61,7 @@ Birleştirme iletisine `[skip ci]` yazılır, yoksa `build.yml` gereksiz yere ye
 - Gerçek telefonun kişisel ayarı, oyları, ilgi alanları ve Android'in geciktirdiği kontroller yoktur.
 - Uygulama bazen başlık yerine yayının özetinden bir cümle seçer. Özet saklanmadığı için böyle bir haber raporda eksik görünebilir.
 - GitHub'ın zamanlaması gecikebilir veya bir turu atlayabilir. Haber kaybolmaz, bir sonraki turda alınır; yalnızca o anki Google sırası eksik kalır.
-- Halk TV sunuculara kapalıdır (403).
+- Halk TV sunuculara kapalıdır (403), Euronews Türkçe bazı turlarda açılmaz (406). İkisi telefonda çalışır; raporda hata sayılmaz.
 
 ## Maliyet
 
