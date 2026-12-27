@@ -201,7 +201,8 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
   logo() {   # $1 name suffix
     start; sleep 10; shot "logo-ust-$1"
     adb shell input swipe 540 1700 540 1100 400; sleep 2; shot "logo-kaymis-$1"
-    adb shell input swipe 540 1500 540 1480 200; sleep 2; shot "logo-azkaymis-$1"   # small move while scrolled: stays G
+    adb shell input motionevent DOWN 540 1500; adb shell input motionevent MOVE 540 1490; adb shell input motionevent MOVE 540 1480; adb shell input motionevent UP 540 1480
+    sleep 2; shot "logo-azkaymis-$1"   # small move while scrolled: stays G
     # Halfway, finger still down: "özet" gone, the name on its way up (logo-gecisi.md).
     adb shell input swipe 540 900 540 1900 300; sleep 1; adb shell input swipe 540 900 540 1900 300; sleep 2
     adb shell input motionevent DOWN 540 1500; adb shell input motionevent MOVE 540 1460; adb shell input motionevent MOVE 540 1420
@@ -212,6 +213,8 @@ if git log -1 --pretty=%B | grep -q '\[logo\]'; then   # the strip's logo: full 
     adb shell input swipe 900 1300 150 1300 300; sleep 6; shot "logo-sayfa-$1"   # next category, at its start: full
     adb shell input swipe 150 1300 900 1300 300; sleep 4; shot "logo-donus-$1"     # back: that list is still scrolled, G
   }
+  # The emulator runs with animations off, which is "hareketi azalt"; the move itself needs them on.
+  adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1
   adb shell cmd uimode night no; setup; logo acik
   adb shell cmd uimode night yes; setup; logo koyu
   adb shell cmd uimode night no; adb shell wm density 480; adb shell settings put system font_scale 1.3; sleep 3; setup; logo buyuk
