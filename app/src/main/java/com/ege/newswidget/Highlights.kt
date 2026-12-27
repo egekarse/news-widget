@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit
 object Highlights {
     private const val WORK = "highlights"
     internal const val CHANNEL = "highlights"
-    private const val PER_DAY = 3
+    private const val PER_DAY = 4
     private const val GAP = 2 * 3_600_000L
     private const val MIN_OUTLETS = 3
     private const val FRESH = 4 * 3_600_000L
