@@ -42,6 +42,12 @@ class DigestReplayTest {
                 out.append("== ").append(ist.format(now)).append(" (feeds ").append(stamp).append(")\n")
                 digest.forEach { out.append("  • ").append(it.line).append("   [").append(it.article.source).append(", ")
                     .append(Gundem.sourceCount(it.related)).append(" kaynak]\n") }
+                // As on phones that already showed the first line, or the first two, in another notification.
+                for (k in 1..2) {
+                    val shown = digest.take(k).flatMap { e -> e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line) }
+                    out.append("  (ilk ").append(k).append(" satır önceden gösterilmişse) ")
+                        .append(choose(ranked, AppSettings(onboarded = true, digestSeen = shown), now).joinToString(" | ") { it.line }).append('\n')
+                }
                 Highlights.pick(ranked, AppSettings(onboarded = true), now)?.let {
                     out.append("  Öne çıkan: ").append(it.line).append("   [").append(Gundem.sourceCount(it.related)).append(" kaynak]\n") }
                 // As on a phone that already sent the bus crash, the İmamoğlu case and Yanardağ as breaking alerts.

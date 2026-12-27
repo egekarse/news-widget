@@ -139,12 +139,15 @@ object Digest {
     )
     internal fun teaser(line: String) = teaserWords.containsMatchIn(Breaking.norm(line).trimEnd('.', '!', ' '))
     // What happened, with a number or an outcome ("1'i ağır 4 yaralı", "afet bölgesi ilan edildi").
-    private val fact = Regex("""\d|yaralan|yaralı|öldü|hayatını kaybet|ilan edildi|tamamlandı|gözaltı|tutuklan|kabul edildi|onaylandı|açıklandı|başladı|kapatıldı|tatil edildi""")
-    /** Headline order inside a story: plain news first, then outcomes for the public, then facts, then short lines. */
+    private val fact = Regex("""\d|ilan edildi|tamamlandı|gözaltı|tutuklan|kurtarıldı|tahliye""")
+    /**
+     * Headline order inside a story: plain news first, then outcomes for the public, then short lines. For an
+     * accident or disaster, a line with the count or the outcome ("1'i ağır 4 yaralı") comes before "yaralılar var".
+     */
     private fun lineOrder(line: String): Int {
         val n = Breaking.norm(line)
         return (if (teaser(line)) 8 else 0) + (if (Gundem.publicOutcome(line)) 0 else 4) +
-            (if (fact.containsMatchIn(n)) 0 else 2) + (if (line.length <= 70) 0 else 1)
+            (if (incident(line) && !fact.containsMatchIn(n)) 2 else 0) + (if (line.length <= 70) 0 else 1)
     }
 
     /** How many of the day's headlines each term appears in, for telling one event's own words from everyday ones. */
