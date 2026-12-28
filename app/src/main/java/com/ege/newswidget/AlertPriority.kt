@@ -45,7 +45,7 @@ internal object AlertPriority {
     // Sudden disasters with many people at risk. They are not on a fixed calendar like decisions, so they
     // need their own words. Each part names the event itself, not a later update about it.
     private val disasterWords = Regex(
-        """(?:(?<!\p{L})(?:bina|apartman|köprü|baraj|cami|okul|otel|avm)(?:sı|si|su|sü|ı|i|lar|ler)?(?!\p{L})|istinat duvarı|maden ocağı).{0,24}(?:çöktü|yıkıldı)|""" +
+        """(?:(?<!\p{L})(?:bina|apartman|köprü|baraj|cami|okul|otel|avm)(?:sı|si|su|sü|ı|i|lar|ler)?(?!\p{L})|istinat duvarı|maden ocağı).{0,24}(?:çöktü|yıkıldı|devrildi)|""" +
             """göçük (?:meydana geldi|oluştu)|enkaz altında kal|""" +
             """(?:maden ocağında|madende|rafineride|limanda|tersanede).{0,30}(?:patlama|yangın|grizu|göçük)|""" +
             """(?:fabrikada|tesiste).{0,30}patlama|""" +
@@ -163,7 +163,14 @@ internal object AlertPriority {
 
     fun isCritical(title: String) = decisive(title) || danger.containsMatchIn(Breaking.norm(title))
 
-    fun select(group: List<Article>, front: Set<String>, settings: AppSettings, now: Long, language: String): List<Article> {
+    private const val NAMED_OUTLETS = 4
+    private const val BURST_OUTLETS = 6
+    private val statement = Regex("""^[^:]{0,45}?\p{Lu}\p{L}+["”’']?\s*:""")
+    private val meeting = Regex("""(?:kabul etti|görüştü|bir araya geldi|ziyaret etti|telefonda görüş)""")
+    private fun talk(line: String) = statement.containsMatchIn(line) || Digest.reaction(line) || meeting.containsMatchIn(Breaking.norm(line))
+
+    fun select(group: List<Article>, front: Set<String>, settings: AppSettings, now: Long, language: String,
+               awake: Boolean = true): List<Article> {
         if (group.size == 1 && (!settings.singleBreaking || !Breaking.isMarked(group.first().title))) return emptyList()
         val reports = group.filter {
             val title = Breaking.cleanTitle(it.title)
@@ -190,14 +197,28 @@ internal object AlertPriority {
             Sensitivity.HIGH -> 2
         }
         if (Gundem.sourceCount(reports) < required) return emptyList()
+        val significant = reports.filter {
+            decisive(it.title) || major.containsMatchIn(Breaking.norm(it.title)) || disaster(it.title) || local(it.title)
+        }
+        // Google's front page can be hours behind the outlets (Ege, Dec 28: the attack on Cuba never led it, the collapse in
+        // Esenyurt did four hours later). Two ways without it, by day only: a story noted at night is lost to the morning's
+        // Öne çıkan, so there the stricter rules below decide alone.
+        if (awake && settings.sensitivity != Sensitivity.LOW) {
+            // A disaster or another event that the words above name, told by several outlets in different headlines.
+            if (Gundem.sourceCount(significant) >= NAMED_OUTLETS &&
+                significant.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 2) return significant
+            // Whatever it is about: six outlets within half an hour, in their own words, two of them calling it breaking.
+            // A speech or a visit reaches as many, so what someone said, answered or whom they met must not be most of it.
+            val burst = reports.maxOf { a -> Gundem.sourceCount(reports.filter { it.time - a.time in 0..30 * 60_000L }) }
+            if (burst >= BURST_OUTLETS && Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) >= 2 &&
+                reports.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 3 &&
+                reports.count { talk(Breaking.cleanTitle(it.title)) } * 2 < reports.size) return reports
+        }
         // A late Google News edition should not block independent urgent reports.
         val leading = reports.any { it.link in front }
         if (!leading && (settings.sensitivity == Sensitivity.LOW ||
                 Gundem.sourceCount(reports.filter { Breaking.isMarked(it.title) }) < 2)) return emptyList()
         if (reports.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size < 2) return emptyList()
-        val significant = reports.filter {
-            decisive(it.title) || major.containsMatchIn(Breaking.norm(it.title)) || disaster(it.title) || local(it.title)
-        }
         if (Gundem.sourceCount(significant) >= (if (leading) 2 else 3)) return significant
         // Like Google News and Bundle, a story that many outlets carry within the hour is news whatever it is
         // about: front page, several outlets (4 on Normal) and either two breaking labels, two more outlets,

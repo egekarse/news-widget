@@ -266,9 +266,11 @@ object Breaking {
             it.time >= s.alertsFrom && it.time in (now - HOUR)..(now + 5 * 60000L) && it.link.isNotBlank() && (if (it.link in followed) s.allows(it) else s.shows(it)) &&
                 (it.link in followed || !Gundem.filler(cleanTitle(it.title)))
         }
+        val hour = java.util.Calendar.getInstance().apply { timeInMillis = now }.get(java.util.Calendar.HOUR_OF_DAY)
+        val awake = !s.quietNights || hour in 7..22
         return cluster(eligible, keepAll = true).mapNotNull { group ->
             val matches = group.filter { a -> a.link in followed && (s.alertWords.isEmpty() || s.alertWords.any { follows(a.title, it) }) }
-            val selection = matches.ifEmpty { AlertPriority.select(group, front, s, now, language) }
+            val selection = matches.ifEmpty { AlertPriority.select(group, front, s, now, language, awake) }
             selection.takeIf { it.isNotEmpty() }?.sortedByDescending { it.time }
         }
     }

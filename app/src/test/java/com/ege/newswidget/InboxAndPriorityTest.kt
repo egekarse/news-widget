@@ -63,7 +63,9 @@ class InboxAndPriorityTest {
         val same = reports("Başkentte yolcu uçağı düştü", 4)
         assertTrue(alerts(same).isEmpty())
         val varied = same.dropLast(1) + same.last().copy(title = "Başkentte yolcu uçağı düştü, ekipler bölgede")
-        assertTrue(Breaking.candidates(emptyList(), varied, emptyList(), AppSettings(), now).isEmpty())
+        // Three outlets still wait for Google's front page; the fourth makes it news without it (Ege, Dec 28).
+        assertTrue(Breaking.candidates(emptyList(), varied.drop(1), emptyList(), AppSettings(), now).isEmpty())
+        assertEquals(1, Breaking.candidates(emptyList(), varied, emptyList(), AppSettings(), now).size)
         assertEquals(1, alerts(varied).size)
     }
 
