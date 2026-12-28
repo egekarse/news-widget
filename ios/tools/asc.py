@@ -56,9 +56,21 @@ def get(path, method="GET", data=None):
     q = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/" + path, method=method,
                                data=json.dumps({"data": data}).encode() if data else None,
                                headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"})
+    # A question is asked again when the line drops; a change is sent once.
+    left = 5 if method == "GET" else 0
     try:
-        with urllib.request.urlopen(q, timeout=60) as r:
-            return json.load(r)["data"]
+        while True:
+            try:
+                with urllib.request.urlopen(q, timeout=60) as r:
+                    return json.load(r)["data"]
+            except urllib.error.HTTPError:
+                raise
+            except OSError as e:
+                if not left:
+                    raise
+                left -= 1
+                print("No answer from Apple, asking again:", e, flush=True)
+                time.sleep(20)
     except urllib.error.HTTPError as e:
         if e.code == 401:
             stop("Apple answered 401: the Key ID, the Issuer ID and the .p8 file don't belong together.")
@@ -113,6 +125,10 @@ def wait(number):
     print(f"::warning::Apple is still processing build {number}.")
 
 
+def has(number):
+    print("yes" if get(f"builds?filter[app]={app()}&filter[version]={number}&fields[builds]=version") else "no")
+
+
 def notes(number):
     text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "testflight-notlari.txt"), encoding="utf-8").read().strip()
     a = app()
@@ -133,4 +149,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "check":
         check()
     else:
-        {"wait": wait, "notes": notes}[sys.argv[1]](sys.argv[2])
+        {"wait": wait, "has": has, "notes": notes}[sys.argv[1]](sys.argv[2])
