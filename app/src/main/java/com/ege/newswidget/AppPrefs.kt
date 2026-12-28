@@ -270,7 +270,7 @@ fun Preferences.appSettings(): AppSettings {
     val previous = regionsOf(this[AK.regions]) ?: if (this[AK.onboarded] == true)
         listOf(Region.TURKIYE, Region.WORLD, Region.SPAIN) else d.regions
     // Countries are gone (shared design): everyone reads Türkiye. The old choices stay stored, unread, for an older
-    // second phone; a KKTC choice became a category once (SharedDesign.migrate).
+    // second phone; a KKTC choice no longer becomes a category (removed Dec 28).
     // The news language picks the editions: Türkiye (Turkish) and/or World (English). Stored home and countries stay unread.
     val language = enumOr(this[AK.contentLanguage], d.contentLanguage)
     val home = language.editions.first()

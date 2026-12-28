@@ -38,6 +38,13 @@ object Account {
     private val LOCAL_ONLY = setOf("app_text_size", "app_text_size_v2", "reader_scale_v2", "speaker", "alerts_from", "onboarded", "downloaded_daily", "read", "notified", "alert_times", "highlight_times", "topic_alerts", "battery_asked_at", "update_asked_for", "update_asked_at", "asked_notif", "last_seen", "last_digest_at", "digest_seen")
     internal fun canSync(key: String) = key !in LOCAL_ONLY && key in settingTypes
 
+    /**
+     * A synced value as this version reads it: categories that no longer exist (KKTC, Dec 28) leave the list both
+     * ways, so an older phone or the iPhone can't bring them back.
+     */
+    internal fun synced(key: String, value: String) =
+        if (key == "topics") topicsOf(value)?.joinToString("\n") ?: value else value
+
     private fun auth() = FirebaseAuth.getInstance()
     private fun doc(uid: String) = FirebaseFirestore.getInstance().collection("users").document(uid)
 
@@ -296,7 +303,7 @@ object Account {
         prefs.forEach { (k, v) ->
             if (!canSync(k.name)) return@forEach
             val tag = settingTypes.getValue(k.name)
-            settings.put(k.name, JSONObject().put("t", tag).put("v", v.toString()))
+            settings.put(k.name, JSONObject().put("t", tag).put("v", synced(k.name, v.toString())))
         }
         val learned = Interests.snapshot(ctx)
         // Most changes are local-only (read marks, notification times): skip the write when nothing synced changed.
@@ -331,7 +338,7 @@ object Account {
                         "b" -> p[booleanPreferencesKey(k)] = v.toBooleanStrict()
                         "i" -> p[intPreferencesKey(k)] = v.toInt()
                         "l" -> p[longPreferencesKey(k)] = v.toLong()
-                        "s" -> p[stringPreferencesKey(k)] = v
+                        "s" -> p[stringPreferencesKey(k)] = synced(k, v)
                         else -> Unit
                     }
                 }

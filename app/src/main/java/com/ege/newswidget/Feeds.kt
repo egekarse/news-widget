@@ -93,9 +93,6 @@ object Feeds {
             search != null ->
                 "https://news.google.com/rss/search?q=" + URLEncoder.encode("$search when:2d", "UTF-8") + "&${loc(r)}"
             t.section != null -> "https://news.google.com/rss/headlines/section/topic/${t.section}?${loc(r)}"
-            // No Google edition for Northern Cyprus: Turkish-language news about it.
-            r == Region.KKTC && t.id == "TOP" ->
-                "https://news.google.com/rss/search?q=" + URLEncoder.encode("(KKTC OR Lefkoşa OR \"Kıbrıs Türk\") when:1d", "UTF-8") + "&${loc(r)}"
             // "Top stories" for World means world news, not US news.
             r == Region.WORLD -> "https://news.google.com/rss/headlines/section/topic/WORLD?${loc(r)}"
             // Google's top stories for the country: the most popular news there.

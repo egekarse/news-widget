@@ -10,7 +10,8 @@ class FeedSpeedTest {
     @Test fun catalogCoversRegionsAndTopicsWithoutRepeats() {
         val topics = PRESET_TOPICS.map { it.id }.toSet() - setOf(ForYou.ID, "TOP", LATEST, MINE_TOPIC)
         assertEquals(topics, TRADE_FEEDS.keys)
-        assertEquals(Region.entries.toSet(), PUBLISHERS.keys)
+        // Northern Cyprus lost its papers with the KKTC category (Dec 28); the region stays only for old values.
+        assertEquals(Region.entries.toSet() - Region.KKTC, PUBLISHERS.keys)
         for (list in PUBLISHERS.values + TRADE_FEEDS.values) {
             assertTrue(list.size >= 2)
             assertEquals(list.size, list.distinctBy { it.url }.size)

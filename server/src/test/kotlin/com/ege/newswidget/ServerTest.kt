@@ -5,6 +5,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ServerTest {
+    @Test fun `the removed KKTC category is not read`() {
+        val feeds = Sources(Region.TURKIYE, categories = true).subjectFeeds
+        assertEquals(22, feeds.size); assertTrue(feeds.none { "kktc" in it.name })
+    }
+
     // 24 Dec 2026, 12:00 in Istanbul.
     private val noon = java.time.Instant.parse("2026-12-24T09:00:00Z").toEpochMilli()
     private fun at(title: String, source: String, minute: Int, second: Int = 0) =

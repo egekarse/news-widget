@@ -154,22 +154,10 @@ val PUBLISHERS: Map<Region, List<Publisher>> = mapOf(
         Publisher("Expressen", "https://feeds.expressen.se/nyheter/"),
         Publisher("The Local Sweden", "https://www.thelocal.se/feeds/rss.php"),
     ),
-    Region.KKTC to listOf(
-        Publisher("Yenidüzen", "https://www.yeniduzen.com/rss"),
-        Publisher("Havadis", "https://www.havadiskibris.com/rss"),
-        Publisher("Kıbrıs Genç TV", "https://www.kibrisgenctv.com/rss"),
-        Publisher("Gündem Kıbrıs", "https://www.gundemkibris.com/rss"),
-        Publisher("Diyalog", "https://www.diyaloggazetesi.com/rss"),
-        Publisher("Kıbrıs Gazetesi", "https://www.kibrisgazetesi.com/rss"),
-        Publisher("Kıbrıs Time", "https://www.kibristime.com/rss"),
-        Publisher("Yeni Bakış", "https://www.yenibakisgazetesi.com/rss"),
-    ),
 )
 
 // Queried only when the corresponding topic is requested.
 val TRADE_FEEDS = mapOf(
-    // The KKTC category reads Northern Cyprus's own papers, the ones its country choice read before.
-    KKTC_TOPIC to PUBLISHERS.getValue(Region.KKTC),
     "TECHNOLOGY" to listOf(
         Publisher("Webrazzi", "https://webrazzi.com/feed/"),
         Publisher("ShiftDelete.Net", "https://shiftdelete.net/feed"),

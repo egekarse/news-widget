@@ -161,7 +161,6 @@ internal fun categoryIcon(id: String): Int = when {
         "s:cars" -> R.drawable.ic_cat_cars
         "s:startups" -> R.drawable.ic_cat_startups
         "s:energy" -> R.drawable.ic_cat_energy
-        "s:kktc" -> R.drawable.ic_cat_kktc
         "s:defense" -> R.drawable.ic_cat_defense
         "s:logistics" -> R.drawable.ic_cat_logistics
         "s:marketing" -> R.drawable.ic_cat_marketing

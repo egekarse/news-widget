@@ -28,7 +28,7 @@ jobs:
       - run: >-
           ./gradlew testDebugUnitTest -PgozetServerPush=${{ matrix.push }}
           --tests "*PushTest" --tests "*NotificationSelectionTest" --tests "*AlertAndSetupTest" --tests "*InboxAndPriorityTest"
-          --tests "*StoryClusterTest" --tests "*NewsRegressionTest" --tests "*HighlightsTest" --tests "*TopicAlertsTest" --tests "*OutletTest"
+          --tests "*StoryClusterTest" --tests "*NewsRegressionTest" --tests "*HighlightsTest" --tests "*TopicAlertsTest" --tests "*KktcRemovedTest" --tests "*FeedSpeedTest" --tests "*OutletTest"
       - name: What the app would contain
         if: always()
         run: |

@@ -127,5 +127,8 @@ class PushTest {
         val s = phone.copy(topics = listOf("TOP", LATEST, ForYou.ID, MINE_TOPIC, "k:Galatasaray", "s:gaming", "SPORTS"), highlights = false)
         assertEquals(setOf("son-dakika_TURKIYE_NORMAL", "kategori_TURKIYE_s.gaming", "kategori_TURKIYE_SPORTS"), pushTopics(s, true, true))
         assertEquals(emptySet<String>(), pushTopics(s.copy(breaking = false), true, true))
+        // A removed category an older phone still has stored: no topic, and its story isn't shown.
+        assertEquals(setOf("son-dakika_TURKIYE_NORMAL"), pushTopics(s.copy(topics = listOf("TOP", KKTC_TOPIC)), true, true))
+        assertNull(game.copy(subject = KKTC_TOPIC).asTopic(gamer.copy(topics = listOf("TOP", KKTC_TOPIC)), two))
     }
 }

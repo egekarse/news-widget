@@ -26,7 +26,7 @@ enum class Region(
     AUSTRIA(R.string.region_austria, "de", "AT", "AT:de", "de"),
     BELGIUM(R.string.region_belgium, "nl", "BE", "BE:nl", "nl"),
     SWEDEN(R.string.region_sweden, "sv", "SE", "SE:sv", "sv"),
-    /** A country choice before the shared design; now the addable KKTC category ([KKTC_TOPIC]). */
+    /** A country choice before the shared design, kept only so old stored values still read. */
     KKTC(R.string.region_kktc, "tr", "TR", "TR:tr", "tr"),
 }
 
@@ -56,6 +56,7 @@ val COUNTRIES = Region.entries.filterNot { it == Region.WORLD }
 // shared with the server build (server/)
 const val WORLD_TOPIC = "WORLD"
 const val LATEST = "LATEST"
+/** The KKTC category, removed on Dec 28 (Ege: "gerek yok gibi"): a stored choice is dropped when read. */
 const val KKTC_TOPIC = "s:kktc"
 /** Kaynaklarım: the outlets the person added, in any language (davranis.md, 2). */
 const val MINE_TOPIC = "MINE"
@@ -86,7 +87,6 @@ val PRESET_TOPICS = listOf(
     Topic("s:startups", R.string.topic_startups, queries = mapOf("tr" to "Girişimler", "en" to "Startups")),
     Topic("s:energy", R.string.topic_energy, queries = mapOf("tr" to "Enerji", "en" to "Energy")),
     // Northern Cyprus has no Google edition: Turkish-language news about it, with its own papers (TRADE_FEEDS).
-    Topic(KKTC_TOPIC, R.string.region_kktc, queries = mapOf("tr" to "(KKTC OR Lefkoşa OR \"Kıbrıs Türk\")", "en" to "\"Northern Cyprus\"")),
     Topic("s:defense", R.string.topic_defense, queries = mapOf("tr" to "Savunma sanayii", "en" to "Defence industry")),
     Topic("s:logistics", R.string.topic_logistics, queries = mapOf("tr" to "Lojistik", "en" to "Logistics")),
     Topic("s:marketing", R.string.topic_marketing, queries = mapOf("tr" to "Pazarlama", "en" to "Marketing")),
@@ -155,7 +155,8 @@ fun topicsOf(s: String?): List<String>? =
     s?.split('\n')?.let { saved ->
         saved.map { when (it) { "s:space" -> "s:aviation"; "s:football" -> "SPORTS"; else -> it } }
             .filter { topicOf(it) != null }.distinct().takeIf { it.isNotEmpty() }
-            ?: if ("s:agriculture" in saved) listOf("TOP") else null
+            // A list that held only removed categories reads as nothing picked, not as the defaults.
+            ?: if ("s:agriculture" in saved || KKTC_TOPIC in saved) listOf("TOP") else null
     }
 
 // ---------- Widget settings ----------
