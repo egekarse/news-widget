@@ -16,13 +16,14 @@ class KktcRemovedTest {
     }
 
     @Test fun aStoredPickGoesQuietlyAndOthersStay() {
-        val prefs = mutablePreferencesOf(booleanPreferencesKey("onboarded") to true,
+        val prefs = mutablePreferencesOf(booleanPreferencesKey("onboarded") to true, booleanPreferencesKey("shared_design_v1") to true,
             stringPreferencesKey("topics") to "TOP\n$LATEST\n$KKTC_TOPIC\nSPORTS\nk:KKTC")
         assertEquals(listOf("TOP", LATEST, "SPORTS", "k:KKTC"), prefs.appSettings().topics)
     }
 
     @Test fun anOnlyPickReadsAsNothingPicked() {
-        val only = mutablePreferencesOf(booleanPreferencesKey("onboarded") to true, stringPreferencesKey("topics") to KKTC_TOPIC)
+        val only = mutablePreferencesOf(booleanPreferencesKey("onboarded") to true, booleanPreferencesKey("shared_design_v1") to true,
+            stringPreferencesKey("topics") to KKTC_TOPIC)
         assertTrue(only.appSettings().topics.none { it in welcomeIds })
         assertTrue(TopicAlerts.chosen(only.appSettings().topics).isEmpty())
     }
