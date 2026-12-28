@@ -122,6 +122,8 @@ data class AppSettings(
     val highlightTimes: List<Long> = emptyList(),
     /** Notifications of chosen categories, "time|category", to keep to their daily limits ([TopicAlerts]). */
     val topicAlerts: List<String> = emptyList(),
+    /** What the last single-story notifications said, "time|headline", so the digest doesn't repeat it right away. */
+    val sentStories: List<String> = emptyList(),
     /** When the app was last left; stories newer than this get a "new" dot. */
     val lastSeen: Long = 0L,
     /** When the app last asked to turn off battery saving for it; asks again after 3 days. */
@@ -213,6 +215,7 @@ private object AK {
     val alertTimes = stringPreferencesKey("alert_times")
     val highlightTimes = stringPreferencesKey("highlight_times")
     val topicAlerts = stringPreferencesKey("topic_alerts")
+    val sentStories = stringPreferencesKey("sent_stories")
     val askedNotif = booleanPreferencesKey("asked_notif")
     val digest = booleanPreferencesKey("digest")
     val highlights = booleanPreferencesKey("highlights")
@@ -312,6 +315,7 @@ fun Preferences.appSettings(): AppSettings {
         alertTimes = lines(this[AK.alertTimes]).mapNotNull { it.toLongOrNull() },
         highlightTimes = lines(this[AK.highlightTimes]).mapNotNull { it.toLongOrNull() },
         topicAlerts = lines(this[AK.topicAlerts]),
+        sentStories = lines(this[AK.sentStories]),
         askedNotif = this[AK.askedNotif] ?: false,
         digest = this[AK.digest] ?: d.digest,
         highlights = this[AK.highlights] ?: d.highlights,
@@ -366,6 +370,7 @@ private fun MutablePreferences.putApp(s: AppSettings) {
     this[AK.alertTimes] = s.alertTimes.takeLast(30).joinToString("\n")
     this[AK.highlightTimes] = s.highlightTimes.takeLast(10).joinToString("\n")
     this[AK.topicAlerts] = s.topicAlerts.takeLast(10).joinToString("\n")
+    this[AK.sentStories] = s.sentStories.takeLast(12).joinToString("\n")
     this[AK.askedNotif] = s.askedNotif
     this[AK.digest] = s.digest
     this[AK.highlights] = s.highlights

@@ -120,7 +120,7 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         if (!Decisions.current(ctx)) return Result.success()
         val s = ctx.appStore.data.first().appSettings()
         if (!s.onboarded || !s.highlights || !channelAllowed(ctx, Highlights.CHANNEL) ||
-            !(Highlights.due(s.highlightTimes, alerts = s.alertTimes) || Highlights.bigDue(s.highlightTimes, others = s.alertTimes + s.lastDigestAt))) return Result.success()
+            !(Highlights.due(s.highlightTimes, alerts = s.alertTimes + s.lastDigestAt) || Highlights.bigDue(s.highlightTimes, others = s.alertTimes + s.lastDigestAt))) return Result.success()
         return try {
             // The news language's first edition (davranis.md, 1): English top stories for English readers.
             val region = s.home
@@ -130,7 +130,7 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
             Breaking.checking.withLock {
                 val latest = ctx.appStore.data.first().appSettings()
                 if (!latest.onboarded || !latest.highlights) return@withLock
-                val ordinary = Highlights.due(latest.highlightTimes, alerts = latest.alertTimes)
+                val ordinary = Highlights.due(latest.highlightTimes, alerts = latest.alertTimes + latest.lastDigestAt)
                 if (!ordinary && !Highlights.bigDue(latest.highlightTimes, others = latest.alertTimes + latest.lastDigestAt)) return@withLock
                 Interests.enabled = latest.personalize
                 if (latest.personalize) Interests.load(ctx)
@@ -139,9 +139,10 @@ class HighlightWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
                     ?: return@withLock
                 val now = System.currentTimeMillis()
                 val keys = entry.related.flatMap(Breaking::alertKeys) + Breaking.norm(entry.line)
-                // Shared with the digest's history: breaking alerts and Günün Özeti skip it from now on.
+                // Breaking alerts and later Öne çıkan ones skip it; Günün Özeti may still carry the day's big story
+                // (Ege, Dec 24). Kept in the digest's own history before, it left the digest with what was left over.
                 ctx.editApp {
-                    it.copy(digestSeen = it.digestSeen + keys.distinct(),
+                    it.copy(notified = it.notified + keys.distinct(), sentStories = it.sentStories + "$now|${Breaking.norm(entry.line)}",
                         highlightTimes = (it.highlightTimes + now).filter { t -> now - t < 2 * 86_400_000L })
                 }
                 Highlights.post(ctx, entry, feedback = latest.personalize)

@@ -71,6 +71,11 @@ fun main(args: Array<String>) {
                 }
             }
         }
+        "buyuk" -> { // A day's biggest stories by outlets, between two hours.
+            val d = day(2); val from = d.start() + args[3].toInt() * SAAT; val to = d.start() + args[4].toInt() * SAAT
+            for (e in Kontrol.events(load(d), from, to).sortedByDescending { it.outlets }.take(args.getOrNull(5)?.toInt() ?: 15))
+                println("${e.outlets}\t${hhmm(e.first)}\t${e.title}")
+        }
         "olay" -> { // For reading, and for a unit test's headlines.
             val d = day(2); val store = load(d); val end = minOf(now, d.plusDays(1).start() - 1)
             val view = View(store); val phone = Phone(view, d.start() - 24 * SAAT).run(end); val why = Why(view, phone)
