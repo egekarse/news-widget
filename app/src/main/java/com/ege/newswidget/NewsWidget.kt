@@ -145,6 +145,8 @@ private fun WidgetContent(appWidgetId: Int) {
             // settings on the right (Ege, Dec 28: "ayarlar butonu da geri gelsin"). On a narrow widget the time gives
             // way and the wordmark moves to the left, so the two buttons keep their full touch areas.
             val narrow = androidx.glance.LocalSize.current.width < 230.dp
+            // Under 280 dp the two buttons sit closer (Ege, Dec 28): narrower touch areas side by side, still 40 tall.
+            val close = androidx.glance.LocalSize.current.width < 280.dp
             Row(GlanceModifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
                 val refreshing = prefs[Keys.refreshing]?.let { System.currentTimeMillis() - it in 0..120_000L } == true
                 val status = when {
@@ -170,8 +172,9 @@ private fun WidgetContent(appWidgetId: Int) {
                     horizontalAlignment = Alignment.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>())
-                    IconButton(R.drawable.ic_settings, context.getString(R.string.widget_settings), p.sub, actionStartActivity(settingsIntent))
+                    val w = if (close) 32.dp else 40.dp
+                    IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>(), w)
+                    IconButton(R.drawable.ic_settings, context.getString(R.string.widget_settings), p.sub, actionStartActivity(settingsIntent), w)
                 }
             }
         }
@@ -337,12 +340,12 @@ private fun ArticleItem(line: Item, s: WidgetSettings, p: Palette, sz: (Float) -
 }
 
 @Composable
-private fun IconButton(res: Int, label: String, tint: ColorProvider, action: Action) {
+private fun IconButton(res: Int, label: String, tint: ColorProvider, action: Action, width: Dp = 40.dp) {
     Image(
         provider = ImageProvider(res),
         contentDescription = label,
         colorFilter = ColorFilter.tint(tint),
-        modifier = GlanceModifier.size(40.dp).padding(10.dp).cornerRadius(20.dp).clickable(action),
+        modifier = GlanceModifier.size(width, 40.dp).padding(horizontal = (width - 20.dp) / 2, vertical = 10.dp).cornerRadius(20.dp).clickable(action),
     )
 }
 

@@ -90,7 +90,10 @@ screens() { # suffix
 }
 adb shell wm size 1080x2361; adb shell wm density 480
 nav gestural
-if git log -1 --pretty=%B | grep -q '\[wsize\]'; then   # the widget's top row with settings back: sizes, text 1,3, light and dark, settings opens (Ege, Dec 28)
+if git log -1 --pretty=%B | grep -q '\[wnarrow\]'; then   # the narrow widget's two buttons closer together (Ege, Dec 28)
+  NARROW_ONLY=1
+fi
+if git log -1 --pretty=%B | grep -q '\[wsize\]\|\[wnarrow\]'; then   # the widget's top row with settings back: sizes, text 1,3, light and dark, settings opens (Ege, Dec 28)
   wbounds() {   # prints x1 y1 x2 y2 of the widget on the home screen
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml > ui.xml
     python3 - <<'PY'
@@ -119,6 +122,14 @@ PY
     timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 8
     tap_text "add to home screen|ana ekrana ekle|add|ekle"; sleep 4
     adb shell input keyevent 3; sleep 40; shot "ws-varsayilan-$m"
+    if [ -n "$NARROW_ONLY" ]; then
+      resize "kucuk-$m" -560 -300
+      if [ $m = acik ]; then
+        adb shell settings put system font_scale 1.3; sleep 5; timeout 60 adb shell am start -W -n $PKG/.MainActivity --es widget_option "text_size=NORMAL" >/dev/null; sleep 5
+        adb shell input keyevent 3; sleep 30; shot ws-kucuk-buyukyazi; adb shell settings put system font_scale 1.0; sleep 4
+      fi
+      continue
+    fi
     if [ $m = acik ]; then
       resize kucuk -560 -300
       resize buyuk 560 700
