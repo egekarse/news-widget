@@ -354,7 +354,6 @@
 "reader_listen" = "Listen";
 "reading_default" = "Text only in Gözet reader";
 "refresh" = "Refresh";
-"region_kktc" = "Northern Cyprus";
 "remove_time" = "Remove %@";
 "reset_sent" = "We sent a link to %@ to set a new password.";
 "resume" = "Resume";

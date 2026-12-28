@@ -354,7 +354,6 @@
 "reader_listen" = "Dinle";
 "reading_default" = "Okuyucuda yalnızca metin göster";
 "refresh" = "Yenile";
-"region_kktc" = "KKTC";
 "remove_time" = "%@ saatini kaldır";
 "reset_sent" = "Yeni şifre belirlemen için %@ adresine bir bağlantı gönderdik.";
 "resume" = "Devam";

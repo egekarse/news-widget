@@ -78,7 +78,7 @@ Ege'nin 23 Aralık'ta seçtiği Play metninden uyarlandı. iPhone sürümünde o
 
 - **Name (30):** Gözet: Haber ve Gündem Özeti
 - **Subtitle (30):** Son dakika ve haber widget'ı
-- **Keywords (100):** gazete,manşet,haberler,arama,dünya,ekonomi,siyaset,teknoloji,spor,bilim,sağlık,magazin,bildirim,kktc
+- **Keywords (100):** gazete,manşet,haberler,arama,dünya,ekonomi,siyaset,teknoloji,spor,bilim,sağlık,magazin,bildirim
 - **Promotional text (170):** Son dakika haber bildirimleri, gündem, kelime takibi ve haber widget'ı. Günün öne çıkan haberleri 200'den fazla kaynaktan tek uygulamada.
 - **Support URL:** https://gozet.web.app
 - **Ekran görüntüleri (6,9 inç, 1320 × 2868):** /mnt/project-files/gozet/app-store/ içinde on görüntü (`[store]` ile çekilir): gündem, widget, okuyucu, yapay zekâ özeti, menü, Bana Özel, arama, dinleme, kayıtlar, siyah tema. Haberler, kaynak adları ve çizimler uydurmadır, gerçek yayıncı veya kişi yoktur.
@@ -95,7 +95,7 @@ Gündemi takip etmek için on ayrı siteyi gezmene gerek yok. Gözet, son dakika
 İstemediğin bildirimi kapatır, geceleri hepsini sessize alırsın.
 
 GÜNDEM, KALABALIK OLMADAN
-Gündem sekmesinde o gün öne çıkan haberler var. En üstte, son saatlerde en çok kaynağın yazdığı haber durur. Dünya haberlerini ve KKTC gündemini de takip edebilirsin.
+Gündem sekmesinde o gün öne çıkan haberler var. En üstte, son saatlerde en çok kaynağın yazdığı haber durur. Dünya haberlerini de takip edebilirsin.
 
 HABERLER ANA EKRANINDA
 Telefonunun kilidini açtığında manşetler karşında olsun. Haber widget'ının boyutunu ve bölümünü sen seçersin.

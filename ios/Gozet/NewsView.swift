@@ -304,7 +304,7 @@ struct FeedView: View {
                 EmptyNote(icon: "eyeoff", title: "feed.hidden", detail: "feed.hidden.detail")
             }
         case .stories(let stories):
-            StoryList(stories: model.arranged(topic, stories), hero: true, choosesTitles: ![Topic.forYou, Topic.kktc, Topic.mine].contains(topic) && model.settings.language != .en)
+            StoryList(stories: model.arranged(topic, stories), hero: true, choosesTitles: ![Topic.forYou, Topic.mine].contains(topic) && model.settings.language != .en)
             if topic == Topic.mine {
                 OlderStories(outlets: model.settings.customOutlets.map(\.name), shown: stories, filter: StoryFilter(model.settings))
             }

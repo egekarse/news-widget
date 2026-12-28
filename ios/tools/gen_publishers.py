@@ -21,6 +21,10 @@ REGION = re.compile(r'^\s*Region\.([A-Z]+) to listOf\(')
 TRADE = re.compile(r'^\s*"([^"]+)" to listOf\(')
 
 
+# Ege took the KKTC section out on Dec 28, with the outlets only it read.
+GONE = "s:kktc"
+
+
 def swift_str(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -52,19 +56,18 @@ def parse(text: str):
 def shared(trade):
     """Adds the shared list's Turkish outlets to the sections and gives the English ones and the feeds' page parameters."""
     data = json.loads(SHARED.read_text(encoding="utf-8"))
-    ids = {"s:kktc": "KKTC"}
     english = {"TOP": [(p["name"], p["url"]) for p in data["gundem"]["en"]]}
     pages = {}
+    data["categories"].pop(GONE, None)
     for topic, lists in data["categories"].items():
         have = {u for _, u in trade.get(topic, [])}
-        if topic != "s:kktc":
-            keep = {p["url"] for p in lists["tr"]}
-            for gone in [p for p in trade.get(topic, []) if p[1] not in keep]:
-                print(f"{topic}: {gone[0]} is no longer in the shared list", file=sys.stderr)
-                trade[topic].remove(gone)
-            trade.setdefault(topic, []).extend((p["name"], p["url"]) for p in lists["tr"] if p["url"] not in have)
+        keep = {p["url"] for p in lists["tr"]}
+        for gone in [p for p in trade.get(topic, []) if p[1] not in keep]:
+            print(f"{topic}: {gone[0]} is no longer in the shared list", file=sys.stderr)
+            trade[topic].remove(gone)
+        trade.setdefault(topic, []).extend((p["name"], p["url"]) for p in lists["tr"] if p["url"] not in have)
         if lists["en"]:
-            english[ids.get(topic, topic)] = [(p["name"], p["url"]) for p in lists["en"]]
+            english[topic] = [(p["name"], p["url"]) for p in lists["en"]]
     for lists in [data["gundem"], *data["categories"].values()]:
         for p in lists["tr"] + lists["en"]:
             if "older" in p:
@@ -112,6 +115,7 @@ def render(regions, trade, english, pages, filters) -> str:
 
 def main():
     regions, trade = parse(SRC.read_text(encoding="utf-8"))
+    regions.pop("KKTC", None)
     if not regions or not trade:
         sys.exit("Could not read Publishers.kt")
     english, pages, filters = shared(trade)

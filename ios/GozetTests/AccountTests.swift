@@ -12,7 +12,7 @@ final class AccountTests: XCTestCase {
 
     func testAndroidsSettingsComeToThisPhone() {
         let s = AccountFormat.apply(android, to: fresh())
-        XCTAssertEqual(s.settings.topics, ["SPORTS", Topic.kktc])
+        XCTAssertEqual(s.settings.topics, ["SPORTS"])
         XCTAssertEqual(s.settings.theme, .system)
         XCTAssertEqual(s.settings.openMode, .browser)
         XCTAssertEqual(s.settings.density, 2)
@@ -33,19 +33,21 @@ final class AccountTests: XCTestCase {
     func testWhatThisPhoneDoesntKnowStaysInTheAccount() {
         var s = AccountFormat.apply(android, to: fresh())
         let same = AccountFormat.settings(s, held: android)
-        for key in ["voice", "digest_times", "sensitivity", "alerts_per_hour", "regions", "topics", "theme", "open_mode", "saved", "custom_outlets"] {
+        for key in ["voice", "digest_times", "sensitivity", "alerts_per_hour", "regions", "theme", "open_mode", "saved", "custom_outlets"] {
             XCTAssertEqual(value(same, key), value(android, key), key)
         }
-        s.settings.topics = [Topic.kktc, "s:culture"]
+        // KKTC, which is gone, isn't written again; a section this phone doesn't know yet stays.
+        XCTAssertEqual(value(same, "topics"), "TOP\nLATEST\nSPORTS\ns:yarin")
+        s.settings.topics = ["s:culture"]
         s.settings.theme = .black
         s.saved = []
         let changed = AccountFormat.settings(s, held: same)
-        XCTAssertEqual(value(changed, "topics"), "TOP\nLATEST\ns:kktc\ns:culture\ns:yarin")
+        XCTAssertEqual(value(changed, "topics"), "TOP\nLATEST\ns:culture\ns:yarin")
         XCTAssertEqual(value(changed, "theme"), "BLACK")
         XCTAssertEqual(value(changed, "saved"), "")
         XCTAssertEqual(value(changed, "voice"), "EMA")
         XCTAssertEqual(value(changed, "open_mode"), "BROWSER")
-        XCTAssertEqual(AccountFormat.apply(changed, to: fresh()).settings.topics, [Topic.kktc, "s:culture"])
+        XCTAssertEqual(AccountFormat.apply(changed, to: fresh()).settings.topics, ["s:culture"])
         // A first account from the iPhone has the two fixed sections too, or Android would lose them.
         XCTAssertTrue(value(AccountFormat.settings(fresh(), held: nil), "topics")!.hasPrefix("TOP\nLATEST\nWORLD"))
         XCTAssertEqual(AccountFormat.apply("bozuk", to: s), s)
@@ -99,7 +101,7 @@ final class AccountTests: XCTestCase {
         await store.fail(false)
         phone.state.settings.topics = ["HEALTH"]
         try await phone.sync.sync("u")
-        XCTAssertEqual(phone.state.settings.topics, ["SPORTS", Topic.kktc])
+        XCTAssertEqual(phone.state.settings.topics, ["SPORTS"])
         var writes = await store.writes
         XCTAssertEqual(writes, 0)
         phone.state.settings.theme = .dark

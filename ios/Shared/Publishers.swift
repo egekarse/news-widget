@@ -151,16 +151,6 @@ let PUBLISHERS: [Region: [Publisher]] = [
         Publisher(name: "Expressen", url: "https://feeds.expressen.se/nyheter/"),
         Publisher(name: "The Local Sweden", url: "https://www.thelocal.se/feeds/rss.php"),
     ],
-    .kktc: [
-        Publisher(name: "Yenidüzen", url: "https://www.yeniduzen.com/rss"),
-        Publisher(name: "Havadis", url: "https://www.havadiskibris.com/rss"),
-        Publisher(name: "Kıbrıs Genç TV", url: "https://www.kibrisgenctv.com/rss"),
-        Publisher(name: "Gündem Kıbrıs", url: "https://www.gundemkibris.com/rss"),
-        Publisher(name: "Diyalog", url: "https://www.diyaloggazetesi.com/rss"),
-        Publisher(name: "Kıbrıs Gazetesi", url: "https://www.kibrisgazetesi.com/rss"),
-        Publisher(name: "Kıbrıs Time", url: "https://www.kibristime.com/rss"),
-        Publisher(name: "Yeni Bakış", url: "https://www.yenibakisgazetesi.com/rss"),
-    ],
 ]
 
 let TRADE_FEEDS: [String: [Publisher]] = [
@@ -716,8 +706,6 @@ let OLDER_PAGES: [String: String] = [
     "https://www.diken.com.tr/feed/": "paged",
     "https://www.ft.com/world?format=rss": "page",
     "https://time.com/feed/": "page",
-    "https://www.kibrisgazetesi.com/rss": "paged",
-    "https://www.yenibakisgazetesi.com/rss": "paged",
     "https://log.com.tr/feed/": "paged",
     "https://hwp.com.tr/feed": "paged",
     "https://digitalage.com.tr/feed/": "paged",

@@ -114,7 +114,7 @@ struct AppSettings: Codable, Equatable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func v<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
-        topics = v(.topics, Self.usualTopics)
+        topics = v(.topics, Self.usualTopics).filter { !Topic.gone.contains($0) }
         internationalWorld = v(.internationalWorld, internationalWorld); language = v(.language, language)
         textScale = v(.textScale, textScale); openMode = v(.openMode, openMode); adBlock = v(.adBlock, adBlock)
         density = v(.density, density) == 2 ? 2 : 1; showImages = v(.showImages, showImages)
@@ -134,6 +134,7 @@ struct AppSettings: Codable, Equatable {
         acceptedAt = try? c.decodeIfPresent(Date.self, forKey: .acceptedAt)
         onboarded = v(.onboarded, onboarded)
         widgetTopic = v(.widgetTopic, widgetTopic)
+        if Topic.gone.contains(widgetTopic) { widgetTopic = Topic.top }
     }
 
     /// Topics used to filter sports and showbiz everywhere.

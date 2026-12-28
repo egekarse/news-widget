@@ -62,8 +62,6 @@ struct Provider: TimelineProvider {
         let list: [Story]
         if s.widgetSection == Topic.top {
             list = try await Feeds.gundem(s.home)
-        } else if s.widgetSection == Topic.kktc {
-            list = try await Feeds.gundem(.kktc)
         } else if s.widgetSection == Topic.mine {
             list = try await Feeds.mine().map { Story(items: [$0]) }
         } else if let t = Topic.of(s.widgetSection) {

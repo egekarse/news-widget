@@ -153,7 +153,7 @@ final class HalitTests: XCTestCase {
         XCTAssertEqual(Feeds.general(.tr), Feeds.outlets(.turkiye))
         XCTAssertFalse(Feeds.general(.en).contains { $0.name == "Sözcü" })
         XCTAssertGreaterThanOrEqual(Feeds.english(Topic.top).count, 10)
-        for t in Topic.choosable where t.id != Topic.kktc { XCTAssertTrue(Feeds.googleURL(.usa, t).contains("hl=en-US"), t.id) }
+        for t in Topic.choosable { XCTAssertTrue(Feeds.googleURL(.usa, t).contains("hl=en-US"), t.id) }
         // The Turkish edition asks what it always asked.
         XCTAssertEqual(ContentLanguage.tr.edition, .turkiye)
     }

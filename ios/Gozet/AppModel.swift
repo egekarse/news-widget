@@ -360,8 +360,6 @@ final class AppModel: ObservableObject {
         switch topic {
         case Topic.top:
             return try await Feeds.gundem(settings.language)
-        case Topic.kktc where settings.language == .tr:
-            return try await Feeds.gundem(.kktc)
         case Topic.latest:
             return try await Feeds.latest(settings.language).prefix(120).map { Story(items: [$0]) }
         case Topic.mine:

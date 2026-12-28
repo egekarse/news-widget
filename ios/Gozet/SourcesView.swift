@@ -86,9 +86,7 @@ enum OutletLists {
     }
 
     static func outlets(_ t: Topic, _ s: AppSettings) -> [Publisher] {
-        // KKTC's outlets stand here only for its readers.
-        if t.id == Topic.kktc { return s.topics.contains(t.id) ? unique(PUBLISHERS[.kktc] ?? []) : [] }
-        return unique(Feeds.specialists(t.id, s.language) + (t.id == Topic.world && s.internationalWorld && s.language != .en ? PUBLISHERS[.world] ?? [] : []))
+        unique(Feeds.specialists(t.id, s.language) + (t.id == Topic.world && s.internationalWorld && s.language != .en ? PUBLISHERS[.world] ?? [] : []))
     }
 
     /// Hidden ones that stand in no list, such as those of a news language no longer chosen.

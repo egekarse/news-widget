@@ -4,7 +4,9 @@ import Foundation
 enum Region: String, CaseIterable, Codable, Hashable, Identifiable {
     case world = "WORLD", turkiye = "TURKIYE", spain = "SPAIN", uk = "UK", usa = "USA", germany = "GERMANY",
          france = "FRANCE", italy = "ITALY", netherlands = "NETHERLANDS", austria = "AUSTRIA", belgium = "BELGIUM",
-         sweden = "SWEDEN", kktc = "KKTC"
+         sweden = "SWEDEN",
+         /// No outlets of its own since Dec 28; an outlet a reader added there still carries it.
+         kktc = "KKTC"
 
     var id: String { rawValue }
 
@@ -35,7 +37,6 @@ struct Topic: Hashable, Identifiable {
     var label: String {
         if let keyword { return keyword }
         if id == Topic.mine { return NSLocalizedString("sources.mine", comment: "") }
-        if id == Topic.kktc { return NSLocalizedString("region_kktc", comment: "") }
         let key = "topic_" + id.replacingOccurrences(of: "s:", with: "").lowercased()
         return NSLocalizedString(key, comment: "")
     }
@@ -48,8 +49,8 @@ struct Topic: Hashable, Identifiable {
     static let world = "WORLD"
     /// Kaynaklarım: only the outlets the reader added. There while there is one.
     static let mine = "MINE"
-    /// The news of KKTC's own outlets, as a section.
-    static let kktc = "KKTC"
+    /// Sections earlier versions had, here and in the account's list. A reader who chose one loses it on the update.
+    static let gone: Set<String> = ["KKTC", "s:kktc"]
 
     private static func q(_ en: String, _ tr: String, _ es: String, _ de: String, _ fr: String, _ it: String) -> [String: String] {
         ["en": en, "tr": tr, "es": es, "de": de, "fr": fr, "it": it]
@@ -83,7 +84,6 @@ struct Topic: Hashable, Identifiable {
         Topic(id: "s:logistics", queries: ["tr": "Lojistik", "en": "Logistics"]),
         Topic(id: "s:marketing", queries: ["tr": "Pazarlama", "en": "Marketing"]),
         Topic(id: "s:culture", queries: q("culture", "kültür sanat", "cultura", "Kultur", "culture", "cultura")),
-        Topic(id: kktc, queries: ["en": "\"Northern Cyprus\" OR TRNC"]),
     ]
 
     /// Sections a reader can turn on and off (the fixed screens are always there).

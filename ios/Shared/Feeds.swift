@@ -54,9 +54,6 @@ enum Feeds {
         if let section = t.section {
             return "https://news.google.com/rss/headlines/section/topic/\(section)?\(loc(r))"
         }
-        if r == .kktc && t.id == Topic.top {
-            return "https://news.google.com/rss/search?q=" + enc("(KKTC OR Lefkoşa OR \"Kıbrıs Türk\") when:1d") + "&" + loc(r)
-        }
         if r == .world { return "https://news.google.com/rss/headlines/section/topic/WORLD?\(loc(r))" }
         return "https://news.google.com/rss?\(loc(r))"
     }
@@ -117,7 +114,6 @@ enum Feeds {
     static func fetchTopic(_ r: Region, _ t: Topic, international: Bool = false) async throws -> [Article] {
         if t.id == Topic.world { return try await world((TRADE_FEEDS[Topic.world] ?? []) + (international ? outlets(.world) : [])) }
         if t.id == Topic.latest { return try await fetchLatest(r) }
-        if t.id == Topic.kktc { return try await gundem(.kktc).flatMap(\.items) }
         if r == .turkiye, TRADE_FEEDS[t.id] != nil { return try await sector(r, t) }
         return try await rss(googleURL(r, t), google: true)
     }

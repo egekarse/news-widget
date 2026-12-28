@@ -105,7 +105,8 @@ enum AccountFormat {
             if let old {
                 var there = state
                 f.set(&there, old)
-                if f.get(there, old) == f.get(state, old) { continue }
+                let stale = f.key == "topics" && !Topic.gone.isDisjoint(with: lines(old))
+                if !stale, f.get(there, old) == f.get(state, old) { continue }
             }
             all[f.key] = ["t": f.type, "v": f.get(state, old ?? "")]
         }
@@ -118,13 +119,13 @@ enum AccountFormat {
         SHA256.hash(data: Data((settings + "|" + interests).utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Android's list holds Gündem and Son haberler too, and writes KKTC another way.
+    /// Android's list holds Gündem and Son haberler too. A section that is gone (KKTC) is neither read nor written again, so a
+    /// phone with an older version can't bring it back.
     private enum Topics {
         private static let own: Set<String> = [Topic.top, Topic.latest]
-        private static let there = "s:kktc"
 
         private static func here(_ id: String) -> String {
-            switch id { case there: Topic.kktc; case "s:space": "s:aviation"; case "s:football": "SPORTS"; default: id }
+            switch id { case "s:space": "s:aviation"; case "s:football": "SPORTS"; default: id }
         }
 
         static func read(_ v: String) -> [String] {
@@ -135,8 +136,8 @@ enum AccountFormat {
         static func write(_ topics: [String], _ held: String) -> String {
             let old = lines(held)
             let first = old.isEmpty ? [Topic.top, Topic.latest] : old.filter(own.contains)
-            let unknown = old.filter { !own.contains($0) && Topic.of(here($0)) == nil }
-            return (first + topics.map { $0 == Topic.kktc ? there : $0 } + unknown).joined(separator: "\n")
+            let unknown = old.filter { !own.contains($0) && !Topic.gone.contains($0) && Topic.of(here($0)) == nil }
+            return (first + topics + unknown).joined(separator: "\n")
         }
     }
 

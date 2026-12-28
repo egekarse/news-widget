@@ -309,7 +309,7 @@ def android(lang_dir: str) -> dict:
     out = {}
     for s in ET.parse(RES / lang_dir / "strings.xml").getroot().iter("string"):
         name = s.get("name", "")
-        if (re.match(r"^(region_kktc|topic_[a-z]+)$", name) or name in ACCOUNT | NOTIFICATIONS | AUDIO | FEATURES) and s.text:
+        if (re.match(r"^topic_[a-z]+$", name) or name in ACCOUNT | NOTIFICATIONS | AUDIO | FEATURES) and s.text:
             # Two values keep their places, as Android writes them.
             text = s.text.replace("\\'", "'")
             out[name] = re.sub(r"%(\d)\$([sd])", lambda m: ("%" + m[1] + "$" if "%2$" in text else "%") + ("@" if m[2] == "s" else "d"), text).replace("%s", "%@")

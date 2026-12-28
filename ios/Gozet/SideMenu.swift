@@ -19,7 +19,6 @@ private enum MenuLook {
         case Topic.top: "feed"
         case Topic.mine: "cat_mine"
         case Topic.world: "globe"
-        case Topic.kktc: "cat_kktc"
         default:
             if id.hasPrefix("k:") { "cat_keyword" }
             else if let own = Topic.presets.first(where: { $0.id == id }) { "cat_" + own.id.replacingOccurrences(of: "s:", with: "").lowercased() }

@@ -1,6 +1,6 @@
 import XCTest
 
-/// What came with the design shared with Android: the story at the top, Bana Özel's learning, notifications, KKTC, and the
+/// What came with the design shared with Android: the story at the top, Bana Özel's learning, notifications, and the
 /// rules ported from DigestChoiceTest and StoryLikesTest.
 final class OrtakTests: XCTestCase {
     private let now = nowMillis()
@@ -170,10 +170,32 @@ final class OrtakTests: XCTestCase {
         XCTAssertEqual(list.map { $0.lines[0].line }, ["son"])
     }
 
-    func testKKTCIsASection() {
-        XCTAssertTrue(Topic.choosable.contains { $0.id == Topic.kktc })
-        XCTAssertFalse(AppSettings.usualTopics.contains(Topic.kktc))
-        XCTAssertFalse(Feeds.outlets(.kktc).isEmpty)
+    /// Ege, Dec 28: the KKTC section is gone. Who had it loses it quietly; words and the reader's own outlets stay.
+    func testKKTCIsGone() throws {
+        for id in ["KKTC", "s:kktc"] {
+            XCTAssertNil(Topic.of(id))
+            XCTAssertFalse(Topic.choosable.contains { $0.id == id })
+            XCTAssertTrue(TopicAlerts.chosen([id]).isEmpty)
+        }
+        XCTAssertTrue((PUBLISHERS[.kktc] ?? []).isEmpty)
+        XCTAssertFalse(Feeds.everyOutlet().contains { ["Yenidüzen", "Kıbrıs Gazetesi", "Yeni Bakış"].contains($0.name) })
+
+        func read(_ json: String) throws -> AppSettings { try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8)) }
+        let old = try read(#"{"onboarded":true,"topics":["SPORTS","KKTC","s:gaming"],"widgetTopic":"KKTC","followed":["KKTC"],"customOutlets":[{"region":"KKTC","name":"Örnek","url":"https://ornek.example/rss"}]}"#)
+        XCTAssertEqual(old.topics, ["SPORTS", "s:gaming"])
+        XCTAssertEqual(old.widgetSection, Topic.top)
+        XCTAssertEqual(old.followed, ["KKTC"])
+        XCTAssertEqual(old.customOutlets.map(\.name), ["Örnek"])
+        XCTAssertNotNil(Topic.of("k:KKTC"))
+        // Their only section: none is picked, and the seven usual ones don't come in its place.
+        XCTAssertEqual(try read(#"{"onboarded":true,"topics":["KKTC"]}"#).topics, [])
+
+        // An older phone's list in the account doesn't bring it back.
+        var phone = SyncedState(settings: old, saved: [], interests: "{}")
+        phone = AccountFormat.apply(#"{"topics":{"t":"s","v":"TOP\nLATEST\ns:kktc"}}"#, to: phone)
+        XCTAssertEqual(phone.settings.topics, [])
+        phone = AccountFormat.apply(#"{"topics":{"t":"s","v":"TOP\nLATEST\nKKTC\nHEALTH"}}"#, to: phone)
+        XCTAssertEqual(phone.settings.topics, ["HEALTH"])
     }
 
     func testShortTimes() {
