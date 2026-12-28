@@ -25,7 +25,6 @@ def blocks(start, end=None):
 regions = blocks("val PUBLISHERS", "val TRADE_FEEDS")
 trade = blocks("val TRADE_FEEDS", "val ENGLISH_FEEDS")
 english = blocks("val ENGLISH_FEEDS")
-trade["s:kktc"] = regions["Region.KKTC"]
 categories = {}
 for key in list(trade) + [k for k in english if k not in trade and k != "gundem"]:
     en = regions["Region.WORLD"] if key == "WORLD" else english.get(key, [])

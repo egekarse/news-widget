@@ -28,10 +28,9 @@ internal object SharedDesign {
         wm.cancelUniqueWork("daily_text")
         val prefs = context.appStore.data.first()
         if (prefs[done] == true) return
-        // Countries are gone: someone who read Northern Cyprus keeps it as the KKTC category.
-        val hadKktc = prefs[stringPreferencesKey("regions")].orEmpty().split(',').any { it == Region.KKTC.name }
-        // Writing the settings once also keeps a World country choice as the World category for good.
-        context.editApp { if (!hadKktc || KKTC_TOPIC in it.topics) it else it.copy(topics = it.topics + KKTC_TOPIC) }
+        // Writing the settings once keeps a World country choice as the World category for good. A Northern Cyprus
+        // choice no longer becomes a category: the KKTC category was removed (Ege, Dec 28).
+        context.editApp { it }
         context.appStore.edit {
             it.remove(stringPreferencesKey("downloaded_daily"))
             it[done] = true

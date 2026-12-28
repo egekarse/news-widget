@@ -61,7 +61,7 @@ a = json.load(open('shots/after.json')); fails = []
 def check(name, ok): print(('OK   ' if ok else 'FAIL ') + name); ok or fails.append(name)
 check('saved story kept', 'kayit-1' in a.get('saved', ''))
 check('old countries stay stored', a.get('regions') == 'TURKIYE,KKTC,SPAIN')
-check('KKTC became a category', 's:kktc' in a.get('topics', '').split('\n'))
+check('KKTC is no category any more', 's:kktc' not in a.get('topics', '').split('\n'))
 check('old line spacing stays stored', a.get('reader_spacing') == 'WIDE')
 check('old daily download stays stored', a.get('offline_auto') is True)
 check('daily list emptied', 'downloaded_daily' not in a)
