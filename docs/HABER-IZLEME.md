@@ -6,7 +6,7 @@ Durum: 27 Aralık 2026'da Ege'nin onayıyla ana dala alındı, zamanlama açık.
 
 ## Nasıl çalışır
 
-1. `.github/workflows/haber-izleme.yml` 06.07–23.37 arasında yarım saatte bir, gece iki kez çalışır.
+1. `.github/workflows/haber-izleme.yml` kesintisiz çalışır: bir tur yaklaşık 5,5 saat açık kalır, her saatin 07 ve 37. dakikalarında (01.00–06.00 arası saatte bir) toplar, biterken sıradakini başlatır (`zincir.sh`). GitHub'ın zamanlaması yalnızca yedektir: son kayıt 80 dakikadan eskiyse zinciri yeniden başlatır, değilse hemen çıkar. Aynı anda tek zincir çalışır; art arda üç başarısız toplama zinciri durdurur.
 2. **Toplama** (`Kayit.kt`): Google'ın Türkiye başlıklarını ve 27 yayını uygulamanın kendi koduyla okur (`Feeds.fetchTopic`, `Feeds.publisher`).
 3. **Telefon** (`Telefon.kt`): varsayılan ayarlı bir telefonun gününü 15 dakikalık adımlarla baştan yaşatır. Son dakika, Öne çıkan ve Günün Özeti kararlarını uygulamanın kendi fonksiyonları verir; gönderilmişler, saatlik sınır, iki saat arası, günlük hak ve gece sessizliği dahildir.
 4. **Denetim** (`Kontrol.kt`): kelime listesi, uygulamanın grupları ve eşikleri olmadan ikinci bir göz. Başlıkları o günün seyrek kelimelerine göre gruplar; kaç yayının ne kadar hızlı verdiğine, Google'daki sırasına ve son dakika etiketine bakar.
@@ -53,19 +53,19 @@ Deneme (27 Aralık): günlük Öne çıkan hakkı dörde çıkarılınca Antalya
 
 ## Ana dala alma
 
-Birleştirme iletisine `[skip ci]` yazılır, yoksa `build.yml` gereksiz yere yeni sürüm yayımlar. Uygulamanın kodunda değişiklik yoktur. Durdurmak için GitHub'da Actions > Haber izleme > Disable workflow yeterlidir.
+Birleştirme iletisine `[skip ci]` yazılır, yoksa `build.yml` gereksiz yere yeni sürüm yayımlar. Uygulamanın kodunda değişiklik yoktur. Durdurmak için GitHub'da Actions > Haber izleme > Disable workflow, sonra açık olan turda Cancel workflow.
 
 ## Neyi göremez
 
 - Toplamalar arasında kalan anlar yayınların verdiği saatten hesaplanır. Google sırası yalnızca toplama anında bilinir.
 - Gerçek telefonun kişisel ayarı, oyları, ilgi alanları ve Android'in geciktirdiği kontroller yoktur.
 - Uygulama bazen başlık yerine yayının özetinden bir cümle seçer. Özet saklanmadığı için böyle bir haber raporda eksik görünebilir.
-- GitHub'ın zamanlaması gecikebilir veya bir turu atlayabilir. Haber kaybolmaz, bir sonraki turda alınır; yalnızca o anki Google sırası eksik kalır.
+- Zincir koparsa yedek zamanlama gecikebilir (GitHub turların çoğunu atlıyor). Haber kaybolmaz, bir sonraki toplamada alınır; yalnızca aradaki Google sırası eksik kalır.
 - Halk TV sunuculara kapalıdır (403), Euronews Türkçe bazı turlarda açılmaz (406). İkisi telefonda çalışır; raporda hata sayılmaz.
 
 ## Maliyet
 
-Depo herkese açıkken GitHub'da ücretsizdir. Gizli olursa ayda yaklaşık 1.150 dakika tutar (günde 38 tur, her tur bir dakika sayılır) ve bu, 2.000 dakikalık ücretsiz payın yarısından fazlasıdır. O gün toplama Google sunucusuna taşınır.
+Depo herkese açıkken GitHub'da ücretsizdir. Gizli depoda kesintisiz bir tur ayda yaklaşık 43.000 dakika yerdi (ücretsiz pay 2.000); bu yüzden `zincir.sh` gizli depoda açık kalmaz, tek toplama yapıp çıkar. **Depo gizlenmeden önce** toplama Google sunucusuna taşınır.
 
 ## Depo gizlenince Google sunucusuna geçiş
 

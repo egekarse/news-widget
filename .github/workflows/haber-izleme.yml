@@ -1,22 +1,45 @@
 name: Haber izleme
 # Collects the headlines Gözet reads through the day, replays the app's own notification rules over them and writes the
 # day's report on missed and needless notifications to the haber-takibi branch (docs/HABER-IZLEME.md).
-# The schedule works only once this file is on main. Istanbul is three hours ahead of the times below.
+# GitHub starts only a few of the scheduled runs (Dec 28: four in 23 hours), so a run stays open for about five and a half
+# hours, collects every half hour and starts the next one itself (tools/izleme/zincir.sh). The schedule only restarts a
+# chain that has stopped: it looks at when the data was last saved and leaves at once while that is recent.
 on:
   schedule:
-    - cron: "7,37 3-20 * * *" # 06:07 to 23:37, every half hour
-    - cron: "7 22,0 * * *" #    01:07 and 03:07
+    - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      devam: { description: "Önceki tur başlattı, denetlemeden devam et", type: boolean, default: false }
+      sure: { description: "Kaç dakika açık kalsın (0: tek toplama)", default: "330" }
   push:
     branches: ["izleme/**", "kural/**"]
 permissions:
-  contents: write
-concurrency: { group: "haber-izleme-${{ contains(github.event.head_commit.message, '[dene]') && 'dene' || 'topla' }}" }
+  contents: read
 jobs:
-  topla:
+  bak:
     if: github.event_name != 'push' || contains(github.event.head_commit.message, '[topla]')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    outputs: { gerek: "${{ steps.bak.outputs.gerek }}" }
+    steps:
+      - id: bak
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEMEN: ${{ github.event_name == 'push' || inputs.devam }}
+        run: |
+          son=$(gh api "repos/$GITHUB_REPOSITORY/commits/haber-takibi" --jq .commit.committer.date) || son=""
+          dk=$(( ($(date +%s) - $(date -d "${son:-1970-01-01}" +%s)) / 60 ))
+          echo "Son kayıt $dk dakika önce"
+          # Rounds are an hour apart at night.
+          if [ "$HEMEN" = true ] || [ $dk -gt 80 ]; then echo "gerek=1" >> "$GITHUB_OUTPUT"; fi
+  topla:
+    needs: bak
+    if: needs.bak.outputs.gerek == '1'
+    permissions: { contents: write, actions: write } # save the data, start the next run
+    # One chain at a time; the next run waits here until this one has ended.
+    concurrency: { group: "haber-izleme-${{ github.event_name == 'push' && github.ref || 'topla' }}" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -44,10 +67,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ESKI: ${{ steps.derle.outputs.eski }}
-        run: bash tools/izleme/calistir.sh
+          SURE: ${{ github.event_name == 'push' && '0' || inputs.sure || '330' }}
+        run: bash tools/izleme/zincir.sh
   dene:
     # A rule change on a kural/** or izleme/** branch, message with [dene]: the stored days with main's rules and with the branch's.
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[dene]')
+    concurrency: { group: haber-izleme-dene }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
