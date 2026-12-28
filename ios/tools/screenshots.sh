@@ -251,7 +251,7 @@ magaza() {
   launch "${TR[@]}" "${D[@]}" -reader -summary; shot "magaza-ozet-$1" 20
   launch "${TR[@]}" "${D[@]}" -outlets; shot "magaza-kaynaklar-$1" 12
   launch "${TR[@]}" "${D[@]}" -notices; shot "magaza-bildirimler-$1" 8
-  launch "${TR[@]}" "${D[@]}" -setup -step 1; shot "magaza-secimler-$1" 8
+  launch "${TR[@]}" "${D[@]}" -setup -step 1 -picked; shot "magaza-secimler-$1" 8
   launch "${TR[@]}" "${D[@]}" -reader -story ay -aa; shot "magaza-okuma-$1" 14
   xcrun simctl ui "$SIM" appearance light
 }

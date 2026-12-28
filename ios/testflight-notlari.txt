@@ -1,18 +1,12 @@
 Bu sürümde yeni olanlar
-• Akışta kategori adı artık büyük bir başlık. Aşağı kaydırınca "özet" soluyor, adın küçüğü çizginin altından çıkıp ekranın ortasına oturuyor. Hareket parmağını izliyor.
-• Resimler daha çabuk geliyor: gördüğün resim telefonda kalıyor, Wi-Fi'deyken yandaki kategorilerin ilk resimleri önceden iniyor.
-• Haberi dinlerken başlık okunmuyor, doğrudan metinle başlıyor.
-• Ses örnekleri yenilendi, seslerin altındaki açıklama kalktı.
-• Gelişmiş aramadaki başlıklar İçersin ve İçermesin oldu.
-• İlk kurulumda hiçbir kategori seçili gelmiyor. Seçtiğin kategorilerin büyük haberleri bildirim olarak da geliyor, günde en fazla 4.
-• Spor ve sarı kodlu hava uyarıları artık Öne çıkan olarak gelmiyor. Büyük haberler daha erken geliyor.
-• Haberdeki yayın adına ya da logosuna basmak kolaylaştı, yayının sayfası açılıyor.
-• Hesap sayfasında "Hesabımı sil", kartın altında altı çizili duruyor.
+• Haberler artık yayının kendi sitesinde, Gözet'ten çıkmadan açılıyor. Sade metin için sağ üstteki Aa düğmesine bas. Hep Gözet okuyucusunda açılsın istersen Ayarlar > Görünüm ve okuma > Haberler nerede açılsın? bölümünden seçebilirsin. Uygulama telefonunda zaten kuruluysa eski seçimin kalır.
+• KKTC kategorisi kalktı.
+• Hukuki metinlerdeki iPhone eki yenilendi.
 
 Denenecekler
-1. Akışta yavaşça aşağı kaydır, yarıda bırak, sonra hızlı kaydır. Başlık ve logo düzgün geçiyor mu?
-2. Yana kaydırarak kategoriler arasında gez, sonra geri dön. Resimler hemen geliyor mu?
-3. Bir haberde yayının adına bas, sonra geri dön. Haber kaldığın yerde mi?
-4. Bir haberi dinle, Ayarlar > Dinleme sayfasında üç sesin örneğini de aç.
-5. Oyun ya da Spor kategorisini ekle, bir iki gün kullan. O kategorinin adıyla bildirim geliyor mu? Sayısı çok mu, az mı?
-6. Uygulamayı silip yeniden kur. İlk adımda hiçbir kategori seçili olmamalı.
+1. Uygulamayı silip yeniden kur. Bir habere bas: yayının kendi sitesi açılıyor mu? Aa ile okuyucuya geçiliyor mu?
+2. Haberler nerede açılsın? bölümünden Gözet okuyucusunu seç, bir haber daha aç.
+3. Bir bildirime ve widget'taki bir habere bas. Doğru haber açılıyor mu?
+4. Ayarlar'ın en üstünden Google ile giriş yap, sonra çıkış yap.
+5. Apple ile giriş yap. Hesap sayfasından Hesabımı sil ile bu hesabı sil.
+6. E-posta ile hesap aç: gelen bağlantı Gözet'i açıyor mu? Şifre belirleyip onunla da giriş yap.

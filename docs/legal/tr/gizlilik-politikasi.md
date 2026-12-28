@@ -39,7 +39,7 @@ Bu Politikada "açık rıza", "anonim hâle getirme", "ilgili kişi", "kişisel 
 |---|---|---|
 | Kimlik | Ad soyad | Hesap sahipleri; başvuru ve bildirim yapanlar |
 | İletişim | E-posta adresi | Hesap sahipleri; başvuru ve bildirim yapanlar |
-| Müşteri işlem | Senkronize Veriler: Gözet ayarları (seçilen ülke ve konular, eklenen Kaynaklar, sessize alınan kelime ve Kaynaklar, bildirim için belirlenen anahtar kelimeler, bildirim, görünüm ve okuma tercihleri), kaydedilen haberler, Gözet'in cihazda oluşturduğu ilgi alanı puanları; Hesabın oluşturulma ve son giriş tarihleri, e-posta doğrulama durumu | Hesap sahipleri |
+| Müşteri işlem | Senkronize Veriler: Gözet ayarları (seçilen konular, önceki sürümlerden kalan ülke seçimleri, eklenen Kaynaklar, sessize alınan kelime ve Kaynaklar, bildirim için belirlenen anahtar kelimeler, bildirim, görünüm ve okuma tercihleri), kaydedilen haberler, Gözet'in cihazda oluşturduğu ilgi alanı puanları; Hesabın oluşturulma ve son giriş tarihleri, e-posta doğrulama durumu | Hesap sahipleri |
 | İşlem güvenliği | Firebase kullanıcı kimliği, giriş yöntemi, Google hesabı kimliği ve profil fotoğrafı bağlantısı (Google ile girişte); cihaz ve uygulama bütünlüğü doğrulama sonucu | Tüm Kullanıcılar |
 | Talep / şikâyet yönetimi | Başvuru ve yazışma içerikleri; KVKK başvurularında başvuru sahibinin kimliğini doğrulamak için gereken bilgiler | Başvuru ve bildirim yapanlar |
 
@@ -145,7 +145,7 @@ Geliştirici, çalışanı bulunmayan, yıllık mali bilanço toplamı Kişisel 
 
 ## 12. Otomatik işleme ve profil oluşturma
 
-12.1. İlgi puanlarına göre sıralama cihazda yapılır. Bu özelliği Ayarlar > Kategoriler ve kişiselleştirme bölümünden kapatabilirsiniz. Kapatmak mevcut puanları silmez. Tercihleri temizlemek için çok okuduğunuz kaynakları düzenleme ekranını kullanabilirsiniz.
+12.1. İlgi puanlarına göre sıralama cihazda yapılır. Bu özelliği Ayarlar > Kategoriler ve kelimeler bölümünden kapatabilirsiniz. Kapatmak mevcut puanları silmez. Tercihleri temizlemek için çok okuduğunuz kaynakları düzenleme ekranını kullanabilirsiniz.
 
 12.2. Bu işlemler sizin hakkınızda hukuki sonuç doğuran bir karar içermez. İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonuç ortaya çıktığını düşünüyorsanız buna itiraz edebilirsiniz.
 

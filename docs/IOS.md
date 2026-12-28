@@ -80,8 +80,10 @@ Ege'nin 23 Aralık'ta seçtiği Play metninden uyarlandı. iPhone sürümünde o
 - **Subtitle (30):** Son dakika ve haber widget'ı
 - **Keywords (100):** gazete,manşet,haberler,arama,dünya,ekonomi,siyaset,teknoloji,spor,bilim,sağlık,magazin,bildirim
 - **Promotional text (170):** Son dakika haber bildirimleri, gündem, kelime takibi ve haber widget'ı. Günün öne çıkan haberleri 200'den fazla kaynaktan tek uygulamada.
-- **Support URL:** https://gozet.web.app
-- **Ekran görüntüleri (6,9 inç, 1320 × 2868):** /mnt/project-files/gozet/app-store/ içinde on görüntü (`[store]` ile çekilir): gündem, widget, okuyucu, yapay zekâ özeti, menü, Bana Özel, arama, dinleme, kayıtlar, siyah tema. Haberler, kaynak adları ve çizimler uydurmadır, gerçek yayıncı veya kişi yoktur.
+- **Support URL:** https://gozet.web.app/kunye (adres, telefon ve e-posta orada, Apple iletişim bilgisi ister)
+- **Marketing URL:** boş kalabilir
+- **Copyright:** 2026 Kaan Ege Karse
+- **Ekran görüntüleri:** /mnt/project-files/gozet/app-store/tasarimli (6,9 inç, 1320 × 2868) ve tasarimli-6.1 (1206 × 2622), `tools/store-art/ios` ile üretilir. Haberler ve kaynak adları uydurmadır, fotoğraflar Unsplash lisanslıdır.
 - **Description (4000):**
 
 ```
@@ -91,6 +93,7 @@ Gündemi takip etmek için on ayrı siteyi gezmene gerek yok. Gözet, son dakika
 • Son dakika: Birçok kaynağın aynı anda duyurduğu önemli gelişmeler
 • Günün Özeti: Öğlen ve akşam, günün öne çıkan üç haberi
 • Öne çıkanlar: Günün en çok yazılan haberleri, normalde en fazla beş
+• Kategorilerin: Seçtiğin kategorilerin büyük haberleri, günde en fazla dört
 • Kelime takibi: Takımın, şehrin ya da merak ettiğin herhangi bir konu
 İstemediğin bildirimi kapatır, geceleri hepsini sessize alırsın.
 
@@ -106,8 +109,8 @@ Ekonomi, spor, teknoloji, bilim, sağlık, magazin... İlgilendiğin konuları v
 ARADIĞINI BUL
 Merak ettiğin konuyu haberlerde ara. Sonuçları son 24 saat ya da son 7 günle sınırla, en yenileri öne al. Sevdiğin kaynağın adını yaz, son haberlerini tek listede gör.
 
-RAHAT OKU, İSTERSEN DİNLE
-Okuma modu sayfadaki kalabalığı kaldırır, geriye haber kalır. Uzun haberlerin yapay zekâyla hazırlanan kısa özetini açabilirsin. Yazı boyutunu, yazı tipini ve sayfa rengini ayarla, koyu ya da siyah temaya geç, haberi sesli dinle. Kaydettiğin haberleri internet yokken de okuyabilirsin.
+KAYNAĞINDAN OKU, İSTERSEN DİNLE
+Bir habere dokununca yayıncının kendi sitesi, uygulamadan çıkmadan açılır. Daha sade bir sayfa istersen tek dokunuşla Gözet okuyucusuna geç: yazı boyutunu, yazı tipini ve sayfa rengini ayarla, haberi sesli dinle. Uzun haberlerin yapay zekâyla hazırlanan kısa özetini açabilirsin. Koyu ve siyah tema da var. Kaydettiğin haberleri internet yokken de okuyabilirsin.
 
 SIK SORULANLAR
 
@@ -115,7 +118,7 @@ Gözet nedir?
 Gözet, Türkiye ve dünya haberlerini farklı kaynaklardan bir araya getiren ve ana ekran widget'ı sunan bir haber uygulamasıdır.
 
 Haberleri Gözet mi yazıyor?
-Hayır. Haberler yayıncılara aittir. Her haberin kaynağı yazar, haberin aslını kaynağın kendi sitesinde açabilirsin.
+Hayır. Haberler yayıncılara aittir. Her haberin kaynağı yazar ve haber kaynağın kendi sitesinde açılır.
 
 Üye olmam gerekiyor mu?
 Hayır. Uygulamayı kurup hemen okumaya başlayabilirsin. İstersen Apple, Google ya da e-postanla giriş yap, ayarların ve kaydettiğin haberler başka telefonuna da gelsin.
@@ -141,6 +144,7 @@ KNOW WHEN SOMETHING IMPORTANT HAPPENS
 • Breaking news: major developments many outlets report at once
 • Gözet Daily: the day's top three stories at noon and in the evening
 • Highlights: the day's most covered stories, normally up to five
+• Your topics: big stories from the topics you choose, up to four a day
 • Followed words: your team, your city or any topic you care about
 Turn off the alerts you don't want, and silence them all at night.
 
@@ -156,13 +160,13 @@ Pick the topics you care about and the outlets you trust, or add your own. Hide 
 FIND WHAT YOU'RE LOOKING FOR
 Search the news for any topic. Narrow the results to the past 24 hours or week, or put the newest first. Type an outlet's name to see its latest stories in one list.
 
-READ COMFORTABLY, OR LISTEN
-The reader leaves just the story. Open a short AI summary when a story is long. Set the text size, typeface and page colour, switch to the dark or black theme, or listen. Saved stories open without a connection.
+READ AT THE SOURCE, OR LISTEN
+Tap a story and the publisher's own site opens without leaving the app. For a cleaner page, switch to the Gözet reader with one tap: set the text size, typeface and page colour, or listen. Open a short AI summary when a story is long. There are dark and black themes too. Saved stories open without a connection.
 
 FREQUENTLY ASKED
 
 Does Gözet write the news?
-No. Stories belong to their publishers. Each one names its outlet, and you can open the original on the outlet's own site.
+No. Stories belong to their publishers. Each one names its outlet and opens on the outlet's own site.
 
 Do I need an account?
 No. Install the app and start reading. If you like, sign in with Apple, Google or email to bring your settings and saved stories to another phone.
@@ -231,10 +235,10 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 
 ## Yayın öncesi riskler
 
-- **İçerik hakkı (App Review 5.2):** Okuyucu haber metnini uygulama içinde gösterir. Apple yayıncı izni sorabilir. En güvenli geri adım: okuyucuyu kapatıp haberi yayıncının sitesinde açmak ("Haberler nerede açılsın?" ayarında Uygulama içi tarayıcı varsayılan yapılır).
+- **İçerik hakkı (App Review 5.2):** Okuyucu haber metnini uygulama içinde gösterir. Apple yayıncı izni sorabilir. Ege, 28 Aralık: haber ilk kurulumda yayıncının sitesinde açılır, okuyucu seçenek olarak durur. Ret gelirse en küçük adım okuyucuyu kapatmaktır.
 - **Mağaza görüntüleri (App Review 2.3):** Görüntülerde gerçek haber fotoğrafları ve mecra adları var. Apple bunların kullanım hakkını sorabilir. Sorarsa akış görüntüleri yerine ayarlar ve kategoriler öne alınabilir.
 - **Google Haberler RSS:** Google bu akışları kişisel ve ticari olmayan kullanım için sunar. Aynı durum Android için de geçerlidir.
-- **Hukuki metinler:** Ana metinler Android'e göre yazıldı. Fark, `ios/legal-ios` altındaki taslak "iPhone sürümü eki" ile kapatıldı. Ege onaylamadan yayımlanmaz. Onaydan sonra gozet.web.app'e de konmalıdır.
+- **Hukuki metinler:** Ana metinler Android'e göre yazıldı. Fark, `ios/legal-ios` altındaki "iPhone sürümü eki" ile kapatıldı. Ege onaylamadan yayımlanmaz. Onaydan sonra gozet.web.app/iphone-eki adresine konur (`tools/site/build.sh` sayfayı üretir).
 
 ## Derleme ve test
 
