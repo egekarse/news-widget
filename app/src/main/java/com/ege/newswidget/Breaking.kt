@@ -268,7 +268,6 @@ object Breaking {
         }
         return cluster(eligible, keepAll = true).mapNotNull { group ->
             val matches = group.filter { a -> a.link in followed && (s.alertWords.isEmpty() || s.alertWords.any { follows(a.title, it) }) }
-            if (matches.isEmpty() && Digest.suicide(group)) return@mapNotNull null
             val selection = matches.ifEmpty { AlertPriority.select(group, front, s, now, language) }
             selection.takeIf { it.isNotEmpty() }?.sortedByDescending { it.time }
         }

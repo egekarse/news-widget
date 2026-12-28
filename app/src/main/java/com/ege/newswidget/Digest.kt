@@ -102,7 +102,7 @@ object Digest {
         val entries = groups.mapNotNull { all ->
             // The digest keeps a story's new headlines and drops the ones it already said; the others drop the story.
             val group = if (digest) all.filterNot(::said) else all.takeUnless { it.any(::said) }.orEmpty()
-            if (group.isEmpty() || repeats(all) || suicide(all)) return@mapNotNull null
+            if (group.isEmpty() || repeats(all)) return@mapNotNull null
             val shared = wordShare(group)
             val headline = group.mapNotNull { a ->
                 val line = Breaking.cleanTitle(a.title)
@@ -177,10 +177,6 @@ object Digest {
     /** How far a headline tells the story in the words the other outlets use too; one outlet's own angle scores low. */
     private fun plainness(line: String, shared: Map<String, Float>): Float =
         Breaking.words(line).let { w -> if (w.isEmpty()) 0f else w.sumOf { (shared[it] ?: 0f).toDouble() }.toFloat() / w.size }
-
-    /** A person's suicide is never a notification (Ege's chat, Dec 28); one outlet naming it is enough. An attack is not one. */
-    internal fun suicide(story: List<Article>) = story.any { suicideWords.containsMatchIn(Breaking.norm(it.title)) }
-    private val suicideWords = Regex("""(?<!\p{L})intihar(?!\p{L}* (?:saldır|bomba|eylem|dron|iha|yeleğ))|şüpheli ölüm|canına kıy|(?:yaşamına|hayatına) son ver""")
 
     /** How many of the day's headlines each term appears in, for telling one event's own words from everyday ones. */
     internal fun termSpread(ranked: List<Article>): Map<String, Int> {

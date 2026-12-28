@@ -118,12 +118,18 @@ internal class Phone(private val view: View, private val from: Long, private val
         sent += Sent(Kind.TOPIC, now, "[${topic.id}] ${e.line}", e.article.source, Gundem.sourceCount(e.related), e.related.mapTo(HashSet()) { it.link })
     }
 
+    /** Every digest and Öne çıkan decision with what went in, for the same rule in another app: kind, time, list, settings, whether big, outlets, lines. */
+    var watch: ((Kind, Long, List<Article>, AppSettings, Boolean, Int, List<String>) -> Unit)? = null
+
     /** HighlightWorker */
     private fun highlight(gundem: List<Article>, now: Long) {
         val cal = calendar(now)
         val ordinary = Highlights.due(s.highlightTimes, cal, alerts = s.alertTimes + s.lastDigestAt)
         if (!ordinary && !Highlights.bigDue(s.highlightTimes, cal, others = s.alertTimes + s.lastDigestAt)) return
-        val e = Highlights.pick(gundem, s, now, language = language, big = !ordinary, fresh = Highlights.minFresh(s.highlightTimes, cal)) ?: return
+        val fresh = Highlights.minFresh(s.highlightTimes, cal)
+        val e = Highlights.pick(gundem, s, now, language = language, big = !ordinary, fresh = fresh)
+        watch?.invoke(Kind.HIGHLIGHT, now, gundem, s, !ordinary, fresh, listOfNotNull(e?.line))
+        if (e == null) return
         keep(s.copy(notified = s.notified + (e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct(),
             sentStories = s.sentStories + "$now|${Breaking.norm(e.line)}",
             highlightTimes = (s.highlightTimes + now).filter { now - it < 48 * SAAT }))
@@ -133,6 +139,7 @@ internal class Phone(private val view: View, private val from: Long, private val
     /** DigestWorker */
     private fun digest(gundem: List<Article>, now: Long) {
         val list = Digest.choose(gundem, s, now, language = language, digest = true)
+        watch?.invoke(Kind.DIGEST, now, gundem, s, false, 0, list.map { it.line })
         if (list.isEmpty()) return
         val keys = list.flatMap { it.related }.flatMap(Breaking::alertKeys) + list.map { Breaking.norm(it.line) }
         keep(s.copy(lastDigestAt = now, digestSeen = s.digestSeen + keys.distinct()))

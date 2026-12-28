@@ -3,7 +3,7 @@ package com.ege.newswidget
 import org.junit.Assert.*
 import org.junit.Test
 
-/** Ege, Dec 28 ("Bazı terslikler"): a repeat six minutes later, weak choices, a suicide, and loaded headlines. */
+/** Ege, Dec 28 ("Bazı terslikler"): a repeat six minutes later, weak choices and loaded headlines. */
 class DigestDec28Test {
     private val now = 50_000_000_000L
     private fun story(key: String, vararg titles: String, minutes: Int = 60) =
@@ -25,12 +25,5 @@ class DigestDec28Test {
         assertTrue(digest(crash).single().startsWith("Kırşehir'de TIR otomobile çarptı") || digest(crash).single().startsWith("Kırşehir'de tır otomobile çarptı"))
         assertTrue(digest(cuba).single() in setOf("ABD Küba'ya saldırdı", "ABD Küba'ya saldırı başlattı"))
         assertTrue(Digest.reaction("ABD'nin Küba'ya haydutça saldırması İstanbul'da protesto edildi"))
-    }
-
-    @Test fun aSuicideIsNeverANotification() {
-        val head = story("m", "Lise müdürünün ölümünde 2 öğrenci tutuklandı", "Lise müdürünün ölümünde iki öğrenci tutuklandı", "Yapay zekayla şantaj: Lise müdürü intihar etti, 2 öğrenci tutuklandı")
-        assertTrue(digest(head).isEmpty())
-        assertNull(Highlights.pick(head, AppSettings(), now))
-        assertFalse(Digest.suicide(story("i", "Kabil'de intihar saldırısı: 12 ölü", "İntihar bombacısı karakola saldırdı")))
     }
 }
