@@ -25,7 +25,7 @@ for i in 1 2 3 4 5; do adb exec-out run-as $PKG cat $F > old.pb; python3 scripts
 cp old.pb shots/old-raw.pb; xxd old.pb | head -40 > shots/old-raw.txt
 SAVED=$(printf 'Kaydedilmiş haber\thttps://ornek.gozet.web.app/kayit-1\tKent Postası\t1798100000000\tKaydedilen haberin özeti\t\t')
 python3 scripts/prefs.py write old.pb "$(python3 -c "import json,sys; print(json.dumps({
- 'regions': 'TURKIYE,KKTC,SPAIN', 'home': 'TURKIYE', 'topics': 'TOP\nSPORTS', 'reader_spacing': 'WIDE',
+ 'regions': 'TURKIYE,KKTC,SPAIN', 'home': 'TURKIYE', 'topics': 'TOP\nSPORTS\ns:kktc\nk:KKTC', 'reader_spacing': 'WIDE',
  'offline_auto': True, 'offline_time': 420, 'downloaded_daily': 'x', 'app_text_size': 'LARGE', 'reader_scale': 120,
  'reading_default': True, 'onboarded': True, 'saved': sys.argv[1], 'digest_region': 'SPAIN', 'breaking_regions': 'TURKIYE,SPAIN'}))" "$SAVED")"
 adb push old.pb /data/local/tmp/app.pb
@@ -62,6 +62,7 @@ def check(name, ok): print(('OK   ' if ok else 'FAIL ') + name); ok or fails.app
 check('saved story kept', 'kayit-1' in a.get('saved', ''))
 check('old countries stay stored', a.get('regions') == 'TURKIYE,KKTC,SPAIN')
 check('KKTC is no category any more', 's:kktc' not in a.get('topics', '').split('\n'))
+check('other picks and a followed KKTC word stay', {'SPORTS', 'k:KKTC'} <= set(a.get('topics', '').split('\n')))
 check('old line spacing stays stored', a.get('reader_spacing') == 'WIDE')
 check('old daily download stays stored', a.get('offline_auto') is True)
 check('daily list emptied', 'downloaded_daily' not in a)
