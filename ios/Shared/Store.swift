@@ -50,7 +50,7 @@ struct AppSettings: Codable, Equatable {
     /// Haber dili.
     var language = ContentLanguage.tr
     var textScale: Double = 1.0
-    var openMode: OpenMode = .reader
+    var openMode: OpenMode = .inApp
     /// In Gözet's own browser.
     var adBlock = true
     /// 1 with pictures, 2 the short cards, as Android keeps it.

@@ -196,7 +196,8 @@ final class AppModel: ObservableObject {
             if args.contains("-frequency") { path = [.settings(.notifications)]; sheet = .alertFrequency }
             if args.contains("-compact") { s.density = 2 }
             if args.contains("-nopictures") { s.showImages = false }
-            if args.contains("-inapp") { s.openMode = .inApp }
+            // Most pictures and tests are of the reader; -firstopen keeps what a new reader gets.
+            if !args.contains("-inapp"), !args.contains("-firstopen") { s.openMode = .reader }
             if args.contains("-find") { tab = .settings; sheet = .settingsSearch }
             if args.contains("-feedback") { path = [.settings(.feedback)] }
             if args.contains("-voices") { path = [.settings(.voice)] }

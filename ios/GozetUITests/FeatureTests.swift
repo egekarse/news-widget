@@ -62,6 +62,29 @@ final class FeatureTests: XCTestCase {
         field.typeText(text)
     }
 
+    /// A new reader gets the outlet's own page inside the app; the Gözet reader is a choice.
+    func testStoriesOpenOnTheSiteAtFirst() {
+        var app = launch("-store", "-firstopen", "-openin")
+        let inApp = label(app.buttons, "CONTAINS", "In-app browser")
+        need(inApp, app, "in-app-choice")
+        XCTAssertTrue(inApp.isSelected, "the in-app browser is not the first choice")
+        back(app)
+        need(app.buttons["story"].firstMatch, app, "feed", wait: 60)
+        app.buttons["story"].firstMatch.tap()
+        need(app.buttons["site-reader"].firstMatch, app, "story-on-site", wait: 30)
+        app.terminate()
+
+        app = launch("-store", "-firstopen", "-openin")
+        let reader = label(app.buttons, "CONTAINS", "Gözet reader")
+        need(reader, app, "reader-choice")
+        reader.tap()
+        XCTAssertTrue(reader.isSelected, "the reader could not be chosen")
+        back(app)
+        need(app.buttons["story"].firstMatch, app, "feed-again", wait: 60)
+        app.buttons["story"].firstMatch.tap()
+        need(app.buttons["listen"].firstMatch, app, "story-in-reader", wait: 40)
+    }
+
     func testSavedStoryOpensWithoutAConnection() {
         var app = launch("-outlet", "Merlin’in Kazanı")
         let save = app.buttons["Save"].firstMatch

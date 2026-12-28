@@ -170,6 +170,16 @@ final class OrtakTests: XCTestCase {
         XCTAssertEqual(list.map { $0.lines[0].line }, ["son"])
     }
 
+    /// Ege, Dec 28: stories open on the outlet's site until the reader is chosen. A choice already kept stays.
+    func testStoriesOpenOnTheSiteUnlessChosen() throws {
+        XCTAssertEqual(AppSettings().openMode, .inApp)
+        for m in OpenMode.allCases {
+            var s = AppSettings()
+            s.openMode = m
+            XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s)).openMode, m)
+        }
+    }
+
     /// Ege, Dec 28: the KKTC section is gone. Who had it loses it quietly; words and the reader's own outlets stay.
     func testKKTCIsGone() throws {
         for id in ["KKTC", "s:kktc"] {
