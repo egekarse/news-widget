@@ -90,6 +90,46 @@ screens() { # suffix
 }
 adb shell wm size 1080x2361; adb shell wm density 480
 nav gestural
+if git log -1 --pretty=%B | grep -q '\[wsize\]'; then   # the widget's top row with settings back: sizes, text 1,3, light and dark, settings opens (Ege, Dec 28)
+  wbounds() {   # prints x1 y1 x2 y2 of the widget on the home screen
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb exec-out cat /sdcard/ui.xml > ui.xml
+    python3 - <<'PY'
+import re, xml.etree.ElementTree as ET
+for n in ET.parse('ui.xml').iter('node'):
+    if n.get('package') == 'com.ege.newswidget' or 'AppWidgetHostView' in (n.get('class') or ''):
+        print(*map(int, re.findall(r'\d+', n.get('bounds')))); break
+PY
+  }
+  drag() {   # x1 y1 x2 y2, slowly
+    adb shell input motionevent DOWN $1 $2; sleep 0.4
+    for f in 1 2 3 4 5 6; do adb shell input motionevent MOVE $(( $1 + ($3 - $1) * f / 6 )) $(( $2 + ($4 - $2) * f / 6 )); sleep 0.15; done
+    adb shell input motionevent UP $3 $4
+  }
+  resize() {   # $1 shot name, $2 dx for the right edge, $3 dy for the bottom edge
+    read X1 Y1 X2 Y2 <<< "$(wbounds)"; echo "widget $X1 $Y1 $X2 $Y2" >> shots/ws-log.txt
+    CX=$(( (X1 + X2) / 2 )); CY=$(( (Y1 + Y2) / 2 ))
+    adb shell input motionevent DOWN $CX $CY; sleep 1.6; adb shell input motionevent UP $CX $CY; sleep 1.5; shot "ws-cerceve-$1"
+    [ "$2" != 0 ] && drag $X2 $CY $(( X2 + $2 )) $CY; sleep 1
+    [ "$3" != 0 ] && drag $CX $Y2 $CX $(( Y2 + $3 )); sleep 1
+    adb shell input keyevent 3; sleep 8; shot "ws-$1"; wbounds >> shots/ws-log.txt
+  }
+  for m in acik koyu; do
+    [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes
+    setup; adb shell am force-stop $PKG; adb shell input keyevent 3; sleep 2
+    timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 8
+    tap_text "add to home screen|ana ekrana ekle|add|ekle"; sleep 4
+    adb shell input keyevent 3; sleep 40; shot "ws-varsayilan-$m"
+    if [ $m = acik ]; then
+      resize kucuk -560 -300
+      resize buyuk 560 700
+      adb shell settings put system font_scale 1.3; sleep 5; timeout 60 adb shell am start -W -n $PKG/.MainActivity --es widget_option "text_size=NORMAL" >/dev/null; sleep 5
+      adb shell input keyevent 3; sleep 30; shot ws-buyukyazi; adb shell settings put system font_scale 1.0; sleep 4
+      tap_text "Widget ayarları|Widget settings"; sleep 4; shot ws-ayarlar
+    fi
+  done
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION|Error inflating" | head -60 > shots/ws-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widget, light and dark
   for m in acik koyu; do
     [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes

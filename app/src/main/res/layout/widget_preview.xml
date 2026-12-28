@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What the widget picker shows before the widget is added. It mirrors the real widget (as on the iPhone, Ege
-     Dec 27): the time on the left, a small wordmark in the middle, refresh on the right, then stories with the
+     Dec 27): the time on the left, a small wordmark in the middle, refresh and settings on the right, then stories with the
      picture on the right and a hairline between them. RemoteViews only: LinearLayout, TextView and ImageView. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -42,6 +42,13 @@
                 android:padding="8dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_refresh"
+                android:tint="@color/widget_sub" />
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:padding="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_settings"
                 android:tint="@color/widget_sub" />
         </LinearLayout>
     </LinearLayout>

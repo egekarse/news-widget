@@ -141,9 +141,11 @@ private fun WidgetContent(appWidgetId: Int) {
             .padding(start = 4.dp, end = 4.dp, top = if (s.showHeader) 6.dp else 10.dp, bottom = 4.dp)
     ) {
         if (s.showHeader) {
-            // As on the iPhone (Ege, Dec 27): the time on the left, a small wordmark in the middle, refresh on the right.
-            // Android 12 and later reach the widget's settings by holding it; older phones keep a settings button.
-            Row(GlanceModifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+            // As on the iPhone (Ege, Dec 27): the time on the left, a small wordmark in the middle, then refresh and
+            // settings on the right (Ege, Dec 28: "ayarlar butonu da geri gelsin"). On a narrow widget the time gives
+            // way and the wordmark moves to the left, so the two buttons keep their full touch areas.
+            val narrow = androidx.glance.LocalSize.current.width < 230.dp
+            Row(GlanceModifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
                 val refreshing = prefs[Keys.refreshing]?.let { System.currentTimeMillis() - it in 0..120_000L } == true
                 val status = when {
                     refreshing -> context.getString(R.string.widget_refreshing)
@@ -151,21 +153,25 @@ private fun WidgetContent(appWidgetId: Int) {
                     else -> DateFormat.getTimeFormat(context).format(Date(updated)) +
                         if (error != null) " · " + context.getString(R.string.offline) else ""
                 }
-                Box(GlanceModifier.defaultWeight().padding(start = 12.dp).clickable(openApp), contentAlignment = Alignment.CenterStart) {
-                    Text(status, maxLines = 1, style = TextStyle(color = p.sub, fontSize = sz(11.5f), fontWeight = FontWeight.Medium))
+                val brand = context.getString(R.string.app_name)
+                if (narrow) {
+                    Image(provider = ImageProvider(p.brand), contentDescription = brand,
+                        modifier = GlanceModifier.padding(start = 12.dp).size(64.dp, 20.dp).clickable(openApp))
+                    Spacer(GlanceModifier.defaultWeight())
+                } else {
+                    Box(GlanceModifier.defaultWeight().padding(start = 12.dp, end = 6.dp).clickable(openApp), contentAlignment = Alignment.CenterStart) {
+                        Text(status, maxLines = 1, style = TextStyle(color = p.sub, fontSize = sz(11.5f), fontWeight = FontWeight.Medium))
+                    }
+                    Image(provider = ImageProvider(p.brand), contentDescription = brand,
+                        modifier = GlanceModifier.size(64.dp, 20.dp).clickable(openApp))
                 }
-                Image(
-                    provider = ImageProvider(p.brand),
-                    contentDescription = context.getString(R.string.app_name),
-                    modifier = GlanceModifier.size(64.dp, 20.dp).clickable(openApp),
-                )
                 Row(
-                    GlanceModifier.defaultWeight().padding(end = 2.dp),
+                    (if (narrow) GlanceModifier else GlanceModifier.defaultWeight()),
                     horizontalAlignment = Alignment.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (Build.VERSION.SDK_INT < 31) IconButton(R.drawable.ic_settings, context.getString(R.string.settings), p.sub, actionStartActivity(settingsIntent))
                     IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>())
+                    IconButton(R.drawable.ic_settings, context.getString(R.string.widget_settings), p.sub, actionStartActivity(settingsIntent))
                 }
             }
         }
@@ -173,7 +179,7 @@ private fun WidgetContent(appWidgetId: Int) {
             // Only the stories that fit whole, with a hairline between them (no story cut in half at the bottom).
             val size = androidx.glance.LocalSize.current
             val k = s.textSize.scale * context.resources.configuration.fontScale
-            val room = size.height.value - (if (s.showHeader) 42f else 14f) - 4f
+            val room = size.height.value - (if (s.showHeader) 46f else 14f) - 4f
             val story = maxOf(if (s.showThumbs) 52f else 0f, 54f * k) + 17f
             val header = 26f * k
             var used = 0f
@@ -336,7 +342,7 @@ private fun IconButton(res: Int, label: String, tint: ColorProvider, action: Act
         provider = ImageProvider(res),
         contentDescription = label,
         colorFilter = ColorFilter.tint(tint),
-        modifier = GlanceModifier.size(36.dp).padding(8.dp).cornerRadius(20.dp).clickable(action),
+        modifier = GlanceModifier.size(40.dp).padding(10.dp).cornerRadius(20.dp).clickable(action),
     )
 }
 
