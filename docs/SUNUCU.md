@@ -139,7 +139,7 @@ Sunucudan gelen haberle telefonun bulduğu haber aynı geçmişi ve aynı kilidi
 
 ### Öne çıkan ve konularla (28 Aralık 00.08–00.40 ölçümü)
 
-Aynı koşullarda 32 kontrol, gerçek akışlarla. Onaylanan kural her konunun yalnızca kendi Google akışını okur: 23 akış, 15 dakikada bir, dakikalara yayılmış. Hepsi okundu. KKTC konusu 28 Aralık'ta kaldırıldı, artık 22 akış.
+Aynı koşullarda 32 kontrol, gerçek akışlarla. Onaylanan kural her konunun yalnızca kendi Google akışını okur: 24 akış, 15 dakikada bir, dakikalara yayılmış. Hepsi okundu. KKTC konusu 28 Aralık'ta kaldırıldı, artık 23 akış.
 
 | | Yalnızca Son dakika | Öne çıkan ve konularla | Aylık ücretsiz pay |
 |---|---|---|---|

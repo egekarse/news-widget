@@ -7,7 +7,7 @@ import org.junit.Test
 class ServerTest {
     @Test fun `the removed KKTC category is not read`() {
         val feeds = Sources(Region.TURKIYE, categories = true).subjectFeeds
-        assertEquals(22, feeds.size); assertTrue(feeds.none { "kktc" in it.name })
+        assertEquals(23, feeds.size); assertTrue(feeds.none { "kktc" in it.name })
     }
 
     // 24 Dec 2026, 12:00 in Istanbul.
