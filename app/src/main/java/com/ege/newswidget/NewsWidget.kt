@@ -167,12 +167,13 @@ private fun WidgetContent(appWidgetId: Int) {
                     Image(provider = ImageProvider(p.brand), contentDescription = brand,
                         modifier = GlanceModifier.size(64.dp, 20.dp).clickable(openApp))
                 }
+                val w = if (close) 32.dp else 40.dp
+                // The last icon's right edge lines up with the pictures' right edge (16 from the widget's side).
                 Row(
-                    (if (narrow) GlanceModifier else GlanceModifier.defaultWeight()),
+                    (if (narrow) GlanceModifier else GlanceModifier.defaultWeight()).padding(end = 12.dp - (w - 20.dp) / 2),
                     horizontalAlignment = Alignment.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val w = if (close) 32.dp else 40.dp
                     IconButton(R.drawable.ic_refresh, context.getString(R.string.refresh), p.sub, actionRunCallback<RefreshAction>(), w)
                     IconButton(R.drawable.ic_settings, context.getString(R.string.widget_settings), p.sub, actionStartActivity(settingsIntent), w)
                 }
