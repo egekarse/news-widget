@@ -53,7 +53,8 @@ final class OzetKurallariTests: XCTestCase {
     func testThePlainHeadlineTellsTheStory() {
         XCTAssertTrue(digest(crash).first?.lowercased().contains("otomobile çarptı") ?? false, "\(digest(crash))")
         XCTAssertTrue(["ABD Küba'ya saldırdı", "ABD Küba'ya saldırı başlattı"].contains(digest(cuba).first), "\(digest(cuba))")
-        XCTAssertFalse(Breaking.alertLine(crash, "tr").map { Digest.loaded($0.line) } ?? true)
+        // In an alert too, among headlines of the same weight.
+        XCTAssertEqual(Breaking.alertLine(Array(cuba.reversed().dropFirst()), "tr")?.line, "Trump: ABD Küba'yı vurdu")
         XCTAssertTrue(Digest.loaded("Sosyal medyada şoke eden"))
         XCTAssertFalse(Digest.loaded("Şoför gözaltına alındı"))
         XCTAssertTrue(Digest.reaction("ABD'nin Küba'ya haydutça saldırması İstanbul'da protesto edildi"))
@@ -99,7 +100,8 @@ final class OzetKurallariTests: XCTestCase {
         let stories = StoryFilter(s).apply(Feeds.onePerStory(list))
         let digest = m.kind == "DIGEST"
         func words(_ l: String) -> Set<String> { Breaking.words(Breaking.cleanTitle(l)) }
-        let seen = Set(m.digestSeen + (digest ? [] : m.notified))
+        // As Store.Bulletin keeps them: Android's list still has the "Son dakika" labels.
+        let seen = Set((m.digestSeen + (digest ? [] : m.notified)).map { Breaking.norm(Breaking.cleanTitle($0)) })
         let recent = (Array(m.digestSeen.suffix(12)) + (digest ? [] : Array(m.notified.suffix(80)))).map(words)
         func said(_ a: Article) -> Bool {
             if seen.contains(Breaking.norm(Breaking.cleanTitle(a.title))) { return true }
