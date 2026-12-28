@@ -1,12 +1,14 @@
 Bu sürümde yeni olanlar
-• Haberler artık yayının kendi sitesinde, Gözet'ten çıkmadan açılıyor. Sade metin için sağ üstteki Aa düğmesine bas. Hep Gözet okuyucusunda açılsın istersen Ayarlar > Görünüm ve okuma > Haberler nerede açılsın? bölümünden seçebilirsin. Uygulama telefonunda zaten kuruluysa eski seçimin kalır.
-• KKTC kategorisi kalktı.
-• Hukuki metinlerdeki iPhone eki yenilendi.
+• Günün Özeti'nin seçimi yenilendi: günün en çok yazılan haberleri öne geçiyor, anma ve kutlama mesajları özete girmiyor.
+• Özetten önceki bir buçuk saatte bildirim olarak gelen haber özette tekrar edilmiyor.
+• Bildirimlerde abartısız başlık seçiliyor.
+
+Önceki sürümden (26) sonra başka bir şey değişmedi. Girişi ve hesap silmeyi 26'da denediysen tekrar etmen gerekmez.
 
 Denenecekler
 1. Uygulamayı silip yeniden kur. Bir habere bas: yayının kendi sitesi açılıyor mu? Aa ile okuyucuya geçiliyor mu?
-2. Haberler nerede açılsın? bölümünden Gözet okuyucusunu seç, bir haber daha aç.
-3. Bir bildirime ve widget'taki bir habere bas. Doğru haber açılıyor mu?
-4. Ayarlar'ın en üstünden Google ile giriş yap, sonra çıkış yap.
-5. Apple ile giriş yap. Hesap sayfasından Hesabımı sil ile bu hesabı sil.
-6. E-posta ile hesap aç: gelen bağlantı Gözet'i açıyor mu? Şifre belirleyip onunla da giriş yap.
+2. Bir bildirime ve widget'taki bir habere bas. Doğru haber açılıyor mu?
+3. Ayarlar'ın en üstünden Google ile giriş yap, sonra çıkış yap.
+4. Apple ile giriş yap. Hesap sayfasından Hesabımı sil ile bu hesabı sil.
+5. E-posta ile hesap aç: gelen bağlantı Gözet'i açıyor mu? Şifre belirleyip onunla da giriş yap.
+6. Günün Özeti öğlen ve akşam geliyor mu? Üç haber de o günün büyük haberleri mi?

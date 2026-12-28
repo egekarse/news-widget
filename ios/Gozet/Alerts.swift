@@ -78,20 +78,21 @@ enum Alerts {
         }
         if s.digest, let shown { await prepareDigest(shown, s) }
         // Last: iOS gives a pass about half a minute, and the others matter to everyone.
-        if breaking.isEmpty, followed.isEmpty { await topicPick(s, interests) }
+        // What a category just sent leaves the bulletin that is close.
+        if breaking.isEmpty, followed.isEmpty, await topicPick(s, interests), s.digest, let shown { await prepareDigest(shown, s) }
     }
 
     /// The chosen categories' big stories, under the category's name (TopicAlerts). iOS decides when a pass runs, so a category can
-    /// wait longer than the hour it takes on Android.
-    private static func topicPick(_ s: AppSettings, _ interests: Interests) async {
+    /// wait longer than the hour it takes on Android. True when one went out.
+    private static func topicPick(_ s: AppSettings, _ interests: Interests) async -> Bool {
         func open(_ s: AppSettings) -> Bool {
             let now = Date()
             let others = Store.sent().filter { ["breaking", "following", "highlight"].contains($0.kind) }.map(\.at) + Store.digests().map(\.at)
             return s.onboarded && s.breaking && TopicAlerts.due(Store.topicAlerts(), now: now, quietNights: s.quietNights, others: others)
         }
-        guard open(s), !Task.isCancelled else { return }
+        guard open(s), !Task.isCancelled else { return false }
         let next = TopicAlerts.next(TopicAlerts.chosen(s.topics), sent: Store.topicAlerts(), read: Store.topicsRead, now: Date())
-        guard !next.isEmpty else { return }
+        guard !next.isEmpty else { return false }
         let filter = StoryFilter(s)
         for l in s.language.parts {
             async let front = (try? await Feeds.frontPage(l)) ?? []
@@ -108,16 +109,17 @@ enum Alerts {
             Store.topicsRead = read
             // The reader may have changed their mind meanwhile.
             let latest = Store.load()
-            guard open(latest), !Task.isCancelled else { return }
+            guard open(latest), !Task.isCancelled else { return false }
             var feeds: [(topic: Topic, list: [Article])] = []
             for (t, list) in zip(next, pages) where latest.topics.contains(t.id) { if let list { feeds.append((topic: t, list: list)) } }
             if let (topic, entry) = TopicAlerts.pick(feeds, national: national, now: nowMillis(), language: l.code,
                                                      shows: { filter.shows($0) && !Classify.hidden($0, topics: latest.filterTopics) },
                                                      said: { Store.alreadySent($0) }, interest: interests.score) {
                 await post(entry, kind: "following", word: topic.label, topic: topic.id)
-                return
+                return true
             }
         }
+        return false
     }
 
     /// New stories about the followed words since the last pass, two a word at most. iOS may let hours go by between
@@ -199,7 +201,8 @@ enum Alerts {
 
     /// Günün Özeti at the reader's times: scheduled with the newest Gündem whenever the app or a background pass
     /// has headlines within three hours of the slot. No headlines that fresh, no bulletin.
-    /// It may carry stories already sent as Son dakika or Öne çıkan; it leaves out what an earlier bulletin said.
+    /// It may carry stories already sent as Son dakika or Öne çıkan, unless they went out in the last hour and a half before its
+    /// time; it leaves out what an earlier bulletin said.
     static func prepareDigest(_ stories: [Story], _ s: AppSettings, now: Date = Date()) async {
         let cal = Calendar.current
         guard let slot = nextDigest(s.digestTimes, now: now),
@@ -207,18 +210,31 @@ enum Alerts {
         let earlier = Store.digests().filter { $0.at < slot }
         let filter = StoryFilter(s)
         let picked = Digest.choose(filter.apply(stories), language: s.home.params.lang, lastDigest: earlier.map(\.at).max(),
-                                   now: Int64(now.timeIntervalSince1970 * 1000), digest: true, shows: filter.shows,
+                                   now: Int64(now.timeIntervalSince1970 * 1000), digest: true, justSent: Store.justSent(before: slot), shows: filter.shows,
                                    said: { a in earlier.contains { $0.says(a) } })
-        guard !picked.isEmpty else { return }
+        let id = "digest-" + String(Int(slot.timeIntervalSince1970))
+        guard !picked.isEmpty else {
+            // The one prepared before would repeat what has gone out since.
+            if !stories.isEmpty { await dropDigest(id, slot) }
+            return
+        }
         let c = digestContent(picked)
         let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: slot)
-        let id = "digest-" + String(Int(slot.timeIntervalSince1970))
         let req = UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
         do {
             try await UNUserNotificationCenter.current().add(req)
             Store.remember(Store.Bulletin(at: slot, entries: picked))
             await note(.init(at: slot, kind: .digest, lines: picked.map { .init(article: $0.article, line: $0.line) }))
         } catch {}
+    }
+
+    private static func dropDigest(_ id: String, _ slot: Date) async {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        Store.forgetDigest(at: slot)
+        let kept = LocalFiles.notices.filter { $0.kind != .digest || $0.at != slot }
+        guard kept.count != LocalFiles.notices.count else { return }
+        LocalFiles.notices = kept
+        await MainActor.run { NotificationCenter.default.post(name: .gozetNotice, object: nil) }
     }
 
     /// Kept only when the phone may show notifications: the list is what the reader was sent.

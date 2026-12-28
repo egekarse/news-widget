@@ -229,7 +229,7 @@ duvar kağıdı renkli widget (iki platformdan da çıkıyor), uygulama içinden
 ## iPhone'a özgü sınırlar
 
 - Arka plan yenilemesinin zamanını iOS belirler. Son dakika bildirimi gecikebilir veya uygulama uzun süre açılmazsa hiç gelmeyebilir. Bunu kesin çözmek sunucudan bildirim (APNs) gerektirir.
-- Günün Özeti, saatten önceki üç saat içinde taze haber alınabildiyse gelir. Seçim kuralları Android'dekiyle aynıdır: üç farklı konu, yalnızca Türkçe satırlar, önceki özette söylenen haber tekrar edilmez, Son dakika olarak gelen haber özette yer alabilir.
+- Günün Özeti, saatten önceki üç saat içinde taze haber alınabildiyse gelir. Seçim kuralları Android'dekiyle aynıdır: üç farklı konu, yalnızca Türkçe satırlar, önceki özette söylenen haber tekrar edilmez, Son dakika ya da Öne çıkan olarak gelen haber özette yer alabilir, ama özet saatinden önceki 90 dakikada geldiyse almaz (Ege, 28 Aralık). Özet üç saate kadar önceden hazırlanır, o arada giden bir bildirim özeti yeniden yazdırır. Deneme günleri `GozetTests/OzetGunleri` içinde, yalnızca testte.
 - Orta boy widget başlık uzunluğuna göre iki veya üç haber gösterir.
 - Widget en erken yarım saatte bir yenilenir ve uygulamanın az önce indirdiği haberleri yeniden indirmez. Sıklığa son kararı iOS verir. Yenile düğmesi hemen indirir.
 

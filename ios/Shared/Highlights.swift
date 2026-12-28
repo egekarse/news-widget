@@ -14,7 +14,7 @@ enum Highlights {
         times.contains { (0..<minutes * 60).contains(now.timeIntervalSince($0)) }
     }
 
-    /// An ordinary one: an hour and a half after the last, half an hour after a breaking alert.
+    /// An ordinary one: an hour and a half after the last, half an hour after a breaking alert or Günün Özeti.
     static func due(_ times: [Date], now: Date, alerts: [Date] = [], calendar c: Calendar = .current) -> Bool {
         awake(now, c) && count(times, now, c) < perDay && !within(90, times, now) && !within(30, alerts, now)
     }
@@ -36,7 +36,7 @@ enum Highlights {
     /// before, `alerts` the breaking ones and followed words', `digests` the bulletins'.
     static func pick(_ stories: [Story], _ language: String, now: Date, times: [Date], alerts: [Date], digests: [Date] = [],
                      calendar c: Calendar = .current, said: (Article) -> Bool = { _ in false }, interest: (Article) -> Double = { _ in 0 }) -> Digest.Entry? {
-        let ordinary = due(times, now: now, alerts: alerts, calendar: c)
+        let ordinary = due(times, now: now, alerts: alerts + digests, calendar: c)
         guard ordinary || bigDue(times, now: now, others: alerts + digests, calendar: c) else { return nil }
         let need = ordinary ? minFresh(times, now: now, calendar: c) : bigOutlets
         let at = Int64(now.timeIntervalSince1970 * 1000)

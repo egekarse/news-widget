@@ -10,8 +10,10 @@ enum Digest {
 
     /// Three different subjects at most, best first. With `digest` (Günün Özeti) a story said before can come back with a new
     /// headline; without it (Öne çıkanlar) it doesn't. `said` tells whether a headline was sent before. `interest` is what the
-    /// phone learned about the reader (Interests.score).
-    static func choose(_ stories: [Story], language: String, lastDigest: Date? = nil, now: Int64 = nowMillis(), digest: Bool = false, highlight: Bool = false, limit: Int = 3,
+    /// phone learned about the reader (Interests.score). `justSent` are the words of what went out shortly before Günün Özeti's hour
+    /// (Store.justSent): six minutes after an alert the same story opened the bulletin (Ege, Dec 28). The day's big stories may still
+    /// come back later.
+    static func choose(_ stories: [Story], language: String, lastDigest: Date? = nil, now: Int64 = nowMillis(), digest: Bool = false, highlight: Bool = false, limit: Int = 3, justSent: [Set<String>] = [],
                        shows: (Article) -> Bool = { _ in true }, said: (Article) -> Bool = { _ in false },
                        interest: (Article) -> Double = { _ in 0 }) -> [Entry] {
         let hour: Int64 = 3_600_000
@@ -20,6 +22,11 @@ enum Digest {
         var scored: [(score: Int, entry: Entry)] = []
         for st in stories {
             let all = st.items.filter { (now - 24 * hour...now + hour / 4).contains($0.time) }
+            // All the story's headlines, also those an earlier bulletin said.
+            if digest && !justSent.isEmpty && all.contains(where: { a in
+                let w = Breaking.words(Breaking.cleanTitle(a.title))
+                return justSent.contains { $0 == w || Breaking.sameStory($0, w) }
+            }) { continue }
             let new = all.filter { !said($0) }
             if new.isEmpty || (!digest && new.count < all.count) { continue }
             guard let entry = line(new, language, shows), !said(titled(entry.article, entry.line)) else { continue }
@@ -30,7 +37,11 @@ enum Digest {
         let entries = order.map { scored[$0].entry }
         let all = stories.flatMap(\.items)
         let news = todaysNames(all, now: now), spread = termSpread(all)
-        if digest { return Array(balanced(oneLinePerTopic(entries, limit: 8, news: news, spread: spread)).prefix(3)) }
+        if digest {
+            // A commemoration, condolences or a politician's message for the day is no news of the day (Ege, Dec 28).
+            let telling = entries.filter { !ceremony.matches(Breaking.norm($0.line)) }
+            return Array(balanced(oneLinePerTopic(telling, limit: 8, news: news, spread: spread)).prefix(3))
+        }
         // Öne çıkan sends an accident or a crime only when it is strong; weak ones go before the cut, so the next suitable
         // story still gets its place (Ege, Dec 27: no daily limit).
         return oneLinePerTopic(highlight ? entries.filter { !weakIncident($0) && !forSome($0) } : entries, limit: limit, news: news, spread: spread)
@@ -43,12 +54,14 @@ enum Digest {
     }
 
     private static func line(_ items: [Article], _ language: String, _ shows: (Article) -> Bool) -> Entry? {
-        var best: (rank: Int, entry: Entry)?
+        var best: (rank: Double, entry: Entry)?
+        let shared = wordShare(items)
         for a in items {
             let line = Breaking.cleanTitle(a.title)
             guard (12...95).contains(line.count), Breaking.usableLine(line), !Gundem.foreign(line, language) else { continue }
-            let rank = lineOrder(line)
-            if rank < best?.rank ?? .max { best = (rank, Entry(article: a, line: line, related: items)) }
+            let rank = Double(lineOrder(line)) + 4 * (1 - plainness(line, shared))
+            // The first of two equal ones stays.
+            if rank < (best?.rank ?? .infinity) - 0.0001 { best = (rank, Entry(article: a, line: line, related: items)) }
         }
         // A line that only says something happened or was said gives way to a sentence of the stories that says what
         // (Ege, Dec 27); with none, the story stays out.
@@ -72,6 +85,40 @@ enum Digest {
         return teaserWords.matches(t)
     }
 
+    /// Words that judge or dramatise instead of telling (Ege, Dec 28: "feci kaza!", "haydutça").
+    private static let loadedWords = Rx(
+        #"!|(?<!\p{L})(?:feci|korkunç|dehşet|kahreden|vahşet|vahşice|skandal|haydut|alçak|hain|kanlı|şok|şoke|bomba gibi|"# +
+        #"yürek (?:yakan|burkan)|kan donduran|korku dolu|can pazarı|ortalık|çılgın|rezalet|facia(?:sı)?(?!\p{L})|acımasız|müjde|"# +
+        #"milli gurur|devrim yap|fersah|destan yaz|tarih yaz|çağ atla|flaş)"#)
+    static func loaded(_ line: String) -> Bool { loadedWords.matches(Breaking.norm(line)) }
+
+    /// What someone said about the event, not the event: "tepki", "kınadı", "protesto edildi", "Bakan X'ten ... mesajı".
+    private static let reactionWords = Rx(
+        #"(?<!\p{L})(?:tepki|kınad|kınıyor|protesto)|mesajı(?:$|:)|hakkında konuştu|(?:yorumladı|değerlendirdi)$"#)
+    static func reaction(_ line: String) -> Bool {
+        var t = Breaking.norm(line)
+        while let last = t.last, ".! ".contains(last) { t.removeLast() }
+        return reactionWords.matches(t)
+    }
+
+    private static let quoted = Rx(#"["“”‘]\p{L}+[ ,]\p{L}"#)
+
+    /// For each word of a story's headlines, the share of its outlets that use it.
+    private static func wordShare(_ items: [Article]) -> [String: Double] {
+        let outlets = Dictionary(grouping: items, by: { Gundem.sourceKey($0) }).values.map { list in
+            list.reduce(into: Set<String>()) { $0.formUnion(Breaking.words(Breaking.cleanTitle($1.title))) }
+        }
+        var count: [String: Double] = [:]
+        for words in outlets { for w in words { count[w, default: 0] += 1 } }
+        return count.mapValues { $0 / Double(outlets.count) }
+    }
+
+    /// How far a headline tells the story in the words the other outlets use too; one outlet's own angle scores low.
+    private static func plainness(_ line: String, _ shared: [String: Double]) -> Double {
+        let words = Breaking.words(line)
+        return words.isEmpty ? 0 : words.reduce(0) { $0 + (shared[$1] ?? 0) } / Double(words.count)
+    }
+
     /// What happened, with a number or an outcome ("1'i ağır 4 yaralı", "afet bölgesi ilan edildi").
     private static let fact = Rx(#"\d|ilan edildi|tamamlandı|gözaltı|tutuklan|kurtarıldı|tahliye"#)
 
@@ -80,6 +127,9 @@ enum Digest {
     private static func lineOrder(_ line: String) -> Int {
         var order = line.count <= 70 ? 0 : 1
         if teaser(line) { order += 8 }
+        if loaded(line) { order += 6 }
+        if quoted.matches(line) { order += 2 }
+        if reaction(line) { order += 3 }
         if !Gundem.publicOutcome(line) { order += 4 }
         if incident(line) && !fact.matches(Breaking.norm(line)) { order += 2 }
         return order
@@ -117,10 +167,10 @@ enum Digest {
     private static func score(_ e: Entry, since: Int64) -> Int {
         // New since the last digest by when the story first appeared, not by a later reprint or translation.
         let first = e.related.map(\.time).filter { $0 > 0 }.min() ?? 0
-        let coverage = min(Gundem.sourceCount(e.related), 6)
+        let coverage = min(Gundem.sourceCount(e.related), 12)
         let variants = min(Set(e.related.map { Breaking.norm(Breaking.cleanTitle($0.title)) }).count, 3, coverage)
         let relevance = coverage > 1 && Gundem.publicOutcome(e.line) ? 5 : (Gundem.highImpact(e.line) ? 1 : 0)
-        return (first > since ? 6 : 0) + coverage + variants + relevance
+        return (first > since ? 6 : 0) - (reaction(e.line) ? 5 : 0) + coverage + variants + relevance
     }
 
     private static let incidentWords = Rx(

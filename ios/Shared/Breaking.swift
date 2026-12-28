@@ -40,7 +40,9 @@ enum Breaking {
     /// changed, then any headline that tells the news,
     /// then a sentence of the summary. Nil when there is none.
     static func alertLine(_ items: [Article], _ language: String) -> Digest.Entry? {
-        let lines = items.filter { usableLine($0.title) && !Gundem.foreign($0.title, language) }
+        // The plain headline first ("tır otomobile çarptı: 4 ölü" before "feci kaza!"), otherwise the story's own order.
+        let telling = items.filter { usableLine($0.title) && !Gundem.foreign($0.title, language) }
+        let lines = telling.filter { !Digest.loaded(cleanTitle($0.title)) } + telling.filter { Digest.loaded(cleanTitle($0.title)) }
         // "Korkutan patlama: Valilik'ten açıklama geldi" says that something happened, not what: last resort.
         let usable = lines.filter { !Digest.teaser(cleanTitle($0.title)) }
         if let a = usable.first(where: { Gundem.publicOutcome(cleanTitle($0.title)) }) ??

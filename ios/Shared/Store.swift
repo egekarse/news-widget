@@ -291,6 +291,12 @@ enum Store {
         if let data = try? JSONEncoder().encode(Array(list.suffix(300))) { AppGroup.defaults.set(data, forKey: "alerts.sent") }
     }
 
+    /// What went out in the hour and a half before Günün Özeti's hour, so the bulletin doesn't repeat it right away. The hour itself
+    /// counts, not the moment the bulletin is prepared, which can be three hours earlier.
+    static func justSent(before slot: Date) -> [Set<String>] {
+        sent().filter { $0.kind != quietKind && (0..<90 * 60).contains(slot.timeIntervalSince($0.at)) }.map { Set($0.words) }
+    }
+
     /// Kind of a story that came at night and was only noted, so the morning doesn't start with old alerts.
     static let quietKind = "quiet"
 
@@ -335,6 +341,9 @@ enum Store {
 
     /// Bulletins that were waiting when the reader switched them off never came.
     static func forgetWaitingDigests(now: Date = Date()) { saveDigests(digests().filter { $0.at <= now }) }
+
+    /// A waiting bulletin with nothing left to say.
+    static func forgetDigest(at slot: Date) { saveDigests(digests().filter { $0.at != slot }) }
 
     private static func saveDigests(_ list: [Bulletin]) {
         if let data = try? JSONEncoder().encode(list) { AppGroup.defaults.set(data, forKey: "digest.said") }
