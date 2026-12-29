@@ -93,7 +93,7 @@ nav gestural
 if git log -1 --pretty=%B | grep -q '\[google\]'; then   # only the Google page of Hesap, disabled and enabled
   for m in no yes; do t=$([ $m = yes ] && echo koyu || echo acik); adb shell cmd uimode night $m; setup
     start --es screen settings; sleep 3; tap_text "Giriş yap"; sleep 3; tap_text "Google ile giriş yap"; sleep 3; shot "google-kapali-$t"
-    tap_text "Kullanım koşullarını"; tap_text "18 yaşımı"; sleep 1; shot "google-acik-$t"
+    tap_text "okudum ve kabul"; sleep 1; tap_text "18 yaşımı"; sleep 1; shot "google-acik-$t"
   done
   ls -la shots; exit 0
 fi
@@ -113,7 +113,7 @@ if git log -1 --pretty=%B | grep -q '\[pil\]'; then   # the background switch an
     tap_text "Arka planda çalışmaya izin ver"; sleep 2; shot "pil-kapat-ipucu-$1"; tap_text "İptal"; sleep 1
     start --es screen settings; sleep 3; tap_text "Giriş yap"; sleep 3; shot "google-hesap-$1"
     tap_text "Google ile giriş yap"; sleep 3; shot "google-kapali-$1"
-    tap_text "Kullanım koşullarını"; tap_text "18 yaşımı"; sleep 1; shot "google-acik-$1"
+    tap_text "okudum ve kabul"; sleep 1; tap_text "18 yaşımı"; sleep 1; shot "google-acik-$1"
   }
   adb shell cmd uimode night no; setup; pil acik
   adb shell dumpsys deviceidle whitelist -com.ege.newswidget >/dev/null 2>&1 || true
