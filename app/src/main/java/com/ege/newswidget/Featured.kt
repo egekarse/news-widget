@@ -59,19 +59,15 @@ internal object Featured {
         val scored = usable.map { it to weight(it, now, b) }
         val best = scored.filter { (s, w) -> w >= b.enter && outlets(s, now, b.span) >= b.least }
             .maxWithOrNull(compareBy<Pair<List<Article>, Float>> { it.second }.thenBy { p -> p.first.maxOf { it.time } })
+        // A quiet hour: the freshest of the stories two outlets carried today.
+        val today = if (best != null) emptyList() else scored.filter { (s, _) -> outlets(s, now, 24 * 60 * MIN) >= 2 }
+        val challenger = best ?: today.maxWithOrNull(compareBy<Pair<List<Article>, Float>> { it.second }.thenBy { p -> p.first.maxOf { it.time } })
         val kept = if (held.isEmpty()) null else scored.firstOrNull { (s, _) -> s.any { it.link in held } }
-        val stays = kept != null && kept.second >= b.keep &&
-            (best == null || best.first === kept.first || best.second < kept.second * b.ratio + b.extra)
-        val pick = when {
-            stays -> kept!!.first
-            best != null -> best.first
-            // A quiet hour: the freshest of the stories two outlets carried today, else the list as it is.
-            else -> scored.filter { (s, _) -> outlets(s, now, 24 * 60 * MIN) >= 2 }
-                .maxWithOrNull(compareBy<Pair<List<Article>, Float>> { it.second }.thenBy { p -> p.first.maxOf { it.time } })?.first
-                ?: return Choice(stories, emptySet())
-        }
-        val keep = stays || pick === best?.first
-        return Choice(listOf(pick) + stories.filter { it !== pick }, if (keep) pick.map { it.link }.take(40).toSet() else emptySet())
+        // The story on top stays while it still carries weight (or, in a quiet hour, was carried today) and nothing is clearly ahead.
+        val stays = kept != null && (kept.second >= b.keep || best == null && today.any { it.first === kept.first }) &&
+            (challenger == null || challenger.first === kept.first || challenger.second < kept.second * b.ratio + b.extra)
+        val pick = (if (stays) kept!! else challenger)?.first ?: return Choice(stories, emptySet())
+        return Choice(listOf(pick) + stories.filter { it !== pick }, pick.map { it.link }.take(40).toSet())
     }
 
     fun first(stories: List<List<Article>>, now: Long = System.currentTimeMillis()) = choose(stories, now).stories
