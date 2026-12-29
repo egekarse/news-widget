@@ -71,6 +71,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet
+        # iPhone only. On each target, because XcodeGen's own "1,2" for a target wins over the project's line.
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_NAME: Gozet
         # Firebase's libraries are static and hold Objective-C categories.
         OTHER_LDFLAGS: $(inherited) -ObjC
@@ -117,6 +119,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aegeanworks.gozet.widget
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_NAME: GozetWidget
         INFOPLIST_KEY_CFBundleDisplayName: Gözet
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

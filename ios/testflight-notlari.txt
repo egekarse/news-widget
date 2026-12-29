@@ -1,9 +1,12 @@
 Bu sürümde yeni olanlar
+• Uygulama artık yalnızca iPhone için işaretli. Başka bir şey değişmedi.
+
+Önceki sürümle (27) gelenler
 • Günün Özeti'nin seçimi yenilendi: günün en çok yazılan haberleri öne geçiyor, anma ve kutlama mesajları özete girmiyor.
 • Özetten önceki bir buçuk saatte bildirim olarak gelen haber özette tekrar edilmiyor.
 • Bildirimlerde abartısız başlık seçiliyor.
 
-Önceki sürümden (26) sonra başka bir şey değişmedi. Girişi ve hesap silmeyi 26'da denediysen tekrar etmen gerekmez.
+Girişi ve hesap silmeyi 26'da denediysen tekrar etmen gerekmez.
 
 Denenecekler
 1. Uygulamayı silip yeniden kur. Bir habere bas: yayının kendi sitesi açılıyor mu? Aa ile okuyucuya geçiliyor mu?

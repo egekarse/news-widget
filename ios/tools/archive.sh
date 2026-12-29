@@ -14,6 +14,10 @@ for b in "$APP" "$EXT"; do
   echo "$(basename "$b"): $(plutil -extract CFBundleIdentifier raw "$b/Info.plist") $(plutil -extract CFBundleShortVersionString raw "$b/Info.plist") ($(plutil -extract CFBundleVersion raw "$b/Info.plist"))"
   codesign -d --entitlements - --xml "$b" 2>/dev/null | plutil -p -
   test -f "$b/PrivacyInfo.xcprivacy"
+  # iPhone only: with iPad in it, App Store Connect asks for iPad pictures, and iPad can't be taken back after a release.
+  family="$(plutil -extract UIDeviceFamily json -o - "$b/Info.plist" | tr -d '[:space:]')"
+  echo "$(basename "$b") UIDeviceFamily: $family"
+  [ "$family" = "[1]" ] || { echo "::error::$(basename "$b") is not iPhone only."; exit 1; }
 done
 test "$(plutil -extract CFBundleVersion raw "$APP/Info.plist")" = "$(plutil -extract CFBundleVersion raw "$EXT/Info.plist")"
 test -d "$APP/legal/tr"

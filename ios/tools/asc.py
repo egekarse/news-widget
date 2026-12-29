@@ -129,6 +129,11 @@ def has(number):
     print("yes" if get(f"builds?filter[app]={app()}&filter[version]={number}&fields[builds]=version") else "no")
 
 
+def following():
+    """The number after the highest one Apple has, so a run that only checked leaves no gap."""
+    print(max([0] + [int(b["attributes"]["version"]) for b in get(f"builds?filter[app]={app()}&sort=-uploadedDate&limit=50&fields[builds]=version")]) + 1)
+
+
 def notes(number):
     text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "testflight-notlari.txt"), encoding="utf-8").read().strip()
     a = app()
@@ -148,5 +153,7 @@ def notes(number):
 if __name__ == "__main__":
     if sys.argv[1] == "check":
         check()
+    elif sys.argv[1] == "next":
+        following()
     else:
         {"wait": wait, "has": has, "notes": notes}[sys.argv[1]](sys.argv[2])
