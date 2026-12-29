@@ -58,6 +58,7 @@ fun main(args: Array<String>) {
             runCatching { report(store, today, now) }.onFailure { println("::warning::Rapor yazılamadı: $it"); it.printStackTrace() }
         }
         "rapor" -> { val d = day(2); report(load(d), d, args.getOrNull(3)?.let { h -> d.atTime(h.take(2).toInt(), h.takeLast(2).toInt()).atZone(ISTANBUL).toInstant().toEpochMilli() } ?: minOf(now, d.plusDays(1).start() - 1)) }
+        "onecikan" -> println(OneCikan.run(data))
         "oynat" -> {
             val days = dir.listFiles().orEmpty().mapNotNull { runCatching { LocalDate.parse(it.name.take(10)) }.getOrNull() }.distinct().sorted()
             for (d in args.getOrNull(2)?.let { listOf(LocalDate.parse(it)) } ?: days) {

@@ -1738,11 +1738,15 @@ private fun ArticleList(
         null, groups, sort, learned, learn,
     ) {
         if (groups != null) value = withContext(Dispatchers.Default) {
-            // The featured story: most outlets in the last two hours, in Gündem and the categories (not Bana Özel,
+            // The featured story: the most widely carried lately, in Gündem and the categories (not Bana Özel,
             // Son haberler, the newest-first order, an outlet's page or a search). Worked out when the list loads.
             val feature = featureFirst && sort == SortMode.TOP && !singleOutlet && !feed.startsWith(ForYou.ID + "|") &&
                 !feed.startsWith("search|") && !feed.startsWith("track|") && feed.substringAfter('|').substringBefore('|') != LATEST
-            val sorted = sort.orderStories(groups).let { if (feature) Featured.first(it) else it }
+            // The story on top stays until another is clearly ahead (Featured, Ege Dec 29); this phone remembers it per list.
+            val sorted = sort.orderStories(groups).let {
+                if (!feature) it
+                else Featured.choose(it, held = FeaturedMemory.get(context, feed)).also { c -> FeaturedMemory.put(context, feed, c.held) }.stories
+            }
             if (!learn) sorted to emptyList()
             else {
                 Interests.load(context)

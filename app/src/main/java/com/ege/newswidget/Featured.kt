@@ -1,21 +1,87 @@
 package com.ege.newswidget
 
+import kotlin.math.exp
+import kotlin.math.ln
+
 /**
- * The story at the top of Gündem and the categories (OLCULER.md, "Öne çıkan haberin kuralı"): the one most outlets
- * wrote about in the last two hours. Gözet collects no reading data, so this is never called "most read".
+ * The story at the top of Gündem and the categories (OLCULER.md, "Öne çıkan haberin kuralı"): the one most widely carried
+ * lately, with no hard time window (Ege, Dec 29: "1 saatlik süre akışkan olmalı"). Each outlet counts once, and its weight
+ * fades with the age of its newest piece on the story. The story on top stays until another is clearly ahead of it, or it
+ * fades below [Balance.keep]. Gözet collects no reading data, so this is never called "most read".
  */
 internal object Featured {
-    private const val HOUR = 3_600_000L
+    private const val MIN = 60_000L
 
-    fun first(stories: List<List<Article>>, now: Long = System.currentTimeMillis()): List<List<Article>> {
-        if (stories.size < 2) return stories
+    /** The balance, tuned on the stored days (OLCULER.md). */
+    data class Balance(
+        /** An outlet's weight halves this long after its newest piece on the story. */
+        val half: Long = 60 * MIN,
+        /** A story needs this much weight, and [least] outlets in [span], to be featured. */
+        val enter: Float = 2.2f,
+        val least: Int = 3,
+        val span: Long = 6 * 60 * MIN,
+        /** The story on top keeps its place while it has this much weight. */
+        val keep: Float = 1.0f,
+        /** Another story takes the place when it has [ratio] times the weight of the one on top, plus [extra]. */
+        val ratio: Float = 1.25f,
+        val extra: Float = 0.5f,
+    )
+
+    val BALANCE = Balance()
+
+    /** A story's weight now: each outlet once, by its newest piece, halving every [Balance.half]. */
+    fun weight(story: List<Article>, now: Long, b: Balance = BALANCE): Float {
+        val newest = HashMap<String, Long>()
+        for (a in story) {
+            if (a.time <= 0L || a.time > now + 5 * MIN) continue
+            val k = Gundem.sourceKey(a)
+            if (k.isEmpty()) continue
+            if (a.time > (newest[k] ?: 0L)) newest[k] = a.time
+        }
+        val rate = ln(2.0) / b.half
+        return newest.values.sumOf { exp(-rate * (now - it).coerceAtLeast(0L)) }.toFloat()
+    }
+
+    private fun outlets(story: List<Article>, now: Long, span: Long) =
+        Gundem.sourceCount(story.filter { it.time > 0L && now - it.time in -5 * MIN..span })
+
+    /** The stories with the featured one first, and the links to keep for the next refresh (empty: nothing to keep). */
+    class Choice(val stories: List<List<Article>>, val held: Set<String>)
+
+    /**
+     * [held] holds the links of the story featured at the last refresh of the same list (kept on the phone only). A story
+     * that shares one of them is that story, however its group changed since.
+     */
+    fun choose(stories: List<List<Article>>, now: Long = System.currentTimeMillis(), held: Set<String> = emptySet(),
+               b: Balance = BALANCE): Choice {
+        if (stories.size < 2) return Choice(stories, emptySet())
         val usable = stories.filterNot { Gundem.filler(Breaking.cleanTitle(it.first().title)) }
-        fun outlets(story: List<Article>, window: Long) =
-            Gundem.sourceCount(story.filter { it.time > 0L && now - it.time in 0..window })
-        fun newest(story: List<Article>) = story.maxOf { it.time }
-        fun best(window: Long, least: Int) = usable.map { it to outlets(it, window) }.filter { it.second >= least }
-            .maxWithOrNull(compareBy<Pair<List<Article>, Int>> { it.second }.thenBy { newest(it.first) })?.first
-        val pick = best(2 * HOUR, 3) ?: best(24 * HOUR, 2) ?: return stories
-        return listOf(pick) + stories.filter { it !== pick }
+        val scored = usable.map { it to weight(it, now, b) }
+        val best = scored.filter { (s, w) -> w >= b.enter && outlets(s, now, b.span) >= b.least }
+            .maxWithOrNull(compareBy<Pair<List<Article>, Float>> { it.second }.thenBy { p -> p.first.maxOf { it.time } })
+        val kept = if (held.isEmpty()) null else scored.firstOrNull { (s, _) -> s.any { it.link in held } }
+        val stays = kept != null && kept.second >= b.keep &&
+            (best == null || best.first === kept.first || best.second < kept.second * b.ratio + b.extra)
+        val pick = when {
+            stays -> kept!!.first
+            best != null -> best.first
+            // A quiet hour: the freshest of the stories two outlets carried today, else the list as it is.
+            else -> scored.filter { (s, _) -> outlets(s, now, 24 * 60 * MIN) >= 2 }
+                .maxWithOrNull(compareBy<Pair<List<Article>, Float>> { it.second }.thenBy { p -> p.first.maxOf { it.time } })?.first
+                ?: return Choice(stories, emptySet())
+        }
+        val keep = stays || pick === best?.first
+        return Choice(listOf(pick) + stories.filter { it !== pick }, if (keep) pick.map { it.link }.take(40).toSet() else emptySet())
+    }
+
+    fun first(stories: List<List<Article>>, now: Long = System.currentTimeMillis()) = choose(stories, now).stories
+}
+
+/** The featured story of each list, kept on this phone only (never synced), so the top doesn't flicker between refreshes. */
+internal object FeaturedMemory {
+    private fun prefs(context: android.content.Context) = context.getSharedPreferences("featured", android.content.Context.MODE_PRIVATE)
+    fun get(context: android.content.Context, feed: String): Set<String> = prefs(context).getStringSet(feed, null).orEmpty()
+    fun put(context: android.content.Context, feed: String, links: Set<String>) {
+        prefs(context).edit().apply { if (links.isEmpty()) remove(feed) else putStringSet(feed, links) }.apply()
     }
 }
