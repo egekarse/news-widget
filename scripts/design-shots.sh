@@ -96,11 +96,15 @@ if git log -1 --pretty=%B | grep -q '\[pil\]'; then   # the background switch an
     start --es screen settings; sleep 3; tap_text "^Genel$"; sleep 2; shot "pil-genel-$1"
     tap_text "Arka planda çalışmaya izin ver"; sleep 2; shot "pil-ipucu-$1"
     tap_text "Uygulama bilgilerini aç"; sleep 4; shot "pil-sistem-$1"
-    tap_text "Uygulama pil kullanımı|Pil" && { sleep 3; shot "pil-sistem-pil-$1"; tap_text "Kısıtlanmamış|Unrestricted" && sleep 2; shot "pil-sistem-secildi-$1"; }
-    adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; shot "pil-donus-$1"
+    adb shell input swipe 540 1800 540 900 300; sleep 1
+    if tap_text "App battery usage|Uygulama pil kullanımı|^Battery$|^Pil$"; then
+      sleep 3; shot "pil-sistem-pil-$1"; tap_text "Unrestricted|Kısıtlanmamış" && { sleep 2; shot "pil-sistem-secildi-$1"; }
+      adb shell input keyevent 4; sleep 2
+    fi
+    adb shell input keyevent 4; sleep 3; shot "pil-donus-$1"
     adb shell dumpsys deviceidle whitelist | grep -i newswidget > "shots/pil-izin-$1.txt" || echo yok > "shots/pil-izin-$1.txt"
     tap_text "Arka planda çalışmaya izin ver"; sleep 2; shot "pil-kapat-ipucu-$1"; tap_text "İptal"; sleep 1
-    start --es screen settings; sleep 3; tap_text "^Hesap"; sleep 3; shot "google-hesap-$1"
+    start --es screen settings; sleep 3; tap_text "Giriş yap"; sleep 3; shot "google-hesap-$1"
     tap_text "Google ile devam et"; sleep 3; shot "google-kapali-$1"
     tap_text "Kullanım koşullarını"; tap_text "18 yaşımı"; sleep 1; shot "google-acik-$1"
   }
