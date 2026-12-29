@@ -90,6 +90,26 @@ screens() { # suffix
 }
 adb shell wm size 1080x2361; adb shell wm density 480
 nav gestural
+if git log -1 --pretty=%B | grep -q '\[pil\]'; then   # the background switch and the Google button (Ege, Dec 29)
+  pil() {   # $1 light or dark suffix
+    start --ez test_battery_prompt true; sleep 4; shot "pil-ilk-$1"; adb shell input keyevent 4; sleep 1
+    start --es screen settings; sleep 3; tap_text "^Genel$"; sleep 2; shot "pil-genel-$1"
+    tap_text "Arka planda çalışmaya izin ver"; sleep 2; shot "pil-ipucu-$1"
+    tap_text "Uygulama bilgilerini aç"; sleep 4; shot "pil-sistem-$1"
+    tap_text "Uygulama pil kullanımı|Pil" && { sleep 3; shot "pil-sistem-pil-$1"; tap_text "Kısıtlanmamış|Unrestricted" && sleep 2; shot "pil-sistem-secildi-$1"; }
+    adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; shot "pil-donus-$1"
+    adb shell dumpsys deviceidle whitelist | grep -i newswidget > "shots/pil-izin-$1.txt" || echo yok > "shots/pil-izin-$1.txt"
+    tap_text "Arka planda çalışmaya izin ver"; sleep 2; shot "pil-kapat-ipucu-$1"; tap_text "İptal"; sleep 1
+    start --es screen settings; sleep 3; tap_text "^Hesap"; sleep 3; shot "google-hesap-$1"
+    tap_text "Google ile devam et"; sleep 3; shot "google-kapali-$1"
+    tap_text "Kullanım koşullarını"; tap_text "18 yaşımı"; sleep 1; shot "google-acik-$1"
+  }
+  adb shell cmd uimode night no; setup; pil acik
+  adb shell dumpsys deviceidle whitelist -com.ege.newswidget >/dev/null 2>&1 || true
+  adb shell cmd uimode night yes; setup; pil koyu
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/pil-crash.txt
+  git log -1 --pretty=%B | grep -q '\[settings\]\|\[cats\]\|\[back\]\|\[dates\]' || { ls -la shots; exit 0; }
+fi
 if git log -1 --pretty=%B | grep -q '\[wnarrow\]'; then   # the narrow widget's two buttons closer together (Ege, Dec 28)
   NARROW_ONLY=1
 fi

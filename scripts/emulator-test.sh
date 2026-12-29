@@ -251,7 +251,7 @@ sleep 2
 # The battery prompt on opening, and where "Allow" leads.
 timeout 45 adb shell am start -n $PKG/.MainActivity --ez test_battery_prompt true >/dev/null
 sleep 6; shot 14-battery-prompt
-tap_text "allow"
+tap_text "Open app info"
 sleep 4; shot 15-battery-system
 adb shell input keyevent 4
 sleep 2

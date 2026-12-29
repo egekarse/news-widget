@@ -201,8 +201,7 @@
     <string name="outlet_not_found">No news feed found on that site. Check the address and try again.</string>
     <string name="your_outlets">Added outlets</string>
     <string name="battery_prompt_title">Keep Gözet up to date?</string>
-    <string name="battery_prompt_text">Battery saving can delay alerts and downloads. You can let Gözet run in the background in your phone’s battery settings.</string>
-    <string name="battery_prompt_yes">Open battery settings</string>
+    <string name="battery_prompt_text">Battery saving can delay alerts and downloads.</string>
     <string name="battery_prompt_no">Not now</string>
     <string name="update_prompt_title">A new Gözet is ready</string>
     <string name="update_prompt_text">Update to Gözet 1.%1$d? Your settings and saved stories will be kept.</string>
@@ -432,6 +431,10 @@
     <string name="specialists">Industry sources</string>
     <string name="selected_text">Show selected sentence</string>
     <string name="background_toggle">Allow background activity</string>
+    <string name="battery_off_title">Limit background activity</string>
+    <string name="battery_hint_on">Only your phone can change this. Gözet’s app info page opens next: tap Battery (on some phones App battery usage), then choose Unrestricted or the option that doesn’t limit Gözet.</string>
+    <string name="battery_hint_off">Only your phone can change this. Gözet’s app info page opens next: tap Battery, then choose Optimized or the option that saves battery.</string>
+    <string name="battery_hint_go">Open app info</string>
     <string name="update_short">Gözet 1.%1$d is ready</string>
     <string name="update_later">Later</string>
     <string name="pick_sources">Which outlets do you follow?</string>

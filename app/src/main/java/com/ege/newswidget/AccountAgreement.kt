@@ -2,6 +2,7 @@ package com.ege.newswidget
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -53,13 +54,16 @@ internal class AccountAgreement private constructor(
 
 @Composable
 internal fun GoogleButton(enabled: Boolean, label: Int = R.string.sign_in_google, click: () -> Unit) {
-    // Google's supplied neutral pill and mark, without tint, in both app themes.
+    // Google's supplied neutral pill and mark, without tint, in both app themes. Google's spacing: 12 dp at the start, the
+    // mark, 10 dp, the label, 12 dp at the end. Disabled, the same pill fades as a whole, so the mark's circle matches it.
+    val pill = Color(0xfff2f2f2); val ink = Color(0xff1f1f1f)
     Button(onClick = click, enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Color(0xfff2f2f2), contentColor = Color(0xff1f1f1f)),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).alpha(if (enabled) 1f else 0.45f),
+        colors = ButtonDefaults.buttonColors(containerColor = pill, contentColor = ink, disabledContainerColor = pill, disabledContentColor = ink),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
         Image(painterResource(R.drawable.google_sign_in), contentDescription = null, Modifier.size(40.dp))
-        Text(stringResource(label), Modifier.padding(end = 10.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(label), Modifier.padding(end = 2.dp))
     }
 }
 

@@ -46,7 +46,6 @@ internal object Distribution {
             }.distinct()
     }
 
-    fun batterySettings(packageName: String) = Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:$packageName"))
     fun pause() { Installer.foreground = false }
     fun resume(activity: MainActivity) {
         Installer.resume(activity)

@@ -201,8 +201,7 @@
     <string name="outlet_not_found">Haber akışını bulamadık. Site adresini kontrol edip tekrar dene.</string>
     <string name="your_outlets">Eklediğin kaynaklar</string>
     <string name="battery_prompt_title">Gözet güncel kalsın mı?</string>
-    <string name="battery_prompt_text">Pil tasarrufu haber uyarılarını ve indirmeleri geciktirebilir. İstersen telefonunun pil ayarlarından Gözet’e arka planda çalışma izni verebilirsin.</string>
-    <string name="battery_prompt_yes">Pil ayarlarını aç</string>
+    <string name="battery_prompt_text">Pil tasarrufu haber uyarılarını ve indirmeleri geciktirebilir.</string>
     <string name="battery_prompt_no">Şimdi değil</string>
     <string name="update_prompt_title">Gözet’in yeni sürümü hazır</string>
     <string name="update_prompt_text">Gözet 1.%1$d sürümüne geçmek ister misin? Ayarların ve kayıtların korunur.</string>
@@ -432,6 +431,10 @@
     <string name="specialists">Sektör yayınları</string>
     <string name="selected_text">Haberdeki cümleyi göster</string>
     <string name="background_toggle">Arka planda çalışmaya izin ver</string>
+    <string name="battery_off_title">Arka planda çalışmayı sınırla</string>
+    <string name="battery_hint_on">Bunu yalnızca telefonun değiştirebilir. Şimdi Gözet’in uygulama bilgileri açılacak: Pil’e (bazı telefonlarda Uygulama pil kullanımı) dokun, sonra Kısıtlanmamış’ı ya da Gözet’i sınırlamayan seçeneği seç.</string>
+    <string name="battery_hint_off">Bunu yalnızca telefonun değiştirebilir. Şimdi Gözet’in uygulama bilgileri açılacak: Pil’e dokun, sonra Optimize edilmiş’i ya da pil tasarrufu yapan seçeneği seç.</string>
+    <string name="battery_hint_go">Uygulama bilgilerini aç</string>
     <string name="update_short">Gözet 1.%1$d hazır</string>
     <string name="update_later">Daha sonra</string>
     <string name="pick_sources">Hangi yayınları takip ediyorsun?</string>

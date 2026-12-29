@@ -60,7 +60,6 @@ internal object Distribution {
     private fun prefs(c: android.content.Context) = c.getSharedPreferences("play_update", android.content.Context.MODE_PRIVATE)
     private fun laterUntil(c: android.content.Context) = prefs(c).getLong("later_at", 0L) + LATER_MS
 
-    fun batterySettings(packageName: String) = Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
     fun pause() = Unit
 
     fun resume(activity: MainActivity) {

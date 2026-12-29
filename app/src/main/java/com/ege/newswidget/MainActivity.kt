@@ -939,7 +939,7 @@ private fun AccountPage(onGuest: () -> Unit, firstEntry: Boolean = false) {
 
 /**
  * Asks on opening to let Gözet run in the background without battery limits, so the widget,
- * alerts and digests come on time. "Allow" opens Android's own dialog for exactly that.
+ * alerts and digests come on time. "Allow" opens Gözet's own app info page (BatteryAccess), with what to tap there.
  * Never shows once allowed; after "Not now" it waits 3 days.
  */
 @Composable
@@ -966,19 +966,10 @@ private fun BatteryPrompt(s: AppSettings) {
     AppAlertDialog(
         onDismissRequest = { later() },
         title = { Text(stringResource(R.string.battery_prompt_title)) },
-        text = { Text(stringResource(R.string.battery_prompt_text), Modifier.verticalScroll(rememberScrollState())) },
+        text = { Text(stringResource(R.string.battery_prompt_text) + "\n\n" + stringResource(R.string.battery_hint_on),
+            Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
-            TextButton(onClick = {
-                later()
-                runCatching {
-                    context.startActivity(
-                        Distribution.batterySettings(context.packageName),
-                    )
-                }.onFailure {
-                    // Some phones hide that dialog: open the battery settings list instead.
-                    runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
-                }
-            }) { Text(stringResource(R.string.battery_prompt_yes)) }
+            TextButton(onClick = { later(); BatteryAccess.open(context) }) { Text(stringResource(R.string.battery_hint_go)) }
         },
         dismissButton = { TextButton(onClick = { later() }) { Text(stringResource(R.string.battery_prompt_no)) } },
     )
@@ -2740,11 +2731,20 @@ private fun AppSettingsScreen(
                         owner.lifecycle.addObserver(obs)
                         onDispose { owner.lifecycle.removeObserver(obs) }
                     }
+                    // Only Android can change it: a tap says at once what to tap on Gözet's app info page, then opens it.
+                    // The switch shows the phone's real state again on return (Ege, Dec 29: taps did nothing).
+                    var hint by rememberSaveable { mutableStateOf<Boolean?>(null) }
                     PreferenceGroup {
-                        SwitchRow(stringResource(R.string.background_toggle), unlimited) { enable ->
-                            if (enable) edit { it.copy(batteryAskedAt = 0L) }
-                            else runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
-                        }
+                        SwitchRow(stringResource(R.string.background_toggle), unlimited) { enable -> hint = enable }
+                    }
+                    hint?.let { on ->
+                        AppAlertDialog(
+                            onDismissRequest = { hint = null },
+                            title = { Text(stringResource(if (on) R.string.background_toggle else R.string.battery_off_title)) },
+                            text = { Text(stringResource(if (on) R.string.battery_hint_on else R.string.battery_hint_off)) },
+                            confirmButton = { TextButton(onClick = { hint = null; BatteryAccess.open(context) }) { Text(stringResource(R.string.battery_hint_go)) } },
+                            dismissButton = { TextButton(onClick = { hint = null }) { Text(stringResource(R.string.cancel)) } },
+                        )
                     }
                 }
                 if (page == "ABOUT") {
@@ -3005,6 +3005,17 @@ internal fun AccountScreen(firstEntry: Boolean = false, onBack: () -> Unit) {
         Column(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             AccountPage(onBack, firstEntry)
             Spacer(Modifier.height(32.dp))
+        }
+    }
+}
+
+/** Battery limits are Android's to change: the closest place is Gözet's own app info page, where Pil holds the choice. */
+internal object BatteryAccess {
+    fun open(context: Context) {
+        val info = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
+        runCatching { context.startActivity(info) }.onFailure {
+            // A phone without that page: Android's list of battery limits, where Gözet is one of the apps.
+            runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
         }
     }
 }
