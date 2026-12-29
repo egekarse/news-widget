@@ -22,6 +22,8 @@ internal object Featured {
         val span: Long = 6 * 60 * MIN,
         /** The story on top keeps its place while it has this much weight. */
         val keep: Float = 1.0f,
+        /** In a quiet hour (no story has [enter]), it keeps its place down to this weight: about 3 hours after its last piece. */
+        val rest: Float = 0.1f,
         /** Another story takes the place when it has [ratio] times the weight of the one on top, plus [extra]. */
         val ratio: Float = 1.25f,
         val extra: Float = 0.5f,
@@ -63,8 +65,8 @@ internal object Featured {
         val today = if (best != null) emptyList() else scored.filter { (s, _) -> outlets(s, now, 24 * 60 * MIN) >= 2 }
         val challenger = best ?: today.maxWithOrNull(compareBy<Pair<List<Article>, Float>> { it.second }.thenBy { p -> p.first.maxOf { it.time } })
         val kept = if (held.isEmpty()) null else scored.firstOrNull { (s, _) -> s.any { it.link in held } }
-        // The story on top stays while it still carries weight (or, in a quiet hour, was carried today) and nothing is clearly ahead.
-        val stays = kept != null && (kept.second >= b.keep || best == null && today.any { it.first === kept.first }) &&
+        // The story on top stays while it still carries weight (less in a quiet hour) and nothing is clearly ahead.
+        val stays = kept != null && (kept.second >= b.keep || best == null && kept.second >= b.rest && today.any { it.first === kept.first }) &&
             (challenger == null || challenger.first === kept.first || challenger.second < kept.second * b.ratio + b.extra)
         val pick = (if (stays) kept!! else challenger)?.first ?: return Choice(stories, emptySet())
         return Choice(listOf(pick) + stories.filter { it !== pick }, pick.map { it.link }.take(40).toSet())

@@ -53,6 +53,8 @@ internal object OneCikan {
             "yarılanma 90 dk" to Featured.BALANCE.copy(half = 90 * MIN),
             "geçmek kolay (1,1 kat)" to Featured.BALANCE.copy(ratio = 1.1f, extra = 0.2f),
             "geçmek zor (1,5 kat)" to Featured.BALANCE.copy(ratio = 1.5f, extra = 1f),
+            "sakin saatte 2 saat" to Featured.BALANCE.copy(rest = 0.25f),
+            "sakin saatte 5 saat" to Featured.BALANCE.copy(rest = 0.03f),
             "hafızasız" to null,
         )
         for (d in days) {
@@ -101,6 +103,9 @@ internal object OneCikan {
             }.toList()
             if (steps.isEmpty()) continue
             appendLine(summary("$topic $d", steps))
+            appendLine(summary("  bugünkü kuralla", generateSequence(from) { it + 30 * MIN }.takeWhile { it < to }.mapNotNull { t ->
+                val g = Breaking.cluster(pages.at(topic, t).distinctBy { it.link }, keepAll = true)
+                if (g.size < 2) null else old(g, t)?.let { Step(t, it) } }.toList()))
             stints(steps).take(8).forEach { (st, len) -> appendLine("    ${hhmm(st.t)} %4d dk  %4.1f  ${title(st.story)}".format(len / MIN, Featured.weight(st.story, st.t))) }
         }
     }
