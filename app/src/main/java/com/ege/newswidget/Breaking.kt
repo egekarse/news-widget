@@ -327,7 +327,8 @@ object Breaking {
         var first: Pair<Article, String>? = null
         var stated: Pair<Article, String>? = null
         var teaser: Pair<Article, String>? = null
-        for (a in story) {
+        // The plain headline first ("tır otomobile çarptı: 4 ölü" before "feci kaza!"), otherwise the story's own order.
+        for (a in story.sortedBy { Digest.loaded(cleanTitle(it.title)) }) {
             val title = cleanTitle(a.title)
             if (!usableLine(title)) continue
             // "Korkutan patlama: Valilik'ten açıklama geldi" says that something happened, not what: last resort.
@@ -492,6 +493,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 it.copy(
                     notified = it.notified + handled.flatten().flatMap(Breaking::alertKeys) +
                         eligible.map { (_, line) -> Breaking.norm(line) }.filterNot { it in seen },
+                    sentStories = it.sentStories + eligible.map { (_, line) -> "$now|${Breaking.norm(line)}" },
                     alertTimes = (it.alertTimes + posted.map { now }).filter { t -> now - t < 6 * 3_600_000L },
                 )
             }
@@ -529,6 +531,7 @@ class BreakingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         } ?: return
         ctx.editApp {
             it.copy(notified = it.notified + (entry.related.flatMap(Breaking::alertKeys) + Breaking.norm(entry.line)).distinct(),
+                sentStories = it.sentStories + "$now|${Breaking.norm(entry.line)}",
                 topicAlerts = (it.topicAlerts + "$now|${topic.id}").takeLast(10))
         }
         Breaking.notify(ctx, listOf(entry.article) + entry.related.filter { it.link != entry.article.link }, entry.line, following = true,

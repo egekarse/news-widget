@@ -87,6 +87,12 @@ object Digest {
         val seen = (if (digest) s.digestSeen else s.digestSeen + s.notified).toHashSet()
         val recent = if (digest) s.digestSeen.filterNot { it.startsWith("url:") }.takeLast(12).map { Breaking.words(Breaking.cleanTitle(it)) }
             else Breaking.recentStories(s)
+        // Six minutes after an alert the same story opened the digest (Ege, Dec 28). The day's big stories may still come
+        // back later (Ege, Dec 24), so only what went out in the last while is left out.
+        val justSent = if (digest) s.sentStories.mapNotNull { x -> x.substringAfter('|').takeIf { now - (x.substringBefore('|').toLongOrNull() ?: 0L) in 0 until JUST_SENT } } else emptyList()
+        val justWords = justSent.map { Breaking.words(it) }
+        fun repeats(group: List<Article>) = justSent.isNotEmpty() && group.any { a -> Breaking.norm(Breaking.cleanTitle(a.title)) in justSent ||
+            Breaking.words(Breaking.cleanTitle(a.title)).let { w -> justWords.any { Breaking.sameStory(w, it) } } }
         fun said(a: Article) = Breaking.alertKeys(a).any { it in seen } ||
             Breaking.words(Breaking.cleanTitle(a.title)).let { w -> recent.any { Breaking.sameStory(w, it) } }
         val since = maxOf(now - 12 * 3600_000L, s.lastDigestAt - 30 * 60_000L)
@@ -96,11 +102,12 @@ object Digest {
         val entries = groups.mapNotNull { all ->
             // The digest keeps a story's new headlines and drops the ones it already said; the others drop the story.
             val group = if (digest) all.filterNot(::said) else all.takeUnless { it.any(::said) }.orEmpty()
-            if (group.isEmpty()) return@mapNotNull null
+            if (group.isEmpty() || repeats(all)) return@mapNotNull null
+            val shared = wordShare(group)
             val headline = group.mapNotNull { a ->
                 val line = Breaking.cleanTitle(a.title)
                 if (line.length in 12..95 && Breaking.usableLine(line) && !Gundem.foreign(line, language)) Entry(a, line, group) else null
-            }.minByOrNull { lineOrder(it.line) }
+            }.minByOrNull { lineOrder(it.line) + 4 * (1 - plainness(it.line, shared)) }
             // A line that only says something happened or was said ("korkutan patlama: Valilik'ten açıklama geldi")
             // gives way to a sentence from the stories that says what (Ege, Dec 27); with none, the story stays out.
             headline?.takeUnless { teaser(it.line) } ?: group.firstNotNullOfOrNull { a ->
@@ -111,7 +118,7 @@ object Digest {
         return entries.filterNot { Breaking.norm(it.line) in seen }.map { entry ->
             // New since the last digest by when the story first appeared, not by a later reprint or translation.
             val fresh = entry.related.mapNotNull { it.time.takeIf { t -> t > 0L } }.minOrNull()?.let { it > since } ?: false
-            val coverage = Gundem.sourceCount(entry.related).coerceAtMost(6)
+            val coverage = Gundem.sourceCount(entry.related).coerceAtMost(MOST)
             val variants = entry.related.distinctBy { Breaking.norm(Breaking.cleanTitle(it.title)) }.size.coerceAtMost(minOf(3, coverage))
             val relevance = when {
                 coverage > 1 && Gundem.publicOutcome(entry.line) -> 5
@@ -121,11 +128,11 @@ object Digest {
             val preference = if (s.personalize) preferences.score(entry.line) else 0
             // Bana Özel's interest model, where the caller passes it (Öne çıkanlar). About ±2 per strong signal.
             val personal = if (s.personalize) (interest(entry.article) / 2f).toInt().coerceIn(-2, 3) else 0
-            val score = (if (fresh) 6 else 0) + coverage + variants + relevance + preference + personal
+            val score = (if (fresh) 6 else 0) - (if (reaction(entry.line)) 5 else 0) + coverage + variants + relevance + preference + personal
             score to entry
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { Breaking.norm(it.line) }
             .let { val news = todaysNames(ranked, now); val spread = termSpread(ranked)
-                if (digest) balanced(oneLinePerTopic(it, limit + 5, news, spread)).take(limit)
+                if (digest) balanced(oneLinePerTopic(it.filterNot { e -> ceremony.containsMatchIn(Breaking.norm(e.line)) }, limit + 5, news, spread)).take(limit)
                 // Öne çıkan sends an accident or crime only when it is strong; weak ones go before the cut, so the
                 // next suitable story still gets its place (Ege, Dec 27: no daily limit).
                 else oneLinePerTopic(if (highlight) it.filterNot { e -> weakIncident(e) || forSome(e) } else it, limit, news, spread) }
@@ -145,11 +152,31 @@ object Digest {
      * Headline order inside a story: plain news first, then outcomes for the public, then short lines. For an
      * accident or disaster, a line with the count or the outcome ("1'i ağır 4 yaralı") comes before "yaralılar var".
      */
-    private fun lineOrder(line: String): Int {
+    private fun lineOrder(line: String): Float {
         val n = Breaking.norm(line)
-        return (if (teaser(line)) 8 else 0) + (if (Gundem.publicOutcome(line)) 0 else 4) +
-            (if (incident(line) && !fact.containsMatchIn(n)) 2 else 0) + (if (line.length <= 70) 0 else 1)
+        return (if (teaser(line)) 8 else 0) + (if (loaded(line)) 6 else 0) + (if (quoted.containsMatchIn(line)) 2 else 0) + (if (reaction(line)) 3 else 0) + (if (Gundem.publicOutcome(line)) 0 else 4) +
+            (if (incident(line) && !fact.containsMatchIn(n)) 2 else 0) + (if (line.length <= 70) 0f else 1f)
     }
+
+    private const val JUST_SENT = 90 * 60_000L
+    private const val MOST = 12
+
+    // Words that judge or dramatise instead of telling (Ege, Dec 28: "feci kaza!", "haydutça").
+    private val loadedWords = Regex("""!|(?<!\p{L})(?:feci|korkunç|dehşet|kahreden|vahşet|vahşice|skandal|haydut|alçak|hain|kanlı|şok|şoke|bomba gibi|""" +
+        """yürek (?:yakan|burkan)|kan donduran|korku dolu|can pazarı|ortalık|çılgın|rezalet|facia(?:sı)?(?!\p{L})|acımasız|müjde|milli gurur|devrim yap|fersah|destan yaz|tarih yaz|çağ atla|flaş)""")
+    /** What someone said about the event, not the event: "tepki", "kınadı", "protesto edildi", "Bakan X'ten ... mesajı". */
+    internal fun reaction(line: String) = reactionWords.containsMatchIn(Breaking.norm(line).trimEnd('.', '!', ' '))
+    private val reactionWords = Regex("""(?<!\p{L})(?:tepki|kınad|kınıyor|protesto)|mesajı(?:$|:)|hakkında konuştu|(?:yorumladı|değerlendirdi)$""")
+    private val quoted = Regex("[\"“”‘]\\p{L}+[ ,]\\p{L}")
+    internal fun loaded(line: String) = loadedWords.containsMatchIn(Breaking.norm(line))
+    /** For each word of a story's headlines, the share of its outlets that use it. */
+    private fun wordShare(group: List<Article>): Map<String, Float> {
+        val byOutlet = group.groupBy(Gundem::sourceKey).values.map { l -> l.flatMapTo(HashSet()) { Breaking.words(Breaking.cleanTitle(it.title)) } }
+        return byOutlet.flatten().groupingBy { it }.eachCount().mapValues { it.value.toFloat() / byOutlet.size }
+    }
+    /** How far a headline tells the story in the words the other outlets use too; one outlet's own angle scores low. */
+    private fun plainness(line: String, shared: Map<String, Float>): Float =
+        Breaking.words(line).let { w -> if (w.isEmpty()) 0f else w.sumOf { (shared[it] ?: 0f).toDouble() }.toFloat() / w.size }
 
     /** How many of the day's headlines each term appears in, for telling one event's own words from everyday ones. */
     internal fun termSpread(ranked: List<Article>): Map<String, Int> {

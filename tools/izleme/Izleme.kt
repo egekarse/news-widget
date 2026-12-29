@@ -10,6 +10,8 @@ import java.time.LocalDate
  *   oynat <veri> [gün]            print every notification the rules would send over the stored days (or one)
  *   olay <veri> <gün> <kelime>    print a story's headlines, for a test case, and why it went out or not
  *   telefon <veri> <gün> <konular> what a phone with these categories would have sent ("SPORTS,s:gaming"; ";" between phones)
+ *   buyuk <veri> <gün> <saat> <saat> [n]  the biggest stories by outlets between two hours
+ *   ornek <veri> <gün> <dosya>    the day's digest and Öne çıkan decisions with their input, as test cases for the iPhone app
  *   konu <veri> [gün] [n]         each category's biggest stories by outlets, for choosing how many outlets it needs
  *   boyut <veri>                  how much one check of each category downloads
  *   aktar <veri> <klasör>         add saved feeds of the replay-data branch to the store
@@ -70,6 +72,22 @@ fun main(args: Array<String>) {
                         (went?.let { ", ${hhmm(it.at)} ${it.kind.tr}: ${it.line}" } ?: ", gitmedi"))
                 }
             }
+        }
+        "buyuk" -> { // A day's biggest stories by outlets, between two hours.
+            val d = day(2); val from = d.start() + args[3].toInt() * SAAT; val to = d.start() + args[4].toInt() * SAAT
+            for (e in Kontrol.events(load(d), from, to).sortedByDescending { it.outlets }.take(args.getOrNull(5)?.toInt() ?: 15))
+                println("${e.outlets}\t${hhmm(e.first)}\t${e.title}")
+        }
+        "ornek" -> { // Test cases for the same rules in another app: <veri> <gün> <dosya>, headlines only.
+            fun q(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace(Regex("\\s+"), " ") + "\""
+            fun l(x: List<String>) = x.joinToString(",", "[", "]") { q(it) }
+            val d = day(2); val end = minOf(now, d.plusDays(1).start() - 1, Store(dir).read(d, d).rounds.maxOf { it.at }); val out = mutableListOf<String>()
+            Phone(View(load(d)), d.start() - 24 * SAAT).apply { watch = { kind, at, list, s, big, fresh, lines ->
+                if (at >= d.start() && (kind == Kind.DIGEST || lines.isNotEmpty())) out += "{\"kind\":\"${kind.name}\",\"clock\":\"${hhmm(at)}\",\"now\":$at,\"big\":$big,\"fresh\":$fresh,\"lastDigestAt\":${s.lastDigestAt},\"topics\":${l(s.topics)}," +
+                    "\"expected\":${l(lines)},\"sentStories\":${l(s.sentStories)},\"digestSeen\":${l(s.digestSeen)},\"notified\":${l(s.notified)},\"ranked\":" +
+                    list.joinToString(",", "[", "]") { a -> "{\"title\":${q(a.title)},\"link\":${q(a.link)},\"source\":${q(a.source)},\"site\":${q(a.site)},\"time\":${a.time},\"summary\":${q(a.summary)}}" } + "}"
+            } }.run(end)
+            File(args[3]).writeText("[" + out.joinToString(",\n") + "]\n")
         }
         "olay" -> { // For reading, and for a unit test's headlines.
             val d = day(2); val store = load(d); val end = minOf(now, d.plusDays(1).start() - 1)

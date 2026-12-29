@@ -95,6 +95,7 @@ internal class Phone(private val view: View, private val from: Long, private val
         val handled = if (quiet) fresh else prepared.map { it.first }
         if (handled.isNotEmpty()) keep(s.copy(
             notified = s.notified + handled.flatten().flatMap(Breaking::alertKeys) + prepared.map { (_, line) -> Breaking.norm(line) }.filterNot { it in seen },
+            sentStories = s.sentStories + prepared.map { (_, line) -> "$now|${Breaking.norm(line)}" },
             alertTimes = (s.alertTimes + prepared.map { now }).filter { now - it < 6 * SAAT }))
         for ((story, line) in prepared) sent += Sent(Kind.BREAKING, now, line, story.first().source, Gundem.sourceCount(story), story.mapTo(HashSet()) { it.link })
     }
@@ -112,17 +113,25 @@ internal class Phone(private val view: View, private val from: Long, private val
         next.forEach { topicRead[it.id] = now; topicReads++ }
         val (topic, e) = TopicAlerts.pick(next.associateWith { pages.at(it.id, now) }, national, s, now, language = language) ?: return
         keep(s.copy(notified = s.notified + (e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct(),
+            sentStories = s.sentStories + "$now|${Breaking.norm(e.line)}",
             topicAlerts = (s.topicAlerts + "$now|${topic.id}").takeLast(10)))
         sent += Sent(Kind.TOPIC, now, "[${topic.id}] ${e.line}", e.article.source, Gundem.sourceCount(e.related), e.related.mapTo(HashSet()) { it.link })
     }
 
+    /** Every digest and Öne çıkan decision with what went in, for the same rule in another app: kind, time, list, settings, whether big, outlets, lines. */
+    var watch: ((Kind, Long, List<Article>, AppSettings, Boolean, Int, List<String>) -> Unit)? = null
+
     /** HighlightWorker */
     private fun highlight(gundem: List<Article>, now: Long) {
         val cal = calendar(now)
-        val ordinary = Highlights.due(s.highlightTimes, cal, alerts = s.alertTimes)
+        val ordinary = Highlights.due(s.highlightTimes, cal, alerts = s.alertTimes + s.lastDigestAt)
         if (!ordinary && !Highlights.bigDue(s.highlightTimes, cal, others = s.alertTimes + s.lastDigestAt)) return
-        val e = Highlights.pick(gundem, s, now, language = language, big = !ordinary, fresh = Highlights.minFresh(s.highlightTimes, cal)) ?: return
-        keep(s.copy(digestSeen = s.digestSeen + (e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct(),
+        val fresh = Highlights.minFresh(s.highlightTimes, cal)
+        val e = Highlights.pick(gundem, s, now, language = language, big = !ordinary, fresh = fresh)
+        watch?.invoke(Kind.HIGHLIGHT, now, gundem, s, !ordinary, fresh, listOfNotNull(e?.line))
+        if (e == null) return
+        keep(s.copy(notified = s.notified + (e.related.flatMap(Breaking::alertKeys) + Breaking.norm(e.line)).distinct(),
+            sentStories = s.sentStories + "$now|${Breaking.norm(e.line)}",
             highlightTimes = (s.highlightTimes + now).filter { now - it < 48 * SAAT }))
         sent += Sent(Kind.HIGHLIGHT, now, e.line, e.article.source, Gundem.sourceCount(e.related), e.related.mapTo(HashSet()) { it.link })
     }
@@ -130,6 +139,7 @@ internal class Phone(private val view: View, private val from: Long, private val
     /** DigestWorker */
     private fun digest(gundem: List<Article>, now: Long) {
         val list = Digest.choose(gundem, s, now, language = language, digest = true)
+        watch?.invoke(Kind.DIGEST, now, gundem, s, false, 0, list.map { it.line })
         if (list.isEmpty()) return
         val keys = list.flatMap { it.related }.flatMap(Breaking::alertKeys) + list.map { Breaking.norm(it.line) }
         keep(s.copy(lastDigestAt = now, digestSeen = s.digestSeen + keys.distinct()))
@@ -209,7 +219,7 @@ internal class Why(private val view: View, private val phone: Phone) {
         val now = half(t, s)
         val groups = now.list.filter { e -> e.related.any { it.link in links } }
         val free = when {
-            Highlights.due(s.highlightTimes, cal, alerts = s.alertTimes) -> "açık (en az ${Highlights.minFresh(s.highlightTimes, cal)})"
+            Highlights.due(s.highlightTimes, cal, alerts = s.alertTimes + s.lastDigestAt) -> "açık (en az ${Highlights.minFresh(s.highlightTimes, cal)})"
             Highlights.bigDue(s.highlightTimes, cal, others = s.alertTimes + s.lastDigestAt) -> "yalnız büyük (en az ${Highlights.BIG_OUTLETS})"
             else -> "kapalı"
         }
@@ -236,7 +246,7 @@ internal class Why(private val view: View, private val phone: Phone) {
             val outletsNow = Gundem.sourceCount(mine.related)
             if (Digest.weakIncident(mine)) { weak = maxOf(weak, outletsNow); continue }
             if (outletsNow < 3) { few = true; continue }
-            val free = Highlights.due(s.highlightTimes, phone.calendar(t), alerts = s.alertTimes)
+            val free = Highlights.due(s.highlightTimes, phone.calendar(t), alerts = s.alertTimes + s.lastDigestAt)
             val row = all.filterNot(Digest::weakIncident)
             val i = row.indexOf(mine)
             if (!free) { if (i < idle) { idle = i; used = s.highlightTimes.filter { dayOf(it) == dayOf(t) } }; continue }
