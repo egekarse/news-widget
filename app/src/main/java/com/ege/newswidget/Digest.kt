@@ -225,8 +225,13 @@ object Digest {
      */
     // A court ruling on an old accident is not the accident: its death toll doesn't put it ahead (Ege, Dec 24).
     private fun ruling(e: Entry) = incident(e.line) && verdict.containsMatchIn(Breaking.norm(e.line))
-    /** Five or more outlets, or three or more dead (not a court ruling's toll). */
-    private fun strong(e: Entry) = Gundem.sourceCount(e.related) >= 5 || (!ruling(e) && toll.containsMatchIn(Breaking.norm(e.line)))
+    // One or two hurt and nobody dead in any of the headlines (Ege, Dec 29: a tree in Kadıköy, one hurt, six outlets).
+    private val fewHurt = Regex("""(?<![\d.,])(?:1|2|bir|iki|biri)(?:['’]\p{L}+)? (?:\p{L}+ ){0,2}yaral""")
+    private val worse = Regex("""(?<![\d.,])(?:[3-9]|[1-9]\d+|üç|dört|beş|altı|yedi|sekiz|dokuz|on)(?:['’]\p{L}+)? (?:\p{L}+ ){0,2}yaral|""" +
+        """öldü|ölü(?!m)|hayatını kaybe|can kaybı|yaşamını yitir|can verdi|cansız""")
+    private fun slight(e: Entry) = e.related.map { Breaking.norm(it.title) }.let { t -> t.any(fewHurt::containsMatchIn) && t.none(worse::containsMatchIn) }
+    /** Five or more outlets (eight when it is [slight]), or three or more dead (not a court ruling's toll). */
+    private fun strong(e: Entry) = Gundem.sourceCount(e.related) >= (if (slight(e)) Highlights.BIG_OUTLETS else 5) || (!ruling(e) && toll.containsMatchIn(Breaking.norm(e.line)))
     /** An accident or crime story that isn't strong enough to stand out on its own. */
     internal fun weakIncident(e: Entry) = incident(e.line) && !strong(e)
 
@@ -242,7 +247,9 @@ object Digest {
      */
     internal fun routine(e: Entry) = e.related.count { mildWarning(it.title) } * 2 >= e.related.size ||
         ceremony.containsMatchIn(Breaking.norm(e.line))
-    private val ceremony = Regex("""(?<!\p{L})(?:andı|anıldı|anma (?:töreni|programı|mesajı)|taziye|tebrik (?:etti|mesajı)|(?:gününü|bayramını|yılını) kutladı)(?!\p{L})""")
+    private val ceremony = Regex("""(?<!\p{L})(?:andı|anıldı|anma (?:töreni|programı|mesajı)|taziye|tebrik (?:etti|mesajı)|(?:gününü|bayramını|yılını) kutladı)(?!\p{L})|""" +
+        // A visitor received ("Erdoğan, Aksakal'ı kabul etti"), not a law passed.
+        """['’](?:y|n)?[ıiuü] kabul etti$""")
     private val yellow = Regex("""(?<!\p{L})sarı(?!\p{L}).{0,14}(?:kod|uyarı|alarm)""")
     private val bulletin = Regex("""(?:meteoroloji|akom|valilik).{0,70}(?<!\p{L})(?:uyarısı|uyarı|uyarıları|uyarılar|uyardı)(?!\p{L})|hava (?:durumu|nasıl)""")
     private val severe = Regex("""(?<!\p{L})(?:turuncu|kırmızı)(?!\p{L})""")

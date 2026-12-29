@@ -43,7 +43,9 @@ object Gundem {
             """airspace closed|interest rates? (?:cut|raised|held)|ceasefire agreed|evacuation order""")
     internal fun publicOutcome(title: String) = !title.endsWith("?") &&
         (urgent.containsMatchIn(title) || decision.containsMatchIn(title) || largeQuake.containsMatchIn(title) ||
-            AlertPriority.disaster(title))
+            AlertPriority.disaster(title) || founded.containsMatchIn(title))
+    // A body of the state or of politics set up ("hükümet kuruldu", "... Koordinasyonu kuruldu").
+    private val founded = turkishRegex("""(?:hükümet|koalisyon|konsey|komisyon|koordinasyon|kurul|parti|ittifak|bakanlık)\p{L}{0,5} kuruldu""")
     fun highImpact(title: String) = impact.containsMatchIn(title) || publicOutcome(title)
 
     private val indirect = turkishRegex(

@@ -3,7 +3,7 @@ package com.ege.newswidget
 /** An interrupt needs stronger evidence than a high position in the feed or the daily digest. */
 internal object AlertPriority {
     private val indirect = Regex(
-        """iddia|tahmin|beklenti|bekleniyor|olabilir|olasılı|tatbikat|senaryo|yıl dönümü|yıldönümü|""" +
+        """iddia|tahmin|beklenti|bekleniyor|(?<!\p{L})olabilir|olasılı|tatbikat|senaryo|yıl dönümü|yıldönümü|""" +
             """geçen (?:yıl|hafta)|geçtiğimiz|anı kamerada|görüntüleri|kameraya yansıdı|uzman|yalanladı|asılsız|ihtimali|yorumladı|""" +
             """(?:arama kurtarma|kurtarma çalışmaları|hasar tespit).{0,32}(?:sürüyor|devam ediyor|tamamlandı)|""" +
             """deprem(?:i|in)? (?:anı|bilançosu|ile ilgili|hakkında)|deprem.{0,38}(?:ilk açıklama|geçmiş olsun|son durum)|""" +
@@ -163,6 +163,9 @@ internal object AlertPriority {
 
     fun isCritical(title: String) = decisive(title) || danger.containsMatchIn(Breaking.norm(title))
 
+    // The headline itself says that it reaches millions ("8,6 milyon kişinin kimliği").
+    private val millions = Regex("""milyon\p{L}* (?:\p{L}+ ){0,3}(?:kişi|vatandaş|ilgilendir)""")
+    private const val WIDE_OUTLETS = 5
     private const val NAMED_OUTLETS = 4
     private const val BURST_OUTLETS = 6
     private val statement = Regex("""^[^:]{0,45}?\p{Lu}\p{L}+["”’']?\s*:""")
@@ -201,12 +204,16 @@ internal object AlertPriority {
             decisive(it.title) || major.containsMatchIn(Breaking.norm(it.title)) || disaster(it.title) || local(it.title)
         }
         // Google's front page can be hours behind the outlets (Ege, Dec 28: the attack on Cuba never led it, the collapse in
-        // Esenyurt did four hours later). Two ways without it, by day only: a story noted at night is lost to the morning's
+        // Esenyurt did four hours later). Three ways without it, by day only: a story noted at night is lost to the morning's
         // Öne çıkan, so there the stricter rules below decide alone.
         if (awake && settings.sensitivity != Sensitivity.LOW) {
             // A disaster or another event that the words above name, told by several outlets in different headlines.
             if (Gundem.sourceCount(significant) >= NAMED_OUTLETS &&
                 significant.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 2) return significant
+            // Something for every household, or for millions by its own headlines: five outlets (Ege, Dec 29: the ID cards).
+            if (Gundem.sourceCount(reports) >= WIDE_OUTLETS &&
+                Gundem.sourceCount(reports.filter { a -> Breaking.norm(a.title).let { publicTopic.containsMatchIn(it) || millions.containsMatchIn(it) } }) >= 2 &&
+                reports.map { Breaking.words(Breaking.cleanTitle(it.title)) }.distinct().size >= 3) return reports
             // Whatever it is about: six outlets within half an hour, in their own words, two of them calling it breaking.
             // A speech or a visit reaches as many, so what someone said, answered or whom they met must not be most of it.
             val burst = reports.maxOf { a -> Gundem.sourceCount(reports.filter { it.time - a.time in 0..30 * 60_000L }) }
