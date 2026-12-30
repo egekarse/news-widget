@@ -1,0 +1,24 @@
+name: Summary prototype check
+on:
+  push:
+    branches: ["prototype/summary-first"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew testDebugUnitTest assembleDebug || { grep -h -A4 '<failure' app/build/test-results/testDebugUnitTest/*.xml | head -40; exit 1; }
+      - name: App size
+        run: ls -l app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gozet-summary-debug
+          path: app/build/outputs/apk/debug/*.apk
