@@ -1103,7 +1103,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
     var reading by remember { mutableStateOf<Article?>(null) }
     var readingOthers by remember { mutableStateOf(emptyList<Article>()) }
     var readingQueue by remember { mutableStateOf(emptyList<List<Article>>()) }
-    // Stories that came out after the app was last left are marked new for this visit.
+    // When the app was last left: an outlet's new piece on a story read before shows "Yeni kaynak" on its card.
     val since = s.lastSeen
     newSince = since
     var backTo by rememberSaveable { mutableStateOf(Screen.NEWS) }
@@ -1752,9 +1752,6 @@ private fun ArticleList(
     val guiding = LocalTour.current?.step.let { it == TourStep.SAVE || it == TourStep.LIKE }
     val (stories, quiet) = if (guiding) remember(feed) { current } else current
     val agenda = feed.substringBefore('|').split('+').all { e -> e in Region.entries.map { it.name } } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
-    val updates = remember(stories, newSince) {
-        if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
-    }
     val highlights = if (agenda) minOf(5, stories.size) else 0
     var showQuiet by remember(list) { mutableStateOf(false) }
     val listActions = remember(actions, stories, quiet, feed) { actions.withQueue(stories + quiet, feed) }
@@ -1787,10 +1784,6 @@ private fun ArticleList(
     }
     LazyColumn(Modifier.fillMaxSize(), state = scroll) {
         if (header != null) item(key = "header", contentType = "header") { header() }
-        if (agenda && updates > 0) item {
-            Text(stringResource(R.string.since_visit, updates), style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
-        }
         itemsIndexed(stories, key = { _, group -> group.first().link },
             contentType = { index, _ -> if (hasFeedAd(index)) "withAd" else "story" }) { i, story ->
             val a = story.first()
@@ -1867,7 +1860,7 @@ internal data class ToTop(val count: Int = 0, val topic: String? = null) {
 
 internal val LocalToTop = androidx.compose.runtime.compositionLocalOf { ToTop() }
 
-/** Set once per visit by the app screen: stories newer than this are new to the reader. */
+/** Set once per visit by the app screen: when the app was last left, for "Yeni kaynak" on a card. */
 private var newSince = 0L
 
 @Composable
@@ -1963,7 +1956,7 @@ private fun ArticleRow(
                     if (!fullTitle) clipped = it.hasVisualOverflow
                 })
             Spacer(Modifier.height(6.dp))
-            CardSourceLine(a, others, read, showImages, allowHeadline && selected != null && !original, actions) { sourcesSheet = true }
+            CardSourceLine(a, others, showImages, allowHeadline && selected != null && !original, actions) { sourcesSheet = true }
         }
     }
     // The text box starts 3 above the picture, so the picture's top meets the first line's capitals.
@@ -2048,7 +2041,7 @@ private fun BoxScope.BigStrip(saved: Boolean, dots: androidx.compose.ui.unit.Dp,
 /** Logo 14, the outlet in the accent colour, then time and "+N kaynak" in grey. "+N kaynak" shortens first, then the name; the time never. */
 @Composable
 private fun CardSourceLine(
-    a: Article, others: List<Article>, read: Boolean, showImages: Boolean, aiTitle: Boolean, actions: ArticleActions, onSources: () -> Unit,
+    a: Article, others: List<Article>, showImages: Boolean, aiTitle: Boolean, actions: ArticleActions, onSources: () -> Unit,
 ) {
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
@@ -2061,9 +2054,6 @@ private fun CardSourceLine(
     val rest = listOfNotNull(time.takeIf { it.isNotBlank() }, if (updated) stringResource(R.string.coverage_update) else null,
         if (aiTitle) stringResource(R.string.selected_credit, "").trimEnd(' ', '·') else null)
     Row(Modifier.height(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (!read && newSince > 0 && a.time > newSince) {
-            Box(Modifier.padding(end = 6.dp).size(7.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFEB4E2D)))
-        }
         if (a.source.isNotBlank()) {
             OutletLogo(a, showImages, size = 14.dp, gap = 6.dp)
             val outletNews = stringResource(R.string.outlet_news, a.source)
