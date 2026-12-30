@@ -104,7 +104,11 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         val fresh = System.currentTimeMillis() - (state[Keys.updatedAt] ?: 0L) < 60 * 60_000L
         if (!asked && fresh && state[Keys.items(r)] != null) return
         val res = runCatching {
-            ForYou.build(ctx, app).filter { app.shows(it) && !Gundem.foreign(it.title, r.lang) }.take(s.count)
+            // The feed lists each story with its other outlets behind it: one row per story, in the feed's order.
+            val all = ForYou.build(ctx, app).filter { app.shows(it) && !Gundem.foreign(it.title, r.lang) }.distinctBy { it.link }
+            val at = all.withIndex().associate { (i, a) -> a.link to i }
+            Breaking.cluster(all, keepAll = true).map { g -> g.minBy { at.getValue(it.link) } }
+                .sortedBy { at.getValue(it.link) }.take(s.count)
                 .ifEmpty { Feeds.fetchMix(r, listOf("TOP"), s.count, app.international) { app.shows(it) } }
         }
         updateAppWidgetState(ctx, id) { p ->
