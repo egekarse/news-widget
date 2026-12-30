@@ -1,0 +1,6 @@
+Kurgu veri. Aynı örnek olay hakkında dört bağımsız metin.
+
+1. Belediye duyurusu: Cuma ve cumartesi geceleri iki metro hattında seferler 02.00’ye kadar uzatılacak.
+2. Ulaşım işletmesi: Pilot boyunca mevcut bilet tarifesi uygulanacak. İlk sefer bu cuma.
+3. Kent Masası: Hatların gece hizmeti hafta içi değişmeyecek. Yolcular güzergâh bilgilerini işletmenin duyuru ekranından görebilecek.
+4. Yerel Bülten: Diğer hatlara geçiş tarihi açıklanmadı. Pilot sonuçları incelendikten sonra kapsam yeniden değerlendirilecek.

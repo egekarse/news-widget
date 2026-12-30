@@ -673,4 +673,8 @@
     <string name="mine_empty">Outlets you add appear here.</string>
     <string name="international_short">Foreign outlets in World news</string>
     <string name="edit_list">Edit</string>
+    <string name="event_reader">Story summary</string>
+    <string name="event_no_summary">A summary is unavailable. You can read the coverage at the source.</string>
+    <string name="event_sources">Sources · %1$d</string>
+    <string name="event_remove_saved">Remove bookmark</string>
 </resources>

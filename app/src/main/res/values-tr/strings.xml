@@ -673,4 +673,8 @@
     <string name="mine_empty">Eklediğin kaynaklar burada durur.</string>
     <string name="international_short">Dünya haberlerinde yabancı kaynaklar</string>
     <string name="edit_list">Düzenle</string>
+    <string name="event_reader">Haber özeti</string>
+    <string name="event_no_summary">Özet hazır değil. Haberi kaynağında okuyabilirsin.</string>
+    <string name="event_sources">Kaynaklar · %1$d</string>
+    <string name="event_remove_saved">Kaydı kaldır</string>
 </resources>

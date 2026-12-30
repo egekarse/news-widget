@@ -992,9 +992,10 @@ private class ArticleActions(
 
     /** [others] are the same story from other outlets, for the reader's free version. */
     fun open(a: Article, others: List<Article> = emptyList()) {
+        EventSummary.openedAt = android.os.SystemClock.elapsedRealtime()
         Interests.record(context, a, Interests.Signal.OPEN)
         scope.launch { context.editApp { it.copy(read = it.read - a.link + a.link) } }
-        if (mode == OpenMode.READER) onRead(a, others, queue) else openSite(a)
+        onRead(a, others, queue)
     }
 
     /** Always Pulse's reader, whatever the setting, e.g. from the browser's reading-mode button. */
@@ -1143,7 +1144,7 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
             return@LaunchedEffect
         }
         val first = opened
-        if (first != null && !forceReader && s.openMode != OpenMode.READER) {
+        if (first != null && first.title.isBlank() && !forceReader) {
             // From the widget or an alert, the story opens the way the user chose.
             actions.openSite(first)
             onOpened()
@@ -1251,24 +1252,10 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                             val a = reading
                             if (a == null) screen = Screen.NEWS
                             else key(a.link) {
-                                val at = readingQueue.indexOfFirst { st -> st.any { it.link == a.link } }
-                                val read = s.read.toHashSet()
-                                // Next story in the same list, skipping ones already read.
-                                // Next unread story of the same kind (no showbiz after a tech story), else the next unread one.
-                                val kind = Classify.of(a)
-                                val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
-                                val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
-                                    ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
                                 ReaderAppearance(s.readerTheme) {
-                                    ReaderScreen(
-                                        a, readingOthers, s, saved = s.saved.any { it.link == a.link },
-                                        onBack = { screen = backTo }, onOpenSite = actions::openSite,
-                                        onShare = actions::share, onSave = { actions.toggleSave(it) },
-                                        next = next?.first(),
-                                        onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
-                                        onHideSource = { source -> actions.mute(source); screen = backTo },
-                                        onOutlet = { shown -> actions.onOutlet?.invoke(shown, "") },
-                                    )
+                                    SummaryReader(a, readingOthers, s, saved = s.saved.any { it.link == a.link },
+                                        back = { screen = backTo }, site = actions::openSite,
+                                        save = { actions.toggleSave(it) })
                                 }
                             }
                         }
@@ -1751,6 +1738,12 @@ private fun ArticleList(
     // Keep the same target for both the bookmark and heart steps.
     val guiding = LocalTour.current?.step.let { it == TourStep.SAVE || it == TourStep.LIKE }
     val (stories, quiet) = if (guiding) remember(feed) { current } else current
+    LaunchedEffect(stories, s.aiSummary, s.summaryLanguage, featureFirst) {
+        if (s.aiSummary && featureFirst && !singleOutlet && !feed.startsWith("search|")) {
+            val language = s.summaryLanguage.ifBlank { "TR" }
+            for (story in stories.take(2)) EventSummary.resolve(EventSummary.event(story), language, warm = true)
+        }
+    }
     val agenda = feed.substringBefore('|').split('+').all { e -> e in Region.entries.map { it.name } } && feed.substringAfter('|').substringBefore('|') == "TOP" && sort == SortMode.TOP
     val updates = remember(stories, newSince) {
         if (newSince <= 0) 0 else stories.count { st -> st.any { it.time > newSince } }
