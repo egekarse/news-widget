@@ -1922,6 +1922,7 @@ private fun ArticleRow(
     val feedImage = if (showImages && !compact && thumbnails)
         Rights.photo(a).ifBlank { null } ?: others.firstNotNullOfOrNull { o -> Rights.photo(o).ifBlank { null } } else null
     // Only the feed's own photo, of an outlet whose photos may be shown (Rights); never one taken from the story's page.
+    val pageContext = LocalContext.current
     val image = feedImage
     val big = featured && image != null
     val type = LocalGozetType.current
