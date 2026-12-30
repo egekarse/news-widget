@@ -1259,6 +1259,8 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                                 val rest = if (at < 0) emptyList() else readingQueue.drop(at + 1)
                                 val next = rest.firstOrNull { it.first().link !in read && Classify.of(it.first()) == kind }
                                     ?: rest.firstOrNull { it.first().link !in read } ?: rest.firstOrNull()
+                                // "+N kaynak" under the story's title opens the same list as on the card (Ege, Dec 30).
+                                var sources by remember { mutableStateOf(false) }
                                 ReaderAppearance(s.readerTheme) {
                                     ReaderScreen(
                                         a, readingOthers, s, saved = s.saved.any { it.link == a.link },
@@ -1268,8 +1270,11 @@ private fun App(s: AppSettings, opened: Article?, forceReader: Boolean = false, 
                                         onNext = { next?.let { st -> actions.withQueue(readingQueue).open(st.first(), st.drop(1)) } },
                                         onHideSource = { source -> actions.mute(source); screen = backTo },
                                         onOutlet = { shown -> actions.onOutlet?.invoke(shown, "") },
+                                        onSources = { sources = true },
                                     )
                                 }
+                                if (sources) SourcesSheet(a, readingOthers, s.showImages, actions,
+                                    pick = { o, rest -> actions.withQueue(readingQueue).read(o, rest) }) { sources = false }
                             }
                         }
                     }
@@ -2156,7 +2161,8 @@ private fun SheetRow(icon: Int, label: String, sub: String? = null, on: Boolean 
 /** "+N kaynak": the outlets that wrote the same story, in a sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SourcesSheet(a: Article, others: List<Article>, showImages: Boolean, actions: ArticleActions, close: () -> Unit) {
+private fun SourcesSheet(a: Article, others: List<Article>, showImages: Boolean, actions: ArticleActions,
+                         pick: (Article, List<Article>) -> Unit = { o, rest -> actions.open(o, rest) }, close: () -> Unit) {
     val state = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val type = LocalGozetType.current
     val all = remember(a, others) { (listOf(a) + others).distinctBy { it.link } }
@@ -2166,7 +2172,7 @@ private fun SourcesSheet(a: Article, others: List<Article>, showImages: Boolean,
         androidx.compose.foundation.lazy.LazyColumn(Modifier.padding(bottom = 16.dp)) {
             items(all.size) { i ->
                 val o = all[i]
-                Column(Modifier.fillMaxWidth().clickable { close(); actions.open(o, all - o) }.padding(horizontal = 24.dp, vertical = 10.dp)) {
+                Column(Modifier.fillMaxWidth().clickable { close(); pick(o, all - o) }.padding(horizontal = 24.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutletLogo(o, showImages, size = 14.dp, gap = 6.dp)
                         Text(listOf(o.source, cardTime(o.time)).filter { it.isNotBlank() }.joinToString(" · "),

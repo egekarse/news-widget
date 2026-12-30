@@ -90,6 +90,31 @@ screens() { # suffix
 }
 adb shell wm size 1080x2361; adb shell wm density 480
 nav gestural
+if git log -1 --pretty=%B | grep -q '\[kaynak\]'; then   # "+N kaynak" in the reader opens the other outlets; the card's "Yeni kaynak" label (Ege, Dec 30)
+  for m in no yes; do t=$([ $m = yes ] && echo koyu || echo acik); adb shell cmd uimode night $m; setup
+    start; tap_text "Rüzgârdan elektrik üretiminde yeni rekor"; sleep 10; shot "okuyucu-$t"
+    tap_text "^\+[0-9]+ kaynak$" && { sleep 3; shot "okuyucu-kaynaklar-$t"; tap_text "Rüzgâr elektrik üretiminde rekor kırdı" && { sleep 8; shot "okuyucu-secilen-$t"; }; }
+  done
+  # "Yeni kaynak": real feeds, the last visit set back, then down the list until a card shows it.
+  adb shell cmd uimode night no
+  found=""
+  for back in 60 120 240; do
+    setup; adb shell run-as $PKG rm -f no_backup/store-demo; adb shell am force-stop $PKG
+    F=files/datastore/app.preferences_pb; adb exec-out run-as $PKG cat $F > app.pb
+    python3 -c "import sys,time; sys.path.insert(0,'scripts'); import prefs; p=prefs.read('app.pb'); p['last_seen']=prefs.Long(int(time.time()*1000)-$back*60000); prefs.write('app.pb',p)"
+    adb push app.pb /data/local/tmp/app.pb >/dev/null; adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
+    start; sleep 25
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+      if adb exec-out cat /sdcard/u.xml | grep -q "Yeni kaynak"; then shot "yeni-kaynak-$back"; found=1; break; fi
+      adb shell input swipe 540 1800 540 900 400; sleep 2
+    done
+    echo "geri $back dk: ${found:-yok}" >> shots/yeni-kaynak.txt
+    [ -n "$found" ] && break
+  done
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/kaynak-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[google\]'; then   # only the Google page of Hesap, disabled and enabled
   for m in no yes; do t=$([ $m = yes ] && echo koyu || echo acik); adb shell cmd uimode night $m; setup
     start --es screen settings; sleep 3; tap_text "Giriş yap"; sleep 3; tap_text "Google ile giriş yap"; sleep 3; shot "google-kapali-$t"

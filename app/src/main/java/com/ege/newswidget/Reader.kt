@@ -65,6 +65,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Modifier
@@ -423,6 +424,7 @@ fun ReaderScreen(
     onBack: () -> Unit, onOpenSite: (Article) -> Unit, onShare: (Article) -> Unit, onSave: (Article) -> Unit,
     next: Article? = null, onNext: () -> Unit = {}, onHideSource: ((String) -> Unit)? = null,
     onOutlet: ((Article) -> Unit)? = null,
+    onSources: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -629,7 +631,7 @@ fun ReaderScreen(
                 val minutes = (result as? ReadResult.Text)?.let { r -> (r.length / 1100).coerceAtLeast(1) }
                 val others = alternatives.map { Gundem.sourceKey(it) }.filter { it.isNotEmpty() && it != Gundem.sourceKey(shown) }.distinct().size
                 val rest = listOfNotNull(cardTime(shown.time).takeIf { it.isNotBlank() }, minutes?.let { stringResource(R.string.minutes_read, it) },
-                    others.takeIf { it > 0 }?.let { stringResource(R.string.more_sources_short, it) }).filter { it.isNotBlank() }
+                    others.takeIf { it > 0 && onSources == null }?.let { stringResource(R.string.more_sources_short, it) }).filter { it.isNotBlank() }
                 Text(
                     showTitle,
                     style = TextStyle(fontSize = (size * type.storyTitleRatio).sp, lineHeight = (size * type.storyTitleRatio * 30f / 23f).sp,
@@ -657,7 +659,23 @@ fun ReaderScreen(
                     }
                     if (rest.isNotEmpty()) Text((if (shown.source.isBlank()) "" else " · ") + rest.joinToString(" · "),
                         style = type.storyMeta, color = fg.copy(alpha = .72f), maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    // "+N kaynak" opens the other outlets (Ege, Dec 30): in the accent colour like the outlet's name, which
+                    // also opens something, with a touch area 12 dp above and below and at least 48 dp wide.
+                    if (others > 0 && onSources != null) {
+                        if (shown.source.isNotBlank() || rest.isNotEmpty()) Text(" · ", style = type.storyMeta, color = fg.copy(alpha = .72f), maxLines = 1)
+                        val spoken = androidx.compose.ui.res.pluralStringResource(R.plurals.more_outlets, others, others)
+                        Text(stringResource(R.string.more_sources_short, others), style = type.storyMeta, color = MaterialTheme.colorScheme.secondary,
+                            maxLines = 1, softWrap = false, modifier = Modifier
+                                .layout { m, c ->
+                                    val grow = 12.dp.roundToPx()
+                                    val p = m.measure(c)
+                                    layout(p.width, (p.height - 2 * grow).coerceAtLeast(0)) { p.place(0, -grow) }
+                                }
+                                .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSources() }
+                                .semantics { contentDescription = spoken }
+                                .widthIn(min = 48.dp).padding(vertical = 12.dp))
+                    }
                 }
             }
             // The summary sits under the story's picture when the text starts with one (drawing), else above the text.
