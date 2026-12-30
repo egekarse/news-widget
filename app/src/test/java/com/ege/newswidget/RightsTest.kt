@@ -35,4 +35,12 @@ class RightsTest {
         assertEquals(emptyMap<String, Rights.Rule>(), Rights.parse("""{"surum":1}"""))
         assertTrue(runCatching { Rights.parse("not json") }.isFailure)
     }
+
+    @Test fun theReaderShowsTheWholeStoryOnlyFromTheFeed() {
+        val text = "<p>" + "Örnek haber metni. ".repeat(40) + "</p>"
+        val fromFeed = Article("Haber", "https://ornek.example/haber", "NTV", 1L, content = text)
+        assertTrue(ArticleText.original(fromFeed) != null)
+        Rights.use(Rights.parse("""{"surum":1,"yayinlar":{"ntv":{"metin":false}}}"""))
+        assertEquals(null, ArticleText.original(fromFeed))
+    }
 }

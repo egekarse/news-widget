@@ -112,6 +112,8 @@ sealed interface ReadResult {
     }
     /** The outlet marks the article as for subscribers: only the feed summary is shown. */
     data object Paywalled : ReadResult
+    /** The outlet's feed doesn't give the whole story: its short description and a way to the rest on its site. */
+    data object Intro : ReadResult
     data object Unavailable : ReadResult
 }
 
@@ -141,12 +143,8 @@ object ArticleText {
             }
             val first = direct?.let { loadOne(it) }
             if (first is ReadResult.Text) return@withContext direct to first
-            val others = alternatives.filter { !isGoogle(it) && it.link != a.link } +
-                (if (first !is ReadResult.Paywalled || alternatives.isEmpty()) sameStory(a, home) else emptyList())
-            for (candidate in others.distinctBy { it.link }.take(6)) {
-                // Google News links from the same-story search are read from the outlet's page, never Google's own.
-                val o = if (isGoogle(candidate)) GoogleLinks.decode(candidate.link)?.let { candidate.copy(link = it) } ?: continue
-                    else candidate
+            // Another outlet's copy, only where its own feed gave the whole story (copyright review, Dec 30).
+            for (o in alternatives.filter { it.content.isNotBlank() && it.link != a.link }.distinctBy { it.link }.take(6)) {
                 val r = loadOne(o)
                 if (r is ReadResult.Text) return@withContext o to r
             }
@@ -157,90 +155,35 @@ object ArticleText {
 
     private val descriptions = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-    /** Many sites also put the article's text in their structured data. */
-    /**
-     * Some outlets build the story page in the browser from their own public article address, so the page
-     * itself holds no text. The reader asks that same address the outlet's page uses.
-     */
-    internal fun siteApi(link: String): String? {
-        val m = Regex("""^https://(?:www\.)?merlininkazani\.com/[^?#]*-(\d+)/?(?:[?#].*)?$""").find(link) ?: return null
-        return "https://www.merlininkazani.com/api/article/${m.groupValues[1]}?includeBody=true"
-    }
-
-    private fun apiBody(json: String): String? {
-        val o = org.json.JSONObject(json)
-        if (!o.optBoolean("bodyAvailable", false)) return null
-        val body = o.optJSONArray("body") ?: return null
-        return (0 until body.length()).joinToString("") { body.optString(it) }.takeIf { it.isNotBlank() }
-    }
-
-    private fun ldBody(doc: Document): String? {
-        fun find(x: Any?): String? = when (x) {
-            is org.json.JSONObject -> x.optString("articleBody").takeIf { it.length > 200 }
-                ?: x.keys().asSequence().firstNotNullOfOrNull { find(x.opt(it)) }
-            is org.json.JSONArray -> (0 until x.length()).firstNotNullOfOrNull { find(x.opt(it)) }
-            else -> null
-        }
-        return doc.select("script[type=application/ld+json]").firstNotNullOfOrNull { s ->
-            runCatching { find(org.json.JSONTokener(s.data().trim()).nextValue()) }.getOrNull()
-        }
-    }
-
-    private fun paragraphsOf(text: String): List<Block> {
-        val clean = org.jsoup.parser.Parser.unescapeEntities(Jsoup.parse(text).text(), false)
-        val parts = clean.split(Regex("\\n+|\n+")).map { it.trim() }.filter { it.isNotBlank() }
-        val src = if (parts.size > 1) parts else Regex("(?<=[.!?])\\s+").split(clean).chunked(3).map { it.joinToString(" ") }
-        return src.filter { it.length >= 25 }.map { Block.Para(it) }
-    }
-
     // Never use the alternate-source fallback when changing a publisher's displayed headline.
     internal fun original(a: Article): ReadResult.Text? = loadOne(a) as? ReadResult.Text
 
     /** A news.google.com page is a redirect, never the story; its text and description must not be shown. */
     internal fun isStoryPage(link: String) = !GoogleLinks.isGoogle(link)
 
+    /**
+     * The whole story only where the outlet's own feed gives it, and the outlet's text may be shown (Rights; copyright
+     * review, Dec 30). Otherwise the story's page is read only for its headline, its short description and whether it
+     * is for subscribers, never for its text or pictures.
+     */
     private fun loadOne(a: Article, onHeadline: ((String) -> Unit)? = null): ReadResult {
         if (!isStoryPage(a.link)) return ReadResult.Unavailable
-        if (a.content.isNotBlank()) {
+        if (a.content.isNotBlank() && Rights.textAllowed(a)) {
             val feed = Jsoup.parse(a.content)
             if (isPaywalled(feed)) return ReadResult.Paywalled
             // The feed's own pictures, only for an outlet whose photos may be shown (Rights).
             val r = ReadResult.Text(withLead(blocks(feed).let { b -> if (Rights.photosAllowed(a)) b else b.filterNot { it is Block.Img } }, Rights.photo(a)))
             if (r.length > 300) return r
         }
-        siteApi(a.link)?.let { api ->
-            val html = runCatching {
-                apiBody(Jsoup.connect(api).ignoreContentType(true).userAgent("Mozilla/5.0 (Linux; Android 14) Gozet")
-                    .timeout(15_000).execute().body())
-            }.getOrNull()
-            if (html != null) {
-                val r = ReadResult.Text(withLead(blocks(Jsoup.parse(html)).filterNot { it is Block.Img }, Rights.photo(a)))
-                if (r.length > 200) return r
-            }
-        }
         val doc = runCatching {
             Jsoup.connect(a.link).userAgent("Mozilla/5.0 (Linux; Android 14) Gozet").timeout(15_000).get()
-        }.getOrNull() ?: return ReadResult.Unavailable
+        }.getOrNull() ?: return ReadResult.Intro
         onHeadline?.invoke(doc.selectFirst("meta[property=og:title]")?.attr("content").orEmpty()
             .ifBlank { doc.selectFirst("h1")?.text().orEmpty() }.ifBlank { doc.title() }.trim().take(350))
         if (isPaywalled(doc)) return ReadResult.Paywalled
         doc.selectFirst("meta[property=og:description], meta[name=description]")?.attr("content")?.trim()
             ?.takeIf { it.length > 40 }?.let { descriptions[a.link] = it }
-        // Pictures come only from the feed (Rights): none of the page's own, nor its sharing picture.
-        val lead = Rights.photo(a)
-        val body = ldBody(doc)
-        var b = blocks(doc).filterNot { it is Block.Img }
-        // The site's own copy of the text tells which paragraphs belong to the story: keep only those.
-        if (body != null) {
-            val key = norm(body)
-            val kept = b.filter { it !is Block.Para || key.contains(norm(it.text).take(60)) }
-            if (kept.filterIsInstance<Block.Para>().sumOf { it.text.length } >= body.length / 2) b = kept
-        }
-        val r = ReadResult.Text(withLead(b, lead))
-        if (r.length > 200 && (body == null || r.length >= body.length / 2)) return r
-        // The page's layout hid the text from us; its structured data still has it.
-        if (body != null) return ReadResult.Text(withLead(paragraphsOf(body), lead))
-        return if (r.length > 200) r else ReadResult.Unavailable
+        return ReadResult.Intro
     }
 
     /** Adds the article's main picture on top, unless the text already starts with one. */
@@ -568,7 +511,7 @@ fun ReaderScreen(
             open = true
             scope.launch { context.editApp { it.copy(summaryLanguage = choice) } }
         }
-        val summaryText = (result as? ReadResult.Text)?.takeIf { s.aiSummary }
+        val summaryText = (result as? ReadResult.Text)?.takeIf { s.aiSummary && Rights.summaryAllowed(shown) }
         LaunchedEffect(article.link, summaryText, open, language) {
             val r = summaryText
             if (r != null && open && summary == null) {
@@ -689,6 +632,10 @@ fun ReaderScreen(
                     if (summaryText != null && index == aiAfter) Box(Modifier.padding(top = 16.dp)) { aiBox() }
                     if (index in breaks) monetization?.ReaderAd(article)
                 }
+                ReadResult.Intro -> {
+                    // The outlet's own short description, then the rest on its site (copyright review, Dec 30).
+                    if (shown.summary.isNotBlank()) item { Text(shown.summary, style = body) }
+                }
                 else -> {
                     if (shown.summary.isNotBlank()) item { Text(shown.summary, style = body) }
                     item {
@@ -699,7 +646,12 @@ fun ReaderScreen(
                     }
                 }
             }
-            if (showResult !is ReadResult.Text) item {
+            if (showResult == ReadResult.Intro) item {
+                Button(onClick = { onOpenSite(shown) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(bottom = 16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary)) {
+                    Text(stringResource(R.string.reader_continue_site))
+                }
+            } else if (showResult !is ReadResult.Text) item {
                 OutlinedButton(onClick = { onOpenSite(shown) }, modifier = Modifier.padding(bottom = 16.dp)) {
                     Text(openSite)
                 }

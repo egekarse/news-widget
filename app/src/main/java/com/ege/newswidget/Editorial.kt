@@ -8,6 +8,9 @@ import kotlinx.coroutines.withContext
 import java.net.URI
 
 internal object Editorial {
+    /** The in-app browser's summary of a site's own page: off, because the page's text isn't the feed's (copyright review, Dec 30). */
+    const val BROWSER_SUMMARY = false
+
     private val sentences = Regex("(?<=[.!?])\\s+")
     private val fragment = turkishRegex("^(ve |ancak |bunun|böylece |o ise |bu (durum|karar|gelişme)|ayrıca |dolayısıyla )|https?://|devamı|tıkla|detaylar|haberimizde|sponsorlu")
     fun candidates(a: Article, text: String, max: Int = 105): List<String> {

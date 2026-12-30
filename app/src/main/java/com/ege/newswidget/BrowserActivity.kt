@@ -274,7 +274,9 @@ class BrowserActivity : ComponentActivity() {
                                         override fun onPageFinished(view: WebView, u: String) {
                                             if (view.url != u) return
                                             hide(view); canBack = view.canGoBack(); url = u
-                                            if (aiFor != u && AiSummary.enabled &&
+                                            // A summary of the site's own text only where the reader may show it (Rights):
+                                            // a page with no full text in its feed offers none (copyright review, Dec 30).
+                                            if (aiFor != u && AiSummary.enabled && Editorial.BROWSER_SUMMARY &&
                                                 Editorial.browserArticle(start, u, intent.getStringExtra("link"))) {
                                                 aiFor = u
                                                 aiAvailable = true
