@@ -134,7 +134,9 @@ data class AppSettings(
     /** Learn what the user likes and put the rest in the background. */
     val personalize: Boolean = true,
     /** Block ads and trackers in Pulse's own browser. */
-    val adBlock: Boolean = true,
+    /** Off unless the user turns it on (Dec 30, copyright review): outlets live on their ads. A new key, so the old
+     *  default "on", here and in the account's copy, is set aside once. */
+    val adBlock: Boolean = false,
     /** A short summary by Gemini at the top of articles. */
     val aiSummary: Boolean = true,
     val summaryLanguage: String = "",
@@ -227,7 +229,7 @@ private object AK {
     val updateAskedFor = intPreferencesKey("update_asked_for")
     val updateAskedAt = longPreferencesKey("update_asked_at")
     val personalize = booleanPreferencesKey("personalize")
-    val adBlock = booleanPreferencesKey("ad_block")
+    val adBlock = booleanPreferencesKey("ad_block_v2")
     val summaryLanguage = stringPreferencesKey("summary_language")
     val aiSummary = booleanPreferencesKey("ai_summary")
     val morning = booleanPreferencesKey("morning")

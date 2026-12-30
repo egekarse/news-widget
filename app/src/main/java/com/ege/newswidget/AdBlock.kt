@@ -27,7 +27,7 @@ object AdBlock {
         "https://easylist.to/easylist/easyprivacy.txt",
         "https://filters.adtidy.org/extension/ublock/filters/13.txt",
     )
-    @Volatile var enabled = true
+    @Volatile var enabled = false
     @Volatile private var hosts: Set<String> = emptySet()
     @Volatile private var generic: List<String> = emptyList()
     @Volatile private var perSite: Map<String, List<String>> = emptyMap()
