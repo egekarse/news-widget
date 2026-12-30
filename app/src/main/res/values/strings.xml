@@ -66,6 +66,7 @@
     <string name="countries">Countries</string>
     <string name="widget_countries_hint">Each country gets its own section in the widget.</string>
     <string name="topics">Categories</string>
+    <string name="widget_foryou_hint">Bana Özel shows the same stories as in the app, from what you follow and read there. It isn’t combined with other categories.</string>
     <string name="widget_topics_hint">Stories from the selected categories appear in turn.</string>
     <string name="headlines_per_country">Headlines per country</string>
     <string name="headline_count">Headlines</string>

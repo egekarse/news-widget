@@ -194,8 +194,12 @@ data class WidgetSettings(
     val showSectionNames: Boolean = true,
     val showThumbs: Boolean = true,
 ) {
+    /** Bana Özel: the app's own personal feed, on its own (Ege, Dec 30); it follows the app's countries, not the widget's. */
+    val forYou: Boolean get() = ForYou.ID in topics
+
     // The world edition is shared across countries. Fetch and display it just once.
     val sections: List<Region> get() = when {
+        forYou -> listOf(regions.firstOrNull() ?: Region.TURKIYE)
         WORLD_TOPIC !in topics -> regions
         topics.all { it == WORLD_TOPIC } -> listOf(Region.WORLD)
         else -> regions + Region.WORLD

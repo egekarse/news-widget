@@ -66,6 +66,7 @@
     <string name="countries">Ülkeler</string>
     <string name="widget_countries_hint">Her ülke widget\'ta kendi bölümünü alır.</string>
     <string name="topics">Kategoriler</string>
+    <string name="widget_foryou_hint">Bana Özel, uygulamadakiyle aynı haberleri gösterir: orada takip ettiklerinden ve okuduklarından. Başka kategorilerle birleşmez.</string>
     <string name="widget_topics_hint">Birden fazla kategori seçersen haberler sırayla gösterilir.</string>
     <string name="headlines_per_country">Ülke başına manşet</string>
     <string name="headline_count">Manşet sayısı</string>

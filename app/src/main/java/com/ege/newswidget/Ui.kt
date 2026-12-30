@@ -366,22 +366,28 @@ fun WordEditor(words: List<String>, onRemove: (String) -> Unit, onAdd: (String) 
 @Composable
 fun TopicPicker(selected: List<String>, app: Boolean = false, mine: Boolean = false, onChange: (List<String>) -> Unit) {
     fun toggle(id: String) {
-        val n = if (id in selected) selected - id else selected + id
+        // A widget's Bana Özel is a whole feed of its own: picking it clears the others, and another clears it.
+        val n = when {
+            id in selected -> selected - id
+            !app && id == ForYou.ID -> listOf(id)
+            else -> selected - ForYou.ID + id
+        }
         // In the app the last category can go too (davranis.md, 3): Bana Özel, Gündem and Son haberler always stay in
         // the menu, so they aren't offered here. A widget keeps at least one.
         if (app || n.isNotEmpty()) onChange(n)
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         // Kaynaklarım is a widget choice once the user has added outlets (davranis.md, 25).
-        PRESET_TOPICS.filter { it.id != ForYou.ID && (it.id != MINE_TOPIC || (!app && mine)) && !(app && (it.id == "TOP" || it.id == LATEST)) }.forEach { t ->
+        PRESET_TOPICS.filter { (it.id != ForYou.ID || !app) && (it.id != MINE_TOPIC || (!app && mine)) && !(app && (it.id == "TOP" || it.id == LATEST)) }.forEach { t ->
             FilterChip(selected = t.id in selected, onClick = { toggle(t.id) }, label = { Text(topicName(t)) })
         }
     }
+    if (!app && ForYou.ID in selected) Hint(stringResource(R.string.widget_foryou_hint))
     val custom = selected.mapNotNull { topicOf(it) }.filter { it.isCustom }
     WordEditor(
         custom.map { it.keyword.orEmpty() },
         onRemove = { toggle(keywordTopicId(it)) },
-        onAdd = { val id = keywordTopicId(it); if (id !in selected) onChange(selected + id) },
+        onAdd = { val id = keywordTopicId(it); if (id !in selected) onChange(selected - ForYou.ID + id) },
     )
 }
 

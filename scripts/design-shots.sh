@@ -172,6 +172,27 @@ PY
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION|Error inflating" | head -60 > shots/ws-crash.txt
   ls -la shots; exit 0
 fi
+if git log -1 --pretty=%B | grep -q '\[wbanaozel\]'; then   # Bana Özel in the widget: the picker, then the widget light and dark (Ege, Dec 30)
+  adb shell cmd uimode night no
+  setup; adb shell run-as $PKG rm -f no_backup/store-demo; adb shell am force-stop $PKG; adb shell input keyevent 3; sleep 2
+  adb logcat -c
+  timeout 90 adb shell am start -W -n $PKG/.MainActivity --ez pin_widget true; sleep 8
+  tap_text "add to home screen|ana ekrana ekle|add|ekle|add automatically"; sleep 4
+  adb shell input keyevent 3; sleep 30
+  WIDGET_ID=$(adb logcat -d -s AddWorkspaceItemsTask:D | sed -nE '/NewsWidgetReceiver/s/.*appWidgetId=([0-9]+).*/\1/p' | tail -1)
+  echo "widget id $WIDGET_ID" > shots/widget-id.txt
+  if [ -n "$WIDGET_ID" ]; then
+    timeout 90 adb shell am start -W -n "$PKG/.SettingsActivity" --ei appWidgetId "$WIDGET_ID"; sleep 5
+    tap_text "Kategoriler"; sleep 2; tap_text "^Bana Özel$"; sleep 2; shot "wbo-secici-acik"
+    adb shell input keyevent 4; sleep 2; tap_text "Kaydet"; sleep 3
+    adb shell input keyevent 3; sleep 75; shot "wbo-widget-acik"
+    adb shell cmd uimode night yes; sleep 4; adb shell input keyevent 3; sleep 20; shot "wbo-widget-koyu"
+    timeout 90 adb shell am start -W -n "$PKG/.SettingsActivity" --ei appWidgetId "$WIDGET_ID"; sleep 5
+    tap_text "Kategoriler"; sleep 2; shot "wbo-secici-koyu"; tap_text "^Spor$"; sleep 1; shot "wbo-spor-secince-koyu"
+  fi
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION|Error inflating|RemoteViews" | head -60 > shots/wbo-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[widget\]'; then   # the home screen widget, light and dark
   for m in acik koyu; do
     [ $m = acik ] && adb shell cmd uimode night no || adb shell cmd uimode night yes

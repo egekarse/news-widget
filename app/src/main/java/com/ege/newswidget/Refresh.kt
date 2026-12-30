@@ -59,7 +59,9 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         val ids = if (only != INVALID) listOf(mgr.getGlanceIdBy(only)) else mgr.getGlanceIds(NewsWidget::class.java)
         val app = ctx.appStore.data.first().appSettings()
         for (id in ids) {
-            val s = getAppWidgetState(ctx, PreferencesGlanceStateDefinition, id).widgetSettings()
+            val state = getAppWidgetState(ctx, PreferencesGlanceStateDefinition, id)
+            val s = state.widgetSettings()
+            if (s.forYou) { forYou(ctx, id, s, app, state, asked = only != INVALID); continue }
             // Countries are fetched side by side, so a widget with several takes as long as the slowest one.
             val results = coroutineScope {
                 s.sections.map { r ->
@@ -89,5 +91,32 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
             }
         }
         return Result.success()
+    }
+
+    /**
+     * Bana Özel on the widget: the same feed as the app's, built on the phone from what the person follows and reads,
+     * with hidden outlets and words left out. It asks many feeds, so a scheduled refresh rebuilds it once an hour;
+     * a tap on refresh or a change in the widget's settings does it at once. Nothing to show: Gündem instead.
+     */
+    private suspend fun forYou(ctx: Context, id: androidx.glance.GlanceId, s: WidgetSettings, app: AppSettings,
+                               state: androidx.datastore.preferences.core.Preferences, asked: Boolean) {
+        val r = s.sections.first()
+        val fresh = System.currentTimeMillis() - (state[Keys.updatedAt] ?: 0L) < 60 * 60_000L
+        if (!asked && fresh && state[Keys.items(r)] != null) return
+        val res = runCatching {
+            ForYou.build(ctx, app).filter { app.shows(it) && !Gundem.foreign(it.title, r.lang) }.take(s.count)
+                .ifEmpty { Feeds.fetchMix(r, listOf("TOP"), s.count, app.international) { app.shows(it) } }
+        }
+        updateAppWidgetState(ctx, id) { p ->
+            res.getOrNull()?.let { p[Keys.items(r)] = encode(it) }
+            p.remove(Keys.refreshing)
+            if (res.isSuccess) { p[Keys.updatedAt] = System.currentTimeMillis(); p.remove(Keys.error) } else p[Keys.error] = "offline"
+        }
+        NewsWidget().update(ctx, id)
+        val list = res.getOrNull().orEmpty()
+        if (s.showThumbs && list.isNotEmpty()) {
+            withContext(Dispatchers.IO) { Thumbs.fetch(ctx, list, list.map { Thumbs.urlFor(it) }.toSet()) }
+            NewsWidget().update(ctx, id)
+        }
     }
 }
