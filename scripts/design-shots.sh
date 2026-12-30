@@ -101,7 +101,7 @@ if git log -1 --pretty=%B | grep -q '\[kaynak\]'; then   # "+N kaynak" in the re
     F=files/datastore/app.preferences_pb; adb exec-out run-as $PKG cat $F > app.pb
     python3 -c "import sys,time; sys.path.insert(0,'scripts'); import prefs; p=prefs.read('app.pb'); p['last_seen']=prefs.Long(int(time.time()*1000)-8*60000); prefs.write('app.pb',p)"
     adb push app.pb /data/local/tmp/app.pb >/dev/null; adb shell "run-as $PKG sh -c 'cat /data/local/tmp/app.pb > $F'"
-    start; sleep 10; shot "yeni-kaynak-$t"
+    start; sleep 6; adb shell input swipe 540 700 540 1700 400; sleep 10; shot "yeni-kaynak-$t"   # a pull to refresh: the sample feed again, with the newer outlet
     adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml | grep -o 'text="[^"]*Yeni kaynak[^"]*"' > "shots/yeni-kaynak-$t.txt" || echo yok > "shots/yeni-kaynak-$t.txt"
   done
   adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/kaynak-crash.txt
