@@ -1924,7 +1924,9 @@ private fun ArticleRow(
     // Only the feed's own photo, of an outlet whose photos may be shown (Rights); never one taken from the story's page.
     val pageContext = LocalContext.current
     val image = feedImage
-    val big = featured && image != null
+    // A card left without a photo (Rights): for Ege's choice, debug builds can draw it three ways (PhotoFallback).
+    val fallback = if (image == null && showImages && !compact && thumbnails && a.source.isNotBlank()) PhotoFallback.style else 0
+    val big = featured && (image != null || fallback == 1)
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
     val dark = colors.background.luminance() < .5f
@@ -1964,12 +1966,19 @@ private fun ArticleRow(
     // The featured text block starts under the full-width picture (16 margins, 4 above, 12 below).
     val bigTop = 4.dp + (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 32.dp) * (178f / 328f) + 12.dp
     val anchorTop = 13.dp + if (single) 0.dp else 3.dp
-    val anchorHeight = if (image != null) pictureHeight else 64.dp
+    val anchorHeight = if (image != null || fallback != 0) pictureHeight else 64.dp
     Box(Modifier.fillMaxWidth().combinedClickable(onLongClick = openMenu) { actions.open(a, others) }) {
         // The two buttons sit at the picture's edges, or over the same span without one.
         if (big) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp)) {
-                AsyncImage(model = remember(image) { Pictures.request(pageContext, image!!, wide = true) }, contentDescription = null, contentScale = ContentScale.Crop,
+                if (image == null) Box(Modifier.fillMaxWidth().aspectRatio(328f / 178f).clip(RoundedCornerShape(16.dp))
+                    .background(colors.surfaceContainerHigh).alpha(if (read) .55f else 1f), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        OutletLogo(a, showImages, size = 56.dp, gap = 0.dp)
+                        Spacer(Modifier.height(10.dp))
+                        Text(a.source, style = type.cardSource, color = colors.secondary, maxLines = 1)
+                    }
+                } else AsyncImage(model = remember(image) { Pictures.request(pageContext, image, wide = true) }, contentDescription = null, contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxWidth().aspectRatio(328f / 178f).clip(RoundedCornerShape(16.dp)).alpha(if (read) .55f else 1f))
                 Spacer(Modifier.height(12.dp))
                 block(Modifier.fillMaxWidth().padding(end = 34.dp, bottom = 13.dp))
@@ -1983,6 +1992,12 @@ private fun ArticleRow(
                     AsyncImage(model = remember(image) { Pictures.request(pageContext, image, wide = false) }, contentDescription = null, contentScale = ContentScale.Crop,
                         modifier = Modifier.padding(top = if (single) 0.dp else 3.dp).size(78.dp, pictureHeight)
                             .clip(RoundedCornerShape(12.dp)).alpha(if (read) .55f else 1f))
+                } else if (fallback != 0) {
+                    Spacer(Modifier.width(14.dp))
+                    Box(Modifier.padding(top = if (single) 0.dp else 3.dp).size(78.dp, pictureHeight).clip(RoundedCornerShape(12.dp))
+                        .background(colors.surfaceContainerHigh).alpha(if (read) .55f else 1f), contentAlignment = Alignment.Center) {
+                        OutletLogo(a, showImages, size = 30.dp, gap = 0.dp)
+                    }
                 }
             }
         }
@@ -3010,3 +3025,10 @@ internal object BatteryAccess {
         }
     }
 }
+
+/**
+ * How a card shows a story whose photo may not be shown (Rights), until Ege picks one: 0 as today (text only),
+ * 1 the outlet's logo in the photo's place on every card, 2 the logo on rows and the featured card as text.
+ * Only debug builds change it, for the pictures (no_backup/demo-fotosuz-1, -2).
+ */
+internal object PhotoFallback { @Volatile var style = 0 }

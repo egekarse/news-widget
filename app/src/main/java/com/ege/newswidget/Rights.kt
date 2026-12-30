@@ -33,7 +33,11 @@ internal object Rights {
     private fun key(name: String) = Gundem.sourceKey(Article("", "", name, 0L))
     private fun rule(a: Article) = rules[Gundem.sourceKey(a)]
 
+    /** Debug pictures only (no_backup/demo-fotosuz): every photo hidden, to show the cards without them. */
+    @Volatile internal var demoNoPhotos = false
+
     fun photosAllowed(a: Article): Boolean {
+        if (demoNoPhotos) return false
         val k = Gundem.sourceKey(a)
         if (k in AGENCIES) return false
         return rule(a)?.photos != false && byOutlet[k]?.photos != false

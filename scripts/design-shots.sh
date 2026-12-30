@@ -90,6 +90,17 @@ screens() { # suffix
 }
 adb shell wm size 1080x2361; adb shell wm density 480
 nav gestural
+if git log -1 --pretty=%B | grep -q '\[fotosuz\]'; then   # cards without photos, three ways for Ege to pick (copyright review, Dec 30)
+  for m in no yes; do t=$([ $m = yes ] && echo koyu || echo acik); adb shell cmd uimode night $m
+    for v in 0 1 2; do
+      setup; adb shell run-as $PKG touch no_backup/demo-fotosuz
+      [ $v != 0 ] && adb shell run-as $PKG touch no_backup/demo-fotosuz-$v
+      start; sleep 6; shot "fotosuz-$v-$t"
+    done
+  done
+  adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -60 > shots/fotosuz-crash.txt
+  ls -la shots; exit 0
+fi
 if git log -1 --pretty=%B | grep -q '\[google\]'; then   # only the Google page of Hesap, disabled and enabled
   for m in no yes; do t=$([ $m = yes ] && echo koyu || echo acik); adb shell cmd uimode night $m; setup
     start --es screen settings; sleep 3; tap_text "Giriş yap"; sleep 3; tap_text "Google ile giriş yap"; sleep 3; shot "google-kapali-$t"

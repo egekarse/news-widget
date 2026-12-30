@@ -27,6 +27,11 @@ internal object Distribution {
     /** Sample content for store screenshots, only on a debug build with the emulator's marker file. */
     fun demo(context: android.content.Context): DemoContent? =
         StoreDemo.takeIf { java.io.File(context.noBackupFilesDir, "store-demo").isFile }
+            ?.also {
+                val dir = context.noBackupFilesDir
+                Rights.demoNoPhotos = java.io.File(dir, "demo-fotosuz").isFile
+                PhotoFallback.style = (1..2).firstOrNull { n -> java.io.File(dir, "demo-fotosuz-$n").isFile } ?: 0
+            }
 
     /**
      * GitHub builds aren't installed from Play, so Play Integrity can't vouch for them. They use the
