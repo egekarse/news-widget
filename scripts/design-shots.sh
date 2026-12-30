@@ -185,8 +185,13 @@ if git log -1 --pretty=%B | grep -q '\[wbanaozel\]'; then   # Bana Özel in the 
     timeout 90 adb shell am start -W -n "$PKG/.SettingsActivity" --ei appWidgetId "$WIDGET_ID"; sleep 5
     tap_text "Kategoriler"; sleep 2; tap_text "^Bana Özel$"; sleep 2; shot "wbo-secici-acik"
     adb shell input keyevent 4; sleep 2; tap_text "Kaydet"; sleep 3
-    adb shell input keyevent 3; sleep 75; shot "wbo-widget-acik"
-    adb shell cmd uimode night yes; sleep 4; adb shell input keyevent 3; sleep 20; shot "wbo-widget-koyu"
+    # The launcher may put the widget on the next page: the page where it shows.
+    wpage() { adb shell input keyevent 3; sleep 3; for i in 0 1 2; do
+      adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+      adb exec-out cat /sdcard/u.xml | grep -q 'com.ege.newswidget' && return 0
+      adb shell input swipe 900 1200 150 1200 300; sleep 3; done; return 1; }
+    adb shell input keyevent 3; sleep 75; wpage; shot "wbo-widget-acik"
+    adb shell cmd uimode night yes; sleep 20; wpage; sleep 3; shot "wbo-widget-koyu"
     timeout 90 adb shell am start -W -n "$PKG/.SettingsActivity" --ei appWidgetId "$WIDGET_ID"; sleep 5
     tap_text "Kategoriler"; sleep 2; shot "wbo-secici-koyu"; tap_text "^Spor$"; sleep 1; shot "wbo-spor-secince-koyu"
   fi
