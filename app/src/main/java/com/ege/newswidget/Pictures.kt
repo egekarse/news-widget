@@ -30,7 +30,7 @@ internal object Pictures {
         if (cm.isActiveNetworkMetered) return
         val loader = coil.Coil.imageLoader(context)
         for ((fromTop, list) in lists) {
-            val urls = list.mapNotNull { a -> a.image.takeIf { it.startsWith("http") } ?: PagePictures.known(a.link) }.distinct().take(each)
+            val urls = list.mapNotNull { a -> Rights.photo(a).takeIf { it.startsWith("http") } }.distinct().take(each)
             // A list's first picture is its wide featured card; the others are row thumbnails.
             urls.forEachIndexed { i, url ->
                 // Already on the phone: the row reads it from there; fetching ahead would only spend time decoding it.

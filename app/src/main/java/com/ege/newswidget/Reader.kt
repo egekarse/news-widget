@@ -204,7 +204,8 @@ object ArticleText {
         if (a.content.isNotBlank()) {
             val feed = Jsoup.parse(a.content)
             if (isPaywalled(feed)) return ReadResult.Paywalled
-            val r = ReadResult.Text(withLead(blocks(feed), a.image))
+            // The feed's own pictures, only for an outlet whose photos may be shown (Rights).
+            val r = ReadResult.Text(withLead(blocks(feed).let { b -> if (Rights.photosAllowed(a)) b else b.filterNot { it is Block.Img } }, Rights.photo(a)))
             if (r.length > 300) return r
         }
         siteApi(a.link)?.let { api ->
@@ -213,7 +214,7 @@ object ArticleText {
                     .timeout(15_000).execute().body())
             }.getOrNull()
             if (html != null) {
-                val r = ReadResult.Text(withLead(blocks(Jsoup.parse(html)), a.image))
+                val r = ReadResult.Text(withLead(blocks(Jsoup.parse(html)).filterNot { it is Block.Img }, Rights.photo(a)))
                 if (r.length > 200) return r
             }
         }
@@ -225,9 +226,10 @@ object ArticleText {
         if (isPaywalled(doc)) return ReadResult.Paywalled
         doc.selectFirst("meta[property=og:description], meta[name=description]")?.attr("content")?.trim()
             ?.takeIf { it.length > 40 }?.let { descriptions[a.link] = it }
-        val lead = doc.selectFirst("meta[property=og:image]")?.absUrl("content").orEmpty().ifBlank { a.image }
+        // Pictures come only from the feed (Rights): none of the page's own, nor its sharing picture.
+        val lead = Rights.photo(a)
         val body = ldBody(doc)
-        var b = blocks(doc)
+        var b = blocks(doc).filterNot { it is Block.Img }
         // The site's own copy of the text tells which paragraphs belong to the story: keep only those.
         if (body != null) {
             val key = norm(body)

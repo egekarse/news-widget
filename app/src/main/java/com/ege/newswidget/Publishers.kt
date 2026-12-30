@@ -1,7 +1,11 @@
 package com.ege.newswidget
 
-/** Direct feed or a Google News feed scoped to the outlet. Every address is checked by the "Check feeds" step in CI. */
-data class Publisher(val name: String, val url: String)
+/**
+ * Direct feed or a Google News feed scoped to the outlet. Every address is checked by the "Check feeds" step in CI.
+ * [photos]: false when the outlet's terms don't allow its news photos in Gözet (Rights; the permission list comes from
+ * the outlets' answers, gozet/telif/).
+ */
+data class Publisher(val name: String, val url: String, val photos: Boolean = true)
 
 val PUBLISHERS: Map<Region, List<Publisher>> = mapOf(
     Region.WORLD to listOf(

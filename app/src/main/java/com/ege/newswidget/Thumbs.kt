@@ -15,7 +15,7 @@ object Thumbs {
         File(context.filesDir, "thumbs").apply { mkdirs() }.resolve(url.hashCode().toUInt().toString() + ".jpg")
 
     /** The story's picture, or its outlet's icon. */
-    fun urlFor(a: Article) = a.image.ifBlank { a.icon }
+    fun urlFor(a: Article) = Rights.photo(a).ifBlank { a.icon }
 
     fun load(context: Context, a: Article): Bitmap? {
         val url = urlFor(a).ifBlank { return null }

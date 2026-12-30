@@ -54,6 +54,7 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
     override suspend fun doWork(): Result {
         if (!Decisions.current(applicationContext)) return Result.success()
         val ctx = applicationContext
+        Rights.refresh(ctx)
         val mgr = GlanceAppWidgetManager(ctx)
         val only = inputData.getInt(KEY_ID, INVALID)
         val ids = if (only != INVALID) listOf(mgr.getGlanceIdBy(only)) else mgr.getGlanceIds(NewsWidget::class.java)

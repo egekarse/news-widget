@@ -65,6 +65,7 @@ class NewsWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
+        Rights.init(context)
         provideContent { GlanceTheme { WidgetContent(appWidgetId) } }
     }
 }

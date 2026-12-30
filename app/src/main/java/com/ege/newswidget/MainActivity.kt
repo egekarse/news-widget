@@ -221,6 +221,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Rights.init(applicationContext)
         if (Decisions.current(this)) loadAccount()
         if (savedInstanceState == null) {
             receiveDestination(intent)
@@ -577,6 +578,7 @@ private fun Background(s: AppSettings, allowBatteryPrompt: Boolean) {
     LaunchedEffect(s.breaking) { if (s.breaking) Breaking.schedule(context) else Breaking.cancel(context) }
     LaunchedEffect(s.digest, s.digestTimes) { Digest.schedule(context, s) }
     LaunchedEffect(Unit) { Highlights.schedule(context) }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { Rights.refresh(context.applicationContext) } }
     LaunchedEffect(s.morning, s.morningTime) { Morning.schedule(context, s) }
     LaunchedEffect(Unit) { SharedDesign.migrate(context) }
     LaunchedEffect(s.saved.map { it.link }) {
@@ -1918,21 +1920,9 @@ private fun ArticleRow(
     var sourcesSheet by remember(a.link) { mutableStateOf(false) }
     val thumbnails = supportsStoryThumbnail()
     val feedImage = if (showImages && !compact && thumbnails)
-        a.image.takeIf { it.isNotBlank() } ?: others.firstOrNull { it.image.isNotBlank() }?.image else null
-    // No picture in the feed: the story page's own, for rows that stay on screen a moment (not the featured card,
-    // which would change its layout late).
-    val pageContext = LocalContext.current
-    val pagePicture = if (feedImage == null && showImages && !compact && thumbnails && !featured && Demo.content == null) {
-        // A page looked at before answers at once; only a new one waits until the row has stayed on screen.
-        produceState(PagePictures.known(a.link), a.link) {
-            if (value == null) {
-                val before = withContext(Dispatchers.IO) { PagePictures.stored(pageContext, a.link) }
-                if (before != null) { value = before.takeIf { it != "-" }; return@produceState }
-                kotlinx.coroutines.delay(400); value = PagePictures.find(pageContext, a.link)
-            }
-        }.value
-    } else null
-    val image = feedImage ?: pagePicture
+        Rights.photo(a).ifBlank { null } ?: others.firstNotNullOfOrNull { o -> Rights.photo(o).ifBlank { null } } else null
+    // Only the feed's own photo, of an outlet whose photos may be shown (Rights); never one taken from the story's page.
+    val image = feedImage
     val big = featured && image != null
     val type = LocalGozetType.current
     val colors = MaterialTheme.colorScheme
@@ -2117,8 +2107,8 @@ private fun CardMenu(
         Column(Modifier.padding(bottom = 16.dp)) {
             // The story it acts on: picture, title, outlet.
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (a.image.isNotBlank()) {
-                    AsyncImage(model = a.image, contentDescription = null, contentScale = ContentScale.Crop,
+                if (Rights.photo(a).isNotBlank()) {
+                    AsyncImage(model = Rights.photo(a), contentDescription = null, contentScale = ContentScale.Crop,
                         modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
                     Spacer(Modifier.width(12.dp))
                 }

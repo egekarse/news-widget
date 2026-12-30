@@ -73,6 +73,7 @@ object Gundem {
         return when (key) {
             "anadoluajansi", "aa" -> "aa"
             "demirorenhaberajansi", "dha" -> "dha"
+            "agencefrancepresse", "afp" -> "afp"
             "ihlashaberajansi", "iha" -> "iha"
             else -> key
         }
