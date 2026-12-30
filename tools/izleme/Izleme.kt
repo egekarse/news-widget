@@ -89,6 +89,7 @@ fun main(args: Array<String>) {
             } }.run(end)
             File(args[3]).writeText("[" + out.joinToString(",\n") + "]\n")
         }
+        "ozet" -> { val (top, all) = readWithSummaries(now); measureSummaries(top, all, now) } // Reads the feeds; <veri> is not used.
         "olay" -> { // For reading, and for a unit test's headlines.
             val d = day(2); val store = load(d); val end = minOf(now, d.plusDays(1).start() - 1)
             val view = View(store); val phone = Phone(view, d.start() - 24 * SAAT).run(end); val why = Why(view, phone)
