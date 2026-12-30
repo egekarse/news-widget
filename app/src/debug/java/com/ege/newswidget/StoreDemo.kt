@@ -55,11 +55,15 @@ internal object StoreDemo : DemoContent {
             "Toplu taşımada 60 dakika içindeki aktarmalar ücretsiz oluyor."),
     )
 
+    /** For a picture of "Yeni kaynak": the first story's second outlet writes 2 minutes ago, after the lead. */
+    @Volatile var freshOutlet = false
+
     override fun feed(): List<Article> {
         val now = System.currentTimeMillis()
         return stories.flatMapIndexed { i, s ->
             s.titles.mapIndexed { j, title ->
-                Article(title, "$HOST${s.slug}-$j", outlets[(i + j) % outlets.size], now - (s.minutes + j * 7) * 60_000L,
+                val minutes = if (freshOutlet && i == 0 && j == 1) 2 else s.minutes + j * 7
+                Article(title, "$HOST${s.slug}-$j", outlets[(i + j) % outlets.size], now - minutes * 60_000L,
                     summary = s.summary, image = IMG + s.image + ".jpg")
             }
         }

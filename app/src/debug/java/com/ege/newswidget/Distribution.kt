@@ -27,6 +27,7 @@ internal object Distribution {
     /** Sample content for store screenshots, only on a debug build with the emulator's marker file. */
     fun demo(context: android.content.Context): DemoContent? =
         StoreDemo.takeIf { java.io.File(context.noBackupFilesDir, "store-demo").isFile }
+            ?.also { it.freshOutlet = java.io.File(context.noBackupFilesDir, "demo-yeni-kaynak").isFile }
 
     /**
      * GitHub builds aren't installed from Play, so Play Integrity can't vouch for them. They use the
