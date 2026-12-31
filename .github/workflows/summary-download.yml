@@ -1,0 +1,17 @@
+name: Attach prototype APK
+on:
+  push:
+    branches: [prototype/summary-first]
+    paths: [.github/workflows/summary-download.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh run download 52850432094 -n gozet-summary-debug
+      - run: gh release upload summary-first-preview app-debug.apk
