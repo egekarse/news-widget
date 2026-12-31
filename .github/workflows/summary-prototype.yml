@@ -26,5 +26,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Gozet-Deneme.apk
-          gh release upload summary-first-preview Gozet-Deneme.apk --clobber
+          cp app/build/outputs/apk/debug/app-debug.apk Gozet-Ozet-Lab.apk
+          gh release upload summary-first-preview Gozet-Ozet-Lab.apk --clobber

@@ -90,7 +90,7 @@ android {
 
     buildTypes {
         getByName("debug") {
-            applicationIdSuffix = ".summarypreview"
+            applicationIdSuffix = ".summarylab"
         }
 
         getByName("release") {
