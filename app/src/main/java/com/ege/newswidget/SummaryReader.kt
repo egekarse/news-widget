@@ -40,13 +40,18 @@ internal object EventSummary {
 
     suspend fun resolve(event: Event, language: String, warm: Boolean = false): String? = lock.withLock {
         ready(event, language)?.let { return@withLock it }
-        if (!AiSummary.enabled || event.text.length < 400) return@withLock null
+        if (!AiSummary.enabled || event.text.length < 100) return@withLock null
         if (warm && (warmed >= warmLimit || !attempted.add(key(event, language)))) return@withLock null
         if (warm) warmed++
         val started = SystemClock.elapsedRealtime()
-        val summary = AiSummary.article("https://event-summary.invalid/${event.id}",
-            "Synthesize the reported facts. Attribute disagreements. Do not add facts.",
-            event.text, language = language) {}
+        val summary = try {
+            AiSummary.event(event.id, event.text, language)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("GozetSummary", "event_failure=" + e.javaClass.simpleName)
+            null
+        }
         if (summary != null) synchronized(cache) { cache[key(event, language)] = summary }
         Log.i("GozetSummary", "resolve_ms=${SystemClock.elapsedRealtime() - started} warm=$warm ready=${summary != null}")
         summary
@@ -63,7 +68,7 @@ internal fun SummaryReader(
     val event = remember(article, others) { EventSummary.event(listOf(article) + others) }
     val language = settings.summaryLanguage.ifBlank { "TR" }
     var summary by remember(event, language) { mutableStateOf(EventSummary.ready(event, language)) }
-    var loading by remember(event, language) { mutableStateOf(summary == null && settings.aiSummary && event.text.length >= 400) }
+    var loading by remember(event, language) { mutableStateOf(summary == null && settings.aiSummary && event.text.length >= 100) }
     val entered = remember(event) { EventSummary.openedAt.takeIf { it > 0 } ?: SystemClock.elapsedRealtime() }
     LaunchedEffect(event) {
         withFrameNanos { }
@@ -90,7 +95,13 @@ internal fun SummaryReader(
             if (text != null) {
                 Text(stringResource(R.string.ai_summary), style = MaterialTheme.typography.labelLarge)
                 for (point in AiSummary.points(text)) Text("•  $point")
-            } else if (!loading) Text(stringResource(R.string.event_no_summary))
+            } else {
+                if (!loading) Text(stringResource(R.string.event_no_summary))
+                for (report in event.reports.ifEmpty { listOf(article) }) {
+                    Text(report.source, style = MaterialTheme.typography.labelLarge)
+                    Text(report.title, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { save(article) }) {
                     Text(stringResource(if (saved) R.string.event_remove_saved else R.string.save))

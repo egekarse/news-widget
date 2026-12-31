@@ -232,6 +232,15 @@ object AiSummary {
         }
     }
 
+    internal suspend fun event(id: String, evidence: String, language: String): String? {
+        if (!enabled || evidence.length < 100 || System.currentTimeMillis() < pausedUntil) return null
+        val target = summaryLanguage(language)?.prompt?.ifBlank { lang(evidence) } ?: lang(evidence)
+        return summaries.resolve(key("event-v2", id + "|" + target)) {
+            generateArticle("Summarize the reported facts only. Attribute discrepancies and do not infer details.",
+                evidence, target) {}
+        }
+    }
+
     internal fun summaryKey(url: String, target: SummaryLanguage): String {
         val base = key("a", url)
         return if (target == SummaryLanguage.ORIGINAL) base else key("a", "language/${target.name}/$base")
@@ -247,6 +256,7 @@ object AiSummary {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                if (BuildConfig.DEBUG) android.util.Log.w("GozetSummary", "gemini_failure=" + e.javaClass.simpleName)
                 if (turkishRegex("429|quota|exhaust|rate.limit").containsMatchIn(e.toString())) {
                     pausedUntil = System.currentTimeMillis() + 60 * 60_000L
                 }
