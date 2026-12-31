@@ -89,6 +89,10 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            applicationIdSuffix = ".summarypreview"
+        }
+
         getByName("release") {
             if (file("upload.keystore").exists()) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true

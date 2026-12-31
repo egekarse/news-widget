@@ -3,7 +3,7 @@ on:
   push:
     branches: ["prototype/summary-first"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -22,3 +22,9 @@ jobs:
         with:
           name: gozet-summary-debug
           path: app/build/outputs/apk/debug/*.apk
+      - name: Attach side-by-side APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Gozet-Deneme.apk
+          gh release upload summary-first-preview Gozet-Deneme.apk --clobber

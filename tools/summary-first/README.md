@@ -6,4 +6,4 @@ Görünür akışların ilk iki olayı önceden denenir. Ön üretim süreç ba�
 
 `adb logcat -s GozetSummary:I` çıktısında okuyucu ve özet kare süreleri, bellek isabetleri ve çözümleme süreleri bulunur. Gemini modelinin toplam süresini ve faturalanabilir tokenlarını ayrı ölçmek için yetkili bir Gemini API anahtarını ortamda `GEMINI_API_KEY` olarak tanımlayıp `python3 benchmark.py ornek-kaynaklar.txt --runs 5` çalıştırın. Örnek girdiler kurgudur. Elde edilen maliyet liste fiyatı üzerinden hesaplanır.
 
-Debug APK gerçek paket kimliğini korur. Ayrı emülatör veya test cihazı kullanın.
+Debug APK, Gözet Deneme adıyla ayrı paket kimliği kullanır. Firebase canlı erişimi test ortamında ayrıca doğrulanmalıdır.
